@@ -24,4 +24,6 @@ The final targeted checks above ran on macOS. Windows and Debian results cover t
 
 ## Backup rotation follow-up
 
-The journal now records committed image and sidecar outputs before rotating live backups. An interruption before that marker leaves live backups intact. If rotation raises an error, earlier rotations are rolled back from journal copies. A forced termination during rotation, or an I/O failure that also prevents restoration, can leave partially rotated backups. Inspect the retained journal in those cases. The marker identifies durable outputs, and the previous-backup files retain the earlier backup bytes.
+The final `committed` record follows synchronized image, sidecar, and backup replacements. `outputs-published` records progress only. Interrupted saves retain the journal and block further publication to affected paths, including a shared FDF. Recovery is manual. Close affected sessions, preserve a copy of the journal, and compare live files with the manifest hashes before explicitly restoring or completing any replacement. Clear the recovery directory only after resolving the affected files. A failed commit synchronization can leave the marker visible, so inspect the live hashes when the app reports an uncertain commit. Successful commits remain successful if cleanup fails.
+
+Seven focused macOS ARM64 publication tests passed, including process termination during backup rotation, a rotation failure where restoration is unavailable, shared-sidecar recovery gating, and cleanup failure after commit.
