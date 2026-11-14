@@ -55,6 +55,8 @@ class PublicationCheck(unittest.TestCase):
         self.assertEqual((journal / 'new-1').read_bytes(), b'edited')
 
     def test_process_exit_mid_publication_retains_journal_and_releases_lock(self):
+        backup = self.image.with_suffix('.raw.BAK')
+        backup.write_bytes(b'older image')
         worker = """
 import os,sys
 from pathlib import Path
@@ -80,9 +82,30 @@ with Ownership(image,root/'locks') as owner:
                 publish(owner, fingerprint(self.image), self.stage)
         journal = recovery_directory(self.image)
         self.assertTrue((journal / 'manifest.json').is_file())
+        self.assertEqual(backup.read_bytes(), b'older image')
         self.assertEqual((journal / 'old-0').read_bytes(), b'original image')
         self.assertEqual((journal / 'new-1').read_bytes(), b'edited')
         self.assertEqual(self.sidecar.read_bytes(), b'original definition')
+
+    def test_second_backup_failure_restores_first_live_backup(self):
+        image_backup = self.image.with_suffix('.raw.BAK')
+        sidecar_backup = self.sidecar.with_suffix('.FDF.BAK')
+        image_backup.write_bytes(b'older image')
+        sidecar_backup.write_bytes(b'older definition')
+        replace = os.replace
+
+        def interrupt(source, target):
+            if target == sidecar_backup:
+                raise OSError('injected backup rotation failure')
+            replace(source, target)
+
+        with Ownership(self.image, self.root / 'locks') as owner:
+            with replace_with(interrupt):
+                with self.assertRaisesRegex(PublicationError, 'Save interrupted'):
+                    publish(owner, fingerprint(self.image), self.stage,
+                            (self.sidecar, fingerprint(self.sidecar), self.stage))
+        self.assertEqual(image_backup.read_bytes(), b'older image')
+        self.assertEqual(sidecar_backup.read_bytes(), b'older definition')
 
     def test_backup_failure_preserves_image(self):
         self.image.with_suffix('.raw.BAK').mkdir()

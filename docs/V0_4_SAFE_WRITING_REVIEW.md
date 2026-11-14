@@ -21,3 +21,7 @@ Save stages and synchronizes output and recovery copies beside the destination. 
 - Unmodified cpmtools 2.23 linked with LibDsk opened the published DSK directly with the generated FDF and extracted the expected text records.
 
 The final targeted checks above ran on macOS. Windows and Debian results cover the earlier milestone smoke runs listed above.
+
+## Backup rotation follow-up
+
+The journal now records committed image and sidecar outputs before rotating live backups. An interruption before that marker leaves live backups intact. If rotation raises an error, earlier rotations are rolled back from journal copies. A forced termination during rotation, or an I/O failure that also prevents restoration, can leave partially rotated backups. Inspect the retained journal in those cases. The marker identifies durable outputs, and the previous-backup files retain the earlier backup bytes.

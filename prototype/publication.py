@@ -65,6 +65,7 @@ def publish(owner, expected, image=None, sidecar=None, backups=True):
     except FileExistsError as error:
         raise PublicationError(f'Review the previous interrupted save in {recovery}.') from error
     journal_ready = False
+    rotated = []
     try:
         records = []
         for index, (target, previous, source) in enumerate(changes):
@@ -102,20 +103,48 @@ def publish(owner, expected, image=None, sidecar=None, backups=True):
                 raise PublicationError(f'The destination changed: {target.name}')
         for index, (target, previous, _) in enumerate(changes):
             target = Path(target)
-            if backups and previous is not None:
-                os.replace(recovery / f'backup-{index}', target.with_name(target.name + '.BAK'))
-                sync_directory(destination.parent)
             if fingerprint(target) != previous:
                 raise PublicationError(f'The destination changed: {target.name}')
             os.replace(recovery / f'new-{index}', target)
             if index == 0 and image is not None:
                 owner.adopt_replacement()
             sync_directory(destination.parent)
+        # The durable marker distinguishes an interrupted output publication
+        # from a committed output whose backup rotation was interrupted.
+        with (recovery / 'outputs-published').open('xb') as marker:
+            os.fsync(marker.fileno())
+        sync_directory(recovery)
+        for index, (target, previous, _) in enumerate(changes):
+            if backups and previous is not None:
+                target = Path(target)
+                backup = target.with_name(target.name + '.BAK')
+                os.replace(recovery / f'backup-{index}', backup)
+                rotated.append((index, backup))
+                sync_directory(destination.parent)
     except Exception as error:
         if journal_ready:
+            try:
+                for index, backup in reversed(rotated):
+                    prior = recovery / f'previous-backup-{index}'
+                    if prior.exists():
+                        restored = recovery / f'restore-backup-{index}'
+                        stage_copy(prior, restored)
+                        os.replace(restored, backup)
+                    else:
+                        backup.unlink()
+                sync_directory(destination.parent)
+            except OSError as rollback:
+                raise PublicationError(
+                    f'Save interrupted and backup restoration failed. Recovery data is in {recovery}. {rollback}'
+                ) from error
             raise PublicationError(f'Save interrupted. Recovery data is in {recovery}. {error}') from error
         shutil.rmtree(recovery)
         owner.cancel_replacement()
         raise
-    shutil.rmtree(recovery)
-    sync_directory(destination.parent)
+    # Cleanup is after publication and backup rotation. Its failure must not
+    # retroactively turn a completed save into a failed save.
+    try:
+        shutil.rmtree(recovery)
+        sync_directory(destination.parent)
+    except OSError:
+        pass
