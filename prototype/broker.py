@@ -230,6 +230,7 @@ def main():
     output_lock = threading.Lock()
     snapshot = None
     session = None
+    td0_inspection = None
     worker = None
     active_id = None
     completed = threading.Event()
@@ -880,7 +881,7 @@ def main():
         return hashlib.sha256(data).hexdigest() if data is not None else None
 
     def perform(request):
-        nonlocal snapshot, session, definitions, base_definitions, saved_loaded
+        nonlocal snapshot, session, definitions, base_definitions, saved_loaded, td0_inspection
         rid = request['id']
         try:
             op = request.get('op')
@@ -908,6 +909,23 @@ def main():
                 definitions = combined
                 saved_loaded = True
                 reply = dict(v=1, id=rid, ok=True, result=dict(formats=rows, catalogue=str(path)))
+            elif op in ('td0_inspection_track', 'td0_inspection_sector'):
+                if not td0_inspection or request.get('inspection') != td0_inspection['token']:
+                    raise backend.Failure('stale_inspection', 'Reopen the TeleDisk inspection.')
+                if op == 'td0_inspection_track':
+                    address = request.get('track')
+                    if (not isinstance(address, list) or len(address) != 2
+                            or any(type(v) is not int for v in address)
+                            or tuple(address) not in td0_inspection['tracks']):
+                        raise backend.Failure('unknown_track', 'Choose a recorded TeleDisk track.')
+                    result = dict(sectors=td0_inspection['tracks'][tuple(address)])
+                else:
+                    index = request.get('index')
+                    if type(index) is not int or not 0 <= index < len(td0_inspection['records']):
+                        raise backend.Failure('unknown_sector', 'Choose a recorded TeleDisk sector.')
+                    row, payload = td0_inspection['records'][index]
+                    result = dict(sector=row, bytes=payload.hex(), read_only=True)
+                reply = dict(v=1, id=rid, ok=True, result=result)
             elif op == 'inspect':
                 working = 'session' in request
                 if working and (not session or request['session'] != session['token']):
@@ -916,6 +934,26 @@ def main():
                 data = read_image(source)
                 container = 'raw' if working else image_container(source, data, request.get('container'))
                 validate_investigation_container(data, container)
+                if container == 'td0':
+                    from teledisk_inspection import decode_inventory
+                    with tempfile.TemporaryDirectory(prefix='cpmimage-td0-inspect-') as temp:
+                        directory = Path(temp)
+                        archive, records = directory / 'source.td0', directory / 'inspection'
+                        archive.write_bytes(data)
+                        adapter().native(directory, 'teledisk-inspect', archive, records)
+                        try:
+                            inspected = decode_inventory(records.read_bytes())
+                        except ValueError as error:
+                            raise backend.Failure('teledisk', str(error)) from error
+                    if inspected['requires_inspection']:
+                        td0_inspection = dict(inspected, token=str(uuid.uuid4()))
+                        result = dict(container='td0', source_sha256=hashlib.sha256(data).hexdigest(),
+                                      candidates=[], td0_inspection=dict(
+                                          token=td0_inspection['token'], name=source.name,
+                                          tracks=inspected['summary'], affected=inspected['affected'],
+                                          sector_count=len(inspected['records']), read_only=True))
+                        respond(dict(v=1, id=rid, ok=True, result=result))
+                        return
                 explicit = request.get('explicit_format')
                 if explicit and explicit not in definitions:
                     raise backend.Failure('unknown_format', f'{explicit} is absent from the selected catalogue.')

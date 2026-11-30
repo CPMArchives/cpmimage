@@ -6,10 +6,10 @@ BASE=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 ROOT=$(CDPATH= cd -- "$BASE/.." && pwd)
 BUILD="$ROOT/prototype/build";PREFIX="$BUILD/deps"
 sh "$BASE/scripts/apply-libdsk-td0-patch.sh" "$BUILD/libdsk-1.4.2"
-if [ ! -f "$PREFIX/td0-reader-v1" ]; then
+if [ ! -f "$PREFIX/td0-reader-v2" ]; then
  make -C "$BUILD/libdsk-1.4.2/lib" -j2
  make -C "$BUILD/libdsk-1.4.2/lib" install
- touch "$PREFIX/td0-reader-v1"
+ touch "$PREFIX/td0-reader-v2"
 fi
 python3 "$BASE/scripts/apply-cpmtools-patches.py" "$BUILD/cpmtools-2.23"
 make -C "$BUILD/cpmtools-2.23" cpmfs.o device_libdsk.o -j2

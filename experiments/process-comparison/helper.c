@@ -254,8 +254,9 @@ static int edit(struct cpmSuperBlock *sb, struct cpmInode *root, const char *op,
 }
 #ifdef CPMIMAGE_TELEDISK
 extern dsk_err_t cpmimage_tele_scan(DSK_PDRIVER, FILE *);
+extern dsk_err_t cpmimage_tele_inspect(DSK_PDRIVER, FILE *);
 
-static int teledisk_records(const char *source, const char *destination)
+static int teledisk_records(const char *source, const char *destination, int inspect)
 {
   DSK_PDRIVER disk = NULL;
   dsk_err_t error = dsk_open(&disk, source, "tele", NULL);
@@ -264,7 +265,7 @@ static int teledisk_records(const char *source, const char *destination)
   if (!out) error = DSK_ERR_SYSERR;
   else
   {
-    error = cpmimage_tele_scan(disk, out);
+    error = inspect ? cpmimage_tele_inspect(disk, out) : cpmimage_tele_scan(disk, out);
     if (fclose(out) && !error) error = DSK_ERR_SYSERR;
   }
   dsk_err_t closed = dsk_close(&disk);
@@ -617,7 +618,9 @@ int main(int argc,char **argv) {
 #ifdef CPMIMAGE_READ_ONLY
 #ifdef CPMIMAGE_TELEDISK
   if (argc==4 && !strcmp(argv[1],"teledisk-records"))
-    return teledisk_records(argv[2], argv[3]);
+    return teledisk_records(argv[2], argv[3], 0);
+  if (argc==4 && !strcmp(argv[1],"teledisk-inspect"))
+    return teledisk_records(argv[2], argv[3], 1);
 #endif
   if (argc==6 && (!strcmp(argv[1],"mapped-read") || !strcmp(argv[1],"mapped-write")) &&
       (!strcmp(argv[2],"imd") || !strcmp(argv[2],"jv3")))

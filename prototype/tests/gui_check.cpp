@@ -313,6 +313,62 @@ private slots:
         QVERIFY(!information->isEnabled());QVERIFY(name->toolTip().isEmpty());
     }
 
+    void teleDiskErrorsOpenReadOnlyAndKeepStatusVisible() {
+        QTemporaryDir temp;
+        QVERIFY(temp.isValid());
+        const auto crc = [](const QByteArray &data) {
+            quint16 value = 0;
+            for (unsigned char byte : data) {
+                value ^= quint16(byte) << 8;
+                for (int bit = 0; bit < 8; ++bit)
+                    value = quint16((value << 1) ^ ((value & 0x8000) ? 0xa097 : 0));
+            }
+            return value;
+        };
+        QByteArray archive = QByteArray::fromHex("54440000150001000001");
+        auto checksum = crc(archive);
+        archive.append(char(checksum)); archive.append(char(checksum >> 8));
+        QByteArray track = QByteArray::fromHex("020000");
+        archive += track; archive.append(char(crc(track)));
+        const QByteArray payload(128, 'X');
+        archive += QByteArray::fromHex("0000010002");
+        archive.append(char(crc(payload)));
+        archive += QByteArray::fromHex("810000"); archive += payload;
+        archive += QByteArray::fromHex("000002002000ff000000");
+        const auto path = temp.filePath("Recorded errors.TD0");
+        QFile source(path);
+        QVERIFY(source.open(QIODevice::WriteOnly));
+        QCOMPARE(source.write(archive), archive.size()); source.close();
+        Window window(qEnvironmentVariable("CPMIMAGE_ROOT"), qEnvironmentVariable("CPMIMAGE_PYTHON", "python3"),
+                      qEnvironmentVariable("CPMIMAGE_HELPER"), 30000, 2000, {}, temp.filePath("settings.ini"));
+        window.show();
+        QSignalSpy done(&window, &Window::completed);
+        window.inspectImage(path);
+        QTRY_VERIFY_WITH_TIMEOUT(window.findChild<QDialog *>("teleDiskInspection"), 15000);
+        auto *dialog = window.findChild<QDialog *>("teleDiskInspection");
+        auto *rows = dialog->findChild<QTableWidget *>("teleDiskSectors");
+        auto *hex = dialog->findChild<QPlainTextEdit *>("teleDiskHex");
+        auto *status = window.findChild<QLabel *>("selectionStatus");
+        QTRY_COMPARE(rows->rowCount(), 2);
+        QTRY_VERIFY(rows->isEnabled() && hex->toPlainText().contains("58 58"));
+        QVERIFY(status->text().contains("Read-only TD0 inspection"));
+        QVERIFY(status->text().contains("2 affected sectors"));
+        QVERIFY(rows->item(0, 4)->text().contains("CRC error recorded during capture"));
+        QCOMPARE(rows->item(0, 3)->text(), QString("Pass"));
+        rows->selectRow(1);
+        QTRY_VERIFY(rows->isEnabled() && hex->toPlainText().contains("No payload was recorded"));
+        QVERIFY(status->text().contains("No editable working image"));
+        QCOMPARE(window.entryCount(), 0);
+        QVERIFY(!window.findChild<QPushButton *>("toolbarSave")->isEnabled());
+        QVERIFY(hex->isReadOnly());
+        dialog->reject();
+        QTRY_COMPARE(done.size(), 1);
+        QVERIFY(done.first().first().toBool());
+        QVERIFY(status->text().contains("Read-only TD0 inspection"));
+        QVERIFY(source.open(QIODevice::ReadOnly));
+        QCOMPARE(source.readAll(), archive);
+    }
+
     void physicalDiskInspectorUsesActiveTab() {
         const auto root = qEnvironmentVariable("CPMIMAGE_ROOT");
         QTemporaryDir temp;
