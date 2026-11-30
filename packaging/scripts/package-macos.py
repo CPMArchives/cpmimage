@@ -4,6 +4,7 @@ import os,shutil,subprocess,plistlib,re,tempfile
 from notices import BASE,ROOT,create
 from utility_bundle import install_utilities
 from editor_bundle import install_validator, stage_editor
+from macos_dependencies import relocate_dependencies, audit_dependencies
 app=BASE/'dist/CPMImage-macOS-arm64/CPMImageWorkbench.app'
 if app.exists():shutil.rmtree(app)
 shutil.copytree(BASE/'app-macos/cpmimage-review.app',app,symlinks=True)
@@ -45,25 +46,16 @@ for line in subprocess.check_output(['otool','-L',str(py)],text=True).splitlines
 subprocess.run(['install_name_tool','-id','@rpath/libpython3.13.dylib',str(lib)],check=True)
 frameworks=app/'Contents/Frameworks';frameworks.mkdir(exist_ok=True)
 shutil.copy2(str(BASE/'helper-deps-macos/lib/libdsk.3.dylib'),frameworks/'libdsk.3.dylib')
-subprocess.run(['install_name_tool','-change',str(BASE/'helper-deps-macos/lib/libdsk.3.dylib'),'@executable_path/../Frameworks/libdsk.3.dylib',str(helper)],check=True)
-subprocess.run(['install_name_tool','-id','@rpath/libdsk.3.dylib',str(frameworks/'libdsk.3.dylib')],check=True)
 subprocess.run([str(BASE/'qt-macos/install/bin/macdeployqt'),str(app),'-no-strip','-no-codesign','-verbose=2'],check=True)
 # Retain the headless platform plugin for package diagnostics and automated QA.
 platforms=app/'Contents/PlugIns/platforms'
 shutil.copy2(BASE/'qt-macos/install/plugins/platforms/libqoffscreen.dylib',platforms/'libqoffscreen.dylib')
 subprocess.run(['install_name_tool','-add_rpath','@loader_path/../../Frameworks',str(platforms/'libqoffscreen.dylib')],check=True)
 install_utilities(app/'Contents/MacOS', 'macos')
+# All utilities must be staged before relocating their library loads.
+relocate_dependencies(app)
 create(resources/'notices','macos',validator)
-# Remove stale build-prefix fallback search paths, even when the relocated app
-# already works via its bundle-relative primary search path.
-for f in app.rglob('*'):
- if not f.is_file() or f.is_symlink():continue
- with f.open('rb') as stream: header=stream.read(4)
- if header not in [b'\xcf\xfa\xed\xfe',b'\xfe\xed\xfa\xcf',b'\xca\xfe\xba\xbe',b'\xbe\xba\xfe\xca']:continue
- commands=subprocess.check_output(['otool','-l',str(f)],text=True)
- for path in re.findall(r'cmd LC_RPATH\s+cmdsize \d+\s+path (.*?) \(offset',commands):
-  if path.startswith('/'):
-   subprocess.run(['install_name_tool','-delete_rpath',path,str(f)],check=True)
+audit_dependencies(app)
 # Sign only local review artifacts, without a developer account or network access.
 for f in sorted(app.rglob('*'),key=lambda p:len(p.parts),reverse=True):
  if f.is_file() and not f.is_symlink() and f.open('rb').read(4) in [b'\xcf\xfa\xed\xfe',b'\xfe\xed\xfa\xcf',b'\xca\xfe\xba\xbe',b'\xbe\xba\xfe\xca']:

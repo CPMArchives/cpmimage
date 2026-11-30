@@ -119,3 +119,19 @@ compatible terminal description. Windows builds also require `PDCURSES_SOURCE` p
 the pinned PDCursesMod tree, and can use the LLVM-MinGW compiler for the
 target architecture. Build and install the six executables, then set
 `CPMIMAGE_IMAGEDISK_BIN` to the install's `bin` directory.
+
+
+### macOS library relocation
+
+After staging all helpers and utility executables, package-macos.py applies
+bundle-relative LibDsk paths to every Mach-O file and removes absolute
+runtime search paths before signing. audit-macos.py rejects external library
+loads outside Apple's system library directories, absolute runtime search
+paths, and missing loader-relative dependencies. This includes temporary
+build locations under /tmp.
+
+Run the focused relocation regression with
+`python3 packaging/scripts/check-macos-relocation.py` on macOS. It builds
+small helper and CLI executables, removes their original library build
+folder, and verifies both run using the bundled library. It also checks that
+the audit rejects the original dependencies and a missing bundled library.
