@@ -81,3 +81,57 @@ The initial Windows run exposed LibDsk's POSIX `/tmp` fallback for advanced comp
 On macOS ARM64, the maintainer tested the published Beta 1 from Applications with the four Maslin imports open in one window. With the red window close button, **Don't Save** prompted once per tab and closed the window after the fourth tab. In a separate single-instance run, **Save** opened the native macOS Save dialogs, wrote all four RAW images, and closed the window after the final Save. Neither completed run left an Untitled tab.
 
 The focused Qt regression also saves four unsaved TD0 tabs through the workspace close path, verifies the four RAW outputs, and asserts that the window closes with zero tabs. It uses Qt's non-native dialogs so it can run unattended.
+
+## Read-only inspection of recorded sector errors (2026-12-01)
+
+Opening a TD0 with recorded errors now offers a separate read-only TeleDisk
+inspection instead of failing with only “Data error.” It does not create or replace
+an editable filesystem session. The status line identifies the read-only mode,
+affected-sector count, and absence of an editable working image. Existing open
+sessions are retained. Clean archives retain the normal verified import path.
+
+The new local `libdsk-1.4.2-teledisk-inspection.patch` adds the private
+`cpmimage_tele_inspect` entry point, exposed only as helper `teledisk-inspect`.
+This is a Workbench patch against the pinned LibDsk 1.4.2 source, alongside the
+existing TD0 import patch; it has not been submitted upstream. It does not change
+LibDsk's public read APIs or loosen `cpmimage_tele_scan` / `teledisk-records`.
+The patch script handles fresh builds and previously patched trees. Native Mac
+and Linux helper build markers advance to `td0-reader-v2` so cached libraries
+are rebuilt; Windows helper builds already rebuild their library.
+
+The inspector preserves scan order, repeated IDs, recorded ID/track address
+mismatches, CRC errors recorded during capture, deleted-data marks, skipped or
+missing data, and data without IDs. Original-capture CRC flags are distinct from
+archive payload checksum results. Payloads are bounded, retained as immutable
+snapshot bytes, and addressable by record index rather than an ambiguous sector
+ID. Missing payloads remain empty; no filler is generated. Empty tracks remain
+visible. Bad archive payload/track checksums are labeled rather than represented
+as verified bytes. Invalid header/comment checksums, malformed compression,
+truncation, multivolume images and resource-limit violations still fail safely.
+
+Mac validation (ARM64, Qt 6.12.0):
+
+| Supplied archive | Tracks | Sector records | Affected records |
+| --- | ---: | ---: | ---: |
+| RT-60A.TD0 | 28 | 58 | 57 |
+| OSMO-EMU.TD0 | 6 | 20 | 19 |
+| OSMOS-DD.TD0 | 3 | 3 | 3 |
+
+All three archive checksums pass. RT-60A has 30 capture-CRC flags and 27 data-without-ID
+flags; OSMO-EMU has 14 and 5; OSMOS-DD has 1 and 2. Some records also have ID/track
+address mismatches. An independent direct TD0 parser decoded every recorded
+payload and compared it byte for byte against the native inspector: exact match
+on all three archives. All original source hashes remained unchanged:
+
+- RT-60A: `429ab25d7cc0376fc9af65749db638d9e0b92329cc0d693394861ed4f3d0d080`
+- OSMO-EMU: `f76ad5673f3860617cacfe249e14ad79d513d994dc7332dd6d45dc8b55d5e29c`
+- OSMOS-DD: `9753f5b6bdbcb6b31f8db4ee58f8b4ec5fe0a1d2b978b0f9d0cfd75adec9e0ab`
+
+Six focused broker tests passed, covering supplied archives, normal-picker
+retention for clean data, missing payloads, empty tracks, duplicate IDs,
+recorded versus archive errors, malformed input, stale tokens, and preservation
+of an existing session. Two focused Qt tests passed (the new viewer/status-line
+check and existing Physical Disk Inspector). Nine regression tests passed,
+including the four known-good Maslin import/Save/reopen/file-checksum cases and
+IMD/JV3/DMK Save As. Fresh, incremental and repeated patch application were also
+checked. Windows/Linux runtime validation is not claimed for this change.

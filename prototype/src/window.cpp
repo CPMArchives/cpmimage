@@ -1096,6 +1096,7 @@ void Window::loadCatalogue(const QString &path) {
     begin({{"op", "catalogue"}, {"path", path}});
 }
 void Window::inspectImage(const QString &path, const QString &explicitFormat, const QString &type) {
+    inspectionStatus.clear();
     if (busy) return;
     requestedImage = QFileInfo(path).absoluteFilePath();
     requestedFormat = explicitFormat;
@@ -2663,6 +2664,137 @@ void Window::showDiskHex(QJsonObject request, const QString &title, QWidget *par
     load(0);
 }
 
+void Window::showTeleDiskInspection(const QJsonObject &inspection, const QString &fingerprint) {
+    const auto token = inspection["token"].toString();
+    const auto tracks = inspection["tracks"].toArray();
+    inspectionStatus = QString("Read-only TD0 inspection · %1 affected sectors · No editable working image created.")
+                           .arg(inspection["affected"].toInt());
+    status->setText(inspectionStatus);
+    auto *dialog = new QDialog(this);
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
+    dialog->setWindowModality(Qt::ApplicationModal);
+    dialog->setObjectName("teleDiskInspection");
+    dialog->setWindowTitle("Read-only TeleDisk Inspection — " + inspection["name"].toString());
+    dialog->resize(1000, 740);
+    auto *layout = new QVBoxLayout(dialog);
+    auto *notice = new QLabel(QString("%1\n%2\n%3 sectors recorded. The original archive is unchanged. "
+        "Recorded errors describe the original capture; archive checksums check the stored payload. "
+        "Hex bytes from affected sectors may be unreliable. Missing payloads are never filled in.\nSHA-256: %4")
+        .arg(inspection["name"].toString(), inspectionStatus)
+        .arg(inspection["sector_count"].toInt()).arg(fingerprint), dialog);
+    notice->setObjectName("teleDiskInspectionNotice");
+    notice->setTextFormat(Qt::PlainText);
+    notice->setWordWrap(true);
+    notice->setTextInteractionFlags(Qt::TextSelectableByMouse);
+    layout->addWidget(notice);
+    auto *picker = new QComboBox(dialog);
+    picker->setObjectName("teleDiskTrack");
+    for (const auto &value : tracks) {
+        const auto track = value.toObject();
+        picker->addItem(QString("Cylinder %1, head %2 · %3 sectors · %4 affected%5")
+            .arg(track["cylinder"].toInt()).arg(track["head"].toInt())
+            .arg(track["sector_count"].toInt()).arg(track["affected"].toInt())
+            .arg(track["findings"].toArray().isEmpty() ? QString() : " · No sectors recorded"));
+    }
+    layout->addWidget(picker);
+    auto *sectors = new QTableWidget(0, 5, dialog);
+    sectors->setObjectName("teleDiskSectors");
+    sectors->setHorizontalHeaderLabels({"Scan order", "Recorded ID", "Size (bytes)", "Archive checksum", "Recorded findings"});
+    sectors->setEditTriggers(QAbstractItemView::NoEditTriggers);
+    sectors->setSelectionBehavior(QAbstractItemView::SelectRows);
+    sectors->setSelectionMode(QAbstractItemView::SingleSelection);
+    sectors->verticalHeader()->hide();
+    sectors->horizontalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
+    sectors->horizontalHeader()->setSectionResizeMode(4, QHeaderView::Stretch);
+    sectors->setWordWrap(true);
+    layout->addWidget(sectors, 2);
+    auto *finding = new QLabel("Select a sector to inspect its recorded bytes.", dialog);
+    finding->setObjectName("teleDiskFinding");
+    finding->setWordWrap(true);
+    finding->setTextFormat(Qt::PlainText);
+    finding->setTextInteractionFlags(Qt::TextSelectableByMouse);
+    layout->addWidget(finding);
+    auto *hex = new QPlainTextEdit(dialog);
+    hex->setObjectName("teleDiskHex");
+    hex->setReadOnly(true);
+    hex->setFont(QFontDatabase::systemFont(QFontDatabase::FixedFont));
+    layout->addWidget(hex, 2);
+    connect(sectors, &QTableWidget::itemSelectionChanged, dialog,
+            [this, dialog, sectors, picker, finding, hex, token] {
+        const auto rows = sectors->selectionModel()->selectedRows();
+        if (rows.size() != 1 || busy) return;
+        const int index = sectors->item(rows.first().row(), 0)->data(Qt::UserRole).toInt();
+        sectors->setEnabled(false);
+        picker->setEnabled(false);
+        hex->clear();
+        requestBrokerResult({{"op", "td0_inspection_sector"}, {"inspection", token}, {"index", index}},
+            [guard = QPointer<QDialog>(dialog), sectors, picker, finding, hex]
+            (const QJsonObject &result, const QString &error) {
+                if (!guard) return;
+                sectors->setEnabled(true);
+                picker->setEnabled(true);
+                if (!error.isEmpty()) { finding->setText(error); return; }
+                const auto row = result["sector"].toObject();
+                finding->setText(QString("Read-only · %1 · Flags 0x%2 · %3 of %4 bytes recorded")
+                    .arg(row["status"].toString()).arg(row["flags"].toInt(), 2, 16, QChar('0'))
+                    .arg(row["payload_bytes"].toInt()).arg(row["size"].toInt()));
+                const auto bytes = QByteArray::fromHex(result["bytes"].toString().toLatin1());
+                if (bytes.isEmpty()) { hex->setPlainText("No payload was recorded for this sector. No replacement bytes are supplied."); return; }
+                QStringList lines;
+                for (int offset = 0; offset < bytes.size(); offset += 16)
+                    lines.append(hexRow(bytes, offset, 16, 0));
+                hex->setPlainText(lines.join('\n'));
+            });
+    });
+    auto load = [this, dialog, sectors, picker, finding, hex, tracks, token](int index) {
+        if (index < 0 || index >= tracks.size()) return;
+        picker->setEnabled(false);
+        sectors->setRowCount(0);
+        hex->clear();
+        finding->setText("Reading recorded sector findings…");
+        const auto track = tracks[index].toObject();
+        requestBrokerResult({{"op", "td0_inspection_track"}, {"inspection", token},
+                             {"track", QJsonArray{track["cylinder"], track["head"]}}},
+            [guard = QPointer<QDialog>(dialog), sectors, picker, finding]
+            (const QJsonObject &result, const QString &error) {
+                if (!guard) return;
+                picker->setEnabled(true);
+                if (!error.isEmpty()) { finding->setText(error); return; }
+                const auto rows = result["sectors"].toArray();
+                sectors->setRowCount(rows.size());
+                int firstAffected = -1;
+                for (int i = 0; i < rows.size(); ++i) {
+                    const auto row = rows[i].toObject();
+                    const QStringList values{QString::number(row["order"].toInt()),
+                        QString::number(row["id"].toInt()), QString::number(row["size"].toInt()),
+                        row["archive_checksum"].toString(), row["status"].toString()};
+                    for (int c = 0; c < values.size(); ++c) {
+                        auto *item = new QTableWidgetItem(values[c]);
+                        item->setToolTip(values[c]);
+                        if (c == 0) item->setData(Qt::UserRole, row["index"].toInt());
+                        sectors->setItem(i, c, item);
+                    }
+                    if (firstAffected < 0 && !row["reasons"].toArray().isEmpty()) firstAffected = i;
+                }
+                sectors->resizeRowsToContents();
+                finding->setText("Select a sector to inspect its recorded bytes.");
+                if (!rows.isEmpty()) sectors->selectRow(firstAffected < 0 ? 0 : firstAffected);
+                else finding->setText("No sectors were recorded on this track. There are no bytes to display.");
+            });
+    };
+    connect(picker, &QComboBox::currentIndexChanged, dialog, load);
+    auto *buttons = new QDialogButtonBox(QDialogButtonBox::Close, dialog);
+    layout->addWidget(buttons);
+    connect(buttons, &QDialogButtonBox::rejected, dialog, &QDialog::reject);
+    connect(dialog, &QDialog::finished, this, [this] {
+        status->setText(inspectionStatus);
+        emit completed(true);
+    });
+    registerWorkbenchDialog(dialog);
+    dialog->show();
+    load(0);
+}
+
 void Window::showPhysicalDiskInspector(int block, QString revision) {
     if (busy || session.isEmpty()) return;
     const auto inspectedSession = session;
@@ -2991,7 +3123,7 @@ void Window::readReply() {
         deadline.stop(); cancellationDeadline.stop();
         auto handler = std::exchange(brokerResultHandler, {});
         setBusy(false);
-        status->setText(dirty ? "Unsaved changes." :
+        status->setText(!inspectionStatus.isEmpty() ? inspectionStatus : dirty ? "Unsaved changes." :
                         (operation == "source_metadata" || operation == "filesystem_structure" || operation == "filesystem_check" ||
                          operation.startsWith("comparison_"))
                         ? "Image ready." : "Disk definitions ready.");
@@ -3094,6 +3226,10 @@ void Window::readReply() {
         inspectedHash = result["source_sha256"].toString();
         inspectedContainer = result["container"].toString();
         if (!hash.match(inspectedHash).hasMatch() || !result["candidates"].isArray()) { invalid(); return; }
+        if (result["td0_inspection"].isObject()) {
+            showTeleDiskInspection(result["td0_inspection"].toObject(), inspectedHash);
+            return;
+        }
         const auto warning = result["sidecar_warning"].toString();
         if (!warning.isEmpty()) QMessageBox::warning(this, "Invalid image sidecar", warning);
         if (!requestedFormat.isEmpty()) {

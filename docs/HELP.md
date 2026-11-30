@@ -51,6 +51,17 @@ Open **Workbench → Physical Disk Inspector**, choose a track, then select one 
 
 Choose **Edit → View Reserved System Tracks…** to inspect the reserved region defined by the current disk definition. Use **Previous Page** and **Next Page** to browse the bytes. The viewer includes private edits and never writes to the image.
 
+### TeleDisk images with recorded errors
+
+Opening a TD0 that records sector errors displays **Read-only TeleDisk Inspection**.
+The status line states how many sectors are affected and that no editable working
+image was created. Choose a cylinder/head to see each recorded sector and its
+findings, then select a row to view its available hex bytes. Recorded capture
+errors and stored-payload checksum results are shown separately. Data without an
+ID, repeated IDs, missing data and empty tracks remain visible; missing bytes
+are never filled in. The archive stays unchanged. These uncertain bytes cannot
+be edited, repaired or saved through this inspection window.
+
 ## Recover a file from Compare Images
 
 Open both images in separate tabs and choose **Workbench → Compare Images**. Run the comparison and select a file in **Files**. The details identify each copy by image and user area and show its size, attributes, and any available read result.

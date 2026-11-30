@@ -161,6 +161,8 @@ private:
     QAction *diskAnalysisAction;
     void bindWorkbenchAction(const char *icon, QAction *action);
     void showDiskAnalysis();
+    void showTeleDiskInspection(const QJsonObject &inspection, const QString &fingerprint);
+    QString inspectionStatus;
     QAction *openAction, *imageInfoAction, *physicalDiskAction, *filesystemInspectorAction, *filesystemCheckAction;
     QString snapshotHash, exportDiagnostics;
     QProgressBar *progress;

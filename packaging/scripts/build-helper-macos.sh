@@ -18,13 +18,13 @@ if [ ! -f libdsk-1.4.2/configure ]; then
  cd ..
 fi
 sh "$BASE/scripts/apply-libdsk-td0-patch.sh" "$BUILD/libdsk-1.4.2"
-if [ ! -f "$PREFIX/lib/libdsk.3.dylib" ] || [ ! -f "$PREFIX/td0-reader-v1" ]; then
+if [ ! -f "$PREFIX/lib/libdsk.3.dylib" ] || [ ! -f "$PREFIX/td0-reader-v2" ]; then
  cd libdsk-1.4.2
  CFLAGS='-O2 -mmacosx-version-min=14.4' ./configure --prefix="$PREFIX" --disable-static
  make -C lib -j4
  make -C include install
  make -C lib install
- touch "$PREFIX/td0-reader-v1"
+ touch "$PREFIX/td0-reader-v2"
  cd ..
 fi
 cd cpmtools-2.23
