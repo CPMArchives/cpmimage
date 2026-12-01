@@ -7,10 +7,10 @@ PREFIX="$BUILD/deps"
 mkdir -p "$BUILD" "$PREFIX"
 cd "$BUILD"
 tar xzf "$ROOT/vendor/cpmtools-2.23.tar.gz"
-if [ ! -f "$PREFIX/lib/libdsk.so" ] || [ ! -f "$PREFIX/td0-reader-v1" ]; then
-  tar xzf "$ROOT/vendor/libdsk-1.4.2.tar.gz"
-  sh "$ROOT/packaging/scripts/apply-libdsk-td0-patch.sh" "$BUILD/libdsk-1.4.2"
-  cd libdsk-1.4.2
+if [ ! -f "$PREFIX/lib/libdsk.so" ] || [ ! -f "$PREFIX/td0-1522-inventory-v1" ]; then
+  tar xzf "$ROOT/vendor/libdsk-1.5.22.tar.gz"
+  sh "$ROOT/packaging/scripts/apply-libdsk-td0-patch.sh" "$BUILD/libdsk-1.5.22"
+  cd libdsk-1.5.22
   cp ../cpmtools-2.23/config.guess config/config.guess
   cp ../cpmtools-2.23/config.sub config/config.sub
   # Old libdsk assumes glibc's major() macro arrives via sys/types.h.
@@ -18,7 +18,8 @@ if [ ! -f "$PREFIX/lib/libdsk.so" ] || [ ! -f "$PREFIX/td0-reader-v1" ]; then
   make -C lib -j2
   make -C include install
   make -C lib install
-  touch "$PREFIX/td0-reader-v1"
+  touch "$PREFIX/td0-1522-inventory-v1"
+  rm -f "$BUILD/cpmtools-2.23/cpmfs.o" "$BUILD/cpmtools-2.23/device_libdsk.o"
   cd "$BUILD"
 fi
 if [ ! -f cpmtools-2.23/cpmfs.o ]; then

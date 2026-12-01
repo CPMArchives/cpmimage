@@ -1,0 +1,111 @@
+{
+  "date": "2026-12-01",
+  "libdsk": "1.5.22",
+  "source_sha256": "810f800bcc7665f4c1b35e19aaecb35f3729b712ad1d807105059b4bdb1cf049",
+  "targets": [
+    {
+      "target": "macos-arm64",
+      "cli_checks": 32,
+      "cli": "passed",
+      "helper": "passed",
+      "imd_explicit_modes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "x86_runtime": null,
+      "helper_tests": 39
+    },
+    {
+      "target": "windows-arm64",
+      "cli_checks": 32,
+      "cli": "passed",
+      "helper": "passed",
+      "imd_explicit_modes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "x86_runtime": null,
+      "helper_tests": 21
+    },
+    {
+      "target": "windows-x86-64",
+      "cli_checks": 32,
+      "cli": "passed",
+      "helper": "passed",
+      "imd_explicit_modes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "x86_runtime": "Windows ARM64 emulation",
+      "helper_tests": 21
+    },
+    {
+      "target": "linux-arm64",
+      "cli_checks": 32,
+      "cli": "passed",
+      "helper": "passed",
+      "imd_explicit_modes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "x86_runtime": null,
+      "helper_tests": 21
+    },
+    {
+      "target": "linux-x86-64",
+      "cli_checks": 32,
+      "cli": "passed",
+      "helper": "passed",
+      "imd_explicit_modes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "x86_runtime": "QEMU user emulation",
+      "helper_tests": 21
+    }
+  ],
+  "samples": [
+    {
+      "name": "OSMO-EMU.TD0",
+      "sha256": "f76ad5673f3860617cacfe249e14ad79d513d994dc7332dd6d45dc8b55d5e29c"
+    },
+    {
+      "name": "OSMOS-DD.TD0",
+      "sha256": "9753f5b6bdbcb6b31f8db4ee58f8b4ec5fe0a1d2b978b0f9d0cfd75adec9e0ab"
+    },
+    {
+      "name": "RT-60A.TD0",
+      "sha256": "429ab25d7cc0376fc9af65749db638d9e0b92329cc0d693394861ed4f3d0d080"
+    }
+  ],
+  "limitations": [
+    "Windows/Linux GUI suites not rerun",
+    "x86-64 runtime checks use emulation",
+    "Final release artifact assembly/publication not performed"
+  ],
+  "macos_gui_cases": 7,
+  "macos_gui_result": "9 passed including initialization and cleanup; no failures/skips",
+  "help": "Expanded cpmwb --help and -h verified in macOS preview; --help-all preserves Qt options",
+  "about": "Preview title, metadata, read-only details, clipboard, Qt AboutRole and compiled diagnostics checked on macOS",
+  "release_metadata_checks": "Unidentified release configuration rejected; Release title and details independently compiled and executed"
+}

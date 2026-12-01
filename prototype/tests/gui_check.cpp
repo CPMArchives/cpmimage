@@ -40,6 +40,55 @@ static QFileDialog *fileDialog() {
 class GuiCheck : public QObject {
     Q_OBJECT
 private slots:
+    void previewLabelStaysOutOfImageTabs() {
+        QTemporaryDir temp;
+        RuntimePaths paths;
+        paths.root = qEnvironmentVariable("CPMIMAGE_ROOT");
+        paths.python = qEnvironmentVariable("CPMIMAGE_PYTHON", "python3");
+        paths.helper = qEnvironmentVariable("CPMIMAGE_HELPER");
+        Workspace workspace(paths, temp.filePath("settings.ini"));
+        auto &page = workspace.addSession();
+        auto *tabs = workspace.findChild<QTabWidget *>();
+        QVERIFY(tabs);
+        QCOMPARE(workspace.windowTitle(), workbenchWindowTitle());
+        page.setWindowTitle(workbenchWindowTitle() + " — sample — disk.raw *");
+        QCOMPARE(tabs->tabText(0), QString("sample — disk.raw *"));
+        page.setWindowTitle(workbenchWindowTitle());
+        QCOMPARE(tabs->tabText(0), QString("Untitled"));
+    }
+    void aboutReportsBuildAndCopiesDetails() {
+        QTemporaryDir temp;
+        Window window(qEnvironmentVariable("CPMIMAGE_ROOT"), "python3",
+                      qEnvironmentVariable("CPMIMAGE_HELPER"), 30000, 2000, {},
+                      temp.filePath("settings.ini"), temp.filePath("definitions"));
+        auto *action = window.findChild<QAction *>("aboutWorkbenchAction");
+        QVERIFY(action);
+        QCOMPARE(action->menuRole(), QAction::AboutRole);
+        QCOMPARE(window.windowTitle(), workbenchWindowTitle());
+        if (QStringLiteral(CPMWB_BUILD_CHANNEL) == "Release")
+            QCOMPARE(window.windowTitle(), QString("CP/M Image Workbench"));
+        else
+            QVERIFY(window.windowTitle().contains(QStringLiteral(CPMWB_VERSION) + " Preview"));
+        bool checked = false;
+        QTimer::singleShot(0, &window, [&] {
+            auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+            QVERIFY(dialog);
+            const auto close = qScopeGuard([dialog] { dialog->reject(); });
+            auto *details = dialog->findChild<QPlainTextEdit *>("aboutBuildDetails");
+            auto *copy = dialog->findChild<QPushButton *>("copyBuildDetails");
+            QVERIFY(details); QVERIFY(copy); QVERIFY(details->isReadOnly());
+            const auto text = details->toPlainText();
+            for (const auto &field : {"Build date (UTC):", "Git commit:",
+                    "Platform:", "Build architecture:", "Runtime architecture:",
+                    "cpmtools: 2.23", "LibDsk: 1.5.22", "ImageDisk tools: 0.1.1"})
+                QVERIFY2(text.contains(field), field);
+            copy->click();
+            QCOMPARE(QApplication::clipboard()->text(), text);
+            checked = true;
+        });
+        action->trigger();
+        QVERIFY(checked);
+    }
     void diskFormatEditorRefreshesPickerAndPinsOpenImage() {
         QTemporaryDir temp;
         QVERIFY(temp.isValid());

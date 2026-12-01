@@ -1,0 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+#pragma once
+#define CPMWB_VERSION "@CPMWB_VERSION@"
+#define CPMWB_BUILD_CHANNEL "@CPMWB_BUILD_CHANNEL@"
+#define CPMWB_BUILD_COMMIT "@CPMWB_BUILD_COMMIT@"
+#define CPMWB_BUILD_DATE "@CPMWB_BUILD_DATE@"

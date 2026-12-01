@@ -1,0 +1,37 @@
+--- a/lib/drvimd.h
++++ b/lib/drvimd.h
+@@ -32,6 +32,7 @@
+ 	char		*imd_filename;
+ 	/* State while saving */
+ 	FILE *imd_fp;
++	unsigned char wb_mode[256][2], wb_mode_set[256][2];
+ } IMD_DSK_DRIVER;
+ 
+ dsk_err_t imd_open(DSK_DRIVER *self, const char *filename, DSK_REPORTFUNC diagfunc);
+--- a/lib/drvimd.c
++++ b/lib/drvimd.c
+@@ -613,6 +613,9 @@
+ 			tmp.imdt_mode = fm ? 6 : 9; break;
+ 		
+ 	}
++	/* Workbench supplies an explicitly verified per-track IMD mode. */
++	if (cyl < 256 && head < 2 && self->wb_mode_set[cyl][head])
++		tmp.imdt_mode = self->wb_mode[cyl][head];
+ 	tmp.imdt_cylinder = cyl;
+ 	tmp.imdt_head = head;
+ 	tmp.imdt_sectors = (unsigned char)(th->count);
+@@ -849,3 +852,14 @@
+ 	return ldbs_close(&imdself->imd_super.ld_store);
+ }
+ 
++
++/* Workbench 2026-12-01: preserve explicit mapping modes across LDBS. */
++dsk_err_t cpmimage_imd_set_mode(DSK_DRIVER *s, unsigned cylinder, unsigned head, unsigned mode)
++{
++    IMD_DSK_DRIVER *self = (IMD_DSK_DRIVER *)s;
++    if (s->dr_class != &dc_imd) return DSK_ERR_BADPTR;
++    if (cylinder > 255 || head > 1 || mode > 5) return DSK_ERR_BADVAL;
++    self->wb_mode[cylinder][head] = mode;
++    self->wb_mode_set[cylinder][head] = 1;
++    return DSK_ERR_OK;
++}

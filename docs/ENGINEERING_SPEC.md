@@ -111,7 +111,7 @@ The development baseline consists of:
 | GUI | Qt 6 Widgets, C++17 | User interaction and presentation |
 | Broker | Python | Sessions, requests, process supervision, working images |
 | Native helper | C, cpmtools-derived | CP/M filesystem operations |
-| Disk backend | cpmtools 2.23, LibDsk 1.4.2 | Filesystem interpretation and disk access |
+| Disk backend | cpmtools 2.23, LibDsk 1.5.22 | Filesystem interpretation and disk access |
 | Format definitions | cpmtools `diskdefs` | CP/M disk-layout parameters |
 
 The current prototype is read-only and restricts operational format selection to five hardcoded layouts.

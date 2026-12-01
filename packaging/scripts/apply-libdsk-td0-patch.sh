@@ -3,10 +3,14 @@
 set -eu
 base=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 cd "$1"
-if ! grep -q 'dsk_err_t cpmimage_tele_scan(' lib/drvtele.c; then
-    patch -p1 < "$base/source/libdsk-1.4.2-teledisk.patch"
+grep -q "^PACKAGE_VERSION='1.5.22'$" configure || { echo 'Expected LibDsk 1.5.22' >&2; exit 2; }
+if ! test -f lib/wbtele.h; then
+ patch -p1 < "$base/source/libdsk-1.5.22-workbench-inventory.patch"
+fi
+if ! grep -q 'filename, DSK_REPORTFUNC report' lib/drvntwdm.h; then
+ patch -p1 < "$base/source/libdsk-1.5.22-windows-open-callback.patch"
 fi
 
-if ! grep -q "dsk_err_t cpmimage_tele_inspect(" lib/drvtele.c; then
-    patch -p1 < "$base/source/libdsk-1.4.2-teledisk-inspection.patch"
+if ! grep -q 'cpmimage_imd_set_mode' lib/drvimd.c; then
+ patch -p1 < "$base/source/libdsk-1.5.22-imd-explicit-mode.patch"
 fi

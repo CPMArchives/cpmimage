@@ -140,6 +140,8 @@ static int encode(const char *image, const char *destination)
 
 /* The broker supplies one physical address for each consecutive RAW slot.
  * This routine only transfers bytes. cpmtools applies filesystem skew. */
+extern dsk_err_t cpmimage_imd_set_mode(DSK_PDRIVER, unsigned, unsigned, unsigned);
+
 static int mapped_transfer(const char *driver, const char *map_path,
                            const char *raw_path, const char *image_path, int writing)
 {
@@ -174,7 +176,11 @@ static int mapped_transfer(const char *driver, const char *map_path,
       sectors[i]=(DSK_FORMAT){cylinder,head,id,size};
     }
     if (bad) break;
-    if (writing) error=dsk_pformat(disk,&geometry,cylinder,head,sectors,0xe5);
+    if (writing) {
+      error=dsk_pformat(disk,&geometry,cylinder,head,sectors,0xe5);
+      if (!error && !strcmp(driver,"imd"))
+        error=cpmimage_imd_set_mode(disk,cylinder,head,mode);
+    }
     for (unsigned i=0;i<count && !error;++i)
     {
       if (writing)
@@ -254,12 +260,13 @@ static int edit(struct cpmSuperBlock *sb, struct cpmInode *root, const char *op,
 }
 #ifdef CPMIMAGE_TELEDISK
 extern dsk_err_t cpmimage_tele_scan(DSK_PDRIVER, FILE *);
+extern dsk_err_t cpmimage_tele_open_checked(DSK_PDRIVER *, const char *);
 extern dsk_err_t cpmimage_tele_inspect(DSK_PDRIVER, FILE *);
 
 static int teledisk_records(const char *source, const char *destination, int inspect)
 {
   DSK_PDRIVER disk = NULL;
-  dsk_err_t error = dsk_open(&disk, source, "tele", NULL);
+  dsk_err_t error = cpmimage_tele_open_checked(&disk, source);
   if (error) return fail("teledisk", dsk_strerror(error));
   FILE *out = fopen(destination, "wb");
   if (!out) error = DSK_ERR_SYSERR;

@@ -8,7 +8,7 @@ Run the generator with an unused output directory, then run the checker
 with that directory and --tools PATH --posix PATH.
 Build the POSIX comparison from unmodified cpmtools 2.23 using plain
 ./configure followed by make cpmcp cpmrm. Build the patched suite with the
-Workbench patch runner and pinned LibDsk 1.4.2. Both builds must be native.
+Workbench patch runner and pinned LibDsk 1.5.22. Both builds must be native.
 
 The fixtures total roughly 520 MiB logically. The large fixture is sparse.
 The checker uses private copies and verifies implicit and explicit RAW

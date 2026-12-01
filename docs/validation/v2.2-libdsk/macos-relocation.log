@@ -1,0 +1,4 @@
+<scratch>/Relocated App.app/Contents/Frameworks/libdsk.5.dylib: replacing existing signature
+<scratch>/Relocated App.app/Contents/Helpers/helper: replacing existing signature
+<scratch>/Relocated App.app/Contents/MacOS/cpmtools/tool: replacing existing signature
+Helper and CLI relocation, stale search paths, and missing-library checks passed.

@@ -1,0 +1,6 @@
+{
+  "version": "@CPMWB_VERSION@",
+  "channel": "@CPMWB_BUILD_CHANNEL@",
+  "commit": "@CPMWB_BUILD_COMMIT@",
+  "build_date_utc": "@CPMWB_BUILD_DATE@"
+}

@@ -7,13 +7,6 @@
     "bytes": 177636
   },
   {
-    "group": "backend",
-    "path": "vendor/libdsk-1.4.2.tar.gz",
-    "url": "https://www.seasip.info/Unix/LibDsk/libdsk-1.4.2.tar.gz",
-    "sha256": "71eda9d0e33ab580cea1bb507467877d33d887cea6ec042b8d969004db89901a",
-    "bytes": 1083103
-  },
-  {
     "group": "runtime",
     "path": "vendor/qtbase-everywhere-src-6.12.0.tar.xz",
     "url": "https://download.qt.io/official_releases/qt/6.12/6.12.0/submodules/qtbase-everywhere-src-6.12.0.tar.xz",
@@ -147,5 +140,12 @@
     "url": "https://codeload.github.com/Bill-Gray/PDCursesMod/tar.gz/refs/tags/v4.5.1",
     "sha256": "21f896f553972de5647a39ac5793ddeaece9a126e60bd14111973801f9006201",
     "bytes": 1613355
+  },
+  {
+    "group": "backend",
+    "path": "vendor/libdsk-1.5.22.tar.gz",
+    "url": "https://www.seasip.info/Unix/LibDsk/libdsk-1.5.22.tar.gz",
+    "sha256": "810f800bcc7665f4c1b35e19aaecb35f3729b712ad1d807105059b4bdb1cf049",
+    "bytes": 1338603
   }
 ]

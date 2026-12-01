@@ -1,10 +1,11 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 from pathlib import Path
-import os,shutil,subprocess,plistlib,re,tempfile
+import os,shutil,subprocess,plistlib,re,tempfile,json
 from notices import BASE,ROOT,create
 from utility_bundle import install_utilities
 from editor_bundle import install_validator, stage_editor
 from macos_dependencies import relocate_dependencies, audit_dependencies
+build_info=json.loads((BASE/'app-macos/build-info.json').read_text())
 app=BASE/'dist/CPMImage-macOS-arm64/CPMImageWorkbench.app'
 if app.exists():shutil.rmtree(app)
 shutil.copytree(BASE/'app-macos/cpmimage-review.app',app,symlinks=True)
@@ -19,8 +20,8 @@ metadata.update(CFBundleExecutable='cpmwb',
                 CFBundleIdentifier='org.cpmarchives.cpmimage.review',
                 CFBundleName='CPMImage Workbench',
                 CFBundleDisplayName='CP/M Image Workbench',
-                CFBundleShortVersionString='2.0',
-                CFBundleVersion='2.0',
+                CFBundleShortVersionString=build_info['version'],
+                CFBundleVersion=build_info['version'],
                 CFBundleIconFile=icon,
                 LSMinimumSystemVersion='14.4')
 with info.open('wb') as stream: plistlib.dump(metadata,stream)
@@ -45,7 +46,7 @@ for line in subprocess.check_output(['otool','-L',str(py)],text=True).splitlines
   subprocess.run(['install_name_tool','-change',dependency,'@loader_path/../lib/libpython3.13.dylib',str(py)],check=True)
 subprocess.run(['install_name_tool','-id','@rpath/libpython3.13.dylib',str(lib)],check=True)
 frameworks=app/'Contents/Frameworks';frameworks.mkdir(exist_ok=True)
-shutil.copy2(str(BASE/'helper-deps-macos/lib/libdsk.3.dylib'),frameworks/'libdsk.3.dylib')
+shutil.copy2(str(BASE/'helper-deps-macos/lib/libdsk.5.dylib'),frameworks/'libdsk.5.dylib')
 subprocess.run([str(BASE/'qt-macos/install/bin/macdeployqt'),str(app),'-no-strip','-no-codesign','-verbose=2'],check=True)
 # Retain the headless platform plugin for package diagnostics and automated QA.
 platforms=app/'Contents/PlugIns/platforms'

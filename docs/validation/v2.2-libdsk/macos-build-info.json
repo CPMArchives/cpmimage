@@ -1,0 +1,14 @@
+{
+  "architecture": "arm64",
+  "build_date_utc": "2026-12-01T01:14:51Z",
+  "channel": "Preview",
+  "commit": "f1e8dc2-modified",
+  "compiler": "Apple LLVM 21.0.0 (clang-2100.3.34.2)",
+  "complete": true,
+  "helper": "/private/tmp/cpmwb-v22-review/CPMImageWorkbench.app/Contents/MacOS/../Helpers/cpmimage-helper",
+  "notices": "/private/tmp/cpmwb-v22-review/CPMImageWorkbench.app/Contents/MacOS/../Resources/notices",
+  "python": "/private/tmp/cpmwb-v22-review/CPMImageWorkbench.app/Contents/MacOS/../Resources/runtime/bin/python3.13",
+  "qt": "6.12.0",
+  "root": "/private/tmp/cpmwb-v22-review/CPMImageWorkbench.app/Contents/MacOS/../Resources/cpmimage",
+  "version": "2.2"
+}

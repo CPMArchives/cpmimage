@@ -1,0 +1,282 @@
+{
+  "ok": true,
+  "checks": 32,
+  "results": [
+    {
+      "tool": "dskid",
+      "args": [
+        "-version"
+      ],
+      "code": 0
+    },
+    {
+      "tool": "dskid",
+      "args": [
+        "-types"
+      ],
+      "code": 0
+    },
+    {
+      "tool": "dskscan",
+      "args": [
+        "-version"
+      ],
+      "code": 0
+    },
+    {
+      "tool": "dskscan",
+      "args": [
+        "-types"
+      ],
+      "code": 0
+    },
+    {
+      "tool": "dskdump",
+      "args": [
+        "-version"
+      ],
+      "code": 0
+    },
+    {
+      "tool": "dskdump",
+      "args": [
+        "-types"
+      ],
+      "code": 0
+    },
+    {
+      "tool": "dsktrans",
+      "args": [
+        "-version"
+      ],
+      "code": 0
+    },
+    {
+      "tool": "dsktrans",
+      "args": [
+        "-types"
+      ],
+      "code": 0
+    },
+    {
+      "tool": "dskutil",
+      "args": [
+        "-version"
+      ],
+      "code": 0
+    },
+    {
+      "tool": "dskutil",
+      "args": [
+        "-types"
+      ],
+      "code": 0
+    },
+    {
+      "tool": "dskform",
+      "args": [
+        "-version"
+      ],
+      "code": 0
+    },
+    {
+      "tool": "dskform",
+      "args": [
+        "-types"
+      ],
+      "code": 0
+    },
+    {
+      "tool": "apriboot",
+      "args": [
+        "-version"
+      ],
+      "code": 0
+    },
+    {
+      "tool": "apriboot",
+      "args": [
+        "-types"
+      ],
+      "code": 0
+    },
+    {
+      "tool": "md3serial",
+      "args": [
+        "-version"
+      ],
+      "code": 0
+    },
+    {
+      "tool": "md3serial",
+      "args": [
+        "-types"
+      ],
+      "code": 0
+    },
+    {
+      "tool": "dskid",
+      "args": [
+        "-type",
+        "tele",
+        "test-input/RT-60A.TD0"
+      ],
+      "code": 0
+    },
+    {
+      "tool": "dskscan",
+      "args": [
+        "-type",
+        "tele",
+        "-last",
+        "27",
+        "test-input/RT-60A.TD0"
+      ],
+      "code": 0
+    },
+    {
+      "tool": "dskutil",
+      "args": [
+        "-type",
+        "tele",
+        "test-input/RT-60A.TD0"
+      ],
+      "code": 0
+    },
+    {
+      "tool": "dskid",
+      "args": [
+        "-type",
+        "tele",
+        "test-input/OSMO-EMU.TD0"
+      ],
+      "code": 0
+    },
+    {
+      "tool": "dskscan",
+      "args": [
+        "-type",
+        "tele",
+        "-last",
+        "5",
+        "test-input/OSMO-EMU.TD0"
+      ],
+      "code": 0
+    },
+    {
+      "tool": "dskutil",
+      "args": [
+        "-type",
+        "tele",
+        "test-input/OSMO-EMU.TD0"
+      ],
+      "code": 0
+    },
+    {
+      "tool": "dskid",
+      "args": [
+        "-type",
+        "tele",
+        "test-input/OSMOS-DD.TD0"
+      ],
+      "code": 0
+    },
+    {
+      "tool": "dskscan",
+      "args": [
+        "-type",
+        "tele",
+        "-last",
+        "2",
+        "test-input/OSMOS-DD.TD0"
+      ],
+      "code": 0
+    },
+    {
+      "tool": "dskutil",
+      "args": [
+        "-type",
+        "tele",
+        "test-input/OSMOS-DD.TD0"
+      ],
+      "code": 0
+    },
+    {
+      "tool": "dskid",
+      "args": [
+        "-type",
+        "dsk",
+        "test-input/ampro200-independent.dsk"
+      ],
+      "code": 0
+    },
+    {
+      "tool": "dsktrans",
+      "args": [
+        "-itype",
+        "dsk",
+        "-otype",
+        "imd",
+        "test-input/ampro200-independent.dsk",
+        "/tmp/tmpwgdrnsfq/round trip.imd"
+      ],
+      "code": 0
+    },
+    {
+      "tool": "dskid",
+      "args": [
+        "-type",
+        "imd",
+        "/tmp/tmpwgdrnsfq/round trip.imd"
+      ],
+      "code": 0
+    },
+    {
+      "tool": "dsktrans",
+      "args": [
+        "-itype",
+        "imd",
+        "-otype",
+        "raw",
+        "/tmp/tmpwgdrnsfq/round trip.imd",
+        "/tmp/tmpwgdrnsfq/round trip.raw"
+      ],
+      "code": 0
+    },
+    {
+      "tool": "dsktrans",
+      "args": [
+        "-itype",
+        "raw",
+        "-format",
+        "ampro200",
+        "-otype",
+        "imd",
+        "/tmp/tmpwgdrnsfq/round trip.raw",
+        "/tmp/tmpwgdrnsfq/from raw.imd"
+      ],
+      "code": 0
+    },
+    {
+      "tool": "dsktrans",
+      "args": [
+        "-itype",
+        "imd",
+        "-otype",
+        "raw",
+        "/tmp/tmpwgdrnsfq/from raw.imd",
+        "/tmp/tmpwgdrnsfq/from raw.raw"
+      ],
+      "code": 0
+    },
+    {
+      "tool": "dskid",
+      "args": [
+        "-type",
+        "tele",
+        "/tmp/tmpwgdrnsfq/absent.td0"
+      ],
+      "code": 1
+    }
+  ]
+}
