@@ -7,7 +7,7 @@ New cpmimage application, helper integration, broker, tests and packaging code i
 | Component | Version | Treatment |
 |---|---|---|
 | cpmtools | 2.23 | GPL-3.0-or-later; helper links internal filesystem/device objects |
-| libdsk | 1.4.2 | Library-GPL-2.0-or-later and other retained source notices; combined helper is GPL3+ |
+| libdsk | 1.5.22 | Library-GPL-2.0-or-later and other retained source notices; combined helper is GPL3+ |
 | Qt Core/Gui/Widgets | 6.12.0 qualification builds | Shared LGPL3 libraries with upstream third-party terms; Qt Test is development-only |
 | CPython | 3.13.17 packages | PSF/historical and embedded-component terms, including HACL/mimalloc |
 | LLVM-MinGW/MinGW/libffi | Windows C helper/runtime inputs | Original notices retained; no LLVM C++ runtime DLL is required by the helper |
@@ -15,7 +15,7 @@ New cpmimage application, helper integration, broker, tests and packaging code i
 
 The cpmtools 2.23 LibDsk backend carries `cpmtools-2.23-raw-linear-order.patch`, derived from CPMArchives/rcpm-cpmsim commit `d0e08be`. It prevents implicit RAW boot-sector probing from selecting unrelated side ordering. It remains a local correction with no upstream submission as of 2026-11-19. Explicit LibDsk formats remain supported. See [RAW geometry review](RAW_GEOMETRY_REVIEW.md).
 
-The cpmtools/libdsk bridge patch has a dated modification notice and is included in `packaging/source`. The LibDsk 1.4.2 TeleDisk reader carries a local patch for CRC validation and checked sector inventory. The v0.2 macOS build recipe additionally backports upstream Qt commit `b74d6cb3c5e8418602494ae549b60839d88ef858` for QTBUG-149612; its original author/review metadata and regression test are retained in `packaging/source/qtbase-6.12.0-cocoa-accessibility.patch`, and generated macOS notices identify this modification. The process boundary does not remove copyleft obligations from the linked GPL helper.
+The cpmtools/libdsk bridge patch has a dated modification notice and is included in `packaging/source`. The LibDsk 1.5.22 TeleDisk reader carries a ported local patch for CRC validation and checked sector inventory. The v0.2 macOS build recipe additionally backports upstream Qt commit `b74d6cb3c5e8418602494ae549b60839d88ef858` for QTBUG-149612; its original author/review metadata and regression test are retained in `packaging/source/qtbase-6.12.0-cocoa-accessibility.patch`, and generated macOS notices identify this modification. The process boundary does not remove copyleft obligations from the linked GPL helper.
 
 `licenses/third-party` preserves the assembled upstream texts, copyright notices, Qt attribution records, cpmtools local-change notice, CPython notices, MinGW notices, and Microsoft terms. This is deliberately a conservative superset of upstream attributions. `packaging/scripts/notices.py` regenerates product notices from the exact pinned source trees. Platform binaries, toolchains and downloaded dependency archives are not committed.
 

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #pragma once
 #include "window.h"
+#include "build_info.h"
 #include "image_comparison.h"
 #include "disk_format_editor.h"
 #include <QMessageBox>
@@ -91,7 +92,7 @@ public:
             tabs->widget(index)->close();
         });
         resize(620, 640);
-        setWindowTitle("CP/M Image Workbench");
+        setWindowTitle(workbenchWindowTitle());
     }
 
     ~Workspace() override {
@@ -117,7 +118,9 @@ public:
         page->findChild<QWidget *>("imageName")->hide();
         tabs->setCurrentIndex(tabs->addTab(page, "Untitled"));
         connect(page, &QWidget::windowTitleChanged, this, [this, page](const QString &title) {
-            tabs->setTabText(tabs->indexOf(page), title.section(" — ", 1));
+            const auto prefix = workbenchWindowTitle() + " — ";
+            tabs->setTabText(tabs->indexOf(page), title.startsWith(prefix) ?
+                            title.mid(prefix.size()) : QString("Untitled"));
         });
         connect(page, &Window::comparisonAvailabilityChanged, this, [this] { updateCompareAction(); });
         connect(page, &Window::sessionClosed, this, [this, page] {

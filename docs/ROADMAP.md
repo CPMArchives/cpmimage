@@ -1,11 +1,12 @@
-# CP/M Image — Development Roadmap
+# CP/M Image Workbench — Development Roadmap
 
-**Status:** Approved development sequence, reconciled with Engineering Specification 1.0  
-**Project:** CPMArchives/cpmimage  
-**Roadmap through:** v2.0\
+**Status:** Released baseline through v2.1; v2.2 in progress; post-v2.2 milestones prepared for review\
+**Project:** CPMArchives/cpmimage\
+**Roadmap through:** v3.0, with Recovery Projects agreed as its direction\
+**Current reconciliation:** December 1, 2026\
 **Original 1.0 roadmap date:** November 14, 2026
 
-This roadmap records the implementation sequence and acceptance criteria for CP/M Image 1.0, the subsequent milestones through v1.3, and the approved development sequence from v1.4 through v2.0. The [Engineering Specification](ENGINEERING_SPEC.md) is authoritative for product behavior, architecture, compatibility, and scope. Milestone assignments do not authorize changes outside their stated scope.
+This roadmap retains the historical development checkpoints, records the current v2.2 release work, and assigns the remaining backlog to milestones v2.3–v2.7. The [Engineering Specification](ENGINEERING_SPEC.md) governs product behavior and safety. Historical v1.4–v1.8 checkpoints were incorporated into v2.0 rather than implying separate releases. Later milestone implementation and release publication require their own review.
 
 ## Baseline — v0.2
 
@@ -191,6 +192,8 @@ See the [published v1.3 release and downloads](https://github.com/CPMArchives/cp
 
 ## v2.0 — Automated Disk Analysis & Recovery Assistance
 
+**Status:** Released.
+
 - Extend existing format identification with deeper validation against available container metadata, geometry, sector mapping, directory entries, extent consistency, and allocation evidence.
 - When the catalogue yields no plausible match, search a bounded set of CP/M 2.2 allocation, directory, reservation, and skew parameters. Draft definitions require a populated directory and a clean consistency check. Review them in the Disk Format Editor before saving or selecting one. Initially, search uses the qualified standard DSK layout, supported single-sided TD0 inventory, or the selected geometry of a working image. An external RAW file's length alone does not establish its track geometry.
 - Automate filesystem analysis and comparison of related images. Explain inconsistencies, distinguish likely format mismatches from filesystem damage where evidence permits, and identify differences, duplicate contents, and potentially more complete or reliable copies.
@@ -204,7 +207,7 @@ See the [published v1.3 release and downloads](https://github.com/CPMArchives/cp
 
 ## v2.1 — Recovery from Image Comparisons and Disk Utilities
 
-Development remains paused at v2.0. This milestone has no scheduled implementation start or release date.
+**Status:** Released. Read-only comparison recovery, bundled CLI suites, the ImageDisk inspector summary and IMD header timestamp are delivered. Physical comparison is assigned to v2.3.
 
 ### Read-only recovery from image comparisons
 
@@ -219,22 +222,94 @@ Batch recovery, transfers back into an image, automatic selection of a preferred
 1. Bundle Howard Harte’s six ImageDisk utilities and expose them through the existing headless dispatcher as `cpmwb /imda`, `/imdchk`, `/imdu`, `/imdcmp`, `/bin2imd`, and `/imdv`. Pin the upstream revisions, include license notices, and verify argument, stream, and exit-status passthrough on all five release targets, including interactive IMDV. Document that CLI editing operates directly on the supplied files. Bundle the LibDsk 1.4.2 command-line utilities from the pinned source alongside ImageDisk and cpmtools. Dispatch under the original utility names, including `cpmwb /dskid -type tele disk.td0`. Verify that a packaged build identifies a representative TeleDisk image and that the original utility arguments, standard streams, and exit status pass through without opening the GUI. Include the LibDsk notices and corresponding source.
 2. Review GUI integration separately from CLI packaging. Integrate qualified capabilities where they fill a Workbench gap. Start with an IMDA-style Physical Disk Inspector summary of required cylinders and heads, recorded modes and data rates, and an explicitly labeled maximum-track estimate. Evaluate physical IMD comparison as a complement to filesystem comparison. Keep LibDsk responsible for ordinary IMD I/O and retain existing validation and Save/Discard safeguards.
 
-## Next release — RAW geometry correctness
+## v2.2 — Dependency alignment and TD0 reliability
 
-- Include the cpmtools 2.23 RAW geometry correction from the RCP/M investigation. Prevent implicit LibDsk boot-sector probing from changing RAW side ordering while preserving explicit LibDsk formats.
-- Rebuild affected standalone cpmtools from the corrected source and verify the synthetic extraction and write/read regressions in the release packages. See [investigation and validation](RAW_GEOMETRY_REVIEW.md).
+**Status:** In progress; release only after upgrade qualification and maintainer review.
 
-## Scope deferred from v1.0
+- Upgrade both the internal helper and bundled LibDsk CLI utilities to pinned LibDsk 1.5.22. Port Workbench's checked TD0 inventory and read-only inspection without losing original sector evidence or weakening verified-import checks.
+- Preserve explicitly selected IMD modes when writing through the newer backend. Keep ordinary image opening, extraction, editing, controlled repairs, Save and Discard functional.
+- Include the merged read-only TD0 inspection, macOS library-relocation correction, and cpmtools RAW geometry correction. Distinguish capture errors, archive checksum failures and unsupported layouts in diagnostics.
+- Retain `cpmwb /utility` dispatch and existing launch scripts such as `wb /cpmls`. Update notices, corresponding source and dependency versions together.
 
-- Graphical `fsck.cpm`-style consistency checking and controlled repair are scheduled for v1.8.
-- Graphical `fsed.cpm`-style filesystem structure/sector editing.
-- Low-level track/sector and flux editing.
-- Filesystem-level comparison is scheduled for v1.7, with automated comparison and candidate disk-definition reconstruction in v2.0. Image merging remains deferred.
-- Physical floppy-drive access.
+**Acceptance:** All five release targets pass packaged CLI/stream/exit-status checks, the RT-60A, OSMO-EMU and OSMOS-DD checks, independent extraction/round-trip checks and applicable GUI/helper regressions. Sources remain unchanged during inspection. The macOS preview receives maintainer review. Review all five packages, corresponding source, checksums and release notes before tagging or publishing.
 
-Editable Image Properties remains exploratory work. Future design shall distinguish reinterpreting existing image bytes, changing image contents or metadata through the working-image and Save workflow, and authoring new reusable disk definitions.
+## Post-v2.2 sequence
 
-The existing cpmtools CLI executables, including `fsck.cpm` and `fsed.cpm`, remain accessible in v1.0 headless mode.
+The following milestones turn the remaining backlog into an ordered plan. They have no promised dates. Review the design and acceptance fixtures at each milestone's start; a roadmap assignment is not permission to begin implementation. Keep each release independently useful and review it before publishing.
+
+| Milestone | User outcome | Dependencies |
+| --- | --- | --- |
+| v2.3 | Explain physical differences between related images | Qualified v2.2 reader and retained source evidence |
+| v2.4 | Open more multi-sided/nonstandard layouts without manual mapping files | v2.2 safety baseline; use v2.3 comparison fixtures for verification |
+| v2.5 | Recover reviewed batches and transfer chosen copies into working images | Existing Compare Images recovery; v2.4 only for newly supported layouts |
+| v2.6 | Apply additional repairs supported by specific evidence | Existing repair-plan/reference workflow; v2.5 recovery where needed |
+| v2.7 | Export reusable Amstrad definitions without hidden dependencies | Existing format editor and sidecar validation |
+
+### v2.3 — Read-only physical image comparison
+
+- Add physical comparison alongside the existing filesystem comparison. Start with qualified IMD and TD0 inputs, identifying the container/layout coverage explicitly.
+- Compare track/head inventory, sector IDs, sizes, recorded order, recording modes and rates, available payload bytes, and recorded missing/error states. Distinguish an absent record, an unreadable payload, different bytes and unavailable metadata.
+- Preserve the difference between original capture observations and the current working image. Join sectors only by unambiguous addresses; retain duplicates and explain ambiguous matches.
+- Navigate from differences to both source inspectors and read-only hex views. Use the bundled ImageDisk comparison utility as an independent check where its semantics and input formats apply.
+
+**Acceptance:** Known-equal, reordered, changed-byte, missing-sector, duplicate-ID, mixed-mode and capture-error fixtures produce deterministic, explained differences. Equal filesystem contents with different physical layouts remain distinguishable. Independent comparisons agree within their stated coverage. Both sources, open working images and unsaved edits remain unchanged. Run focused tests on all five targets.
+
+**Boundary:** Comparison proposes no merge and performs no repairs or physical writes.
+
+### v2.4 — Broader verified container mapping
+
+- Extend automatic mapping to explicitly qualified multi-sided and noncanonical layouts, starting with IMD and TD0. Add other existing containers only when covered by equivalent evidence and fixtures.
+- Account for side ordering, non-one-based IDs, sector order/skew, track-specific exceptions, sparse tracks and mixed sector sizes. Keep unsupported or ambiguous layouts inspectable without guessing an editable mapping.
+- Explain the evidence for each proposed mapping and retain explicit mapping profiles for cases that cannot be established automatically. Apply filesystem skew exactly once.
+- Permit editing and container output only for layouts whose complete mapping and reverse mapping have been verified.
+
+**Acceptance:** For every added layout, independently extracted file bytes match, mapped RAW bytes match an independent oracle, and supported Save/reopen and reverse conversions preserve the required bytes and metadata. Negative and ambiguous fixtures remain read-only or require an explicit profile. Test Save, Discard and original-source preservation on all five targets.
+
+### v2.5 — Reviewed batch recovery
+
+- Extend Compare Images recovery from one selected copy to a reviewed batch. Show each source image, user area, readability, size, attributes and content differences before export or transfer.
+- Let the user choose each source copy explicitly. Export through existing filename translation/conflict handling, or import chosen complete copies into a private working image using existing import validation.
+- Preserve stored bytes by default. Report incomplete reads without publishing partial files or inventing missing bytes. Handle cancellation and conflicts truthfully, including already completed operations.
+
+**Acceptance:** Known-good/damaged pairs and two readable-but-different copies produce exactly the user-selected bytes. Test repeated filenames across user areas, destination collisions, cancellation, partial failures and unsaved destination edits. Source images remain unchanged; changes to a destination image require Save and are reversible through Discard. Verify all five targets.
+
+**Boundary:** No automatic preferred-copy selection, automatic image merge or speculative reconstruction.
+
+### v2.6 — Additional evidence-based repair operations
+
+- Review additional repair classes against real and synthetic findings. Admit an operation only when its exact byte effects, preconditions and verification can be specified; otherwise retain an explanatory finding and recovery guidance.
+- Extend existing repair plans and reference-image comparison with per-operation evidence, before/after values, affected structures, assumptions and source/revision fingerprints.
+- Require explicit approval, revalidate the evidence immediately before applying, change only the private working image, and rerun relevant checks afterward.
+- Keep ambiguous shared-block ownership and uncertain file contents outside automatic repair unless independent evidence resolves the ambiguity.
+
+**Acceptance:** Each admitted repair has positive, ambiguous, stale-evidence and negative fixtures plus independent before/after byte checks. Save/reopen, Discard, declined approval and interrupted/failed application preserve the documented state. Run the qualified operations across all five targets. Approval of this milestone does not pre-approve an unspecified repair class.
+
+### v2.7 — Standalone Amstrad disk-definition interchange
+
+- Finish the deferred generation of standalone cpmtools-compatible definitions for supported boot-derived Amstrad layouts.
+- Resolve all significant geometry, reservation, allocation and translation parameters; explain cases whose boot information is incomplete or contradictory.
+- Review generated definitions in the existing editor. Preserve existing explicit Save/Save As sidecar rules and never create sidecars merely by inspecting an image.
+
+**Acceptance:** Independent, unmodified cpmtools can parse the exported definition and extract the same file bytes without relying on Workbench's bundled catalogue or implicit boot probing. Conflicting and insufficient boot metadata are diagnosed rather than silently guessed. Verify source preservation and sidecar publication/cancellation behavior on all five targets.
+
+## v3.0 — Recovery Projects
+
+**Status:** Agreed roadmap direction, confirmed December 1, 2026. Detailed design and implementation require separate review after the v2.x recovery milestones.
+
+**Product goal:** Make recovery repeatable, understandable and easy to resume. Preserve the whole investigation—comparisons, findings, decisions and file provenance—so Workbench provides a coherent recovery workflow beyond individual command-line operations.
+
+Bring related images, selected definitions/mappings, comparisons, findings and recovery decisions into a persistent project. Let users resume an investigation, revalidate source hashes, review a recovery plan, and trace each recovered file back to its source image, user area and evidence. Export a reviewed recovery result with a report of decisions and unresolved limitations.
+
+A future design review must specify project storage/versioning, source identity and external-change handling, the treatment of unsaved working images, privacy in exported reports, and interruption/recovery behavior. Acceptance must include reproducible recovery from multiple sources, source preservation, provenance for each recovered item, stale-source detection and safe resume across all supported platforms. This milestone does not authorize automatic preferred-copy selection, speculative reconstruction or automatic merging.
+
+## Longer-term backlog — no assigned release
+
+- Graphical filesystem/sector editing beyond the approved evidence-based repairs. Existing read-only hex views remain available.
+- Physical image merging and speculative reconstruction of incomplete data.
+- Physical floppy-drive access, low-level track editing and flux editing.
+- Editable Image Properties, with a design that distinguishes reinterpretation, working-image modification and reusable disk-definition authoring.
+
+These items need separate scope and safety/design review before milestone assignment. Batch text-export conversion is already delivered and is not deferred work. Graphical filesystem checking, limited controlled repairs, filesystem comparison and candidate diskdefs are also delivered; future milestones extend them rather than reintroduce them.
 
 ## Engineering controls
 

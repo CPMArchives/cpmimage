@@ -1,0 +1,28 @@
+Usage: /tmp/cpmwb-v22-review/CPMImageWorkbench.app/Contents/MacOS/cpmwb [options] [image…]
+Browse and edit CP/M disk images
+
+Options:
+  -h, --help          Displays help on commandline options.
+  --help-all          Displays help, including generic Qt options.
+  --root <path>       Feasibility directory
+  --python <path>     Python 3 executable override
+  --helper <path>     Read-only native helper executable
+  --image <path>      Open an image at startup
+  --format <name>     Disk definition for subsequent startup images
+  --container <type>  Startup image container
+  --diagnostics       Report package runtime paths and build information
+  --diskdefs <path>   Use an external disk-definition catalogue
+
+Arguments:
+  image               Disk images to open in order
+
+cpmtools         libdsk          ImageDisk
+--------         ------          ---------
+wb /cpmchattr    wb /apriboot    wb /bin2imd
+wb /cpmchmod     wb /dskdump     wb /imda
+wb /cpmcp        wb /dskform     wb /imdchk
+wb /cpmls        wb /dskid       wb /imdu
+wb /cpmrm        wb /dskscan     wb /imdv
+wb /fsck.cpm     wb /dsktrans    wb /imdcmp
+wb /fsed.cpm     wb /dskutil
+wb /mkfs.cpm     wb /md3serial

@@ -1,0 +1,282 @@
+{
+  "ok": true,
+  "checks": 32,
+  "results": [
+    {
+      "tool": "dskid",
+      "args": [
+        "-version"
+      ],
+      "code": 0
+    },
+    {
+      "tool": "dskid",
+      "args": [
+        "-types"
+      ],
+      "code": 0
+    },
+    {
+      "tool": "dskscan",
+      "args": [
+        "-version"
+      ],
+      "code": 0
+    },
+    {
+      "tool": "dskscan",
+      "args": [
+        "-types"
+      ],
+      "code": 0
+    },
+    {
+      "tool": "dskdump",
+      "args": [
+        "-version"
+      ],
+      "code": 0
+    },
+    {
+      "tool": "dskdump",
+      "args": [
+        "-types"
+      ],
+      "code": 0
+    },
+    {
+      "tool": "dsktrans",
+      "args": [
+        "-version"
+      ],
+      "code": 0
+    },
+    {
+      "tool": "dsktrans",
+      "args": [
+        "-types"
+      ],
+      "code": 0
+    },
+    {
+      "tool": "dskutil",
+      "args": [
+        "-version"
+      ],
+      "code": 0
+    },
+    {
+      "tool": "dskutil",
+      "args": [
+        "-types"
+      ],
+      "code": 0
+    },
+    {
+      "tool": "dskform",
+      "args": [
+        "-version"
+      ],
+      "code": 0
+    },
+    {
+      "tool": "dskform",
+      "args": [
+        "-types"
+      ],
+      "code": 0
+    },
+    {
+      "tool": "apriboot",
+      "args": [
+        "-version"
+      ],
+      "code": 0
+    },
+    {
+      "tool": "apriboot",
+      "args": [
+        "-types"
+      ],
+      "code": 0
+    },
+    {
+      "tool": "md3serial",
+      "args": [
+        "-version"
+      ],
+      "code": 0
+    },
+    {
+      "tool": "md3serial",
+      "args": [
+        "-types"
+      ],
+      "code": 0
+    },
+    {
+      "tool": "dskid",
+      "args": [
+        "-type",
+        "tele",
+        "/tmp/cpmwb-libdsk1522/test-input/RT-60A.TD0"
+      ],
+      "code": 0
+    },
+    {
+      "tool": "dskscan",
+      "args": [
+        "-type",
+        "tele",
+        "-last",
+        "27",
+        "/tmp/cpmwb-libdsk1522/test-input/RT-60A.TD0"
+      ],
+      "code": 0
+    },
+    {
+      "tool": "dskutil",
+      "args": [
+        "-type",
+        "tele",
+        "/tmp/cpmwb-libdsk1522/test-input/RT-60A.TD0"
+      ],
+      "code": 0
+    },
+    {
+      "tool": "dskid",
+      "args": [
+        "-type",
+        "tele",
+        "/tmp/cpmwb-libdsk1522/test-input/OSMO-EMU.TD0"
+      ],
+      "code": 0
+    },
+    {
+      "tool": "dskscan",
+      "args": [
+        "-type",
+        "tele",
+        "-last",
+        "5",
+        "/tmp/cpmwb-libdsk1522/test-input/OSMO-EMU.TD0"
+      ],
+      "code": 0
+    },
+    {
+      "tool": "dskutil",
+      "args": [
+        "-type",
+        "tele",
+        "/tmp/cpmwb-libdsk1522/test-input/OSMO-EMU.TD0"
+      ],
+      "code": 0
+    },
+    {
+      "tool": "dskid",
+      "args": [
+        "-type",
+        "tele",
+        "/tmp/cpmwb-libdsk1522/test-input/OSMOS-DD.TD0"
+      ],
+      "code": 0
+    },
+    {
+      "tool": "dskscan",
+      "args": [
+        "-type",
+        "tele",
+        "-last",
+        "2",
+        "/tmp/cpmwb-libdsk1522/test-input/OSMOS-DD.TD0"
+      ],
+      "code": 0
+    },
+    {
+      "tool": "dskutil",
+      "args": [
+        "-type",
+        "tele",
+        "/tmp/cpmwb-libdsk1522/test-input/OSMOS-DD.TD0"
+      ],
+      "code": 0
+    },
+    {
+      "tool": "dskid",
+      "args": [
+        "-type",
+        "dsk",
+        "/tmp/cpmwb-libdsk1522/test-input/ampro200-independent.dsk"
+      ],
+      "code": 0
+    },
+    {
+      "tool": "dsktrans",
+      "args": [
+        "-itype",
+        "dsk",
+        "-otype",
+        "imd",
+        "/tmp/cpmwb-libdsk1522/test-input/ampro200-independent.dsk",
+        "/var/folders/_y/ygm8jl_s4rschk20rz6zzy4m0000gn/T/tmpi7d09110/round trip.imd"
+      ],
+      "code": 0
+    },
+    {
+      "tool": "dskid",
+      "args": [
+        "-type",
+        "imd",
+        "/var/folders/_y/ygm8jl_s4rschk20rz6zzy4m0000gn/T/tmpi7d09110/round trip.imd"
+      ],
+      "code": 0
+    },
+    {
+      "tool": "dsktrans",
+      "args": [
+        "-itype",
+        "imd",
+        "-otype",
+        "raw",
+        "/var/folders/_y/ygm8jl_s4rschk20rz6zzy4m0000gn/T/tmpi7d09110/round trip.imd",
+        "/var/folders/_y/ygm8jl_s4rschk20rz6zzy4m0000gn/T/tmpi7d09110/round trip.raw"
+      ],
+      "code": 0
+    },
+    {
+      "tool": "dsktrans",
+      "args": [
+        "-itype",
+        "raw",
+        "-format",
+        "ampro200",
+        "-otype",
+        "imd",
+        "/var/folders/_y/ygm8jl_s4rschk20rz6zzy4m0000gn/T/tmpi7d09110/round trip.raw",
+        "/var/folders/_y/ygm8jl_s4rschk20rz6zzy4m0000gn/T/tmpi7d09110/from raw.imd"
+      ],
+      "code": 0
+    },
+    {
+      "tool": "dsktrans",
+      "args": [
+        "-itype",
+        "imd",
+        "-otype",
+        "raw",
+        "/var/folders/_y/ygm8jl_s4rschk20rz6zzy4m0000gn/T/tmpi7d09110/from raw.imd",
+        "/var/folders/_y/ygm8jl_s4rschk20rz6zzy4m0000gn/T/tmpi7d09110/from raw.raw"
+      ],
+      "code": 0
+    },
+    {
+      "tool": "dskid",
+      "args": [
+        "-type",
+        "tele",
+        "/var/folders/_y/ygm8jl_s4rschk20rz6zzy4m0000gn/T/tmpi7d09110/absent.td0"
+      ],
+      "code": 1
+    }
+  ]
+}

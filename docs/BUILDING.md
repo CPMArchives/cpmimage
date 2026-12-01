@@ -94,7 +94,7 @@ python3 packaging/scripts/check-package.py /absolute/path/to/packaged-executable
 
 Repeat after moving the whole bundle to a path containing spaces/Unicode and hiding developer runtime prefixes. The checker removes developer search paths, poisons Python environment variables, checks exact exports, no overwrite, rapid exports and source/package immutability. It uses the actual package's broker/helper/private interpreter.
 
-After committing reviewed source, `archive-review.py --source-only` creates the source companion from tracked source plus the four verified cpmtools/libdsk/Qt/Python archives. It rejects a dirty tracked tree. Available runtime configuration/SBOM records are included. Without `--source-only`, collect all three platform product directories under `packaging/dist` first; the script also archives them and writes SHA256SUMS. ZIP creation preserves framework symlinks and executable permissions.
+After committing reviewed source, `archive-review.py --source-only` creates the source companion from tracked source plus the pinned cpmtools/LibDsk/Qt/Python and disk-utility source archives. It rejects a dirty tracked tree. Available runtime configuration/SBOM records are included. Without `--source-only`, collect all five platform product directories under `packaging/dist` first; the script also archives them and writes SHA256SUMS. ZIP creation preserves framework symlinks and executable permissions.
 
 Do not distribute binaries without that matching companion and the generated notices. Developer toolchains remain excluded. This milestone does not implement a public release, CI matrix, installer, signing identity, or notarization workflow.
 
@@ -105,8 +105,9 @@ Fetch the pinned ImageDisk, libimd, and PDCursesMod sources with
 Include these archives in the corresponding-source companion.
 
 Build the LibDsk tools with `sh packaging/scripts/build-libdsk-utilities.sh`
-(using the absolute script path from inside an extracted LibDsk 1.4.2 tree).
-The build uses the same TD0 patch as the helper and links LibDsk statically.
+(using the absolute script path from inside an extracted LibDsk 1.5.22 tree).
+CLI tools link LibDsk 1.5.22 statically, with the same checked-inventory and
+Windows callback-compatibility patches as the internal helper.
 Apply the existing macOS configure patch or copy the newer cpmtools
 `config.guess` and `config.sub` as needed for the host. For Windows, use the
 same LLVM-MinGW compiler and configure host arguments as the helper build.
@@ -135,3 +136,23 @@ Run the focused relocation regression with
 small helper and CLI executables, removes their original library build
 folder, and verifies both run using the bundled library. It also checks that
 the audit rejects the original dependencies and a missing bundled library.
+
+## Version and build identification
+
+About CP/M Image Workbench shows the application version, build date in UTC,
+source commit, operating system, build/runtime architectures, Qt and bundled
+cpmtools/LibDsk/ImageDisk revisions. Copy Details copies the same text. Qt places
+About in the application menu on macOS and Help on Windows/Linux.
+
+CMake defaults to version 2.2 and channel Preview. Preview window titles include
+`v2.2 Preview`; release titles retain the normal application name. The build
+channel is independent of `CMAKE_BUILD_TYPE`: an optimized build can still be a
+preview. A checkout supplies its commit automatically and marks local edits as
+`-modified`. Source exports without an explicit commit display `unknown (source
+export)` rather than claiming a revision.
+
+For a release, build from the approved clean commit and configure with
+`-DCPMWB_VERSION=2.2 -DCPMWB_BUILD_CHANNEL=Release`. When building an exported
+source tree, also supply `-DCPMWB_BUILD_COMMIT=<full-approved-commit>`.
+Unidentified or modified source identifiers are rejected for the Release channel.
+`--diagnostics` reports the same compiled version/channel/commit/build date.

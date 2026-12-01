@@ -24,7 +24,7 @@ def dependencies(path):
 
 
 def relocate_dependencies(app):
-    library = app / 'Contents/Frameworks/libdsk.3.dylib'
+    library = app / 'Contents/Frameworks/libdsk.5.dylib'
     if not library.is_file():
         raise RuntimeError(f'Missing bundled library: {library}')
     for path in binaries(app):
@@ -33,14 +33,14 @@ def relocate_dependencies(app):
             if rpath.startswith('/'):
                 subprocess.run(['install_name_tool', '-delete_rpath', rpath, str(path)], check=True)
         for dependency in dependencies(path):
-            if Path(dependency).name != 'libdsk.3.dylib' or path == library:
+            if Path(dependency).name != 'libdsk.5.dylib' or path == library:
                 continue
             relative = os.path.relpath(library, path.parent)
             target = '@loader_path/' + relative
             if dependency != target:
                 subprocess.run(['install_name_tool', '-change', dependency,
                                 target, str(path)], check=True)
-    subprocess.run(['install_name_tool', '-id', '@rpath/libdsk.3.dylib',
+    subprocess.run(['install_name_tool', '-id', '@rpath/libdsk.5.dylib',
                     str(library)], check=True)
 
 

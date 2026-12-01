@@ -1,0 +1,203 @@
+--- a/lib/drvtele.c
++++ b/lib/drvtele.c
+@@ -272,7 +272,7 @@
+ 
+ 
+ /* Open a Teledisk file and load it into the blockstore */
+-dsk_err_t tele_open(DSK_DRIVER *s, const char *filename,
++static dsk_err_t wb_tele_open(DSK_DRIVER *s, const char *filename,
+ 		DSK_REPORTFUNC diagfunc)
+ {
+ 	dsk_err_t err;
+@@ -909,7 +909,7 @@
+ 
+ 
+ /* Convert LDBS blockstore to TD0 file */
+-dsk_err_t tele_close(DSK_DRIVER *s)
++static dsk_err_t wb_tele_close(DSK_DRIVER *s)
+ {
+ 	dsk_err_t err;
+ 	size_t len;
+@@ -1216,3 +1216,5 @@
+ 
+ 
+ 
++
++#include "wbtele.h"
+--- a/lib/drvtele.h
++++ b/lib/drvtele.h
+@@ -68,6 +68,8 @@
+ 	char 		*tele_filename;
+ 	TELE_HEADER	tele_head;	
+ 	FILE		*tele_fp;
++	FILE *wb_snapshot;
++	dsk_err_t wb_strict_error;
+ 
+ 	/* Stats used when saving */
+ 	unsigned tele_fm;	/* Number of FM tracks */
+--- /dev/null
++++ b/lib/wbtele.h
+@@ -0,0 +1,163 @@
++/* Workbench, 2026-12-01. Port of the checked inventory from the 1.4.2
++ * Workbench patch to LibDsk 1.5.22. Library-GPL-2.0-or-later.
++ * Retain original sector evidence before LDBS normalizes the source. */
++/* The broker's isolated helper processes one request at a time. Ordinary CLI
++ * opens keep upstream behavior, including layouts beyond Workbench's limits. */
++static int wb_checked_open;
++extern void updt_crc(unsigned short *, unsigned char *, unsigned short);
++
++static dsk_err_t wb_read(FILE *in, void *buf, size_t size)
++{
++    return fread(buf, 1, size, in) == size ? DSK_ERR_OK : DSK_ERR_BADFMT;
++}
++
++static dsk_err_t wb_td0_inventory(const char *filename, FILE *out, dsk_err_t *strict)
++{
++    FILE *in = fopen(filename, "rb");
++    unsigned char header[12], track[4], sh[6], packed[65535], sector[8192];
++    unsigned char seen_track[256][2] = {{0}};
++    unsigned long total = 0, records = 0, tracks = 0;
++    dsk_err_t error = DSK_ERR_OK;
++    unsigned sides;
++    *strict = DSK_ERR_OK;
++    if (!in) return DSK_ERR_NOTME;
++#define WB_REQUIRE(test, code) do { if (!(test)) { error = (code); goto done; } } while (0)
++    WB_REQUIRE(!wb_read(in, header, 12), DSK_ERR_NOTME);
++    WB_REQUIRE(!memcmp(header, "TD", 2), DSK_ERR_NOTME);
++    WB_REQUIRE(teledisk_crc(header, 10) == (header[10] | (header[11] << 8)), DSK_ERR_DATAERR);
++    sides = header[9];
++    WB_REQUIRE(!header[2] && sides >= 1 && sides <= 2, DSK_ERR_BADFMT);
++    if (header[7] & 0x80) {
++        unsigned length;
++        unsigned short crc;
++        WB_REQUIRE(!wb_read(in, header, 10), DSK_ERR_BADFMT);
++        length = header[2] | (header[3] << 8);
++        WB_REQUIRE(!wb_read(in, packed, length), DSK_ERR_BADFMT);
++        crc = teledisk_crc(header + 2, 8);
++        updt_crc(&crc, packed, length);
++        WB_REQUIRE(crc == (header[0] | (header[1] << 8)), DSK_ERR_DATAERR);
++    }
++    WB_REQUIRE(fwrite("TD02", 1, 4, out) == 4, DSK_ERR_SYSERR);
++    for (;;) {
++        unsigned count, cylinder, head, track_ok;
++        unsigned char ids[256] = {0};
++        WB_REQUIRE(!wb_read(in, track, 4), DSK_ERR_BADFMT);
++        count = track[0]; cylinder = track[1]; head = track[2] & 0x7f;
++        if (count == 255) { WB_REQUIRE(tracks, DSK_ERR_BADFMT); break; }
++        WB_REQUIRE(++tracks <= 512 && head < sides, DSK_ERR_BADFMT);
++        track_ok = (unsigned char)teledisk_crc(track, 3) == track[3];
++        if (!count || seen_track[cylinder][head]++) *strict = DSK_ERR_BADFMT;
++        if (!track_ok) *strict = DSK_ERR_DATAERR;
++        if (!count) {
++            unsigned char empty[] = {cylinder, head, cylinder, head, 0, 0, 0, 0, 0, track_ok, 0, 0};
++            WB_REQUIRE(fwrite(empty, 1, 12, out) == 12, DSK_ERR_SYSERR);
++        }
++        for (unsigned i = 0; i < count; ++i) {
++            unsigned size, flags, length = 0, check = 0;
++            WB_REQUIRE(!wb_read(in, sh, 6) && sh[3] <= 6, DSK_ERR_BADFMT);
++            size = 128U << sh[3]; flags = sh[4];
++            if (ids[sh[2]]++ || sh[0] != cylinder || sh[1] != head) *strict = DSK_ERR_BADFMT;
++            if (flags & 0x30) *strict = DSK_ERR_NODATA;
++            else {
++                unsigned char encoded_size[2];
++                unsigned n, pos = 1, written = 0;
++                WB_REQUIRE(!wb_read(in, encoded_size, 2), DSK_ERR_BADFMT);
++                n = encoded_size[0] | (encoded_size[1] << 8);
++                WB_REQUIRE(n && !wb_read(in, packed, n), DSK_ERR_BADFMT);
++                if (packed[0] == 0) {
++                    WB_REQUIRE(n == size + 1, DSK_ERR_BADFMT);
++                    memcpy(sector, packed + 1, size);
++                } else if (packed[0] == 1) {
++                    WB_REQUIRE(n == 5 && (unsigned)(packed[1] | (packed[2] << 8)) * 2 == size, DSK_ERR_BADFMT);
++                    for (unsigned j = 0; j < size; ++j) sector[j] = packed[3 + j % 2];
++                } else if (packed[0] == 2) {
++                    while (written < size) {
++                        unsigned type, num, pattern, output;
++                        WB_REQUIRE(pos + 2 <= n, DSK_ERR_BADFMT);
++                        type = packed[pos++]; num = packed[pos++];
++                        WB_REQUIRE(type <= 8 && num, DSK_ERR_BADFMT);
++                        pattern = type ? 1U << type : num;
++                        output = type ? pattern * num : num;
++                        WB_REQUIRE(pos + pattern <= n && output <= size - written, DSK_ERR_BADFMT);
++                        for (unsigned j = 0; j < output; ++j) sector[written + j] = packed[pos + j % pattern];
++                        pos += pattern; written += output;
++                    }
++                    WB_REQUIRE(pos == n, DSK_ERR_BADFMT);
++                } else { error = DSK_ERR_BADFMT; goto done; }
++                length = size;
++                check = (unsigned char)teledisk_crc(sector, size) == sh[5] ? 1 : 2;
++                if (check == 2 || flags & 0x46) *strict = DSK_ERR_DATAERR;
++            }
++            total += length;
++            WB_REQUIRE(total <= 128UL * 1024 * 1024 && ++records <= 65536, DSK_ERR_BADFMT);
++            unsigned char row[] = {cylinder, head, sh[0], sh[1], sh[2], size & 255, size >> 8,
++                                   flags, check, track_ok, length & 255, length >> 8};
++            WB_REQUIRE(fwrite(row, 1, 12, out) == 12 && (!length || fwrite(sector, 1, length, out) == length), DSK_ERR_SYSERR);
++        }
++    }
++done:
++    fclose(in);
++    return error;
++#undef WB_REQUIRE
++}
++
++/* Upstream still performs normal reads through LDBS; this preserves only the
++ * original archive evidence used by Workbench's separate read-only API. */
++dsk_err_t tele_open(DSK_DRIVER *s, const char *filename, DSK_REPORTFUNC report)
++{
++    DC_CHECK(s);
++    FILE *snapshot;
++    dsk_err_t error, strict;
++    if (!wb_checked_open) return wb_tele_open(s, filename, report);
++    snapshot = tmpfile();
++    if (!snapshot) return DSK_ERR_SYSERR;
++    error = wb_td0_inventory(filename, snapshot, &strict);
++    if (!error) error = wb_tele_open(s, filename, report);
++    if (error) { fclose(snapshot); return error; }
++    self->wb_snapshot = snapshot;
++    self->wb_strict_error = strict;
++    return DSK_ERR_OK;
++}
++
++dsk_err_t tele_close(DSK_DRIVER *s)
++{
++    DC_CHECK(s);
++    if (self->wb_snapshot) { fclose(self->wb_snapshot); self->wb_snapshot = NULL; }
++    return wb_tele_close(s);
++}
++
++dsk_err_t cpmimage_tele_inspect(DSK_DRIVER *s, FILE *out)
++{
++    DC_CHECK(s);
++    unsigned char buf[8192]; size_t size;
++    if (!self->wb_snapshot || fseek(self->wb_snapshot, 0, SEEK_SET)) return DSK_ERR_SYSERR;
++    while ((size = fread(buf, 1, sizeof(buf), self->wb_snapshot)))
++        if (fwrite(buf, 1, size, out) != size) return DSK_ERR_SYSERR;
++    return ferror(self->wb_snapshot) ? DSK_ERR_SYSERR : DSK_ERR_OK;
++}
++
++dsk_err_t cpmimage_tele_scan(DSK_DRIVER *s, FILE *out)
++{
++    DC_CHECK(s);
++    unsigned char row[12], payload[8192]; size_t size;
++    if (self->wb_strict_error) return self->wb_strict_error;
++    if (!self->wb_snapshot || fseek(self->wb_snapshot, 4, SEEK_SET)) return DSK_ERR_SYSERR;
++    while ((size = fread(row, 1, 12, self->wb_snapshot))) {
++        if (size != 12) return DSK_ERR_BADFMT;
++        unsigned length = row[10] | (row[11] << 8);
++        unsigned char record[] = {row[0], row[1], row[4], row[5], row[6]};
++        if (!length || length > sizeof(payload) || fread(payload, 1, length, self->wb_snapshot) != length) return DSK_ERR_BADFMT;
++        if (fwrite(record, 1, 5, out) != 5 || fwrite(payload, 1, length, out) != length) return DSK_ERR_SYSERR;
++    }
++    return ferror(self->wb_snapshot) ? DSK_ERR_SYSERR : DSK_ERR_OK;
++}
++
++/* Private single-command helper API: enable preflight before LDBS conversion. */
++dsk_err_t cpmimage_tele_open_checked(DSK_PDRIVER *s, const char *filename)
++{
++    dsk_err_t error;
++    wb_checked_open = 1;
++    error = dsk_open(s, filename, "tele", NULL);
++    wb_checked_open = 0;
++    return error;
++}

@@ -1,0 +1,31 @@
+--- a/lib/drvntwdm.c
++++ b/lib/drvntwdm.c
+@@ -119,7 +119,7 @@
+ }
+ 
+ 
+-dsk_err_t ntwdm_open(DSK_DRIVER *self, const char *filename)
++dsk_err_t ntwdm_open(DSK_DRIVER *self, const char *filename, DSK_REPORTFUNC report)
+ {
+ 	NTWDM_DSK_DRIVER *ntself;
+ 	HANDLE hdriver;
+@@ -180,7 +180,7 @@
+ /* For a floppy drive, opening it and creating it are the same thing */
+ dsk_err_t ntwdm_creat(DSK_DRIVER *self, const char *filename)
+ {
+-	return ntwdm_open(self, filename);
++	return ntwdm_open(self, filename, NULL);
+ }
+ 
+ 
+--- a/lib/drvntwdm.h
++++ b/lib/drvntwdm.h
+@@ -35,7 +35,7 @@
+ 	dsk_pcyl_t   nt_cylinder;
+ } NTWDM_DSK_DRIVER;
+ 
+-dsk_err_t ntwdm_open(DSK_DRIVER *self, const char *filename);
++dsk_err_t ntwdm_open(DSK_DRIVER *self, const char *filename, DSK_REPORTFUNC report);
+ dsk_err_t ntwdm_creat(DSK_DRIVER *self, const char *filename);
+ dsk_err_t ntwdm_close(DSK_DRIVER *self);
+ dsk_err_t ntwdm_read(DSK_DRIVER *self, const DSK_GEOMETRY *geom,

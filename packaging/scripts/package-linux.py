@@ -22,7 +22,7 @@ for group in ['platforms','xcbglintegrations','imageformats','platformthemes','s
   for name in ['libqxcb.so','libqoffscreen.so']:shutil.copy2(qt/'plugins/platforms'/name,out/'plugins/platforms'/name)
  elif (qt/'plugins'/group).exists():shutil.copytree(qt/'plugins'/group,out/'plugins'/group,symlinks=True)
 helper=ROOT/'prototype/build/helper-readonly';shutil.copy2(helper,out/'libexec/cpmimage-helper')
-for f in (ROOT/'prototype/build/deps/lib').glob('libdsk.so*'):
+for f in (ROOT/'prototype/build/deps/lib').glob('libdsk.so.5*'):
  if f.is_symlink(): (out/'lib'/f.name).symlink_to(os.readlink(f))
  else: shutil.copy2(f,out/'lib'/f.name)
 runtime=out/'runtime';(runtime/'bin').mkdir(parents=True);(runtime/'lib').mkdir()

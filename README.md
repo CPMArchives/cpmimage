@@ -4,9 +4,9 @@ CP/M Image Workbench is a graphical file manager for CP/M disk images on macOS, 
 
 Original app icon PNGs — [256 × 256](docs/assets/workbench-icons/cpm_workbench_256.png) · [512 × 512](docs/assets/workbench-icons/cpm_workbench_512.png) · [1024 × 1024](docs/assets/workbench-icons/cpm_workbench_1024.png)
 
-## Download v2.0
+## Download v2.2
 
-Get the five platform packages, corresponding source, and SHA-256 checksums from the [v2.0 release downloads](https://github.com/CPMArchives/cpmimage/releases/tag/v2.0#assets).
+Get the five platform packages, corresponding source, and SHA-256 checksums from the [v2.2 release downloads](https://github.com/CPMArchives/cpmimage/releases/tag/v2.2#assets).
 
 - **macOS ARM64 (Apple silicon)** — Open the DMG and drag **CPMImageWorkbench.app** to **Applications**.
 - **Windows ARM64 and x86-64** — Download and run the executable for your architecture.
@@ -31,6 +31,8 @@ The **Workbench** menu gives you access to disk analysis and recovery tools. To 
 - **Check Filesystem** reports inconsistencies and explains proposed repairs. Compare findings against a known-good image. Explicitly approved extent-bit repairs affect the working copy until you save. Findings such as shared blocks remain review-only.
 - View a sector in read-only hex from **Workbench → Physical Disk Inspector…**, or inspect the reserved system region from **Edit → View Reserved System Tracks…**.
 
+About CP/M Image Workbench reports the version, source revision, build date, platform, and bundled dependency versions. Use **Copy Details** when reporting a problem. It appears in the app menu on macOS and under Help on Windows/Linux.
+
 ## Disk Format Editor
 
 Open **File → Disk Format Editor…** or launch it from the format picker. Create a definition, duplicate a catalogue entry, or import a standalone `diskdefs` file. Validate the definition, check it against an image, then save it to the picker or export it as a standalone definition. Reopen an image to apply an updated definition.
@@ -49,7 +51,7 @@ See [CP/M Image Workbench Help](docs/HELP.md) for everyday workflows. The same g
 
 ## Command line
 
-In Workbench v2.0, run `cpmwb` with a utility selector. On macOS, use the executable inside the installed app:
+Run `cpmwb` with a utility selector. On macOS, use the executable inside the installed app:
 
 ```sh
 /Applications/CPMImageWorkbench.app/Contents/MacOS/cpmwb /cpmls -f ibm-3740 disk.raw
@@ -62,13 +64,13 @@ The v2.1 CLI also exposes the LibDsk tools (`/dsktrans`, `/dskform`,
 `/apriboot`) and Howard Harte’s ImageDisk tools (`/imda`, `/imdchk`,
 `/imdu`, `/imdcmp`, `/bin2imd`, and `/imdv`). Use
 `cpmwb /dskid -type tele disk.td0` to select the TeleDisk driver explicitly.
-LibDsk 1.4.2 accepts `-itype tele` but warns that it ignores that option and
-autodetects the image instead. Editing utilities write directly to the files you
+For `dskid`, use `-type`; the `-itype` input option belongs to conversion
+utilities such as `dsktrans`. Editing utilities write directly to the files you
 supply, outside the GUI’s Save and Discard workflow.
 
 ## Build and packaging
 
-CP/M Image Workbench uses Qt 6 Widgets and C++17, a separate Python broker, and a native helper built from pinned cpmtools 2.23 and LibDsk 1.4.2 sources. See the [build instructions](docs/BUILDING.md), [engineering specification](docs/ENGINEERING_SPEC.md), and [roadmap](docs/ROADMAP.md).
+CP/M Image Workbench uses Qt 6 Widgets and C++17, a separate Python broker, and a native helper built from pinned cpmtools 2.23 and LibDsk 1.5.22 sources for the upcoming v2.2 release. The published v2.1 packages retain their original dependency versions. See the [build instructions](docs/BUILDING.md), [engineering specification](docs/ENGINEERING_SPEC.md), and [roadmap](docs/ROADMAP.md).
 
 The committed fixtures are independently generated test data. Private VM state, downloaded dependencies, toolchain binaries, and generated application packages are excluded from Git. Redistributable binary packages include corresponding source and third-party notices.
 

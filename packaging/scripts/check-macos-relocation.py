@@ -10,7 +10,7 @@ with tempfile.TemporaryDirectory(prefix='cpmwb-relocation-') as temporary:
     folder = Path(temporary)
     build = folder / 'removed-build'
     build.mkdir()
-    library = build / 'libdsk.3.dylib'
+    library = build / 'libdsk.5.dylib'
     (build / 'lib.c').write_text('int probe(void) { return 42; }\n')
     (build / 'main.c').write_text('int probe(void); int main(void) { return probe() == 42 ? 0 : 1; }\n')
     subprocess.run(['cc', '-dynamiclib', str(build / 'lib.c'), '-install_name',

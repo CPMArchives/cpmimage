@@ -1,0 +1,47 @@
+test_clean_archive_retains_the_normal_format_picker (teledisk_inspection_check.TeleDiskInspectionCheck.test_clean_archive_retains_the_normal_format_picker) ... ok
+test_empty_track_is_reported_without_inventing_sectors (teledisk_inspection_check.TeleDiskInspectionCheck.test_empty_track_is_reported_without_inventing_sectors) ... ok
+test_inspection_does_not_replace_an_open_working_image (teledisk_inspection_check.TeleDiskInspectionCheck.test_inspection_does_not_replace_an_open_working_image) ... ok
+test_malformed_archive_is_not_accepted_as_recorded_damage (teledisk_inspection_check.TeleDiskInspectionCheck.test_malformed_archive_is_not_accepted_as_recorded_damage) ... ok
+test_recorded_errors_are_visible_without_an_editable_session (teledisk_inspection_check.TeleDiskInspectionCheck.test_recorded_errors_are_visible_without_an_editable_session) ... ok
+test_supplied_archives (teledisk_inspection_check.TeleDiskInspectionCheck.test_supplied_archives) ... ok
+test_import_save_reopen_and_extract (teledisk_check.TeleDiskCheck.test_import_save_reopen_and_extract) ... ok
+test_sector_inventory_rejects_corrupt_and_ambiguous_records (teledisk_check.TeleDiskCheck.test_sector_inventory_rejects_corrupt_and_ambiguous_records) ... ok
+test_source_metadata_lifetime (teledisk_check.TeleDiskCheck.test_source_metadata_lifetime) ... ok
+test_duplicate_missing_and_truncated_imd_sectors (container_mapping_check.ContainerMappingCheck.test_duplicate_missing_and_truncated_imd_sectors) ... ok
+test_inventory_preserves_physical_order_and_comment (container_mapping_check.ContainerMappingCheck.test_inventory_preserves_physical_order_and_comment) ... ok
+test_mapping_checks_geometry_without_applying_skew (container_mapping_check.ContainerMappingCheck.test_mapping_checks_geometry_without_applying_skew) ... ok
+test_noncanonical_order_requires_profile (container_mapping_check.ContainerMappingCheck.test_noncanonical_order_requires_profile) ... ok
+test_profile_expands_track_specific_exception (container_mapping_check.ContainerMappingCheck.test_profile_expands_track_specific_exception) ... ok
+test_bundled_and_reduced_catalogues (catalogue_check.CatalogueCheck.test_bundled_and_reduced_catalogues) ... ok
+test_candidate_ranking_uses_directory_evidence (catalogue_check.CatalogueCheck.test_candidate_ranking_uses_directory_evidence) ... ok
+test_explicit_choice_has_precedence (catalogue_check.CatalogueCheck.test_explicit_choice_has_precedence) ... ok
+test_fdf_is_discovered_and_bound_to_content (catalogue_check.CatalogueCheck.test_fdf_is_discovered_and_bound_to_content) ... ok
+test_no_catalogue_match_produces_reviewable_dsk_drafts (catalogue_check.CatalogueCheck.test_no_catalogue_match_produces_reviewable_dsk_drafts) ... ok
+test_raw_without_known_geometry_does_not_guess (catalogue_check.CatalogueCheck.test_raw_without_known_geometry_does_not_guess) ... ok
+test_save_as_publishes_standalone_sidecar (catalogue_check.CatalogueCheck.test_save_as_publishes_standalone_sidecar) ... ok
+test_short_raw_prefers_closer_populated_geometry (catalogue_check.CatalogueCheck.test_short_raw_prefers_closer_populated_geometry) ... ok
+test_saved_containers (container_save_check.ContainerSaveCheck.test_saved_containers) ... ok
+test_bundled_and_reduced_catalogues (catalogue_check.CatalogueCheck.test_bundled_and_reduced_catalogues) ... ok
+test_candidate_ranking_uses_directory_evidence (catalogue_check.CatalogueCheck.test_candidate_ranking_uses_directory_evidence) ... ok
+test_explicit_choice_has_precedence (catalogue_check.CatalogueCheck.test_explicit_choice_has_precedence) ... ok
+test_fdf_is_discovered_and_bound_to_content (catalogue_check.CatalogueCheck.test_fdf_is_discovered_and_bound_to_content) ... ok
+test_no_catalogue_match_produces_reviewable_dsk_drafts (catalogue_check.CatalogueCheck.test_no_catalogue_match_produces_reviewable_dsk_drafts) ... ok
+test_raw_without_known_geometry_does_not_guess (catalogue_check.CatalogueCheck.test_raw_without_known_geometry_does_not_guess) ... ok
+test_save_as_publishes_standalone_sidecar (catalogue_check.CatalogueCheck.test_save_as_publishes_standalone_sidecar) ... ok
+test_short_raw_prefers_closer_populated_geometry (catalogue_check.CatalogueCheck.test_short_raw_prefers_closer_populated_geometry) ... ok
+test_batch_text_and_dsk_roundtrip (edit_check.EditCheck.test_batch_text_and_dsk_roundtrip) ... ok
+test_competing_saves_to_shared_sidecar (edit_check.EditCheck.test_competing_saves_to_shared_sidecar) ... ok
+test_disk_hex_reads_private_working_bytes (edit_check.EditCheck.test_disk_hex_reads_private_working_bytes) ... ok
+test_edit_save_and_reopen (edit_check.EditCheck.test_edit_save_and_reopen) ... ok
+test_failed_transfer_batch_leaves_both_working_directories_unchanged (edit_check.EditCheck.test_failed_transfer_batch_leaves_both_working_directories_unchanged) ... ok
+test_timestamp_survives_save_and_reopen (edit_check.EditCheck.test_timestamp_survives_save_and_reopen) ... ok
+test_two_sessions_share_read_access_and_exclude_alias_writes (edit_check.EditCheck.test_two_sessions_share_read_access_and_exclude_alias_writes) ... ok
+test_all_explicit_imd_modes_and_payloads_roundtrip (libdsk_upgrade_check.LibDskUpgradeCheck.test_all_explicit_imd_modes_and_payloads_roundtrip) ... ok
+
+----------------------------------------------------------------------
+Ran 39 tests in 44.564s
+
+OK
+RT-60A.TD0: 28 tracks, 58 sectors, 57 affected; source unchanged
+OSMO-EMU.TD0: 6 tracks, 20 sectors, 19 affected; source unchanged
+OSMOS-DD.TD0: 3 tracks, 3 sectors, 3 affected; source unchanged

@@ -27,7 +27,7 @@ def create(destination,platform,validator=None):
  copy(ROOT/'prototype/licenses/libdsk-Library-GPL-2.0.txt',destination/'libdsk-Library-GPL-2.0.txt')
  with tarfile.open(ROOT/'vendor/cpmtools-2.23.tar.gz') as cpm:
   (destination/'cpmtools-README.txt').write_bytes(cpm.extractfile('cpmtools-2.23/README').read())
- (destination/'cpmtools-local-modifications.txt').write_text('CPMImage local modification,2026-11-10: cpmtools2.23 device_libdsk.c geometry fallback preserves odd logical track counts as single-sided rather than dropping the last track. Explicit geometry and successful probes retain priority. See corresponding-source packaging/source/cpmtools-2.23-odd-tracks-libdsk.patch and build recipes. CPMImage local LibDsk modification, 2026-11-17: validate TeleDisk CRCs and expose checked sector inventory. See packaging/source/libdsk-1.4.2-teledisk.patch.\nCPMImage read-only-name modification, 2026-11-10: a dedicated cpmfs-readonly.o accepts colon as opaque directory-name data under CPMIMAGE_READ_ONLY_NAMES. Ordinary CLI objects retain their original validation. See packaging/source/cpmtools-2.23-readonly-names.patch.\nCPMImage diskdefs modification, 2026-11-14: validate parsed definitions and read-only directories and add a byte-offset RAW device. See packaging/source/cpmtools-2.23-diskdefs.patch.\nCPMImage adds a read-only diagnostic directory reader. See packaging/source/cpmtools-2.23-diagnostic-directory.patch.\nCPMImage RAW geometry modification, 2026-11-19: skip implicit RAW boot-sector geometry and preserve linear ordering and explicit LibDsk formats. Origin: CPMArchives/rcpm-cpmsim d0e08be, repro/cpmtools-raw-geometry/raw-linear-order.patch. Local correction; no upstream submission as of 2026-11-19. See cpmtools-2.23-raw-linear-order.patch and docs/RAW_GEOMETRY_REVIEW.md.\nCPMImage formatter modifications: correct reserved-sector assertion and apply cpmtools block addressing to directory initialization. See cpmtools-2.23-bootsec-assert.patch and cpmtools-2.23-mkfs-addressing.patch.\n')
+ (destination/'cpmtools-local-modifications.txt').write_text('CPMImage local modification,2026-11-10: cpmtools2.23 device_libdsk.c geometry fallback preserves odd logical track counts as single-sided rather than dropping the last track. Explicit geometry and successful probes retain priority. See corresponding-source packaging/source/cpmtools-2.23-odd-tracks-libdsk.patch and build recipes. CPMImage local LibDsk modification, 2026-11-17: validate TeleDisk CRCs and expose checked sector inventory. See packaging/source/libdsk-1.5.22-workbench-inventory.patch (ported 2026-12-01) and libdsk-1.5.22-windows-open-callback.patch. Workbench also preserves explicitly mapped IMD modes across the LDBS backend using libdsk-1.5.22-imd-explicit-mode.patch.\nCPMImage read-only-name modification, 2026-11-10: a dedicated cpmfs-readonly.o accepts colon as opaque directory-name data under CPMIMAGE_READ_ONLY_NAMES. Ordinary CLI objects retain their original validation. See packaging/source/cpmtools-2.23-readonly-names.patch.\nCPMImage diskdefs modification, 2026-11-14: validate parsed definitions and read-only directories and add a byte-offset RAW device. See packaging/source/cpmtools-2.23-diskdefs.patch.\nCPMImage adds a read-only diagnostic directory reader. See packaging/source/cpmtools-2.23-diagnostic-directory.patch.\nCPMImage RAW geometry modification, 2026-11-19: skip implicit RAW boot-sector geometry and preserve linear ordering and explicit LibDsk formats. Origin: CPMArchives/rcpm-cpmsim d0e08be, repro/cpmtools-raw-geometry/raw-linear-order.patch. Local correction; no upstream submission as of 2026-11-19. See cpmtools-2.23-raw-linear-order.patch and docs/RAW_GEOMETRY_REVIEW.md.\nCPMImage formatter modifications: correct reserved-sector assertion and apply cpmtools block addressing to directory initialization. See cpmtools-2.23-bootsec-assert.patch and cpmtools-2.23-mkfs-addressing.patch.\n')
  if platform == 'macos':
   (destination/'Qt-local-modifications.txt').write_text('CPMImage macOS Qt modification, 2026-11-10: backport upstream commit b74d6cb3c5e8418602494ae549b60839d88ef858 (QTBUG-149612) to Qt 6.12.0. Native accessibility element teardown no longer deletes interfaces owned by the item view/accessibility cache. Upstream author and review metadata are retained in corresponding-source packaging/source/qtbase-6.12.0-cocoa-accessibility.patch. Windows/Linux builds do not apply this Cocoa-only patch.\n')
  copy(PYTHON/'LICENSE',destination/'CPython-LICENSE.txt')
@@ -61,14 +61,15 @@ def create(destination,platform,validator=None):
   text=f.read_text(errors='replace');match=re.search(r'/\*.*?\*/',text,re.S)
   if match and 'Copyright' in match[0] and 'Permission' in match[0]:comments.add(match[0])
  (destination/'CPython-HACL-notices.txt').write_text('\n\n'.join(sorted(comments))+'\n')
- with tarfile.open(ROOT/'vendor/libdsk-1.4.2.tar.gz') as archive:
-  records=[]
-  for member in archive.getmembers():
-   if member.isfile() and member.name.endswith(('.h','.c')):
-    text=archive.extractfile(member).read().decode(errors='replace')
-    for comment in re.findall(r'/\*.*?\*/',text,re.S):
-     if any(x in comment.lower() for x in ['copyright','license','permission']):records.append(member.name+'\n'+comment)
-  (destination/'libdsk-source-header-notices.txt').write_text('\n\n'.join(records)+'\n')
+ for libdsk_archive in ('libdsk-1.5.22.tar.gz',):
+  with tarfile.open(ROOT/'vendor'/libdsk_archive) as archive:
+   records=[]
+   for member in archive.getmembers():
+    if member.isfile() and member.name.endswith(('.h','.c')):
+     text=archive.extractfile(member).read().decode(errors='replace')
+     for comment in re.findall(r'/\*.*?\*/',text,re.S):
+      if any(x in comment.lower() for x in ['copyright','license','permission']):records.append(member.name+'\n'+comment)
+   (destination/(libdsk_archive.removesuffix('.tar.gz')+'-source-header-notices.txt')).write_text('\n\n'.join(records)+'\n')
  for archive_name, label, names in (
   ('imd-utils-294e9af.tar.gz', 'ImageDisk Utilities', ('LICENSE',)),
   ('libimd-dbbe5d0.tar.gz', 'libimd', ('LICENSE',)),
@@ -106,7 +107,7 @@ and adds a byte-offset RAW device. The diagnostic reader can inspect directory r
 before strict mount validation. See packaging/source/cpmtools-2.23-*.patch, GPL-3.0.txt,
 cpmtools-README.txt, and the complete source/build material beside this package.
 
-libdsk 1.4.2 — GNU Library GPL v2-or-later in most files; GPL v2-or-later and
+LibDsk 1.5.22 (internal helper and standalone CLI utilities) — GNU Library GPL v2-or-later in most files; GPL v2-or-later and
 other retained notices in included components. The combined GPL helper is
 provided under GPL-3.0-or-later. Retained texts/header notices are included.
 

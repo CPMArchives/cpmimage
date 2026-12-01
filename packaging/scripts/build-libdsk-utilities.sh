@@ -1,9 +1,13 @@
 #!/bin/sh
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Run from a fresh, extracted LibDsk 1.4.2 tree. Arguments go to configure.
+# Run from a fresh, extracted LibDsk 1.5.22 tree. Arguments go to configure.
 set -eu
 base=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 test -f tools/dskid.c
+if [ "$(uname -s)" = Darwin ]; then
+ export MACOSX_DEPLOYMENT_TARGET=${MACOSX_DEPLOYMENT_TARGET:-14.4}
+fi
+# Use the same qualified reader as the internal helper.
 sh "$base/scripts/apply-libdsk-td0-patch.sh" "$PWD"
 if [ "$(uname -s)" = Linux ]; then
  CPPFLAGS="${CPPFLAGS:+$CPPFLAGS }-include sys/sysmacros.h"

@@ -1,3 +1,4 @@
+#include "build_info.h"
 #include <QPointer>
 #include <QDateTime>
 // SPDX-License-Identifier: GPL-3.0-or-later
@@ -100,7 +101,7 @@ Window::Window(QString root, QString python, QString helper, int deadlineMs, int
         stopReader(); resetImage();
         if (busy) fail("The image reader did not respond to cancellation and was stopped. Open the image again.");
     });
-    setWindowTitle("CP/M Image Workbench");
+    setWindowTitle(workbenchWindowTitle());
     settings = settingsFile.isEmpty() ? new QSettings("CPMArchives", "cpmimage", this) :
         new QSettings(settingsFile, QSettings::IniFormat, this);
     const bool validSettings = filenamePolicy.load(*settings);
@@ -136,6 +137,10 @@ Window::Window(QString root, QString python, QString helper, int deadlineMs, int
             entries.isEmpty() ? QString("No favorites saved.") : entries.join('\n'));
     });
     auto *help = menuBar()->addMenu("Help");
+    auto *about = help->addAction("About CP/M Image Workbench");
+    about->setObjectName("aboutWorkbenchAction");
+    about->setMenuRole(QAction::AboutRole);
+    connect(about, &QAction::triggered, this, [this] { showWorkbenchAbout(this); });
     auto *guide = help->addAction("CP/M Image Workbench Help");
     guide->setShortcut(QKeySequence::HelpContents);
     connect(guide, &QAction::triggered, this, [this] {
@@ -685,7 +690,7 @@ void Window::resetImage() {
     updateUserAreas();
     source->setText("No image open"); source->setToolTip({});
     formats->setText("Choose format…");
-    setWindowTitle("CP/M Image Workbench"); setBusy(busy);
+    setWindowTitle(workbenchWindowTitle()); setBusy(busy);
 }
 void Window::setBusy(bool value) {
     busy = value;
@@ -3166,7 +3171,7 @@ void Window::readReply() {
             if (!userAreas->currentItem() && !session.isEmpty()) userAreas->setCurrentRow(1);
             showUserArea();
         }
-        setWindowTitle("CP/M Image Workbench — " + QFileInfo(image).fileName() + (dirty ? " *" : ""));
+        setWindowTitle(workbenchWindowTitle() + " — " + QFileInfo(image).fileName() + (dirty ? " *" : ""));
         setBusy(false);
         status->setText(dirty ? "Unsaved changes." : operation == "discard" ? "Changes discarded." : "System tracks exported.");
         if (operation == "discard" && afterSave) QTimer::singleShot(0, this, std::exchange(afterSave, {}));
@@ -3200,7 +3205,7 @@ void Window::readReply() {
             snapshotHash = result["source_sha256"].toString();
             source->setText(QFileInfo(image).fileName());
             source->setToolTip(image);
-            setWindowTitle("CP/M Image Workbench — " + QFileInfo(image).fileName());
+            setWindowTitle(workbenchWindowTitle() + " — " + QFileInfo(image).fileName());
             status->setText("Save completed.");
             if (afterSave) QTimer::singleShot(0, this, std::exchange(afterSave, {}));
             emit completed(true);
@@ -3298,7 +3303,7 @@ void Window::readReply() {
                                QStringList{snapshotHash, format, definitionHash, container});
         }
         source->setText(QFileInfo(image).fileName()); source->setToolTip(image);
-        setWindowTitle("CP/M Image Workbench — " + QFileInfo(image).fileName() + (dirty ? " *" : ""));
+        setWindowTitle(workbenchWindowTitle() + " — " + QFileInfo(image).fileName() + (dirty ? " *" : ""));
         updateUserAreas();
         { QSignalBlocker block(userAreas); userAreas->setCurrentItem(userAreas->item(1)); }
         showUserArea();

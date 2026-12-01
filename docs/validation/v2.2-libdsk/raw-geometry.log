@@ -1,0 +1,5 @@
+four-mb-failing.dsk extraction, write/read, POSIX complete-image comparison passed
+four-mb-control.dsk extraction, write/read, POSIX complete-image comparison passed
+large-failing.dsk extraction, write/read, POSIX complete-image comparison passed
+explicit raw,ibm360 explicit format write/read and POSIX extraction passed
+named raw explicit format write/read and POSIX extraction passed

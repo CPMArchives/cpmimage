@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "workspace.h"
+#include "build_info.h"
 #include "dispatch.h"
 #include "runtime_paths.h"
 #include <QApplication>
@@ -26,7 +27,8 @@ int main(int argc, char **argv) {
     QApplication::setWindowIcon(QIcon(":/icons/cpmimage.png"));
 #endif
     QApplication::setApplicationName("cpmwb");
-    QApplication::setApplicationDisplayName("CP/M Image Workbench");
+    QApplication::setApplicationDisplayName(workbenchWindowTitle());
+    QApplication::setApplicationVersion(CPMWB_VERSION);
     QCommandLineParser parser;
     parser.setApplicationDescription("Browse and edit CP/M disk images");
     parser.addHelpOption();
@@ -76,6 +78,21 @@ int main(int argc, char **argv) {
             if (name == "--image") images.append({value, format, container});
         }
     }
+    if (parser.parse(options) && parser.isSet("help")) {
+        const auto text = parser.helpText().toUtf8() + QByteArrayLiteral(
+            "\ncpmtools         libdsk          ImageDisk\n"
+            "--------         ------          ---------\n"
+            "wb /cpmchattr    wb /apriboot    wb /bin2imd\n"
+            "wb /cpmchmod     wb /dskdump     wb /imda\n"
+            "wb /cpmcp        wb /dskform     wb /imdchk\n"
+            "wb /cpmls        wb /dskid       wb /imdu\n"
+            "wb /cpmrm        wb /dskscan     wb /imdv\n"
+            "wb /fsck.cpm     wb /dsktrans    wb /imdcmp\n"
+            "wb /fsed.cpm     wb /dskutil\n"
+            "wb /mkfs.cpm     wb /md3serial\n");
+        std::fwrite(text.constData(), 1, size_t(text.size()), stdout);
+        return 0;
+    }
     parser.process(options);
     const auto catalogueOptions = parser.values("diskdefs");
     if (catalogueOptions.contains(QString()) ||
@@ -98,7 +115,9 @@ int main(int argc, char **argv) {
 #endif
         const QJsonObject report{{"complete", complete}, {"root", paths.root},
             {"python", paths.python}, {"helper", paths.helper}, {"notices", paths.notices},
-            {"qt", qVersion()}, {"architecture", QSysInfo::buildCpuArchitecture()}, {"compiler", compiler}};
+            {"qt", qVersion()}, {"architecture", QSysInfo::buildCpuArchitecture()}, {"compiler", compiler},
+            {"version", CPMWB_VERSION}, {"channel", CPMWB_BUILD_CHANNEL},
+            {"commit", CPMWB_BUILD_COMMIT}, {"build_date_utc", CPMWB_BUILD_DATE}};
         const auto bytes = QJsonDocument(report).toJson(QJsonDocument::Compact);
         std::fwrite(bytes.constData(), 1, size_t(bytes.size()), stdout); std::fputc('\n', stdout);
         return complete ? 0 : 2;

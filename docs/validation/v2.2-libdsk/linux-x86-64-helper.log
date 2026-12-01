@@ -1,0 +1,29 @@
+test_all_explicit_imd_modes_and_payloads_roundtrip (libdsk_upgrade_check.LibDskUpgradeCheck.test_all_explicit_imd_modes_and_payloads_roundtrip) ... ok
+test_clean_archive_retains_the_normal_format_picker (teledisk_inspection_check.TeleDiskInspectionCheck.test_clean_archive_retains_the_normal_format_picker) ... ok
+test_empty_track_is_reported_without_inventing_sectors (teledisk_inspection_check.TeleDiskInspectionCheck.test_empty_track_is_reported_without_inventing_sectors) ... ok
+test_inspection_does_not_replace_an_open_working_image (teledisk_inspection_check.TeleDiskInspectionCheck.test_inspection_does_not_replace_an_open_working_image) ... ok
+test_malformed_archive_is_not_accepted_as_recorded_damage (teledisk_inspection_check.TeleDiskInspectionCheck.test_malformed_archive_is_not_accepted_as_recorded_damage) ... ok
+test_recorded_errors_are_visible_without_an_editable_session (teledisk_inspection_check.TeleDiskInspectionCheck.test_recorded_errors_are_visible_without_an_editable_session) ... ok
+test_supplied_archives (teledisk_inspection_check.TeleDiskInspectionCheck.test_supplied_archives) ... ok
+test_sector_inventory_rejects_corrupt_and_ambiguous_records (teledisk_check.TeleDiskCheck.test_sector_inventory_rejects_corrupt_and_ambiguous_records) ... ok
+test_source_metadata_lifetime (teledisk_check.TeleDiskCheck.test_source_metadata_lifetime) ... ok
+test_duplicate_missing_and_truncated_imd_sectors (container_mapping_check.ContainerMappingCheck.test_duplicate_missing_and_truncated_imd_sectors) ... ok
+test_inventory_preserves_physical_order_and_comment (container_mapping_check.ContainerMappingCheck.test_inventory_preserves_physical_order_and_comment) ... ok
+test_mapping_checks_geometry_without_applying_skew (container_mapping_check.ContainerMappingCheck.test_mapping_checks_geometry_without_applying_skew) ... ok
+test_noncanonical_order_requires_profile (container_mapping_check.ContainerMappingCheck.test_noncanonical_order_requires_profile) ... ok
+test_profile_expands_track_specific_exception (container_mapping_check.ContainerMappingCheck.test_profile_expands_track_specific_exception) ... ok
+test_saved_containers (container_save_check.ContainerSaveCheck.test_saved_containers) ... ok
+test_cpm_plus_metadata_is_recognized (filesystem_check_check.FilesystemCheck.test_cpm_plus_metadata_is_recognized) ... ok
+test_findings_are_bounded_and_counted (filesystem_check_check.FilesystemCheck.test_findings_are_bounded_and_counted) ... ok
+test_missing_sectors_and_incomplete_reports (filesystem_check_check.FilesystemCheck.test_missing_sectors_and_incomplete_reports) ... ok
+test_mixed_findings_cannot_be_applied (filesystem_check_check.FilesystemCheck.test_mixed_findings_cannot_be_applied) ... ok
+test_verified_extent_repair_discard_and_save (filesystem_check_check.FilesystemCheck.test_verified_extent_repair_discard_and_save) ... ok
+test_working_revision_and_external_damage (filesystem_check_check.FilesystemCheck.test_working_revision_and_external_damage) ... ok
+
+----------------------------------------------------------------------
+Ran 21 tests in 6.433s
+
+OK
+RT-60A.TD0: 28 tracks, 58 sectors, 57 affected; source unchanged
+OSMO-EMU.TD0: 6 tracks, 20 sectors, 19 affected; source unchanged
+OSMOS-DD.TD0: 3 tracks, 3 sectors, 3 affected; source unchanged
