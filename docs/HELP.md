@@ -81,3 +81,9 @@ Amber identifies directory blocks, green allocated blocks, dark unallocated bloc
 Drag a tab along its tab bar to reorder it. Pull it away from the bar and release over the original window’s content or the desktop to open a new Workbench window. Drop it on another Workbench window’s tab bar to choose its position, or on that window’s content to append it. These transfers work between windows of the same running Workbench instance. **View → Move Tab to New Window** provides an alternative to dragging. Press **Esc** during a drag to cancel it.
 
 The same image session moves, including unsaved edits, selected user area, file selection, read-only state and open utility dialogs. Moving the last tab closes the now-empty source window. Moving a tab does not save, discard or reopen its image; normal Save/Discard/Cancel and format-editor draft protection still apply when closing it.
+
+## Convert TeleDisk images from the command line
+
+Run `cpmwb /td02imd INPUT.TD0 [OUTPUT.IMD]`. The default output names are `INPUT.IMD` and `INPUT.TXT`. The TXT report is also printed to the terminal; redirecting it with `> INPUT.TXT` is supported. Use `--report NAME.TXT` to choose another report name, or `--report -` for terminal output only. Existing output files are never replaced. Keep both outputs on the same local filesystem.
+
+This is Workbench’s independent LibDsk-based converter, not the original DOS utility; DOS switches are not supported. Conversion does not repair recorded errors or establish that the image contains a complete filesystem. Workbench checks sector contents, addresses, availability, deleted-data and recorded CRC-error states before publishing the IMD. TD0-only findings, including missing sector IDs, are retained in the TXT report rather than represented as IMD flags. Keep the original TD0. Run `cpmwb /td02imd --help` for options.

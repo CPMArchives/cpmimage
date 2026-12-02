@@ -25,7 +25,7 @@ inline std::optional<int> dispatchUtility(int &argc, char **argv) {
     const QStringList imagedisk{"imda", "imdchk", "imdu", "imdcmp", "bin2imd", "imdv"};
     const auto isSelector = [&](const QString &arg) {
         const auto name = arg.mid(1);
-        return arg.startsWith('/') && (cpmtools.contains(name) || libdsk.contains(name) || imagedisk.contains(name));
+        return arg.startsWith('/') && (cpmtools.contains(name) || libdsk.contains(name) || imagedisk.contains(name) || name == "td02imd");
     };
     QStringList arguments;
 #ifdef Q_OS_WIN
@@ -70,13 +70,22 @@ inline std::optional<int> dispatchUtility(int &argc, char **argv) {
     QCoreApplication core(argc, argv);
     const bool needsCatalogue = cpmtools.contains(utility);
     if (!needsCatalogue && !catalogue.isEmpty()) return error("Diskdefs applies only to cpmtools utilities.");
+    const bool td02imd = utility == "td02imd";
     const auto directory = QDir(core.applicationDirPath()).filePath(
         needsCatalogue ? "cpmtools" : libdsk.contains(utility) ? "libdsk" : "imagedisk");
 #ifdef Q_OS_WIN
-    const auto executable = QDir(directory).filePath(utility + ".exe");
+    auto executable = QDir(directory).filePath(utility + ".exe");
 #else
-    const auto executable = QDir(directory).filePath(utility);
+    auto executable = QDir(directory).filePath(utility);
 #endif
+    if (td02imd) {
+        const auto runtime = packagedRuntime(core.applicationDirPath());
+        executable = runtime.python;
+        const auto script = QDir(runtime.root).filePath("prototype/td02imd_cli.py");
+        if (!QFileInfo(script).isFile() || !QFileInfo(runtime.helper).isExecutable())
+            return error("TD02IMD runtime is incomplete.", 127);
+        forwarded = QStringList{"-I", "-B", script, "--helper", runtime.helper} + forwarded;
+    }
     if (!QFileInfo(executable).isExecutable()) return error("Bundled utility missing: " + utility, 127);
     if (needsCatalogue) {
         const auto runtime = packagedRuntime(core.applicationDirPath());

@@ -28,7 +28,7 @@ with info.open('wb') as stream: plistlib.dump(metadata,stream)
 resources=app/'Contents/Resources';resources.mkdir(exist_ok=True)
 backend=resources/'cpmimage'
 archive_codecs = sorted(str(path.relative_to(ROOT)) for path in (ROOT/'prototype/archive_codecs').iterdir() if path.is_file())
-for rel in ['prototype/archive_view.py', 'prototype/broker.py','prototype/catalogue.py','prototype/container_mapping.py','prototype/teledisk_inspection.py','prototype/imd_inspection.py','prototype/publication.py','prototype/source_ownership.py','prototype/helper_guard.py','experiments/process-comparison/adapters.py','experiments/process-comparison/windows_supervisor.py','fixtures/diskdefs','fixtures/diskdefs-metadata.json'] + archive_codecs:
+for rel in ['prototype/archive_view.py', 'prototype/broker.py','prototype/td02imd_cli.py','prototype/catalogue.py','prototype/container_mapping.py','prototype/teledisk_inspection.py','prototype/imd_inspection.py','prototype/publication.py','prototype/source_ownership.py','prototype/helper_guard.py','experiments/process-comparison/adapters.py','experiments/process-comparison/windows_supervisor.py','fixtures/diskdefs','fixtures/diskdefs-metadata.json'] + archive_codecs:
  dst=backend/rel;dst.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(ROOT/rel,dst)
 stage_editor(backend)
 helper=app/'Contents/Helpers/cpmimage-helper';helper.parent.mkdir(exist_ok=True)

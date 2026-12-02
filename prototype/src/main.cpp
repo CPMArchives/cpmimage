@@ -80,16 +80,17 @@ int main(int argc, char **argv) {
     }
     if (parser.parse(options) && parser.isSet("help")) {
         const auto text = parser.helpText().toUtf8() + QByteArrayLiteral(
-            "\ncpmtools         libdsk          ImageDisk\n"
-            "--------         ------          ---------\n"
-            "wb /cpmchattr    wb /apriboot    wb /bin2imd\n"
-            "wb /cpmchmod     wb /dskdump     wb /imda\n"
-            "wb /cpmcp        wb /dskform     wb /imdchk\n"
-            "wb /cpmls        wb /dskid       wb /imdu\n"
-            "wb /cpmrm        wb /dskscan     wb /imdv\n"
-            "wb /fsck.cpm     wb /dsktrans    wb /imdcmp\n"
-            "wb /fsed.cpm     wb /dskutil\n"
-            "wb /mkfs.cpm     wb /md3serial\n");
+            "\ncpmtools            libdsk             ImageDisk\n"
+            "--------            ------             ---------\n"
+            "cpmwb /cpmchattr    cpmwb /apriboot    cpmwb /bin2imd\n"
+            "cpmwb /cpmchmod     cpmwb /dskdump     cpmwb /imda\n"
+            "cpmwb /cpmcp        cpmwb /dskform     cpmwb /imdchk\n"
+            "cpmwb /cpmls        cpmwb /dskid       cpmwb /imdu\n"
+            "cpmwb /cpmrm        cpmwb /dskscan     cpmwb /imdv\n"
+            "cpmwb /fsck.cpm     cpmwb /dsktrans    cpmwb /imdcmp\n"
+            "cpmwb /fsed.cpm     cpmwb /dskutil     cpmwb /td02imd\n"
+            "cpmwb /mkfs.cpm     cpmwb /md3serial\n"
+            "\nTD02IMD uses Workbench/LibDsk to create IMD and TXT files.\n");
         std::fwrite(text.constData(), 1, size_t(text.size()), stdout);
         return 0;
     }
