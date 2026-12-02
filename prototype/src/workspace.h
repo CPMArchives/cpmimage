@@ -9,6 +9,8 @@
 #include <QPointer>
 #include "runtime_paths.h"
 #include <QTabWidget>
+#include "transfer_tabs.h"
+#include <QScreen>
 #include <QTabBar>
 #include <QColor>
 #include <QToolButton>
@@ -27,12 +29,32 @@ class Workspace : public QMainWindow {
 public:
     explicit Workspace(RuntimePaths paths, const QString &settingsFile = {})
         : runtime(std::move(paths)),
+          settingsFileOverride(settingsFile),
           settings(settingsFile.isEmpty() ? std::make_unique<QSettings>("CPMArchives", "cpmimage")
                                           : std::make_unique<QSettings>(settingsFile, QSettings::IniFormat)) {
         setCentralWidget(tabs);
         setAcceptDrops(true);
         tabs->setTabsClosable(true);
         tabs->setMovable(true);
+        tabs->setObjectName("workspaceTabs");
+        auto *bar = tabs->transferBar();
+        bar->drop = [this](QWidget *page, QPoint position) {
+            auto *under = QApplication::widgetAt(position);
+            auto *target = ownerOf(under);
+            if (target) {
+                auto *targetBar = target->tabs->tabBar();
+                const QPoint local = targetBar->mapFromGlobal(position);
+                const bool onBar = targetBar->rect().contains(local);
+                if (target != this || onBar) {
+                    int index = onBar ? targetBar->tabAt(local) : -1;
+                    if (index >= 0 && local.x() > targetBar->tabRect(index).center().x()) ++index;
+                    moveSessionTo(static_cast<Window *>(page), *target, index);
+                    return;
+                }
+            }
+            detachSession(static_cast<Window *>(page), position);
+        };
+        bar->finished = [this] { closeIfEmpty(); };
 #ifdef Q_OS_MACOS
         auto palette = tabs->tabBar()->palette();
         const auto base = palette.color(QPalette::Button);
@@ -73,6 +95,11 @@ public:
         connect(closeTab, &QAction::triggered, this, [this] {
             if (auto *page = tabs->currentWidget()) page->close();
         });
+        detachTabAction = new QAction("Move Tab to New Window", this);
+        detachTabAction->setObjectName("detachTabAction");
+        connect(detachTabAction, &QAction::triggered, this, [this] {
+            if (auto *page = qobject_cast<Window *>(tabs->currentWidget())) detachSession(page, pos() + QPoint(50, 50));
+        });
         auto *recent = new QMenu("Recent Images", this);
         auto *pinned = new QMenu("Pinned Images", this);
         recentImages = recent;
@@ -106,47 +133,52 @@ public:
     Window &addSession() {
         auto *page = new Window(runtime.root, runtime.python, runtime.helper, 30000, 2000, runtime.notices);
         page->workspaceManaged = true;
-        page->canCloseWorkbench = [this, page] { return canCloseWithWorkbenchDraft(page); };
-        page->bindWorkbenchAction("compare-images", compareAction);
-        page->repairReferences = [this, page] {
-            QList<ImageComparison::Source> references;
-            for (auto *target : comparisonTargets(page)) references.append(comparisonSource(target));
-            return references;
-        };
         page->menuBar()->setNativeMenuBar(false);
         page->menuBar()->hide();
         page->findChild<QWidget *>("imageName")->hide();
-        tabs->setCurrentIndex(tabs->addTab(page, "Untitled"));
-        connect(page, &QWidget::windowTitleChanged, this, [this, page](const QString &title) {
-            const auto prefix = workbenchWindowTitle() + " — ";
-            tabs->setTabText(tabs->indexOf(page), title.startsWith(prefix) ?
-                            title.mid(prefix.size()) : QString("Untitled"));
-        });
-        connect(page, &Window::comparisonAvailabilityChanged, this, [this] { updateCompareAction(); });
-        connect(page, &Window::sessionClosed, this, [this, page] {
-            tabs->removeTab(tabs->indexOf(page));
-            updateCompareAction();
-            page->deleteLater();
-            if (!closingWorkspace && !tabs->count()) QTimer::singleShot(0, this, [this] {
-                if (!tabs->count() && isVisible()) addSession();
-            });
-        });
-        connect(page, &Window::newImageRequested, this, [this] { addSession().createImage(); });
-        connect(page, &Window::imagePicked, this, [this](const QString &path) { openPath(path); });
-        connect(page, &Window::imageDiskSidePicked, this, [this](const QString &, const QString &original, int head) {
-            auto &target = addSession(); target.preferredSide = head; target.inspectImage(original, {}, "imd");
-        });
-        connect(page, &Window::imageOpened, this, [this, page](const QString &path) {
-            page->setProperty("imagePath", path);
-            auto paths = settings->value("recentImages").toStringList();
-            paths.removeAll(path);
-            paths.prepend(path);
-            settings->setValue("recentImages", paths.mid(0, 12));
-            updatePin();
-        });
+        adoptSession(page);
         if (!catalogue.isEmpty()) page->setCataloguePath(catalogue);
         return *page;
     }
+    // Transfer the actual session widget: its broker, private image and ownership stay alive.
+    bool moveSessionTo(Window *page, Workspace &target, int index = -1) {
+        const int oldIndex = tabs->indexOf(page);
+        if (oldIndex < 0 || closingWorkspace || target.closingWorkspace) return false;
+        if (&target == this) {
+            const int destination = index < 0 ? tabs->count() - 1 : std::clamp(index > oldIndex ? index - 1 : index, 0, tabs->count() - 1);
+            tabs->tabBar()->moveTab(oldIndex, destination); tabs->setCurrentWidget(page); return true;
+        }
+        struct DialogState { QPointer<QDialog> dialog; QRect geometry; };
+        QList<DialogState> dialogs;
+        for (auto *dialog : page->findChildren<QDialog *>())
+            if (dialog->isVisible()) dialogs.append({dialog, dialog->geometry()});
+        releaseSession(page);
+        target.adoptSession(page, index);
+        page->show();
+        for (const auto &state : dialogs) if (state.dialog) {
+            state.dialog->setGeometry(state.geometry); state.dialog->show();
+        }
+        target.show(); target.raise(); target.activateWindow();
+        if (!TransferTabBar::dragging()) QTimer::singleShot(0, this, [this] { closeIfEmpty(); });
+        return true;
+    }
+
+    Workspace *detachSession(Window *page, QPoint position) {
+        if (tabs->indexOf(page) < 0 || closingWorkspace) return nullptr;
+        auto *target = new Workspace(runtime, settingsFileOverride);
+        target->setAttribute(Qt::WA_DeleteOnClose);
+        target->catalogue = catalogue;
+        target->resize(size());
+        if (auto *screen = QGuiApplication::screenAt(position)) {
+            const QRect bounds = screen->availableGeometry();
+            position.setX(std::clamp(position.x() - 40, bounds.left(), std::max(bounds.left(), bounds.right() - target->width())));
+            position.setY(std::clamp(position.y() - 15, bounds.top(), std::max(bounds.top(), bounds.bottom() - target->height())));
+        }
+        target->move(position); target->show();
+        if (!moveSessionTo(page, *target)) { target->close(); return nullptr; }
+        return target;
+    }
+
     QString catalogue;
 
 protected:
@@ -171,6 +203,76 @@ protected:
     }
 
 private:
+    static Workspace *ownerOf(QWidget *widget) {
+        for (auto *current = widget; current; current = current->parentWidget())
+            if (auto *owner = dynamic_cast<Workspace *>(current)) return owner;
+        return nullptr;
+    }
+
+    void closeIfEmpty() {
+        if (!tabs->count() && isVisible() && !TransferTabBar::dragging()) close();
+    }
+
+    void releaseSession(Window *page) {
+        disconnect(page, nullptr, this, nullptr);
+        for (auto *action : page->menuBar()->actions()) {
+            auto *menu = action->menu(); if (!menu) continue;
+            for (auto *owned : {static_cast<QAction *>(recentImages->menuAction()), pinnedImages->menuAction(), pinAction, newTabAction, closeTabAction, detachTabAction, compareAction})
+                menu->removeAction(owned);
+            for (auto *entry : menu->actions()) if (entry->objectName() == "workspaceNavigationSeparator") {
+                menu->removeAction(entry); entry->deleteLater();
+            }
+        }
+        tabs->removeTab(tabs->indexOf(page));
+        // QTabWidget::removeTab intentionally does not delete its page.
+        updateMenus();
+    }
+
+    void adoptSession(Window *page, int index = -1) {
+        page->canCloseWorkbench = [this, page] { return canCloseWithWorkbenchDraft(page); };
+        page->bindWorkbenchAction("compare-images", compareAction);
+        page->repairReferences = [this, page] {
+            QList<ImageComparison::Source> references;
+            for (auto *target : comparisonTargets(page)) references.append(comparisonSource(target));
+            return references;
+        };
+        const int added = tabs->insertTab(index < 0 ? tabs->count() : std::min(index, tabs->count()), page, "Untitled");
+        const auto prefix = workbenchWindowTitle() + " — ";
+        tabs->setTabText(added, page->windowTitle().startsWith(prefix) ? page->windowTitle().mid(prefix.size()) : QString("Untitled"));
+        tabs->setCurrentWidget(page);
+
+        connect(page, &QWidget::windowTitleChanged, this, [this, page](const QString &title) {
+            const auto prefix = workbenchWindowTitle() + " — ";
+            tabs->setTabText(tabs->indexOf(page), title.startsWith(prefix) ?
+                            title.mid(prefix.size()) : QString("Untitled"));
+        });
+        connect(page, &Window::comparisonAvailabilityChanged, this, [this] { updateCompareAction(); });
+        connect(page, &Window::sessionClosed, this, [this, page] {
+            const int index = tabs->indexOf(page);
+            if (index < 0) return;
+            tabs->removeTab(index);
+            updateCompareAction();
+            page->deleteLater();
+            if (!closingWorkspace && !tabs->count()) QTimer::singleShot(0, this, [this] {
+                if (!tabs->count() && isVisible()) addSession();
+            });
+        });
+        connect(page, &Window::newImageRequested, this, [this] { addSession().createImage(); });
+        connect(page, &Window::imagePicked, this, [this](const QString &path) { openPath(path); });
+        connect(page, &Window::imageDiskSidePicked, this, [this](const QString &, const QString &original, int head) {
+            auto &target = addSession(); target.preferredSide = head; target.inspectImage(original, {}, "imd");
+        });
+        connect(page, &Window::imageOpened, this, [this, page](const QString &path) {
+            page->setProperty("imagePath", path);
+            auto paths = settings->value("recentImages").toStringList();
+            paths.removeAll(path);
+            paths.prepend(path);
+            settings->setValue("recentImages", paths.mid(0, 12));
+            updatePin();
+        });
+        updateMenus();
+    }
+
     bool canCloseWithWorkbenchDraft(QWidget *scope) {
         for (auto *dialog : scope->findChildren<QDialog *>()) {
             auto *editor = dynamic_cast<DiskFormatEditor *>(dialog);
@@ -279,9 +381,10 @@ private:
                         menu->addAction(pinAction);
                     }
                     if (QLatin1String(title) == "View" && !menu->actions().contains(newTabAction)) {
-                        if (!menu->actions().isEmpty()) menu->addSeparator();
+                        if (!menu->actions().isEmpty()) menu->addSeparator()->setObjectName("workspaceNavigationSeparator");
                         menu->addAction(newTabAction);
                         menu->addAction(closeTabAction);
+                        menu->addAction(detachTabAction);
                     }
                     if (QLatin1String(title) == "Workbench" && !menu->actions().contains(compareAction))
                         menu->insertAction(page->filesystemCheckAction, compareAction);
@@ -294,11 +397,13 @@ private:
         updateCompareAction();
     }
     RuntimePaths runtime;
-    QTabWidget *tabs = new QTabWidget;
+    TransferTabs *tabs = new TransferTabs;
+    QString settingsFileOverride;
     bool closingWorkspace = false;
     QAction *compareAction = nullptr;
     QAction *newTabAction = nullptr;
     QAction *closeTabAction = nullptr;
+    QAction *detachTabAction = nullptr;
     QMenu *recentImages = nullptr;
     QMenu *pinnedImages = nullptr;
     QAction *pinAction = nullptr;

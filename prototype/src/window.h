@@ -3,6 +3,7 @@
 #include <QMainWindow>
 #include <QPointer>
 #include <QSet>
+#include <QHash>
 #include <functional>
 #include <memory>
 #include "filename_policy.h"
@@ -168,6 +169,7 @@ private:
     QPushButton *reportButton, *imageInfoButton;
     QAction *diskAnalysisAction;
     void bindWorkbenchAction(const char *icon, QAction *action);
+    QHash<QString, QPointer<QAction>> workbenchBindings;
     void showDiskAnalysis();
     void offerReadOnlyConversion();
     void showImageDiskInspection(const QJsonObject &inspection, const QString &fingerprint);

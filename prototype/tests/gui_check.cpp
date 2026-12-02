@@ -1654,6 +1654,194 @@ private slots:
         QCOMPARE(QFile::exists(copy + ".BAK"), saveOnClose);
     }
 
+    void tabTransferWhileOpeningRebindsMenus() {
+        QTemporaryDir temp;
+        const RuntimePaths paths{qEnvironmentVariable("CPMIMAGE_ROOT"), qEnvironmentVariable("CPMIMAGE_PYTHON", "python3"), qEnvironmentVariable("CPMIMAGE_HELPER"), {}};
+        Workspace source(paths, temp.filePath("source.ini")), target(paths, temp.filePath("target.ini"));
+        source.show(); target.show();
+        auto &remaining = source.addSession();
+        auto &moving = source.addSession();
+        auto &other = target.addSession();
+        auto *left = source.findChild<QTabWidget *>("workspaceTabs");
+        auto *right = target.findChild<QTabWidget *>("workspaceTabs");
+        QSignalSpy done(&moving, &Window::completed), otherDone(&other, &Window::completed);
+        other.openImage(paths.root + "/fixtures/ibm3740-empty.raw", "ibm-3740", "raw");
+        QTRY_COMPARE(otherDone.size(), 1); QVERIFY(otherDone.first().first().toBool());
+        moving.openImage(paths.root + "/fixtures/ibm3740-independent.raw", "ibm-3740", "raw");
+        QVERIFY(source.moveSessionTo(&moving, target, 0));
+        QTRY_COMPARE(done.size(), 1); QVERIFY(done.first().first().toBool());
+        QCOMPARE(left->count(), 1); QCOMPARE(left->widget(0), &remaining);
+        QCOMPARE(right->count(), 2); QCOMPARE(right->widget(0), &moving);
+        QVERIFY(moving.readerRunning()); QVERIFY(right->tabText(0).contains("ibm3740-independent.raw"));
+        auto *targetCompare = target.findChild<QAction *>("compareImagesAction");
+        QVERIFY(targetCompare->isEnabled());
+        QVERIFY(!source.findChild<QAction *>("compareImagesAction")->isEnabled());
+        // Repeated transfers must not retain menu actions or toolbar connections from an old owner.
+        for (int i = 0; i < 3; ++i) {
+            QVERIFY(target.moveSessionTo(&moving, source));
+            QVERIFY(source.moveSessionTo(&moving, target, 0));
+        }
+        QMenu *view = nullptr;
+        for (auto *menu : moving.findChildren<QMenu *>()) if (menu->title() == "View") view = menu;
+        QVERIFY(view);
+        const auto actions = view->actions();
+        QCOMPARE(std::count_if(actions.cbegin(), actions.cend(), [](QAction *a) { return a->text() == "Move Tab to New Window"; }), 1);
+        moving.findChild<QPushButton *>("workbench-compare-images")->click();
+        auto *comparison = moving.findChild<QDialog *>("imageComparison");
+        QVERIFY(comparison && comparison->isVisible());
+        comparison->reject();
+        QVERIFY(source.close());
+        QVERIFY(moving.readerRunning());
+        moving.setWindowTitle(workbenchWindowTitle() + " — retained-title");
+        QCOMPARE(right->tabText(0), QString("retained-title"));
+        QSettings targetSettings(temp.filePath("target.ini"), QSettings::IniFormat);
+        const auto recent = targetSettings.value("recentImages").toStringList();
+        const QFileInfo opened(paths.root + "/fixtures/ibm3740-independent.raw");
+        QVERIFY(std::any_of(recent.cbegin(), recent.cend(), [&opened](const QString &path) { return QFileInfo(path) == opened; }));
+    }
+
+    void tabDetachLastTabKeepsEditorDraft() {
+        QTemporaryDir temp;
+        const RuntimePaths paths{qEnvironmentVariable("CPMIMAGE_ROOT"), qEnvironmentVariable("CPMIMAGE_PYTHON", "python3"), qEnvironmentVariable("CPMIMAGE_HELPER"), {}};
+        Workspace source(paths, temp.filePath("workspace.ini")); source.show();
+        auto &page = source.addSession();
+        page.findChild<QAction *>("diskFormatEditorAction")->trigger();
+        QPointer<QDialog> editor = page.findChild<QDialog *>("diskFormatEditor");
+        QVERIFY(editor);
+        auto *identifier = editor->findChild<QLineEdit *>("diskFormatIdentifier");
+        QTRY_VERIFY(identifier->isEnabled()); identifier->setText("moved-draft");
+        QPointer<Workspace> detached = source.detachSession(&page, QPoint(80, 80));
+        QVERIFY(detached); QTRY_VERIFY(!source.isVisible());
+        QVERIFY(editor && editor->isVisible());
+        QCOMPARE(identifier->text(), QString("moved-draft"));
+        QCOMPARE(detached->findChild<QTabWidget *>("workspaceTabs")->widget(0), &page);
+        bool prompted = false;
+        QTimer::singleShot(0, detached, [&] {
+            auto *warning = qobject_cast<QMessageBox *>(QApplication::activeModalWidget());
+            QVERIFY(warning); prompted = true; warning->reject();
+        });
+        QVERIFY(!detached->close()); QVERIFY(prompted);
+        QVERIFY(editor && editor->isVisible());
+        identifier->clear(); editor->reject();
+        detached->close(); QTRY_VERIFY(!detached);
+    }
+
+    void tabTransferPreservesUnsavedImageAndInspector() {
+        QTemporaryDir temp;
+        const RuntimePaths paths{qEnvironmentVariable("CPMIMAGE_ROOT"), qEnvironmentVariable("CPMIMAGE_PYTHON", "python3"), qEnvironmentVariable("CPMIMAGE_HELPER"), {}};
+        Workspace source(paths, temp.filePath("source.ini")), target(paths, temp.filePath("target.ini"));
+        source.show(); target.show();
+        auto &page = source.addSession(); target.addSession();
+        const auto image = temp.filePath("source.raw");
+        QVERIFY(QFile::copy(paths.root + "/fixtures/ibm3740-empty.raw", image));
+        QFile original(image); QVERIFY(original.open(QIODevice::ReadOnly)); const auto bytes = original.readAll(); original.close();
+        QFile payload(temp.filePath("MOVED.BIN")); QVERIFY(payload.open(QIODevice::WriteOnly));
+        QCOMPARE(payload.write(QByteArray(20000, 'M')), 20000); payload.close();
+        QSignalSpy done(&page, &Window::completed);
+        page.openImage(image, "ibm-3740", "raw"); QTRY_COMPARE(done.size(), 1); QVERIFY(done.takeFirst().first().toBool());
+        page.findChild<QListWidget *>("userAreas")->setCurrentRow(1);
+        QTimer approve;
+        connect(&approve, &QTimer::timeout, &page, [] {
+            if (auto *message = qobject_cast<QMessageBox *>(QApplication::activeModalWidget())) {
+                if (auto *yes = message->button(QMessageBox::Yes)) yes->click(); else message->reject();
+            } else if (auto *review = qobject_cast<QDialog *>(QApplication::activeModalWidget())) {
+                if (review->windowTitle() == "Review import") review->accept();
+            }
+        });
+        approve.start(20); page.importFiles({payload.fileName()}); QTRY_COMPARE(done.size(), 1); approve.stop();
+        QVERIFY(done.takeFirst().first().toBool()); QVERIFY(page.windowTitle().endsWith(" *"));
+        page.findChild<QTableWidget *>("fileList")->selectRow(0);
+        page.findChild<QAction *>("filesystemStructureInspectorAction")->trigger();
+        QPointer<QDialog> inspector = page.findChild<QDialog *>("filesystemStructureInspector");
+        QVERIFY(inspector);
+        auto *map = inspector->findChild<AllocationMap *>("filesystemAllocationMap"); QTRY_COMPARE(map->count(), 243);
+        const auto highlight = map->highlightedBlocks(); QVERIFY(!highlight.isEmpty());
+        QVERIFY(source.moveSessionTo(&page, target));
+        QTRY_VERIFY(!source.isVisible());
+        QVERIFY(inspector && inspector->isVisible()); QCOMPARE(map->highlightedBlocks(), highlight);
+        QVERIFY(page.windowTitle().endsWith(" *")); QVERIFY(page.readerRunning());
+        inspector->reject();
+        page.exportFile(temp.filePath("export.bin")); QTRY_COMPARE(done.size(), 1); QVERIFY(done.takeFirst().first().toBool());
+        QFile exported(temp.filePath("export.bin")); QVERIFY(exported.open(QIODevice::ReadOnly));
+        QCOMPARE(exported.readAll().left(20000), QByteArray(20000, 'M'));
+        QVERIFY(original.open(QIODevice::ReadOnly)); QCOMPARE(original.readAll(), bytes);
+        bool asked = false;
+        QTimer::singleShot(0, &target, [&] {
+            auto *prompt = qobject_cast<QMessageBox *>(QApplication::activeModalWidget());
+            QVERIFY(prompt); asked = true; prompt->button(QMessageBox::Cancel)->click();
+        });
+        QVERIFY(!page.close()); QVERIFY(asked); QVERIFY(page.readerRunning());
+    }
+
+    void tabDragBetweenWindowsAndEscape() {
+        QTemporaryDir temp;
+        Workspace source({}, temp.filePath("source.ini")), target({}, temp.filePath("target.ini"));
+        source.move(0, 0); target.move(60, 60); source.show(); target.show();
+        auto &moving = source.addSession(); source.addSession(); target.addSession();
+        auto *left = source.findChild<QTabWidget *>("workspaceTabs");
+        auto *right = target.findChild<QTabWidget *>("workspaceTabs");
+        auto *bar = static_cast<TransferTabBar *>(left->tabBar());
+        QTRY_COMPARE(bar->tabAt(bar->tabRect(0).center()), 0);
+        const auto gesture = [](TransferTabBar *from, int index, QPoint global, bool cancel) {
+            const QPoint point = from->tabRect(index).center();
+            QMouseEvent press(QEvent::MouseButtonPress, QPointF(point), QPointF(from->mapToGlobal(point)), Qt::LeftButton, Qt::LeftButton, Qt::NoModifier);
+            QApplication::sendEvent(from, &press);
+            const QPoint outside(from->width() / 2, from->height() + 50);
+            QMouseEvent move(QEvent::MouseMove, QPointF(outside), QPointF(from->mapToGlobal(outside)), Qt::NoButton, Qt::LeftButton, Qt::NoModifier);
+            QApplication::sendEvent(from, &move);
+            QVERIFY(TransferTabBar::dragging());
+            if (cancel) QTest::keyClick(from, Qt::Key_Escape);
+            QMouseEvent release(QEvent::MouseButtonRelease, QPointF(from->mapFromGlobal(global)), QPointF(global), Qt::LeftButton, Qt::NoButton, Qt::NoModifier);
+            QApplication::sendEvent(from, &release);
+            QVERIFY(!TransferTabBar::dragging());
+            QVERIFY(QWidget::mouseGrabber() != from);
+        };
+        const QPoint destination = right->tabBar()->mapToGlobal(right->tabBar()->tabRect(0).center());
+        gesture(bar, 0, destination, false);
+        QCOMPARE(left->count(), 1); QCOMPARE(right->count(), 2); QCOMPARE(right->currentWidget(), &moving);
+        auto *targetBar = static_cast<TransferTabBar *>(right->tabBar());
+        gesture(targetBar, right->indexOf(&moving), target.mapToGlobal(QPoint(200, 300)), true);
+        QCOMPARE(right->count(), 2); QVERIFY(right->indexOf(&moving) >= 0);
+        // Each cycle changes the receiving window and closes the old last-tab source.
+        QPointer<Workspace> current(&target);
+        for (int cycle = 0; cycle < 3; ++cycle) {
+            auto *currentTabs = current->findChild<QTabWidget *>("workspaceTabs");
+            auto *currentBar = static_cast<TransferTabBar *>(currentTabs->tabBar());
+            auto *other = static_cast<Window *>(currentTabs->widget(1 - currentTabs->indexOf(&moving)));
+            gesture(currentBar, currentTabs->indexOf(&moving), current->mapToGlobal(QPoint(200, 300)), false);
+            auto *detached = dynamic_cast<Workspace *>(moving.window());
+            QVERIFY(detached && detached != current);
+            auto *detachedTabs = detached->findChild<QTabWidget *>("workspaceTabs");
+            detached->move(current->pos() + QPoint(500, 300));
+            QCoreApplication::processEvents();
+            gesture(currentBar, currentTabs->indexOf(other), detachedTabs->tabBar()->mapToGlobal(detachedTabs->tabBar()->tabRect(0).center()), false);
+            QTRY_VERIFY(!current || !current->isVisible());
+            QCOMPARE(detachedTabs->count(), 2);
+            current = detached;
+            current->move(60, 60); QCoreApplication::processEvents();
+        }
+        // Return pages to the stack-owned window for test cleanup.
+        auto *currentTabs = current->findChild<QTabWidget *>("workspaceTabs");
+        while (currentTabs->count()) QVERIFY(current->moveSessionTo(static_cast<Window *>(currentTabs->widget(0)), target));
+        QTRY_VERIFY(!current);
+
+    }
+
+    void tabReorderAndForeignDragAreSafe() {
+        QTemporaryDir temp;
+        Workspace workspace({}, temp.filePath("workspace.ini"));
+        auto &first = workspace.addSession(); auto &second = workspace.addSession(); auto &third = workspace.addSession();
+        auto *tabs = workspace.findChild<QTabWidget *>("workspaceTabs");
+        QVERIFY(workspace.moveSessionTo(&first, workspace, 3)); QCOMPARE(tabs->widget(2), &first);
+        QVERIFY(workspace.moveSessionTo(&third, workspace, 0)); QCOMPARE(tabs->widget(0), &third);
+        QCOMPARE(tabs->widget(1), &second);
+        QMimeData fake; fake.setData("application/x-cpmwb-live-tab", "forged-pointer");
+        QDragEnterEvent enter(QPoint(5, 5), Qt::MoveAction, &fake, Qt::LeftButton, Qt::NoModifier);
+        QApplication::sendEvent(tabs->tabBar(), &enter);
+        QVERIFY(!enter.isAccepted()); QCOMPARE(tabs->count(), 3);
+        QVERIFY(!TransferTabBar::dragging());
+    }
+
     void workspaceCloseUnsavedTabs() {
         const auto maslin = qEnvironmentVariable("CPMIMAGE_MASLIN");
         if (maslin.isEmpty()) QSKIP("External Maslin corpus unavailable");
