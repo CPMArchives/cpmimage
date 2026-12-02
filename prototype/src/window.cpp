@@ -1606,7 +1606,7 @@ void Window::viewFile(QString mode) {
            {"destination", previewDirectory->filePath("preview")}});
 }
 
-static QString previewText(QByteArray bytes, bool truncated, bool highBit, bool *binary = nullptr) {
+static QString previewText(QByteArray bytes, bool truncated, bool highBit, bool *binary = nullptr, QString *notice = nullptr) {
     if (highBit) for (auto &byte : bytes) byte = char(byte & 0x7f);
     const auto eof = bytes.indexOf('\x1a');
     if (eof >= 0 && !truncated &&
@@ -1629,9 +1629,29 @@ static QString previewText(QByteArray bytes, bool truncated, bool highBit, bool 
                value != '\r' && value != '\n' && value != '\t' && value != '\a';
     });
     const bool unsupported = controls || decode.hasError();
+    const auto plainByte = [](unsigned char value) {
+        return value >= 32 || value == '\r' || value == '\n' || value == '\t' || value == '\a';
+    };
     if (binary) *binary = unsupported;
-    if (unsupported)
-        return "This file contains binary data or unsupported text encoding.";
+    if (notice) *notice = unsupported
+        ? "Some bytes are shown as \\xNN because they are not recognized as text. "
+          "Highbit ignores the top bit for display; Hex shows the original bytes."
+        : QString();
+    if (decode.hasError()) {
+        text.clear();
+        for (unsigned char value : bytes) {
+            if (value < 128 && plainByte(value) && value != 127) text += QChar(value);
+            else text += QString("\\x%1").arg(value, 2, 16, QLatin1Char('0')).toUpper().replace('X', 'x');
+        }
+    } else if (controls) {
+        QString escaped;
+        for (QChar value : text) {
+            if (value.category() == QChar::Other_Control && value != '\r' && value != '\n' && value != '\t' && value != '\a')
+                escaped += QString("\\x%1").arg(int(value.unicode()), 2, 16, QLatin1Char('0')).toUpper().replace('X', 'x');
+            else escaped += value;
+        }
+        text = escaped;
+    }
     return text.replace("\r\n", "\n").replace('\r', '\n').replace(QChar(0x07), QChar(0x2407));
 }
 
@@ -1891,6 +1911,12 @@ void Window::showPreview(QByteArray bytes, QByteArray decoded, const QJsonObject
         label->setWordWrap(true);
         layout->addWidget(label);
     }
+    auto *textNotice = new QLabel;
+    textNotice->setObjectName("previewTextNotice");
+    textNotice->setTextFormat(Qt::PlainText);
+    textNotice->setWordWrap(true);
+    textNotice->hide();
+    layout->addWidget(textNotice);
     auto *viewer = new PreviewTextEdit;
     viewer->setObjectName("filePreviewText");
     viewer->setReadOnly(true);
@@ -1903,6 +1929,7 @@ void Window::showPreview(QByteArray bytes, QByteArray decoded, const QJsonObject
     mode->setAutoDefault(false);
     auto *highBit = new QPushButton("Highbit: OFF (7)");
     highBit->setObjectName("previewHighBit");
+    highBit->setToolTip("Ignore the high bit in this text view. Original file bytes stay unchanged.");
     highBit->setAutoDefault(false);
     connect(buttons, &QDialogButtonBox::rejected, dialog, &QDialog::close);
     auto *controls = new QHBoxLayout;
@@ -1989,8 +2016,11 @@ void Window::showPreview(QByteArray bytes, QByteArray decoded, const QJsonObject
     viewer->viewportResized = [viewer, resizeTimer] {
         if (viewer->hex) resizeTimer->start();
     };
-    const auto renderText = [viewer, activeBytes, truncated] {
-        viewer->setPlainText(previewText(activeBytes(), truncated, viewer->highBit));
+    const auto renderText = [viewer, activeBytes, truncated, textNotice] {
+        QString notice;
+        viewer->setPlainText(previewText(activeBytes(), truncated, viewer->highBit, nullptr, &notice));
+        textNotice->setText(notice);
+        textNotice->setVisible(!notice.isEmpty());
     };
     connect(highBit, &QPushButton::clicked, dialog, [viewer, highBit, renderText] {
         viewer->highBit = !viewer->highBit;
@@ -2003,7 +2033,7 @@ void Window::showPreview(QByteArray bytes, QByteArray decoded, const QJsonObject
         highBit->setEnabled(!hex);
         viewer->setLineWrapMode(hex ? QPlainTextEdit::NoWrap : QPlainTextEdit::WidgetWidth);
         viewer->setVerticalScrollBarPolicy(hex ? Qt::ScrollBarAlwaysOn : Qt::ScrollBarAsNeeded);
-        if (hex) resizeTimer->start(0);
+        if (hex) { textNotice->hide(); resizeTimer->start(0); }
         else {
             resizeTimer->stop();
             viewer->setProperty("hexWidth", 0);
@@ -2020,8 +2050,17 @@ void Window::showPreview(QByteArray bytes, QByteArray decoded, const QJsonObject
         } else renderText();
     });
     bool binary = false;
-    previewText(activeBytes(), truncated, false, &binary);
-    if (binary) mode->click();
+    QString encodingNotice;
+    previewText(activeBytes(), truncated, false, &binary, &encodingNotice);
+    bool highBitText = false;
+    if (!encodingNotice.isEmpty() && std::any_of(activeBytes().cbegin(), activeBytes().cend(),
+            [](char value) { return static_cast<unsigned char>(value) >= 128; })) {
+        bool foldedBinary = true;
+        previewText(activeBytes(), truncated, true, &foldedBinary);
+        highBitText = !foldedBinary;
+    }
+    if (highBitText) highBit->click();
+    else if (binary) mode->click();
     else renderText();
     viewer->setFocus();
     finishPreviewDialog(dialog, pane, returnTo);

@@ -7,6 +7,7 @@ Status: feature review preview. Not tagged or published.
 - Drag image tabs into new windows or between existing Workbench windows. Unsaved contents, source ownership, and open inspectors stay with the image session.
 - See the entire allocation space in Filesystem Structure Inspector by default. Zoom in and out, fit the whole disk, and highlight a selected file’s blocks across all its extents. Rounded block cells distinguish directory, allocated, unallocated, unknown, and conflicting references. Allocation does not establish content integrity; reserved system tracks are outside this map.
 - Convert TeleDisk archives from the command line with `cpmwb /td02imd INPUT.TD0 [OUTPUT.IMD]`. Creates an IMD plus a TXT report and supports terminal redirection. Existing output files are protected. Conversion verifies recorded sector data and representable error states; it does not repair capture errors or prove a complete filesystem. Retain the original TD0 for metadata IMD cannot represent.
+- Recognize high-bit text automatically in the file viewer, including the Teletek BACKUP.MAC source. Keep valid UTF-8 unchanged and binary data in Hex; explicit Text mode shows otherwise unsupported bytes as escapes. Viewing never rewrites source or export bytes.
 - Command-line help includes TD02IMD and uses the actual executable name, `cpmwb`.
 - Dropping an ordinary file onto a destination tab or elsewhere in its window opens import review for that image, rather than treating the file as a disk image. Recognized external disk images still open separately.
 

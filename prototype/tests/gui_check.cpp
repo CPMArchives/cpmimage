@@ -3138,11 +3138,19 @@ private slots:
         QVERIFY(QFile::copy(root + "/fixtures/ibm3740-independent.raw", image));
         QVERIFY(QFile::copy(root + "/fixtures/diskdefs", scratch.filePath("diskdefs")));
         const auto input = scratch.filePath("input");
-        for (const auto &name : {QString("00NOTE.TXT"), QString("00EMPTY.TXT"), QString("00HIGH.TXT")}) {
+        for (const auto &name : {QString("00NOTE.TXT"), QString("00EMPTY.TXT"), QString("00HIGH.TXT"), QString("00MARKED.MAC"), QString("00UTF8.TXT")}) {
             QFile payload(input);
             QVERIFY(payload.open(QIODevice::WriteOnly));
             if (name.contains("NOTE")) QVERIFY(payload.write("Hello\r\nWorld\x1a stale final record bytes") > 0);
             if (name.contains("HIGH")) QCOMPARE(payload.write(QByteArray::fromHex("c8e9")), 2);
+            if (name.contains("MARKED")) {
+                QByteArray source("; readable assembler source with an explicitly marked byte\r\n");
+                source += QByteArray(160, ';') + "\r\n" + QByteArray::fromHex("096cc40964652c627566660d0a") + "\x1a";
+                const auto realSample = qEnvironmentVariable("CPMWB_TEXT_SAMPLE");
+                if (!realSample.isEmpty()) { QFile sample(realSample); QVERIFY(sample.open(QIODevice::ReadOnly)); source=sample.readAll(); }
+                QVERIFY(payload.write(source)>0);
+            }
+            if (name.contains("UTF8")) QCOMPARE(payload.write(QByteArray::fromHex("636166c3a90d0a")), 7);
             payload.close();
             QProcess import;
             import.setWorkingDirectory(scratch.path());
@@ -3166,7 +3174,7 @@ private slots:
         auto *table = window.findChild<QTableWidget *>("fileList");
         auto *action = window.findChild<QAction *>("viewFileAction");
         QVERIFY(table && action);
-        for (const auto &name : {QString("NOTE.TXT"), QString("EMPTY.TXT"), QString("BINARY.BIN"), QString("HIGH.TXT")}) {
+        for (const auto &name : {QString("NOTE.TXT"), QString("EMPTY.TXT"), QString("BINARY.BIN"), QString("HIGH.TXT"), QString("MARKED.MAC"), QString("UTF8.TXT")}) {
             const auto matches = table->findItems(name, Qt::MatchExactly);
             QCOMPARE(matches.size(), 1);
             window.activateWindow();
@@ -3196,8 +3204,8 @@ private slots:
             auto *mode = viewer->findChild<QPushButton *>("previewMode");
             auto *high = viewer->findChild<QPushButton *>("previewHighBit");
             QVERIFY(mode && high);
-            QCOMPARE(high->text(), QString("Highbit: OFF (7)"));
-            QCOMPARE(mode->text(), QString(name == "HIGH.TXT" || name == "BINARY.BIN" ? "text/HEX (T)" : "TEXT/hex (T)"));
+            QCOMPARE(high->text(), QString(name == "HIGH.TXT" || name == "MARKED.MAC" ? "Highbit: ON (7)" : "Highbit: OFF (7)"));
+            QCOMPARE(mode->text(), QString(name == "BINARY.BIN" ? "text/HEX (T)" : "TEXT/hex (T)"));
             QVERIFY(!high->isChecked());
             if (name == "NOTE.TXT") {
                 QCOMPARE(text->toPlainText(), QString("Hello\nWorld"));
@@ -3226,8 +3234,9 @@ private slots:
                 auto *close = viewer->findChild<QDialogButtonBox *>()->button(QDialogButtonBox::Close);
                 close->click();
             } else if (name == "HIGH.TXT") {
-                mode->click();
-                QVERIFY(text->toPlainText().contains("unsupported text encoding"));
+                QCOMPARE(text->toPlainText(), QString("Hi"));
+                QTest::keyClick(text, Qt::Key_7);
+                QVERIFY(text->toPlainText().contains("\\xC8\\xE9"));
                 QTest::keyClick(text, Qt::Key_7);
                 QCOMPARE(high->text(), QString("Highbit: ON (7)"));
                 QVERIFY(text->toPlainText().startsWith("Hi"));
@@ -3239,6 +3248,23 @@ private slots:
                 QCOMPARE(high->text(), QString("Highbit: ON (7)"));
                 QVERIFY(text->toPlainText().startsWith("Hi"));
                 QTest::keyClick(text, Qt::Key_Escape);
+            } else if (name == "UTF8.TXT") {
+                QCOMPARE(text->toPlainText(), QString::fromUtf8("caf\xc3\xa9\n"));
+                QVERIFY(viewer->findChild<QLabel *>("previewTextNotice")->isHidden());
+                viewer->close();
+            } else if (name == "MARKED.MAC") {
+                QVERIFY(text->toPlainText().contains("lD\tde,buff"));
+                auto *notice=viewer->findChild<QLabel *>("previewTextNotice");QVERIFY(notice && notice->isHidden());
+                QTest::keyClick(text,Qt::Key_7);
+                QVERIFY(text->toPlainText().contains("\\xC4"));QVERIFY(!notice->isHidden());
+                QVERIFY(notice->text().contains("Highbit"));
+                QTest::keyClick(text,Qt::Key_7);
+                QVERIFY(text->toPlainText().contains("lD\tde,buff"));
+                QVERIFY(notice->isHidden());
+                mode->click();QTRY_VERIFY(text->toPlainText().contains("C4"));
+                mode->click();QVERIFY(text->toPlainText().contains("lD\tde,buff"));
+                QTest::keyClick(text,Qt::Key_7);QVERIFY(text->toPlainText().contains("\\xC4"));
+                viewer->close();
             } else if (name == "BINARY.BIN") {
                 QTRY_VERIFY(text->toPlainText().startsWith("00000000"));
                 for (const int width : {8, 16, 32, 64}) {
