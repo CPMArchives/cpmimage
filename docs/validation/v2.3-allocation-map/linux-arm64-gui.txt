@@ -1,0 +1,17 @@
+********* Start testing of GuiCheck *********
+Config: Using QtTest library 6.12.0, Qt 6.12.0 (arm64-little_endian-lp64 shared (dynamic) release build; by GCC 14.2.0), debian 13
+PASS   : GuiCheck::initTestCase()
+PASS   : GuiCheck::allocationMapUnknownStatesAndFailedReload()
+PASS   : GuiCheck::allocationMapWholeDiskZoomAndMultipleExtents()
+PASS   : GuiCheck::allocationMapRejectsPartialSnapshot()
+PASS   : GuiCheck::allocationMapLargeDiskFitsAndResizes()
+PASS   : GuiCheck::filesystemStructureInspectorLinksWorkingImage()
+PASS   : GuiCheck::physicalDiskInspectorUsesActiveTab()
+PASS   : GuiCheck::filesystemFindingLinksToAllocationBlock()
+PASS   : GuiCheck::filesystemCheckActiveFindingLinksToSlot()
+PASS   : GuiCheck::imageDiskSideBrowsesWithoutSaving()
+PASS   : GuiCheck::multipleReadableSidesOpenFilesAutomatically(MILST-1)
+PASS   : GuiCheck::multipleReadableSidesOpenFilesAutomatically(MICROLNK)
+PASS   : GuiCheck::cleanupTestCase()
+Totals: 13 passed, 0 failed, 0 skipped, 0 blacklisted, 4335ms
+********* Finished testing of GuiCheck *********
