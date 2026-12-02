@@ -1118,7 +1118,7 @@ void Window::loadCatalogue(const QString &path) {
     if (busy) return;
     begin({{"op", "catalogue"}, {"path", path}});
 }
-void Window::browseImageDiskSide(const QString &path, const QString &original, int head) {
+void Window::browseImageDiskSide(const QString &path, const QString &original, int head, const QString &format) {
     if (busy || !session.isEmpty()) return;
     sideDirectory = std::make_unique<QTemporaryDir>();
     const auto copy = sideDirectory->filePath("side.raw");
@@ -1127,7 +1127,7 @@ void Window::browseImageDiskSide(const QString &path, const QString &original, i
     }
     sideOriginal = original; sideNumber = head;
     setWindowTitle(workbenchWindowTitle() + " — " + QString("%1 (read-only)").arg(QFileInfo(original).fileName()));
-    inspectImage(copy, {}, "raw");
+    inspectImage(copy, format, "raw");
 }
 void Window::inspectImage(const QString &path, const QString &explicitFormat, const QString &type) {
     if (busy) return;
@@ -2877,7 +2877,7 @@ void Window::showImageDiskInspection(const QJsonObject &inspection, const QStrin
     };
     connect(heads, &QComboBox::currentIndexChanged, dialog, labelBrowse); labelBrowse();
     layout->insertWidget(2, browseButton);
-    auto *explanation = new QLabel("Open CP/M files uses a private temporary copy for read-only browsing. There is no disk copy to save first. You may be asked to choose the disk format. Files can be copied out intact. For editing, use File → Convert to Editable Image. A new double-sided image is offered only after verifying the complete filesystem across both sides. Otherwise the original remains read-only.", dialog);
+    auto *explanation = new QLabel(heads->count() ? "Open CP/M files uses a private temporary copy for read-only browsing. There is no disk copy to save first. You may be asked to choose the disk format. Files can be copied out intact. For editing, use File → Convert to Editable Image. A new double-sided image is offered only after verifying the complete filesystem across both sides. Otherwise the original remains read-only." : "No verified CP/M filesystem is available for file browsing. Track and sector inspection remains available below. The original image is unchanged.", dialog);
     explanation->setWordWrap(true); layout->insertWidget(3, explanation);
     connect(browseButton, &QPushButton::clicked, dialog, [this, dialog, heads, browseButton, token, originalPath] {
         if (busy) return;
@@ -3474,18 +3474,41 @@ void Window::readReply() {
             for (const auto &value : available)
                 if (value.toObject()["head"].toInt() == preferredSide) selectedSide = value.toObject();
             if (session.isEmpty()) { sideInspection = inspection; sideFingerprint = inspectedHash; }
-            if (session.isEmpty() && (available.size() == 1 || !selectedSide.isEmpty())) {
-                if (selectedSide.isEmpty()) selectedSide = available.first().toObject();
+            auto browse = [this, inspection](int head, const QString &format = QString()) {
                 const auto original = requestedImage;
-                const int head = selectedSide["head"].toInt();
                 auto temporary = std::make_shared<QTemporaryDir>();
                 if (!temporary->isValid()) { fail("Cannot prepare this image for file browsing."); return; }
                 const auto destination = temporary->filePath("side.raw");
                 requestBrokerResult({{"op", "imd_prepare_view"}, {"inspection", inspection["token"]},
-                                     {"head", head}, {"destination", destination}},
-                    [this, temporary, destination, original, head](const QJsonObject &, const QString &failure) {
+                                     {"head", head}, {"format", format}, {"destination", destination}},
+                    [this, temporary, destination, original, head, format](const QJsonObject &, const QString &failure) {
                         if (!failure.isEmpty()) { fail(failure); return; }
-                        browseImageDiskSide(destination, original, head);
+                        browseImageDiskSide(destination, original, head, format);
+                    });
+            };
+            if (session.isEmpty() && !selectedSide.isEmpty()) {
+                browse(selectedSide["head"].toInt());
+            } else if (session.isEmpty()) {
+                requestBrokerResult({{"op", "imd_detect_filesystems"}, {"inspection", inspection["token"]}},
+                    [this, inspection, available, browse](const QJsonObject &result, const QString &failure) {
+                        if (!failure.isEmpty()) { fail(failure); return; }
+                        const auto filesystems = result["filesystems"].toArray();
+                        if (filesystems.size() == 1) {
+                            browse(filesystems.first().toObject()["head"].toInt(), filesystems.first().toObject()["format"].toString());
+                        } else if (filesystems.isEmpty() && available.size() == 1) {
+                            browse(available.first().toObject()["head"].toInt());
+                        } else if (!filesystems.isEmpty()) {
+                            QStringList choices;
+                            for (const auto &value : filesystems) {
+                                const auto fs = value.toObject();
+                                choices << QString("%1 — %2 files (side %3)").arg(fs["format"].toString()).arg(fs["files"].toInt()).arg(fs["head"].toInt());
+                            }
+                            bool accepted = false;
+                            const auto choice = QInputDialog::getItem(this, "Choose filesystem", "More than one CP/M filesystem was found. Choose the files to browse:", choices, 0, false, &accepted);
+                            if (accepted) { const auto fs = filesystems.at(choices.indexOf(choice)).toObject(); browse(fs["head"].toInt(), fs["format"].toString()); }
+                        } else {
+                            showImageDiskInspection(inspection, inspectedHash);
+                        }
                     });
             } else showImageDiskInspection(inspection, inspectedHash);
             return;

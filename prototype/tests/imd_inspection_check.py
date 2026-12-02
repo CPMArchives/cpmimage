@@ -118,6 +118,67 @@ class ImdBrokerCheck(unittest.TestCase):
         self.path.write_bytes(self.path.read_bytes()+b'changed')
         self.assertEqual(self.request('imd_prepare_view', inspection=self.token, head=0, destination=str(output)+'new')['error'], 'source_changed')
 
+    def test_detection_checks_filesystems_on_every_readable_head(self):
+        # Two eligible physical sides; only the second contains a filesystem.
+        import catalogue_check
+        catalogue = self.client.directory / 'probe.diskdefs'
+        catalogue.write_text(catalogue_check.CUSTOM)
+        self.assertTrue(self.request('catalogue', path=str(catalogue))['ok'])
+        payload = self.client.image.read_bytes()
+        header = b'IMD 1.18: Synthetic filesystem detection\x1a'
+        data = bytearray(header)
+        for c in range(77):
+            for head in (0, 1):
+                data += bytes((2, c, head, 26, 0)) + bytes(range(1, 27))
+                for sector in range(26):
+                    chunk = payload[(c*26+sector)*128:(c*26+sector+1)*128] if head else b'\xe5'*128
+                    data += bytes((1,)) + chunk
+        self.path.write_bytes(data)
+        inspected = self.request('inspect', image=str(self.path), container='imd', inspection_only=True)
+        token = inspected['result']['imd_inspection']['token']
+        result = self.request('imd_detect_filesystems', inspection=token)
+        self.assertTrue(result['ok'], result)
+        self.assertEqual(result['result']['filesystems'], [dict(head=1, format='custom-3740', files=3)])
+        # Extra irregular capture tracks do not prevent a complete bounded view.
+        extra = bytes((2,77,1,1,0,3,2,0xe5))
+        self.path.write_bytes(data + extra)
+        inspected = self.request('inspect', image=str(self.path), container='imd', inspection_only=True)
+        token = inspected['result']['imd_inspection']['token']
+        self.assertEqual(len(inspected['result']['imd_inspection']['tracks']),155)
+        result = self.request('imd_detect_filesystems', inspection=token)
+        self.assertEqual(result['result']['filesystems'], [dict(head=1,format='custom-3740',files=3)])
+        destination = self.client.directory/'bounded.raw'
+        self.assertTrue(self.request('imd_prepare_view', inspection=token, head=1, format='custom-3740', destination=str(destination))['ok'])
+        self.assertEqual(destination.read_bytes(),payload)
+        self.assertEqual(self.path.read_bytes(),data+extra)
+        self.assertFalse(self.request('imd_prepare_view', inspection=token, head=1, format='unverified', destination=str(destination)+'bad')['ok'])
+        # An uncertain record inside the filesystem cannot be discarded.
+        damaged = bytearray(data)
+        first_second_head = len(header) + 5 + 26 + 26*129
+        damaged[first_second_head+5+26] = 5
+        self.path.write_bytes(damaged)
+        inspected = self.request('inspect', image=str(self.path), container='imd', inspection_only=True)
+        result = self.request('imd_detect_filesystems', inspection=inspected['result']['imd_inspection']['token'])
+        self.assertEqual(result['result']['filesystems'],[])
+        # Identical populated filesystems are real ambiguity, never silently discarded.
+        decoded = decode_imd(data)
+        for track in decoded['tracks']:
+            if track['head'] == 0:
+                c = track['cylinder']
+                for sector in track['sectors']:
+                    start = (c*26+sector['id']-1)*128
+                    sector['payload'] = payload[start:start+128]
+        both = bytearray(header)
+        for track in decoded['tracks']:
+            both += bytes((2,track['cylinder'],track['head'],26,0))+bytes(range(1,27))
+            for sector in track['sectors']: both += bytes((1,))+sector['payload']
+        self.path.write_bytes(both)
+        inspected = self.request('inspect', image=str(self.path), container='imd', inspection_only=True)
+        result = self.request('imd_detect_filesystems', inspection=inspected['result']['imd_inspection']['token'])
+        self.assertEqual([f['head'] for f in result['result']['filesystems']], [0,1])
+        self.assertEqual(self.request('imd_detect_filesystems', inspection='stale')['error'], 'stale_inspection')
+        self.assertTrue(self.request('export', session=self.session, name='00UNSAVED.BIN', destination=str(self.client.directory/'retained.bin'))['ok'])
+
     def test_complete_double_sided_conversion_preserves_spanning_file(self):
         import catalogue_check
         definition = catalogue_check.CUSTOM.replace('custom-3740','complete-double').replace('tracks 77','tracks 78')

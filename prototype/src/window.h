@@ -31,7 +31,7 @@ public:
     Window(QString root, QString python, QString helper, int deadlineMs = 30000, int graceMs = 2000, QString noticesPath = {}, QString settingsFile = {}, QString definitionStore = {});
     ~Window() override;
     void openFromPicker();
-    void browseImageDiskSide(const QString &path, const QString &original, int head);
+    void browseImageDiskSide(const QString &path, const QString &original, int head, const QString &format = {});
     void createImage();
     void importFiles(const QStringList &paths);
     void openImage(const QString &path, const QString &format, const QString &container);

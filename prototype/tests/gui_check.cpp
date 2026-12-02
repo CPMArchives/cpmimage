@@ -491,6 +491,32 @@ private slots:
         QVERIFY(source.open(QIODevice::ReadOnly)); QCOMPARE(source.readAll(), data);
     }
 
+    void multipleReadableSidesOpenFilesAutomatically_data() {
+        QTest::addColumn<QString>("path"); QTest::addColumn<int>("files");
+        QTest::newRow("MILST-1") << qEnvironmentVariable("CPMWB_MILST") << 2;
+        QTest::newRow("MICROLNK") << qEnvironmentVariable("CPMWB_MICROLNK") << 1;
+    }
+    void multipleReadableSidesOpenFilesAutomatically() {
+        QFETCH(QString,path); QFETCH(int,files);
+        if (path.isEmpty()) QSKIP("External regression archive not provided");
+        QFile input(path); QVERIFY(input.open(QIODevice::ReadOnly)); const auto before=input.readAll();
+        QTemporaryDir temp;
+        Workspace workspace({qEnvironmentVariable("CPMIMAGE_ROOT"), qEnvironmentVariable("CPMIMAGE_PYTHON", "python3"),
+                             qEnvironmentVariable("CPMIMAGE_HELPER"), {}}, temp.filePath("workspace.ini"));
+        workspace.show(); auto &window=workspace.addSession();
+        bool sawDialog=false;
+        QTimer timer; connect(&timer,&QTimer::timeout,&workspace,[&] {
+            if (QApplication::activeModalWidget() || window.findChild<QDialog *>("imageDiskInspection")) sawDialog=true;
+        });
+        timer.start(10); window.inspectImage(path);
+        QTRY_VERIFY_WITH_TIMEOUT(window.findChild<QTableWidget *>("fileList")->isEnabled(), 30000);
+        timer.stop(); QVERIFY(!sawDialog); QCOMPARE(window.entryCount(),files);
+        QVERIFY(workspace.findChild<QTabWidget *>()->tabText(0).contains(QFileInfo(path).fileName()+" (read-only)"));
+        QVERIFY(!window.findChild<QPushButton *>("toolbarSave")->isEnabled());
+        QVERIFY(!window.findChild<QPushButton *>("toolbarImport")->isEnabled());
+        input.seek(0); QCOMPARE(input.readAll(),before);
+    }
+
     void mixedImageDiskInspectionPreservesRecordedGeometry() {
         QTemporaryDir temp;
         QByteArray data("IMD 1.18: Synthetic mixed geometry\r\n\x1a");
