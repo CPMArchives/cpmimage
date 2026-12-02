@@ -967,6 +967,49 @@ def main():
                     result = dict(destination=str(destination), format=imd_conversion['format'], heads=2,
                                   bytes=len(imd_conversion['payload']), sha256=hashlib.sha256(imd_conversion['payload']).hexdigest())
                 reply = dict(v=1, id=rid, ok=True, result=result)
+            elif op == 'imd_detect_filesystems':
+                if not imd_inspection or request.get('inspection') != imd_inspection['token']:
+                    raise backend.Failure('stale_inspection', 'Reopen the original image.')
+                if hashlib.sha256(read_image(imd_inspection['source'])).hexdigest() != imd_inspection['sha']:
+                    raise backend.Failure('source_changed', 'The original image changed. Reopen it.')
+                candidates, interpretations, views = [], set(), {}
+                with tempfile.TemporaryDirectory(prefix='cpmimage-filesystem-check-') as temporary:
+                    directory = Path(temporary)
+                    inventory = imd_inspection['inventory']
+                    for head in sorted({t['head'] for t in inventory['tracks']}):
+                        for fmt, definition in sorted(definitions.items()):
+                            if stop.is_set(): raise backend.Failure('cancelled')
+                            try:
+                                geometry = describe(fmt, definition, directory)
+                                if geometry.get('boot_geometry') or geometry.get('offset'):
+                                    continue
+                                cylinders = geometry['tracks']
+                                # The filesystem definition bounds the view. Extra captured
+                                # tracks stay in the inventory; no sector inside it is skipped.
+                                selected = [t for t in inventory['tracks'] if t['head'] == head and t['cylinder'] < cylinders]
+                                if len(selected) != cylinders or any(
+                                    t['size'] != geometry['sector_size'] or len(t['sectors']) != geometry['sectors_per_track']
+                                    for t in selected):
+                                    continue
+                                payload = export_head(dict(inventory, tracks=selected), head)
+                                raw = directory / 'candidate.raw'
+                                raw.write_bytes(payload)
+                                evaluation, listing, _ = evaluate_candidate(raw, payload, 'raw', fmt, definition, geometry, directory, rid, detecting=True)
+                                if evaluation['layout'].get('missing_bytes') or not listing['entries']:
+                                    continue
+                                quality, _ = consistency_evidence(raw, fmt, definition, directory)
+                                if quality == 'clean':
+                                    interpretation = (head, json.dumps(geometry, sort_keys=True))
+                                    if interpretation not in interpretations:
+                                        interpretations.add(interpretation)
+                                        views[head, fmt] = payload
+                                        candidates.append(dict(head=head, format=fmt, files=len(listing['entries'])))
+                            except ImdError:
+                                continue
+                            except backend.Failure as error:
+                                if error.code == 'cancelled': raise
+                imd_inspection['views'] = views
+                reply = dict(v=1, id=rid, ok=True, result=dict(filesystems=candidates))
             elif op in ('imd_inspection_track', 'imd_inspection_sector', 'imd_prepare_view'):
                 if not imd_inspection or request.get('inspection') != imd_inspection['token']:
                     raise backend.Failure('stale_inspection', 'Reopen the ImageDisk inspection.')
@@ -974,7 +1017,12 @@ def main():
                     if hashlib.sha256(read_image(imd_inspection['source'])).hexdigest() != imd_inspection['sha']:
                         raise backend.Failure('source_changed', 'The original ImageDisk archive changed. Reopen it.')
                     try:
-                        payload = export_head(imd_inspection['inventory'], request.get('head'))
+                        if request.get('format'):
+                            payload = imd_inspection.get('views', {}).get((request.get('head'), request['format']))
+                            if payload is None:
+                                raise ImdError('This filesystem view has not been verified. Reopen the image.')
+                        else:
+                            payload = export_head(imd_inspection['inventory'], request.get('head'))
                     except ImdError as error:
                         raise backend.Failure('physical_mapping', str(error)) from error
                     destination = Path(request['destination']).absolute()
