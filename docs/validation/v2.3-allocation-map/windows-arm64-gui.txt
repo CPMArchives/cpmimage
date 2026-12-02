@@ -1,0 +1,19 @@
+qt.qpa.window: SetProcessDpiAwarenessContext() failed: Access is denied.
+Qt's default DPI awareness context is DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2. If you know what you are doing, you can overwrite this default using qt.conf (https://doc.qt.io/qt-6/highdpi.html#configuring-windows).
+********* Start testing of GuiCheck *********
+Config: Using QtTest library 6.12.0, Qt 6.12.0 (arm64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 11
+PASS   : GuiCheck::initTestCase()
+PASS   : GuiCheck::allocationMapUnknownStatesAndFailedReload()
+PASS   : GuiCheck::allocationMapWholeDiskZoomAndMultipleExtents()
+PASS   : GuiCheck::allocationMapRejectsPartialSnapshot()
+PASS   : GuiCheck::allocationMapLargeDiskFitsAndResizes()
+PASS   : GuiCheck::filesystemStructureInspectorLinksWorkingImage()
+PASS   : GuiCheck::physicalDiskInspectorUsesActiveTab()
+PASS   : GuiCheck::filesystemFindingLinksToAllocationBlock()
+PASS   : GuiCheck::filesystemCheckActiveFindingLinksToSlot()
+PASS   : GuiCheck::imageDiskSideBrowsesWithoutSaving()
+PASS   : GuiCheck::multipleReadableSidesOpenFilesAutomatically(MILST-1)
+PASS   : GuiCheck::multipleReadableSidesOpenFilesAutomatically(MICROLNK)
+PASS   : GuiCheck::cleanupTestCase()
+Totals: 13 passed, 0 failed, 0 skipped, 0 blacklisted, 7770ms
+********* Finished testing of GuiCheck *********

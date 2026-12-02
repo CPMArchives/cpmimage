@@ -2654,6 +2654,9 @@ void Window::showDiskAnalysis() {
 void Window::showFilesystemInspector(int slot, QString revision, int allocationBlock) {
     if (busy || session.isEmpty()) return;
     const auto inspectedSession = session;
+    QString selectedFile;
+    const auto selected = table->selectionModel()->selectedRows();
+    if (selected.size() == 1) selectedFile = table->item(selected.first().row(), 0)->data(Qt::UserRole).toString();
     auto *dialog = new FilesystemInspector([this, inspectedSession](QJsonObject fields, auto reply) {
         if (session != inspectedSession) {
             reply({}, "The image session changed. Reopen the inspector.");
@@ -2669,7 +2672,7 @@ void Window::showFilesystemInspector(int slot, QString revision, int allocationB
                 return;
             }
             showPhysicalDiskInspector(block, std::move(token));
-        });
+        }, selectedFile);
     registerWorkbenchDialog(dialog);
     dialog->show();
 }

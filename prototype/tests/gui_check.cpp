@@ -2,6 +2,8 @@
 #include "workspace.h"
 #include "filesystem_check.h"
 #include "filesystem_inspector.h"
+#include "allocation_map.h"
+#include <QScrollBar>
 #include <QCryptographicHash>
 #include <QFile>
 #include <QMimeData>
@@ -682,6 +684,7 @@ private slots:
         QVERIFY(filesystem);
         auto *allocation = filesystem->findChild<QTableWidget *>("filesystemStructureRows");
         QTRY_VERIFY(allocation->rowCount() > 0);
+        QTRY_VERIFY(filesystem->findChild<QPushButton *>("filesystemBlocks")->isEnabled());
         filesystem->findChild<QPushButton *>("filesystemBlocks")->click();
         QTRY_COMPARE(allocation->horizontalHeaderItem(0)->text(), QString("Block"));
         allocation->selectRow(2);
@@ -726,6 +729,129 @@ private slots:
         QCOMPARE(original.readAll(), bytes);
     }
 
+    void allocationMapUnknownStatesAndFailedReload() {
+        QWidget parent;
+        bool fail = false;
+        auto *inspector = new FilesystemInspector([&](QJsonObject fields, FilesystemInspector::Reply reply) {
+            if (fail) { reply({}, "The working image changed; reload the inspection."); return; }
+            const bool blocks = fields["view"].toString() == "blocks";
+            reply({{"revision", "map-revision"}, {"format", "test"}, {"block_count", 3},
+                   {"block_size", 1024}, {"directory_blocks", 0}, {"extent_factor", 1},
+                   {"total", blocks ? 3 : 0}, {"rows", blocks ? QJsonArray{
+                       QJsonObject{{"block", 0}, {"state", "allocated"}},
+                       QJsonObject{{"block", 1}, {"state", "free"}},
+                       QJsonObject{{"block", 2}, {"state", "future-state"}}} : QJsonArray{}}}, {});
+        }, "fixture.raw", &parent, -1, {}, 0);
+        inspector->show();
+        auto *map = inspector->findChild<AllocationMap *>("filesystemAllocationMap");
+        auto *table = inspector->findChild<QTableWidget *>("filesystemStructureRows");
+        QTRY_COMPARE(map->count(), 3);
+        QVERIFY(map->fitsDisk());
+        QVERIFY(map->description(1).contains("Unallocated"));
+        QVERIFY(map->description(2).contains("Unknown"));
+        QTest::keyClick(map, Qt::Key_End);
+        QCOMPARE(table->currentRow(), 2);
+        QCOMPARE(map->selectedBlock(), 2);
+        fail = true;
+        inspector->findChild<QPushButton *>("filesystemReload")->click();
+        QCOMPARE(table->rowCount(), 0);
+        QCOMPARE(map->count(), 0);
+        QVERIFY(!map->isVisible());
+        QVERIFY(inspector->findChild<QLabel *>("filesystemStructurePage")->text().contains("working image changed"));
+        inspector->reject();
+    }
+
+    void allocationMapWholeDiskZoomAndMultipleExtents() {
+        QWidget parent;
+        auto *inspector = new FilesystemInspector([](QJsonObject fields, FilesystemInspector::Reply reply) {
+            const auto kind = fields["view"].toString();
+            const int start = fields["start"].toInt();
+            const int limit = fields["limit"].toInt();
+            QJsonArray rows;
+            const int total = kind == "blocks" ? 300 : 3;
+            const int end = std::min(total, start + limit);
+            for (int i = start; i < end; ++i) {
+                if (kind == "blocks") rows.append(QJsonObject{{"block", i}, {"state", i < 2 ? "directory" : "allocated"}});
+                else rows.append(QJsonObject{{"slot", i}, {"kind", "file"}, {"user", i == 2 ? 1 : 0},
+                    {"name", "SAME"}, {"extension", "BIN"}, {"extent", i},
+                    {"pointers", i == 0 ? QJsonArray{2, 3, QJsonValue::Null} : i == 1 ? QJsonArray{299, 3, 999} : QJsonArray{3, 150}}});
+            }
+            reply({{"revision", "snapshot"}, {"format", "test"}, {"block_count", 300},
+                   {"block_size", 1024}, {"directory_blocks", 2}, {"extent_factor", 1},
+                   {"total", total}, {"rows", rows}, {"next_start", end < total ? QJsonValue(end) : QJsonValue::Null}}, {});
+        }, "fixture.raw", &parent, -1, {}, -1, {}, "01SAME.BIN");
+        inspector->show();
+        auto *map = inspector->findChild<AllocationMap *>("filesystemAllocationMap");
+        auto *files = inspector->findChild<QComboBox *>("filesystemMapFiles");
+        QTRY_COMPARE(map->count(), 300);
+        QCOMPARE(files->count(), 3);
+        QCOMPARE(files->currentData().toString(), QString("01SAME.BIN"));
+        QCOMPARE(map->highlightedBlocks(), (QSet<int>{3, 150}));
+        QVERIFY(map->fitsDisk());
+        QVERIFY(map->viewport()->rect().contains(map->blockRect(299).center().toPoint()));
+        files->setCurrentIndex(files->findData("00SAME.BIN"));
+        QCOMPARE(map->highlightedBlocks(), (QSet<int>{2, 3, 299}));
+        QVERIFY(map->description(3).contains("Conflicting file references"));
+        QVERIFY(map->description(3).contains("User 0"));
+        QVERIFY(map->description(3).contains("User 1"));
+        files->setCurrentIndex(files->findData("01SAME.BIN"));
+        QCOMPARE(map->highlightedBlocks(), (QSet<int>{3, 150}));
+        inspector->findChild<QPushButton *>("filesystemMapZoomIn")->click();
+        QVERIFY(!map->fitsDisk());
+        inspector->findChild<QPushButton *>("filesystemMapZoomOut")->click();
+        QVERIFY(map->fitsDisk());
+        for (int i = 0; i < 6; ++i) inspector->findChild<QPushButton *>("filesystemMapZoomIn")->click();
+        QVERIFY(map->verticalScrollBar()->maximum() > 0);
+        QTest::keyClick(map, Qt::Key_End);
+        QTRY_COMPARE(map->selectedBlock(), 299);
+        auto *table = inspector->findChild<QTableWidget *>("filesystemStructureRows");
+        QTRY_COMPARE(table->item(table->currentRow(), 0)->text(), QString("299"));
+        inspector->findChild<QPushButton *>("filesystemMapFit")->click();
+        QVERIFY(map->fitsDisk());
+        QCOMPARE(map->verticalScrollBar()->maximum(), 0);
+        QTest::mouseClick(map->viewport(), Qt::LeftButton, Qt::NoModifier, map->blockRect(150).center().toPoint());
+        QTRY_COMPARE(table->item(table->currentRow(), 0)->text(), QString("150"));
+        QCOMPARE(map->highlightedBlocks(), (QSet<int>{3, 150}));
+        inspector->reject();
+    }
+
+    void allocationMapRejectsPartialSnapshot() {
+        QWidget parent;
+        auto *inspector = new FilesystemInspector([](QJsonObject fields, FilesystemInspector::Reply reply) {
+            if (fields["start"].toInt() > 0) { reply({}, "The working image changed during inspection."); return; }
+            QJsonArray rows;
+            if (fields["view"].toString() == "blocks")
+                for (int i = 0; i < 128; ++i) rows.append(QJsonObject{{"block", i}, {"state", "free"}});
+            const bool blocks = fields["view"].toString() == "blocks";
+            reply({{"revision", "snapshot"}, {"format", "test"}, {"block_count", 300},
+                   {"total", blocks ? 300 : 0}, {"rows", rows},
+                   {"next_start", blocks ? QJsonValue(128) : QJsonValue::Null}}, {});
+        }, "fixture.raw", &parent);
+        inspector->show();
+        auto *status = inspector->findChild<QLabel *>("filesystemStructurePage");
+        QTRY_VERIFY(status->text().contains("changed during inspection"));
+        auto *map = inspector->findChild<AllocationMap *>("filesystemAllocationMap");
+        QCOMPARE(map->count(), 0);
+        QVERIFY(!map->isVisible());
+        QCOMPARE(inspector->findChild<QComboBox *>("filesystemMapFiles")->count(), 0);
+        inspector->reject();
+    }
+
+    void allocationMapLargeDiskFitsAndResizes() {
+        AllocationMap map;
+        QJsonArray blocks;
+        for (int i = 0; i < 65536; ++i) blocks.append(QJsonObject{{"block", i}, {"state", "free"}});
+        map.resize(640, 360); map.setBlocks(blocks, {}); map.show();
+        QTest::qWait(20);
+        QCOMPARE(map.count(), 65536);
+        QCOMPARE(map.verticalScrollBar()->maximum(), 0);
+        QVERIFY(map.viewport()->rect().contains(map.blockRect(65535).center().toPoint()));
+        map.resize(360, 640); QTest::qWait(20);
+        QVERIFY(map.viewport()->rect().contains(map.blockRect(65535).center().toPoint()));
+        map.zoom(1); QVERIFY(map.verticalScrollBar()->maximum() > 0);
+        map.fitDisk(); QCOMPARE(map.verticalScrollBar()->maximum(), 0);
+    }
+
     void filesystemStructureInspectorLinksWorkingImage() {
         const auto root = qEnvironmentVariable("CPMIMAGE_ROOT");
         QTemporaryDir temp;
@@ -757,7 +883,7 @@ private slots:
         QSignalSpy done(&first, &Window::completed);
         first.openImage(source, "ibm-3740", "raw");
         QTRY_COMPARE_WITH_TIMEOUT(done.size(), 1, 15000);
-        QVERIFY(done.takeFirst().first().toBool());
+        QVERIFY2(done.takeFirst().first().toBool(), qPrintable(first.findChild<QLabel *>("selectionStatus")->text()));
         auto *areas = first.findChild<QListWidget *>("userAreas");
         QVERIFY(areas);
         areas->setCurrentRow(1);
@@ -777,9 +903,10 @@ private slots:
         first.importFiles({payload.fileName()});
         QTRY_COMPARE_WITH_TIMEOUT(done.size(), 1, 15000);
         approve.stop();
-        QVERIFY(done.takeFirst().first().toBool());
+        QVERIFY2(done.takeFirst().first().toBool(), qPrintable(first.findChild<QLabel *>("selectionStatus")->text()));
 
         QVERIFY(viewAction()->isEnabled());
+        first.findChild<QTableWidget *>("fileList")->selectRow(0);
         auto *workbenchButton = first.findChild<QPushButton *>("workbench-filesystem");
         QVERIFY(workbenchButton && workbenchButton->isEnabled());
         workbenchButton->click();
@@ -792,6 +919,7 @@ private slots:
         auto *pointers = inspector->findChild<QComboBox *>("filesystemExtentPointers");
         QVERIFY(table && page && summary && pointers);
         QTRY_COMPARE(table->rowCount(), 64);
+        QTRY_VERIFY(button("filesystemBlocks")->isEnabled());
         QVERIFY(summary->text().contains("ibm-3740"));
         QVERIFY(summary->text().contains("includes unsaved changes"));
         QCOMPARE(table->editTriggers(), QAbstractItemView::NoEditTriggers);
@@ -811,16 +939,30 @@ private slots:
         QCOMPARE(table->item(table->currentRow(), 0)->text(), QString::number(block));
         QCOMPARE(table->item(table->currentRow(), 1)->text(), QString("Allocated"));
         QCOMPARE(table->item(0, 1)->text(), QString("Reserved for directory"));
+        auto *map = inspector->findChild<AllocationMap *>("filesystemAllocationMap");
+        QTRY_COMPARE(map->count(), 243);
+        QVERIFY(map->isVisible() && map->fitsDisk());
+        QCOMPARE(map->selectedBlock(), block);
+        QVERIFY(map->description(0).contains("Reserved for directory"));
+        auto *files = inspector->findChild<QComboBox *>("filesystemMapFiles");
+        files->setCurrentIndex(files->findData("00PROBE.BIN"));
+        QCOMPARE(map->highlightedBlocks().size(), 20);
+        QVERIFY(map->highlightedBlocks().contains(block));
+        if (const auto capture = qEnvironmentVariable("CPMIMAGE_ALLOCATION_CAPTURE"); !capture.isEmpty())
+            QVERIFY(inspector->grab().save(capture));
 
         button("filesystemNext")->click();
         QTRY_VERIFY(page->text().contains("65–128"));
         QCOMPARE(table->item(0, 0)->text(), QString("64"));
+        QCOMPARE(map->count(), 243);
+        QVERIFY(map->highlightedBlocks().contains(block));
         button("filesystemPrevious")->click();
         QTRY_VERIFY(page->text().contains("1–64"));
         QCOMPARE(table->item(0, 0)->text(), QString("0"));
         table->setCurrentCell(block, 0);
         button("filesystemShowReferences")->click();
         QTRY_VERIFY(page->text().startsWith("References to block " + QString::number(block)));
+        QVERIFY(map->isVisible());
         QCOMPARE(table->rowCount(), 1);
         QCOMPARE(table->item(0, 0)->text(), slot);
         button("filesystemGoToSlot")->click();
@@ -1176,6 +1318,7 @@ private slots:
         QVERIFY(directory);
         QTRY_COMPARE(directory->rowCount(), 64);
         QCOMPARE(directory->item(directory->currentRow(), 0)->text(), QString("2"));
+        QTRY_VERIFY(inspector->findChild<QPushButton *>("filesystemBlocks")->isEnabled());
         inspector->reject();
         auto *review = dialog->findChild<QPushButton *>("filesystemCheckReviewPlan");
         bool confirmed = false;

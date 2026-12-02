@@ -67,3 +67,11 @@ be edited, repaired or saved through this inspection window.
 Open both images in separate tabs and choose **Workbench → Compare Images**. Run the comparison and select a file in **Files**. The details identify each copy by image and user area and show its size, attributes, and any available read result.
 
 Use **View Left** or **View Right** to inspect the chosen copy in Text/Hex. Use **Export Left** or **Export Right** to save its stored bytes from the current working image, including any unsaved changes. Choose a new filename if the destination already exists.
+
+## Visual allocation map
+
+The **Filesystem Structure Inspector** fits the whole allocation space into its map by default. **+**, **−** and **Fit whole disk** change the scale; zoomed views scroll. The detail table below the map retains its own row navigation without limiting map coverage.
+
+Choose **Highlight file** to highlight every valid block reference from all of that file’s extents. Selecting a file entry or extent in the table updates the highlight too. Names are separated by user area, and a file selected in the main browser is highlighted when the inspector opens. Click a block, or use arrow keys/Home/End and Enter, to select its detail row; **Show References** and, where supported, **Go to Physical Sectors** navigate further. Hover for block numbers, status and file owners when numbers no longer fit inside cells.
+
+Amber identifies directory blocks, green allocated blocks, dark unallocated blocks, gray unknown states, and purple conflicting file references. Bright outlined blocks belong to the selected file. The text descriptions and table supplement color. Unallocated does not mean blank, allocation does not establish file integrity, and reserved system tracks are outside allocation space. The map and file references are loaded completely from one working-image revision; failed or stale reads clear the map rather than publishing partial coverage.
