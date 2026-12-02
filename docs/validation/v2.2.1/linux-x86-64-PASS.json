@@ -1,0 +1,21 @@
+{
+  "status": "PASS",
+  "platform": "linux-x86-64",
+  "package": "/var/tmp/cpmwb-v22/cpmwb-v2.2.1-preview-linux-x86-64",
+  "sha256": "6a0855c8e14e569d7fc8b98a9036b4e247fdf2ad1ac45f194a53723ee24ee7fb",
+  "source": "v2.2.1 review build, db9ccd1-modified",
+  "diagnostics": {
+    "architecture": "x86_64",
+    "build_date_utc": "2026-12-02T05:48:31Z",
+    "channel": "Preview",
+    "commit": "db9ccd1-modified",
+    "compiler": "14.2.0",
+    "complete": true,
+    "helper": "/var/tmp/cpmwb-v22/v221-cache/.extract.WKjBAI8o/bin/../libexec/cpmimage-helper",
+    "notices": "/var/tmp/cpmwb-v22/v221-cache/.extract.WKjBAI8o/bin/../share/licenses/cpmimage",
+    "python": "/var/tmp/cpmwb-v22/v221-cache/.extract.WKjBAI8o/bin/../runtime/bin/python3.13",
+    "qt": "6.8.2",
+    "root": "/var/tmp/cpmwb-v22/v221-cache/.extract.WKjBAI8o/bin/../share/cpmimage",
+    "version": "2.2.1"
+  }
+}

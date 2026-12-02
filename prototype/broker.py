@@ -202,6 +202,7 @@ def main():
     sys.path.insert(0, str(args.root / 'experiments/process-comparison'))
     sys.path.insert(0, str(args.root / 'prototype'))
     import catalogue
+    from imd_inspection import decode_imd, description as describe_imd, export_head, export_complete_double_sided, ImdError
     from container_mapping import MappingError, MappingProfileRequired, PhysicalMapping, imd_header_timestamp, imd_summary, inspect_imd, transfer_dmk, dmk_template, replace_imd_comment, verify_jv3, derive_mapping, strict_profile
     from publication import fingerprint as file_hash, publish, recovery_directory, require_recovery_clear
     from source_ownership import Ownership, OwnershipError, identity, native_lock
@@ -231,6 +232,8 @@ def main():
     snapshot = None
     session = None
     td0_inspection = None
+    imd_inspection = None
+    imd_conversion = None
     worker = None
     active_id = None
     completed = threading.Event()
@@ -881,10 +884,12 @@ def main():
         return hashlib.sha256(data).hexdigest() if data is not None else None
 
     def perform(request):
-        nonlocal snapshot, session, definitions, base_definitions, saved_loaded, td0_inspection
+        nonlocal snapshot, session, definitions, base_definitions, saved_loaded, td0_inspection, imd_inspection, imd_conversion
         rid = request['id']
         try:
             op = request.get('op')
+            if session and session.get('read_only') and op in ('edit', 'systems_import', 'imd_comment', 'save_plan', 'save', 'format_image', 'filesystem_repair'):
+                raise backend.Failure('read_only', 'This side is open for read-only browsing. The original image is unchanged.')
             if not saved_loaded and op in ('inspect', 'open', 'new_image', 'filesystem_check'):
                 definitions = merged_definitions(base_definitions, store.records()[0])
                 saved_loaded = True
@@ -909,6 +914,95 @@ def main():
                 definitions = combined
                 saved_loaded = True
                 reply = dict(v=1, id=rid, ok=True, result=dict(formats=rows, catalogue=str(path)))
+            elif op in ('imd_conversion_plan', 'imd_convert'):
+                if not imd_inspection or request.get('inspection') != imd_inspection['token']:
+                    raise backend.Failure('stale_inspection', 'Reopen the original image.')
+                if hashlib.sha256(read_image(imd_inspection['source'])).hexdigest() != imd_inspection['sha']:
+                    raise backend.Failure('source_changed', 'The original image changed. Reopen it.')
+                if op == 'imd_conversion_plan':
+                    imd_conversion = None
+                    try:
+                        payload, physical = export_complete_double_sided(imd_inspection['inventory'])
+                    except ImdError as error:
+                        result = dict(available=False, reason=str(error))
+                    else:
+                        candidates = []
+                        with tempfile.TemporaryDirectory(prefix='cpmimage-conversion-check-') as temporary:
+                            directory = Path(temporary)
+                            raw = directory / 'whole.raw'
+                            raw.write_bytes(payload)
+                            for fmt, definition in sorted(definitions.items()):
+                                if stop.is_set(): raise backend.Failure('cancelled')
+                                try:
+                                    geometry = describe(fmt, definition, directory)
+                                    if geometry.get('offset') or geometry.get('boot_geometry') or any(geometry.get(k) != v for k,v in physical.items()):
+                                        continue
+                                    evaluation, _, _ = evaluate_candidate(raw, payload, 'raw', fmt, definition, geometry, directory, rid, detecting=True)
+                                    quality, count = consistency_evidence(directory / 'candidate.raw', fmt, definition, directory)
+                                    if evaluation['layout'].get('missing_bytes') == 0 and quality == 'clean':
+                                        candidates.append((fmt, definition))
+                                except backend.Failure as error:
+                                    if error.code == 'cancelled': raise
+                        if len(candidates) != 1:
+                            result = dict(available=False, reason='No unique, verified complete filesystem interpretation is available. The whole image remains read-only.')
+                        else:
+                            fmt, definition = candidates[0]
+                            imd_conversion = dict(token=str(uuid.uuid4()), source_sha256=imd_inspection['sha'],
+                                                  payload=payload, format=fmt, definition=definition)
+                            result = dict(available=True, plan=imd_conversion['token'], format=fmt,
+                                          sha256=hashlib.sha256(payload).hexdigest(), bytes=len(payload), heads=2,
+                                          notice='The new double-sided RAW image preserves every sector payload and the complete checked filesystem. RAW does not retain IMD comments, timestamps, recording modes or capture metadata. The original IMD is unchanged.')
+                else:
+                    if not imd_conversion or request.get('plan') != imd_conversion['token'] or imd_conversion['source_sha256'] != imd_inspection['sha']:
+                        raise backend.Failure('stale_plan', 'Review conversion again.')
+                    if request.get('approved') is not True:
+                        raise backend.Failure('confirmation_required', 'Approve the complete-image conversion first.')
+                    destination = Path(request['destination']).absolute()
+                    if destination.resolve() == imd_inspection['source'].resolve():
+                        raise backend.Failure('invalid_destination', 'Choose a new file; the original must remain unchanged.')
+                    with tempfile.TemporaryDirectory(prefix='cpmimage-conversion-') as temporary:
+                        staged = Path(temporary) / 'complete.raw'
+                        staged.write_bytes(imd_conversion['payload'])
+                        adapter().publish(staged, destination)
+                    result = dict(destination=str(destination), format=imd_conversion['format'], heads=2,
+                                  bytes=len(imd_conversion['payload']), sha256=hashlib.sha256(imd_conversion['payload']).hexdigest())
+                reply = dict(v=1, id=rid, ok=True, result=result)
+            elif op in ('imd_inspection_track', 'imd_inspection_sector', 'imd_prepare_view'):
+                if not imd_inspection or request.get('inspection') != imd_inspection['token']:
+                    raise backend.Failure('stale_inspection', 'Reopen the ImageDisk inspection.')
+                if op == 'imd_prepare_view':
+                    if hashlib.sha256(read_image(imd_inspection['source'])).hexdigest() != imd_inspection['sha']:
+                        raise backend.Failure('source_changed', 'The original ImageDisk archive changed. Reopen it.')
+                    try:
+                        payload = export_head(imd_inspection['inventory'], request.get('head'))
+                    except ImdError as error:
+                        raise backend.Failure('physical_mapping', str(error)) from error
+                    destination = Path(request['destination']).absolute()
+                    if destination.resolve() == imd_inspection['source'].resolve():
+                        raise backend.Failure('invalid_destination', 'Choose a file separate from the original ImageDisk archive.')
+                    if stop.is_set():
+                        raise backend.Failure('cancelled')
+                    with tempfile.TemporaryDirectory(prefix='cpmimage-imd-head-') as temporary:
+                        staged = Path(temporary) / 'head.raw'
+                        staged.write_bytes(payload)
+                        adapter().publish(staged, destination)
+                    result = dict(destination=str(destination), bytes=len(payload),
+                                  source_sha256=imd_inspection['sha'], sha256=hashlib.sha256(payload).hexdigest())
+                else:
+                    index = request.get('track')
+                    if type(index) is not int or not 0 <= index < len(imd_inspection['inventory']['tracks']):
+                        raise backend.Failure('unknown_track', 'Choose a recorded ImageDisk track.')
+                    track = imd_inspection['inventory']['tracks'][index]
+                    if op == 'imd_inspection_track':
+                        result = dict(sectors=[{k: v for k, v in sector.items() if k != 'payload'}
+                                               for sector in track['sectors']], read_only=True)
+                    else:
+                        index = request.get('sector')
+                        if type(index) is not int or not 0 <= index < len(track['sectors']):
+                            raise backend.Failure('unknown_sector', 'Choose a recorded sector.')
+                        sector = track['sectors'][index]
+                        result = dict(bytes=sector['payload'].hex(), read_only=True)
+                reply = dict(v=1, id=rid, ok=True, result=result)
             elif op in ('td0_inspection_track', 'td0_inspection_sector'):
                 if not td0_inspection or request.get('inspection') != td0_inspection['token']:
                     raise backend.Failure('stale_inspection', 'Reopen the TeleDisk inspection.')
@@ -934,6 +1028,19 @@ def main():
                 data = read_image(source)
                 container = 'raw' if working else image_container(source, data, request.get('container'))
                 validate_investigation_container(data, container)
+                if container == 'imd':
+                    try:
+                        inventory = decode_imd(data)
+                    except ImdError as error:
+                        raise backend.Failure('physical_mapping', str(error)) from error
+                    if inventory['reasons'] or request.get('inspection_only') is True:
+                        imd_inspection = dict(inventory=inventory, token=str(uuid.uuid4()), source=source,
+                                              sha=hashlib.sha256(data).hexdigest())
+                        result = dict(container='imd', source_sha256=imd_inspection['sha'], candidates=[],
+                                      imd_inspection=dict(describe_imd(inventory), token=imd_inspection['token'],
+                                                          name=source.name, read_only=True))
+                        respond(dict(v=1, id=rid, ok=True, result=result))
+                        return
                 if container == 'td0':
                     from teledisk_inspection import decode_inventory
                     with tempfile.TemporaryDirectory(prefix='cpmimage-td0-inspect-') as temp:
@@ -1326,11 +1433,17 @@ def main():
                             chunk = min(remaining, 65536)
                             stream.write(b'\xe5' * chunk)
                             remaining -= chunk
+                if request.get('read_only') is True:
+                    if trimmed or raw_extent(data, geometry, backend) != len(data):
+                        raise backend.Failure('incomplete_filesystem', 'This interpretation does not fit the complete file-browsing view.')
+                    quality, _ = consistency_evidence(image, fmt, definition, directory)
+                    if quality != 'clean':
+                        raise backend.Failure('incomplete_filesystem', 'The filesystem and its allocation references could not be verified within this view. Use full-image inspection instead.')
                 token = str(uuid.uuid4())
                 session = dict(token=token, source=source, image=image, sha=fingerprint,
                                format=fmt, container='raw', definitions=definition,
                                original_container=container, owner=None, identity=source_identity,
-                               geometry=geometry, dirty=False, confirmed=False, mapping=mapping,
+                               geometry=geometry, dirty=False, confirmed=False, mapping=mapping, read_only=request.get('read_only') is True,
                                template=data if container == 'dmk' else None,
                                comment=observations.imd_comment)
                 order = dict(td0='scan', imd='sector_map', dmk='track_offset',

@@ -1,0 +1,93 @@
+RUN C:\cpmwb-libdsk1522\unified\windows-arm64\runtime\python.exe C:\cpmwb-v22\source\packaging\prototypes\build-single-file-windows.py C:\cpmwb-v22\launcher-arm64.exe C:\cpmwb-v22\v221-payload-arm64 C:\cpmwb-v22\cpmwb-v2.2.1-preview-windows-arm64.exe
+RUN C:\cpmwb-v22\cpmwb-v2.2.1-preview-windows-arm64.exe --diagnostics
+{"architecture":"arm64","build_date_utc":"2026-12-02T05:48:17Z","channel":"Preview","commit":"db9ccd1-modified","compiler":"MSVC 194435229","complete":true,"helper":"C:/WINDOWS/system32/config/systemprofile/AppData/Local/CPMImage/packages/12dbc983309a5405a973f649acb3487e0bad46926106a12e7b4df1017dc7596f/helpers/cpmimage-helper.exe","notices":"C:/WINDOWS/system32/config/systemprofile/AppData/Local/CPMImage/packages/12dbc983309a5405a973f649acb3487e0bad46926106a12e7b4df1017dc7596f/notices","python":"C:/WINDOWS/system32/config/systemprofile/AppData/Local/CPMImage/packages/12dbc983309a5405a973f649acb3487e0bad46926106a12e7b4df1017dc7596f/runtime/python.exe","qt":"6.12.0","root":"C:/WINDOWS/system32/config/systemprofile/AppData/Local/CPMImage/packages/12dbc983309a5405a973f649acb3487e0bad46926106a12e7b4df1017dc7596f/resources/cpmimage","version":"2.2.1"}
+ qt.qpa.window: SetProcessDpiAwarenessContext() failed: Access is denied.
+Qt's default DPI awareness context is DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2. If you know what you are doing, you can overwrite this default using qt.conf (https://doc.qt.io/qt-6/highdpi.html#configuring-windows).
+
+Packaged executable and broker modules match the tested source and staged payload
+RUN C:\WINDOWS\system32\config\systemprofile\AppData\Local\CPMImage\packages\12dbc983309a5405a973f649acb3487e0bad46926106a12e7b4df1017dc7596f\runtime\python.exe -I -B -c import runpy,sys;from pathlib import Path;p=sys.argv[1];sys.path.insert(0,str(Path(p).parent));sys.argv=[p];runpy.run_path(p,run_name="__main__") C:\cpmwb-v22\source\prototype\tests\imd_inspection_check.py
+.........
+----------------------------------------------------------------------
+Ran 9 tests in 3.795s
+
+OK
+RUN C:\WINDOWS\system32\config\systemprofile\AppData\Local\CPMImage\packages\12dbc983309a5405a973f649acb3487e0bad46926106a12e7b4df1017dc7596f\runtime\python.exe -I -B -c import runpy,sys;from pathlib import Path;p=sys.argv[1];sys.path.insert(0,str(Path(p).parent));sys.argv=[p];runpy.run_path(p,run_name="__main__") C:\cpmwb-v22\source\prototype\tests\container_mapping_check.py
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.002s
+
+OK
+RUN C:\WINDOWS\system32\config\systemprofile\AppData\Local\CPMImage\packages\12dbc983309a5405a973f649acb3487e0bad46926106a12e7b4df1017dc7596f\runtime\python.exe -I -B -c import runpy,sys;from pathlib import Path;p=sys.argv[1];sys.path.insert(0,str(Path(p).parent));sys.argv=[p];runpy.run_path(p,run_name="__main__") C:\cpmwb-v22\source\prototype\tests\imdchk_check.py
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.094s
+
+OK
+RUN C:\WINDOWS\system32\config\systemprofile\AppData\Local\CPMImage\packages\12dbc983309a5405a973f649acb3487e0bad46926106a12e7b4df1017dc7596f\runtime\python.exe -I -B -c import runpy,sys;from pathlib import Path;p=sys.argv[1];sys.path.insert(0,str(Path(p).parent));sys.argv=[p];runpy.run_path(p,run_name="__main__") C:\cpmwb-v22\source\prototype\tests\teledisk_inspection_check.py
+.....s
+----------------------------------------------------------------------
+Ran 6 tests in 1.396s
+
+OK (skipped=1)
+RUN C:\WINDOWS\system32\config\systemprofile\AppData\Local\CPMImage\packages\12dbc983309a5405a973f649acb3487e0bad46926106a12e7b4df1017dc7596f\runtime\python.exe -I -B -c import runpy,sys;from pathlib import Path;p=sys.argv[1];sys.path.insert(0,str(Path(p).parent));sys.argv=[p];runpy.run_path(p,run_name="__main__") C:\cpmwb-v22\source\prototype\tests\dispatch_check.py
+RUN C:\cpmwb-v22\cpmwb-v2.2.1-preview-windows-arm64.exe /cpmls -f ibm-3740 C:\cpmwb-v22\source\fixtures\ibm3740-independent.raw
+0:
+binary.bin
+
+7:
+binary.bin
+
+15:
+tail.bin
+
+RUN C:\cpmwb-v22\cpmwb-v2.2.1-preview-windows-arm64.exe /imdchk C:\cpmwb-v22\v221-test-input\INTGR.IMD
+imdchk 0.1.1 [294e9af]
+Copyright (C) 2025 Howard M. Harte
+Utility to check IMD file format consistency using libimd.
+
+Checking IMD file: C:\cpmwb-v22\v221-test-input\INTGR.IMD
+Error Mask: 0x067F
+Scanning tracks...
+
+--- Check Summary ---
+File Checked:        C:\cpmwb-v22\v221-test-input\INTGR.IMD
+Error Mask Applied:  0x067F
+Tracks Scanned:      80
+Detected Sides:      2
+Max Cylinder Side 0: 39
+Max Cylinder Side 1: 39
+Detected Interleave: 1
+
+Sector Statistics:
+  Total Sectors Found: 760
+  Unavailable Sectors: 0
+  Compressed Sectors:  669
+  Deleted DAM Sectors: 0
+  Data Error Sectors:  0
+
+Consistency Check Results:
+  Check Failures Mask:   0x0000
+  No check failures detected.
+  Errors Reported:       0
+  Warnings Reported:     0
+--------------------------
+Result: OK - File format consistency check passed (Exit Code: 0)
+ FINAL_FAILURE_MASK: 0x0000
+
+RUN C:\WINDOWS\system32\config\systemprofile\AppData\Local\CPMImage\packages\12dbc983309a5405a973f649acb3487e0bad46926106a12e7b4df1017dc7596f\runtime\python.exe C:\cpmwb-v22\source\packaging\scripts\check-libdsk-upgrade.py --workbench C:\cpmwb-v22\cpmwb-v2.2.1-preview-windows-arm64.exe --input C:\cpmwb-libdsk1522\unified-kit\test-input --output C:\cpmwb-v22\v221-reports\arm64-cli.json
+C:\cpmwb-v22\v221-reports\arm64-cli.json True 32
+RUN C:\cpmwb-v22\build-arm64\gui-check.exe imageDiskSideBrowsesWithoutSaving mixedImageDiskInspectionPreservesRecordedGeometry externalDiskImageDropsOpenInsteadOfImporting teleDiskErrorsOpenReadOnlyAndKeepStatusVisible saveWorkflow
+qt.qpa.window: SetProcessDpiAwarenessContext() failed: Access is denied.
+Qt's default DPI awareness context is DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2. If you know what you are doing, you can overwrite this default using qt.conf (https://doc.qt.io/qt-6/highdpi.html#configuring-windows).
+********* Start testing of GuiCheck *********
+Config: Using QtTest library 6.12.0, Qt 6.12.0 (arm64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 11
+PASS   : GuiCheck::initTestCase()
+PASS   : GuiCheck::imageDiskSideBrowsesWithoutSaving()
+PASS   : GuiCheck::mixedImageDiskInspectionPreservesRecordedGeometry()
+PASS   : GuiCheck::externalDiskImageDropsOpenInsteadOfImporting()
+PASS   : GuiCheck::teleDiskErrorsOpenReadOnlyAndKeepStatusVisible()
+PASS   : GuiCheck::saveWorkflow()
+PASS   : GuiCheck::cleanupTestCase()
+Totals: 7 passed, 0 failed, 0 skipped, 0 blacklisted, 9765ms
+********* Finished testing of GuiCheck *********
+ALL PASS

@@ -1,0 +1,12 @@
+{
+  "status": "PASS",
+  "platform": "linux-x86-64",
+  "package_sha256": "6a0855c8e14e569d7fc8b98a9036b4e247fdf2ad1ac45f194a53723ee24ee7fb",
+  "payload_sha256": "2b6d4338a0cd669c4ad78163b6795c6149e9f28866e10aa484862231e8cd6eea",
+  "extracted_root": "/var/tmp/cpmwb-v22/v221-cache/.extract.WKjBAI8o",
+  "modules": {
+    "broker.py": "81e1dfd5be906eff96ed59297c71cc99a6250661ff92a59da0cda97e866ed7cc",
+    "imd_inspection.py": "bf0acbb6ee36d08ecdb4b4ceedcaa92b64866cf5da744bba958632706bf3eb4d",
+    "container_mapping.py": "c2bf77c379eaa1e61a8568a7e143e962034deef34242ef43bf9da0e1075c0b27"
+  }
+}

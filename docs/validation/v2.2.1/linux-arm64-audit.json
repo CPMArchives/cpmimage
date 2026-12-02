@@ -1,0 +1,12 @@
+{
+  "status": "PASS",
+  "platform": "linux-arm64",
+  "package_sha256": "9c647372c1520bb67f200d4bae98017b62d03a00626aa0eeb43dcd6833ca8cb1",
+  "payload_sha256": "8b1ab0c8f0478e74d9d735e134b699a240c42046295ac1fb9f7051d79fe3a5b9",
+  "extracted_root": "/var/tmp/cpmwb-v22/v221-cache/.extract.rsvGxVAX",
+  "modules": {
+    "broker.py": "81e1dfd5be906eff96ed59297c71cc99a6250661ff92a59da0cda97e866ed7cc",
+    "imd_inspection.py": "bf0acbb6ee36d08ecdb4b4ceedcaa92b64866cf5da744bba958632706bf3eb4d",
+    "container_mapping.py": "c2bf77c379eaa1e61a8568a7e143e962034deef34242ef43bf9da0e1075c0b27"
+  }
+}

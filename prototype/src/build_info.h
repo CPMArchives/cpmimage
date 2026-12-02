@@ -24,7 +24,7 @@ inline QString workbenchBuildDetails() {
                    "Qt: %8\n\nBundled dependencies\n"
                    "cpmtools: 2.23 (Workbench patches)\n"
                    "LibDsk: 1.5.22 (Workbench patches)\n"
-                   "ImageDisk tools: 0.1.1 (hharte/imd-utils, 294e9af)\n"
+                   "ImageDisk tools: 0.1.1 (hharte/imd-utils, 294e9af; imdchk fix)\n"
                    "libimd: dbbe5d0")
         .arg(CPMWB_VERSION, QStringLiteral(CPMWB_BUILD_CHANNEL) == "Release" ? QString() :
              " " + QStringLiteral(CPMWB_BUILD_CHANNEL), CPMWB_BUILD_DATE, CPMWB_BUILD_COMMIT,

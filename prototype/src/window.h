@@ -31,6 +31,7 @@ public:
     Window(QString root, QString python, QString helper, int deadlineMs = 30000, int graceMs = 2000, QString noticesPath = {}, QString settingsFile = {}, QString definitionStore = {});
     ~Window() override;
     void openFromPicker();
+    void browseImageDiskSide(const QString &path, const QString &original, int head);
     void createImage();
     void importFiles(const QStringList &paths);
     void openImage(const QString &path, const QString &format, const QString &container);
@@ -53,6 +54,7 @@ signals:
     void newImageRequested();
     void imageOpened(const QString &path);
     void imagePicked(const QString &path);
+    void imageDiskSidePicked(const QString &path, const QString &original, int head);
     void exportProgress(int completed, int total);
 protected:
     void closeEvent(QCloseEvent *event) override;
@@ -112,6 +114,12 @@ private:
     QString previewName;
     QWidget *previewPane = nullptr;
     std::unique_ptr<QTemporaryDir> previewDirectory;
+    std::unique_ptr<QTemporaryDir> sideDirectory;
+    QString sideOriginal;
+    int sideNumber = -1;
+    int preferredSide = -1;
+    QJsonObject sideInspection;
+    QString sideFingerprint;
     void chooseExport();
     void chooseContextExport();
     void updateExportAction();
@@ -161,6 +169,8 @@ private:
     QAction *diskAnalysisAction;
     void bindWorkbenchAction(const char *icon, QAction *action);
     void showDiskAnalysis();
+    void offerReadOnlyConversion();
+    void showImageDiskInspection(const QJsonObject &inspection, const QString &fingerprint);
     void showTeleDiskInspection(const QJsonObject &inspection, const QString &fingerprint);
     QString inspectionStatus;
     QAction *openAction, *imageInfoAction, *physicalDiskAction, *filesystemInspectorAction, *filesystemCheckAction;

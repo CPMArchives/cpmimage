@@ -133,6 +133,9 @@ public:
         });
         connect(page, &Window::newImageRequested, this, [this] { addSession().createImage(); });
         connect(page, &Window::imagePicked, this, [this](const QString &path) { openPath(path); });
+        connect(page, &Window::imageDiskSidePicked, this, [this](const QString &, const QString &original, int head) {
+            auto &target = addSession(); target.preferredSide = head; target.inspectImage(original, {}, "imd");
+        });
         connect(page, &Window::imageOpened, this, [this, page](const QString &path) {
             page->setProperty("imagePath", path);
             auto paths = settings->value("recentImages").toStringList();
@@ -267,8 +270,12 @@ private:
                     auto *menu = action->menu();
                     if (!menu || menu->title() != QLatin1String(title)) continue;
                     if (QLatin1String(title) == "File" && !menu->actions().contains(pinAction)) {
-                        menu->addMenu(recentImages);
-                        menu->addMenu(pinnedImages);
+                        QAction *afterNew = nullptr;
+                        const auto entries = menu->actions();
+                        for (int index = 0; index + 1 < entries.size(); ++index)
+                            if (entries[index]->text() == "New Image…") { afterNew = entries[index + 1]; break; }
+                        menu->insertMenu(afterNew, recentImages);
+                        menu->insertMenu(afterNew, pinnedImages);
                         menu->addAction(pinAction);
                     }
                     if (QLatin1String(title) == "View" && !menu->actions().contains(newTabAction)) {

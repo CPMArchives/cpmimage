@@ -1,0 +1,88 @@
+RUN sh /var/tmp/cpmwb-v22/source/packaging/prototypes/build-single-file-unix.sh linux /var/tmp/cpmwb-v22/v221-payload-arm64 /var/tmp/cpmwb-v22/cpmwb-v2.2.1-preview-linux-arm64
+RUN /var/tmp/cpmwb-v22/cpmwb-v2.2.1-preview-linux-arm64 --diagnostics
+{"architecture":"arm64","build_date_utc":"2026-12-02T05:48:12Z","channel":"Preview","commit":"db9ccd1-modified","compiler":"14.2.0","complete":true,"helper":"/var/tmp/cpmwb-v22/v221-cache/8b1ab0c8f0478e74d9d735e134b699a240c42046295ac1fb9f7051d79fe3a5b9/bin/../libexec/cpmimage-helper","notices":"/var/tmp/cpmwb-v22/v221-cache/8b1ab0c8f0478e74d9d735e134b699a240c42046295ac1fb9f7051d79fe3a5b9/bin/../share/licenses/cpmimage","python":"/var/tmp/cpmwb-v22/v221-cache/8b1ab0c8f0478e74d9d735e134b699a240c42046295ac1fb9f7051d79fe3a5b9/bin/../runtime/bin/python3.13","qt":"6.12.0","root":"/var/tmp/cpmwb-v22/v221-cache/8b1ab0c8f0478e74d9d735e134b699a240c42046295ac1fb9f7051d79fe3a5b9/bin/../share/cpmimage","version":"2.2.1"}
+
+RUN /var/tmp/cpmwb-v22/v221-cache/8b1ab0c8f0478e74d9d735e134b699a240c42046295ac1fb9f7051d79fe3a5b9/bin/../runtime/bin/python3.13 -I -B -c import runpy,sys;from pathlib import Path;p=sys.argv[1];sys.path.insert(0,str(Path(p).parent));sys.argv=[p];runpy.run_path(p,run_name="__main__") /var/tmp/cpmwb-v22/source/prototype/tests/imd_inspection_check.py
+.........
+----------------------------------------------------------------------
+Ran 9 tests in 1.343s
+
+OK
+RUN /var/tmp/cpmwb-v22/v221-cache/8b1ab0c8f0478e74d9d735e134b699a240c42046295ac1fb9f7051d79fe3a5b9/bin/../runtime/bin/python3.13 -I -B -c import runpy,sys;from pathlib import Path;p=sys.argv[1];sys.path.insert(0,str(Path(p).parent));sys.argv=[p];runpy.run_path(p,run_name="__main__") /var/tmp/cpmwb-v22/source/prototype/tests/container_mapping_check.py
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.001s
+
+OK
+RUN /var/tmp/cpmwb-v22/v221-cache/8b1ab0c8f0478e74d9d735e134b699a240c42046295ac1fb9f7051d79fe3a5b9/bin/../runtime/bin/python3.13 -I -B -c import runpy,sys;from pathlib import Path;p=sys.argv[1];sys.path.insert(0,str(Path(p).parent));sys.argv=[p];runpy.run_path(p,run_name="__main__") /var/tmp/cpmwb-v22/source/prototype/tests/imdchk_check.py
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.002s
+
+OK
+RUN /var/tmp/cpmwb-v22/v221-cache/8b1ab0c8f0478e74d9d735e134b699a240c42046295ac1fb9f7051d79fe3a5b9/bin/../runtime/bin/python3.13 -I -B -c import runpy,sys;from pathlib import Path;p=sys.argv[1];sys.path.insert(0,str(Path(p).parent));sys.argv=[p];runpy.run_path(p,run_name="__main__") /var/tmp/cpmwb-v22/source/prototype/tests/teledisk_inspection_check.py
+.....s
+----------------------------------------------------------------------
+Ran 6 tests in 0.659s
+
+OK (skipped=1)
+RUN /var/tmp/cpmwb-v22/v221-cache/8b1ab0c8f0478e74d9d735e134b699a240c42046295ac1fb9f7051d79fe3a5b9/bin/../runtime/bin/python3.13 -I -B -c import runpy,sys;from pathlib import Path;p=sys.argv[1];sys.path.insert(0,str(Path(p).parent));sys.argv=[p];runpy.run_path(p,run_name="__main__") /var/tmp/cpmwb-v22/source/prototype/tests/dispatch_check.py
+RUN /var/tmp/cpmwb-v22/cpmwb-v2.2.1-preview-linux-arm64 /cpmls -f ibm-3740 /var/tmp/cpmwb-v22/source/fixtures/ibm3740-independent.raw
+0:
+binary.bin
+
+7:
+binary.bin
+
+15:
+tail.bin
+
+RUN /var/tmp/cpmwb-v22/cpmwb-v2.2.1-preview-linux-arm64 /imdchk /var/tmp/cpmwb-v22/v221-test-input/INTGR.IMD
+imdchk 0.1.1 [294e9af]
+Copyright (C) 2025 Howard M. Harte
+Utility to check IMD file format consistency using libimd.
+
+Checking IMD file: /var/tmp/cpmwb-v22/v221-test-input/INTGR.IMD
+Error Mask: 0x067F
+Scanning tracks...
+
+--- Check Summary ---
+File Checked:        /var/tmp/cpmwb-v22/v221-test-input/INTGR.IMD
+Error Mask Applied:  0x067F
+Tracks Scanned:      80
+Detected Sides:      2
+Max Cylinder Side 0: 39
+Max Cylinder Side 1: 39
+Detected Interleave: 1
+
+Sector Statistics:
+  Total Sectors Found: 760
+  Unavailable Sectors: 0
+  Compressed Sectors:  669
+  Deleted DAM Sectors: 0
+  Data Error Sectors:  0
+
+Consistency Check Results:
+  Check Failures Mask:   0x0000
+  No check failures detected.
+  Errors Reported:       0
+  Warnings Reported:     0
+--------------------------
+Result: OK - File format consistency check passed (Exit Code: 0)
+ FINAL_FAILURE_MASK: 0x0000
+
+RUN /var/tmp/cpmwb-v22/v221-cache/8b1ab0c8f0478e74d9d735e134b699a240c42046295ac1fb9f7051d79fe3a5b9/bin/../runtime/bin/python3.13 /var/tmp/cpmwb-v22/source/packaging/scripts/check-libdsk-upgrade.py --workbench /var/tmp/cpmwb-v22/cpmwb-v2.2.1-preview-linux-arm64 --input /var/tmp/cpmwb-libdsk1522/test-input --output /var/tmp/cpmwb-v22/v221-reports/arm64-cli.json
+/var/tmp/cpmwb-v22/v221-reports/arm64-cli.json True 32
+RUN xvfb-run -a /var/tmp/cpmwb-v22/build-arm64/gui-check imageDiskSideBrowsesWithoutSaving mixedImageDiskInspectionPreservesRecordedGeometry externalDiskImageDropsOpenInsteadOfImporting teleDiskErrorsOpenReadOnlyAndKeepStatusVisible saveWorkflow
+********* Start testing of GuiCheck *********
+Config: Using QtTest library 6.12.0, Qt 6.12.0 (arm64-little_endian-lp64 shared (dynamic) release build; by GCC 14.2.0), debian 13
+PASS   : GuiCheck::initTestCase()
+PASS   : GuiCheck::imageDiskSideBrowsesWithoutSaving()
+PASS   : GuiCheck::mixedImageDiskInspectionPreservesRecordedGeometry()
+PASS   : GuiCheck::externalDiskImageDropsOpenInsteadOfImporting()
+PASS   : GuiCheck::teleDiskErrorsOpenReadOnlyAndKeepStatusVisible()
+PASS   : GuiCheck::saveWorkflow()
+PASS   : GuiCheck::cleanupTestCase()
+Totals: 7 passed, 0 failed, 0 skipped, 0 blacklisted, 5801ms
+********* Finished testing of GuiCheck *********
+ALL PASS
