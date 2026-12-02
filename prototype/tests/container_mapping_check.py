@@ -16,8 +16,8 @@ class ContainerMappingCheck(unittest.TestCase):
 
     def test_duplicate_missing_and_truncated_imd_sectors(self):
         prefix = b'IMD header\x1a' + bytes((5, 0, 0, 2, 0))
-        for tail, error in ((bytes((1, 1)), 'Duplicate'),
-                            (bytes((2, 1, 0)), 'missing'),
+        for tail, error in ((bytes((1, 1, 2, 65, 2, 66)), 'Repeated'),
+                            (bytes((2, 1, 0, 2, 65)), 'Missing'),
                             (bytes((2, 1, 1, 0)), 'Truncated')):
             with self.subTest(error=error), self.assertRaisesRegex(MappingError, error):
                 inspect_imd(prefix + tail)

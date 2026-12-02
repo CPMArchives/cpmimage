@@ -51,6 +51,7 @@
 #include <QDialog>
 #include <QDialogButtonBox>
 #include <QFile>
+#include <QGroupBox>
 #include <QMenuBar>
 #include <QMenu>
 #include <QAction>
@@ -462,13 +463,19 @@ Window::Window(QString root, QString python, QString helper, int deadlineMs, int
     connect(newButton, &QPushButton::clicked, newAction, &QAction::trigger);
     connect(saveButton, &QPushButton::clicked, saveAction, &QAction::trigger);
     connect(importButton, &QPushButton::clicked, this, [this] { chooseEdit("import"); });
+    auto *convertAction = fileMenu->addAction("Convert to Editable Image…");
+    convertAction->setObjectName("convertReadOnlyImage");
+    connect(convertAction, &QAction::triggered, this, &Window::offerReadOnlyConversion);
+    connect(fileMenu, &QMenu::aboutToShow, this, [this, convertAction] {
+        convertAction->setEnabled(!busy && !sideOriginal.isEmpty() && !sideInspection.isEmpty());
+    });
     auto *saveAsAction = fileMenu->addAction("Save As…");
     saveAsAction->setShortcut(QKeySequence::SaveAs);
     connect(saveAction, &QAction::triggered, this, [this] { chooseSave(false); });
     connect(saveAsAction, &QAction::triggered, this, [this] { chooseSave(true); });
     connect(fileMenu, &QMenu::aboutToShow, this, [this, saveAction, saveAsAction] {
-        saveAction->setEnabled(!busy && !session.isEmpty());
-        saveAsAction->setEnabled(!busy && !session.isEmpty());
+        saveAction->setEnabled(!busy && !session.isEmpty() && sideOriginal.isEmpty());
+        saveAsAction->setEnabled(!busy && !session.isEmpty() && sideOriginal.isEmpty());
     });
     connect(fileMenu->addAction("Discard unsaved changes…"), &QAction::triggered, this, [this] {
         if (!busy && dirty && QMessageBox::question(this, "Discard edits", "Discard all unsaved changes?") == QMessageBox::Yes)
@@ -519,6 +526,11 @@ Window::Window(QString root, QString python, QString helper, int deadlineMs, int
     });
     connect(viewSystem, &QAction::triggered, this, [this] {
         showDiskHex({}, "Reserved System Tracks", this);
+    });
+    connect(editMenu, &QMenu::aboutToShow, this, [this, editMenu] {
+        const QSet<QString> mutations{"Cut Files", "Paste Files", "Rename…", "Import files…", "Delete…", "Move to user area…", "Properties…", "Replace system tracks…"};
+        for (auto *action : editMenu->actions())
+            if (mutations.contains(action->text())) action->setEnabled(!busy && !session.isEmpty() && sideOriginal.isEmpty());
     });
     auto *commentAction = editMenu->addAction("Edit IMD comment…");
     connect(editMenu, &QMenu::aboutToShow, this, [this, commentAction] {
@@ -698,7 +710,7 @@ void Window::setBusy(bool value) {
     openAction->setEnabled(!busy);
     findChild<QPushButton *>("toolbarNew")->setEnabled(!busy);
     for (const auto *name : {"toolbarSave", "toolbarImport"})
-        findChild<QPushButton *>(name)->setEnabled(!busy && !session.isEmpty());
+        findChild<QPushButton *>(name)->setEnabled(!busy && !session.isEmpty() && sideOriginal.isEmpty());
     formats->setEnabled(!busy && !image.isEmpty() && !catalogueRows.isEmpty());
     externalCatalogueAction->setEnabled(!busy);
     bundledCatalogueAction->setEnabled(!busy);
@@ -715,19 +727,24 @@ void Window::setBusy(bool value) {
     imageInfoButton->setEnabled(!busy && !session.isEmpty());
     imageInfoAction->setEnabled(!busy && !session.isEmpty());
     diskAnalysisAction->setEnabled(!busy && !session.isEmpty());
-    physicalDiskAction->setEnabled(!busy && !session.isEmpty());
+    physicalDiskAction->setEnabled(!busy && (!session.isEmpty() || !sideInspection.isEmpty()));
     filesystemInspectorAction->setEnabled(!busy && !session.isEmpty());
     filesystemCheckAction->setEnabled(!busy);
     progress->setVisible(busy && batchActive);
+    for (const auto &name : {QString("imageDiskBrowseSide")})
+        for (auto *button : findChildren<QPushButton *>(name))
+            button->setEnabled(!busy && button->property("sideAvailable").toBool());
     emit comparisonAvailabilityChanged();
 }
 bool Window::confirmWrite() {
+    if (!sideOriginal.isEmpty()) { offerReadOnlyConversion(); return false; }
     return writeConfirmed || QMessageBox::question(this, "Confirm format for writing",
         QString("Edit the private working image using %1? Confirm that this is the intended interpretation.").arg(format),
         QMessageBox::Yes | QMessageBox::Cancel, QMessageBox::Cancel) == QMessageBox::Yes;
 }
 void Window::chooseEdit(const QString &action, QStringList paths, const TransferFiles *transfer) {
     if (busy || session.isEmpty()) return;
+    if (!sideOriginal.isEmpty() && action != "systems_export") { offerReadOnlyConversion(); return; }
     QJsonObject request{{"op","edit"},{"session",session},{"action",action}};
     if (action.startsWith("systems_")) {
         const bool importing = action == "systems_import";
@@ -954,6 +971,7 @@ QJsonObject Window::initializeOptions(const QJsonObject &geometry) {
             {"boot_path", bootPath.text()}, {"pad", pad.isChecked()}};
 }
 void Window::chooseSave(bool saveAs) {
+    if (!sideOriginal.isEmpty()) { offerReadOnlyConversion(); return; }
     saveAs = saveAs || unpublished;
     if (busy || session.isEmpty()) return;
     QString destination, selectedFilter;
@@ -1100,9 +1118,20 @@ void Window::loadCatalogue(const QString &path) {
     if (busy) return;
     begin({{"op", "catalogue"}, {"path", path}});
 }
+void Window::browseImageDiskSide(const QString &path, const QString &original, int head) {
+    if (busy || !session.isEmpty()) return;
+    sideDirectory = std::make_unique<QTemporaryDir>();
+    const auto copy = sideDirectory->filePath("side.raw");
+    if (!sideDirectory->isValid() || !QFile::copy(path, copy)) {
+        fail("Cannot prepare a private copy for browsing this side."); return;
+    }
+    sideOriginal = original; sideNumber = head;
+    setWindowTitle(workbenchWindowTitle() + " — " + QString("%1 (read-only)").arg(QFileInfo(original).fileName()));
+    inspectImage(copy, {}, "raw");
+}
 void Window::inspectImage(const QString &path, const QString &explicitFormat, const QString &type) {
-    inspectionStatus.clear();
     if (busy) return;
+    inspectionStatus.clear();
     requestedImage = QFileInfo(path).absoluteFilePath();
     requestedFormat = explicitFormat;
     requestedContainer = type;
@@ -1143,7 +1172,7 @@ void Window::openDefinition(const QJsonObject &definition, bool sidecar, bool sw
     source->setText(QFileInfo(image).fileName()); source->setToolTip(image);
     retainSource = switching;
     QJsonObject request{{"op","open"}, {"image",image}, {"format",format}, {"container",container},
-                        {"sidecar",sidecar}};
+                        {"sidecar",sidecar}, {"read_only",!sideOriginal.isEmpty()}};
     if (switching && !previousSession.isEmpty()) request["continue_session"] = previousSession;
     if (!fingerprint.isEmpty()) request["source_sha256"] = fingerprint;
     if (definition.contains("definition_sha256")) request["definition_sha256"] = definition["definition_sha256"];
@@ -1465,7 +1494,7 @@ void Window::updateSelectionStatus() {
     const auto rows = table->selectionModel()->selectedRows();
     qint64 bytes = 0;
     for (const auto &row : rows) bytes += table->item(row.row(), 1)->data(Qt::DisplayRole).toLongLong();
-    status->setText(QString("%1 · %2 of %3 files selected · %4 bytes")
+    status->setText((sideOriginal.isEmpty() ? QString() : QString("Read-only · %1 · Side %2 · Original unchanged · ").arg(QFileInfo(sideOriginal).fileName()).arg(sideNumber)) + QString("%1 · %2 of %3 files selected · %4 bytes")
         .arg(userAreas->currentRow() == 0 ? QString("All user areas") :
             QString("User area %1").arg(userAreas->currentItem()->data(Qt::UserRole).toInt()))
         .arg(rows.size()).arg(table->rowCount()).arg(bytes));
@@ -2036,6 +2065,7 @@ void Window::importFiles(const QStringList &paths) {
 }
 
 void Window::offerFiles(bool drag, bool cut) {
+    if (cut && !sideOriginal.isEmpty()) return;
     if (busy || session.isEmpty()) return;
     const auto entries = exportEntries(false);
     if (entries.isEmpty()) return;
@@ -2140,6 +2170,19 @@ void Window::offerFiles(bool drag, bool cut) {
     startBatch(plan, false);
 }
 
+static bool droppedDiskImage(const QString &path) {
+    if (!QFileInfo(path).isFile()) return false;
+    const auto extension = QFileInfo(path).suffix().toLower();
+    if (QStringList{"raw", "img", "imd", "td0", "dsk", "jv3", "dmk"}.contains(extension)) return true;
+    QFile file(path);
+    if (!file.open(QIODevice::ReadOnly)) return false;
+    const auto header = file.read(64);
+    return header.startsWith("IMD ") || header.startsWith("MV - CPCEMU Disk-File") ||
+        header.startsWith("EXTENDED CPC DSK File") ||
+        (header.size() >= 12 && (header.startsWith("TD") || header.startsWith("td")) &&
+         header[2] == 0 && (header[9] == 1 || header[9] == 2));
+}
+
 bool Window::eventFilter(QObject *watched, QEvent *event) {
     if ((watched == userAreas || watched == table) && event->type() == QEvent::FocusIn) {
         exportPane = static_cast<QWidget *>(watched);
@@ -2176,7 +2219,11 @@ bool Window::eventFilter(QObject *watched, QEvent *event) {
     if (watched == table->viewport() || watched == userAreas->viewport()) {
         if (event->type() == QEvent::DragEnter || event->type() == QEvent::DragMove) {
             auto *drag = static_cast<QDropEvent *>(event);
-            if (!busy && !session.isEmpty() && drag->mimeData()->hasUrls()) {
+            bool imageDrop = false;
+            if (!dynamic_cast<const TransferFiles *>(drag->mimeData()))
+                for (const auto &url : drag->mimeData()->urls())
+                    imageDrop |= url.isLocalFile() && droppedDiskImage(url.toLocalFile());
+            if (drag->mimeData()->hasUrls() && (imageDrop || (!busy && !session.isEmpty()))) {
                 drag->setDropAction(Qt::CopyAction);
                 drag->accept();
                 return true;
@@ -2187,6 +2234,18 @@ bool Window::eventFilter(QObject *watched, QEvent *event) {
             QStringList paths;
             for (const auto &url : drop->mimeData()->urls())
                 if (url.isLocalFile()) paths.append(url.toLocalFile());
+            if (!dynamic_cast<const TransferFiles *>(drop->mimeData())) {
+                QStringList images, imports;
+                for (const auto &path : paths) (droppedDiskImage(path) ? images : imports).append(path);
+                if (!images.isEmpty()) {
+                    drop->setDropAction(Qt::CopyAction); drop->accept();
+                    QTimer::singleShot(0, this, [this, images] {
+                        for (const auto &path : images) emit imagePicked(path);
+                    });
+                    paths = imports;
+                    if (paths.isEmpty() || busy || session.isEmpty()) return true;
+                }
+            }
             if (!busy && !session.isEmpty() && !paths.isEmpty()) {
                 if (watched == userAreas->viewport()) {
                     if (auto *item = userAreas->itemAt(drop->position().toPoint()))
@@ -2459,18 +2518,57 @@ void Window::finishBatch() {
     emit completed(success);
     if (closing) std::exchange(closing, {})();
 }
+void Window::offerReadOnlyConversion() {
+    if (busy) return;
+    if (sideInspection.isEmpty()) {
+        QMessageBox::information(this, "Read-only image", "The complete original image is preserved. No verified complete editable conversion is available for this view."); return;
+    }
+    const auto token = sideInspection["token"].toString();
+    requestBrokerResult({{"op", "imd_conversion_plan"}, {"inspection", token}},
+        [this, token](const QJsonObject &plan, const QString &failure) {
+            if (!failure.isEmpty() || !plan["available"].toBool()) {
+                QMessageBox::information(this, "Image remains read-only",
+                    "The complete original image is unchanged.\n\n" + (failure.isEmpty() ? plan["reason"].toString() : failure) +
+                    "\n\nYou can continue viewing and exporting verified CP/M files, or examine the complete original in Physical Disk Inspector.");
+                return;
+            }
+            if (QMessageBox::question(this, "Convert complete image",
+                plan["notice"].toString() + "\n\nCreate a new editable double-sided RAW image?",
+                QMessageBox::Yes | QMessageBox::Cancel, QMessageBox::Cancel) != QMessageBox::Yes) return;
+            const auto destination = QFileDialog::getSaveFileName(this, "Save complete editable copy",
+                QFileInfo(sideOriginal).absolutePath() + "/" + QFileInfo(sideOriginal).completeBaseName() + "-editable.raw",
+                "RAW disk images (*.raw)", nullptr, QFileDialog::DontConfirmOverwrite);
+            if (destination.isEmpty()) return;
+            requestBrokerResult({{"op", "imd_convert"}, {"inspection", token}, {"plan", plan["plan"]},
+                                 {"approved", true}, {"destination", destination}},
+                [this, destination](const QJsonObject &, const QString &error) {
+                    if (!error.isEmpty()) { QMessageBox::warning(this, "Cannot convert image", error); return; }
+                    emit imagePicked(destination);
+                });
+        });
+}
+
 void Window::showImageInformation() {
     if(busy || session.isEmpty()) return;
     int populated=0;
     for(int area=1;area<userAreas->count();++area)
         if(userAreas->item(area)->data(Qt::UserRole+1).toInt()>0) ++populated;
-    const auto details=QString("Source image: %1\nImage layout: %2\nFormat identifier: %3\nContainer: %4\nFiles: %5\nPopulated user areas: %6 of %9\n\nSnapshot SHA-256: %7\nRead-only normalization: %8\n\nEdits affect a private copy until you save.\nThe selected definition is an interpretation of the source image.\nExport retains CP/M record padding.")
+    auto details=QString("Source image: %1\nImage layout: %2\nFormat identifier: %3\nContainer: %4\nFiles: %5\nPopulated user areas: %6 of %9\n\nSnapshot SHA-256: %7\nRead-only normalization: %8\n\nEdits affect a private copy until you save.\nThe selected definition is an interpretation of the source image.\nExport retains CP/M record padding.")
         .arg(image,formats->text(),format,container).arg(directoryEntries.size()).arg(populated).arg(snapshotHash,imageNote).arg(userAreas->count()-1);
+    if (!sideOriginal.isEmpty()) {
+        details = QString("Source image: %1\nContainer: IMD\nOriginal image SHA-256: %2\n\nThis complete image is read-only. Workbench displays verified CP/M files through a private read-only view. The image has differing track layouts or recorded addresses; it cannot safely be edited in place. Every original track remains preserved and is available in Physical Disk Inspector.\n\nImage layout for file browsing: %3\nFiles: %4\nFile-browsing view SHA-256: %5\n\nFiles can be viewed and exported. To make changes, use Convert to Editable Image. Workbench offers a new double-sided image only if it can verify that the complete filesystem and every recorded sector payload are preserved. If that cannot be verified, the image remains read-only.\n\nExport retains CP/M record padding.")
+            .arg(sideOriginal, sideFingerprint, format).arg(directoryEntries.size()).arg(snapshotHash);
+    }
     QDialog dialog(this);dialog.setWindowTitle("Image information");dialog.resize(700,420);
     auto *layout=new QVBoxLayout(&dialog);
     auto *text=new QTextEdit;text->setObjectName("imageInformationText");text->setReadOnly(true);
     text->setPlainText(details+(exportDiagnostics.isEmpty()?QString():"\n\n"+exportDiagnostics));layout->addWidget(text);
     auto *buttons = new QDialogButtonBox(QDialogButtonBox::Close);
+    if (!sideOriginal.isEmpty()) {
+        auto *conversion = buttons->addButton("Check Editable Conversion…", QDialogButtonBox::ActionRole);
+        conversion->setObjectName("checkEditableConversion");
+        connect(conversion, &QPushButton::clicked, &dialog, [this, &dialog] { dialog.accept(); QTimer::singleShot(0, this, &Window::offerReadOnlyConversion); });
+    }
     layout->addWidget(buttons);
     if (container == "imd") {
         if (!imdTimestamp.isEmpty()) text->append("\nIMD header timestamp: " + imdTimestamp);
@@ -2669,6 +2767,140 @@ void Window::showDiskHex(QJsonObject request, const QString &title, QWidget *par
     load(0);
 }
 
+void Window::showImageDiskInspection(const QJsonObject &inspection, const QString &fingerprint) {
+    const auto token = inspection["token"].toString();
+    const auto tracks = inspection["tracks"].toArray();
+    inspectionStatus = "Read-only IMD inspection · No editable working image created.";
+    status->setText(inspectionStatus);
+    auto *dialog = new QDialog(this);
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
+    dialog->setWindowModality(Qt::ApplicationModal);
+    dialog->setObjectName("imageDiskInspection");
+    dialog->setWindowTitle("Read-only ImageDisk Inspection — " + inspection["name"].toString());
+    dialog->resize(950, 720);
+    auto *layout = new QVBoxLayout(dialog);
+    if (session.isEmpty()) {
+        setWindowTitle(workbenchWindowTitle() + " — " + inspection["name"].toString());
+        emit imageOpened(requestedImage);
+    }
+    const auto originalPath = sideOriginal.isEmpty() ? requestedImage : sideOriginal;
+    const auto availableSides = inspection["exportable_heads"].toArray();
+    const bool firstSideOnly = availableSides.size() == 1 && availableSides.first().toObject()["head"].toInt(-1) == 0;
+    bool mixedLayout = false;
+    QSet<int> physicalHeads;
+    for (const auto &track : tracks) physicalHeads.insert(track.toObject()["head"].toInt());
+    for (const auto &reason : inspection["reasons"].toArray())
+        mixedLayout |= reason.toString().startsWith("Mixed sector sizes");
+    const auto explanationText = availableSides.isEmpty()
+        ? QString("Workbench cannot safely open this image as a CP/M disk because of its recorded layout or sector data. You can examine the track and sector details below. The original image stays unchanged.")
+        : firstSideOnly && mixedLayout && physicalHeads.size() == 2
+        ? QString("The two sides use different disk layouts. Workbench will open the first side separately so you can browse its CP/M files. The original image stays unchanged.")
+        : QString("This image's recorded layout cannot be opened as one CP/M disk. Workbench can open a supported side separately to look for its files. The original image stays unchanged.");
+    auto *openingHelp = new QLabel(explanationText, dialog);
+    openingHelp->setObjectName("imageDiskOpeningHelp"); openingHelp->setWordWrap(true); layout->addWidget(openingHelp);
+    auto *details = new QGroupBox("Track and sector details", dialog);
+    details->setObjectName("imageDiskDetails");
+    auto *detailLayout = new QVBoxLayout(details); layout->addWidget(details, 1);
+    QStringList reasons;
+    for (const auto &value : inspection["reasons"].toArray()) reasons.append(value.toString());
+    auto *notice = new QLabel(QString("%1\n%2\n%3 tracks · %4 sectors\n%5\nSHA-256: %6")
+        .arg(inspection["name"].toString(), inspectionStatus).arg(tracks.size())
+        .arg(inspection["sector_count"].toInt()).arg(reasons.join('\n'), fingerprint), dialog);
+    notice->setTextFormat(Qt::PlainText); notice->setWordWrap(true);
+    notice->setTextInteractionFlags(Qt::TextSelectableByMouse); detailLayout->addWidget(notice);
+    auto *picker = new QComboBox(dialog); picker->setObjectName("imageDiskTrack");
+    for (const auto &value : tracks) {
+        const auto t = value.toObject();
+        picker->addItem(QString("Cylinder %1, head %2 · %3 sectors × %4 bytes · %5%6")
+            .arg(t["cylinder"].toInt()).arg(t["head"].toInt()).arg(t["sector_count"].toInt())
+            .arg(t["size"].toInt()).arg(t["mode"].toInt() < 3 ? "FM" : "MFM")
+            .arg(t["cylinder_map"].toBool() || t["head_map"].toBool() ? " · recorded address map" : ""));
+    }
+    detailLayout->addWidget(picker);
+    auto *sectors = new QTableWidget(0, 5, dialog); sectors->setObjectName("imageDiskSectors");
+    sectors->setHorizontalHeaderLabels({"Scan order", "Sector ID", "Recorded cylinder/head", "Size (bytes)", "Status"});
+    sectors->setEditTriggers(QAbstractItemView::NoEditTriggers);
+    sectors->setSelectionBehavior(QAbstractItemView::SelectRows);
+    sectors->setSelectionMode(QAbstractItemView::SingleSelection); sectors->verticalHeader()->hide();
+    sectors->horizontalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
+    sectors->horizontalHeader()->setSectionResizeMode(4, QHeaderView::Stretch); detailLayout->addWidget(sectors, 1);
+    auto *hex = new QPlainTextEdit(dialog); hex->setObjectName("imageDiskHex"); hex->setReadOnly(true);
+    hex->setFont(QFontDatabase::systemFont(QFontDatabase::FixedFont)); detailLayout->addWidget(hex, 1);
+    connect(sectors, &QTableWidget::itemSelectionChanged, dialog, [this, dialog, sectors, picker, hex, token] {
+        const int row = sectors->currentRow(); if (row < 0 || busy) return;
+        picker->setEnabled(false); sectors->setEnabled(false);
+        requestBrokerResult({{"op", "imd_inspection_sector"}, {"inspection", token},
+                             {"track", picker->currentIndex()}, {"sector", row}},
+            [guard = QPointer<QDialog>(dialog), hex, picker, sectors](const QJsonObject &result, const QString &error) {
+                if (!guard) return;
+                picker->setEnabled(true); sectors->setEnabled(true);
+                if (!error.isEmpty()) { hex->setPlainText(error); return; }
+                const auto bytes = QByteArray::fromHex(result["bytes"].toString().toLatin1());
+                QStringList rows;
+                for (int offset = 0; offset < bytes.size(); offset += 16) rows.append(hexRow(bytes, offset, 16, 0));
+                hex->setPlainText(bytes.isEmpty() ? "No payload was recorded. No replacement bytes are supplied." : rows.join('\n'));
+            });
+    });
+    auto load = [this, dialog, picker, sectors, hex, token](int index) {
+        if (index < 0) return;
+        picker->setEnabled(false); sectors->setRowCount(0); hex->clear();
+        requestBrokerResult({{"op", "imd_inspection_track"}, {"inspection", token}, {"track", index}},
+            [guard = QPointer<QDialog>(dialog), picker, sectors](const QJsonObject &result, const QString &error) {
+                if (!guard) return;
+                picker->setEnabled(true);
+                if (!error.isEmpty()) return;
+                const auto rows = result["sectors"].toArray(); sectors->setRowCount(rows.size());
+                for (int i = 0; i < rows.size(); ++i) {
+                    const auto s = rows[i].toObject();
+                    const QStringList values{QString::number(i + 1), QString::number(s["id"].toInt()),
+                        QString("%1/%2").arg(s["cylinder"].toInt()).arg(s["head"].toInt()),
+                        QString::number(s["size"].toInt()), s["status"].toString()};
+                    for (int c = 0; c < values.size(); ++c) sectors->setItem(i, c, new QTableWidgetItem(values[c]));
+                }
+                if (!rows.isEmpty()) sectors->selectRow(0);
+            });
+    };
+    connect(picker, &QComboBox::currentIndexChanged, dialog, load);
+    auto *heads = new QComboBox(dialog); heads->setObjectName("imageDiskExportHead");
+    for (const auto &value : inspection["exportable_heads"].toArray()) {
+        const auto h = value.toObject();
+        heads->addItem(QString("Side %1 · %2 cylinders · %3 × %4 bytes")
+            .arg(h["head"].toInt()).arg(h["cylinders"].toInt())
+            .arg(h["sectors_per_track"].toInt()).arg(h["size"].toInt()), h["head"].toInt());
+    }
+    layout->insertWidget(1, heads);
+    if (firstSideOnly) heads->setItemText(0, "First side (side 0)");
+    auto *browseButton = new QPushButton("Browse files on selected side…", dialog);
+    browseButton->setObjectName("imageDiskBrowseSide"); browseButton->setProperty("sideAvailable", heads->count() > 0); browseButton->setEnabled(heads->count() > 0);
+    auto labelBrowse = [heads, browseButton] {
+        browseButton->setText(heads->count() ? "Open CP/M files…" : "No supported side available for file browsing");
+    };
+    connect(heads, &QComboBox::currentIndexChanged, dialog, labelBrowse); labelBrowse();
+    layout->insertWidget(2, browseButton);
+    auto *explanation = new QLabel("Open CP/M files uses a private temporary copy for read-only browsing. There is no disk copy to save first. You may be asked to choose the disk format. Files can be copied out intact. For editing, use File → Convert to Editable Image. A new double-sided image is offered only after verifying the complete filesystem across both sides. Otherwise the original remains read-only.", dialog);
+    explanation->setWordWrap(true); layout->insertWidget(3, explanation);
+    connect(browseButton, &QPushButton::clicked, dialog, [this, dialog, heads, browseButton, token, originalPath] {
+        if (busy) return;
+        auto temporary = std::make_shared<QTemporaryDir>();
+        if (!temporary->isValid()) { QMessageBox::warning(dialog, "Cannot browse side", "Cannot prepare a private temporary copy."); return; }
+        const auto destination = temporary->filePath("side.raw");
+        const int head = heads->currentData().toInt();
+        browseButton->setEnabled(false);
+        requestBrokerResult({{"op", "imd_prepare_view"}, {"inspection", token}, {"head", head}, {"destination", destination}},
+            [this, guard = QPointer<QDialog>(dialog), browseButton, temporary, destination, originalPath, head](const QJsonObject &, const QString &error) {
+                if (!guard) return;
+                browseButton->setEnabled(true);
+                if (!error.isEmpty()) { QMessageBox::warning(guard, "Cannot browse side", error); return; }
+                if (workspaceManaged) emit imageDiskSidePicked(destination, originalPath, head);
+                else browseImageDiskSide(destination, originalPath, head);
+            });
+    });
+    auto *buttons = new QDialogButtonBox(QDialogButtonBox::Close, dialog); layout->addWidget(buttons);
+    connect(buttons, &QDialogButtonBox::rejected, dialog, &QDialog::reject);
+    connect(dialog, &QDialog::finished, this, [this] { if (session.isEmpty()) { status->setText(inspectionStatus); emit completed(true); } else updateSelectionStatus(); });
+    registerWorkbenchDialog(dialog); dialog->show(); load(0);
+}
+
 void Window::showTeleDiskInspection(const QJsonObject &inspection, const QString &fingerprint) {
     const auto token = inspection["token"].toString();
     const auto tracks = inspection["tracks"].toArray();
@@ -2801,7 +3033,11 @@ void Window::showTeleDiskInspection(const QJsonObject &inspection, const QString
 }
 
 void Window::showPhysicalDiskInspector(int block, QString revision) {
-    if (busy || session.isEmpty()) return;
+    if (busy) return;
+    if (block < 0 && !sideInspection.isEmpty()) {
+        showImageDiskInspection(sideInspection, sideFingerprint); return;
+    }
+    if (session.isEmpty()) return;
     const auto inspectedSession = session;
     QJsonObject request{{"op", "source_metadata"}, {"session", inspectedSession}, {"include_raw", true}};
     if (block >= 0) {
@@ -3231,6 +3467,29 @@ void Window::readReply() {
         inspectedHash = result["source_sha256"].toString();
         inspectedContainer = result["container"].toString();
         if (!hash.match(inspectedHash).hasMatch() || !result["candidates"].isArray()) { invalid(); return; }
+        if (result["imd_inspection"].isObject()) {
+            const auto inspection = result["imd_inspection"].toObject();
+            const auto available = inspection["exportable_heads"].toArray();
+            QJsonObject selectedSide;
+            for (const auto &value : available)
+                if (value.toObject()["head"].toInt() == preferredSide) selectedSide = value.toObject();
+            if (session.isEmpty()) { sideInspection = inspection; sideFingerprint = inspectedHash; }
+            if (session.isEmpty() && (available.size() == 1 || !selectedSide.isEmpty())) {
+                if (selectedSide.isEmpty()) selectedSide = available.first().toObject();
+                const auto original = requestedImage;
+                const int head = selectedSide["head"].toInt();
+                auto temporary = std::make_shared<QTemporaryDir>();
+                if (!temporary->isValid()) { fail("Cannot prepare this image for file browsing."); return; }
+                const auto destination = temporary->filePath("side.raw");
+                requestBrokerResult({{"op", "imd_prepare_view"}, {"inspection", inspection["token"]},
+                                     {"head", head}, {"destination", destination}},
+                    [this, temporary, destination, original, head](const QJsonObject &, const QString &failure) {
+                        if (!failure.isEmpty()) { fail(failure); return; }
+                        browseImageDiskSide(destination, original, head);
+                    });
+            } else showImageDiskInspection(inspection, inspectedHash);
+            return;
+        }
         if (result["td0_inspection"].isObject()) {
             showTeleDiskInspection(result["td0_inspection"].toObject(), inspectedHash);
             return;
@@ -3254,6 +3513,21 @@ void Window::readReply() {
                     return;
                 }
             }
+        }
+        if (!sideOriginal.isEmpty()) {
+            QJsonObject unique;
+            int matches = 0;
+            for (const auto &value : result["candidates"].toArray()) {
+                const auto candidate = value.toObject();
+                const auto evaluation = candidate["evaluation"].toObject();
+                const auto layout = evaluation["layout"].toObject();
+                if (layout["status"].toString() == "passed" && layout["missing_bytes"].toInt(-1) == 0 &&
+                    !layout.contains("trailing_bytes") && evaluation["directory"].toObject()["entries"].toInt() > 0 &&
+                    evaluation["consistency"].toObject()["status"].toString() == "clean") {
+                    unique = candidate; ++matches;
+                }
+            }
+            if (matches == 1) { openDefinition(unique, false, false); return; }
         }
         chooseFormat(result, false);
         return;
@@ -3298,12 +3572,14 @@ void Window::readReply() {
             imageNote = "Decoded from TeleDisk. Save to publish this RAW working image.";
         }
         const auto definitionHash = result["definition_sha256"].toString();
-        if (!unpublished && (retainSource || requestedFormat.isEmpty()) && !activeCatalogue.isEmpty() && hash.match(definitionHash).hasMatch()) {
+        if (sideOriginal.isEmpty() && !unpublished && (retainSource || requestedFormat.isEmpty()) && !activeCatalogue.isEmpty() && hash.match(definitionHash).hasMatch()) {
             settings->setValue(associationKey(image, activeCatalogue),
                                QStringList{snapshotHash, format, definitionHash, container});
         }
-        source->setText(QFileInfo(image).fileName()); source->setToolTip(image);
-        setWindowTitle(workbenchWindowTitle() + " — " + QFileInfo(image).fileName() + (dirty ? " *" : ""));
+        const auto displayedName = sideOriginal.isEmpty() ? QFileInfo(image).fileName() :
+            QString("%1 (read-only)").arg(QFileInfo(sideOriginal).fileName());
+        source->setText(displayedName); source->setToolTip(sideOriginal.isEmpty() ? image : sideOriginal);
+        setWindowTitle(workbenchWindowTitle() + " — " + displayedName + (dirty ? " *" : ""));
         updateUserAreas();
         { QSignalBlocker block(userAreas); userAreas->setCurrentItem(userAreas->item(1)); }
         showUserArea();
@@ -3329,7 +3605,7 @@ void Window::readReply() {
     setBusy(false);
     if (operation == "open") {
         updateSelectionStatus();
-        if (!unpublished) emit imageOpened(image);
+        if (!unpublished) emit imageOpened(sideOriginal.isEmpty() ? image : sideOriginal);
     }
     emit completed(true);
     if (closing) std::exchange(closing, {})();

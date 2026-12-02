@@ -1,0 +1,21 @@
+{
+  "status": "PASS",
+  "platform": "windows-arm64",
+  "package": "C:\\cpmwb-v22\\cpmwb-v2.2.1-preview-windows-arm64.exe",
+  "sha256": "629eec5ce90814a98793e2892ccf55a95b9e2ba1cad0b0a29bf965ffb09bf49a",
+  "source": "v2.2.1 review build, db9ccd1-modified",
+  "diagnostics": {
+    "architecture": "arm64",
+    "build_date_utc": "2026-12-02T05:48:17Z",
+    "channel": "Preview",
+    "commit": "db9ccd1-modified",
+    "compiler": "MSVC 194435229",
+    "complete": true,
+    "helper": "C:/WINDOWS/system32/config/systemprofile/AppData/Local/CPMImage/packages/12dbc983309a5405a973f649acb3487e0bad46926106a12e7b4df1017dc7596f/helpers/cpmimage-helper.exe",
+    "notices": "C:/WINDOWS/system32/config/systemprofile/AppData/Local/CPMImage/packages/12dbc983309a5405a973f649acb3487e0bad46926106a12e7b4df1017dc7596f/notices",
+    "python": "C:/WINDOWS/system32/config/systemprofile/AppData/Local/CPMImage/packages/12dbc983309a5405a973f649acb3487e0bad46926106a12e7b4df1017dc7596f/runtime/python.exe",
+    "qt": "6.12.0",
+    "root": "C:/WINDOWS/system32/config/systemprofile/AppData/Local/CPMImage/packages/12dbc983309a5405a973f649acb3487e0bad46926106a12e7b4df1017dc7596f/resources/cpmimage",
+    "version": "2.2.1"
+  }
+}

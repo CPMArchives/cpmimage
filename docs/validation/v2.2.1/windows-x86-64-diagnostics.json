@@ -1,0 +1,14 @@
+{
+  "architecture": "x86_64",
+  "build_date_utc": "2026-12-02T05:50:12Z",
+  "channel": "Preview",
+  "commit": "db9ccd1-modified",
+  "compiler": "MSVC 194435230",
+  "complete": true,
+  "helper": "C:/WINDOWS/system32/config/systemprofile/AppData/Local/CPMImage/packages/e6515156d7543922f7faa7591600468ba0534a0f3ff63dd2ff28a1e1c1161a96/helpers/cpmimage-helper.exe",
+  "notices": "C:/WINDOWS/system32/config/systemprofile/AppData/Local/CPMImage/packages/e6515156d7543922f7faa7591600468ba0534a0f3ff63dd2ff28a1e1c1161a96/notices",
+  "python": "C:/WINDOWS/system32/config/systemprofile/AppData/Local/CPMImage/packages/e6515156d7543922f7faa7591600468ba0534a0f3ff63dd2ff28a1e1c1161a96/runtime/python.exe",
+  "qt": "6.12.0",
+  "root": "C:/WINDOWS/system32/config/systemprofile/AppData/Local/CPMImage/packages/e6515156d7543922f7faa7591600468ba0534a0f3ff63dd2ff28a1e1c1161a96/resources/cpmimage",
+  "version": "2.2.1"
+}

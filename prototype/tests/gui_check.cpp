@@ -4,6 +4,9 @@
 #include "filesystem_inspector.h"
 #include <QCryptographicHash>
 #include <QFile>
+#include <QMimeData>
+#include <QDragEnterEvent>
+#include <QDropEvent>
 #include <QSignalSpy>
 #include <QScopeGuard>
 #include <QSpinBox>
@@ -360,6 +363,164 @@ private slots:
         window.openImage(root+"/fixtures/ibm3740-truncated.raw","ibm-3740","raw");
         QVERIFY(done.wait(15000));QVERIFY(!done.takeFirst()[0].toBool());
         QVERIFY(!information->isEnabled());QVERIFY(name->toolTip().isEmpty());
+    }
+
+    void externalDiskImageDropsOpenInsteadOfImporting() {
+        QTemporaryDir temp;
+        Window window(qEnvironmentVariable("CPMIMAGE_ROOT"), qEnvironmentVariable("CPMIMAGE_PYTHON", "python3"),
+                      qEnvironmentVariable("CPMIMAGE_HELPER"), 30000, 2000, {}, temp.filePath("settings.ini"));
+        window.show();
+        QSignalSpy done(&window, &Window::completed);
+        window.openImage(qEnvironmentVariable("CPMIMAGE_ROOT") + "/fixtures/ibm3740-independent.raw", "ibm-3740", "raw");
+        QVERIFY(done.wait(15000)); QVERIFY(done.takeFirst()[0].toBool());
+        const int count = window.entryCount();
+        const auto originalTitle = window.windowTitle();
+        QSignalSpy picked(&window, &Window::imagePicked);
+        for (const QString &target : {QString("fileList"), QString("userAreas")}) {
+            QList<QUrl> urls;
+            for (const QString &suffix : {QString("RAW"), QString("IMD"), QString("TD0")}) {
+                const auto path = temp.filePath(target + "." + suffix);
+                QFile f(path); QVERIFY(f.open(QIODevice::WriteOnly)); f.write("synthetic drop routing fixture"); f.close();
+                urls.append(QUrl::fromLocalFile(path));
+            }
+            QMimeData mime; mime.setUrls(urls);
+            auto *view = window.findChild<QAbstractItemView *>(target)->viewport();
+            QDragEnterEvent enter(QPoint(5,5), Qt::CopyAction, &mime, Qt::LeftButton, Qt::NoModifier);
+            QApplication::sendEvent(view, &enter); QVERIFY(enter.isAccepted());
+            QDropEvent drop(QPointF(5,5), Qt::CopyAction, &mime, Qt::LeftButton, Qt::NoModifier);
+            QApplication::sendEvent(view, &drop); QVERIFY(drop.isAccepted());
+        }
+        QTRY_COMPARE(picked.size(), 6);
+        QCOMPARE(window.entryCount(), count);
+        QCOMPARE(window.windowTitle(), originalTitle);
+    }
+
+    void imageDiskSideBrowsesWithoutSaving() {
+        const bool previousNativeDialogs = QCoreApplication::testAttribute(Qt::AA_DontUseNativeDialogs);
+        QCoreApplication::setAttribute(Qt::AA_DontUseNativeDialogs, true);
+        const auto restoreDialogs = qScopeGuard([previousNativeDialogs] {
+            QCoreApplication::setAttribute(Qt::AA_DontUseNativeDialogs, previousNativeDialogs);
+        });
+        QTemporaryDir temp;
+        QByteArray data("IMD 1.18: Synthetic mixed geometry\r\n\x1a");
+        for (int cylinder = 0; cylinder < 40; ++cylinder) {
+            const char first[] = {2, char(cylinder), 0, 10, 1};
+            data.append(first, sizeof first);
+            for (int id=1; id<=10; ++id) data.append(char(id));
+            for (int id=1; id<=10; ++id) { data.append(char(2)); data.append(char(0xe5)); }
+            const char second[] = {5, char(cylinder), char(0x81), 1, 2, 1, char(2*cylinder), 2, char(0x5a)};
+            data.append(second, sizeof second);
+        }
+        const auto path = temp.filePath("INTGR.IMD");
+        QFile source(path); QVERIFY(source.open(QIODevice::WriteOnly));
+        const auto actual = qEnvironmentVariable("CPMWB_INTGR");
+        if (!actual.isEmpty()) { QFile input(actual); QVERIFY(input.open(QIODevice::ReadOnly)); data=input.readAll(); }
+        source.write(data); source.close();
+        Workspace workspace({qEnvironmentVariable("CPMIMAGE_ROOT"), qEnvironmentVariable("CPMIMAGE_PYTHON", "python3"),
+                             qEnvironmentVariable("CPMIMAGE_HELPER"), {}}, temp.filePath("workspace.ini"));
+        workspace.show(); auto &side = workspace.addSession();
+        bool choseFormat=false, sawSaveDialog=false, sawInspection=false;
+        QTimer picker;
+        connect(&picker, &QTimer::timeout, &workspace, [&] {
+            if (fileDialog()) sawSaveDialog=true;
+            if (side.findChild<QDialog *>("imageDiskInspection")) sawInspection=true;
+            auto *dialog=qobject_cast<QDialog *>(QApplication::activeModalWidget());
+            if (!dialog) return;
+            auto *search=dialog->findChild<QLineEdit *>("formatPickerSearch");
+            if (!search) return;
+            search->setText("osb1sssd");
+            auto *list=dialog->findChild<QListWidget *>("formatPickerList");
+            if (!list || list->count()!=1) return;
+            list->setCurrentRow(0); choseFormat=true; dialog->accept();
+        });
+        picker.start(10); side.inspectImage(path);
+        QTRY_VERIFY_WITH_TIMEOUT(side.findChild<QTableWidget *>("fileList")->isEnabled(), 30000);
+        picker.stop(); QCOMPARE(choseFormat, actual.isEmpty()); QVERIFY(!sawSaveDialog); QVERIFY(!sawInspection);
+        auto *tabs=workspace.findChild<QTabWidget *>(); QCOMPARE(tabs->count(), 1);
+        QCOMPARE(side.entryCount(), actual.isEmpty() ? 0 : 1);
+        QVERIFY(tabs->tabText(0).contains("INTGR.IMD")); QVERIFY(!tabs->tabText(0).contains(".raw"));
+        QVERIFY(side.findChild<QLabel *>("selectionStatus")->text().contains("Original unchanged"));
+        QVERIFY(!side.findChild<QPushButton *>("toolbarSave")->isEnabled());
+        QVERIFY(!side.findChild<QPushButton *>("toolbarImport")->isEnabled());
+        for (auto *action : workspace.menuBar()->actions()) {
+            if (!action->menu()) continue;
+            for (auto *tool : action->menu()->actions())
+                if (tool->text().contains("Physical Disk Inspector")) tool->trigger();
+        }
+        QTRY_VERIFY(side.findChild<QDialog *>("imageDiskInspection"));
+        auto *inspection=side.findChild<QDialog *>("imageDiskInspection");
+        QTRY_VERIFY(inspection->findChild<QTableWidget *>("imageDiskSectors")->isEnabled() &&
+                    !inspection->findChild<QPlainTextEdit *>("imageDiskHex")->toPlainText().isEmpty());
+        QVERIFY(inspection->findChild<QLabel *>("imageDiskOpeningHelp")->text().contains("two sides use different disk layouts"));
+        QCOMPARE(inspection->findChild<QComboBox *>("imageDiskTrack")->count(), 80);
+        inspection->reject();
+        QTimer infoTimer;
+        bool informationChecked=false;
+        connect(&infoTimer, &QTimer::timeout, &workspace, [&] {
+            auto *dialog=qobject_cast<QDialog *>(QApplication::activeModalWidget());
+            if (!dialog) return;
+            auto *text=dialog->findChild<QTextEdit *>("imageInformationText");
+            if (!text) return;
+            const auto content=text->toPlainText();
+            informationChecked=content.contains(path) && content.contains("complete image is read-only") &&
+                content.contains("Original image SHA-256: "+QString::fromLatin1(QCryptographicHash::hash(data,QCryptographicHash::Sha256).toHex())) &&
+                content.contains("File-browsing view SHA-256") && !content.contains("side.raw") && !content.contains("Edits affect");
+            dialog->accept();
+        });
+        infoTimer.start(10); side.findChild<QAction *>("imageInformationAction")->trigger(); infoTimer.stop();
+        QVERIFY(informationChecked);
+        if (!actual.isEmpty()) {
+            const auto output=temp.filePath("INTGR.COM");
+            side.selectEntry(0); QSignalSpy completed(&side,&Window::completed); side.exportFile(output);
+            QVERIFY(completed.wait(15000)); QVERIFY(completed.takeFirst()[0].toBool());
+            QFile file(output); QVERIFY(file.open(QIODevice::ReadOnly));
+            QCOMPARE(QCryptographicHash::hash(file.readAll(),QCryptographicHash::Sha256).toHex(),
+                QByteArray("0523d26dc64aa443354111af301d3c7ccd7043d5c9d109e19c56cc47675faabc"));
+            bool conversionRejected=false, conversionSaveDialog=false;
+            QTimer conversionTimer;
+            connect(&conversionTimer,&QTimer::timeout,&workspace,[&] {
+                if (fileDialog()) conversionSaveDialog=true;
+                if (auto *message=qobject_cast<QMessageBox *>(QApplication::activeModalWidget())) {
+                    conversionRejected=message->text().contains("different layouts"); message->accept();
+                }
+            });
+            conversionTimer.start(10); side.findChild<QAction *>("convertReadOnlyImage")->trigger();
+            QTRY_VERIFY_WITH_TIMEOUT(conversionRejected,10000); conversionTimer.stop(); QVERIFY(!conversionSaveDialog);
+        }
+        QCOMPARE(tabs->count(),1);
+        QVERIFY(source.open(QIODevice::ReadOnly)); QCOMPARE(source.readAll(), data);
+    }
+
+    void mixedImageDiskInspectionPreservesRecordedGeometry() {
+        QTemporaryDir temp;
+        QByteArray data("IMD 1.18: Synthetic mixed geometry\r\n\x1a");
+        for (int cylinder = 0; cylinder < 2; ++cylinder) {
+            const char first[] = {2, char(cylinder), 0, 2, 1, 1, 2, 2, char(0xe5), 4, char(0xe5)};
+            data.append(first, sizeof first);
+            const char second[] = {5, char(cylinder), char(0x81), 1, 2, 1, char(2*cylinder), 2, char(0x5a)};
+            data.append(second, sizeof second);
+        }
+        const auto path = temp.filePath("mixed.imd");
+        QFile source(path); QVERIFY(source.open(QIODevice::WriteOnly)); source.write(data); source.close();
+        Window window(qEnvironmentVariable("CPMIMAGE_ROOT"), qEnvironmentVariable("CPMIMAGE_PYTHON", "python3"),
+                      qEnvironmentVariable("CPMIMAGE_HELPER"), 30000, 2000, {}, temp.filePath("settings.ini"));
+        window.show(); window.inspectImage(path);
+        QTRY_VERIFY_WITH_TIMEOUT(window.findChild<QDialog *>("imageDiskInspection"), 15000);
+        auto *dialog = window.findChild<QDialog *>("imageDiskInspection");
+        auto *rows = dialog->findChild<QTableWidget *>("imageDiskSectors");
+        auto *hex = dialog->findChild<QPlainTextEdit *>("imageDiskHex");
+        auto *tracks = dialog->findChild<QComboBox *>("imageDiskTrack");
+        auto *heads = dialog->findChild<QComboBox *>("imageDiskExportHead");
+        QTRY_VERIFY(rows->isEnabled() && hex->toPlainText().contains("E5 E5"));
+        QCOMPARE(tracks->count(), 4); QCOMPARE(heads->count(), 0);
+        tracks->setCurrentIndex(3);
+        QTRY_VERIFY(rows->rowCount() == 1 && rows->isEnabled() && hex->toPlainText().contains("5A 5A"));
+        QCOMPARE(rows->item(0, 2)->text(), QString("2/1"));
+        QVERIFY(hex->isReadOnly()); QCOMPARE(window.entryCount(), 0);
+        QVERIFY(!window.findChild<QPushButton *>("toolbarSave")->isEnabled());
+        QVERIFY(window.findChild<QLabel *>("selectionStatus")->text().contains("Read-only IMD inspection"));
+        dialog->reject();
+        QVERIFY(source.open(QIODevice::ReadOnly)); QCOMPARE(source.readAll(), data);
     }
 
     void teleDiskErrorsOpenReadOnlyAndKeepStatusVisible() {

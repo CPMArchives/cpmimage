@@ -245,8 +245,9 @@ The following milestones turn the remaining backlog into an ordered plan. They h
 | v2.6 | Apply additional repairs supported by specific evidence | Existing repair-plan/reference workflow; v2.5 recovery where needed |
 | v2.7 | Export reusable Amstrad definitions without hidden dependencies | Existing format editor and sidecar validation |
 
-### v2.3 — Read-only physical image comparison
+### v2.3 — Physical image comparison and tab movement
 
+- Add browser-style tab movement: reorder tabs, detach into a new Workbench window, and move tabs between windows. Preserve unsaved work, source ownership and open utility dialogs. Verify on macOS, Windows and Linux. Deferred from v2.2.1 by user decision.
 - Add physical comparison alongside the existing filesystem comparison. Start with qualified IMD and TD0 inputs, identifying the container/layout coverage explicitly.
 - Compare track/head inventory, sector IDs, sizes, recorded order, recording modes and rates, available payload bytes, and recorded missing/error states. Distinguish an absent record, an unreadable payload, different bytes and unavailable metadata.
 - Preserve the difference between original capture observations and the current working image. Join sectors only by unambiguous addresses; retain duplicates and explain ambiguous matches.

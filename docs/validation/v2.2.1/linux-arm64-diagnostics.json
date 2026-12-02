@@ -1,0 +1,14 @@
+{
+  "architecture": "arm64",
+  "build_date_utc": "2026-12-02T05:48:12Z",
+  "channel": "Preview",
+  "commit": "db9ccd1-modified",
+  "compiler": "14.2.0",
+  "complete": true,
+  "helper": "/var/tmp/cpmwb-v22/v221-cache/8b1ab0c8f0478e74d9d735e134b699a240c42046295ac1fb9f7051d79fe3a5b9/bin/../libexec/cpmimage-helper",
+  "notices": "/var/tmp/cpmwb-v22/v221-cache/8b1ab0c8f0478e74d9d735e134b699a240c42046295ac1fb9f7051d79fe3a5b9/bin/../share/licenses/cpmimage",
+  "python": "/var/tmp/cpmwb-v22/v221-cache/8b1ab0c8f0478e74d9d735e134b699a240c42046295ac1fb9f7051d79fe3a5b9/bin/../runtime/bin/python3.13",
+  "qt": "6.12.0",
+  "root": "/var/tmp/cpmwb-v22/v221-cache/8b1ab0c8f0478e74d9d735e134b699a240c42046295ac1fb9f7051d79fe3a5b9/bin/../share/cpmimage",
+  "version": "2.2.1"
+}

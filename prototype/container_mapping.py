@@ -106,45 +106,24 @@ class PhysicalMapping:
 
 
 def inspect_imd(data, *, statuses=None):
-    """Check the inventory before handing payload reads to LibDsk."""
-    end = data.find(b'\x1a', 0, 65536)
-    if not data.startswith(b'IMD ') or end < 0:
-        raise MappingError('Missing or oversized IMD header.')
-    header, separator, comment = data[:end].partition(b'\n')
-    if b'\0' in header or b'\0' in comment:
-        raise MappingError('IMD header or comment contains a NUL byte.')
-    position = end + 1
+    """Reject uncertain sector addresses before handing payload reads to LibDsk."""
+    from imd_inspection import decode_imd, ImdError
+    try:
+        decoded = decode_imd(data)
+    except ImdError as error:
+        raise MappingError(str(error)) from error
+    unsafe = [reason for reason in decoded['reasons'] if not reason.startswith('Mixed sector sizes')]
+    if unsafe:
+        raise MappingError(' '.join(unsafe))
     tracks = {}
-    while position < len(data):
-        if len(data) - position < 5:
-            raise MappingError('Truncated IMD track header.')
-        mode, cylinder, head, count, shift = data[position:position + 5]
-        position += 5
-        if mode > 5 or head not in (0, 1) or not count or shift > 6:
-            raise MappingError('Unsupported IMD track geometry or sector map.')
-        ids = tuple(data[position:position + count])
-        position += count
-        key = cylinder, head
-        if key in tracks or len(set(ids)) != len(ids):
-            raise MappingError('Duplicate IMD track or sector ID.')
-        if len(ids) != count:
-            raise MappingError('Truncated IMD sector map.')
-        size = 128 << shift
-        for sector in ids:
-            if position >= len(data):
-                raise MappingError('Truncated IMD sector record.')
-            status = data[position]
-            if status not in (1, 2):
-                raise MappingError(f'IMD sector {cylinder}/{head}/{sector} is missing, damaged, or uses a deleted data mark.')
-            if statuses is not None:
-                statuses[cylinder, head, sector] = 'normal' if status == 1 else 'compressed'
-            position += 1 + (size if status == 1 else 1)
-            if position > len(data):
-                raise MappingError('Truncated IMD sector data.')
-        tracks[key] = Track(cylinder, head, mode, size, ids)
-    if not tracks:
-        raise MappingError('IMD contains no tracks.')
-    return tracks, comment if separator else b''
+    for track in decoded['tracks']:
+        cylinder, head = track['cylinder'], track['head']
+        sectors = tuple(s['id'] for s in track['sectors'])
+        tracks[cylinder, head] = Track(cylinder, head, track['mode'], track['size'], sectors)
+        if statuses is not None:
+            for sector in track['sectors']:
+                statuses[cylinder, head, sector['id']] = sector['status']
+    return tracks, decoded['comment']
 
 
 def transfer_dmk(data, mapping, raw=None, *, observe=None):

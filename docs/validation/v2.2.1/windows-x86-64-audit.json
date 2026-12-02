@@ -1,0 +1,12 @@
+{
+  "status": "PASS",
+  "platform": "windows-x86-64",
+  "package_sha256": "d41bf0104bbe80fc2874c099524faffa175ecccf9d1f6c2eedd49c0a6a52aef1",
+  "payload_sha256": "e6515156d7543922f7faa7591600468ba0534a0f3ff63dd2ff28a1e1c1161a96",
+  "extracted_root": "C:\\Windows\\System32\\config\\systemprofile\\AppData\\Local\\CPMImage\\packages\\e6515156d7543922f7faa7591600468ba0534a0f3ff63dd2ff28a1e1c1161a96",
+  "modules": {
+    "broker.py": "81e1dfd5be906eff96ed59297c71cc99a6250661ff92a59da0cda97e866ed7cc",
+    "imd_inspection.py": "bf0acbb6ee36d08ecdb4b4ceedcaa92b64866cf5da744bba958632706bf3eb4d",
+    "container_mapping.py": "c2bf77c379eaa1e61a8568a7e143e962034deef34242ef43bf9da0e1075c0b27"
+  }
+}

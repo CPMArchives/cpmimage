@@ -1,0 +1,16 @@
+{
+  "status": "PASS",
+  "build_channel": "Preview",
+  "build_source": "db9ccd1-modified",
+  "source_transfer_sha256": "c2f28cef4113152993a4f1b67090825dea85ed3a34530cdcf536bbea4305050f",
+  "platforms": [
+    "macos-arm64",
+    "windows-arm64",
+    "windows-x86-64",
+    "linux-arm64",
+    "linux-x86-64"
+  ],
+  "intgr_sha256": "d354b1fb6ccb9c257af2db035320da7de318a5a69bcb3a0d80a7f64ca9585076",
+  "extracted_intgr_com_sha256": "0523d26dc64aa443354111af301d3c7ccd7043d5c9d109e19c56cc47675faabc",
+  "release_published": false
+}
