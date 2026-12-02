@@ -1058,6 +1058,7 @@ void Window::requestBrokerResult(QJsonObject request, std::function<void(QJsonOb
 
 void Window::registerWorkbenchDialog(QDialog *dialog) {
     if (!workspaceManaged) return;
+    if (dialog->parentWidget() != this) dialog->setParent(this, dialog->windowFlags());
     dialog->setWindowModality(Qt::NonModal);
 }
 
@@ -2579,7 +2580,13 @@ void Window::showImageInformation() {
 }
 
 void Window::bindWorkbenchAction(const char *icon, QAction *action) {
+    const QString key = QString::fromLatin1(icon);
     auto *button = findChild<QPushButton *>(QString("workbench-%1").arg(icon));
+    if (auto *old = workbenchBindings.value(key).data()) {
+        disconnect(old, nullptr, button, nullptr);
+        disconnect(button, nullptr, old, nullptr);
+    }
+    workbenchBindings[key] = action;
     button->setEnabled(action->isEnabled());
     connect(action, &QAction::changed, button, [button, action] {
         button->setEnabled(action->isEnabled());
