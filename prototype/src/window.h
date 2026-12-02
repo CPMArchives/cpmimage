@@ -25,6 +25,7 @@ class TransferFiles;
 
 class QTemporaryDir;
 class QDialog;
+class QDropEvent;
 
 class Window : public QMainWindow {
     Q_OBJECT
@@ -35,6 +36,7 @@ public:
     void browseImageDiskSide(const QString &path, const QString &original, int head, const QString &format = {});
     void createImage();
     void importFiles(const QStringList &paths);
+    bool routeFileDrop(QDropEvent *event);
     void openImage(const QString &path, const QString &format, const QString &container);
     void setCataloguePath(const QString &path) { cataloguePath = path; }
     void loadCatalogue(const QString &path = {});

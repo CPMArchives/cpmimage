@@ -2184,6 +2184,10 @@ static bool droppedDiskImage(const QString &path) {
          header[2] == 0 && (header[9] == 1 || header[9] == 2));
 }
 
+bool Window::routeFileDrop(QDropEvent *event) {
+    return eventFilter(table->viewport(), event);
+}
+
 bool Window::eventFilter(QObject *watched, QEvent *event) {
     if ((watched == userAreas || watched == table) && event->type() == QEvent::FocusIn) {
         exportPane = static_cast<QWidget *>(watched);

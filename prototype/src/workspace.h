@@ -186,11 +186,15 @@ protected:
         if (event->mimeData()->hasUrls()) event->acceptProposedAction();
     }
     void dropEvent(QDropEvent *event) override {
-        for (const auto &url : event->mimeData()->urls()) {
-            if (!url.isLocalFile() || !QFileInfo(url.toLocalFile()).isFile()) continue;
-            openPath(url.toLocalFile());
-            event->acceptProposedAction();
+        // Window-wide and tab-strip drops use the same import/image routing as
+        // file-list drops. In particular, exported CP/M files are not images.
+        const auto position = event->position().toPoint();
+        const int index = tabs->tabBar()->tabAt(tabs->tabBar()->mapFrom(this, position));
+        if (index >= 0) tabs->setCurrentIndex(index);
+        if (auto *page = static_cast<Window *>(tabs->currentWidget())) {
+            if (page->routeFileDrop(event)) return;
         }
+        event->ignore();
     }
     void closeEvent(QCloseEvent *event) override {
         if (!canCloseWithWorkbenchDraft(this)) { event->ignore(); return; }
