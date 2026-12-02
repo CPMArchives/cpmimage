@@ -1,12 +1,12 @@
 # CP/M Image Workbench — Development Roadmap
 
-**Status:** Released baseline through v2.1; v2.2 in progress; post-v2.2 milestones prepared for review\
+**Status:** Released baseline through v2.2.2; post-v2.2 milestones and visual investigation direction agreed\
 **Project:** CPMArchives/cpmimage\
-**Roadmap through:** v3.0, with Recovery Projects agreed as its direction\
-**Current reconciliation:** December 1, 2026\
+**Roadmap through:** v3.0, with Recovery Projects and linked visual investigation agreed as its direction\
+**Current reconciliation:** December 2, 2026\
 **Original 1.0 roadmap date:** November 14, 2026
 
-This roadmap retains the historical development checkpoints, records the current v2.2 release work, and assigns the remaining backlog to milestones v2.3–v2.7. The [Engineering Specification](ENGINEERING_SPEC.md) governs product behavior and safety. Historical v1.4–v1.8 checkpoints were incorporated into v2.0 rather than implying separate releases. Later milestone implementation and release publication require their own review.
+This roadmap retains the historical development checkpoints, records the delivered v2.2 release work, and assigns the remaining backlog to milestones v2.3–v2.7. The [Engineering Specification](ENGINEERING_SPEC.md) governs product behavior and safety. Historical v1.4–v1.8 checkpoints were incorporated into v2.0 rather than implying separate releases. Later milestone implementation and release publication require their own review.
 
 ## Baseline — v0.2
 
@@ -224,7 +224,7 @@ Batch recovery, transfers back into an image, automatic selection of a preferred
 
 ## v2.2 — Dependency alignment and TD0 reliability
 
-**Status:** In progress; release only after upgrade qualification and maintainer review.
+**Status:** Released as v2.2, followed by v2.2.1 and v2.2.2 opening and inspection fixes. v2.2.2 was published December 2, 2026. Historical acceptance requirements below describe the release gates.
 
 - Upgrade both the internal helper and bundled LibDsk CLI utilities to pinned LibDsk 1.5.22. Port Workbench's checked TD0 inventory and read-only inspection without losing original sector evidence or weakening verified-import checks.
 - Preserve explicitly selected IMD modes when writing through the newer backend. Keep ordinary image opening, extraction, editing, controlled repairs, Save and Discard functional.
@@ -293,11 +293,29 @@ The following milestones turn the remaining backlog into an ordered plan. They h
 
 **Acceptance:** Independent, unmodified cpmtools can parse the exported definition and extract the same file bytes without relying on Workbench's bundled catalogue or implicit boot probing. Conflicting and insufficient boot metadata are diagnosed rather than silently guessed. Verify source preservation and sidecar publication/cancellation behavior on all five targets.
 
+## Linked visual investigation — target v3.0, earlier delivery encouraged
+
+**Status:** Agreed December 2, 2026. Make visual disk investigation a central part of v3.0 alongside Recovery Projects. Ship independently useful views in earlier v2.x releases when their evidence, UI and platform tests are ready; the v3.0 target is not a reason to hold a completed view. These are planned features, not claims about the current release.
+
+**User outcome:** See what is on a disk, where it lives, and what might be wrong. Link the file list, filesystem allocation and physical sector evidence so selecting a file highlights its blocks and corresponding sectors; selecting a block or sector explains its ownership and recorded condition.
+
+| View | Required behavior | Earliest useful milestone |
+| --- | --- | --- |
+| Allocation map | Select a file to highlight its blocks; select a block to identify its owner(s). Distinguish reserved/system space, directory blocks, allocated blocks and unallocated space. Surface conflicting allocation references. | v2.3, independently of physical comparison, if filesystem evidence is qualified |
+| Track and sector map | Visualize physical tracks, sides, sector sizes, mixed layouts, missing records and recorded capture errors; navigate to existing sector details and hex bytes. | v2.3–v2.4, alongside comparison and broader mapping |
+| File integrity overlay | Trace files to affected sectors only where the mapping is verified. Distinguish complete readable content, uncertain content, missing data and unknown coverage; explain each conclusion. | v2.4–v2.5, as qualified mappings and recovery coverage permit |
+| Visual image comparison | Highlight changed files, directory changes and physical differences outside the filesystem; link corresponding evidence from both images without conflating equal files with equal captures. | v2.3, extending the existing Compare Images workflow |
+| Recovery evidence map | Show readable, uncertain and absent regions; display matching and conflicting observations from related captures with source provenance. | v2.5 onward, integrated into persistent Recovery Projects by v3.0 |
+
+**Acceptance:** Use real backend findings and deterministic synthetic fixtures, not decorative or inferred block colors. Linked selection must honor filesystem skew and mapping exactly once. Preserve duplicates and conflicting owners; distinguish unavailable mapping from missing sectors. Unallocated does not mean blank or disposable. Recorded capture errors do not establish archive corruption, and a readable sector does not establish that its bytes are historically correct. Combine color with symbols, text and an accessible legend; explain findings on selection without interrupting ordinary browsing. Preserve original captures and unsaved work. Qualify every delivered view on all five targets.
+
+**Demonstration:** Replace illustrative website mockups with recordings of released functionality. Once implemented, demonstrate selecting a file, highlighting its allocation and inspecting the corresponding sectors. Label future concepts as planned until they ship.
+
 ## v3.0 — Recovery Projects
 
 **Status:** Agreed roadmap direction, confirmed December 1, 2026. Detailed design and implementation require separate review after the v2.x recovery milestones.
 
-**Product goal:** Make recovery repeatable, understandable and easy to resume. Preserve the whole investigation—comparisons, findings, decisions and file provenance—so Workbench provides a coherent recovery workflow beyond individual command-line operations.
+**Product goal:** Make recovery repeatable, understandable and easy to resume, with the linked visual investigation views above as a central part of the experience. Preserve the whole investigation—comparisons, findings, decisions and file provenance—so Workbench provides a coherent recovery workflow beyond individual command-line operations.
 
 Bring related images, selected definitions/mappings, comparisons, findings and recovery decisions into a persistent project. Let users resume an investigation, revalidate source hashes, review a recovery plan, and trace each recovered file back to its source image, user area and evidence. Export a reviewed recovery result with a report of decisions and unresolved limitations.
 
