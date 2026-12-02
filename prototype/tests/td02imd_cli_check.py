@@ -1,0 +1,106 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Exercise the public conversion module through the real native helper."""
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+from collections import Counter
+
+ROOT = Path(os.environ['CPMIMAGE_ROOT'])
+HELPER = Path(os.environ['CPMIMAGE_HELPER'])
+sys.path.insert(0, str(ROOT/'prototype'))
+from imd_inspection import decode_imd
+from teledisk_inspection_check import fixture
+
+SCRIPT = ROOT/'prototype/td02imd_cli.py'
+
+
+def evidence(path):
+    return Counter((t['cylinder'], t['head'], t['mode'], s['id'], s['cylinder'], s['head'],
+                    s['size'], bool(s['code']), s['code'] >= 5, s['code'] in (3,4,7,8), s['payload'])
+                   for t in decode_imd(path.read_bytes())['tracks'] for s in t['sectors'])
+
+
+class Td02ImdCheck(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.directory = Path(self.temp.name)
+        self.source = self.directory/'Disk ü.TD0'
+        self.source.write_bytes(fixture([(1, 0, b'X'*128, 0)]))
+
+    def run_cli(self, *args, **options):
+        dispatch = os.environ.get('CPMIMAGE_DISPATCH_APP')
+        command = [dispatch, '/td02imd'] if dispatch else [sys.executable, '-I', '-B', str(SCRIPT), '--helper', str(HELPER)]
+        return subprocess.run([*command, *map(str,args)],
+                              capture_output='stdout' not in options, timeout=120, **options)
+
+    def test_default_imd_and_txt_and_no_overwrite(self):
+        original = self.source.read_bytes()
+        result = self.run_cli(self.source)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        image, text = self.source.with_suffix('.IMD'), self.source.with_suffix('.TXT')
+        self.assertEqual(evidence(image).popitem()[0][-1], b'X'*128)
+        self.assertEqual(result.stdout, text.read_bytes())
+        self.assertIn(b'Verified:', result.stdout)
+        retained = image.read_bytes(), text.read_bytes()
+        self.assertNotEqual(self.run_cli(self.source).returncode, 0)
+        self.assertEqual((image.read_bytes(),text.read_bytes()), retained)
+        self.assertEqual(self.source.read_bytes(), original)
+
+    def test_recorded_errors_missing_and_deleted_data_survive(self):
+        self.source.write_bytes(fixture([(1, 2, b'B'*128, 0), (2, 4, b'D'*128, 0),
+            (3, 6, b'E'*128, 0), (4, 0x20, b'', 0), (5, 0x10, b'', 0), (100, 0x40, b'N'*128, 0)]))
+        result = self.run_cli(self.source)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        rows = [s for t in decode_imd(self.source.with_suffix('.IMD').read_bytes())['tracks'] for s in t['sectors']]
+        self.assertEqual(len(rows), 6)
+        self.assertTrue(rows[0]['code'] >= 5)
+        self.assertIn(rows[1]['code'], (3,4))
+        self.assertIn(rows[2]['code'], (7,8))
+        self.assertEqual([s['code'] for s in rows[3:5]], [0,0])
+        self.assertIn(b'Data recorded without a sector ID', result.stdout)
+        self.assertIn(b'cannot retain every TD0-specific flag', result.stdout)
+
+    def test_corruption_truncation_and_report_collision_publish_nothing(self):
+        valid = self.source.read_bytes()
+        for blob in [valid[:-7], fixture([(1,0,b'X'*128,1)]), valid[:15]+bytes([valid[15]^1])+valid[16:]]:
+            self.source.write_bytes(blob)
+            self.assertNotEqual(self.run_cli(self.source).returncode, 0)
+            self.assertFalse(self.source.with_suffix('.IMD').exists())
+            self.assertFalse(self.source.with_suffix('.TXT').exists())
+        self.source.write_bytes(valid)
+        self.source.with_suffix('.TXT').write_bytes(b'retain me')
+        self.assertNotEqual(self.run_cli(self.source).returncode, 0)
+        self.assertFalse(self.source.with_suffix('.IMD').exists())
+        self.assertEqual(self.source.with_suffix('.TXT').read_bytes(), b'retain me')
+
+    def test_redirection_and_stdout_only(self):
+        report = self.source.with_suffix('.TXT')
+        with report.open('wb') as out:
+            result = self.run_cli(self.source, stdout=out, stderr=subprocess.PIPE)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn('TD02IMD', report.read_text(encoding='utf-8'))
+        output = self.directory/'elsewhere.IMD'
+        result = self.run_cli('--report','-',self.source,output)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertFalse(output.with_suffix('.TXT').exists())
+        self.assertEqual(evidence(output), evidence(self.source.with_suffix('.IMD')))
+
+    def test_larry_outputs_are_independent_sector_oracles(self):
+        source_dir = os.environ.get('CPMWB_OSMO_DIR')
+        if not source_dir:
+            self.skipTest('Larry fixtures are external; set CPMWB_OSMO_DIR')
+        for name in ('OSMOS-DD','OSMO-EMU'):
+            with self.subTest(name=name):
+                self.source.write_bytes((Path(source_dir)/(name+'.TD0')).read_bytes())
+                output = self.directory/(name+'.IMD')
+                result = self.run_cli(self.source,output)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(evidence(output), evidence(Path(source_dir)/(name+'.IMD')))
+
+
+if __name__ == '__main__':
+    unittest.main()

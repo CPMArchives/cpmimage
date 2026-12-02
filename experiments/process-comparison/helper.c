@@ -263,6 +263,22 @@ extern dsk_err_t cpmimage_tele_scan(DSK_PDRIVER, FILE *);
 extern dsk_err_t cpmimage_tele_open_checked(DSK_PDRIVER *, const char *);
 extern dsk_err_t cpmimage_tele_inspect(DSK_PDRIVER, FILE *);
 
+/* Whole-image LDBS copy: do not probe a guessed uniform sector geometry. */
+static int teledisk_convert(const char *source, const char *destination)
+{
+  struct stat existing;
+  if (!stat(destination, &existing)) return fail("destination", "Destination already exists.");
+  DSK_PDRIVER input = NULL, output = NULL;
+  dsk_err_t error = cpmimage_tele_open_checked(&input, source);
+  if (!error) error = dsk_creat(&output, destination, "imd", NULL);
+  if (!error) error = dsk_copy(NULL, input, output);
+  if (output) { dsk_err_t closed = dsk_close(&output); if (!error) error = closed; }
+  if (input) { dsk_err_t closed = dsk_close(&input); if (!error) error = closed; }
+  if (error) { remove(destination); return fail("teledisk", dsk_strerror(error)); }
+  puts("{\"v\":1,\"ok\":true}");
+  return 0;
+}
+
 static int teledisk_records(const char *source, const char *destination, int inspect)
 {
   DSK_PDRIVER disk = NULL;
@@ -624,6 +640,8 @@ int main(int argc,char **argv) {
   struct cpmSuperBlock sb={0};struct cpmInode root,ino; const char *err;
 #ifdef CPMIMAGE_READ_ONLY
 #ifdef CPMIMAGE_TELEDISK
+  if (argc==4 && !strcmp(argv[1],"teledisk-convert"))
+    return teledisk_convert(argv[2], argv[3]);
   if (argc==4 && !strcmp(argv[1],"teledisk-records"))
     return teledisk_records(argv[2], argv[3], 0);
   if (argc==4 && !strcmp(argv[1],"teledisk-inspect"))
