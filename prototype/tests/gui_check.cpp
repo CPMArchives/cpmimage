@@ -367,6 +367,41 @@ private slots:
         QVERIFY(!information->isEnabled());QVERIFY(name->toolTip().isEmpty());
     }
 
+    void workspaceFileDropTargetsTabForImport() {
+        QTemporaryDir temp;
+        const auto root = qEnvironmentVariable("CPMIMAGE_ROOT");
+        Workspace workspace({root, qEnvironmentVariable("CPMIMAGE_PYTHON", "python3"),
+                             qEnvironmentVariable("CPMIMAGE_HELPER"), {}}, temp.filePath("settings.ini"));
+        auto &destination = workspace.addSession();
+        QSignalSpy done(&destination, &Window::completed);
+        destination.openImage(root + "/fixtures/ibm3740-independent.raw", "ibm-3740", "raw");
+        QVERIFY(done.wait(15000)); QVERIFY(done.takeFirst()[0].toBool());
+        workspace.addSession();
+        workspace.show();
+        auto *tabs = workspace.findChild<QTabWidget *>("workspaceTabs");
+        QCOMPARE(tabs->currentIndex(), 1);
+        const auto path = temp.filePath("SOURCE.PAR");
+        QFile file(path); QVERIFY(file.open(QIODevice::WriteOnly)); file.write("parameter data"); file.close();
+        QMimeData mime; mime.setUrls({QUrl::fromLocalFile(path)});
+        bool reviewed = false;
+        QTimer dismiss;
+        connect(&dismiss, &QTimer::timeout, &workspace, [&] {
+            if (auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget())) {
+                reviewed = dialog->windowTitle() == "Review import";
+                dialog->reject();
+            }
+        });
+        dismiss.start(10);
+        const auto point = tabs->tabBar()->mapTo(&workspace, tabs->tabBar()->tabRect(0).center());
+        QDragEnterEvent enter(point, Qt::CopyAction, &mime, Qt::LeftButton, Qt::NoModifier);
+        QApplication::sendEvent(&workspace, &enter); QVERIFY(enter.isAccepted());
+        QDropEvent drop(point, Qt::CopyAction, &mime, Qt::LeftButton, Qt::NoModifier);
+        QApplication::sendEvent(&workspace, &drop); QVERIFY(drop.isAccepted());
+        QTRY_VERIFY(reviewed);
+        QCOMPARE(tabs->currentIndex(), 0);
+        QCOMPARE(tabs->count(), 2);
+    }
+
     void externalDiskImageDropsOpenInsteadOfImporting() {
         QTemporaryDir temp;
         Window window(qEnvironmentVariable("CPMIMAGE_ROOT"), qEnvironmentVariable("CPMIMAGE_PYTHON", "python3"),
