@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "workspace.h"
+#include <QCheckBox>
 #include "filesystem_check.h"
 #include "filesystem_inspector.h"
 #include "allocation_map.h"
@@ -365,6 +366,44 @@ private slots:
         window.openImage(root+"/fixtures/ibm3740-truncated.raw","ibm-3740","raw");
         QVERIFY(done.wait(15000));QVERIFY(!done.takeFirst()[0].toBool());
         QVERIFY(!information->isEnabled());QVERIFY(name->toolTip().isEmpty());
+    }
+
+    void physicalComparisonReadsOriginalCaptureEvidence() {
+        QTemporaryDir temp;const auto root=qEnvironmentVariable("CPMIMAGE_ROOT");
+        Window window(root,qEnvironmentVariable("CPMIMAGE_PYTHON","python3"),qEnvironmentVariable("CPMIMAGE_HELPER"),30000,2000,{},temp.filePath("settings.ini"));window.show();
+        QSignalSpy done(&window,&Window::completed);window.openImage(root+"/fixtures/ibm3740-independent.raw","ibm-3740","raw");QVERIFY(done.wait(15000));QVERIFY(done.takeFirst()[0].toBool());
+        QByteArray left("IMD 1.18: synthetic GUI fixture\x1a");left+=QByteArray::fromHex("0500000100010241");auto right=left;right[right.size()-1]='Z';
+        const auto a=temp.filePath("left.IMD"),b=temp.filePath("right.IMD");for(auto pair:{qMakePair(a,left),qMakePair(b,right)}){QFile f(pair.first);QVERIFY(f.open(QIODevice::WriteOnly));f.write(pair.second);}
+        auto *action=window.findChild<QAction *>("physicalCompareAction");QVERIFY(action);action->trigger();
+        auto *dialog=window.findChild<QDialog *>("physicalComparison");QVERIFY(dialog);
+        dialog->findChild<QLineEdit *>("physicalLeft")->setText(a);dialog->findChild<QLineEdit *>("physicalRight")->setText(b);
+        dialog->findChild<QComboBox *>("physicalEvidenceFilter")->setCurrentIndex(1);
+        dialog->findChild<QPushButton *>("physicalCompareRun")->click();auto *rows=dialog->findChild<QTableWidget *>("physicalComparisonRows");
+        QTRY_COMPARE_WITH_TIMEOUT(rows->rowCount(),2,15000);QCOMPARE(rows->item(1,3)->text(),QString("Different evidence"));rows->selectRow(1);
+        QVERIFY(dialog->findChild<QPlainTextEdit *>("physicalComparisonDetails")->isHidden());
+        QVERIFY(dialog->findChild<QLabel *>("physicalComparisonExplanation")->text().contains("which copy is correct"));
+        QPushButton *inspect=nullptr;for(auto *button:dialog->findChildren<QPushButton *>())if(button->text()=="Inspect right capture…")inspect=button;QVERIFY(inspect);inspect->click();
+        QTRY_VERIFY_WITH_TIMEOUT(dialog->findChild<QDialog *>("physicalObservationInspector"),15000);
+        auto *inspector=dialog->findChild<QDialog *>("physicalObservationInspector");QVERIFY(inspector->findChild<QPlainTextEdit *>()->toPlainText().contains("5a"));
+        QFile unchanged(a);QVERIFY(unchanged.open(QIODevice::ReadOnly));QCOMPARE(unchanged.readAll(),left);QCOMPARE(window.entryCount(),1);
+    }
+
+    void guidedInvestigationKeepsCandidatesAsHypotheses() {
+        QTemporaryDir temp;const auto root=qEnvironmentVariable("CPMIMAGE_ROOT");
+        Window window(root,qEnvironmentVariable("CPMIMAGE_PYTHON","python3"),qEnvironmentVariable("CPMIMAGE_HELPER"),30000,2000,{},temp.filePath("settings.ini"));window.show();
+        QSignalSpy done(&window,&Window::completed);window.openImage(root+"/fixtures/ibm3740-independent.raw","ibm-3740","raw");QVERIFY(done.wait(15000));QVERIFY(done.takeFirst()[0].toBool());
+        auto *action=window.findChild<QAction *>("investigateFormatAction");QVERIFY(action);action->trigger();auto *dialog=window.findChild<QDialog *>("formatInvestigation");QVERIFY(dialog);
+        QVERIFY(!dialog->findChild<QLineEdit *>("investigationSource")->text().isEmpty());
+        auto *knownPanel=dialog->findChild<QWidget *>("investigationKnownPanel");QVERIFY(knownPanel && knownPanel->isHidden());
+        auto *knownToggle=dialog->findChild<QCheckBox *>("investigationKnownToggle");QVERIFY(knownToggle);knownToggle->setChecked(true);QVERIFY(!knownPanel->isHidden());
+        auto *technical=dialog->findChild<QCheckBox *>("showTechnicalEvidence");QVERIFY(technical && !technical->isChecked());QVERIFY(dialog->findChild<QPlainTextEdit *>()->isHidden());
+        dialog->findChild<QLineEdit *>("investigationSource")->setText(root+"/fixtures/ibm3740-independent.raw");
+        QMap<QString,int> known{{"sector_size",128},{"tracks",77},{"sectors_per_track",26},{"block_size",1024},{"directory_entries",64},{"boot_sectors",52},{"skew",6}};
+        for(auto it=known.begin();it!=known.end();++it)dialog->findChild<QLineEdit *>("known-"+it.key())->setText(QString::number(it.value()));
+        dialog->findChild<QPushButton *>("investigateRun")->click();auto *rows=dialog->findChild<QTableWidget *>("investigationRows");QTRY_VERIFY_WITH_TIMEOUT(rows->rowCount()>0,15000);
+        QVERIFY(rows->item(0,2)->text().contains("No filesystem inconsistencies"));QVERIFY(dialog->findChild<QLabel *>("investigationExplanation")->text().contains("not proof"));QVERIFY(dialog->findChild<QPushButton *>("reviewInvestigationHypothesis")->isEnabled());
+        QCOMPARE(window.entryCount(),1);QVERIFY(!QFileInfo::exists(temp.filePath("ibm3740-independent.FDF")));
+        dialog->findChild<QLineEdit *>("known-tracks")->setText("40");QCOMPARE(rows->rowCount(),0);
     }
 
     void workspaceFileDropTargetsTabForImport() {

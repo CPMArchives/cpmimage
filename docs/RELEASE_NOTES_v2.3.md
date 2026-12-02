@@ -1,0 +1,28 @@
+# CP/M Image Workbench v2.3 — release candidate
+
+Status: feature review preview. Not tagged or published.
+
+## Changes
+
+- Drag image tabs into new windows or between existing Workbench windows. Unsaved contents, source ownership, and open inspectors stay with the image session.
+- See the entire allocation space in Filesystem Structure Inspector by default. Zoom in and out, fit the whole disk, and highlight a selected file’s blocks across all its extents. Rounded block cells distinguish directory, allocated, unallocated, unknown, and conflicting references. Allocation does not establish content integrity; reserved system tracks are outside this map.
+- Convert TeleDisk archives from the command line with `cpmwb /td02imd INPUT.TD0 [OUTPUT.IMD]`. Creates an IMD plus a TXT report and supports terminal redirection. Existing output files are protected. Conversion verifies recorded sector data and representable error states; it does not repair capture errors or prove a complete filesystem. Retain the original TD0 for metadata IMD cannot represent.
+- Command-line help includes TD02IMD and uses the actual executable name, `cpmwb`.
+- Dropping an ordinary file onto a destination tab or elsewhere in its window opens import review for that image, rather than treating the file as a disk image. Recognized external disk images still open separately.
+
+## Investigation additions under review
+
+- Guided unknown-format investigation accepts known parameters, shows candidate hypotheses and rejection reasons, and opens selected drafts in the existing format editor against the investigated source.
+- Investigation evidence exports as JSON, including hashes, parameter constraints, recorded observations, candidate definitions and mapping evidence, checks, applicable extraction results, tool declarations/fingerprints and limitations.
+- Original physical capture comparison supports IMD and TD0 evidence independently of filesystem comparison. Differences and uncertainty are shown first. Inspect recorded samples from either capture and export evidence without changing the sources.
+- Add conservative read-only mixed boot-track views with verified data geometry, preserving every source byte. These cover equal-capacity reserved tracks and a complete physical prefix matching a declared byte offset. The Teletek Systemaster definition is checked against the historical B00/C00 captures: all 36 files on each disk match independent command-line extraction. Arbitrary historical layouts are not implied.
+
+## Scope and limitations
+
+Compressed TD0 track boundaries and recording metadata are not available from the current inventory; those groups are explicitly ambiguous rather than paired. Uncertain/missing payloads are never filled. Physical comparison performs no merge or repairs. Mixed boot-track views remain read-only; layouts outside the stated byte-preserving case are rejected.
+
+The original disk images remain protected by the existing private working-image and explicit Save workflow. Read-only images remain read-only. Tab movement operates between windows of the same Workbench process.
+
+## Qualification
+
+Focused checks cover native macOS ARM64 and Windows/Linux ARM64 and x86-64, including 20 interface checks per target, the investigation/comparison backend groups and full historical Teletek extraction. See docs/validation/v2.3-investigation for raw results, exact source fingerprints and runner limits. x86-64 checks use Windows emulation and Linux QEMU rather than native x86-64 hardware. Final portable-package/source/checksum review and publication remain separate steps after feature review.

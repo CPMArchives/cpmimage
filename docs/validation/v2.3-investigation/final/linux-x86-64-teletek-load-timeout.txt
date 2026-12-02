@@ -1,0 +1,19 @@
+test_both_captures_match_independent_full_file_extraction (__main__.TeletekCheck.test_both_captures_match_independent_full_file_extraction) ... 
+  test_both_captures_match_independent_full_file_extraction (__main__.TeletekCheck.test_both_captures_match_independent_full_file_extraction) (capture='tsysmstr') ... FAIL
+
+======================================================================
+FAIL: test_both_captures_match_independent_full_file_extraction (__main__.TeletekCheck.test_both_captures_match_independent_full_file_extraction) (capture='tsysmstr')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/var/tmp/cpmwb-v22/source/prototype/tests/teletek_check.py", line 74, in test_both_captures_match_independent_full_file_extraction
+    self.result('export',session=opened['session'],name=entry['name'],destination=str(out))
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/tmp/cpmwb-v22/source/prototype/tests/teletek_check.py", line 41, in result
+    self.assertTrue(reply['ok'],reply)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : {'v': 1, 'id': 'test', 'ok': False, 'error': 'timeout', 'message': '', 'elapsed_ms': 21669.525, 'children': 1}
+
+----------------------------------------------------------------------
+Ran 1 test in 249.902s
+
+FAILED (failures=1)

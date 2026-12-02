@@ -126,3 +126,49 @@ def export_complete_double_sided(inventory):
                 raise ImdError('Recorded addresses or sector errors prevent a verified complete conversion. The image remains read-only.')
             output.append(sector['payload'])
     return b''.join(output), dict(tracks=len(expected), sector_size=first['size'], sectors_per_track=len(ids))
+
+def export_mixed_boot_view(inventory, head, geometry):
+    """Qualified read-only layouts; retain every source byte without padding.
+
+    Either complete reserved tracks have equal byte capacities, or a separately
+    declared offset accounts exactly for a nonuniform prefix of physical tracks.
+    cpmtools interprets only the uniform logical geometry after that prefix.
+    """
+    if geometry.get('boot_geometry') or type(head) is not int or head not in (0,1):
+        raise ImdError('Unsupported mixed boot-track view.')
+    size,count=geometry['sector_size'],geometry['sectors_per_track']
+    offset=geometry.get('offset',0)
+    boot=geometry['boot_sectors']
+    if boot % count or (not offset and not boot):
+        raise ImdError('Mixed boot geometry requires whole reserved tracks or a declared prefix.')
+    selected=sorted((track for track in inventory['tracks'] if track['head']==head),key=lambda track:track['cylinder'])
+    if [track['cylinder'] for track in selected]!=list(range(len(selected))):
+        raise ImdError('The selected side must have consecutive unique physical tracks.')
+    prefix=len(selected)-geometry['tracks'] if offset else 0
+    if (offset and prefix<=0) or (not offset and len(selected)!=geometry['tracks']):
+        raise ImdError('Physical and logical track coverage does not match the declared prefix.')
+    output=[];mixed=False;prefix_bytes=0
+    for index,track in enumerate(selected):
+        sectors=sorted(track['sectors'],key=lambda sector:sector['id'])
+        if not sectors or [sector['id'] for sector in sectors]!=list(range(1,len(sectors)+1)):
+            raise ImdError('Only unique sector IDs starting at one have a qualified boot-track view.')
+        for sector in sectors:
+            if (sector['code'] not in (1,2) or sector['cylinder']!=track['cylinder'] or sector['head']!=head):
+                raise ImdError('Uncertain recorded sectors cannot form a boot-track view.')
+        exact=track['size']==size and len(sectors)==count
+        payload=b''.join(sector['payload'] for sector in sectors)
+        if index<prefix:
+            prefix_bytes+=len(payload)
+        else:
+            logical=index-prefix
+            if (offset or logical>=boot//count) and not exact:
+                raise ImdError('A data track differs from the selected CP/M geometry.')
+            if len(payload)!=size*count:
+                raise ImdError('Track byte capacity differs; no padding or omission is allowed.')
+        mixed|=not exact
+        output.append(payload)
+    if prefix_bytes!=offset:
+        raise ImdError('The declared byte offset does not match the complete physical prefix.')
+    if not mixed:
+        raise ImdError('No mixed boot-track layout is present.')
+    return b''.join(output)

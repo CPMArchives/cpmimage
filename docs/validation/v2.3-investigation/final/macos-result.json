@@ -1,0 +1,22 @@
+{
+  "status": "PASS",
+  "tests": [
+    "physicalComparisonReadsOriginalCaptureEvidence",
+    "guidedInvestigationKeepsCandidatesAsHypotheses",
+    "workspaceFileDropTargetsTabForImport",
+    "externalDiskImageDropsOpenInsteadOfImporting",
+    "allocationMapWholeDiskZoomAndMultipleExtents",
+    "allocationMapUnknownStatesAndFailedReload",
+    "allocationMapLargeDiskFitsAndResizes",
+    "tabTransferWhileOpeningRebindsMenus",
+    "tabDetachLastTabKeepsEditorDraft",
+    "tabTransferPreservesUnsavedImageAndInspector",
+    "tabDragBetweenWindowsAndEscape",
+    "tabReorderAndForeignDragAreSafe",
+    "workbenchToolbarPreservesDraftAndExit",
+    "filesystemStructureInspectorLinksWorkingImage",
+    "imageDiskSideBrowsesWithoutSaving",
+    "multipleReadableSidesOpenFilesAutomatically",
+    "saveWorkflow"
+  ]
+}

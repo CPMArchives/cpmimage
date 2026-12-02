@@ -1,0 +1,75 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Bounded known-parameter hypotheses; filesystem interpretation stays in cpmtools."""
+import hashlib
+from itertools import product
+
+FIELDS={'sector_size':(128,8192),'tracks':(1,512),'sectors_per_track':(1,256),
+        'block_size':(1024,16384),'directory_entries':(1,8192),'boot_sectors':(0,131072),'skew':(0,255),'offset':(0,128*1024*1024)}
+
+
+def checked_known(known):
+    if not isinstance(known,dict) or set(known)-FIELDS.keys():
+        raise ValueError('Use only the supported known disk parameters.')
+    for key,value in known.items():
+        low,high=FIELDS[key]
+        if type(value) is not int or not low<=value<=high:
+            raise ValueError('Invalid known parameter: '+key)
+        if key in ('sector_size','block_size') and value&(value-1):
+            raise ValueError(key+' must be a power of two.')
+    if all(key in known for key in ('sector_size','tracks','sectors_per_track')):
+        capacity=known.get('offset',0)+known['sector_size']*known['tracks']*known['sectors_per_track']
+        if capacity>128*1024*1024:raise ValueError('Known geometry exceeds the 128 MiB limit.')
+    return known
+
+
+def proposals(known):
+    if not all(key in known for key in ('sector_size','tracks','sectors_per_track')):
+        return []
+    rows=[]
+    choices=[(known[key],) if key in known else defaults for key,defaults in
+             [('block_size',(1024,2048,4096)),('directory_entries',(32,64,128)),
+              ('boot_sectors',(0,known['sectors_per_track'],2*known['sectors_per_track'])),('skew',(0,2,6))]]
+    for block,entries,boot,skew in product(*choices):
+        if block<known['sector_size'] or boot>=known['tracks']*known['sectors_per_track']:continue
+        body=(f" seclen {known['sector_size']}\n tracks {known['tracks']}\n sectrk {known['sectors_per_track']}\n"
+              f" blocksize {block}\n maxdir {entries}\n bootsec {boot}\n offset {known.get('offset',0)}\n skew {skew}\n os 2.2\nend\n")
+        identifier='hypothesis-'+hashlib.sha256(body.encode('ascii')).hexdigest()[:12]
+        rows.append((identifier,'diskdef '+identifier+'\n'+body))
+    return rows
+
+
+def observations(data,container,tracks):
+    result=dict(bytes=len(data),container=container,geometry_status='Unknown: file length alone does not establish track geometry.')
+    if tracks is not None:
+        result.update(track_count=len(tracks),sector_count=sum(len(t['sectors']) for t in tracks),
+                      tracks=[{k:v for k,v in track.items() if k!='sectors'}|dict(
+                          sector_ids=[s['id'] for s in track['sectors']],sizes=sorted({s['size'] for s in track['sectors']}),
+                          capture_findings=[dict(id=s['id'],findings=s['findings']) for s in track['sectors'] if s['findings']],
+                          archive_checksum_findings=[dict(id=s['id'],status=s.get('archive_checksum')) for s in track['sectors'] if s.get('archive_checksum')=='Mismatch']) for track in tracks],
+                      geometry_status='Recorded capture layout; CP/M allocation parameters remain hypotheses.')
+    return result
+
+
+def observed_layout_hypothesis(tracks):
+    """A single-sided uniform tail can be tested behind an observed byte prefix.
+
+    This is a layout hypothesis, not a filesystem identification. Refuse repeated
+    addresses, missing IDs, uncertain payloads and ambiguous TD0 track groups.
+    """
+    if not tracks or len({tuple(t['address']) for t in tracks})!=len(tracks):return {}
+    ordered=sorted(tracks,key=lambda track:track['address'])
+    if [track['address'] for track in ordered]!=[[i,0] for i in range(len(ordered))]:return {}
+    shapes=[]
+    for track in ordered:
+        sectors=track['sectors']
+        if track.get('ambiguous_track') or not sectors:return {}
+        sizes={sector['size'] for sector in sectors}
+        if len(sizes)!=1:return {}
+        if sorted(sector['id'][2] for sector in sectors)!=list(range(1,len(sectors)+1)):return {}
+        if any(sector['id'][:2]!=track['address'] or not sector['available'] or sector['crc_error'] or sector['deleted'] or sector['missing_id'] or sector.get('duplicate_copy') for sector in sectors):return {}
+        shapes.append((sizes.pop(),len(sectors)))
+    tail=shapes[-1];prefix=0
+    while prefix<len(shapes) and shapes[prefix]!=tail:prefix+=1
+    if any(shape!=tail for shape in shapes[prefix:]):return {}
+    return dict(sector_size=tail[0],sectors_per_track=tail[1],tracks=len(shapes)-prefix,
+                offset=sum(size*count for size,count in shapes[:prefix]))

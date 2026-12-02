@@ -2,6 +2,8 @@
 #include <QPointer>
 #include <QDateTime>
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "investigation_dialog.h"
+#include "physical_comparison.h"
 #include "window.h"
 #include "disk_format_editor.h"
 #include "format_diagnostics.h"
@@ -574,6 +576,28 @@ Window::Window(QString root, QString python, QString helper, int deadlineMs, int
     filesystemCheckAction = workbenchMenu->addAction("Filesystem Check…");
     filesystemCheckAction->setObjectName("filesystemCheckAction");
     connect(filesystemCheckAction, &QAction::triggered, this, &Window::showFilesystemCheck);
+    auto *investigateAction=workbenchMenu->addAction("Investigate Unknown Format…");
+    investigateAction->setObjectName("investigateFormatAction");
+    connect(investigateAction,&QAction::triggered,this,[this]{
+        if(busy)return;
+        const QPointer<Window> guard(this);
+        auto *dialog=new InvestigationDialog([guard](QJsonObject fields,PhysicalComparison::Reply reply){
+            if(!guard){reply({},"The Workbench window closed.");return;}
+            guard->requestBrokerResult(std::move(fields),std::move(reply));
+        },[guard](QString draft,QString source){if(guard)guard->showDiskFormatEditor({},draft,true,source);},sideOriginal.isEmpty()?(requestedImage.isEmpty()?image:requestedImage):sideOriginal,this);
+        registerWorkbenchDialog(dialog);dialog->show();
+    });
+    auto *physicalCompareAction = workbenchMenu->addAction("Compare Physical Captures…");
+    physicalCompareAction->setObjectName("physicalCompareAction");
+    connect(physicalCompareAction, &QAction::triggered, this, [this] {
+        if (busy) return;
+        const QPointer<Window> guard(this);
+        auto *dialog = new PhysicalComparison([guard](QJsonObject fields, PhysicalComparison::Reply reply) {
+            if (!guard) { reply({}, "The image session has closed."); return; }
+            guard->requestBrokerResult(std::move(fields), std::move(reply));
+        }, sideOriginal.isEmpty() ? (requestedImage.isEmpty() ? image : requestedImage) : sideOriginal, this);
+        registerWorkbenchDialog(dialog); dialog->show();
+    });
     bindWorkbenchAction("analyze-disk", diskAnalysisAction);
     bindWorkbenchAction("physical-disk", physicalDiskAction);
     bindWorkbenchAction("filesystem", filesystemInspectorAction);
@@ -1062,11 +1086,11 @@ void Window::registerWorkbenchDialog(QDialog *dialog) {
     dialog->setWindowModality(Qt::NonModal);
 }
 
-bool Window::showDiskFormatEditor(const QString &selectedFormat, const QString &draft, bool modeless) {
+bool Window::showDiskFormatEditor(const QString &selectedFormat, const QString &draft, bool modeless, const QString &sourceOverride) {
     if (busy) return false;
     auto *editor = new DiskFormatEditor([this](auto request, auto reply) {
         requestBrokerResult(std::move(request), std::move(reply));
-    }, catalogueRows, requestedImage.isEmpty() ? image : requestedImage, selectedFormat, this);
+    }, catalogueRows, sourceOverride.isEmpty() ? (requestedImage.isEmpty() ? image : requestedImage) : sourceOverride, selectedFormat, this);
     auto load = [this, editor, draft] {
         if (!draft.isEmpty()) {
             editor->importText(draft);

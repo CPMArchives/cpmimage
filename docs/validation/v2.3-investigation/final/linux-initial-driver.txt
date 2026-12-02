@@ -1,0 +1,143 @@
+-- Configuring done (0.1s)
+-- Generating done (0.0s)
+-- Build files have been written to: /var/tmp/cpmwb-v22/build-arm64
+[  0%] Built target gui-check_autogen_timestamp_deps
+[  0%] Built target cpmimage-review_autogen_timestamp_deps
+[  3%] Automatic MOC for target cpmimage-review
+[  7%] Automatic MOC for target gui-check
+[  7%] Built target cpmimage-review_autogen
+[ 10%] Building CXX object CMakeFiles/cpmimage-review.dir/src/main.cpp.o
+[ 14%] Building CXX object CMakeFiles/cpmimage-review.dir/src/window.cpp.o
+[ 14%] Built target gui-check_autogen
+[ 17%] Building CXX object CMakeFiles/gui-check.dir/src/window.cpp.o
+/var/tmp/cpmwb-v22/source/prototype/src/window.cpp: In constructor ‘Window::Window(QString, QString, QString, int, int, QString, QString, QString)’:
+/var/tmp/cpmwb-v22/source/prototype/src/window.cpp:259:34: warning: ‘void QGuiApplication::paletteChanged(const QPalette&)’ is deprecated: Handle QEvent::ApplicationPaletteChange instead [-Wdeprecated-declarations]
+  259 |     connect(qApp, &QApplication::paletteChanged, toolbarWidget, updateToolbarIcons, Qt::QueuedConnection);
+      |                                  ^~~~~~~~~~~~~~
+In file included from /home/nathanael/cpmimage-review/cpmimage-feasibility/packaging/qt-linux/install/include/QtWidgets/qapplication.h:14,
+                 from /home/nathanael/cpmimage-review/cpmimage-feasibility/packaging/qt-linux/install/include/QtWidgets/QApplication:1,
+                 from /var/tmp/cpmwb-v22/source/prototype/src/build_info.h:4,
+                 from /var/tmp/cpmwb-v22/source/prototype/src/window.cpp:1:
+/home/nathanael/cpmimage-review/cpmimage-feasibility/packaging/qt-linux/install/include/QtGui/qguiapplication.h:162:89: note: declared here
+  162 |     QT_DEPRECATED_VERSION_X_6_0("Handle QEvent::ApplicationPaletteChange instead") void paletteChanged(const QPalette &pal);
+      |                                                                                         ^~~~~~~~~~~~~~
+/var/tmp/cpmwb-v22/source/prototype/src/window.cpp: In constructor ‘Window::Window(QString, QString, QString, int, int, QString, QString, QString)’:
+/var/tmp/cpmwb-v22/source/prototype/src/window.cpp:259:34: warning: ‘void QGuiApplication::paletteChanged(const QPalette&)’ is deprecated: Handle QEvent::ApplicationPaletteChange instead [-Wdeprecated-declarations]
+  259 |     connect(qApp, &QApplication::paletteChanged, toolbarWidget, updateToolbarIcons, Qt::QueuedConnection);
+      |                                  ^~~~~~~~~~~~~~
+In file included from /home/nathanael/cpmimage-review/cpmimage-feasibility/packaging/qt-linux/install/include/QtWidgets/qapplication.h:14,
+                 from /home/nathanael/cpmimage-review/cpmimage-feasibility/packaging/qt-linux/install/include/QtWidgets/QApplication:1,
+                 from /var/tmp/cpmwb-v22/source/prototype/src/build_info.h:4,
+                 from /var/tmp/cpmwb-v22/source/prototype/src/window.cpp:1:
+/home/nathanael/cpmimage-review/cpmimage-feasibility/packaging/qt-linux/install/include/QtGui/qguiapplication.h:162:89: note: declared here
+  162 |     QT_DEPRECATED_VERSION_X_6_0("Handle QEvent::ApplicationPaletteChange instead") void paletteChanged(const QPalette &pal);
+      |                                                                                         ^~~~~~~~~~~~~~
+[ 21%] Building CXX object CMakeFiles/gui-check.dir/tests/gui_check.cpp.o
+/var/tmp/cpmwb-v22/source/prototype/tests/gui_check.cpp: In member function ‘void GuiCheck::workspaceFileDropTargetsTabForImport()’:
+/var/tmp/cpmwb-v22/source/prototype/tests/gui_check.cpp:429:91: warning: ‘QDragEnterEvent::QDragEnterEvent(const QPoint&, Qt::DropActions, const QMimeData*, Qt::MouseButtons, Qt::KeyboardModifiers)’ is deprecated: Use the constructor taking QPointF [-Wdeprecated-declarations]
+  429 |         QDragEnterEvent enter(point, Qt::CopyAction, &mime, Qt::LeftButton, Qt::NoModifier);
+      |                                                                                           ^
+In file included from /home/nathanael/cpmimage-review/cpmimage-feasibility/packaging/qt-linux/install/include/QtGui/qtextlayout.h:7,
+                 from /home/nathanael/cpmimage-review/cpmimage-feasibility/packaging/qt-linux/install/include/QtGui/qabstracttextdocumentlayout.h:9,
+                 from /home/nathanael/cpmimage-review/cpmimage-feasibility/packaging/qt-linux/install/include/QtWidgets/qplaintextedit.h:16,
+                 from /home/nathanael/cpmimage-review/cpmimage-feasibility/packaging/qt-linux/install/include/QtWidgets/QPlainTextEdit:1,
+                 from /var/tmp/cpmwb-v22/source/prototype/src/build_info.h:9,
+                 from /var/tmp/cpmwb-v22/source/prototype/src/workspace.h:4,
+                 from /var/tmp/cpmwb-v22/source/prototype/tests/gui_check.cpp:2:
+/home/nathanael/cpmimage-review/cpmimage-feasibility/packaging/qt-linux/install/include/QtGui/qevent.h:785:5: note: declared here
+  785 |     QDragEnterEvent(const QPoint &pos, Qt::DropActions actions, const QMimeData *data,
+      |     ^~~~~~~~~~~~~~~
+/var/tmp/cpmwb-v22/source/prototype/tests/gui_check.cpp: In member function ‘void GuiCheck::externalDiskImageDropsOpenInsteadOfImporting()’:
+/var/tmp/cpmwb-v22/source/prototype/tests/gui_check.cpp:458:101: warning: ‘QDragEnterEvent::QDragEnterEvent(const QPoint&, Qt::DropActions, const QMimeData*, Qt::MouseButtons, Qt::KeyboardModifiers)’ is deprecated: Use the constructor taking QPointF [-Wdeprecated-declarations]
+  458 |             QDragEnterEvent enter(QPoint(5,5), Qt::CopyAction, &mime, Qt::LeftButton, Qt::NoModifier);
+      |                                                                                                     ^
+/home/nathanael/cpmimage-review/cpmimage-feasibility/packaging/qt-linux/install/include/QtGui/qevent.h:785:5: note: declared here
+  785 |     QDragEnterEvent(const QPoint &pos, Qt::DropActions actions, const QMimeData *data,
+      |     ^~~~~~~~~~~~~~~
+/var/tmp/cpmwb-v22/source/prototype/tests/gui_check.cpp: In member function ‘void GuiCheck::tabReorderAndForeignDragAreSafe()’:
+/var/tmp/cpmwb-v22/source/prototype/tests/gui_check.cpp:1907:98: warning: ‘QDragEnterEvent::QDragEnterEvent(const QPoint&, Qt::DropActions, const QMimeData*, Qt::MouseButtons, Qt::KeyboardModifiers)’ is deprecated: Use the constructor taking QPointF [-Wdeprecated-declarations]
+ 1907 |         QDragEnterEvent enter(QPoint(5, 5), Qt::MoveAction, &fake, Qt::LeftButton, Qt::NoModifier);
+      |                                                                                                  ^
+/home/nathanael/cpmimage-review/cpmimage-feasibility/packaging/qt-linux/install/include/QtGui/qevent.h:785:5: note: declared here
+  785 |     QDragEnterEvent(const QPoint &pos, Qt::DropActions actions, const QMimeData *data,
+      |     ^~~~~~~~~~~~~~~
+[ 25%] Linking CXX executable cpmimage-review
+[ 60%] Built target cpmimage-review
+[ 64%] Linking CXX executable gui-check
+[100%] Built target gui-check
+-- Configuring done (0.2s)
+-- Generating done (0.1s)
+-- Build files have been written to: /var/tmp/cpmwb-v22/build-x64-native-sdk
+[  0%] Built target gui-check_autogen_timestamp_deps
+[  0%] Built target cpmimage-review_autogen_timestamp_deps
+[  3%] Automatic MOC for target cpmimage-review
+[  7%] Automatic MOC for target gui-check
+[  7%] Built target cpmimage-review_autogen
+[ 10%] Building CXX object CMakeFiles/cpmimage-review.dir/src/main.cpp.o
+[ 14%] Building CXX object CMakeFiles/cpmimage-review.dir/src/window.cpp.o
+[ 14%] Built target gui-check_autogen
+[ 17%] Building CXX object CMakeFiles/gui-check.dir/src/window.cpp.o
+/var/tmp/cpmwb-v22/source/prototype/src/window.cpp: In constructor ‘Window::Window(QString, QString, QString, int, int, QString, QString, QString)’:
+/var/tmp/cpmwb-v22/source/prototype/src/window.cpp:259:34: warning: ‘void QGuiApplication::paletteChanged(const QPalette&)’ is deprecated: Handle QEvent::ApplicationPaletteChange instead [-Wdeprecated-declarations]
+  259 |     connect(qApp, &QApplication::paletteChanged, toolbarWidget, updateToolbarIcons, Qt::QueuedConnection);
+      |                                  ^~~~~~~~~~~~~~
+In file included from /usr/include/x86_64-linux-gnu/qt6/QtWidgets/qapplication.h:13,
+                 from /usr/include/x86_64-linux-gnu/qt6/QtWidgets/QApplication:1,
+                 from /var/tmp/cpmwb-v22/source/prototype/src/build_info.h:4,
+                 from /var/tmp/cpmwb-v22/source/prototype/src/window.cpp:1:
+/usr/include/x86_64-linux-gnu/qt6/QtGui/qguiapplication.h:161:89: note: declared here
+  161 |     QT_DEPRECATED_VERSION_X_6_0("Handle QEvent::ApplicationPaletteChange instead") void paletteChanged(const QPalette &pal);
+      |                                                                                         ^~~~~~~~~~~~~~
+/var/tmp/cpmwb-v22/source/prototype/src/window.cpp: In constructor ‘Window::Window(QString, QString, QString, int, int, QString, QString, QString)’:
+/var/tmp/cpmwb-v22/source/prototype/src/window.cpp:259:34: warning: ‘void QGuiApplication::paletteChanged(const QPalette&)’ is deprecated: Handle QEvent::ApplicationPaletteChange instead [-Wdeprecated-declarations]
+  259 |     connect(qApp, &QApplication::paletteChanged, toolbarWidget, updateToolbarIcons, Qt::QueuedConnection);
+      |                                  ^~~~~~~~~~~~~~
+In file included from /usr/include/x86_64-linux-gnu/qt6/QtWidgets/qapplication.h:13,
+                 from /usr/include/x86_64-linux-gnu/qt6/QtWidgets/QApplication:1,
+                 from /var/tmp/cpmwb-v22/source/prototype/src/build_info.h:4,
+                 from /var/tmp/cpmwb-v22/source/prototype/src/window.cpp:1:
+/usr/include/x86_64-linux-gnu/qt6/QtGui/qguiapplication.h:161:89: note: declared here
+  161 |     QT_DEPRECATED_VERSION_X_6_0("Handle QEvent::ApplicationPaletteChange instead") void paletteChanged(const QPalette &pal);
+      |                                                                                         ^~~~~~~~~~~~~~
+[ 21%] Building CXX object CMakeFiles/gui-check.dir/tests/gui_check.cpp.o
+[ 25%] Linking CXX executable cpmimage-review
+[ 60%] Built target cpmimage-review
+[ 64%] Linking CXX executable gui-check
+[100%] Built target gui-check
+linux-arm64 PASS
+Traceback (most recent call last):
+  File "/var/tmp/v23-investigation3-test.py", line 26, in <module>
+    checked=subprocess.run(command,env=env,stdout=log,stderr=subprocess.STDOUT,timeout=300)
+  File "/usr/lib/python3.13/subprocess.py", line 556, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/subprocess.py", line 1222, in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/subprocess.py", line 2154, in _communicate
+    self.wait(timeout=self._remaining_time(endtime))
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/subprocess.py", line 1280, in wait
+    return self._wait(timeout=timeout)
+           ~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/subprocess.py", line 2058, in _wait
+    raise TimeoutExpired(self.args, timeout)
+subprocess.TimeoutExpired: Command '['/var/tmp/cpmwb-v22/td02imd-stage-x86-64/runtime/bin/python3.13', '-I', '-B', '-c', "import sys,runpy;from pathlib import Path;p=sys.argv[1];sys.path.insert(0,str(Path(p).parent));sys.argv=[p];runpy.run_path(p,run_name='__main__')", '/var/tmp/cpmwb-v22/source/prototype/tests/catalogue_check.py']' timed out after 300 seconds
+Traceback (most recent call last):
+  File "/var/tmp/v23-investigation3-test.py", line 26, in <module>
+    checked=subprocess.run(command,env=env,stdout=log,stderr=subprocess.STDOUT,timeout=300)
+  File "/usr/lib/python3.13/subprocess.py", line 556, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/subprocess.py", line 1222, in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/subprocess.py", line 2154, in _communicate
+    self.wait(timeout=self._remaining_time(endtime))
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/subprocess.py", line 1280, in wait
+    return self._wait(timeout=timeout)
+           ~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/subprocess.py", line 2058, in _wait
+    raise TimeoutExpired(self.args, timeout)
+subprocess.TimeoutExpired: Command '['/var/tmp/cpmwb-v22/td02imd-stage-x86-64/runtime/bin/python3.13', '-I', '-B', '-c', "import sys,runpy;from pathlib import Path;p=sys.argv[1];sys.path.insert(0,str(Path(p).parent));sys.argv=[p];runpy.run_path(p,run_name='__main__')", '/var/tmp/cpmwb-v22/source/prototype/tests/catalogue_check.py']' timed out after 300 seconds

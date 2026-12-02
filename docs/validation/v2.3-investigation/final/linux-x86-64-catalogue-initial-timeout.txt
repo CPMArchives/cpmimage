@@ -1,0 +1,38 @@
+test_bundled_and_reduced_catalogues (__main__.CatalogueCheck.test_bundled_and_reduced_catalogues) ... ok
+test_candidate_ranking_uses_directory_evidence (__main__.CatalogueCheck.test_candidate_ranking_uses_directory_evidence) ... ok
+test_explicit_choice_has_precedence (__main__.CatalogueCheck.test_explicit_choice_has_precedence) ... ok
+test_fdf_is_discovered_and_bound_to_content (__main__.CatalogueCheck.test_fdf_is_discovered_and_bound_to_content) ... ok
+test_no_catalogue_match_produces_reviewable_dsk_drafts (__main__.CatalogueCheck.test_no_catalogue_match_produces_reviewable_dsk_drafts) ... ok
+test_raw_without_known_geometry_does_not_guess (__main__.CatalogueCheck.test_raw_without_known_geometry_does_not_guess) ... ok
+test_save_as_publishes_standalone_sidecar (__main__.CatalogueCheck.test_save_as_publishes_standalone_sidecar) ... Exception in thread Thread-1 (perform):
+Traceback (most recent call last):
+  File "/var/tmp/cpmwb-v22/source/prototype/broker.py", line 1693, in perform
+    respond(reply)
+    ~~~~~~~^^^^^^^
+  File "/var/tmp/cpmwb-v22/source/prototype/broker.py", line 250, in respond
+    emit(value)
+    ~~~~^^^^^^^
+  File "/var/tmp/cpmwb-v22/source/prototype/broker.py", line 245, in emit
+    print(json.dumps(value), flush=True)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+BrokenPipeError: [Errno 32] Broken pipe
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/var/tmp/cpmwb-v22/td02imd-stage-x86-64/runtime/lib/python3.13/threading.py", line 1043, in _bootstrap_inner
+    self.run()
+    ~~~~~~~~^^
+  File "/var/tmp/cpmwb-v22/td02imd-stage-x86-64/runtime/lib/python3.13/threading.py", line 994, in run
+    self._target(*self._args, **self._kwargs)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/tmp/cpmwb-v22/source/prototype/broker.py", line 2163, in perform
+    respond(dict(v=1, id=rid, ok=False, error='request_or_io', message=str(error)))
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/tmp/cpmwb-v22/source/prototype/broker.py", line 250, in respond
+    emit(value)
+    ~~~~^^^^^^^
+  File "/var/tmp/cpmwb-v22/source/prototype/broker.py", line 245, in emit
+    print(json.dumps(value), flush=True)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+BrokenPipeError: [Errno 32] Broken pipe

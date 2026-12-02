@@ -1,0 +1,38 @@
+{
+  "platform": "linux-x86-64",
+  "status": "PASS",
+  "exit_code": 0,
+  "tests": [
+    "physicalComparisonReadsOriginalCaptureEvidence",
+    "guidedInvestigationKeepsCandidatesAsHypotheses",
+    "tabTransferPreservesUnsavedImageAndInspector"
+  ],
+  "gui_sha256": "e4a2a3ae2217f8d2e0e3412def078a735f99fe84c05a111198ef98518b0e2b47",
+  "source": {
+    "prototype/src/transfer_tabs.h": "004b0b248462398f3988899856848665df517d0c766806a8dfa7ec951dbb9248",
+    "prototype/src/filesystem_check.h": "a9d89685d991bed09b0afd5d5ea7d8fb5a76332b347597ad76e867f9f465144f",
+    "prototype/src/runtime_paths.h": "c636c826c5d9d84d552b50a30799611ffc10d09c88a9abfe46a9eb66fa710319",
+    "prototype/src/workspace.h": "f9e489a75efd0b5ca43784032d4f23eb082f9d7245634f8d46faed992db881e0",
+    "prototype/src/window.cpp": "4b4423d57cda6a8280c0ea9b8eb5f68d611fb733c7f5df6562cf709e5365061a",
+    "prototype/src/physical_comparison.h": "83ea76336c25e4c4c379dec68f10fb79ffbf0ffd6ccb7da5bb4363f88d5c5c26",
+    "prototype/src/filename_policy.cpp": "b2d29cfdf508baa15723ae0ca8457fc4477dbbff4885819f0edcc143bc43b8df",
+    "prototype/src/disk_format_editor.h": "5ff9197cfecb4f1ccdfa3f07c17e40650cdcf1cb7f365c2f6658a9c155d13f91",
+    "prototype/src/export_plan.cpp": "376aac3de48ebdbf8df516d222883689f046d178fad14000129f7d113ba288fc",
+    "prototype/src/window.h": "5d7633c595153b9b716a9a1cb90ce7d1c85c32310d952f63eaf18788a39d3caf",
+    "prototype/src/build_info.h": "8f7744f42f98557d14948c09215c1f72e5f1735edae2931a7497635155dfe81c",
+    "prototype/src/allocation_map.h": "c0a08ca5a7cbdaa057e79c4d2495bee6cb570172840898cb9f0df1d169f7c661",
+    "prototype/src/export_plan.h": "41d3838d9211d3cc16eb5c5be8751dd0bad477911e7d6483bfde39627ebce908",
+    "prototype/src/filesystem_inspector.h": "98bb08ce9365559680d6cc62467540474a158cc515ec38cac88500d22092102a",
+    "prototype/src/dispatch.h": "372c37c4e20a10946b6ae169835ce823eccfb12ce651c4f9c41ea023257e1283",
+    "prototype/src/filesystem_inspector.cpp": "c512a5b4673f54559de5ac52bf0b65c468a9751c77db65f28bea8bbedf6f053c",
+    "prototype/src/filesystem_check.cpp": "e7e0d7bfc7966a6991dc70521046313cbefc90fb6c0255957aa751e9a33f4bcb",
+    "prototype/src/image_comparison.h": "a6ca5f3d36bdca31e4232fef2288120b328fb5e7c782517ca8ce67cefc4d4bc4",
+    "prototype/src/image_comparison.cpp": "3d72a5253e43cb52bf634733479353863d39b16d99cddc216d8cc930744f0100",
+    "prototype/src/allocation_map.cpp": "0c80470c94515e320b254d5461d46c428b64500306393864b05450f350329fc8",
+    "prototype/src/disk_format_editor.cpp": "8d97b495387b1db09e235f3bb5df77dd4318a0506cfa5434e1996b5a51bb08fb",
+    "prototype/src/investigation_dialog.h": "f4eb04efd907e5881c5164abd1bac4cf075e491273b9195660b55ee4d5bf86e6",
+    "prototype/src/main.cpp": "99132e6c27802c2ff7141081d9065e181ef33d7139ca0aed90d0731fc1a3c8d1",
+    "prototype/src/filename_policy.h": "38df889124d6a9777856a9b5c35029c4a081f023b1f468d76ec3807d3e8a151a",
+    "prototype/src/format_diagnostics.h": "67ae3cbb7880403d0730abeba6d48a87af89ec61f47e604888a34626e384ad19"
+  }
+}
