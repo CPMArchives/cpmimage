@@ -1,22 +1,24 @@
 # Approved filesystem inspector layout
 
-Approved by the user on December 3, 2026. This records the design baseline; filesystem-inspector implementation has not yet changed.
+Approved by the user on December 3, 2026. The combined Structure screen supersedes the earlier three-page proposal. This records the design baseline; filesystem-inspector implementation has not yet changed.
 
-![Approved allocation page](filesystem-inspector-approved.png)
+![Approved combined Structure screen](filesystem-inspector-approved.png)
 
 ## Allocation map
 
-Keep the allocation map and a compact file list visible together, with the map above the list and a resizable divider between them. Clicking a filename immediately highlights every referenced allocation block across all of its extents. Selecting a file must not require changing pages or pressing a separate Show button.
+Keep the allocation map above two lower panes: a compact file list on the left, and a details pane on the right. Use a horizontal draggable divider between map and lower panes, and a vertical draggable divider between file list and details. All three areas stay visible together. Clicking a filename immediately highlights every referenced allocation block across all of its extents. Selecting a file must not require changing pages or pressing a separate Show button.
 
 Provide file filtering, user-area identity, size and referenced blocks in the file list. Preserve zoom and Fit whole disk. Selecting a block reveals inline details and the Physical sectors action where verified mapping is available. Blocks represent filesystem allocation blocks, not individual sectors. Reserved system tracks remain outside the allocation map.
 
 Retain directory, allocated, unallocated, unknown and conflicting-reference states, including textual explanations and distinguishable selection outlines. The illustrative screenshot shows only a subset of these states; it does not authorize dropping the others. Allocation does not establish correct contents, and unallocated does not mean blank.
 
-## Other pages and navigation
+## Details and navigation
 
-Use three named pages: Allocation map, Directory and extents, and Findings. Keep full directory records, extent evidence, conflicts and unknown regions accessible. Use the navigation strip, footer arrows and Ctrl+Left/Right, with Ctrl+Tab and Ctrl+Shift+Tab as alternatives. Bare arrows retain their normal table/map behavior.
+Use two main pages: Structure and Findings. The Structure page keeps the map, file list and details visible together. Inside the right details pane, provide Directory / Extents / Blocks selectors. These change only the detail table; the map and file list remain visible, and selecting a file immediately updates its highlights and detail records.
 
-Keep file/block selections linked between pages and preserve each page's zoom, scroll position and settings. Directory and extents supports deeper inspection without becoming a prerequisite for immediate file-to-map highlighting. Technical evidence and image details may be collapsed; existing reload, byte inspection and verified physical-sector navigation remain available.
+Preserve access to every directory slot, including unused/deleted records, through Show all directory slots or an equivalent explicit option. Retain extent records, allocation states and block references. Keep the selected-block details and Physical sectors action inline below the detail table where verified mapping exists. Keep all existing evidence and navigation capabilities available.
+
+Keep file/block selections linked across details subviews and main pages. Preserve each view's scroll position, map zoom, filter and pane sizes. Use Ctrl+Left/Right to switch main pages, with Ctrl+Tab and Ctrl+Shift+Tab as alternatives; bare arrows retain normal table/map navigation. Technical evidence and image details may be collapsed; reload and byte inspection remain available. Findings remains a separate main page.
 
 ## Review constraints
 
