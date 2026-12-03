@@ -57,6 +57,20 @@ void Chillout::createCrashDump() {}
 edit('CMakeLists.txt',lambda s:s.replace('      Dbghelp\n','').replace('qt_add_executable(WordTsar WIN32 MACOSX_BUNDLE','qt_add_executable(WordTsar MACOSX_BUNDLE').replace('WIN32_EXECUTABLE TRUE','WIN32_EXECUTABLE FALSE').replace('qt_add_executable(WordTsar MACOSX_BUNDLE ${SOURCES})','list(FILTER SOURCES EXCLUDE REGEX "/third-party/chillout/src/chillout/(windows|posix)/")\nqt_add_executable(WordTsar MACOSX_BUNDLE ${SOURCES})'))
 # The Windows helper has a plain main entry point and no editor GUI manifest.
 edit('CMakeLists.txt',lambda s:s.replace('qt_add_executable(WordTsar MACOSX_BUNDLE ${SOURCES})','if(WIN32)\nadd_executable(WordTsar ${SOURCES})\nelse()\nqt_add_executable(WordTsar MACOSX_BUNDLE ${SOURCES})\nendif()'))
+# Preserve Unicode paths when the upstream later-format reader opens its input.
+edit('src/files/wordstar/wordstarfile.cpp',lambda s:'''#include <cstdio>
+#include <string>
+#ifdef _WIN32
+#include <filesystem>
+#endif
+static FILE *workbenchOpenWordStar(const std::string &name) {
+#ifdef _WIN32
+    return _wfopen(std::filesystem::u8path(name).c_str(),L"rb");
+#else
+    return std::fopen(name.c_str(),"rb");
+#endif
+}
+'''+s.replace('fopen(filename.c_str(), "rb")','workbenchOpenWordStar(filename)'))
 # WordStar's page offset is 0.8 inch (1152 twips), additive to .LM.
 # Patch both initial state and reset: every full layout replays from reset defaults.
 edit('src/core/layout/layoutstate.cpp',lambda s:s.replace('mPageOffsetOdd = 1440;           // 1 inch','mPageOffsetOdd = 1152;           // WordStar default: 0.8 inch').replace('mPageOffsetEven = 1440;          // 1 inch','mPageOffsetEven = 1152;          // WordStar default: 0.8 inch'))
@@ -102,6 +116,8 @@ def page_settings(s):
     return s
 edit('src/core/layout/layoutstate.cpp',page_settings)
 edit('src/core/layout/layoutbase.cpp',page_settings)
+# Keep scalable fractional metrics on Windows rather than grid-fitting pitch to pixels.
+edit('src/gui/utils/fontutils.cpp',lambda s:s.replace('    return font;\n}', '#ifdef Q_OS_WIN\n    font.setHintingPreference(QFont::PreferNoHinting);\n#endif\n    return font;\n}',1))
 # Preserve extension fields through WordTsar font descriptors and actual painting.
 edit('src/gui/utils/fontutils.cpp',lambda s:s.replace('    return ss.str();','    ss << "|" << (font.stretch() > 0 ? font.stretch() : 100) << "|" << (font.strikeOut() ? "1" : "0");\n    return ss.str();',1).replace('    return font;\n}', '''    if (fields.size() >= 9) {
         try { const int stretch = std::stoi(fields[7]); font.setStretch(stretch == 0 ? 100 : std::clamp(stretch, 1, 4000)); } catch (...) {}

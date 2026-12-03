@@ -22,7 +22,7 @@ This prototype is not a complete WordStar printer emulator. Proportional-printer
 
 ## Licence
 
-Workbench adapter code is GPL-3.0-or-later. Upstream WordTsar and the modified renderer implementation retain AGPL-3.0-or-later; see `AGPL-3.0.md`, upstream file headers and `docs/LICENSING.md`. Linking permission comes from GPLv3/AGPLv3 section 13; using a worker does not remove those terms. Retain source archives, dependency sources, modification records, build instructions and all upstream notices with any preview distribution. Qt PrintSupport is an additional shared Qt component, covered by the retained Qt source/notices. Menlo is loaded from macOS rather than redistributed.
+Workbench adapter code is GPL-3.0-or-later. Upstream WordTsar and the modified renderer implementation retain AGPL-3.0-or-later; see `AGPL-3.0.md`, upstream file headers and `docs/LICENSING.md`. Linking permission comes from GPLv3/AGPLv3 section 13; using a worker does not remove those terms. Retain source archives, dependency sources, modification records, build instructions and all upstream notices with any preview distribution. Qt PrintSupport is an additional shared Qt component, covered by the retained Qt source/notices. Menlo is loaded from macOS rather than redistributed. On Windows the offscreen worker registers installed Courier New, Arial and Times New Roman faces directly; fonts are not copied into the package.
 
 ## Validation
 

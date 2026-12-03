@@ -61,8 +61,12 @@ def probe(name,data,settings=None):
   result=subprocess.run(arguments,env=dict(os.environ,QT_QPA_PLATFORM='offscreen'),stdout=log,stderr=subprocess.STDOUT,timeout=60)
  assert result.returncode==0
  return json.loads((out/'manifest.json').read_text(encoding='utf-8'))
+unicodeProbe=probe('Unicode path 字 ü',b'Unicode path probe\r\n')
+checks['unicode_input_output_paths']=any('Unicode path probe' in r['text'] for r in unicodeProbe['layout_runs'])
 # A later-format header avoids the classic adapter's measured-pitch RM conversion.
 prefix=(a.samples/'later-format-samples/GUIDE.MAN').read_bytes()[:128]
+unicodeLater=probe('Unicode later 字 ü',prefix+b'Unicode later probe\r\n')
+checks['unicode_later_format_paths']=any('Unicode later probe' in r['text'] for r in unicodeLater['layout_runs'])
 defaults=probe('default-margins',prefix+b'Default margins first page\r\n.pa\r\nDefault margins second page\r\n')
 expected=dict(paper_width=12240,paper_height=15840,page_offset=1152,left=0,right=9360,top=720,bottom=1920,header=480,footer=480)
 checks['all_default_margins_both_pages']=len(defaults['page_geometry_twips'])==2 and all(all(abs(g[key]-value)<1 for key,value in expected.items()) for g in defaults['page_geometry_twips'])
