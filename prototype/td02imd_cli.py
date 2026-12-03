@@ -23,7 +23,11 @@ def digest(data):
 
 
 def native(helper, operation, source, destination):
-    result = subprocess.run([str(helper), operation, str(source), str(destination)],
+    # LibDsk's mkstemp fallback uses /tmp even on some Windows builds.
+    # Keep decompression scratch files inside this conversion's private folder.
+    source, destination = Path(source).resolve(), Path(destination).resolve()
+    result = subprocess.run([str(Path(helper).resolve()), operation, str(source), str(destination)],
+                            cwd=destination.parent, env=dict(os.environ, TMPDIR='.'),
                             capture_output=True, timeout=120)
     try:
         reply = json.loads(result.stdout)

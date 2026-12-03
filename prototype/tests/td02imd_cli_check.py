@@ -50,6 +50,14 @@ class Td02ImdCheck(unittest.TestCase):
         self.assertEqual((image.read_bytes(),text.read_bytes()), retained)
         self.assertEqual(self.source.read_bytes(), original)
 
+    def test_relative_paths_and_unusable_external_scratch_directory(self):
+        env = dict(os.environ, TMPDIR=str(self.directory/'does-not-exist'))
+        result = self.run_cli(self.source.name, cwd=self.directory, env=env)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue(self.source.with_suffix('.IMD').exists())
+        self.assertEqual(evidence(self.source.with_suffix('.IMD')).popitem()[0][-1], b'X'*128)
+        self.assertFalse(any(self.directory.glob('.td02imd-*')))
+
     def test_recorded_errors_missing_and_deleted_data_survive(self):
         self.source.write_bytes(fixture([(1, 2, b'B'*128, 0), (2, 4, b'D'*128, 0),
             (3, 6, b'E'*128, 0), (4, 0x20, b'', 0), (5, 0x10, b'', 0), (100, 0x40, b'N'*128, 0)]))

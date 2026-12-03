@@ -89,7 +89,7 @@ class Adapter:
   # Fault hooks are test-only, never accepted from a request.
   if self.fault:args=self.fault(list(map(str,args)))
   args=list(map(str,args));env=dict(os.environ,LC_ALL='C',TZ='UTC');env.pop('CPMTOOLSFMT',None)
-  if args[1:2] == ['teledisk-records']:
+  if args[1:2] and args[1] in ('teledisk-records', 'teledisk-inspect', 'teledisk-convert'):
    # LibDsk's mkstemp fallback otherwise uses /tmp, even on Windows.
    env['TMPDIR'] = '.'
   if os.name=='nt':
