@@ -7,6 +7,9 @@
 #include <functional>
 
 class QComboBox;
+class QPlainTextEdit;
+class QTableWidget;
+class QCheckBox;
 class QLabel;
 class QLineEdit;
 class QPushButton;
@@ -29,6 +32,10 @@ public:
 
 private:
     void send(QJsonObject request, Reply reply);
+    void buildApprovedLayout();
+    void updatePreviews();
+    void updateMatches();
+    QJsonObject layoutProfile() const;
     void load(const QJsonObject &record);
     void updateDerived();
     void showImportDiagnostics(const QJsonArray &items);
@@ -39,6 +46,14 @@ private:
     void invalidateImageCheck();
     void formFieldsEnabled(bool enabled);
 
+    QPlainTextEdit *diskdefsPreview = nullptr, *layoutPreview = nullptr;
+    QTableWidget *matches = nullptr;
+    QLabel *matchSummary = nullptr;
+    QSpinBox *cylinders = nullptr, *heads = nullptr, *firstSector = nullptr;
+    QComboBox *sideOrder = nullptr, *recordingMode = nullptr;
+    QCheckBox *customMapping = nullptr;
+    QJsonArray matchingRecords;
+    bool layoutValid = true, layoutEdited = false;
     Request request;
     QJsonArray catalogue, records;
     QJsonObject baseline, current, checkedMapping, checkedGeometry;

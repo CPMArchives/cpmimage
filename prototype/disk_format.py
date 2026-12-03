@@ -73,6 +73,19 @@ def render_definition(record):
     _validate('disk-format-definition', record)
     identifier = record['identifier']
     fields = record['definition']
+    if 'layout' in record:
+        from container_mapping import PhysicalMapping, MappingError
+        profile = record['layout']
+        validate_mapping_sidecar(profile)
+        if fields.get('libdsk_format'):
+            raise DiskFormatError('Choose a LibDsk preset or an explicit layout, not both.')
+        if fields['offset']['value']:
+            raise DiskFormatError('An explicit physical layout cannot include a RAW prefix offset.')
+        try:
+            PhysicalMapping.from_profile(profile, dict(tracks=fields['tracks'], sector_size=fields['seclen'],
+                                                      sectors_per_track=fields['sectrk'], offset=0))
+        except MappingError as error:
+            raise DiskFormatError(str(error)) from error
     lines = [f'diskdef {identifier}']
 
     def emit(key, value):

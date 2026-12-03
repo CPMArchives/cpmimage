@@ -1,0 +1,12 @@
+{
+  "prototype/broker.py": "08ca69a39d5e5c1a7b82e6e1e565d1c06803fc26d37e2bf2eaba276faf556619",
+  "prototype/disk_format.py": "57bdb53c998e92eebc2b0288329bc86ed78e3f573f1a39f7282402f8bbb75cb4",
+  "prototype/disk_format_store.py": "5989246cc41619afd5608b5c859f2327c8efbfc019fc2596ce5fb0cb2c8d0057",
+  "prototype/physical_comparison.py": "4a5abb2ba434643ff5b3198ff57fc9c0fb57aff5caa202ef1e948465231496da",
+  "prototype/schemas/disk-format-definition.schema.json": "bb1cf665cce656ce39624d5aa6d77ead3b366ef4e66eca788aa3ce147a3818cd",
+  "prototype/src/disk_format_editor.cpp": "779717bb9c7d6908242c18589a042d91a617877689bf9a04d31df1c002293bf4",
+  "prototype/src/disk_format_editor.h": "799ffaf9d6f2e019ad8bd6315fae845b8c498c29289da3e7c8c4d68aa8b910fb",
+  "prototype/src/investigation_dialog.h": "907d9a2c05308b5a89ba4a248c2d2bad93bdec29bebafaf2f1448411d833f220",
+  "prototype/src/physical_disk_inspector.h": "75ad30ae0c9a9edcceaec033ac1ae751fff11bfb421d330a96db0a3489726959",
+  "prototype/src/window.cpp": "8f6dc9df39a154ccff77fc986f772fc9796e5598074e0a321d9c61ac03dd7d53"
+}

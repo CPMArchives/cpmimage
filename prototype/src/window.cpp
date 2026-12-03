@@ -3200,7 +3200,16 @@ void Window::showTeleDiskInspection(const QJsonObject &inspection, const QString
 void Window::showPhysicalDiskInspector(int block, QString revision) {
     if (busy) return;
     if (block < 0 && !sideInspection.isEmpty()) {
-        showImageDiskInspection(sideInspection, sideFingerprint); return;
+        const auto original=sideOriginal.isEmpty()?(requestedImage.isEmpty()?image:requestedImage):sideOriginal;
+        const QJsonObject base{{"op","capture_inspector"},{"image",original},{"source_sha256",sideFingerprint}};
+        requestBrokerResult(base,[this,base](QJsonObject result,QString error){
+            if(!error.isEmpty()){QMessageBox::warning(this,"Physical Disk Inspector",error);return;}
+            auto fetch=[this,base](QJsonObject fields,PhysicalDiskInspector::Reply reply){
+                for(auto it=base.begin();it!=base.end();++it)fields[it.key()]=it.value();
+                auto *ready=new QTimer(this);ready->setInterval(15);connect(ready,&QTimer::timeout,this,[this,ready,fields=std::move(fields),reply=std::move(reply)]() mutable {if(busy)return;ready->stop();ready->deleteLater();requestBrokerResult(std::move(fields),std::move(reply));});ready->start();
+            };
+            auto *dialog=new PhysicalDiskInspector(result,fetch,{},this);registerWorkbenchDialog(dialog);
+        });return;
     }
     if (session.isEmpty()) return;
     const auto inspectedSession = session;
@@ -3221,7 +3230,11 @@ void Window::showPhysicalDiskInspector(int block, QString revision) {
             [this, inspectedSession](QJsonObject fields, PhysicalDiskInspector::Reply reply) {
                 if(session!=inspectedSession){reply({},"The image session changed. Reopen the inspector.");return;}
                 fields["op"]="source_metadata";fields["session"]=inspectedSession;fields["include_raw"]=true;
-                requestBrokerResult(std::move(fields),std::move(reply));
+                auto *ready=new QTimer(this);ready->setInterval(15);
+                connect(ready,&QTimer::timeout,this,[this,ready,inspectedSession,fields=std::move(fields),reply=std::move(reply)]() mutable {
+                    if(session!=inspectedSession){ready->stop();ready->deleteLater();reply({},"The image session changed. Reopen the inspector.");return;}
+                    if(busy)return;ready->stop();ready->deleteLater();requestBrokerResult(std::move(fields),std::move(reply));
+                });ready->start();
             }, [this](QJsonObject fields,QString title,QWidget *parent){showDiskHex(std::move(fields),title,parent);}, this);
         registerWorkbenchDialog(dialog);
     });
@@ -3496,6 +3509,7 @@ void Window::readReply() {
             return;
         }
         if (result["td0_inspection"].isObject()) {
+            sideInspection=result["td0_inspection"].toObject();sideFingerprint=inspectedHash;physicalDiskAction->setEnabled(!busy);
             showTeleDiskInspection(result["td0_inspection"].toObject(), inspectedHash);
             return;
         }

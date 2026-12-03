@@ -200,7 +200,7 @@ def inspector_view(tracks, source, request, differences):
     import base64
     origin=dict(source,name=Path(source['path']).name,sector_order='scan')
     if 'track_index' not in request:
-        rows=[dict(cylinder=t['address'][0],head=t['address'][1],sector_count=len(t['sectors'])) for t in tracks]
+        rows=[dict(cylinder=t['address'][0],head=t['address'][1],sector_count=len(t['sectors']),map_states=[3 if not s['available'] else 2 if s.get('crc_error') else 4 if s.get('deleted') else 1 for s in t['sectors']]) for t in tracks]
         focus={}
         if 'row' in request:
             index=request['row']

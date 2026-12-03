@@ -216,6 +216,7 @@ def main():
     bundled_identifiers = frozenset(definitions)
     base_definitions = definitions.copy()
     saved_loaded = False
+    definition_layouts = {}
     metadata = json.loads((args.root / 'fixtures/diskdefs-metadata.json').read_text(encoding='utf-8'))
     descriptions = {}
     # Only internal command construction can select this guard; never a request.
@@ -234,6 +235,7 @@ def main():
     td0_inspection = None
     imd_inspection = None
     imd_conversion = None
+    capture_cache = {}
     physical_comparison = None
     investigation = None
     worker = None
@@ -509,8 +511,9 @@ def main():
             self.evaluation = evaluation
 
     def evaluate_candidate(source, data, container, fmt, definition, geometry, directory, rid,
-                           *, inventory=None, detecting=False):
+                           *, inventory=None, detecting=False, proposed_profile=None):
         """Stage one interpretation in scratch storage and probe its directory read-only."""
+        if proposed_profile is None:proposed_profile=definition_layouts.get((fmt,catalogue.digest(definition)))
         raw = directory / 'candidate.raw'
         layout = dict(kind='raw_extent' if container == 'raw' else 'physical_mapping')
         evaluation = dict(layout=layout, directory=dict(status='unavailable'))
@@ -530,7 +533,7 @@ def main():
             elif container in structured:
                 raw.unlink(missing_ok=True)
                 mapping = mapped_image(container, source, data, geometry, directory, raw,
-                                       mapping_details=layout)
+                                       mapping_details=layout, proposed_profile=proposed_profile)
                 evidence = 'Verified sector mapping and readable directory'
             elif container == 'dsk':
                 check_standard_dsk(data, geometry, backend)
@@ -774,11 +777,14 @@ def main():
 
     def merged_definitions(base, records):
         combined = base.copy()
+        layouts = {}
         for record in records:
             rendered = render_record(record)
             if rendered.identifier in combined:
                 raise backend.Failure('definition_conflict', f'Duplicate format identifier {rendered.identifier}.')
             combined[rendered.identifier] = rendered.text
+            if record.get("layout") is not None:layouts[rendered.identifier, rendered.revision] = record["layout"]
+        definition_layouts.update(layouts)
         return combined
 
     def editor(request):
@@ -786,7 +792,14 @@ def main():
         op = request['op']
         if op == 'definition_list':
             records, unsupported = store.records()
-            return dict(records=records, unsupported=unsupported)
+            matched=[]
+            for text in base_definitions.values():
+                try:
+                    imported=catalogue.import_definition(text)
+                    if not imported.diagnostics:matched.append(imported.record)
+                except catalogue.CatalogueError:
+                    pass
+            return dict(records=records, unsupported=unsupported, catalogue_records=matched)
         if op == 'definition_import':
             text = request.get('text')
             if 'catalogue_identifier' in request:
@@ -812,17 +825,26 @@ def main():
                 source = Path(request['image']).absolute()
                 data = read_image(source)
                 container = image_container(source, data, request.get('container'))
+                if record.get('layout') is not None and container not in structured:
+                    raise backend.Failure('unsupported_mapping', 'Explicit physical profiles can be verified against IMD, JV3 and DMK images. This source does not support that profile check; no physical layout has been inferred.')
                 if op == 'definition_check_image':
                     validate_investigation_container(data, container)
                     evaluation, checked, mapping = evaluate_candidate(
-                        source, data, container, fmt, definition, geometry, directory, request['id'])
+                        source, data, container, fmt, definition, geometry, directory, request['id'], proposed_profile=record.get('layout'))
+                    quality, count = ('not checked', 0)
+                    if evaluation['directory']['entries']:
+                        quality, count = consistency_evidence(directory / 'candidate.raw', fmt, definition, directory)
+                    evaluation['consistency'] = dict(status=quality, findings=count)
+                    evaluation['rank'].extend(({'clean':0,'not checked':1,'findings':2}.get(quality,3), count))
+                    if quality in ('clean','findings'):
+                        evaluation['evidence'] += ' · consistency check passed' if quality == 'clean' else f' · {count} consistency findings'
                     result.update(checked, container=container, evaluation=evaluation,
                                   source_sha256=hashlib.sha256(data).hexdigest())
                     if mapping:
                         result['mapping'] = strict_profile(mapping)
                         result['mapping_source'] = evaluation['layout']['mapping_source']
                     return result
-                profile = None
+                profile = record.get('layout')
                 if op == 'mapping_write':
                     if request.get('confirmed') is not True or container not in structured:
                         raise backend.Failure('confirmation_required', 'Confirm writing a structured image mapping.')
@@ -1323,6 +1345,28 @@ def main():
                         adapter().publish(staged,destination)
                     result=dict(destination=str(destination),sha256=hashlib.sha256(content.encode('utf-8')).hexdigest())
                 reply=dict(v=1,id=rid,ok=True,result=result)
+            elif op == 'capture_inspector':
+                from physical_comparison import inventory, inspector_view
+                source = Path(request['image']).absolute()
+                payload = read_image(source)
+                fingerprint = hashlib.sha256(payload).hexdigest()
+                if fingerprint != request.get('source_sha256'):
+                    raise backend.Failure('source_changed', 'The original capture changed. Reopen it before inspecting.')
+                container = image_container(source, payload)
+                if container not in ('imd', 'td0'):
+                    raise backend.Failure('unsupported_container', 'Choose an IMD or TD0 recording for capture inspection.')
+                key = (str(source), fingerprint)
+                if key not in capture_cache:
+                    with tempfile.TemporaryDirectory(prefix='cpmimage-capture-inspector-') as temp:
+                        observed = inventory(payload, container, Path(temp), adapter().native)
+                    capture_cache.clear()
+                    capture_cache[key] = observed
+                try:
+                    result = inspector_view(capture_cache[key], dict(path=str(source), name=source.name,
+                                            container=container, sha256=fingerprint), request, [])
+                except ValueError as error:
+                    raise backend.Failure('invalid_request', str(error)) from error
+                reply = dict(v=1,id=rid,ok=True,result=result)
             elif op == 'physical_compare':
                 from physical_comparison import inventory, compare, report
                 physical_comparison = None
@@ -1602,7 +1646,74 @@ def main():
                         links.append(dict(cylinder=cylinder, head=head, id=ids[slot]))
                     result.update(block=block, block_sectors=links)
 
-                if request.get('include_raw') is True and (source_snapshot is None or source_snapshot[0]['container'] == 'raw'):
+                if source_snapshot and source_snapshot[0]['container'] in ('imd', 'td0'):
+                    from physical_comparison import inventory, inspector_view
+                    provenance = source_snapshot[0]
+                    original = Path(session.get('archive_source') or session['source'])
+                    payload = read_image(original)
+                    if hashlib.sha256(payload).hexdigest() != provenance['sha256']:
+                        raise backend.Failure('source_changed', 'The original source changed. Reopen it before inspecting.')
+                    if 'physical_inventory' not in session:
+                        with tempfile.TemporaryDirectory(prefix='cpmimage-source-inventory-') as temp:
+                            session['physical_inventory'] = inventory(payload, provenance['container'], Path(temp), adapter().native)
+                    fields = dict(request)
+                    if 'track' in fields and 'track_index' not in fields:
+                        matching = [i for i,t in enumerate(session['physical_inventory']) if t['address'] == fields['track']]
+                        if len(matching) != 1:
+                            raise backend.Failure('unknown_track', 'Choose a unique recorded track.')
+                        fields['track_index'] = matching[0]
+                    observed = inspector_view(session['physical_inventory'], dict(provenance,path=str(original)), fields, [])
+                    observed['source'] = provenance
+                    if 'tracks' in observed:
+                        for row, track in zip(observed['tracks'], session['physical_inventory']):
+                            row['map_states'] = [3 if not sector['available'] else 2 if sector.get('crc_error') else 4 if sector.get('deleted') else 1 for sector in track['sectors']]
+                    result.update(observed)
+                elif 'sector_index' in request and request.get('include_raw') is True and (source_snapshot is None or source_snapshot[0]['container'] == 'raw'):
+                    import base64
+                    geo = session['geometry']
+                    address, slot = request.get('track'), request['sector_index']
+                    if (not isinstance(address, list) or len(address) != 2 or any(type(i) is not int for i in address)
+                            or address[1] != 0 or not 0 <= address[0] < geo['tracks']
+                            or type(slot) is not int or not 0 <= slot < geo['sectors_per_track']):
+                        raise backend.Failure('invalid_request', 'Select a RAW sector slot.')
+                    source = Path(session['source']) if source_snapshot else session['image']
+                    data = read_image(source)
+                    if source_snapshot and hashlib.sha256(data).hexdigest() != source_snapshot[0]['sha256']:
+                        raise backend.Failure('source_changed', 'The original source changed. Reopen it before inspecting.')
+                    start = geo.get('offset', 0) + (address[0] * geo['sectors_per_track'] + slot) * geo['sector_size']
+                    payload = data[start:start + geo['sector_size']]
+                    if len(payload) != geo['sector_size']:
+                        raise backend.Failure('physical_mapping', 'The selected RAW slot is incomplete.')
+                    result.update(data=base64.b64encode(payload).decode('ascii'), available=True,
+                                  byte_origin='Original RAW source' if source_snapshot else 'Working RAW image', read_only=True)
+                elif 'sector_index' in request and source_snapshot:
+                    import base64
+                    provenance, observations = source_snapshot
+                    original = Path(session.get('archive_source') or session['source'])
+                    data = read_image(original)
+                    if hashlib.sha256(data).hexdigest() != provenance['sha256']:
+                        raise backend.Failure('source_changed', 'The original source changed. Reopen it before inspecting.')
+                    address, index = request.get('track'), request['sector_index']
+                    if not isinstance(address, list) or len(address) != 2 or any(type(i) is not int for i in address) or type(index) is not int:
+                        raise backend.Failure('invalid_request', 'Choose a recorded sector.')
+                    records = observations.get(tuple(address), [])
+                    if not 0 <= index < len(records):
+                        raise backend.Failure('invalid_request', 'Choose a recorded sector.')
+                    sector_id = records[index][0]
+                    matches = [(t, ids.index(sector_id)) for t, (c,h,ids) in enumerate(session.get('source_mapping', []))
+                               if [c,h] == address and ids.count(sector_id) == 1]
+                    if len(matches) != 1:
+                        raise backend.Failure('physical_mapping', 'No unambiguous original-source byte mapping is available.')
+                    track, slot = matches[0]
+                    with tempfile.TemporaryDirectory(prefix='cpmimage-original-sector-') as temp:
+                        raw, _, _ = stage_image(original, data, provenance['container'], session['geometry'], Path(temp))
+                        with raw.open('rb') as stream:
+                            stream.seek(session['geometry'].get('offset', 0) + (track * session['geometry']['sectors_per_track'] + slot) * session['geometry']['sector_size'])
+                            payload = stream.read(session['geometry']['sector_size'])
+                    if len(payload) != records[index][1]:
+                        raise backend.Failure('physical_mapping', 'The original source sector is incomplete.')
+                    result.update(data=base64.b64encode(payload).decode('ascii'), available=True, byte_origin='Original source', read_only=True)
+                elif request.get('include_raw') is True and (source_snapshot is None or source_snapshot[0]['container'] == 'raw'):
                     geo = session['geometry']
                     result['raw_slots'] = True
                     result['source'] = source_snapshot[0] if source_snapshot else None
@@ -1694,7 +1805,7 @@ def main():
                     mapping, end = None, image.stat().st_size
                 else:
                     image, mapping, end = stage_image(source, data, container, geometry, directory,
-                                                      observations=observations)
+                                                      observations=observations, proposed_profile=definition_layouts.get((fmt,catalogue.digest(definition))))
                 trimmed = image.stat().st_size < end
                 reply = adapter().request({
                     'v': 1, 'id': rid, 'op': 'list', 'image': str(image),

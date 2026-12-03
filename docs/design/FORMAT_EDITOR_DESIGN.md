@@ -1,6 +1,6 @@
 # Approved Format Investigation and Format Editor design
 
-Approved December 3, 2026. This records the approved layout and workflow; application implementation remains pending. References: format-editor-approved.html and format-investigation-approved.html. Mockup sample definitions, results and validation are illustrative, not production catalogue entries or complete backend validation.
+Approved December 3, 2026. This records the approved layout and workflow; implemented in the UI redesign preview. References: format-editor-approved.html and format-investigation-approved.html. Mockup sample definitions, results and validation are illustrative, not production catalogue entries or complete backend validation.
 
 ## Workflow
 
@@ -25,3 +25,7 @@ Recalculate capacity, directory offset and directory allocation from supported m
 Match existing definitions as exact, possible (incomplete draft), or similar, identifying differences. Compare relevant layout and filesystem properties, not capacity alone. Browsing a match preserves the draft; replacing settings requires Use this definition. A valid custom format may be saved without a catalogue match. Saving definitions must not modify the source image.
 
 Preserve complete existing fields, advanced mappings, checks, evidence and source identity during implementation. The mockup demonstrates a uniform geometry subset; it does not authorize dropping supported nonuniform geometry, mapping or other backend capabilities.
+
+## Implemented backend boundaries
+
+Explicit physical profiles are version-2 saved records; ordinary diskdefs-only records remain version 1. Older releases preserve and ignore version-2 records. The editor uses the existing strict mapping engine for IMD, JV3 and DMK verification. It does not silently apply such a profile to unsupported source containers. Named LibDsk presets and advanced cpmtools fields remain available. Recording rate and encoding use the supported six IMD modes; the conceptual complement-data checkbox is not exposed because authored-record interpretation does not currently support it. No unsupported parameter is silently saved or applied.

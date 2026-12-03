@@ -89,6 +89,26 @@ class DiskFormatBrokerCheck(unittest.TestCase):
         for path, before in inputs.items():
             self.assertEqual(path.read_bytes(), before, path.name)
 
+    def test_saved_explicit_layout_is_used_after_restart_without_sidecar(self):
+        self.success('catalogue', path=str(self.defs))
+        record=self.success('definition_import',text=IMD.replace('example-imd-8k','authored-profile'))['record']
+        record['schema_version']=2
+        record['layout']=dict(track_order=TRACKS,default=FIELDS)
+        self.image.write_bytes(imd_bytes())
+        self.success('definition_validate',record=record)
+        raw=self.directory/'unknown.raw';raw.write_bytes(b'\xe5'*8192)
+        self.assertEqual(self.request('definition_check_image',record=record,image=str(raw))['error'],'unsupported_mapping')
+        self.success('definition_save',record=record)
+        listed=self.success('definition_list')['records']
+        self.assertEqual(next(item for item in listed if item['identifier']=='authored-profile')['layout'],record['layout'])
+        before=self.image.read_bytes()
+        checked=self.success('definition_check_image',record=record,image=str(self.image))
+        self.assertEqual(checked['mapping']['default']['sectors'],FIELDS['sectors'])
+        self.close_broker(self.broker);self.start_broker()
+        opened=self.success('open',image=str(self.image),format='authored-profile',container='imd')
+        self.assertEqual([row['name'] for row in opened['entries']],['00PROBE.BIN'])
+        self.assertEqual(self.image.read_bytes(),before);self.assertFalse(self.sidecar.exists())
+
     def test_legacy_sidecars_open_and_export(self):
         self.success('catalogue', path=str(self.defs))
         variants = (
@@ -123,7 +143,7 @@ class DiskFormatBrokerCheck(unittest.TestCase):
         checked = self.success('definition_check_image', image=str(raw), record=record)
         self.assertEqual(checked['source_sha256'], inspected['source_sha256'])
         self.assertEqual(checked['evaluation'], candidates[1]['evaluation'])
-        self.assertEqual(checked['evaluation']['rank'], [1, True, 128])
+        self.assertEqual(checked['evaluation']['rank'], [1, True, 128, 1, 0])
         self.assertEqual(checked['evaluation']['directory'], dict(status='passed', entries=0))
         self.assertEqual(checked['evaluation']['layout']['observed'], dict(bytes=len(contents)))
         self.assertFalse(raw.with_suffix('.FDF').exists())
@@ -245,7 +265,7 @@ class DiskFormatBrokerCheck(unittest.TestCase):
         record = self.success('definition_import', text=RAW)['record']
         self.store.mkdir()
         path = self.store / (record['record_id'] + '.json')
-        future = b'{"schema_version": 2, "future": "preserve"}\n'
+        future = b'{"schema_version": 3, "future": "preserve"}\n'
         path.write_bytes(future)
         self.assertEqual(self.success('definition_list')['unsupported'], [path.name])
         self.assertEqual(self.request('definition_save', record=record)['error'], 'definition_store')

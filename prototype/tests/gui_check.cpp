@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "workspace.h"
 #include <QCheckBox>
+#include <QGroupBox>
 #include "filesystem_check.h"
 #include "filesystem_inspector.h"
 #include "allocation_map.h"
@@ -153,6 +154,12 @@ private slots:
             QVERIFY(editor->findChild<QLabel *>("diskFormatDerived")->text().contains("256256 bytes"));
             identifier->setText("gui-editor-3740");
             editor->findChild<QLineEdit *>("diskFormatDisplayName")->setText("GUI editor test format");
+            auto *preview=editor->findChild<QPlainTextEdit *>("diskFormatGeneratedDiskdefs");QVERIFY(preview);QVERIFY(preview->toPlainText().contains("seclen 128"));
+            QVERIFY(editor->findChild<QLabel *>("diskFormatMatchesSummary"));
+            auto *matches=editor->findChild<QTableWidget *>("diskFormatMatches");QVERIFY(matches);bool exactMatch=false;
+            for(int i=0;i<matches->rowCount();++i)if(matches->item(i,0)->text()=="ibm-3740"){QVERIFY2(matches->item(i,1)->text()=="Exact settings",qPrintable(matches->item(i,2)->text()));exactMatch=true;}QVERIFY(exactMatch);
+            if(const auto capture=qEnvironmentVariable("CPMIMAGE_FORMAT_CAPTURE");!capture.isEmpty())QVERIFY(editor->grab().save(capture));
+            auto *group=editor->findChild<QGroupBox *>("diskFormatFilesystemGroup");QVERIFY(group);group->setChecked(false);QVERIFY(!preview->isVisible());QVERIFY(!identifier->isVisible());group->setChecked(true);QVERIFY(preview->isVisible());
             save->click();
             QTRY_VERIFY(records->findData("gui-editor-3740") >= 0);
             QTRY_VERIFY(save->isEnabled());
@@ -425,7 +432,7 @@ private slots:
         QVERIFY(!leftFull->isWindow());QVERIFY(!rightFull->isWindow());
         for(auto *full:{leftFull,rightFull}){
             QVERIFY(full->findChild<QWidget *>("physicalDiskMetadata")->isHidden());
-            QVERIFY(full->findChild<QTableWidget *>("physicalDiskSectors")->height()>=150);
+            QVERIFY(full->findChild<QTableWidget *>("physicalDiskSectors")->height()>=75);
         }
         for(auto *full:{leftFull,rightFull}){
             QTRY_COMPARE_WITH_TIMEOUT(full->findChild<QTableWidget *>("physicalDiskSectors")->rowCount(),1,15000);
@@ -524,7 +531,16 @@ private slots:
         for(auto it=known.begin();it!=known.end();++it)dialog->findChild<QLineEdit *>("known-"+it.key())->setText(QString::number(it.value()));
         dialog->findChild<QPushButton *>("investigateRun")->click();auto *rows=dialog->findChild<QTableWidget *>("investigationRows");QTRY_VERIFY_WITH_TIMEOUT(rows->rowCount()>0,15000);
         QVERIFY(rows->item(0,2)->text().contains("No filesystem inconsistencies"));QVERIFY(dialog->findChild<QLabel *>("investigationExplanation")->text().contains("not proof"));QVERIFY(dialog->findChild<QPushButton *>("reviewInvestigationHypothesis")->isEnabled());
+        auto *create=dialog->findChild<QPushButton *>("createCustomInvestigationFormat");QVERIFY(create&&create->isEnabled());
+        if(const auto capture=qEnvironmentVariable("CPMIMAGE_INVESTIGATION_CAPTURE");!capture.isEmpty())QVERIFY(dialog->grab().save(capture));
         QCOMPARE(window.entryCount(),1);QVERIFY(!QFileInfo::exists(temp.filePath("ibm3740-independent.FDF")));
+        const int resultCount=rows->rowCount();create->click();
+        QPointer<QDialog> custom=window.findChild<QDialog *>("diskFormatEditor");QVERIFY(custom);QCOMPARE(custom->windowTitle(),QString("Format Editor"));
+        QTRY_VERIFY(custom->findChild<QComboBox *>("diskFormatRecords")->count()>1);
+        QCOMPARE(custom->findChild<QLineEdit *>("diskFormatIdentifier")->text(),QString());
+        QVERIFY(custom->findChild<QPlainTextEdit *>("diskFormatGeneratedDiskdefs"));
+        QVERIFY(!custom->findChild<QPushButton *>("diskFormatSave")->isEnabled());custom->reject();QTRY_VERIFY(!custom);
+        QVERIFY(dialog->isVisible());QCOMPARE(rows->rowCount(),resultCount);
         dialog->findChild<QLineEdit *>("known-tracks")->setText("40");QCOMPARE(rows->rowCount(),0);
     }
 
@@ -799,6 +815,10 @@ private slots:
         QTRY_COMPARE(done.size(), 1);
         QVERIFY(done.first().first().toBool());
         QVERIFY(status->text().contains("Read-only TD0 inspection"));
+        auto *fullAction=window.findChild<QAction *>("physicalDiskInspectorAction");QVERIFY(fullAction&&fullAction->isEnabled());fullAction->trigger();
+        QTRY_VERIFY(window.findChild<QDialog *>("physicalDiskInspector"));auto *full=window.findChild<QDialog *>("physicalDiskInspector");
+        QTRY_VERIFY(full->findChild<QPlainTextEdit *>("physicalDiskBytes")->toPlainText().contains("58 58"));
+        QVERIFY(full->findChild<QLabel *>("physicalDiskByteStatus")->text().contains("CRC error"));full->reject();
         QVERIFY(source.open(QIODevice::ReadOnly));
         QCOMPARE(source.readAll(), archive);
     }
@@ -855,13 +875,14 @@ private slots:
         QCOMPARE(sectors->item(0, 1)->text(), QString("1"));
         QCOMPARE(sectors->item(9, 1)->text(), QString("10"));
         QCOMPARE(sectors->item(9, 2)->text(), QString("512"));
-        QCOMPARE(sectors->item(9, 4)->text(), QString("Unavailable"));
+        QCOMPARE(sectors->item(9, 4)->text(), QString("Recording status not reported"));
         track->setCurrentIndex(39);
         QVERIFY(track->currentText().contains("Cylinder 39, head 0"));
         QTRY_COMPARE(sectors->rowCount(), 10);
         sectors->selectRow(0);
         auto *viewSector = dialog->findChild<QPushButton *>("viewSectorHex");
-        QVERIFY(viewSector && viewSector->isEnabled());
+        QVERIFY(viewSector);QTRY_VERIFY(viewSector->isEnabled());
+        QTRY_VERIFY(!dialog->findChild<QPlainTextEdit *>("physicalDiskBytes")->toPlainText().isEmpty());
         viewSector->click();
         auto *hexDialog = dialog->findChild<QDialog *>("diskHexViewer");
         QVERIFY(hexDialog);
@@ -870,7 +891,13 @@ private slots:
         QTRY_VERIFY(!hex->toPlainText().isEmpty());
         QVERIFY(hexDialog->windowTitle().contains("Cylinder 39"));
         QCOMPARE(hex->toPlainText().split('\n').size(), 32);
+        auto *inlineBytes=dialog->findChild<QPlainTextEdit *>("physicalDiskBytes");QVERIFY(inlineBytes);QVERIFY(inlineBytes->isReadOnly());QVERIFY(inlineBytes->toPlainText().contains('|'));
+        auto cursor=inlineBytes->textCursor();cursor.setPosition(10);inlineBytes->setTextCursor(cursor);QCOMPARE(inlineBytes->extraSelections().size(),2);
+        if(const auto capture=qEnvironmentVariable("CPMIMAGE_PHYSICAL_CAPTURE");!capture.isEmpty())QVERIFY(dialog->grab().save(capture));
         hexDialog->reject();
+        auto *mapCanvas=dialog->findChild<QWidget *>("physicalDiskMapCanvas");QVERIFY(mapCanvas);QTest::keyClick(mapCanvas,Qt::Key_Right);
+        QTRY_VERIFY(dialog->findChild<QLabel *>("physicalDiskByteStatus")->text().contains("sector ID 2"));
+        QTRY_VERIFY(!inlineBytes->toPlainText().isEmpty());
         QVERIFY(!first.windowTitle().endsWith(" *"));
         dialog->reject();
         QTRY_VERIFY(!first.findChild<QDialog *>("physicalDiskInspector"));

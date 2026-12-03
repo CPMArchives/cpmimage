@@ -1,6 +1,6 @@
 # Approved Physical Disk Inspector design
 
-Approved by the user on December 3, 2026. This locks the design; implementation is a separate next step. The interactive reference is physical-disk-inspector-approved.html.
+Approved by the user on December 3, 2026. Implemented in the UI redesign preview. The interactive reference is physical-disk-inspector-approved.html.
 
 Keep the filename prominent and source metadata expandable. Use a cylinder/sector map with head selectors above linked sector details and recorded bytes. Selecting a sector updates its details and bytes immediately without opening a separate window.
 

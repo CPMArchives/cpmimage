@@ -44,6 +44,22 @@ class DiskFormatCheck(unittest.TestCase):
                 self.assertEqual(render_definition(import_definition(example).record).revision,
                                  rendered.revision)
 
+    def test_explicit_layout_round_trip_and_geometry_conflicts(self):
+        record = import_definition(IMD).record
+        record['schema_version']=2
+        record['layout'] = {'track_order': [[0,0],[0,1],[1,0],[1,1]],
+                            'default': {'mode':5,'size':512,'sectors':[1,2,3,4]}}
+        self.assertEqual(render_definition(record).text, IMD)
+        import copy
+        for changed in ('tracks', 'size', 'prefix', 'preset'):
+            invalid=copy.deepcopy(record)
+            if changed=='tracks': invalid['definition']['tracks']=5
+            elif changed=='size': invalid['layout']['default']['size']=1024
+            elif changed=='prefix': invalid['definition']['offset']['value']=1
+            else: invalid['definition']['libdsk_format']='pcw180'
+            with self.subTest(changed=changed), self.assertRaises(DiskFormatError):
+                render_definition(invalid)
+
     def test_definition_structure(self):
         record = import_definition(RAW).record
         for suffix in ('\n', '\r\n'):

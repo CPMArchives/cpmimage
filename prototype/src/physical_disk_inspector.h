@@ -13,6 +13,43 @@
 #include <QTableWidget>
 #include <QVBoxLayout>
 #include <functional>
+#include <QFileInfo>
+#include <QFontDatabase>
+#include <QPlainTextEdit>
+#include <QScrollBar>
+#include <QSplitter>
+#include <QTimer>
+#include <QJsonDocument>
+#include <QSignalBlocker>
+#include <QSet>
+#include <QTextEdit>
+#include <QTextCursor>
+#include <QTextBlock>
+#include <QPainter>
+#include <QMouseEvent>
+#include <QKeyEvent>
+#include <QtMath>
+#include <algorithm>
+
+class PhysicalInventoryMap : public QWidget {
+public:
+    PhysicalInventoryMap(QTableWidget *model,QWidget *parent):QWidget(parent),model(model){setObjectName("physicalDiskMapCanvas");setAccessibleName("Physical sector map; use arrows to navigate and Enter to inspect");setFocusPolicy(Qt::StrongFocus);setMouseTracking(true);setMinimumHeight(150);setMaximumHeight(250);connect(model,&QTableWidget::currentCellChanged,this,[this]{update();});}
+protected:
+    QList<int> visibleRows() const {QList<int> rows;for(int i=0;i<model->rowCount();++i)if(!model->isRowHidden(i))rows<<i;return rows;}
+    QRectF cell(int visible,int column,int count) const {const qreal width=qMax(1.0,(this->width()-100.0)/qMax(1,model->columnCount())),height=qMax(1.0,(this->height()-24.0-fontMetrics().height())/qMax(1,count));return {100+column*width,24+visible*height,width,height};}
+    void paintEvent(QPaintEvent *) override {QPainter painter(this);painter.fillRect(rect(),palette().base());auto rows=visibleRows();if(rows.isEmpty())return;
+        const auto first=cell(0,0,rows.size());painter.setPen(palette().text().color());const int stride=qMax(1,qCeil(fontMetrics().height()/qMax(1.0,first.height()))+1);
+        for(int c=0;c<model->columnCount();++c)if(first.width()>fontMetrics().horizontalAdvance(QString::number(c+1))+5)painter.drawText(QRectF(100+c*first.width(),0,first.width(),22),Qt::AlignCenter,QString::number(c+1));
+        for(int v=0;v<rows.size();++v){const int r=rows[v];const auto rowRect=cell(v,0,rows.size());if(v%stride==0||r==model->currentRow()){painter.setPen(palette().text().color());painter.drawText(QRectF(3,rowRect.center().y()-fontMetrics().height()/2.0,94,fontMetrics().height()),Qt::AlignVCenter|Qt::AlignLeft,model->verticalHeaderItem(r)->text());}
+            for(int c=0;c<model->columnCount();++c){const auto *item=model->item(r,c);if(!item)continue;const auto base=cell(v,c,rows.size());const auto rect=base.adjusted(qMin(1.0,base.width()/5),qMin(.5,base.height()/5),-qMin(1.0,base.width()/5),-qMin(.5,base.height()/5));painter.fillRect(rect,item->background());if(r==model->currentRow()&&c==model->currentColumn()){painter.setPen(QPen(palette().highlight().color(),2));painter.drawRect(rect);}}}
+    }
+    void mousePressEvent(QMouseEvent *event) override {activate(event->position());}
+    void mouseMoveEvent(QMouseEvent *event) override {const auto rows=visibleRows();if(rows.isEmpty()||event->position().x()<100||event->position().y()<24)return;const auto first=cell(0,0,rows.size());const int r=int((event->position().y()-24)/first.height()),c=int((event->position().x()-100)/first.width());if(r>=0&&r<rows.size()&&c>=0&&c<model->columnCount()&&model->item(rows[r],c))setToolTip(model->item(rows[r],c)->toolTip());}
+    void keyPressEvent(QKeyEvent *event) override {auto rows=visibleRows();if(rows.isEmpty())return;int r=qMax(0,rows.indexOf(model->currentRow())),c=qMax(0,model->currentColumn());if(event->key()==Qt::Key_Down)r=qMin(r+1,int(rows.size())-1);else if(event->key()==Qt::Key_Up)r=qMax(0,r-1);else if(event->key()==Qt::Key_Right)c=qMin(c+1,model->columnCount()-1);else if(event->key()==Qt::Key_Left)c=qMax(0,c-1);else if(event->key()!=Qt::Key_Return&&event->key()!=Qt::Key_Enter){QWidget::keyPressEvent(event);return;}if(model->item(rows[r],c)){model->setCurrentCell(rows[r],c);emit model->cellClicked(rows[r],c);}update();}
+private:
+    void activate(QPointF point){auto rows=visibleRows();if(rows.isEmpty()||point.x()<100||point.y()<24)return;const auto first=cell(0,0,rows.size());const int r=int((point.y()-24)/first.height()),c=int((point.x()-100)/first.width());if(r>=0&&r<rows.size()&&c>=0&&c<model->columnCount()&&model->item(rows[r],c)){model->setCurrentCell(rows[r],c);emit model->cellClicked(rows[r],c);update();}}
+    QTableWidget *model;
+};
 
 // Shared full source inventory, used by image sessions and capture comparison.
 class PhysicalDiskInspector : public QDialog {
@@ -27,17 +64,22 @@ public:
         dialog->setWindowModality(modal ? Qt::ApplicationModal : Qt::NonModal);
         dialog->setObjectName("physicalDiskInspector");
         dialog->setWindowTitle("Physical Disk Inspector");
-        dialog->resize(620, 460);
+        dialog->resize(1000, 740);
         auto *layout = new QVBoxLayout(dialog);
         if(embedded){layout->setContentsMargins(0,0,0,0);layout->setSpacing(4);}
         auto *metadata=new QWidget;metadata->setObjectName("physicalDiskMetadata");
         auto *metadataLayout=new QVBoxLayout(metadata);metadataLayout->setContentsMargins(0,0,0,0);metadataLayout->setSpacing(4);
-        if(embedded){
+        if(true){
             auto *toggle=new QCheckBox("Source details");toggle->setObjectName("physicalDiskMetadataToggle");layout->addWidget(toggle);
             metadata->hide();connect(toggle,&QCheckBox::toggled,metadata,&QWidget::setVisible);
         }
         layout->addWidget(metadata);
         const auto provenance = result["source"].toObject();
+        if (!embedded) {
+            auto *name = new QLabel(provenance["name"].toString("Working image"));
+            name->setTextFormat(Qt::PlainText); auto font = name->font(); font.setBold(true); font.setPointSize(font.pointSize()+2); name->setFont(font);
+            layout->insertWidget(0, name);
+        }
         auto *origin = new QLabel(dialog);
         origin->setObjectName("physicalDiskSource");
         origin->setTextFormat(Qt::PlainText);
@@ -109,6 +151,25 @@ public:
             else if (order == "track_offset") orderLabel = "Track offset order";
             else if (order == "descriptor") orderLabel = "Descriptor order";
 
+            auto *map = new QTableWidget(dialog); map->setObjectName("physicalDiskMap");
+            map->setEditTriggers(QAbstractItemView::NoEditTriggers); map->setSelectionMode(QAbstractItemView::SingleSelection);
+            map->setAccessibleName("Physical track map; columns are recorded scan positions, not inferred sector IDs");
+            int maximum = 1; for (const auto &value : tracks) maximum = qMax(maximum, value.toObject()["sector_count"].toInt());
+            map->setRowCount(tracks.size()); map->setColumnCount(maximum); map->setMaximumHeight(embedded?140:230); map->setMinimumHeight(130);
+            map->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch); map->verticalHeader()->setDefaultSectionSize(18);
+            QStringList scanLabels; for(int i=0;i<maximum;++i)scanLabels<<QString::number(i+1); map->setHorizontalHeaderLabels(scanLabels);
+            QStringList trackLabels;
+            for(int i=0;i<tracks.size();++i){const auto t=tracks[i].toObject();trackLabels<<QString("%1/%2 [%3]").arg(t["cylinder"].toInt()).arg(t["head"].toInt()).arg(i+1);
+                const auto states=t["map_states"].toArray();
+                for(int j=0;j<t["sector_count"].toInt();++j){auto *cell=new QTableWidgetItem;const int state=j<states.size()?states[j].toInt():0;
+                    cell->setBackground(state==1?QColor(64,130,99):state==2?QColor(190,65,65):state==4?QColor(190,145,40):palette().alternateBase());
+                    cell->setToolTip(QString("Physical track %1/%2 · scan position %3 · %4").arg(t["cylinder"].toInt()).arg(t["head"].toInt()).arg(j+1).arg(state==0?"Details not loaded":state==3?"Payload unavailable":state==2?"Recorded error":state==4?"Deleted data mark":"Recorded payload"));map->setItem(i,j,cell);}}
+            map->setVerticalHeaderLabels(trackLabels);
+            auto *mapBar=new QHBoxLayout;mapBar->addWidget(new QLabel("Cylinder / head · recorded scan positions"));mapBar->addStretch();
+            auto *heads=new QComboBox;heads->setObjectName("physicalDiskHead");heads->addItem("All heads",-1);QSet<int> headNumbers;for(const auto &value:tracks)headNumbers.insert(value.toObject()["head"].toInt());auto sorted=headNumbers.values();std::sort(sorted.begin(),sorted.end());for(int h:sorted)heads->addItem(QString("Head %1").arg(h),h);mapBar->addWidget(heads);
+            connect(heads,&QComboBox::currentIndexChanged,dialog,[heads,map,tracks]{for(int i=0;i<tracks.size();++i)map->setRowHidden(i,heads->currentData().toInt()>=0&&tracks[i].toObject()["head"].toInt()!=heads->currentData().toInt());});
+            layout->addLayout(mapBar);map->hide();auto *canvas=new PhysicalInventoryMap(map,dialog);layout->addWidget(canvas);connect(heads,&QComboBox::currentIndexChanged,canvas,[canvas]{canvas->update();});
+            auto *legend=new QLabel("Green: payload · Red: recorded error · Amber: deleted data mark · Neutral: unavailable or not loaded. Select a cell for exact status.");legend->setWordWrap(true);layout->addWidget(legend);
             auto *trackPicker = new QComboBox(dialog);
             trackPicker->setObjectName("physicalDiskTrack");
             trackPicker->setAccessibleName(rawSlots ? "RAW track" : "Source track and head");
@@ -146,24 +207,33 @@ public:
             sectors->setHorizontalHeaderLabels({orderLabel, rawSlots ? "RAW slot" : "Sector ID", "Size (bytes)", "Density", "Status"});
             sectors->setEditTriggers(QAbstractItemView::NoEditTriggers);
             sectors->setSelectionBehavior(QAbstractItemView::SelectRows);
-            sectors->setSelectionMode(QAbstractItemView::MultiSelection);
+            sectors->setSelectionMode(QAbstractItemView::ExtendedSelection);
             sectors->verticalHeader()->hide();
             sectors->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
-            sectors->setMinimumHeight(150);
+            sectors->setMinimumHeight(75); sectors->setMaximumHeight(125);
             layout->addWidget(sectors, 1);
 
-            auto loadTrack = [request, dialog, tracks, blockSectors, focus, trackPicker, trackStatus, sectors, embedded](int index) {
+            auto *bytesStatus=new QLabel("Select a sector to read its available bytes.");bytesStatus->setObjectName("physicalDiskByteStatus");bytesStatus->setWordWrap(true);
+            auto *bytes=new QPlainTextEdit;bytes->setObjectName("physicalDiskBytes");bytes->setReadOnly(true);bytes->setLineWrapMode(QPlainTextEdit::NoWrap);bytes->setFont(QFontDatabase::systemFont(QFontDatabase::FixedFont));
+            connect(bytes,&QPlainTextEdit::cursorPositionChanged,dialog,[bytes]{const auto cursor=bytes->textCursor();const int column=cursor.positionInBlock();int index=-1;if(column>=10&&column<58)index=(column-10)/3;else if(column>=60&&column<76)index=column-60;
+                QList<QTextEdit::ExtraSelection> selections;const auto text=cursor.block().text();if(index>=0&&text.size()>60+index&&text.mid(10+index*3,2).trimmed().size()==2){for(const auto &span:QList<QPair<int,int>>{{10+index*3,2},{60+index,1}}){QTextEdit::ExtraSelection selection;selection.cursor=QTextCursor(cursor.block());selection.cursor.setPosition(cursor.block().position()+span.first);selection.cursor.setPosition(cursor.block().position()+span.first+span.second,QTextCursor::KeepAnchor);selection.format.setBackground(bytes->palette().highlight());selection.format.setForeground(bytes->palette().highlightedText());selections.append(selection);}}bytes->setExtraSelections(selections);});
+            auto *evidenceToggle=new QCheckBox("Technical evidence");auto *evidence=new QPlainTextEdit;evidence->setReadOnly(true);evidence->setMaximumHeight(100);evidence->hide();connect(evidenceToggle,&QCheckBox::toggled,evidence,&QWidget::setVisible);
+            layout->addWidget(bytesStatus);layout->addWidget(bytes,2);layout->addWidget(evidenceToggle);layout->addWidget(evidence);
+            if(!embedded){sectors->hide();connect(evidenceToggle,&QCheckBox::toggled,sectors,&QWidget::setVisible);}
+            auto loadTrack = [request, dialog, tracks, blockSectors, focus, trackPicker, trackStatus, sectors, embedded, map, bytes,bytesStatus,evidence](int index) {
                 if (index < 0 || index >= tracks.size()) return;
+                const int trackGeneration=sectors->property("trackGeneration").toInt()+1;sectors->setProperty("trackGeneration",trackGeneration);
                 const auto track = tracks.at(index).toObject();
                 const QJsonArray address{track["cylinder"], track["head"]};
+                bytes->clear();bytes->setProperty("generation",bytes->property("generation").toInt()+1);bytesStatus->setText("Reading track…");
                 trackPicker->setEnabled(false);
                 sectors->setRowCount(0);
                 trackStatus->setText("Reading track…");
                 request({{"track", address}, {"track_index", index}},
                                     [guard = QPointer<QDialog>(dialog), address, count = track["sector_count"].toInt(),
-                                     trackPicker, trackStatus, sectors, blockSectors, focus, index, embedded]
+                                     trackPicker, trackStatus, sectors, blockSectors, focus, index, embedded, map, evidence, trackGeneration]
                                     (const QJsonObject &details, const QString &error) {
-                    if (!guard || (!embedded && !guard->isVisible())) return;
+                    if (!guard || (!embedded && !guard->isVisible()) || sectors->property("trackGeneration").toInt()!=trackGeneration) return;
                     trackPicker->setEnabled(true);
                     if (!error.isEmpty()) {
                         trackStatus->setText(error);
@@ -179,13 +249,16 @@ public:
                     if(mode.isDouble()) notes.append(QString("IMD mode: %1").arg(mode.toInt()));
                     for(const auto &note:details["track_findings"].toArray())notes.append(note.toString());
                     trackStatus->setText(notes.join(" · "));
+                    const QSignalBlocker selectionBlock(sectors);
+                    evidence->setPlainText(QString::fromUtf8(QJsonDocument(details).toJson(QJsonDocument::Indented)));
+                    sectors->setProperty("trackLoaded",index);
                     sectors->setRowCount(rows.size());
                     for (int i = 0; i < rows.size(); ++i) {
                         const auto sector = rows.at(i).toObject();
                         const QStringList columns{QString::number(i + 1), QString::number(sector["id"].toInt()),
                                                   QString::number(sector["size"].toInt()),
                                                   sector["density"].toString("Unavailable"),
-                                                  sector["status"].toString("Unavailable")};
+                                                  sector["status"].toString("Recording status not reported")};
                         for (int column = 0; column < columns.size(); ++column)
                         {
                             auto *item = new QTableWidgetItem(columns.at(column));
@@ -210,17 +283,41 @@ public:
                     }
                     const auto selected=sectors->selectionModel()->selectedRows();
                     if(!selected.isEmpty())sectors->scrollTo(selected.first(),QAbstractItemView::PositionAtCenter);
+                    const int desired=map->property("pendingSector").toInt();map->setProperty("pendingSector",-1);
+                    if(desired>=0&&desired<rows.size())sectors->setCurrentCell(desired,0);else if(selected.isEmpty()&&!rows.isEmpty())sectors->setCurrentCell(0,0);
+                    QTimer::singleShot(0,sectors,[sectors]{emit sectors->itemSelectionChanged();});
                 });
             };
-            auto *viewSector = new QPushButton("View Sector Hex…", dialog);
+            map->setProperty("pendingSector",-1);
+            connect(map,&QTableWidget::cellClicked,dialog,[map,trackPicker,sectors,loadTrack](int row,int column){if(!map->item(row,column))return;map->setProperty("pendingSector",column);if(trackPicker->currentIndex()!=row)trackPicker->setCurrentIndex(row);else if(sectors->property("trackLoaded").toInt()==row&&column<sectors->rowCount()){sectors->clearSelection();sectors->setCurrentCell(column,0);map->setProperty("pendingSector",-1);}else loadTrack(row);});
+            connect(sectors,&QTableWidget::itemSelectionChanged,dialog,[request,dialog,trackPicker,tracks,sectors,bytes,bytesStatus,evidence,map]{
+                const auto selected=sectors->selectionModel()->selectedRows();const int row=selected.size()==1?selected.first().row():-1,index=trackPicker->currentIndex();
+                const int generation=bytes->property("generation").toInt()+1;bytes->setProperty("generation",generation);bytes->clear();
+                if(row<0||index<0){bytesStatus->setText("Select one recorded observation to inspect its bytes.");return;}
+                const auto track=tracks[index].toObject();const QJsonArray address{track["cylinder"],track["head"]};
+                bytesStatus->setText(QString("Track %1/%2 · scan position %3 · sector ID %4 · %5").arg(track["cylinder"].toInt()).arg(track["head"].toInt()).arg(row+1).arg(sectors->item(row,1)->text(),sectors->item(row,4)->text()));
+                map->setCurrentCell(index,row);
+                request({{"track",address},{"track_index",index},{"sector_index",row}},[guard=QPointer<QDialog>(dialog),bytes,bytesStatus,evidence,generation](QJsonObject result,QString error){
+                    if(!guard||bytes->property("generation").toInt()!=generation)return;
+                    if(!error.isEmpty()){bytes->clear();bytesStatus->setText(error);return;}
+                    evidence->setPlainText(QString::fromUtf8(QJsonDocument(result).toJson(QJsonDocument::Indented)));
+                    if(!result["available"].toBool()){bytes->setPlainText("Payload unavailable. No bytes or ASCII characters have been substituted.");return;}
+                    const auto data=QByteArray::fromBase64(result["data"].toString().toLatin1());QStringList lines;
+                    for(int offset=0;offset<data.size();offset+=16){QString hex,ascii;for(int i=0;i<16;++i){if(offset+i<data.size()){const auto value=static_cast<unsigned char>(data[offset+i]);hex+=QString("%1 ").arg(value,2,16,QLatin1Char('0'));ascii+=value>=32&&value<=126?QChar(value):QLatin1Char('.');}else hex+="   ";}lines<<QString("%1  %2 |%3|").arg(offset,8,16,QLatin1Char('0')).arg(hex,ascii);}bytes->setPlainText(lines.join('\n'));
+                    if(!result["byte_origin"].toString().isEmpty())bytesStatus->setText(bytesStatus->text()+" · "+result["byte_origin"].toString());
+                });
+            });
+            auto *viewSector = new QPushButton("Open separate byte viewer…", dialog);
             viewSector->setObjectName("viewSectorHex");
             viewSector->setEnabled(false);
+            connect(bytes,&QPlainTextEdit::textChanged,dialog,[bytes,sectors,viewSector]{viewSector->setEnabled(!bytes->toPlainText().isEmpty()&&sectors->selectionModel()->selectedRows().size()==1);});
             layout->addWidget(viewSector);
+            if(!embedded||!openHex){viewSector->hide();if(openHex)connect(evidenceToggle,&QCheckBox::toggled,viewSector,&QWidget::setVisible);}
             connect(sectors, &QTableWidget::itemSelectionChanged, dialog, [sectors, viewSector] {
                 viewSector->setEnabled(sectors->selectionModel()->selectedRows().size() == 1);
             });
             const auto openSector = [openHex, dialog, tracks, trackPicker, sectors, rawSlots](int row) {
-                if (row < 0 || trackPicker->currentIndex() < 0 || !sectors->item(row, 1)) return;
+                if (!openHex || row < 0 || trackPicker->currentIndex() < 0 || !sectors->item(row, 1)) return;
                 const auto track = tracks.at(trackPicker->currentIndex()).toObject();
                 const int id = sectors->item(row, 1)->text().toInt();
                 const auto title = rawSlots
