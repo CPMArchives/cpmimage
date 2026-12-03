@@ -17,3 +17,5 @@ The catalogue comparison checked Workbench's previous definitions, pinned cpmtoo
 User reports on the alpha-fix preview: dec_pro, headssdd80 and ibm-3740 each pass IMD, RAW and TD0. These are user-reported tests, not newly automated qualifications. The eagle variant is qualified on macOS; Windows/Linux requalification remains pending.
 
 The entry is tracked for eventual original-upstream contribution in [the submission candidate](../../upstream/eagle-pc-320.md), with an exact standalone entry, provenance, usage assumptions and status. It has not been submitted.
+
+The signed macOS 2.4.0-eagle-fix preview pins 7b443a26d590 and includes prior Alpha/Bondwell/RAW fixes. Package integration and original/package immutability checks pass. The historical all-23-file comparison, complete normalized RAW equality and Save As/reopen checks repeated successfully against the packaged backend. Separate Eagle IMD/TD0 copies were opened for user testing.

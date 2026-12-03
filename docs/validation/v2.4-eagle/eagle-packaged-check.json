@@ -1,0 +1,298 @@
+{
+  "status": "PASS",
+  "format": "eagle-pc-320",
+  "source_sha256": {
+    "imd": "eda9e9983b873c1d6b24697960e031f4afd077ae1f438a547352134a52f1d144",
+    "td0": "80d4bc5d396191d88906ef77124b80ae2bff3fdd77cf545eab965ee782a8dfb9",
+    "raw": "5e8959869390422856e72236d5eb331f9cae9c2057703a2a1d69073e238b38cf"
+  },
+  "files": {
+    "imd": {
+      "00ASM86.CMD": {
+        "bytes": 26240,
+        "sha256": "81d433825956d150b6a6bca1b3e2284dde5f81f66c78ad57c942a8920473541c"
+      },
+      "00ASSIGN.CMD": {
+        "bytes": 25216,
+        "sha256": "e784b57972f399c0e76c530c68bf2bf9665813a0dbcad05fdc4e50feb07b05e5"
+      },
+      "00BOOTPCDS.SYS": {
+        "bytes": 768,
+        "sha256": "cfc4438e0aeb7753b9f704e55e0820e128deb458b8554aef56409449619e0650"
+      },
+      "00BOOTWIN.SYS": {
+        "bytes": 1920,
+        "sha256": "de44d1a92f18e86178f64de5116410919de0eab17a84d7fb8a8db67dc930e9b1"
+      },
+      "00CLDIR.CMD": {
+        "bytes": 896,
+        "sha256": "aabe9c3f37cd14c248c329449420b841a09ae5ccdf2065b6fdf8bce0ad0443fc"
+      },
+      "00CPM.H86": {
+        "bytes": 22144,
+        "sha256": "c3fb0769b71240a8694b4c195a46cde07e3d8128851fdb0efdbf47c9d8d246b1"
+      },
+      "00DDT86.CMD": {
+        "bytes": 13952,
+        "sha256": "e7074a29b98b37349b6e20617682bd5d402ccae641fc1974ff6610f6f35b0e36"
+      },
+      "00DISKUTIL.CMD": {
+        "bytes": 20096,
+        "sha256": "7ec029cf5f4748ab85ee8fcb0b5c83af141cbf9d667d73296d7cb935d4f5f852"
+      },
+      "00DISKUTL.CMD": {
+        "bytes": 19584,
+        "sha256": "82008874d76d329574b7533ab128b23ae70e27e264fd3388f25bfa6b4809a252"
+      },
+      "00ED.CMD": {
+        "bytes": 9216,
+        "sha256": "b41cc4ad209e9fed33d00fac0d23b3730568e989652d936bd54f7a1978ef16c0"
+      },
+      "00GENCMD.CMD": {
+        "bytes": 5504,
+        "sha256": "91da6821ef3f1b159bb528b894547822be66de0413a62fc1608630dcec7d09ef"
+      },
+      "00HELP.CMD": {
+        "bytes": 6656,
+        "sha256": "af8452d5a81cacc3779cae77dcc5136bb35721f1f921d21dfad2ad3467e7a0f8"
+      },
+      "00HELP.HLP": {
+        "bytes": 23424,
+        "sha256": "98e95b2d69d50b76c0f28cec54620bd1b35373601050f2d74958feb223ba4bcc"
+      },
+      "00PD.CMD": {
+        "bytes": 1792,
+        "sha256": "ebc77926d03015e1f9262029c5821735fccf3cd91fd59c41857438419d82882f"
+      },
+      "00PIP.CMD": {
+        "bytes": 7552,
+        "sha256": "188dad4ee2dc8682956b74bdb676fd720f882363ba295c42d346cb6874b28d6f"
+      },
+      "00STAT.CMD": {
+        "bytes": 9344,
+        "sha256": "55df679fe5b2ff52b5fba7366f81dc37fa2a11fd6a6bfe1de9afbc02c1b93eb5"
+      },
+      "00SUBMIT.CMD": {
+        "bytes": 3968,
+        "sha256": "39dae12ecfd20ccf4ffe1706dd7f8d6063ed890c2c224ca2da6ed74bc46c6d61"
+      },
+      "00SYS.CMD": {
+        "bytes": 15488,
+        "sha256": "5fedabd229954867c19875bc731c9d9f16ef0a404b31805f78bdfcd69fe56fc7"
+      },
+      "00TOD.CMD": {
+        "bytes": 2688,
+        "sha256": "71ca4a62b12594a5d78cf5caaf823181b4fd9e1bfb3b82fc04badddf3a822516"
+      },
+      "00WCPM.SYS": {
+        "bytes": 24704,
+        "sha256": "98289c29fb3f434e49722411c033885fdd6d4d03213a41b9c38049acfe7a9c7b"
+      },
+      "00WINSTALL.SUB": {
+        "bytes": 128,
+        "sha256": "fb1db5c344927636ad662c193825059d3aa3371d451f4cee30833047076e1679"
+      },
+      "00WRTLDR.CMD": {
+        "bytes": 14080,
+        "sha256": "d51f9f1d927fc649e3d695e9055ca7fcb0d307897748657ff826f5b04529dfde"
+      },
+      "15CPM.SYS": {
+        "bytes": 24704,
+        "sha256": "51b97411cb37f4a431a2e209c686f9627c7eacf539554d1af75645296e411c06"
+      }
+    },
+    "td0": {
+      "00ASM86.CMD": {
+        "bytes": 26240,
+        "sha256": "81d433825956d150b6a6bca1b3e2284dde5f81f66c78ad57c942a8920473541c"
+      },
+      "00ASSIGN.CMD": {
+        "bytes": 25216,
+        "sha256": "e784b57972f399c0e76c530c68bf2bf9665813a0dbcad05fdc4e50feb07b05e5"
+      },
+      "00BOOTPCDS.SYS": {
+        "bytes": 768,
+        "sha256": "cfc4438e0aeb7753b9f704e55e0820e128deb458b8554aef56409449619e0650"
+      },
+      "00BOOTWIN.SYS": {
+        "bytes": 1920,
+        "sha256": "de44d1a92f18e86178f64de5116410919de0eab17a84d7fb8a8db67dc930e9b1"
+      },
+      "00CLDIR.CMD": {
+        "bytes": 896,
+        "sha256": "aabe9c3f37cd14c248c329449420b841a09ae5ccdf2065b6fdf8bce0ad0443fc"
+      },
+      "00CPM.H86": {
+        "bytes": 22144,
+        "sha256": "c3fb0769b71240a8694b4c195a46cde07e3d8128851fdb0efdbf47c9d8d246b1"
+      },
+      "00DDT86.CMD": {
+        "bytes": 13952,
+        "sha256": "e7074a29b98b37349b6e20617682bd5d402ccae641fc1974ff6610f6f35b0e36"
+      },
+      "00DISKUTIL.CMD": {
+        "bytes": 20096,
+        "sha256": "7ec029cf5f4748ab85ee8fcb0b5c83af141cbf9d667d73296d7cb935d4f5f852"
+      },
+      "00DISKUTL.CMD": {
+        "bytes": 19584,
+        "sha256": "82008874d76d329574b7533ab128b23ae70e27e264fd3388f25bfa6b4809a252"
+      },
+      "00ED.CMD": {
+        "bytes": 9216,
+        "sha256": "b41cc4ad209e9fed33d00fac0d23b3730568e989652d936bd54f7a1978ef16c0"
+      },
+      "00GENCMD.CMD": {
+        "bytes": 5504,
+        "sha256": "91da6821ef3f1b159bb528b894547822be66de0413a62fc1608630dcec7d09ef"
+      },
+      "00HELP.CMD": {
+        "bytes": 6656,
+        "sha256": "af8452d5a81cacc3779cae77dcc5136bb35721f1f921d21dfad2ad3467e7a0f8"
+      },
+      "00HELP.HLP": {
+        "bytes": 23424,
+        "sha256": "98e95b2d69d50b76c0f28cec54620bd1b35373601050f2d74958feb223ba4bcc"
+      },
+      "00PD.CMD": {
+        "bytes": 1792,
+        "sha256": "ebc77926d03015e1f9262029c5821735fccf3cd91fd59c41857438419d82882f"
+      },
+      "00PIP.CMD": {
+        "bytes": 7552,
+        "sha256": "188dad4ee2dc8682956b74bdb676fd720f882363ba295c42d346cb6874b28d6f"
+      },
+      "00STAT.CMD": {
+        "bytes": 9344,
+        "sha256": "55df679fe5b2ff52b5fba7366f81dc37fa2a11fd6a6bfe1de9afbc02c1b93eb5"
+      },
+      "00SUBMIT.CMD": {
+        "bytes": 3968,
+        "sha256": "39dae12ecfd20ccf4ffe1706dd7f8d6063ed890c2c224ca2da6ed74bc46c6d61"
+      },
+      "00SYS.CMD": {
+        "bytes": 15488,
+        "sha256": "5fedabd229954867c19875bc731c9d9f16ef0a404b31805f78bdfcd69fe56fc7"
+      },
+      "00TOD.CMD": {
+        "bytes": 2688,
+        "sha256": "71ca4a62b12594a5d78cf5caaf823181b4fd9e1bfb3b82fc04badddf3a822516"
+      },
+      "00WCPM.SYS": {
+        "bytes": 24704,
+        "sha256": "98289c29fb3f434e49722411c033885fdd6d4d03213a41b9c38049acfe7a9c7b"
+      },
+      "00WINSTALL.SUB": {
+        "bytes": 128,
+        "sha256": "fb1db5c344927636ad662c193825059d3aa3371d451f4cee30833047076e1679"
+      },
+      "00WRTLDR.CMD": {
+        "bytes": 14080,
+        "sha256": "d51f9f1d927fc649e3d695e9055ca7fcb0d307897748657ff826f5b04529dfde"
+      },
+      "15CPM.SYS": {
+        "bytes": 24704,
+        "sha256": "51b97411cb37f4a431a2e209c686f9627c7eacf539554d1af75645296e411c06"
+      }
+    },
+    "raw": {
+      "00ASM86.CMD": {
+        "bytes": 26240,
+        "sha256": "81d433825956d150b6a6bca1b3e2284dde5f81f66c78ad57c942a8920473541c"
+      },
+      "00ASSIGN.CMD": {
+        "bytes": 25216,
+        "sha256": "e784b57972f399c0e76c530c68bf2bf9665813a0dbcad05fdc4e50feb07b05e5"
+      },
+      "00BOOTPCDS.SYS": {
+        "bytes": 768,
+        "sha256": "cfc4438e0aeb7753b9f704e55e0820e128deb458b8554aef56409449619e0650"
+      },
+      "00BOOTWIN.SYS": {
+        "bytes": 1920,
+        "sha256": "de44d1a92f18e86178f64de5116410919de0eab17a84d7fb8a8db67dc930e9b1"
+      },
+      "00CLDIR.CMD": {
+        "bytes": 896,
+        "sha256": "aabe9c3f37cd14c248c329449420b841a09ae5ccdf2065b6fdf8bce0ad0443fc"
+      },
+      "00CPM.H86": {
+        "bytes": 22144,
+        "sha256": "c3fb0769b71240a8694b4c195a46cde07e3d8128851fdb0efdbf47c9d8d246b1"
+      },
+      "00DDT86.CMD": {
+        "bytes": 13952,
+        "sha256": "e7074a29b98b37349b6e20617682bd5d402ccae641fc1974ff6610f6f35b0e36"
+      },
+      "00DISKUTIL.CMD": {
+        "bytes": 20096,
+        "sha256": "7ec029cf5f4748ab85ee8fcb0b5c83af141cbf9d667d73296d7cb935d4f5f852"
+      },
+      "00DISKUTL.CMD": {
+        "bytes": 19584,
+        "sha256": "82008874d76d329574b7533ab128b23ae70e27e264fd3388f25bfa6b4809a252"
+      },
+      "00ED.CMD": {
+        "bytes": 9216,
+        "sha256": "b41cc4ad209e9fed33d00fac0d23b3730568e989652d936bd54f7a1978ef16c0"
+      },
+      "00GENCMD.CMD": {
+        "bytes": 5504,
+        "sha256": "91da6821ef3f1b159bb528b894547822be66de0413a62fc1608630dcec7d09ef"
+      },
+      "00HELP.CMD": {
+        "bytes": 6656,
+        "sha256": "af8452d5a81cacc3779cae77dcc5136bb35721f1f921d21dfad2ad3467e7a0f8"
+      },
+      "00HELP.HLP": {
+        "bytes": 23424,
+        "sha256": "98e95b2d69d50b76c0f28cec54620bd1b35373601050f2d74958feb223ba4bcc"
+      },
+      "00PD.CMD": {
+        "bytes": 1792,
+        "sha256": "ebc77926d03015e1f9262029c5821735fccf3cd91fd59c41857438419d82882f"
+      },
+      "00PIP.CMD": {
+        "bytes": 7552,
+        "sha256": "188dad4ee2dc8682956b74bdb676fd720f882363ba295c42d346cb6874b28d6f"
+      },
+      "00STAT.CMD": {
+        "bytes": 9344,
+        "sha256": "55df679fe5b2ff52b5fba7366f81dc37fa2a11fd6a6bfe1de9afbc02c1b93eb5"
+      },
+      "00SUBMIT.CMD": {
+        "bytes": 3968,
+        "sha256": "39dae12ecfd20ccf4ffe1706dd7f8d6063ed890c2c224ca2da6ed74bc46c6d61"
+      },
+      "00SYS.CMD": {
+        "bytes": 15488,
+        "sha256": "5fedabd229954867c19875bc731c9d9f16ef0a404b31805f78bdfcd69fe56fc7"
+      },
+      "00TOD.CMD": {
+        "bytes": 2688,
+        "sha256": "71ca4a62b12594a5d78cf5caaf823181b4fd9e1bfb3b82fc04badddf3a822516"
+      },
+      "00WCPM.SYS": {
+        "bytes": 24704,
+        "sha256": "98289c29fb3f434e49722411c033885fdd6d4d03213a41b9c38049acfe7a9c7b"
+      },
+      "00WINSTALL.SUB": {
+        "bytes": 128,
+        "sha256": "fb1db5c344927636ad662c193825059d3aa3371d451f4cee30833047076e1679"
+      },
+      "00WRTLDR.CMD": {
+        "bytes": 14080,
+        "sha256": "d51f9f1d927fc649e3d695e9055ca7fcb0d307897748657ff826f5b04529dfde"
+      },
+      "15CPM.SYS": {
+        "bytes": 24704,
+        "sha256": "51b97411cb37f4a431a2e209c686f9627c7eacf539554d1af75645296e411c06"
+      }
+    }
+  },
+  "normalized_sha256": "969d5a83f83ab389e659aeeb2113c550c8f193819cf5aa6759b2770622449d29",
+  "originals_unchanged": true,
+  "independent_oracle": "IMDU per-head RAW + cpmtools cpmcp",
+  "side_order": "side_major",
+  "reserved_logical_tracks": 1
+}
