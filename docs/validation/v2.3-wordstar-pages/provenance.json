@@ -1,0 +1,21 @@
+{
+  "platform": "macOS ARM64",
+  "qt": "6.12.0",
+  "source_revision": "6ed4ba1-modified",
+  "preview": "/tmp/CPMWorkbenchV23WordStarPagesPreview3.app",
+  "source_companion": "/tmp/CPMWorkbenchV23WordStarPagesPreview3-source.tar.gz",
+  "source_sha256": {
+    "prototype/src/wordstar_pages.cpp": "d7e3524d1f59628236ebe6d61cdd56c2c40373c046131fa429e4b11c78b6b6a1",
+    "prototype/src/wordstar_pages.h": "540572daa27d8b46c9f65edafe619a2da777919e9d64ba99adcf044aa35ce1ff",
+    "prototype/src/wordstar_preview.h": "8348883f9dbc33ab760bdd68c91072a7537ecc424a202bdbfb7d736cdfa6682d",
+    "prototype/src/window.cpp": "84d7d22e99f61c20bfa445c8cbc8208e51b85c9910f27ded7501c78a46dc0cb1",
+    "prototype/tests/gui_check.cpp": "8ba061ec8ca06085f1bf0ab3c7a2009a2e2f7a72bc390c8bf6b6b30811418ca7",
+    "prototype/CMakeLists.txt": "50226f786d7af1baa411fcc74702a1c9b6a7ac33ef288d6bcd535b28d5f9f0fa",
+    "experiments/wordstar-pages/renderer.cpp": "0d6b92f44f2e1e724054df64b80ed0c350d4790ded90ba3a2f4c1ac81264dd61",
+    "experiments/wordstar-pages/prepare.py": "b299bbbf79fdb16e4bc85a1c3d9dd552d6c9be47f36ad12a4f9b7bedfd475ea9",
+    "experiments/wordstar-pages/check.py": "e0a2ce3bdada8f3d8ad711b65dc32f737c17d6aed5f86e4fbdd6d0f189a6d9cd",
+    "experiments/wordstar-pages/dependencies.json": "8f2ac8a02bcdca362085557f18c48a00ffde4fa697adf5d1749d3c8a92e61216"
+  },
+  "bundled_renderer_sha256": "31903963fa3a12a4f50b02ee86de076a3c422d0a4bb5ce56665ec6a4de2f80c4",
+  "native_observation": "Launched the exact bundle, opened PRINT.TST, clicked WordStar pages, and inspected the native page window. Correct bold/body emphasis, subscript baseline, pitch examples and absence of literal header commands were visible. Left the page window open."
+}

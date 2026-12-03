@@ -4,6 +4,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "investigation_dialog.h"
 #include "physical_comparison.h"
+#include "wordstar_preview.h"
+#include "wordstar_pages.h"
+#include <QStackedWidget>
+#include <QTextCursor>
+#include <QTextCharFormat>
 #include "window.h"
 #include "disk_format_editor.h"
 #include "format_diagnostics.h"
@@ -1680,6 +1685,7 @@ public:
     std::function<void()> viewportResized;
     bool hex = false;
     bool highBit = false;
+    bool wordStar = false;
 protected:
     bool viewportEvent(QEvent *event) override {
         const auto handled = QPlainTextEdit::viewportEvent(event);
@@ -1921,7 +1927,9 @@ void Window::showPreview(QByteArray bytes, QByteArray decoded, const QJsonObject
     viewer->setObjectName("filePreviewText");
     viewer->setReadOnly(true);
     viewer->setFont(QFontDatabase::systemFont(QFontDatabase::FixedFont));
-    layout->addWidget(viewer);
+    auto *views=new QStackedWidget(dialog);views->setObjectName("previewViews");
+    views->addWidget(viewer);layout->addWidget(views);
+    auto pagePanel=std::make_shared<QPointer<QWidget>>();
 
     auto *buttons = new QDialogButtonBox(QDialogButtonBox::Close);
     auto *mode = new QPushButton("TEXT/hex (T)");
@@ -1935,6 +1943,38 @@ void Window::showPreview(QByteArray bytes, QByteArray decoded, const QJsonObject
     auto *controls = new QHBoxLayout;
     controls->addWidget(mode);
     controls->addWidget(highBit);
+    auto *wordStar = new QPushButton("WordStar: OFF (W)");
+    wordStar->setObjectName("previewWordStar");
+    wordStar->setCheckable(true);
+    wordStar->setAutoDefault(false);
+    wordStar->setToolTip("Show read-only WordStar pages. Turn off to inspect plain text controls.");
+    controls->addWidget(wordStar);
+    auto *zoomControls = new QHBoxLayout;
+    zoomControls->addStretch();
+    layout->insertLayout(layout->indexOf(views), zoomControls);
+    auto *zoomOut = new QPushButton("−");
+    auto *zoomReset = new QPushButton("100%");
+    auto *zoomIn = new QPushButton("+");
+    zoomOut->setObjectName("previewZoomOut"); zoomReset->setObjectName("previewZoomReset"); zoomIn->setObjectName("previewZoomIn");
+    zoomOut->setAccessibleName("Zoom out"); zoomIn->setAccessibleName("Zoom in"); zoomReset->setAccessibleName("Reset zoom");
+    zoomReset->setToolTip("Reset viewer zoom to 100%");
+    for (auto *button : {zoomOut, zoomReset, zoomIn}) { button->setAutoDefault(false); zoomControls->addWidget(button); }
+    const QFont baseFont = viewer->font();
+    const auto setZoom = [=](int percent) {
+        percent = qBound(50, percent, 250);
+        QFont font = baseFont;
+        const qreal baseSize = baseFont.pointSizeF() > 0 ? baseFont.pointSizeF() : 12;
+        font.setPointSizeF(baseSize * percent / 100.0);
+        viewer->setFont(font);
+        viewer->setProperty("previewZoomPercent", percent);
+        zoomReset->setText(QString::number(percent) + "%");
+        zoomOut->setEnabled(percent > 50); zoomIn->setEnabled(percent < 250);
+    };
+    setZoom(100);
+    connect(zoomOut, &QPushButton::clicked, dialog, [=] { setZoom(viewer->property("previewZoomPercent").toInt() - 25); });
+    connect(zoomIn, &QPushButton::clicked, dialog, [=] { setZoom(viewer->property("previewZoomPercent").toInt() + 25); });
+    connect(zoomReset, &QPushButton::clicked, dialog, [=] { setZoom(100); });
+
     QComboBox *stream = nullptr;
     if (!decoded.isNull()) {
         stream = new QComboBox;
@@ -2009,6 +2049,7 @@ void Window::showPreview(QByteArray bytes, QByteArray decoded, const QJsonObject
             if (position) text += '\n';
             text += hexRow(bytes, position, next);
         }
+        viewer->setCurrentCharFormat(QTextCharFormat{});
         viewer->setPlainText(text);
         viewer->verticalScrollBar()->setValue(offset / next);
     };
@@ -2018,19 +2059,59 @@ void Window::showPreview(QByteArray bytes, QByteArray decoded, const QJsonObject
     };
     const auto renderText = [viewer, activeBytes, truncated, textNotice] {
         QString notice;
-        viewer->setPlainText(previewText(activeBytes(), truncated, viewer->highBit, nullptr, &notice));
+        viewer->setCurrentCharFormat(QTextCharFormat{});
+        if (viewer->wordStar) {
+            const auto document = WordStarPreview::decode(activeBytes());
+            viewer->setPlainText(document.text);
+            for (const auto &span : document.spans) {
+                QTextCursor cursor(viewer->document());
+                cursor.setPosition(span.start);
+                cursor.setPosition(span.start + span.length, QTextCursor::KeepAnchor);
+                QTextCharFormat format;
+                format.setFontWeight(span.style & (WordStarPreview::Bold | WordStarPreview::DoubleStrike) ? QFont::Bold : QFont::Normal);
+                format.setFontStretch(qMax(1, qRound(span.width120 * 100.0 / 12)));
+                format.setFontUnderline(span.style & WordStarPreview::Underline);
+                format.setFontItalic(span.style & WordStarPreview::Italic);
+                format.setFontStrikeOut(span.style & WordStarPreview::Strikeout);
+                format.setVerticalAlignment(span.style & WordStarPreview::Superscript ? QTextCharFormat::AlignSuperScript :
+                    span.style & WordStarPreview::Subscript ? QTextCharFormat::AlignSubScript : QTextCharFormat::AlignNormal);
+                cursor.setCharFormat(format);
+            }
+            notice = "WordStar reading view: basic formatting, character widths and stored line breaks. Other printer and page-layout commands are not applied.";
+            if (document.unsupported) notice += " Unsupported controls are shown as escapes.";
+            if (document.formattingLimited) notice += " The formatting limit was reached; remaining text is shown without emphasis.";
+        } else {
+            viewer->setPlainText(previewText(activeBytes(), truncated, viewer->highBit, nullptr, &notice));
+        }
         textNotice->setText(notice);
         textNotice->setVisible(!notice.isEmpty());
     };
+    connect(wordStar, &QPushButton::toggled, dialog, [=](bool enabled) {
+        const bool pages=enabled && !wordStarPagesRenderer().isEmpty();
+        viewer->wordStar = enabled && !pages;
+        wordStar->setText(enabled ? "WordStar: ON (W)" : "WordStar: OFF (W)");
+        if (enabled) { viewer->setLineWrapMode(QPlainTextEdit::WidgetWidth);viewer->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);viewer->hex=false; mode->setText("TEXT/hex (T)");viewer->highBit = true; highBit->setText("Highbit: ON (7)");resizeTimer->stop(); }
+        highBit->setEnabled(!viewer->hex && !enabled);
+        zoomOut->setVisible(!pages);zoomReset->setVisible(!pages);zoomIn->setVisible(!pages);
+        if(pages){
+            textNotice->hide();
+            if(*pagePanel && (*pagePanel)->property("renderFailed").toBool()){delete pagePanel->data();*pagePanel=nullptr;}
+            if(!*pagePanel){*pagePanel=createWordStarPages(activeBytes(),views);views->addWidget(*pagePanel);}
+            views->setCurrentWidget(*pagePanel);dialog->resize(qMax(dialog->width(),960),860);
+        } else { views->setCurrentWidget(viewer);if(!viewer->hex)renderText(); }
+    });
     connect(highBit, &QPushButton::clicked, dialog, [viewer, highBit, renderText] {
         viewer->highBit = !viewer->highBit;
         highBit->setText(viewer->highBit ? "Highbit: ON (7)" : "Highbit: OFF (7)");
         renderText();
     });
     connect(mode, &QPushButton::clicked, dialog, [=] {
-        const bool hex = viewer->hex = !viewer->hex;
+        const bool wasPages=wordStar->isChecked();
+        if(wasPages) wordStar->setChecked(false);
+        const bool hex = viewer->hex = !wasPages && !viewer->hex;
         mode->setText(hex ? "text/HEX (T)" : "TEXT/hex (T)");
-        highBit->setEnabled(!hex);
+        highBit->setEnabled(!hex && !viewer->wordStar);
+        wordStar->setEnabled(true);
         viewer->setLineWrapMode(hex ? QPlainTextEdit::NoWrap : QPlainTextEdit::WidgetWidth);
         viewer->setVerticalScrollBarPolicy(hex ? Qt::ScrollBarAlwaysOn : Qt::ScrollBarAsNeeded);
         if (hex) { textNotice->hide(); resizeTimer->start(0); }
@@ -2040,10 +2121,14 @@ void Window::showPreview(QByteArray bytes, QByteArray decoded, const QJsonObject
             renderText();
         }
     });
-    for (const auto &[key, button] : {std::pair{Qt::Key_T, mode}, std::pair{Qt::Key_7, highBit}})
+    for (const auto &[key, button] : {std::pair{Qt::Key_T, mode}, std::pair{Qt::Key_7, highBit}, std::pair{Qt::Key_W, wordStar}})
         connect(new QShortcut(QKeySequence(key), dialog), &QShortcut::activated, button, &QPushButton::click);
     connect(new QShortcut(QKeySequence(Qt::Key_Q), dialog), &QShortcut::activated, dialog, &QDialog::close);
     if (stream) connect(stream, &QComboBox::currentIndexChanged, dialog, [=] {
+        const bool wasPages=wordStar->isChecked();
+        if(wasPages)wordStar->setChecked(false);
+        if(*pagePanel){delete pagePanel->data();*pagePanel=nullptr;}
+        if(wasPages){wordStar->setChecked(true);return;}
         if (viewer->hex) {
             viewer->setProperty("hexWidth", 0);
             resizeTimer->start(0);
@@ -2059,7 +2144,9 @@ void Window::showPreview(QByteArray bytes, QByteArray decoded, const QJsonObject
         previewText(activeBytes(), truncated, true, &foldedBinary);
         highBitText = !foldedBinary;
     }
-    if (highBitText) highBit->click();
+    if ((!wordStarPagesRenderer().isEmpty() && !truncated && recognizesWordStarPages(activeBytes())) ||
+        (!encodingNotice.isEmpty() && WordStarPreview::recognizes(activeBytes()))) wordStar->setChecked(true);
+    else if (highBitText) highBit->click();
     else if (binary) mode->click();
     else renderText();
     viewer->setFocus();

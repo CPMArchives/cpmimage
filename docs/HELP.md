@@ -15,7 +15,6 @@ Enter the sector size, track groups, and sectors per track as cpmtools should se
 Use **Validate** to check the definition and **Check against image** to test it against a specific image. Use **Save definition** to add or update the entry in the picker, or **Export diskdefs…** to write a standalone file. To apply a changed definition to an open image, reopen it with the updated entry.
 
 The editor continues to read compatible existing mapping sidecars. Opening, checking, or exporting from an image preserves those sidecars. Use **Preview mapping conversion…** to compare an existing sidecar with the proposed strict form. Confirm the replacement only after reviewing supplied defaults and any metadata that would be removed.
-
 ## Browse and export files
 
 Select a numbered user area or choose **All** to browse across user areas. The **User** column identifies each file's area in that view. A CP/M record holds 128 bytes. The logical byte count can include padding from the original import.
@@ -29,6 +28,16 @@ Open an **LBR** or **ARK** to see its members and sizes. Use **Up** and **Down**
 Choose **File → Export…**, click the Export toolbar icon, or press **X** while either pane has focus. With the file list active, Export copies only the selected files. With the User areas sidebar active, Export copies the selected area into its numbered folder. Select **All** in the sidebar to export all populated areas into separate numbered folders. Use **Tab** or **Shift+Tab** to switch panes without changing the selections.
 
 In the batch export review, check each file you want converted to text. Conversion changes CRLF to LF and stops at the first Ctrl-Z marker. Unchecked files retain their stored bytes.
+
+### WordStar documents
+
+Classic CP/M WordStar documents are recognized from their stored text and formatting markers, rather than their filename alone. They open with **WordStar ON** and readable high-bit text. The reading view supports bold, double strike (shown bold), underline, italics, strikeout, superscript and subscript. Soft spaces become spaces, stored line breaks are retained, and form feeds appear as **[Page break]**. Recognized `.CW` command lines set character width and are hidden in WordStar mode. Recognized `.UL ON/OFF` lines are also hidden and control whether underline extends across spaces; inline underline controls still turn underlining on and off. Alternate (`01h`) and normal (`0Eh`) pitch controls select their respective widths; text height stays unchanged. Width is approximated on screen rather than calibrated to a physical printer. Other printer and page-layout commands remain visible; unsupported controls remain visible as escapes. The optional page renderer also recognizes later WordStar headers.
+
+Use **−**, **+** and the percentage reset button to zoom the viewer from 50% to 250%. Zoom changes text size while retaining relative WordStar character widths and emphasis.
+
+In previews with the optional page renderer, **WordStar ON** displays read-only pages inside the same viewer. Recognized classic and later WordStar documents open in this mode automatically. Page zoom and **Rendering details…** are available above the pages. Page text is displayed as images; switch to Text to select and copy raw readable text. WordStar can be attempted for any file, including from Hex. If rendering fails or is cancelled, the viewer explains the result and Text and Hex remain available.
+
+Press **W** or click **WordStar** to switch between the formatted reading view and ordinary Text. Highbit stays on when leaving WordStar mode; **7** then lets you inspect the unmasked text. **T** leaves pages for Text; subsequent presses switch between Text and original Hex bytes. Formatting affects the display and copied readable text, never the file or exported bytes.
 
 ## Edit and save an image
 

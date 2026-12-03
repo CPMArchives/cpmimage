@@ -1,0 +1,16 @@
+[
+  {
+    "name": "SMCP/M.DOC",
+    "bytes": 24320,
+    "sha256": "f3d97c52be56d87a22307cbafcde55f9d14ccbf244d9b2c5cdb4ca17ecb3e98c",
+    "soft_returns": 226,
+    "soft_spaces": 2245
+  },
+  {
+    "name": "PRINT.TST",
+    "bytes": 4224,
+    "sha256": "2ba1b35a301cff62aeadda9a2833de0c8dfdc86fdf622601ea86c9823b24bf18",
+    "soft_returns": 26,
+    "soft_spaces": 95
+  }
+]

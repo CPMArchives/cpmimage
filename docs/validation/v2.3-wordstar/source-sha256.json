@@ -1,0 +1,5 @@
+{
+  "prototype/src/window.cpp": "a09e11cf3a422fb32e2b0bc57a3a5f25e315c201ead09c6f03422f08ab6df453",
+  "prototype/src/wordstar_preview.h": "08f5983394c8878c0915426d78ce8dbbc7941cf9a6f2e6174f43b1c8d70d5cc8",
+  "prototype/tests/gui_check.cpp": "2e32956deaee34b3ed769f906803c8d0ac945e70cb23439a5eea2ed0a720b742"
+}
