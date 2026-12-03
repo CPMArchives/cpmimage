@@ -1,0 +1,7 @@
+{
+  "prototype/src/physical_comparison.h": "3defcdcddd47a35232fe6c66716c40885cc208672e2b2fc37c6754ecc1656c8a",
+  "prototype/src/physical_disk_inspector.h": "b3f46b00da9573e14ecaa2a406a5436bfb92d12951a873374670cae15dbfbf20",
+  "prototype/tests/gui_check.cpp": "f58126bebc5a6246b522fa26be04c6b4b092a8ae95e34fe7be5822fad5131419",
+  "prototype/physical_comparison.py": "63d3c949523a78d1685bb4917b059cb822558e90d4d458a2a8989005d8b56269",
+  "prototype/broker.py": "c582fa3b408484dc66c404b961c241806818b04d618b4416f95156ca0aca977a"
+}

@@ -380,20 +380,67 @@ private slots:
         QTemporaryDir temp;const auto root=qEnvironmentVariable("CPMIMAGE_ROOT");
         Window window(root,qEnvironmentVariable("CPMIMAGE_PYTHON","python3"),qEnvironmentVariable("CPMIMAGE_HELPER"),30000,2000,{},temp.filePath("settings.ini"));window.show();
         QSignalSpy done(&window,&Window::completed);window.openImage(root+"/fixtures/ibm3740-independent.raw","ibm-3740","raw");QVERIFY(done.wait(15000));QVERIFY(done.takeFirst()[0].toBool());
-        QByteArray left("IMD 1.18: synthetic GUI fixture\x1a");left+=QByteArray::fromHex("0500000100010241");auto right=left;right[right.size()-1]='Z';
+        QByteArray left("IMD 1.18: synthetic GUI fixture\x1a");left+=QByteArray::fromHex("05000001000102410501000100020242");auto right=left;right[right.size()-1]='Z';
         const auto a=temp.filePath("left.IMD"),b=temp.filePath("right.IMD");for(auto pair:{qMakePair(a,left),qMakePair(b,right)}){QFile f(pair.first);QVERIFY(f.open(QIODevice::WriteOnly));f.write(pair.second);}
         auto *action=window.findChild<QAction *>("physicalCompareAction");QVERIFY(action);action->trigger();
         auto *dialog=window.findChild<QDialog *>("physicalComparison");QVERIFY(dialog);
         dialog->findChild<QLineEdit *>("physicalLeft")->setText(a);dialog->findChild<QLineEdit *>("physicalRight")->setText(b);
         dialog->findChild<QComboBox *>("physicalEvidenceFilter")->setCurrentIndex(1);
         dialog->findChild<QPushButton *>("physicalCompareRun")->click();auto *rows=dialog->findChild<QTableWidget *>("physicalComparisonRows");
-        QTRY_COMPARE_WITH_TIMEOUT(rows->rowCount(),2,15000);QCOMPARE(rows->item(1,3)->text(),QString("Different evidence"));rows->selectRow(1);
+        QTRY_COMPARE_WITH_TIMEOUT(rows->rowCount(),4,15000);QCOMPARE(rows->item(3,3)->text(),QString("Different evidence"));rows->selectRow(3);
+        QVERIFY(dialog->findChild<QLineEdit *>("physicalLeft")->isHidden());
+        QCOMPARE(dialog->findChild<QLabel *>("physicalCaptureAFilename")->text(),QString("left.IMD"));
+        QVERIFY(dialog->findChild<QLabel *>("physicalCaptureAFilename")->font().bold());
+        QVERIFY(!dialog->findChild<QLabel *>("physicalCaptureAHeading")->font().bold());
         QVERIFY(dialog->findChild<QPlainTextEdit *>("physicalComparisonDetails")->isHidden());
-        QVERIFY(dialog->findChild<QLabel *>("physicalComparisonExplanation")->text().contains("which copy is correct"));
-        QPushButton *inspect=nullptr;for(auto *button:dialog->findChildren<QPushButton *>())if(button->text()=="Inspect right capture…")inspect=button;QVERIFY(inspect);inspect->click();
-        QTRY_VERIFY_WITH_TIMEOUT(dialog->findChild<QDialog *>("physicalObservationInspector"),15000);
-        auto *inspector=dialog->findChild<QDialog *>("physicalObservationInspector");QVERIFY(inspector->findChild<QPlainTextEdit *>()->toPlainText().contains("5a"));
+        QVERIFY(dialog->findChild<QLabel *>("physicalComparisonExplanation")->toolTip().contains("which copy is correct"));
+        auto *leftBytes=dialog->findChild<QPlainTextEdit *>("physicalLeftBytes");
+        auto *rightBytes=dialog->findChild<QPlainTextEdit *>("physicalRightBytes");QVERIFY(leftBytes && rightBytes);
+        QTRY_VERIFY_WITH_TIMEOUT(leftBytes->toPlainText().contains("42"),15000);
+        QTRY_VERIFY_WITH_TIMEOUT(rightBytes->toPlainText().contains("5a"),15000);
+        QCOMPARE(leftBytes->extraSelections().size(),128);QCOMPARE(rightBytes->extraSelections().size(),128);
+        QCOMPARE(leftBytes->extraSelections().first().cursor.selectedText(),QString("42"));
+        auto *fit=dialog->findChild<QCheckBox *>("physicalFitBytes");QVERIFY(fit && fit->isChecked());
+        QTRY_COMPARE(leftBytes->font(),rightBytes->font());
+        const auto originalBytes=leftBytes->toPlainText();
+        dialog->resize(1600,950);QCoreApplication::processEvents();QCoreApplication::processEvents();
+        const auto largerSize=leftBytes->font().pointSizeF();
+        dialog->resize(1000,700);QCoreApplication::processEvents();QCoreApplication::processEvents();
+        QTRY_VERIFY(leftBytes->font().pointSizeF()<largerSize);
+        QVERIFY(leftBytes->font().pointSizeF()>=9);QCOMPARE(leftBytes->font(),rightBytes->font());
+        QCOMPARE(leftBytes->toPlainText(),originalBytes);
+        fit->setChecked(false);QTRY_COMPARE(leftBytes->font(),QFontDatabase::systemFont(QFontDatabase::FixedFont));
+        fit->setChecked(true);QCoreApplication::processEvents();QCoreApplication::processEvents();
+        if(!qEnvironmentVariable("CPMWB_COMPARISON_CAPTURE").isEmpty())QVERIFY(dialog->grab().save(qEnvironmentVariable("CPMWB_COMPARISON_CAPTURE")+"-bytes.png"));
+        QVERIFY(dialog->findChildren<QDialog *>("physicalObservationInspector").isEmpty());
+        QVERIFY(leftBytes->mapToGlobal(QPoint()).x()<rightBytes->mapToGlobal(QPoint()).x());
+        dialog->resize(1100,700);
+        dialog->findChild<QPushButton *>("physicalCompareDisks")->click();
+        QTRY_COMPARE_WITH_TIMEOUT(dialog->findChildren<QDialog *>("physicalDiskInspector").size(),2,15000);
+        auto *leftFull=dialog->findChild<QWidget *>("physicalLeftPane")->findChild<QDialog *>("physicalDiskInspector");
+        auto *rightFull=dialog->findChild<QWidget *>("physicalRightPane")->findChild<QDialog *>("physicalDiskInspector");QVERIFY(leftFull && rightFull);
+        QVERIFY(!leftFull->isWindow());QVERIFY(!rightFull->isWindow());
+        for(auto *full:{leftFull,rightFull}){
+            QVERIFY(full->findChild<QWidget *>("physicalDiskMetadata")->isHidden());
+            QVERIFY(full->findChild<QTableWidget *>("physicalDiskSectors")->height()>=150);
+        }
+        for(auto *full:{leftFull,rightFull}){
+            QTRY_COMPARE_WITH_TIMEOUT(full->findChild<QTableWidget *>("physicalDiskSectors")->rowCount(),1,15000);
+            QCOMPARE(full->findChild<QComboBox *>("physicalDiskTrack")->currentIndex(),1);
+            QCOMPARE(full->findChild<QTableWidget *>("physicalDiskSectors")->selectionModel()->selectedRows().size(),1);
+        }
+        QVERIFY(leftFull->findChild<QLabel *>("physicalDiskSource")->text().contains("left.IMD"));
+        QVERIFY(rightFull->findChild<QLabel *>("physicalDiskSource")->text().contains("right.IMD"));
+        if(!qEnvironmentVariable("CPMWB_COMPARISON_CAPTURE").isEmpty())QVERIFY(dialog->grab().save(qEnvironmentVariable("CPMWB_COMPARISON_CAPTURE")+"-disk.png"));
+        leftFull->findChild<QPushButton *>("viewSectorHex")->click();
+        QTRY_VERIFY_WITH_TIMEOUT(dialog->findChild<QWidget *>("physicalLeftPane")->findChild<QPlainTextEdit *>(),15000);
+        QTRY_VERIFY_WITH_TIMEOUT(dialog->findChild<QWidget *>("physicalLeftPane")->findChild<QPlainTextEdit *>()->toPlainText().contains("42"),15000);
+        dialog->findChild<QPushButton *>("physicalCompareBytes")->click();
+        rows->selectRow(1);
+        QTRY_VERIFY_WITH_TIMEOUT(dialog->findChild<QPlainTextEdit *>("physicalRightBytes")->toPlainText().contains("41"),15000);
+        QCOMPARE(dialog->findChild<QPlainTextEdit *>("physicalLeftBytes")->extraSelections().size(),0);
         QFile unchanged(a);QVERIFY(unchanged.open(QIODevice::ReadOnly));QCOMPARE(unchanged.readAll(),left);QCOMPARE(window.entryCount(),1);
+        QFile unchangedRight(b);QVERIFY(unchangedRight.open(QIODevice::ReadOnly));QCOMPARE(unchangedRight.readAll(),right);QVERIFY(!window.windowTitle().endsWith('*'));
     }
 
     void guidedInvestigationKeepsCandidatesAsHypotheses() {

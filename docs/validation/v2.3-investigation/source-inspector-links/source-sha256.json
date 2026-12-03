@@ -1,0 +1,9 @@
+{
+  "prototype/broker.py": "e4c062c593141f1e0b05660f79b84a6eb1c6183bdfa5724647bac0292e2f8ac7",
+  "prototype/physical_comparison.py": "3b6036b507771fbc28512737450ff95d9ed70908756eb846c87cb251e9b80fc8",
+  "prototype/src/physical_comparison.h": "5e277b049dad63e9be3f85f304f1b779d7b6adb66dab9c340db969f1c4f75c04",
+  "prototype/src/physical_disk_inspector.h": "5db3d60c259c962f364f88c0e8781bcfba4c2c8bc3f62f97f8de0c80b8821db2",
+  "prototype/src/window.cpp": "62139a77c829417618a81e3f89480ccd3597624aa1afadc61beb7197b6bab886",
+  "prototype/tests/physical_comparison_check.py": "3e7165460ac5c055f056f6024b30fb65b4d8d4cf12860a5437ae7b18c0657b25",
+  "prototype/tests/gui_check.cpp": "cb0decb4e80d14953cf3ed189b375a2018fe0ded74afc4ad4583176b074d4642"
+}
