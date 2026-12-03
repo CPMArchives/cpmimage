@@ -2560,7 +2560,9 @@ private slots:
                 auto *list=dialog->findChild<QListWidget *>("formatPickerList");
                 auto *findings=dialog->findChild<QPlainTextEdit *>("formatPickerDiagnostics");
                 weak=list && list->count()==1 && list->item(0)->text().contains("Weak match") && findings->toPlainText().contains("does not identify");
-                stage=1; dialog->reject();
+                stage=1; dialog->accept();
+            } else if(stage==1 && dialog->windowTitle()=="Choose disk format") {
+                stage=6; dialog->reject();
             } else if(stage==2 && dialog->windowTitle()=="Choose disk format") {
                 stage=3; auto *button=dialog->findChild<QPushButton *>("formatPickerRawLayouts"); QTimer::singleShot(0,button,&QPushButton::click);
             } else if(stage==3 && dialog->objectName()=="rawLayoutHypothesis") {
@@ -2578,6 +2580,7 @@ private slots:
             }
         }); poll.start(20);
         window.inspectImage(path); QVERIFY(done.wait(30000)); QVERIFY(weak); done.clear();
+        window.inspectImage(path); QVERIFY(done.wait(30000)); QCOMPARE(stage,6); done.clear();
         QByteArray logical(8192,char(0xe5)); QByteArray entry(32,char(0));
         entry.replace(1,11,"TEST    BIN"); entry[15]=1; entry[16]=1;
         logical.replace(2048,32,entry); logical.replace(3072,128,QByteArray(128,'X'));

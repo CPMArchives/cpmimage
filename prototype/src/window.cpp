@@ -3605,7 +3605,14 @@ void Window::readReply() {
             return;
         }
         const auto record = settings->value(associationKey(requestedImage, activeCatalogue)).toStringList();
-        if (record.size() == 4 && record[0] == inspectedHash && record[3] == inspectedContainer) {
+        bool savedChoiceIsEmpty = false;
+        for (const auto &value : result["candidates"].toArray()) {
+            const auto candidate = value.toObject();
+            if (record.size() == 4 && candidate["id"].toString() == record[1] &&
+                candidate["evaluation"].toObject()["directory"].toObject()["entries"].toInt(-1) == 0)
+                savedChoiceIsEmpty = true;
+        }
+        if (!savedChoiceIsEmpty && record.size() == 4 && record[0] == inspectedHash && record[3] == inspectedContainer) {
             for (const auto &value : catalogueRows) {
                 auto row = value.toObject();
                 if (row["id"].toString() == record[1] && row["definition_sha256"].toString() == record[2]) {
