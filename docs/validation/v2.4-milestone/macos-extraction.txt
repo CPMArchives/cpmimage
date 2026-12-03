@@ -1,0 +1,6 @@
+test_both_heads_and_all_reference_files (__main__.MilestoneCheck) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.063s
+
+OK

@@ -1,0 +1,122 @@
+[
+  {
+    "source": "MILST-1.IMD",
+    "source_sha256": "d9ac8b236595d60ebacda16f400764f5569dce249b2560feac05e39ebffa318c",
+    "source_bytes": 91489,
+    "cylinders": 40,
+    "heads": 2,
+    "side0": {
+      "mode": 2,
+      "sector_bytes": 256,
+      "sectors_per_track": 10,
+      "raw_sha256": "d5187ceb98fd0f176a7a512efbbb26e8690d9b7a9cc79deacfd869237c311e78"
+    },
+    "side1": {
+      "mode": 5,
+      "sector_bytes": 512,
+      "sectors_per_track": 9,
+      "raw_sha256": "af8b526be56d485af43929a5a4e925886efd6e2364cad558ab9a632d1391b55d",
+      "byte_counts": {
+        "0": 48,
+        "246": 184272
+      }
+    },
+    "files": [
+      {
+        "name": "MILESTON.COM",
+        "bytes": 12544,
+        "sha256": "007298438c9fe1fccde37bd361620faf9c898d8c55d3b8a013ba1573eca2bdc4"
+      },
+      {
+        "name": "MILESTON.OVL",
+        "bytes": 74752,
+        "sha256": "95859fa93060cab353154b128a39ee198fea983909a3f3b65bb97b8ae39b20b6"
+      }
+    ]
+  },
+  {
+    "source": "MILSTN-2.IMD",
+    "source_sha256": "4d8f35299df47c9ba509f9f7642b543fa28258a97df71d7207784dbae25dc793",
+    "source_bytes": 16021,
+    "cylinders": 40,
+    "heads": 2,
+    "side0": {
+      "mode": 2,
+      "sector_bytes": 256,
+      "sectors_per_track": 10,
+      "raw_sha256": "002e29603e36814dfecd712088007360f80a4daba636d6291288d58eb1fbf1b0"
+    },
+    "side1": {
+      "mode": 5,
+      "sector_bytes": 512,
+      "sectors_per_track": 9,
+      "raw_sha256": "af8b526be56d485af43929a5a4e925886efd6e2364cad558ab9a632d1391b55d",
+      "byte_counts": {
+        "0": 48,
+        "246": 184272
+      }
+    },
+    "files": [
+      {
+        "name": "EXAMPLE1.DES",
+        "bytes": 512,
+        "sha256": "f8daaa69f8007b31d187520ed398fe70bf66c4b4735e6ae29fda7d8801f5059b"
+      },
+      {
+        "name": "EXAMPLE1.JOB",
+        "bytes": 1024,
+        "sha256": "c746c7fe29a72b16267aca81f0da66ad53b737fd5ade4b7d0912c8d71a4c96db"
+      },
+      {
+        "name": "EXAMPLE2.DES",
+        "bytes": 512,
+        "sha256": "ab4047101895b5bcc029835f99cab68fd7bf0ae0ce93e33c2688038fe43168fd"
+      },
+      {
+        "name": "EXAMPLE2.JOB",
+        "bytes": 1024,
+        "sha256": "4e241fcca953dd7cb1805a8fbf340a08a672e2e4d93b47f0c368b8d547e0413a"
+      },
+      {
+        "name": "EXAMPLE3.DES",
+        "bytes": 512,
+        "sha256": "75f3a61204073b4cabc3b03cd89eb20ad250bc87a232fd357531981bf5d4eb13"
+      },
+      {
+        "name": "EXAMPLE3.JOB",
+        "bytes": 2560,
+        "sha256": "0c058f4b4ac092e570603e0d6a5bbf87cd67de2f95643ddb352d0716754bbece"
+      },
+      {
+        "name": "EXAMPLE4.DES",
+        "bytes": 512,
+        "sha256": "424c806bea461b07dceecfef9351cd8be69a583248f005a5af782ab993244829"
+      },
+      {
+        "name": "EXAMPLE4.JOB",
+        "bytes": 1280,
+        "sha256": "8afbefcb5c89f2fc1aea4765d768de41f57c1c94bce51114975de95b2a5125b9"
+      },
+      {
+        "name": "EXAMPLE5.DES",
+        "bytes": 512,
+        "sha256": "4d21713d6421b067aaa1c69d6a08f7504d6f72e1647019b133659a413ae344a3"
+      },
+      {
+        "name": "EXAMPLE5.JOB",
+        "bytes": 1536,
+        "sha256": "ab98fad6a404f956cff6e718a39daa2a74efde4dcf89e6e744d8c47f9ac6da14"
+      },
+      {
+        "name": "EXAMPLE6.DES",
+        "bytes": 512,
+        "sha256": "bff1400722eebc14dccb19367bdce745947ee970b0d730adc802bdc893c22c07"
+      },
+      {
+        "name": "EXAMPLE6.JOB",
+        "bytes": 512,
+        "sha256": "1357d9e22b1a06b8811addbc5d1b73abb6b3789df789ccb327a934fe96527529"
+      }
+    ]
+  }
+]
