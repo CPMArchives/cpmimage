@@ -1,0 +1,19 @@
+{
+  "status": "PASS",
+  "sha256": "be81d630145061701e6ea79bacf3f68af424d1db8d8e201eae1f77e299e5dca5",
+  "diagnostics": {
+    "architecture": "arm64",
+    "build_date_utc": "2026-12-03T07:11:08Z",
+    "channel": "Release",
+    "commit": "210fa864409ec3c0da093d9f2164a299d76d1361",
+    "compiler": "14.2.0",
+    "complete": true,
+    "helper": "/var/tmp/cpmwb-v23-release/v230-portable-cache/874f180cb68dd770b4e2eeb329375f2ddc78e5b4bf3a87efcbc257f1430addca/bin/../libexec/cpmimage-helper",
+    "notices": "/var/tmp/cpmwb-v23-release/v230-portable-cache/874f180cb68dd770b4e2eeb329375f2ddc78e5b4bf3a87efcbc257f1430addca/bin/../share/licenses/cpmimage",
+    "python": "/var/tmp/cpmwb-v23-release/v230-portable-cache/874f180cb68dd770b4e2eeb329375f2ddc78e5b4bf3a87efcbc257f1430addca/bin/../runtime/bin/python3.13",
+    "qt": "6.12.0",
+    "root": "/var/tmp/cpmwb-v23-release/v230-portable-cache/874f180cb68dd770b4e2eeb329375f2ddc78e5b4bf3a87efcbc257f1430addca/bin/../share/cpmimage",
+    "version": "2.3.0"
+  },
+  "renderer": "/var/tmp/cpmwb-v23-release/v230-portable-cache/874f180cb68dd770b4e2eeb329375f2ddc78e5b4bf3a87efcbc257f1430addca/bin/../bin/cpmimage-wordstar-pages"
+}

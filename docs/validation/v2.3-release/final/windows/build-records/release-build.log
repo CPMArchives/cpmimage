@@ -1,0 +1,76 @@
+RUN ['C:\\CPMImageMSVC\\CMake\\bin\\cmake.exe', '-S', 'C:\\cpmwb-v23-release\\source\\prototype', '-B', 'C:\\cpmwb-v23-release\\build-arm64', '-DCMAKE_PREFIX_PATH=C:\\CPMImageMSVC\\Qt', '-DCPMWB_VERSION=2.3.0', '-DCPMWB_BUILD_CHANNEL=Release', '-DCPMWB_BUILD_COMMIT=210fa864409ec3c0da093d9f2164a299d76d1361', '-G', 'NMake Makefiles', '-DCMAKE_BUILD_TYPE=Release', '-DCMAKE_TRY_COMPILE_CONFIGURATION=Release', '-DCMAKE_C_COMPILER=C:\\CPMImageMSVC\\MSVC\\VC\\Tools\\MSVC\\14.44.35207\\bin\\Hostarm64\\arm64\\cl.exe', '-DCMAKE_CXX_COMPILER=C:\\CPMImageMSVC\\MSVC\\VC\\Tools\\MSVC\\14.44.35207\\bin\\Hostarm64\\arm64\\cl.exe', '-DCMAKE_RC_COMPILER=C:\\CPMImageMSVC\\SDK\\bin\\10.0.26100.0\\arm64\\rc.exe', '-DCMAKE_MT=C:\\CPMImageMSVC\\SDK\\bin\\10.0.26100.0\\arm64\\mt.exe']
+-- Could NOT find WrapVulkanHeaders (missing: Vulkan_INCLUDE_DIR) 
+-- Configuring done (0.4s)
+-- Generating done (0.4s)
+-- Build files have been written to: C:/cpmwb-v23-release/build-arm64
+RUN ['C:\\CPMImageMSVC\\CMake\\bin\\cmake.exe', '--build', 'C:\\cpmwb-v23-release\\build-arm64', '--target', 'cpmimage-review', 'gui-check']
+[  0%] Built target cpmimage-review_autogen_timestamp_deps
+[  6%] Automatic MOC for target cpmimage-review
+[  6%] Built target cpmimage-review_autogen
+[ 12%] Automatic RCC for resources/icons.qrc
+[ 18%] Building CXX object CMakeFiles/cpmimage-review.dir/cpmimage-review_autogen/mocs_compilation.cpp.obj
+mocs_compilation.cpp
+[ 25%] Building CXX object CMakeFiles/cpmimage-review.dir/src/main.cpp.obj
+main.cpp
+[ 31%] Building CXX object CMakeFiles/cpmimage-review.dir/src/window.cpp.obj
+window.cpp
+[ 37%] Building CXX object CMakeFiles/cpmimage-review.dir/src/wordstar_pages.cpp.obj
+wordstar_pages.cpp
+[ 43%] Building CXX object CMakeFiles/cpmimage-review.dir/cpmimage-review_autogen/3YJK5W5UP7/qrc_icons.cpp.obj
+qrc_icons.cpp
+[ 50%] Linking CXX executable cpmimage-review.exe
+[100%] Built target cpmimage-review
+[  0%] Built target gui-check_autogen_timestamp_deps
+[  6%] Automatic MOC for target gui-check
+[  6%] Built target gui-check_autogen
+[ 13%] Automatic RCC for resources/icons.qrc
+[ 20%] Building CXX object CMakeFiles/gui-check.dir/gui-check_autogen/mocs_compilation.cpp.obj
+mocs_compilation.cpp
+[ 26%] Building CXX object CMakeFiles/gui-check.dir/tests/gui_check.cpp.obj
+gui_check.cpp
+[ 33%] Building CXX object CMakeFiles/gui-check.dir/src/window.cpp.obj
+window.cpp
+[ 40%] Building CXX object CMakeFiles/gui-check.dir/src/wordstar_pages.cpp.obj
+wordstar_pages.cpp
+[ 46%] Building CXX object CMakeFiles/gui-check.dir/gui-check_autogen/3YJK5W5UP7/qrc_icons.cpp.obj
+qrc_icons.cpp
+[ 53%] Linking CXX executable gui-check.exe
+[100%] Built target gui-check
+RUN ['C:\\CPMImageMSVC\\CMake\\bin\\cmake.exe', '-S', 'C:\\cpmwb-v23-release\\source\\prototype', '-B', 'C:\\cpmwb-v23-release\\build-x86-64', '-DCMAKE_PREFIX_PATH=C:\\cpmwb-v22\\x64-kit\\Qt', '-DCPMWB_VERSION=2.3.0', '-DCPMWB_BUILD_CHANNEL=Release', '-DCPMWB_BUILD_COMMIT=210fa864409ec3c0da093d9f2164a299d76d1361', '-G', 'NMake Makefiles', '-DCMAKE_BUILD_TYPE=Release', '-DCMAKE_TRY_COMPILE_CONFIGURATION=Release', '-DCMAKE_C_COMPILER=C:\\cpmwb-v22\\x64-kit\\MSVC\\VC\\Tools\\MSVC\\14.44.35207\\bin\\Hostarm64\\x64\\cl.exe', '-DCMAKE_CXX_COMPILER=C:\\cpmwb-v22\\x64-kit\\MSVC\\VC\\Tools\\MSVC\\14.44.35207\\bin\\Hostarm64\\x64\\cl.exe', '-DCMAKE_RC_COMPILER=C:\\CPMImageMSVC\\SDK\\bin\\10.0.26100.0\\arm64\\rc.exe', '-DCMAKE_MT=C:\\CPMImageMSVC\\SDK\\bin\\10.0.26100.0\\arm64\\mt.exe']
+-- Could NOT find WrapVulkanHeaders (missing: Vulkan_INCLUDE_DIR) 
+-- Configuring done (0.1s)
+-- Generating done (0.4s)
+-- Build files have been written to: C:/cpmwb-v23-release/build-x86-64
+RUN ['C:\\CPMImageMSVC\\CMake\\bin\\cmake.exe', '--build', 'C:\\cpmwb-v23-release\\build-x86-64', '--target', 'cpmimage-review', 'gui-check']
+[  0%] Built target cpmimage-review_autogen_timestamp_deps
+[  6%] Automatic MOC for target cpmimage-review
+[  6%] Built target cpmimage-review_autogen
+[ 12%] Automatic RCC for resources/icons.qrc
+[ 18%] Building CXX object CMakeFiles/cpmimage-review.dir/cpmimage-review_autogen/mocs_compilation.cpp.obj
+mocs_compilation.cpp
+[ 25%] Building CXX object CMakeFiles/cpmimage-review.dir/src/main.cpp.obj
+main.cpp
+[ 31%] Building CXX object CMakeFiles/cpmimage-review.dir/src/window.cpp.obj
+window.cpp
+[ 37%] Building CXX object CMakeFiles/cpmimage-review.dir/src/wordstar_pages.cpp.obj
+wordstar_pages.cpp
+[ 43%] Building CXX object CMakeFiles/cpmimage-review.dir/cpmimage-review_autogen/3YJK5W5UP7/qrc_icons.cpp.obj
+qrc_icons.cpp
+[ 50%] Linking CXX executable cpmimage-review.exe
+[100%] Built target cpmimage-review
+[  0%] Built target gui-check_autogen_timestamp_deps
+[  6%] Automatic MOC for target gui-check
+[  6%] Built target gui-check_autogen
+[ 13%] Automatic RCC for resources/icons.qrc
+[ 20%] Building CXX object CMakeFiles/gui-check.dir/gui-check_autogen/mocs_compilation.cpp.obj
+mocs_compilation.cpp
+[ 26%] Building CXX object CMakeFiles/gui-check.dir/tests/gui_check.cpp.obj
+gui_check.cpp
+[ 33%] Building CXX object CMakeFiles/gui-check.dir/src/window.cpp.obj
+window.cpp
+[ 40%] Building CXX object CMakeFiles/gui-check.dir/src/wordstar_pages.cpp.obj
+wordstar_pages.cpp
+[ 46%] Building CXX object CMakeFiles/gui-check.dir/gui-check_autogen/3YJK5W5UP7/qrc_icons.cpp.obj
+qrc_icons.cpp
+[ 53%] Linking CXX executable gui-check.exe
+[100%] Built target gui-check

@@ -365,3 +365,5 @@ These items need separate scope and safety/design review before milestone assign
 - Test and review each milestone independently. Do not interpret this roadmap as authorization to implement all milestones in a single Work assignment.
 - Resolve open implementation details in the milestone where they matter, without reopening approved product requirements.
 - Treat the approved 1.0 product/UI design as feature-frozen; **Show All User Areas is required** for 1.0, while the future file viewer is not a release blocker.
+
+**2.3 final packaging (December 3):** Both feature and packaging PRs are merged. All five 2.3.0 Release builds and their portable downloads pass final checks; see `docs/validation/v2.3-release/final`. Matching source and checksum assembly is the final local preparation step. Tagging/publication remains separate.
