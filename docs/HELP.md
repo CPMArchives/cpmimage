@@ -148,3 +148,5 @@ RAW files do not record cylinders, heads or track order. If the ordinary format 
 For the tested `bondw14.raw` conversion, the hypothesis is 40 cylinders, 2 heads, 18 sectors per track, 256 bytes per sector, source order **Alternating sides**. The chosen bw14 filesystem uses **All of side 0, then all of side 1**. Open it as a private interpreted RAW, then use Save As to publish a separate normalized image. The source cannot be overwritten. Geometry is a hypothesis, not recovered physical metadata.
 
 Candidate rows with no files say **Weak match — empty directory**. Such a result does not identify the format or prove the disk is empty. Populated-directory candidates rank ahead of empty-directory guesses.
+
+A diskdefs logical track need not equal one recorded physical track. For complete uniform two-head IMD/TD0 captures, Workbench also tests definitions that count both heads together as one logical track (twice the sectors per logical track). This does not change the recorded physical geometry or discard a head. A uniquely populated, structurally consistent interpretation remains required.

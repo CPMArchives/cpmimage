@@ -91,6 +91,30 @@ class SideOrderCheck(unittest.TestCase):
         opened = self.result('open',image=str(path),format='unfamiliar-format',container='imd')
         self.assertEqual(len(opened['entries']),1)
 
+    def test_logical_tracks_can_span_both_physical_heads(self):
+        definition=DEFINITION.replace('tracks 8','tracks 4').replace('sectrk 8','sectrk 16').replace('boottrk BOOT','bootsec 16')
+        definitions=self.directory/'diskdefs';definitions.write_text(definition)
+        self.result('catalogue',path=str(definitions))
+        path=self.directory/'combined.IMD'
+        for order in ('alternating','side_major'):
+            original=capture(order);path.write_bytes(original)
+            inspected=self.result('inspect',image=str(path))
+            self.assertEqual(len(inspected['candidates']),1)
+            self.assertEqual(inspected['candidates'][0]['evaluation']['layout']['side_order'],order)
+            opened=self.result('open',image=str(path),format='unfamiliar-format',container='imd')
+            dest=self.directory/(order+'.bin')
+            self.result('export',session=opened['session'],name='00TEST.BIN',destination=str(dest))
+            self.assertEqual(dest.read_bytes(),b'X'*128)
+            # Link a physical sector by its cumulative payload slot, not logical-track width.
+            chosen=self.result('inspect_bytes',session=opened['session'],sector=[0,1,9])
+            index=1 if order=='alternating' else 4
+            self.assertEqual(chosen['image_offset'],index*1024)
+            saved=self.directory/(order+'-saved.IMD')
+            kw=dict(session=opened['session'],destination=str(saved),container='imd')
+            plan=self.result('save_plan',**kw);self.result('save',plan=plan,confirm_sidecar=True,**kw)
+            self.assertEqual(saved.read_bytes(),original)
+            self.assertEqual(len(self.result('open',image=str(saved),format='unfamiliar-format',container='imd')['entries']),1)
+
     def test_failed_format_change_keeps_unsaved_work_and_session(self):
         original = self.image.read_bytes()
         opened = self.result('open',image=str(self.image),format='ibm-3740',container='raw')

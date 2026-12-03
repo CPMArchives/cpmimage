@@ -65,6 +65,16 @@ class ContainerMappingCheck(unittest.TestCase):
         malformed = data.replace(bytes(scan),bytes((17,19,18,21)))
         with self.assertRaises(MappingError):derive_mapping('imd',malformed,geometry)
 
+    def test_two_physical_tracks_per_logical_track(self):
+        geometry=dict(tracks=2,offset=0,sector_size=128,sectors_per_track=4)
+        tracks=tuple(Track(c,h,5,128,(1,2)) for c in range(2) for h in (0,1))
+        mapping=PhysicalMapping(tracks);mapping.verify(geometry)
+        from container_mapping import strict_profile
+        self.assertEqual(PhysicalMapping.from_profile(strict_profile(mapping),geometry),mapping)
+        for bad in (tracks[:-1],tracks[:-1]+(Track(3,1,5,128,(1,2)),),
+                    tracks[:-1]+(Track(1,1,5,128,(1,2,3,4)),)):
+            with self.assertRaises(MappingError):PhysicalMapping(bad).verify(geometry)
+
     def test_inventory_preserves_physical_order_and_comment(self):
         tracks, comment = inspect_imd(b'IMD header\nComment\x1a'
                                       + bytes((5, 0, 0, 2, 0, 2, 1, 2, 65, 2, 66)))

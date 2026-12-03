@@ -1,0 +1,6 @@
+test_all_files_and_both_heads_match_independent_extractions (__main__.AmproSpanningCheck.test_all_files_and_both_heads_match_independent_extractions) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 17.837s
+
+OK

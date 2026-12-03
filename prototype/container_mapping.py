@@ -58,7 +58,7 @@ class PhysicalMapping:
             order = profile['track_order']
             defaults = profile['default']
             overrides = profile.get('tracks', {})
-            if len(order) != geometry['tracks']:
+            if len(order) not in (geometry['tracks'], 2*geometry['tracks']):
                 raise MappingError('Profile does not cover every RAW track.')
             tracks = []
             used = set()
@@ -89,7 +89,18 @@ class PhysicalMapping:
                 raise MappingError(f'Container sectors differ on track {track.cylinder}/{track.head}.')
 
     def verify(self, geometry):
-        if len(self.tracks) != geometry['tracks'] or geometry['offset']:
+        count = geometry['sectors_per_track']
+        combined = len(self.tracks) == 2*geometry['tracks'] and count % 2 == 0
+        if combined:
+            # Some diskdefs count one cylinder (both heads) as one logical track.
+            # Require complete recorded two-head coverage, never infer missing tracks.
+            expected = {(c,h) for c in range(geometry['tracks']) for h in (0,1)}
+            if {(t.cylinder,t.head) for t in self.tracks} != expected:
+                raise MappingError('Combined logical tracks require complete two-head coverage.')
+            count //= 2
+        elif len(self.tracks) != geometry['tracks']:
+            raise MappingError('Physical track count or RAW offset is unsupported.')
+        if geometry['offset']:
             raise MappingError('Physical track count or RAW offset is unsupported.')
         addresses = set()
         for track in self.tracks:
@@ -98,7 +109,7 @@ class PhysicalMapping:
                 raise MappingError('Ambiguous or unsupported physical track address.')
             addresses.add(address)
             if (track.size != geometry['sector_size']
-                    or len(track.sectors) != geometry['sectors_per_track']
+                    or len(track.sectors) != count
                     or len(set(track.sectors)) != len(track.sectors)
                     or any(not 0 <= sector <= 255 for sector in track.sectors)
                     or track.mode not in range(6)):

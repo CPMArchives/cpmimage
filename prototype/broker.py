@@ -477,7 +477,12 @@ def main():
         try:
             count = geometry['sectors_per_track']
             size = geometry['sector_size']
-            if geometry.get('boot_geometry') or geometry['offset'] or len(inventory) != geometry['tracks']:
+            if (len(inventory) == 2*geometry['tracks'] and count % 2 == 0
+                    and set(inventory) == {(c,h) for c in range(geometry['tracks']) for h in (0,1)}):
+                count //= 2
+            elif len(inventory) != geometry['tracks']:
+                raise MappingError('TeleDisk tracks do not match the selected RAW definition.')
+            if geometry.get('boot_geometry') or geometry['offset']:
                 raise MappingError('TeleDisk tracks do not match the selected RAW definition.')
             if profile.is_file():
                 mapping = PhysicalMapping.from_profile(json.loads(catalogue.read_text(profile)), geometry)
@@ -1688,7 +1693,9 @@ def main():
                         if len(matches) != 1:
                             raise backend.Failure('physical_mapping', 'No verified working-image mapping for this sector.')
                         track, slot = matches[0]
-                    start += (track * geo['sectors_per_track'] + slot) * sector_size
+                    before = (track * geo['sectors_per_track'] if request.get('raw_slots') is True
+                              else sum(len(ids) for _,_,ids in mapping[:track]))
+                    start += (before + slot) * sector_size
                     size = sector_size
                 if not size or start + size > session['image'].stat().st_size:
                     raise backend.Failure('unsupported_backend', 'The requested bytes are unavailable.')
@@ -1723,10 +1730,12 @@ def main():
                                                  session['format'], 'raw', 'sector_slots', 0, 1, block)['slots']
                     links = []
                     for track, slot in slots:
-                        if not (0 <= track < len(mapping) and 0 <= slot < len(mapping[track][2])):
+                        logical_slot = track * session['geometry']['sectors_per_track'] + slot
+                        recorded = [(c,h,sid) for c,h,ids in mapping for sid in ids]
+                        if not 0 <= logical_slot < len(recorded):
                             raise backend.Failure('physical_mapping', 'The block falls outside the verified source mapping.')
-                        cylinder, head, ids = mapping[track]
-                        links.append(dict(cylinder=cylinder, head=head, id=ids[slot]))
+                        cylinder, head, sid = recorded[logical_slot]
+                        links.append(dict(cylinder=cylinder, head=head, id=sid))
                     result.update(block=block, block_sectors=links)
 
                 if source_snapshot and source_snapshot[0]['container'] in ('imd', 'td0'):
@@ -1791,7 +1800,7 @@ def main():
                     with tempfile.TemporaryDirectory(prefix='cpmimage-original-sector-') as temp:
                         raw, _, _ = stage_image(original, data, provenance['container'], session['geometry'], Path(temp), interpretation=(session['format'],session['definitions']))
                         with raw.open('rb') as stream:
-                            stream.seek(session['geometry'].get('offset', 0) + (track * session['geometry']['sectors_per_track'] + slot) * session['geometry']['sector_size'])
+                            stream.seek(session['geometry'].get('offset', 0) + (sum(len(ids) for _,_,ids in session['source_mapping'][:track]) + slot) * session['geometry']['sector_size'])
                             payload = stream.read(session['geometry']['sector_size'])
                     if len(payload) != records[index][1]:
                         raise backend.Failure('physical_mapping', 'The original source sector is incomplete.')
