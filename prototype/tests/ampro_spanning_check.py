@@ -1,0 +1,94 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Optional historical Ampro capture: verify a filesystem spanning both heads."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import unittest
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / 'prototype'))
+from td02imd_cli import convert
+from imd_inspection import decode_imd
+
+CONFIG = ('CPMWB_AMPRO_TD0', 'CPMWB_IMDU', 'CPMWB_CPMLS', 'CPMWB_CPMCP',
+          'CPMIMAGE_ROOT', 'CPMIMAGE_HELPER')
+
+
+@unittest.skipUnless(all(os.environ.get(key) for key in CONFIG), 'External Ampro capture and tools not configured')
+class AmproSpanningCheck(unittest.TestCase):
+    def test_all_files_and_both_heads_match_independent_extractions(self):
+        sys.path.insert(0, str(ROOT / 'prototype/tests'))
+        import catalogue_check
+        client = catalogue_check.CatalogueCheck()
+        client.setUp()
+        try:
+            expected = json.loads((ROOT / 'docs/validation/v2.4-ampro/qualification.json').read_text())
+            source = Path(os.environ['CPMWB_AMPRO_TD0'])
+            original = source.read_bytes()
+            digest = lambda data: hashlib.sha256(data).hexdigest()
+            self.assertEqual(digest(original), expected['source_sha256'])
+            imd = client.directory / 'ampro.IMD'
+            convert(os.environ['CPMIMAGE_HELPER'], source, imd, client.directory / 'ampro.TXT')
+            capture = imd.read_bytes()
+            decoded = decode_imd(capture)
+            self.assertFalse(decoded['reasons'])
+            raw = client.directory / 'oracle.raw'
+            subprocess.run([os.environ['CPMWB_IMDU'], str(imd), str(raw), '-B', '-Q'], check=True, capture_output=True)
+            payload = b''.join(s['payload'] for t in sorted(decoded['tracks'], key=lambda t:(t['cylinder'], t['head']))
+                               for s in sorted(t['sectors'], key=lambda s:s['id']))
+            self.assertEqual(raw.read_bytes(), payload)
+            self.assertEqual(digest(payload), expected['raw_sha256'])
+            imd.with_name(imd.name + '.mapping.json').write_text(json.dumps(expected['profile']))
+            def result(op, **values):
+                reply = client.request(op, **values)
+                self.assertTrue(reply['ok'], reply)
+                return reply['result']
+            opened = result('open', image=str(imd), format='ampro400d', container='imd')
+            self.assertEqual(sorted(e['name'] for e in opened['entries']), sorted(e['name'] for e in expected['files']))
+            env = dict(os.environ, CPMTOOLS_DISKDEFS=str(ROOT / 'fixtures/diskdefs'))
+            listing = subprocess.run([os.environ['CPMWB_CPMLS'], '-f', 'ampro400d', str(raw)],
+                                     env=env, check=True, capture_output=True, text=True).stdout
+            names = sorted(line.strip().upper() for line in listing.splitlines() if line.strip() and not line.endswith(':'))
+            self.assertEqual(names, sorted(e['name'][2:] for e in expected['files']))
+            spanning = 0
+            for entry in expected['files']:
+                name = entry['name']
+                streams = []
+                for path, flags, label in ((raw, [], 'raw'), (imd, ['-T', 'imd'], 'imd')):
+                    destination = client.directory / (label + '-' + name)
+                    subprocess.run([os.environ['CPMWB_CPMCP'], *flags, '-f', 'ampro400d', str(path),
+                                    '0:' + name[2:], str(destination)], env=env, check=True, capture_output=True)
+                    streams.append(destination.read_bytes())
+                destination = client.directory / ('wb-' + name)
+                result('export', session=opened['session'], name=name, destination=str(destination))
+                self.assertEqual(destination.read_bytes(), streams[0])
+                self.assertEqual(streams[0], streams[1])
+                self.assertEqual(digest(streams[0]), entry['sha256'])
+                self.assertEqual(len(streams[0]), entry['bytes'])
+                blocks = []
+                for slot in range(128):
+                    record = payload[10240 + slot*32:10240 + (slot+1)*32]
+                    if record[0] != 0:
+                        continue
+                    filename = record[1:9].decode('ascii', errors='replace').strip()
+                    extension = record[9:12].decode('ascii', errors='replace').strip()
+                    if (filename + ('.' + extension if extension else '')).upper() == name[2:]:
+                        blocks.extend(block for block in record[16:32] if block)
+                heads = sorted({((10240 + block*2048 + offset)//5120) % 2
+                                for block in blocks for offset in range(0, 2048, 512)})
+                self.assertEqual(blocks, entry['referenced_blocks'])
+                self.assertEqual(heads, entry['physical_heads'])
+                spanning += heads == [0, 1]
+            self.assertEqual(spanning, 39)
+            self.assertEqual(imd.read_bytes(), capture)
+            self.assertEqual(source.read_bytes(), original)
+        finally:
+            client.tearDown()
+            client.doCleanups()
+
+
+if __name__ == '__main__':
+    unittest.main(verbosity=2)
