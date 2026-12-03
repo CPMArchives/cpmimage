@@ -19,13 +19,13 @@ The cpmtools/libdsk bridge patch has a dated modification notice and is included
 
 `licenses/third-party` preserves the assembled upstream texts, copyright notices, Qt attribution records, cpmtools local-change notice, CPython notices, MinGW notices, and Microsoft terms. This is deliberately a conservative superset of upstream attributions. `packaging/scripts/notices.py` regenerates product notices from the exact pinned source trees. Platform binaries, toolchains and downloaded dependency archives are not committed.
 
-## Optional WordStar pages prototype
+## Read-only WordStar page renderer
 
-The experimental `cpmimage-wordstar-pages` renderer uses pinned WordTsar 0.5.1850 under **AGPL-3.0-or-later**. Its Workbench adapter remains GPL-3.0-or-later; GPLv3/AGPLv3 section 13 permits the combination while retaining the applicable terms, including AGPL network-interaction requirements where relevant. The worker boundary does not remove these obligations.
+The read-only `cpmimage-wordstar-pages` renderer uses pinned WordTsar 0.5.1850 under **AGPL-3.0-or-later**. Its Workbench adapter remains GPL-3.0-or-later; GPLv3/AGPLv3 section 13 permits the combination while retaining the applicable terms, including AGPL network-interaction requirements where relevant. The worker boundary does not remove these obligations.
 
 `experiments/wordstar-pages` contains the adapter, preparation script, AGPL text and exact dependency provenance. `vendor/wordtsar-0.5.1850-src.zip` and its dependency source archive preserve upstream source and notices. Preparation generates an explicit modification patch. Source changes add font stretch/strikeout preservation, device-aware measurement, private configuration and bounded image rendering. Original Workbench parts are not relicensed by importing this component.
 
-Private page-view previews include the renderer notice, matching source companion and shared Qt PrintSupport framework. Normal release packaging does not yet include this optional engine. Its dependency/source/notice integration must be qualified before a public release. Historical test documents and system fonts are not part of the source package.
+Private page-view previews include the renderer notice, matching source companion and shared Qt PrintSupport framework. The 2.3 platform packagers include the renderer, Qt PrintSupport and retained WordStar/dependency notices. `packaging/dependencies.json` locks fetchable source inputs; `build-wordstar.py` builds offline from verified archives. Final candidate qualification is recorded separately from this packaging integration. Historical test documents and system fonts are not part of the source package.
 
 ## Binary distribution requirements
 

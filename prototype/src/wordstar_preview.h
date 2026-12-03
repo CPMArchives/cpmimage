@@ -40,8 +40,9 @@ inline bool recognizes(const QByteArray &bytes) {
         if (raw == 13 && i + 1 < bytes.size() && bytes[i + 1] == 10) ++hardReturns;
         if (styleCode(value)) ++styles;
     }
-    // Some stored tables use hard returns and marked word endings without soft spaces.
-    const bool markedWords = hardReturns >= 4 && wordEnds >= 8 && wordEnds * 5 >= markedPrintable * 4;
+    // Stored tables may use hard returns and marked endings without soft spaces.
+    // Sparse parity-marked letters in a long source file are not enough evidence.
+    const bool markedWords = hardReturns >= 4 && wordEnds >= 8 && wordEnds * 5 >= markedPrintable * 4 && wordEnds * 100 >= letters;
     return printable >= 64 && letters >= 32 && (markedWords || (softSpaces >= 2 &&
            (softReturns >= 2 || (softReturns >= 1 && styles >= 2 && wordEnds >= 2))));
 }

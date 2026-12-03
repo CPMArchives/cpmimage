@@ -157,6 +157,7 @@ jsonschema-specifications, and rpds-py. The locked wheel versions and hashes are
 in packaging/dependencies.json. See JSON-Schema-validator/ for package metadata
 and upstream license texts. Runtime wheel metadata is retained with the modules.
 """
+ if (destination/'WordStar/README.txt').is_file():summary+='\n'+(destination/'WordStar/README.txt').read_text()
  (destination/'THIRD-PARTY-NOTICES.txt').write_text(summary)
  files={str(f.relative_to(destination)):hashlib.sha256(f.read_bytes()).hexdigest() for f in destination.rglob('*') if f.is_file() and f.name!='notice-sha256.json'}
  (destination/'notice-sha256.json').write_text(json.dumps(files,indent=2)+'\n')

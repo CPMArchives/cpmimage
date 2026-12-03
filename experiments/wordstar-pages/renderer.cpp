@@ -28,6 +28,16 @@ static QFont baseFont() {
 #ifdef __APPLE__
     QFontDatabase::addApplicationFont("/System/Library/Fonts/Menlo.ttc");
     QFont font("Menlo", 12);
+#elif defined(Q_OS_WIN)
+    // The Windows offscreen backend uses FreeType and does not enumerate the
+    // OS font collection. Register installed scalable faces; never copy them.
+    const auto folder=qEnvironmentVariable("WINDIR","C:/Windows")+"/Fonts/";
+    for(const auto *name:{"cour.ttf","courbd.ttf","couri.ttf","courbi.ttf",
+                         "arial.ttf","arialbd.ttf","ariali.ttf","arialbi.ttf",
+                         "times.ttf","timesbd.ttf","timesi.ttf","timesbi.ttf"})
+        QFontDatabase::addApplicationFont(folder+QString::fromLatin1(name));
+    QFont font("Courier New",12);
+    font.setHintingPreference(QFont::PreferNoHinting);
 #else
     QFont font = QFontDatabase::systemFont(QFontDatabase::FixedFont); font.setPointSizeF(12);
 #endif
@@ -144,11 +154,11 @@ int main(int argc,char **argv) {
 #else
     qputenv("QT_FONT_DPI","96");
 #endif
-    QApplication app(argc,argv);if(argc!=3 && argc!=4)return 2;
+    QApplication app(argc,argv);const auto arguments=app.arguments();if(arguments.size()!=3 && arguments.size()!=4)return 2;
     QJsonObject viewDefaults{{"paper_width",12240},{"paper_height",15840},{"page_offset",1152},{"left",0},{"right",9360},{"top",720},{"bottom",1920},{"header",480},{"footer",480}};
     QJsonObject supplied;
-    if(argc==4){
-        QFile settings(QString::fromLocal8Bit(argv[3]));if(!settings.open(QIODevice::ReadOnly)||settings.size()>8192)return 9;
+    if(arguments.size()==4){
+        QFile settings(arguments.at(3));if(!settings.open(QIODevice::ReadOnly)||settings.size()>8192)return 9;
         QJsonParseError error;const auto parsed=QJsonDocument::fromJson(settings.readAll(),&error);
         if(error.error!=QJsonParseError::NoError || !parsed.isObject())return 9;
         supplied=parsed.object();
@@ -166,9 +176,13 @@ int main(int argc,char **argv) {
     if(supplied.contains("right"))qputenv("CPMWB_WORDSTAR_CUSTOM_RIGHT","1");else qunsetenv("CPMWB_WORDSTAR_CUSTOM_RIGHT");
     QTemporaryDir config;if(!config.isValid())return 3;
     qputenv("CPMWB_WORDSTAR_CONFIG",config.path().toUtf8());
-    QFile input(QString::fromLocal8Bit(argv[1]));if(!input.open(QIODevice::ReadOnly)||input.size()>1024*1024)return 4;
-    const auto bytes=input.readAll();const QString output=QString::fromLocal8Bit(argv[2]);if(!QDir().mkpath(output))return 5;
-    const QFont base=baseFont();auto *editor=new cEditorCtrl;editor->SetFont(FontUtils::FontToDescriptor(base));
+    QFile input(arguments.at(1));if(!input.open(QIODevice::ReadOnly)||input.size()>1024*1024)return 4;
+    const auto bytes=input.readAll();const QString output=arguments.at(2);if(!QDir().mkpath(output))return 5;
+    const QFont base=baseFont();
+#ifdef Q_OS_WIN
+    if(!QFontDatabase::isSmoothlyScalable(base.family()))return 10;
+#endif
+    auto *editor=new cEditorCtrl;editor->SetFont(FontUtils::FontToDescriptor(base));
     auto *doc=editor->GetDocument();doc->Clear();QJsonArray findings,marginEvidence;
     const bool later=bytes.startsWith(char(0x1d));bool loaded=false;
     if(later){cWordstarFile reader(editor);loaded=reader.LoadFile(input.fileName().toStdString());findings.append("Later WordStar structures are interpreted by the prototype; some printer, graphics and note features remain incomplete.");}

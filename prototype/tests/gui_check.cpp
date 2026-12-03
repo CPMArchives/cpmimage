@@ -3206,6 +3206,9 @@ private slots:
         for(int i=0;i<3;++i)classic+=QByteArray(" readable classic WordSta")+char(0xf2)+char(0xa0)+QByteArray("text ")+char(0x8d)+char(10);
         QVERIFY(WordStarPreview::recognizes(classic));QVERIFY(!WordStarPreview::recognizes(QByteArray(500,'\0')+classic));
         QVERIFY(!WordStarPreview::recognizes("plain source with no WordStar markers"));
+        QByteArray sparseMarkedSource;
+        for(int i=0;i<12;++i)sparseMarkedSource+=QByteArray(150,'a')+char(0xf2)+"\r\n";
+        QVERIFY(!WordStarPreview::recognizes(sparseMarkedSource));
         const auto widths=WordStarPreview::decode(QByteArray(".CW 24\r\nwide\r\n\x02\x01" "alternate\r\n.cw7\r\nnarrow\x0e" "normal\x02\r\n.cw 0\r\n.cw 481\r\n.cw invalid\r\n"));
         QVERIFY(!widths.text.contains(".CW 24"));QVERIFY(!widths.text.contains(".cw7"));
         QVERIFY(widths.text.contains(".cw 0"));QVERIFY(widths.text.contains(".cw 481"));QVERIFY(widths.text.contains(".cw invalid"));
@@ -3435,7 +3438,7 @@ private slots:
             QCOMPARE(viewer->windowTitle(), name + " · User area 0");
             auto *text = viewer->findChild<QPlainTextEdit *>("filePreviewText");
             QVERIFY(text && text->isReadOnly());
-            QTRY_VERIFY(text->hasFocus());
+            QTRY_VERIFY2(text->hasFocus(),qPrintable(name));
             auto *mode = viewer->findChild<QPushButton *>("previewMode");
             auto *high = viewer->findChild<QPushButton *>("previewHighBit");
             QVERIFY(mode && high);
@@ -3504,7 +3507,8 @@ private slots:
                 QTRY_VERIFY(text->toPlainText().startsWith("00000000"));
                 for (const int width : {8, 16, 32, 64}) {
                     const int cells = 10 + 3 * width + (width - 1) / 8 + 2 + width + 1;
-                    viewer->resize(text->fontMetrics().horizontalAdvance(QString(cells, 'W')) + 55, 400);
+                    const int wanted=text->fontMetrics().horizontalAdvance(QString(cells, 'W'))+2*text->document()->documentMargin()+8;
+                    viewer->resize(viewer->width()+wanted-text->viewport()->width(),400);
                     QTRY_COMPARE(text->property("hexWidth").toInt(), width);
                     const auto rows = text->toPlainText().split('\n');
                     QVERIFY(rows.size() >= 2);

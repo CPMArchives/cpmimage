@@ -2,6 +2,9 @@
 #include "wordstar_pages.h"
 #include "wordstar_preview.h"
 #include <QApplication>
+#ifdef Q_OS_WIN
+#include <QtCore/qt_windows.h>
+#endif
 #include <QComboBox>
 #include <QDoubleSpinBox>
 #include <QGridLayout>
@@ -62,6 +65,9 @@ static QWidget *renderWordStarPages(const QByteArray &bytes, QWidget *parent, co
     QFile input(scratch->filePath("document.ws"));
     if(!input.open(QIODevice::WriteOnly)||input.write(bytes)!=bytes.size()){unavailable("Cannot prepare a private preview copy.");return progress;}input.close();
     auto *worker=new QProcess(progress);auto *timer=new QTimer(worker);timer->setSingleShot(true);timer->setInterval(60000);
+#ifdef Q_OS_WIN
+    worker->setCreateProcessArgumentsModifier([](QProcess::CreateProcessArguments *args){args->flags |= CREATE_NO_WINDOW;});
+#endif
     auto cancelled=std::make_shared<bool>(false);
     QObject::connect(cancel,&QPushButton::clicked,worker,[=]{*cancelled=true;if(worker->state()!=QProcess::NotRunning)worker->kill();unavailable("Page rendering cancelled.");});
     QObject::connect(progress,&QObject::destroyed,worker,[worker,cancelled]{*cancelled=true;if(worker->state()!=QProcess::NotRunning){worker->kill();worker->waitForFinished(1000);}});

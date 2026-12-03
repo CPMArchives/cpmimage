@@ -11,7 +11,7 @@ for path in inputs:
  before=path.read_bytes();out=a.output/path.name;out.mkdir(exist_ok=True)
  with (out/'run.log').open('w') as log:r=subprocess.run([str(a.renderer),str(path),str(out)],env=dict(os.environ,QT_QPA_PLATFORM='offscreen'),stdout=log,stderr=subprocess.STDOUT,timeout=60)
  assert r.returncode==0,(path,r.returncode)
- d=json.loads((out/'manifest.json').read_text());assert d['source_sha256']==hashlib.sha256(before).hexdigest();assert path.read_bytes()==before
+ d=json.loads((out/'manifest.json').read_text(encoding='utf-8'));assert d['source_sha256']==hashlib.sha256(before).hexdigest();assert path.read_bytes()==before
  assert 0<len(d['pages'])<=80
  for index,page in enumerate(d['pages']):
   assert page['file']==f'page-{index+1:03d}.png';assert (out/page['file']).stat().st_size>100
@@ -49,7 +49,7 @@ explicitOut=a.output/'explicit-offset';explicitOut.mkdir(exist_ok=True)
 with (explicitOut/'run.log').open('w') as log:
  r=subprocess.run([str(a.renderer),str(explicit),str(explicitOut)],env=dict(os.environ,QT_QPA_PLATFORM='offscreen'),stdout=log,stderr=subprocess.STDOUT,timeout=60)
 assert r.returncode==0
-explicitManifest=json.loads((explicitOut/'manifest.json').read_text())
+explicitManifest=json.loads((explicitOut/'manifest.json').read_text(encoding='utf-8'))
 probeRuns=[r for r in explicitManifest['layout_runs'] if 'Offset probe' in r['text']]
 checks['explicit_offset_overrides_default_both_page_sides']=len(probeRuns)==2 and {r['page'] for r in probeRuns}=={1,2} and all(abs(r['page_x_twips']-1008)<1 for r in probeRuns)
 def probe(name,data,settings=None):
@@ -60,9 +60,13 @@ def probe(name,data,settings=None):
    options=a.output/(name+'.json');options.write_text(json.dumps(settings));arguments.append(str(options))
   result=subprocess.run(arguments,env=dict(os.environ,QT_QPA_PLATFORM='offscreen'),stdout=log,stderr=subprocess.STDOUT,timeout=60)
  assert result.returncode==0
- return json.loads((out/'manifest.json').read_text())
+ return json.loads((out/'manifest.json').read_text(encoding='utf-8'))
+unicodeProbe=probe('Unicode path 字 ü',b'Unicode path probe\r\n')
+checks['unicode_input_output_paths']=any('Unicode path probe' in r['text'] for r in unicodeProbe['layout_runs'])
 # A later-format header avoids the classic adapter's measured-pitch RM conversion.
 prefix=(a.samples/'later-format-samples/GUIDE.MAN').read_bytes()[:128]
+unicodeLater=probe('Unicode later 字 ü',prefix+b'Unicode later probe\r\n')
+checks['unicode_later_format_paths']=any('Unicode later probe' in r['text'] for r in unicodeLater['layout_runs'])
 defaults=probe('default-margins',prefix+b'Default margins first page\r\n.pa\r\nDefault margins second page\r\n')
 expected=dict(paper_width=12240,paper_height=15840,page_offset=1152,left=0,right=9360,top=720,bottom=1920,header=480,footer=480)
 checks['all_default_margins_both_pages']=len(defaults['page_geometry_twips'])==2 and all(all(abs(g[key]-value)<1 for key,value in expected.items()) for g in defaults['page_geometry_twips'])
