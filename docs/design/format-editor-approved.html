@@ -1,0 +1,241 @@
+<div id="dual-format-editor">
+ <div class="titlebar"><span aria-hidden="true">● ● ●</span><b>Format Editor</b></div>
+ <main>
+  <header><button class="back">← Format Investigation</button><strong>UNKNOWN.RAW</strong><span>400 KiB · Source unchanged</span></header>
+  <section class="investigation" hidden><h3>Format Investigation</h3><button class="look">Look for a disk format</button><p>Hypothesis A · 12 of 12 files readable · Illustrative results</p><div class="routes"><button class="review primary">Review this format…</button><button class="custom">Create custom format…</button></div></section>
+  <section class="editor">
+   <div class="name-row"><label>Format name<input data-k="name" value="my-disk" placeholder="my-disk"></label><span class="sub">Custom definition · Draft</span></div>
+   <div class="columns"><div class="settings">
+    <h3>Disk layout <span>LibDsk</span></h3>
+    <div class="preset-row"><label>Format preset<select data-k="preset"><option value="custom">Custom layout</option><option value="pcw180">PCW 180K</option></select></label></div>
+    <div class="grid">
+     <label>Cylinders<input type="number" data-k="cylinders" value="40" min="1"><small data-error="cylinders"></small></label>
+     <label>Heads<select data-k="heads"><option>1</option><option selected>2</option></select></label>
+     <label>Sectors / track<input type="number" data-k="spt" value="10" min="1"><small data-error="spt"></small></label>
+     <label>Sector bytes<select data-k="sector"><option>128</option><option>256</option><option selected>512</option><option>1024</option></select></label>
+     <label>First sector ID<input type="number" data-k="base" value="1" min="0"><small data-error="base"></small></label>
+     <label>Side order<select data-k="order"><option value="alternate">Alternating heads</option><option value="sides">Side by side</option></select></label>
+    </div>
+    <details class="recording"><summary>Recording and device settings</summary><div class="grid"><label>Encoding<select data-k="encoding"><option>MFM</option><option>FM</option></select></label><label>Data rate<select data-k="rate"><option>250 kbps</option><option>300 kbps</option><option>500 kbps</option></select></label></div><p class="sub">Driver dependent. A RAW file does not record encoding or data rate.</p></details>
+    <div class="derived-tracks">Logical tracks for cpmtools <strong class="tracks">80</strong><span class="sub">Calculated from cylinders × heads</span></div>
+    <h3 class="filesystem-heading">Filesystem <span>cpmtools</span></h3>
+    <div class="grid">
+     <label>Block bytes<select data-k="block"><option>512</option><option>1024</option><option selected>2048</option><option>4096</option><option>8192</option></select><small data-error="block"></small></label>
+     <label>Directory entries<input type="number" data-k="entries" value="128" min="1"><small data-error="entries"></small></label>
+     <label>Reserved sectors<input type="number" data-k="reserved" value="20" min="0"><small data-error="reserved"></small></label>
+     <label>Skew factor<input type="number" data-k="skew" value="1" min="1"><small data-error="skew"></small></label>
+     <label>Prefix bytes<input type="number" data-k="prefix" value="0" min="0"><small data-error="prefix"></small></label>
+     <label>CP/M version<select data-k="os"><option value="2.2">2.2</option><option value="3">3</option></select></label>
+    </div>
+    <label class="checkbox"><input data-k="complement" type="checkbox">Complement data</label>
+   </div>
+   <aside>
+    <h3>Generated diskdefs</h3><pre class="diskdefs" aria-live="polite"></pre>
+    <details class="lib-preview"><summary>LibDsk layout settings</summary><pre class="profile"></pre></details>
+    <div class="save-destinations"><strong>Saved with this format</strong><div>cpmtools → diskdefs entry</div><div>Custom disk layout → Workbench profile</div><div class="sub">Custom LibDsk parameters are separate from diskdefs.</div></div>
+    <section class="matches"><h3>Matching existing formats</h3><div class="match-summary" aria-live="polite"></div><div class="match-rows"></div><p class="sub">Sample catalogue · Layout and filesystem compared separately</p></section>
+   </aside></div>
+   <div class="metrics"><div><span>Calculated capacity</span><strong class="capacity"></strong></div><div><span>Directory offset</span><strong class="offset"></strong></div><div><span>Directory blocks</span><strong class="dirblocks"></strong></div></div>
+   <div class="validation" aria-live="polite"></div><div class="errors" role="alert"></div><div class="image-check" aria-live="polite"></div>
+   <div class="correction" hidden><span></span><button class="apply"></button></div>
+   <div class="footer-actions"><button class="test">Test against image</button><span class="test-state sub">Not tested against image</span><button class="save primary">Save format…</button></div>
+  </section>
+  <footer><span>Proposed interface · Sample data · No source files modified</span><button class="close">Close</button></footer>
+ </main>
+</div>
+<style>
+#dual-format-editor{--bg:light-dark(#f7f7f7,#222);--fg:light-dark(#222,#eee);--surface:light-dark(#e9e9e9,#343434);--input:light-dark(#fff,#191919);--line:light-dark(#ccc,#484848);--muted:light-dark(#555,#b1b1b1);--blue:#087df3;--error:light-dark(#a02323,#ff9690);background:var(--bg);color:var(--fg);font:14px -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+#dual-format-editor *{box-sizing:border-box}#dual-format-editor [hidden]{display:none!important}#dual-format-editor .titlebar{display:flex;gap:26px;padding:13px 18px;background:var(--surface)}#dual-format-editor .titlebar span{color:var(--muted);letter-spacing:4px}#dual-format-editor main{padding:20px}#dual-format-editor header{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-bottom:22px}#dual-format-editor header strong{font-size:17px}#dual-format-editor header>span{font-size:12px;color:var(--muted);margin-left:auto}#dual-format-editor button,#dual-format-editor input,#dual-format-editor select{background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:7px 10px;font:inherit}#dual-format-editor button.primary{background:var(--blue);color:#fff;border-color:var(--blue)}#dual-format-editor button:disabled{opacity:.45}#dual-format-editor input,#dual-format-editor select{background:var(--input);width:100%;min-width:0}#dual-format-editor label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--muted)}#dual-format-editor label input,#dual-format-editor label select{max-width:135px}#dual-format-editor .name-row{display:flex;gap:18px;align-items:end;margin-bottom:22px}#dual-format-editor .name-row input{max-width:220px}#dual-format-editor .sub{font-size:11px;color:var(--muted);line-height:1.5}#dual-format-editor .columns{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(270px,1fr);gap:28px}#dual-format-editor h3{font-size:15px;margin:0 0 13px}#dual-format-editor h3 span{font-size:12px;font-weight:400;color:var(--muted);margin-left:10px}#dual-format-editor .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 15px}#dual-format-editor .preset-row{margin-bottom:14px}#dual-format-editor .preset-row select{max-width:220px}#dual-format-editor .recording{margin-top:15px}#dual-format-editor summary{font-size:12px;color:var(--muted);cursor:pointer}#dual-format-editor details .grid{margin-top:12px}#dual-format-editor .derived-tracks{margin-top:17px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--muted)}#dual-format-editor .derived-tracks strong{color:var(--fg);font-size:16px}#dual-format-editor .derived-tracks .sub{flex-basis:100%}#dual-format-editor .filesystem-heading{border-top:1px solid var(--line);padding-top:18px;margin-top:18px}#dual-format-editor .checkbox{flex-direction:row;align-items:center;gap:8px;margin-top:14px}#dual-format-editor .checkbox input{width:auto}#dual-format-editor pre{font:12px/1.6 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--input);border:1px solid var(--line);border-radius:5px;padding:12px 15px;margin:0 0 12px}#dual-format-editor .profile{margin-top:10px}#dual-format-editor .save-destinations{font-size:11px;line-height:1.7;margin:16px 0;color:var(--muted)}#dual-format-editor .save-destinations strong{color:var(--fg);font-weight:500}#dual-format-editor .matches{border-top:1px solid var(--line);padding-top:15px;margin-top:16px}#dual-format-editor .match-summary{font-size:12px;color:var(--muted)}#dual-format-editor .match-rows{display:flex;flex-direction:column;margin-top:8px}#dual-format-editor .match-rows button{border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;text-align:left;padding:9px 0;font-size:12px}#dual-format-editor .match-rows span{display:block;color:var(--muted);font-size:11px;margin-top:3px}#dual-format-editor .metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;border-top:1px solid var(--line);margin-top:22px;padding-top:17px}#dual-format-editor .metrics span{font-size:12px;display:block;color:var(--muted);margin-bottom:6px}#dual-format-editor .metrics strong{font-size:20px;font-weight:500}#dual-format-editor .validation{font-size:13px;margin-top:18px}#dual-format-editor .errors{font-size:12px;color:var(--error);line-height:1.6;margin-top:5px}#dual-format-editor .image-check{font-size:12px;color:var(--muted);margin-top:7px}#dual-format-editor small{font-size:11px;color:var(--error)}#dual-format-editor small:empty{display:none}#dual-format-editor [aria-invalid=true]{border-color:var(--error)}#dual-format-editor .footer-actions,#dual-format-editor .correction{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:18px}#dual-format-editor .correction{font-size:12px}#dual-format-editor .save{margin-left:auto}#dual-format-editor footer{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:22px;border-top:1px solid var(--line);padding-top:15px}#dual-format-editor footer>span{font-size:11px;color:var(--muted)}#dual-format-editor .routes{display:flex;gap:12px;margin:22px 0}#dual-format-editor .investigation p{line-height:1.7}@media(max-width:750px){#dual-format-editor .columns{grid-template-columns:1fr}#dual-format-editor .grid{grid-template-columns:repeat(3,minmax(0,1fr))}#dual-format-editor aside{border-top:1px solid var(--line);padding-top:20px}}@media(max-width:440px){#dual-format-editor .grid{grid-template-columns:repeat(2,minmax(0,1fr))}#dual-format-editor main{padding:14px}#dual-format-editor .metrics{grid-template-columns:1fr;gap:12px}}
+</style>
+<script>
+(()=>{
+const root=document.getElementById('dual-format-editor'),keys=['name','preset','cylinders','heads','spt','sector','base','order','encoding','rate','block','entries','reserved','skew','prefix','os','complement'];
+const f=k=>root.querySelector(`[data-k="${k}"]`);let correction=null,valid=false;
+const defaults={name:'my-disk',preset:'custom',cylinders:'40',heads:'2',spt:'10',sector:'512',base:'1',order:'alternate',encoding:'MFM',rate:'250 kbps',block:'2048',entries:'128',reserved:'20',skew:'1',prefix:'0',os:'2.2',complement:false};
+function read(){return Object.fromEntries(keys.map(k=>[k,f(k).type==='checkbox'?f(k).checked:f(k).value]))}
+function apply(v){Object.entries(v).forEach(([k,v])=>{if(f(k).type==='checkbox')f(k).checked=Boolean(v);else f(k).value=String(v)})}
+function render(){const v=read(),num=k=>v[k]===''?null:Number(v[k]),errors=[];correction=null;root.querySelectorAll('small[data-error]').forEach(e=>e.textContent='');root.querySelectorAll('[aria-invalid]').forEach(e=>e.removeAttribute('aria-invalid'));
+function error(k,text){errors.push(text);f(k).setAttribute('aria-invalid','true');const small=root.querySelector(`[data-error="${k}"]`);if(small)small.textContent=text}
+const numeric=['cylinders','spt','sector','base','block','entries','reserved','skew','prefix'],complete=numeric.every(k=>num(k)!==null)&&v.name.length>0;
+for(const k of numeric){const n=num(k);if(n!==null&&(!Number.isSafeInteger(n)||n<(['base','reserved','prefix'].includes(k)?0:1)))error(k,'Enter a valid whole number.')}
+if(v.name&&!/^[a-zA-Z0-9][a-zA-Z0-9_-]*$/.test(v.name))error('name','Use a name containing letters, numbers, hyphens or underscores.');
+const tracks=num('cylinders')*num('heads'),sectors=tracks*num('spt'),capacity=sectors*num('sector')+num('prefix'),offset=num('prefix')+num('reserved')*num('sector'),blocks=Math.ceil(num('entries')*32/num('block'));
+if(num('block')<num('sector')){error('block','Block size must be at least one sector.');correction={key:'block',value:v.sector,label:`Use ${v.sector}-byte blocks`}}
+for(const option of f('block').options)option.disabled=Number(option.value)<num('sector');
+if(complete&&num('reserved')>=sectors){error('reserved',`Must reserve fewer than ${sectors} sectors.`);correction={key:'reserved',value:'0',label:'Set reserved sectors to 0'}}
+if(complete&&blocks*num('block')>=(sectors-num('reserved'))*num('sector')&&num('reserved')<sectors)error('entries','The directory leaves no complete data block.');
+if(num('skew')>num('spt'))error('skew','Skew exceeds sectors per track.');
+valid=complete&&!errors.length;root.querySelector('.tracks').textContent=tracks||'—';root.querySelector('.capacity').textContent=complete?(capacity/1024).toLocaleString()+' KiB':'—';root.querySelector('.offset').textContent=complete?'0x'+offset.toString(16).toUpperCase():'—';root.querySelector('.dirblocks').textContent=complete?blocks:'—';root.querySelector('.validation').textContent=errors.length?'Resolve conflicting settings':!complete?'Complete the required settings':'Layout and filesystem settings are internally consistent';root.querySelector('.errors').textContent=errors.join(' ');root.querySelector('.image-check').textContent=!complete?'Source comparison awaits complete geometry.':capacity===409600?'Source length matches · File readability still needs testing.':`Source-length mismatch: layout describes ${capacity.toLocaleString()} bytes; source contains 409,600. A valid custom definition may still be saved.`;
+const text=[`diskdef ${v.name||'CUSTOM-NAME'}`,`  seclen ${v.sector||'?'}`,`  tracks ${tracks||'?'}`,`  sectrk ${v.spt||'?'}`,`  blocksize ${v.block||'?'}`,`  maxdir ${v.entries||'?'}`,`  bootsec ${v.reserved||'?'}`,`  offset ${v.prefix||'?'}`,`  skew ${v.skew||'?'}`,`  os ${v.os}`];if(v.preset==='pcw180')text.push('  libdsk:format pcw180');text.push('end');root.querySelector('.diskdefs').textContent=text.join('\n');root.querySelector('.profile').textContent=`Workbench layout profile (proposed)\ncylinders: ${v.cylinders||'?'}\nheads: ${v.heads}\nsectors_per_track: ${v.spt||'?'}\nsector_bytes: ${v.sector}\nfirst_sector_id: ${v.base||'?'}\nside_order: ${v.order}\nencoding: ${v.encoding}\ndata_rate: ${v.rate}\ncomplement_data: ${v.complement}`;
+const matches=root.querySelector('.match-rows');matches.replaceChildren();let total=0;const samples=[{...defaults,name:'sample-400'},{...defaults,name:'sample-200',heads:'1'},{...defaults,name:'sample-400-skew',skew:'2'}];
+for(const c of samples){const layoutKeys=['cylinders','heads','spt','sector','base','order','encoding','rate'],fsKeys=['block','entries','reserved','skew','prefix','os','complement'],ld=layoutKeys.filter(k=>c[k]!==v[k]).length,fd=fsKeys.filter(k=>c[k]!==v[k]).length;if(ld+fd>2)continue;total++;const b=document.createElement('button');b.textContent=c.name;const desc=document.createElement('span');desc.textContent=`LibDsk: ${ld?ld+' differences':'same settings'} · cpmtools: ${fd?fd+' differences':'same settings'}`;b.append(desc);b.onclick=()=>{root.querySelector('.test-state').textContent=`${c.name}: ${[...layoutKeys,...fsKeys].filter(k=>c[k]!==v[k]).map(k=>`${k}: draft ${v[k]}, existing ${c[k]}`).join('; ')||'all displayed settings match'}`};matches.append(b)}root.querySelector('.match-summary').textContent=total?`${total} matching or similar definitions`:'No close matches in the sample catalogue';root.querySelector('.test').disabled=!valid;root.querySelector('.save').disabled=!valid;root.querySelector('.test-state').textContent='Not tested against image';const suggest=root.querySelector('.correction');suggest.hidden=!correction;if(correction){suggest.querySelector('span').textContent=`Suggested correction changes your ${correction.key} setting only when applied.`;suggest.querySelector('button').textContent=correction.label}}
+function persist(){window.openai?.setWidgetState?.({modelContent:{values:read()},privateContent:null}).catch(()=>{})}
+keys.forEach(k=>f(k).addEventListener('input',()=>{if(k==='preset'&&f(k).value==='pcw180')apply({...defaults,preset:'pcw180',name:'pcw-custom',heads:'1',spt:'9',block:'1024',entries:'64',reserved:'9',os:'3'});else if(['cylinders','heads','spt','sector','base','order','encoding','rate'].includes(k))f('preset').value='custom';render();persist()}));root.querySelector('.apply').onclick=()=>{if(correction){f(correction.key).value=correction.value;render();persist()}};
+root.querySelector('.test').onclick=()=>root.querySelector('.test-state').textContent='Mockup only · Driver and filesystem tests will run in Workbench';root.querySelector('.save').onclick=()=>root.querySelector('.test-state').textContent='Mockup only · Would save diskdefs and its linked layout profile';
+function screen(edit){root.querySelector('.editor').hidden=!edit;root.querySelector('.investigation').hidden=edit;root.querySelector('.titlebar b').textContent=edit?'Format Editor':'Format Investigation';root.querySelector('.back').hidden=!edit}
+root.querySelector('.back').onclick=()=>screen(false);root.querySelector('.review').onclick=()=>{apply(defaults);render();screen(true)};root.querySelector('.custom').onclick=()=>{apply({...defaults,name:'',cylinders:'',spt:'',entries:'',reserved:'0'});render();screen(true)};root.querySelector('.look').onclick=()=>{};root.querySelector('.close').onclick=()=>screen(false);
+function restore(s){if(s?.modelContent?.values)apply({...defaults,...s.modelContent.values});render()}restore(window.openai?.widgetState);window.addEventListener('openai:set_globals',e=>{if(e.detail?.globals?.widgetState)restore(e.detail.globals.widgetState)});
+})();
+</script>
+<script>
+(()=>{
+const root=document.getElementById('dual-format-editor'),columns=root.querySelector('.columns'),settings=root.querySelector('.settings'),aside=root.querySelector('aside'),fsHeading=root.querySelector('.filesystem-heading');
+function pair(title,subtitle){const section=document.createElement('details');section.className='paired-section';section.open=true;const summary=document.createElement('summary');summary.textContent=title;const sub=document.createElement('span');sub.textContent=subtitle;summary.append(sub);const grid=document.createElement('div');grid.className='paired-grid';const left=document.createElement('div'),right=document.createElement('div');left.className='paired-settings';right.className='paired-preview';grid.append(left,right);section.append(summary,grid);return {section,left,right}}
+const lib=pair('Disk layout — LibDsk','Settings and layout preview'),cpm=pair('Filesystem — cpmtools','Settings and diskdefs preview');
+let filesystem=false;for(const node of [...settings.childNodes]){if(node===fsHeading){filesystem=true;continue}if(node.nodeType===1&&node.tagName==='H3')continue;(filesystem?cpm.left:lib.left).append(node)}
+const profile=root.querySelector('.profile'),diskdefs=root.querySelector('.diskdefs');lib.right.append(profile);cpm.right.append(diskdefs);
+const matches=root.querySelector('.matches'),destinations=root.querySelector('.save-destinations');
+columns.replaceWith(lib.section,cpm.section,matches);
+const destinationsDetails=document.createElement('details');destinationsDetails.className='destinations-details';const summary=document.createElement('summary');summary.textContent='Save destinations';destinationsDetails.append(summary,destinations);root.querySelector('.footer-actions').before(destinationsDetails);
+root.querySelector('.matches h3').textContent='Matching existing formats';
+const note=document.createElement('div');note.className='sub';note.textContent='Layout profile · Separate from diskdefs';lib.right.prepend(note);
+const cnote=document.createElement('div');cnote.className='sub';cnote.textContent='Generated diskdefs · Updates as settings change';cpm.right.prepend(cnote);
+})();
+</script>
+<style>
+#dual-format-editor .paired-section{border-top:1px solid var(--line);padding-top:14px;margin-top:18px}
+#dual-format-editor .paired-section>summary{color:var(--fg);font-size:15px;font-weight:600;line-height:1.5}
+#dual-format-editor .paired-section>summary>span{font-size:11px;font-weight:400;color:var(--muted);margin-left:14px}
+#dual-format-editor .paired-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(270px,1fr);gap:28px;margin-top:15px;align-items:start}
+#dual-format-editor .paired-settings,#dual-format-editor .paired-preview{min-width:0}
+#dual-format-editor .paired-preview pre{margin:8px 0 0}
+#dual-format-editor .paired-preview .profile{font-size:12px;line-height:1.5}
+#dual-format-editor .paired-preview .diskdefs{line-height:1.5}
+#dual-format-editor .matches{margin-top:20px;padding-top:15px}
+#dual-format-editor .match-rows{gap:0}
+#dual-format-editor .match-rows button{display:grid;grid-template-columns:minmax(120px,1fr) minmax(0,3fr);align-items:center;gap:18px;padding:10px 0}
+#dual-format-editor .match-rows span{margin:0}
+#dual-format-editor .matches h3{margin-bottom:7px}
+#dual-format-editor .matches p{margin:8px 0 0}
+#dual-format-editor .metrics{margin-top:18px;padding-top:14px}
+#dual-format-editor .destinations-details{margin-top:14px}
+#dual-format-editor .save-destinations{margin:10px 0 0}
+@media(max-width:750px){#dual-format-editor .paired-grid{grid-template-columns:minmax(0,1.2fr) minmax(210px,1fr);gap:18px}#dual-format-editor .paired-settings .grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:550px){#dual-format-editor .paired-grid{grid-template-columns:1fr}#dual-format-editor .paired-section>summary>span{display:block;margin:5px 0 0}#dual-format-editor .match-rows button{grid-template-columns:1fr;gap:4px}}
+</style>
+<script>
+(()=>{
+const root=document.getElementById('dual-format-editor');
+const matches=root.querySelector('.matches'),list=root.querySelector('.match-rows'),note=matches.querySelector('p');
+const details=document.createElement('details');details.className='match-drawer';const summary=document.createElement('summary');summary.textContent='Matching existing formats';summary.append(root.querySelector('.match-summary'));details.append(summary,list,note);matches.replaceChildren(details);
+const metrics=root.querySelector('.metrics');const status=root.querySelector('.validation');metrics.after(status);
+const layout=root.querySelector('.profile');
+function compactProfile(){const value=k=>root.querySelector(`[data-k="${k}"]`).value;layout.textContent=`${value('cylinders')||'?'} cylinders · ${value('heads')} heads\n${value('spt')||'?'} sectors/track · ${value('sector')} bytes\nFirst sector ID: ${value('base')||'?'}\nSide order: ${value('order')==='alternate'?'alternating':'side by side'}\n${value('encoding')} · ${value('rate')}\nPreset: ${value('preset')}`}
+root.addEventListener('input',()=>queueMicrotask(compactProfile));root.addEventListener('click',()=>queueMicrotask(compactProfile));window.addEventListener('openai:set_globals',()=>queueMicrotask(compactProfile));compactProfile();
+const tracks=root.querySelector('.derived-tracks');tracks.querySelector('.sub').textContent='Cylinders × heads';
+root.querySelectorAll('.paired-preview>.sub').forEach(e=>{e.textContent=e.textContent.startsWith('Layout')?'LibDsk layout profile':'Generated diskdefs'});
+})();
+</script>
+<style>
+#dual-format-editor main{padding:12px 18px}
+#dual-format-editor .titlebar{padding:9px 16px}
+#dual-format-editor header{margin-bottom:12px;gap:12px}
+#dual-format-editor header strong{font-size:15px}
+#dual-format-editor button,#dual-format-editor input,#dual-format-editor select{padding:5px 9px;font-size:12px}
+#dual-format-editor label{gap:3px;font-size:11px}
+#dual-format-editor label input,#dual-format-editor label select{max-width:120px}
+#dual-format-editor .name-row{margin-bottom:10px;gap:12px}
+#dual-format-editor .name-row label{flex-direction:row;align-items:center;gap:10px}
+#dual-format-editor .name-row input{max-width:170px}
+#dual-format-editor .paired-section{padding-top:9px;margin-top:10px}
+#dual-format-editor .paired-section>summary{font-size:13px}
+#dual-format-editor .paired-section>summary>span{display:none}
+#dual-format-editor .paired-grid{margin-top:9px;gap:24px;grid-template-columns:minmax(0,1.6fr) minmax(245px,1fr)}
+#dual-format-editor .grid{gap:9px 13px}
+#dual-format-editor .preset-row{margin-bottom:9px}
+#dual-format-editor .preset-row label{flex-direction:row;gap:10px;align-items:center}
+#dual-format-editor .preset-row select{max-width:165px}
+#dual-format-editor .recording{margin-top:9px}
+#dual-format-editor .recording summary{font-size:11px}
+#dual-format-editor .derived-tracks{margin-top:9px;gap:8px;font-size:11px}
+#dual-format-editor .derived-tracks .sub{flex-basis:auto}
+#dual-format-editor .derived-tracks strong{font-size:13px}
+#dual-format-editor .paired-preview pre{font-size:11px;line-height:1.3;padding:8px 12px;margin-top:6px;margin-bottom:0}
+#dual-format-editor .paired-preview .profile,#dual-format-editor .paired-preview .diskdefs{line-height:1.3}
+#dual-format-editor .checkbox{margin-top:9px;font-size:11px}
+#dual-format-editor .metrics{margin-top:12px;padding-top:10px;gap:16px}
+#dual-format-editor .metrics>div{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+#dual-format-editor .metrics span{font-size:11px;margin-bottom:0}
+#dual-format-editor .metrics strong{font-size:15px}
+#dual-format-editor .validation{font-size:12px;margin-top:9px}
+#dual-format-editor .image-check{font-size:11px;margin-top:4px}
+#dual-format-editor .matches{margin-top:12px;padding-top:10px}
+#dual-format-editor .match-drawer>summary{display:flex;align-items:center;gap:16px;flex-wrap:wrap;color:var(--fg);font-size:12px;list-style:disclosure-closed}
+#dual-format-editor .match-drawer>summary::before{content:'▸';color:var(--muted)}
+#dual-format-editor .match-drawer[open]>summary::before{content:'▾'}
+#dual-format-editor .match-summary{font-size:11px;color:var(--muted)}
+#dual-format-editor .match-rows button{padding:7px 0}
+#dual-format-editor .destinations-details{margin-top:9px}
+#dual-format-editor .destinations-details summary{font-size:11px}
+#dual-format-editor .footer-actions{margin-top:12px;gap:12px}
+#dual-format-editor footer{margin-top:12px;padding-top:9px}
+#dual-format-editor .errors:empty{margin:0}
+@media(max-width:650px){#dual-format-editor .paired-grid{grid-template-columns:1fr;gap:14px}#dual-format-editor .grid{grid-template-columns:repeat(3,minmax(0,1fr))}#dual-format-editor .metrics>div{display:block}#dual-format-editor .name-row{flex-wrap:wrap}}
+@media(max-width:400px){#dual-format-editor .grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<script>
+(()=>{
+const root=document.getElementById('dual-format-editor'),sections=[...root.querySelectorAll('.paired-section')];
+const workspace=document.createElement('div');workspace.className='side-by-side-workspace';sections[0].before(workspace);sections.forEach(s=>workspace.append(s));
+})();
+</script>
+<style>
+#dual-format-editor .side-by-side-workspace{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:start}
+#dual-format-editor .side-by-side-workspace .paired-section{margin-top:0;padding-top:10px}
+#dual-format-editor .side-by-side-workspace .paired-grid{grid-template-columns:1fr;gap:12px;margin-top:12px}
+#dual-format-editor .side-by-side-workspace .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 12px}
+#dual-format-editor .side-by-side-workspace label input:not([type=checkbox]){max-width:80px}
+#dual-format-editor .side-by-side-workspace label select{max-width:100px}
+#dual-format-editor .side-by-side-workspace label[data-wide]{grid-column:span 2}
+#dual-format-editor .side-by-side-workspace .preset-row select{max-width:150px}
+#dual-format-editor .side-by-side-workspace .preset-row{min-height:30px}
+#dual-format-editor .side-by-side-workspace .paired-preview{border-top:1px solid var(--line);padding-top:10px}
+#dual-format-editor .side-by-side-workspace pre{font-size:12px;line-height:1.45;padding:10px 12px}
+#dual-format-editor .side-by-side-workspace .profile,#dual-format-editor .side-by-side-workspace .diskdefs{line-height:1.45}
+#dual-format-editor .side-by-side-workspace .derived-tracks .sub{display:block;flex-basis:100%}
+#dual-format-editor .side-by-side-workspace .paired-settings{min-height:235px}
+#dual-format-editor .side-by-side-workspace .recording .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:700px){#dual-format-editor .side-by-side-workspace{grid-template-columns:1fr;gap:20px}#dual-format-editor .side-by-side-workspace .paired-settings{min-height:0}#dual-format-editor .side-by-side-workspace .paired-grid{grid-template-columns:minmax(0,1.4fr) minmax(170px,1fr)}#dual-format-editor .side-by-side-workspace .grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){#dual-format-editor .side-by-side-workspace .paired-grid{grid-template-columns:1fr}#dual-format-editor .side-by-side-workspace .grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+<script>
+(()=>{
+const root=document.getElementById('dual-format-editor'),workspace=root.querySelector('.side-by-side-workspace');
+const [lib,cpm]=[...workspace.querySelectorAll('.paired-section')];
+workspace.prepend(cpm);
+})();
+</script>
+<style>
+#dual-format-editor .side-by-side-workspace{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+#dual-format-editor .side-by-side-workspace .paired-grid{grid-template-columns:minmax(105px,.85fr) minmax(145px,1.15fr);gap:15px;align-items:start}
+#dual-format-editor .side-by-side-workspace .grid{grid-template-columns:1fr;gap:9px}
+#dual-format-editor .side-by-side-workspace .paired-settings{min-height:0}
+#dual-format-editor .side-by-side-workspace .paired-preview{padding-top:0;border:0}
+#dual-format-editor .side-by-side-workspace .paired-preview>.sub{min-height:28px;display:block}
+#dual-format-editor .side-by-side-workspace pre{font-size:11px;line-height:1.5;padding:9px 10px;margin-top:5px}
+#dual-format-editor .side-by-side-workspace .preset-row{margin-bottom:10px;min-height:0}
+#dual-format-editor .side-by-side-workspace .preset-row label{display:flex;flex-direction:column;align-items:start;gap:4px}
+#dual-format-editor .side-by-side-workspace .preset-row select{max-width:120px}
+#dual-format-editor .side-by-side-workspace .recording .grid{grid-template-columns:1fr}
+#dual-format-editor .side-by-side-workspace .derived-tracks{line-height:1.5}
+#dual-format-editor .side-by-side-workspace .derived-tracks .sub{font-size:11px}
+#dual-format-editor .side-by-side-workspace .checkbox{align-items:start;line-height:1.4}
+@media(max-width:760px){#dual-format-editor .side-by-side-workspace{grid-template-columns:1fr;gap:18px}#dual-format-editor .side-by-side-workspace .paired-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}#dual-format-editor .side-by-side-workspace .grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:450px){#dual-format-editor .side-by-side-workspace .paired-grid{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:12px}#dual-format-editor .side-by-side-workspace .grid{grid-template-columns:1fr}}
+</style>
+<style>
+#dual-format-editor .side-by-side-workspace{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+#dual-format-editor .side-by-side-workspace .paired-grid{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:12px}
+#dual-format-editor .side-by-side-workspace .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 9px}
+#dual-format-editor .side-by-side-workspace label input:not([type=checkbox]){max-width:76px}
+#dual-format-editor .side-by-side-workspace label select{max-width:92px}
+#dual-format-editor .side-by-side-workspace .preset-row select{max-width:140px}
+#dual-format-editor .side-by-side-workspace .preset-row label{flex-direction:row;align-items:center;gap:8px;flex-wrap:wrap}
+#dual-format-editor .side-by-side-workspace .paired-preview>.sub{min-height:30px;line-height:1.4}
+#dual-format-editor .side-by-side-workspace pre{font-size:11px;line-height:1.5;padding:8px 9px;white-space:pre;overflow-wrap:normal}
+#dual-format-editor .side-by-side-workspace .profile{white-space:pre-wrap;overflow-wrap:anywhere}
+#dual-format-editor .side-by-side-workspace .recording .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#dual-format-editor .side-by-side-workspace .checkbox{font-size:11px}
+@media(max-width:850px){#dual-format-editor .side-by-side-workspace{grid-template-columns:1fr;gap:20px}#dual-format-editor .side-by-side-workspace .paired-grid{grid-template-columns:minmax(0,1.6fr) minmax(160px,1fr);gap:18px}#dual-format-editor .side-by-side-workspace label input:not([type=checkbox]){max-width:90px}#dual-format-editor .side-by-side-workspace label select{max-width:115px}}
+@media(max-width:420px){#dual-format-editor .side-by-side-workspace .paired-grid{grid-template-columns:1fr;gap:12px}#dual-format-editor .side-by-side-workspace .grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
