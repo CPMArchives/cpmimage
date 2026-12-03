@@ -47,6 +47,24 @@ class ContainerMappingCheck(unittest.TestCase):
                               (data,dict(geometry,offset=512)),(data,dict(geometry,tracks=40))]:
             with self.subTest(geometry=geo),self.assertRaises(MappingError):side_order_candidates(candidate,geo)
 
+    def test_single_head_scan_interleave_uses_recorded_ids(self):
+        geometry = dict(tracks=2, offset=0, sector_size=128, sectors_per_track=4)
+        for base in (0, 1, 17):
+            scan = (base, base+2, base+1, base+3)
+            data = b'IMD test\x1a' + b''.join(
+                bytes((4,c,0,4,0)) + bytes(scan) +
+                b''.join(bytes((2,sid)) for sid in scan) for c in range(2))
+            mapping = derive_mapping('imd', data, geometry)
+            self.assertEqual(mapping.tracks[0].sectors, tuple(range(base,base+4)))
+            raw = bytes(range(base,base+4))  # Distinct logical-sector payloads.
+            payload = b''.join(bytes((sid,))*128 for c in range(2) for sid in raw)
+            self.assertEqual(update_imd_payloads(data,mapping,payload),data)
+            with self.assertRaises(MappingError):
+                derive_mapping('imd',data,dict(geometry,tracks=3))
+        # Contiguous IDs are required, even when scan interleave is accepted.
+        malformed = data.replace(bytes(scan),bytes((17,19,18,21)))
+        with self.assertRaises(MappingError):derive_mapping('imd',malformed,geometry)
+
     def test_inventory_preserves_physical_order_and_comment(self):
         tracks, comment = inspect_imd(b'IMD header\nComment\x1a'
                                       + bytes((5, 0, 0, 2, 0, 2, 1, 2, 65, 2, 66)))
@@ -75,9 +93,9 @@ class ContainerMappingCheck(unittest.TestCase):
         with self.assertRaisesRegex(MappingError, 'inventory'):
             mapping.verify_inventory(inventory)
 
-    def test_noncanonical_order_requires_profile(self):
+    def test_noncontiguous_ids_require_profile(self):
         geometry = dict(tracks=1, offset=0, sector_size=128, sectors_per_track=2)
-        data = b'IMD header\x1a' + bytes((5, 0, 0, 2, 0, 2, 1, 2, 65, 2, 66))
+        data = b'IMD header\x1a' + bytes((5, 0, 0, 2, 0, 3, 1, 2, 65, 2, 66))
         with self.assertRaisesRegex(MappingError, 'explicit profile'):
             derive_mapping('imd', data, geometry)
 

@@ -289,9 +289,13 @@ def verify_jv3(data, mapping):
 
 
 def derive_mapping(container, data, geometry):
-    """Derive only canonical single-sided layouts without filesystem trials."""
+    """Derive complete single-sided layouts without side-order trials."""
     if container == 'imd':
         tracks = list(inspect_imd(data)[0].values())
+        # IMD records physical scan interleave, not logical filesystem slots.
+        # Recorded IDs establish slots; filesystem skew is applied downstream.
+        tracks = [Track(t.cylinder, t.head, t.mode, t.size, tuple(sorted(t.sectors)))
+                  for t in tracks]
     elif container == 'jv3':
         grouped = {}
         for (cylinder, head, sector), (size, mfm) in inspect_jv3(data).items():
@@ -324,6 +328,9 @@ def derive_mapping(container, data, geometry):
     tracks.sort(key=lambda track: track.cylinder)
     count = geometry['sectors_per_track']
     canonical = (tuple(range(count)), tuple(range(1, count + 1)))
+    if container == 'imd' and tracks and tracks[0].sectors:
+        base = tracks[0].sectors[0]
+        canonical = (tuple(range(base, base + count)),)
     if (not tracks or [t.cylinder for t in tracks] != list(range(len(tracks)))
             or any(t.head or t.sectors != tracks[0].sectors or t.mode != tracks[0].mode for t in tracks)
             or tracks[0].sectors not in canonical):

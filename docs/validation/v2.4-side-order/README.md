@@ -11,3 +11,9 @@ The format-change operation stages validation of the existing private working by
 The historical recommendations are assessed individually in [the review](../../design/MASLIN_RECOMMENDATIONS_REVIEW.md). That assessment does not expand the entire 2.4 release scope.
 
 `side_order_check.py` also tests direct historical TD0 imports for both Bondwell and Ampro: all 23/63 file hashes and full chosen RAW views match the independently qualified IMD oracles, and Save cannot overwrite the TD0 archive. Configure `CPMWB_BONDWELL_TD0` and `CPMWB_AMPRO_TD0` to enable that external case. The IMD cases use `CPMWB_BONDWELL_IMD` and the existing Ampro converter test. RAW-derived views are not presented as metadata-preserving reconstructed captures.
+
+## Qualification of 196e949
+
+The macOS regression logs record 42 cases (39 passed, three optional external cases skipped), plus seven native GUI test results passed. The `cross-platform` records pin the exact Python source hashes for 196e949 and qualified helper hashes. Linux ARM64/x86-64 and Windows ARM64/x86-64 each passed all 11 focused cases without skips, including historical direct TD0, IMD, extraction and save checks. x86-64 ran through emulation on ARM guests, not native x86 hardware. These four-target results qualify the backend; new GUI tests ran on macOS. Standalone Windows cpmtools lacks LibDsk, so its independent comparison uses IMDU-to-RAW plus cpmtools, explicitly probed in the logs.
+
+The subsequent single-head IMD interleave fix is recorded separately under [Bondwell 12](../v2.4-bondwell12/README.md); the pinned four-target results above do not claim that later change.
