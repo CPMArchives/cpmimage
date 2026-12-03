@@ -385,15 +385,17 @@ private slots:
         auto *action=window.findChild<QAction *>("physicalCompareAction");QVERIFY(action);action->trigger();
         auto *dialog=window.findChild<QDialog *>("physicalComparison");QVERIFY(dialog);
         dialog->findChild<QLineEdit *>("physicalLeft")->setText(a);dialog->findChild<QLineEdit *>("physicalRight")->setText(b);
-        dialog->findChild<QComboBox *>("physicalEvidenceFilter")->setCurrentIndex(1);
+        auto *pages=dialog->findChild<QTabBar *>("physicalComparisonPages");QVERIFY(pages);QCOMPARE(pages->count(),4);
+        pages->setCurrentIndex(1);
         dialog->findChild<QPushButton *>("physicalCompareRun")->click();auto *rows=dialog->findChild<QTableWidget *>("physicalComparisonRows");
-        QTRY_COMPARE_WITH_TIMEOUT(rows->rowCount(),4,15000);QCOMPARE(rows->item(3,3)->text(),QString("Different evidence"));rows->selectRow(3);
+        QTRY_COMPARE_WITH_TIMEOUT(rows->rowCount(),4,15000);QCOMPARE(rows->item(3,5)->text(),QString("Different evidence"));rows->selectRow(3);
         QVERIFY(dialog->findChild<QLineEdit *>("physicalLeft")->isHidden());
         QCOMPARE(dialog->findChild<QLabel *>("physicalCaptureAFilename")->text(),QString("left.IMD"));
         QVERIFY(dialog->findChild<QLabel *>("physicalCaptureAFilename")->font().bold());
         QVERIFY(!dialog->findChild<QLabel *>("physicalCaptureAHeading")->font().bold());
         QVERIFY(dialog->findChild<QPlainTextEdit *>("physicalComparisonDetails")->isHidden());
         QVERIFY(dialog->findChild<QLabel *>("physicalComparisonExplanation")->toolTip().contains("which copy is correct"));
+        pages->setCurrentIndex(2);
         auto *leftBytes=dialog->findChild<QPlainTextEdit *>("physicalLeftBytes");
         auto *rightBytes=dialog->findChild<QPlainTextEdit *>("physicalRightBytes");QVERIFY(leftBytes && rightBytes);
         QTRY_VERIFY_WITH_TIMEOUT(leftBytes->toPlainText().contains("42"),15000);
@@ -415,7 +417,8 @@ private slots:
         QVERIFY(dialog->findChildren<QDialog *>("physicalObservationInspector").isEmpty());
         QVERIFY(leftBytes->mapToGlobal(QPoint()).x()<rightBytes->mapToGlobal(QPoint()).x());
         dialog->resize(1100,700);
-        dialog->findChild<QPushButton *>("physicalCompareDisks")->click();
+        pages->setCurrentIndex(3);
+        pages->setCurrentIndex(2); // Inventories can finish loading while their page is hidden.
         QTRY_COMPARE_WITH_TIMEOUT(dialog->findChildren<QDialog *>("physicalDiskInspector").size(),2,15000);
         auto *leftFull=dialog->findChild<QWidget *>("physicalLeftPane")->findChild<QDialog *>("physicalDiskInspector");
         auto *rightFull=dialog->findChild<QWidget *>("physicalRightPane")->findChild<QDialog *>("physicalDiskInspector");QVERIFY(leftFull && rightFull);
@@ -429,18 +432,82 @@ private slots:
             QCOMPARE(full->findChild<QComboBox *>("physicalDiskTrack")->currentIndex(),1);
             QCOMPARE(full->findChild<QTableWidget *>("physicalDiskSectors")->selectionModel()->selectedRows().size(),1);
         }
+        pages->setCurrentIndex(3);
         QVERIFY(leftFull->findChild<QLabel *>("physicalDiskSource")->text().contains("left.IMD"));
         QVERIFY(rightFull->findChild<QLabel *>("physicalDiskSource")->text().contains("right.IMD"));
         if(!qEnvironmentVariable("CPMWB_COMPARISON_CAPTURE").isEmpty())QVERIFY(dialog->grab().save(qEnvironmentVariable("CPMWB_COMPARISON_CAPTURE")+"-disk.png"));
         leftFull->findChild<QPushButton *>("viewSectorHex")->click();
         QTRY_VERIFY_WITH_TIMEOUT(dialog->findChild<QWidget *>("physicalLeftPane")->findChild<QPlainTextEdit *>(),15000);
         QTRY_VERIFY_WITH_TIMEOUT(dialog->findChild<QWidget *>("physicalLeftPane")->findChild<QPlainTextEdit *>()->toPlainText().contains("42"),15000);
-        dialog->findChild<QPushButton *>("physicalCompareBytes")->click();
-        rows->selectRow(1);
+        // Switching pages preserves the existing byte panes and browsed source inventory.
+        auto *metadata=leftFull->findChild<QCheckBox *>("physicalDiskMetadataToggle");metadata->setChecked(true);
+        pages->setCurrentIndex(2);
+        QCOMPARE(dialog->findChild<QPlainTextEdit *>("physicalLeftBytes"),leftBytes);
+        QCOMPARE(leftBytes->toPlainText(),originalBytes);
+        pages->setCurrentIndex(3);
+        QCOMPARE(dialog->findChild<QWidget *>("physicalLeftPane")->findChild<QDialog *>("physicalDiskInspector"),leftFull);
+        QVERIFY(metadata->isChecked());metadata->setChecked(false);
+        pages->setCurrentIndex(2);leftBytes->setFocus();
+#ifdef Q_OS_MACOS
+        const auto pageModifier=Qt::MetaModifier;
+#else
+        const auto pageModifier=Qt::ControlModifier;
+#endif
+        QTest::keyClick(leftBytes,Qt::Key_Right,pageModifier);QTRY_COMPARE(pages->currentIndex(),3);
+        QTest::keyClick(dialog,Qt::Key_Left,pageModifier);QTRY_COMPARE(pages->currentIndex(),2);
+        pages->setCurrentIndex(0);QTRY_COMPARE_WITH_TIMEOUT(rows->rowCount(),1,15000);
+        QCOMPARE(rows->item(0,5)->text(),QString("Different evidence"));QVERIFY(rows->isColumnHidden(3));
+        if(!qEnvironmentVariable("CPMWB_COMPARISON_CAPTURE").isEmpty())QVERIFY(dialog->grab().save(qEnvironmentVariable("CPMWB_COMPARISON_CAPTURE")+"-differences.png"));
+        pages->setCurrentIndex(1);QTRY_COMPARE_WITH_TIMEOUT(rows->rowCount(),4,15000);
+        QVERIFY(!rows->isColumnHidden(3));QCOMPARE(rows->currentRow(),3);
+        if(!qEnvironmentVariable("CPMWB_COMPARISON_CAPTURE").isEmpty())QVERIFY(dialog->grab().save(qEnvironmentVariable("CPMWB_COMPARISON_CAPTURE")+"-evidence.png"));
+        rows->selectRow(1);pages->setCurrentIndex(2);
         QTRY_VERIFY_WITH_TIMEOUT(dialog->findChild<QPlainTextEdit *>("physicalRightBytes")->toPlainText().contains("41"),15000);
         QCOMPARE(dialog->findChild<QPlainTextEdit *>("physicalLeftBytes")->extraSelections().size(),0);
+        // Table arrow navigation changes the row without changing pages.
+        pages->setCurrentIndex(1);rows->setFocus();QTest::keyClick(rows,Qt::Key_Down);
+        QCOMPARE(pages->currentIndex(),1);
+        pages->setCurrentIndex(3);dialog->findChild<QPushButton *>("physicalNextPage")->click();QTRY_COMPARE(pages->currentIndex(),0);
+        QTRY_VERIFY(pages->isEnabled());dialog->findChild<QPushButton *>("physicalPreviousPage")->click();QTRY_COMPARE(pages->currentIndex(),3);
         QFile unchanged(a);QVERIFY(unchanged.open(QIODevice::ReadOnly));QCOMPARE(unchanged.readAll(),left);QCOMPARE(window.entryCount(),1);
         QFile unchangedRight(b);QVERIFY(unchangedRight.open(QIODevice::ReadOnly));QCOMPARE(unchangedRight.readAll(),right);QVERIFY(!window.windowTitle().endsWith('*'));
+    }
+
+    void physicalComparisonPagesPreserveIndependentObservations() {
+        QTemporaryDir temp;const auto root=qEnvironmentVariable("CPMIMAGE_ROOT");
+        Window window(root,qEnvironmentVariable("CPMIMAGE_PYTHON","python3"),qEnvironmentVariable("CPMIMAGE_HELPER"),30000,2000,{},temp.filePath("settings.ini"));window.show();
+        // Two duplicate observations with large payloads: selecting one must never pair the other side implicitly.
+        QByteArray bytes("IMD 1.18: page-state fixture\x1a");bytes+=QByteArray::fromHex("0500000205010102410242");
+        const auto a=temp.filePath("A.IMD"),b=temp.filePath("B.IMD");
+        for(const auto &name:{a,b}){QFile file(name);QVERIFY(file.open(QIODevice::WriteOnly));file.write(bytes);}
+        window.findChild<QAction *>("physicalCompareAction")->trigger();
+        auto *dialog=window.findChild<QDialog *>("physicalComparison");QVERIFY(dialog);
+        dialog->findChild<QLineEdit *>("physicalLeft")->setText(a);dialog->findChild<QLineEdit *>("physicalRight")->setText(b);
+        auto *pages=dialog->findChild<QTabBar *>("physicalComparisonPages");
+        dialog->findChild<QPushButton *>("physicalCompareRun")->click();
+        auto *rows=dialog->findChild<QTableWidget *>("physicalComparisonRows");QTRY_COMPARE_WITH_TIMEOUT(rows->rowCount(),1,15000);
+        pages->setCurrentIndex(2);
+        auto *aPicker=dialog->findChild<QComboBox *>("physicalLeftObservation");auto *bPicker=dialog->findChild<QComboBox *>("physicalRightObservation");
+        QCOMPARE(aPicker->count(),2);QCOMPARE(bPicker->count(),2);
+        auto *aBytes=dialog->findChild<QPlainTextEdit *>("physicalLeftBytes");auto *bBytes=dialog->findChild<QPlainTextEdit *>("physicalRightBytes");
+        QTRY_VERIFY_WITH_TIMEOUT(aBytes->toPlainText().contains("41 41"),15000);QTRY_VERIFY_WITH_TIMEOUT(bBytes->toPlainText().contains("41 41"),15000);
+        aPicker->setCurrentIndex(1);QTRY_VERIFY_WITH_TIMEOUT(aBytes->toPlainText().contains("42 42"),15000);
+        QCOMPARE(bPicker->currentIndex(),0);QVERIFY(bBytes->toPlainText().contains("41 41"));
+        QCOMPARE(aBytes->extraSelections().size(),4096);QCOMPARE(bBytes->extraSelections().size(),4096);
+        auto *fit=dialog->findChild<QCheckBox *>("physicalFitBytes");fit->setChecked(false);
+        QTRY_VERIFY(aBytes->verticalScrollBar()->maximum()>20);
+        aBytes->verticalScrollBar()->setValue(10);QTRY_COMPARE(bBytes->verticalScrollBar()->value(),10);
+        auto *link=dialog->findChild<QCheckBox *>("physicalLinkScrolling");link->setChecked(false);
+        bBytes->verticalScrollBar()->setValue(0);aBytes->verticalScrollBar()->setValue(15);QCOMPARE(bBytes->verticalScrollBar()->value(),0);
+        pages->setCurrentIndex(0);pages->setCurrentIndex(2);
+        QCOMPARE(dialog->findChild<QPlainTextEdit *>("physicalLeftBytes"),aBytes);
+        QCOMPARE(aPicker->currentIndex(),1);QVERIFY(!fit->isChecked());QVERIFY(!link->isChecked());
+        QCOMPARE(aBytes->verticalScrollBar()->value(),15);QCOMPARE(bBytes->verticalScrollBar()->value(),0);
+        // A new source invalidates both cached pages and does not retain stale bytes or export state.
+        QPointer<QPlainTextEdit> oldBytes=aBytes;
+        dialog->findChild<QLineEdit *>("physicalRight")->setText(a);
+        QVERIFY(oldBytes.isNull());QCOMPARE(rows->rowCount(),0);QVERIFY(!dialog->findChild<QPushButton *>("physicalCompareBytes")->isEnabled());
+        for(const auto &name:{a,b}){QFile file(name);QVERIFY(file.open(QIODevice::ReadOnly));QCOMPARE(file.readAll(),bytes);}
     }
 
     void guidedInvestigationKeepsCandidatesAsHypotheses() {
@@ -944,6 +1011,40 @@ private slots:
         inspector->reject();
     }
 
+    void filesystemCombinedLayoutLinksFilesAndFindings() {
+        QWidget parent; int checks=0;
+        auto *inspector=new FilesystemInspector([&](QJsonObject fields,FilesystemInspector::Reply reply) {
+            if(fields["op"]=="filesystem_check") {
+                ++checks;reply({{"revision","combined"},{"status","findings"},{"finding_count",1},{"findings",QJsonArray{QJsonObject{{"code","shared_block"},{"slot",0},{"related_slot",2},{"block",3}}}}},{});return;
+            }
+            const auto kind=fields["view"].toString();const int start=fields["start"].toInt(),limit=fields["limit"].toInt();
+            QJsonArray rows;const int total=kind=="blocks"?100:3;const int end=std::min(total,start+limit);
+            for(int i=start;i<end;++i) {
+                if(kind=="blocks")rows.append(QJsonObject{{"block",i},{"state",i==0?"directory":"allocated"}});
+                else rows.append(QJsonObject{{"slot",i},{"kind","file"},{"user",i==2?1:0},{"name","REPORT"},{"extension","DOC"},{"record_count",16},{"extent",i},{"pointers",i==0?QJsonArray{2,3}:i==1?QJsonArray{99}:QJsonArray{3,70}}});
+            }
+            reply({{"revision","combined"},{"format","test"},{"block_count",100},{"block_size",1024},{"directory_blocks",1},{"extent_factor",1},{"total",total},{"rows",rows},{"next_start",end<total?QJsonValue(end):QJsonValue::Null}},{});
+        },"combined.raw",&parent);
+        inspector->show();
+        auto *map=inspector->findChild<AllocationMap *>("filesystemAllocationMap");QTRY_COMPARE(map->count(),100);
+        auto *files=inspector->findChild<QTableWidget *>("filesystemFiles");auto *details=inspector->findChild<QTableWidget *>("filesystemStructureRows");
+        QCOMPARE(files->rowCount(),2);QVERIFY(files->isVisible());QVERIFY(details->isVisible());
+        QTest::mouseClick(files->viewport(),Qt::LeftButton,Qt::NoModifier,files->visualItemRect(files->item(0,0)).center());QCOMPARE(map->highlightedBlocks(),(QSet<int>{2,3,99}));QCOMPARE(details->rowCount(),2);
+        QCOMPARE(details->item(0,3)->text(),QString("REPORT.DOC"));
+        inspector->findChild<QPushButton *>("filesystemExtents")->click();QCOMPARE(details->rowCount(),2);QVERIFY(map->isVisible()&&files->isVisible());
+        files->selectRow(1);QCOMPARE(map->highlightedBlocks(),(QSet<int>{3,70}));QCOMPARE(details->rowCount(),1);QCOMPARE(details->item(0,2)->text(),QString("1"));
+        inspector->findChild<QPushButton *>("filesystemBlocks")->click();QCOMPARE(details->rowCount(),2);QCOMPARE(details->item(1,0)->text(),QString("70"));
+        inspector->findChild<QCheckBox *>("filesystemAllDirectorySlots")->setChecked(true);QCOMPARE(details->rowCount(),3);
+        auto *vertical=inspector->findChild<QSplitter *>("filesystemVerticalSplit");auto *horizontal=inspector->findChild<QSplitter *>("filesystemHorizontalSplit");QVERIFY(vertical&&horizontal);
+        vertical->setSizes({300,400});horizontal->setSizes({350,650});
+        auto *pages=inspector->findChild<QTabBar *>("filesystemMainPages");pages->setCurrentIndex(1);QCOMPARE(checks,1);
+        auto *findings=inspector->findChild<QTableWidget *>("filesystemInlineFindings");QCOMPARE(findings->rowCount(),1);
+        inspector->findChild<QPushButton *>("filesystemFindingBlock")->click();QCOMPARE(pages->currentIndex(),0);QCOMPARE(map->selectedBlock(),3);QVERIFY(files->isVisible());
+        pages->setCurrentIndex(1);QCOMPARE(checks,1);pages->setCurrentIndex(0);QCOMPARE(map->highlightedBlocks(),(QSet<int>{3,70}));
+        auto *filter=inspector->findChild<QLineEdit *>("filesystemFileFilter");filter->setText("NO MATCH");QVERIFY(files->isRowHidden(0)&&files->isRowHidden(1));filter->clear();QVERIFY(!files->isRowHidden(0));
+        inspector->reject();
+    }
+
     void allocationMapRejectsPartialSnapshot() {
         QWidget parent;
         auto *inspector = new FilesystemInspector([](QJsonObject fields, FilesystemInspector::Reply reply) {
@@ -1098,6 +1199,11 @@ private slots:
         QTRY_VERIFY(page->text().startsWith("Directory entries"));
         QCOMPARE(table->item(table->currentRow(), 0)->text(), slot);
         QCOMPARE(table->item(table->currentRow(), 3)->text(), QString("PROBE.BIN"));
+        auto *inspectionPages=inspector->findChild<QTabBar *>("filesystemMainPages");inspectionPages->setCurrentIndex(1);
+        auto *findingStatus=inspector->findChild<QLabel *>("filesystemFindingsStatus");
+        QTRY_VERIFY_WITH_TIMEOUT(!findingStatus->text().startsWith("Checking"),15000);
+        QVERIFY(!findingStatus->text().contains("stale evidence"));QVERIFY(!findingStatus->text().contains("session changed"));
+        inspectionPages->setCurrentIndex(0);QCOMPARE(table->item(table->currentRow(),3)->text(),QString("PROBE.BIN"));
         inspector->reject();
         QTRY_VERIFY(!first.findChild<QDialog *>("filesystemStructureInspector"));
 

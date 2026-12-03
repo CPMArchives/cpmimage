@@ -2,7 +2,12 @@
 #pragma once
 #include <QDialog>
 #include <QGridLayout>
-#include <QSplitter>
+#include <QStackedWidget>
+#include <QTabBar>
+#include <QShortcut>
+#include <QFrame>
+#include <QSignalBlocker>
+#include <QFileInfo>
 #include <QQueue>
 #include <QTimer>
 #include <QScrollBar>
@@ -38,155 +43,201 @@ class PhysicalComparison : public QDialog {
         setAttribute(Qt::WA_DeleteOnClose);
         setObjectName("physicalComparison");
         setWindowTitle("Compare Physical Captures");
-        resize(1250, 850);
+        resize(1250, 820);
+        setMinimumSize(820, 600);
         auto *layout = new QVBoxLayout(this);
-        layout->setContentsMargins(10,10,10,10);layout->setSpacing(4);
-        auto *notice =
-            new QLabel("Choose two IMD or TD0 recordings of the same physical disk. "
-                       "Workbench shows where their tracks and recorded sector bytes differ. "
-                       "This helps investigate conflicting copies; it does not choose a good copy "
-                       "or repair either one. "
-                       "To compare files on different disks, use Compare Images instead.");
-        notice->setToolTip(notice->text());
-        notice->setText("Compare original IMD / TD0 recordings of the same disk. Sources stay unchanged.");
-        notice->setWordWrap(true);
-        layout->addWidget(notice);
+        layout->setContentsMargins(18, 14, 18, 14);
+        layout->setSpacing(12);
         auto *sources = new QHBoxLayout;
+        sources->setSpacing(18);
         for (int side = 0; side < 2; ++side) {
-            auto *column = new QVBoxLayout;
-            column->setContentsMargins(0,0,0,0);column->setSpacing(4);
-            auto *row = new QHBoxLayout;
-            paths[side] = new QLineEdit(this);paths[side]->hide();
+            auto *card = new QFrame;
+            card->setObjectName("physicalSourceCard");
+            card->setFrameShape(QFrame::StyledPanel);
+            auto *row = new QHBoxLayout(card);
+            row->setContentsMargins(12, 10, 12, 10);
+            paths[side] = new QLineEdit(this);
+            paths[side]->hide();
             paths[side]->setObjectName(side ? "physicalRight" : "physicalLeft");
-            auto *heading=new QLabel(side ? "Capture B" : "Capture A");
+            auto *heading = new QLabel(side ? "Capture B" : "Capture A");
             heading->setObjectName(side ? "physicalCaptureBHeading" : "physicalCaptureAHeading");
-
             row->addWidget(heading);
-            auto *browse = new QPushButton("Choose…");
-            browse->setAccessibleName(side ? "Choose Capture B" : "Choose Capture A");
-            row->addWidget(browse);
-            fileNames[side]=new QLabel("No capture selected");fileNames[side]->setTextFormat(Qt::PlainText);
-            fileNames[side]->setObjectName(side?"physicalCaptureBFilename":"physicalCaptureAFilename");
-            auto filenameFont=fileNames[side]->font();filenameFont.setBold(true);fileNames[side]->setFont(filenameFont);
-            fileNames[side]->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Preferred);row->addWidget(fileNames[side],1);
-            column->addLayout(row);
-            sources->addLayout(column,1);
-            connect(browse, &QPushButton::clicked, this, [this, side] {
-                if (busy)
-                    return;
-                auto path = QFileDialog::getOpenFileName(this, "Select original capture", {},
-                                                         "Disk captures (*.imd *.IMD *.td0 *.TD0)");
-                if (!path.isEmpty())
-                    paths[side]->setText(path);
+            fileNames[side] = new QLabel("No capture selected");
+            fileNames[side]->setTextFormat(Qt::PlainText);
+            fileNames[side]->setObjectName(side ? "physicalCaptureBFilename" : "physicalCaptureAFilename");
+            auto font = fileNames[side]->font(); font.setBold(true); fileNames[side]->setFont(font);
+            fileNames[side]->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
+            row->addWidget(fileNames[side], 1);
+            browseButtons[side] = new QPushButton("Choose…");
+            browseButtons[side]->setAccessibleName(side ? "Choose Capture B" : "Choose Capture A");
+            row->addWidget(browseButtons[side]);
+            sources->addWidget(card, 1);
+            connect(browseButtons[side], &QPushButton::clicked, this, [this, side] {
+                if (busy) return;
+                const auto path = QFileDialog::getOpenFileName(this, "Select original capture", {},
+                                                               "Disk captures (*.imd *.IMD *.td0 *.TD0)");
+                if (!path.isEmpty()) paths[side]->setText(path);
             });
         }
         layout->addLayout(sources);
         paths[0]->setText(original);
-        fileNames[0]->setText(original.isEmpty()?"No capture selected":original.section('/',-1));
-        for (auto *path : paths)
-            connect(path, &QLineEdit::textChanged, this, [this] {
-                for(int side=0;side<2;++side)fileNames[side]->setText(paths[side]->text().isEmpty()?"No capture selected":paths[side]->text().section('/',-1));
-                clearPanes();
-                token.clear();
-                rows = {};
-                table->setRowCount(0);
-                details->clear();
-                explanation->clear();
-                summary->setText("Source changed. Compare again to refresh the evidence.");
-                enable();
-            });
-        auto *controls = new QHBoxLayout;
-        compareButton = new QPushButton("Compare captures");
-        compareButton->setObjectName("physicalCompareRun");
-        previous = new QPushButton("Previous");
-        next = new QPushButton("Next");
+        fileNames[0]->setText(original.isEmpty() ? "No capture selected" : QFileInfo(original).fileName());
+
+        navigation = new QTabBar;
+        navigation->setObjectName("physicalComparisonPages");
+        navigation->setAccessibleName("Comparison pages");
+        navigation->setExpanding(true);
+        navigation->setDrawBase(true);
+        for (const auto &name : {"Differences and uncertainty", "All recorded evidence", "Recorded bytes", "Physical disk information"})
+            navigation->addTab(name);
+        layout->addWidget(navigation);
+        auto *headingRow = new QHBoxLayout;
+        pageTitle = new QLabel;
+        auto titleFont = pageTitle->font(); titleFont.setPointSizeF(titleFont.pointSizeF() * 1.4); titleFont.setBold(true);
+        pageTitle->setFont(titleFont);
+        headingRow->addWidget(pageTitle, 1);
+        compareButton = new QPushButton("Compare"); compareButton->setObjectName("physicalCompareRun");
         exportButton = new QPushButton("Export evidence…");
-        filter = new QComboBox;
-        filter->setObjectName("physicalEvidenceFilter");
-        filter->addItem("Differences and uncertainty", true);
-        filter->addItem("All recorded evidence", false);
-        controls->addWidget(compareButton);
-        controls->addWidget(filter);
-        controls->addStretch();
-        controls->addWidget(previous);
-        controls->addWidget(next);
-        controls->addWidget(exportButton);
-        layout->addLayout(controls);
-        summary = new QLabel(
-            "Choose two captures to compare their track layouts and recorded sector data.");
-        summary->setWordWrap(true);
-        layout->addWidget(summary);
-        table = new QTableWidget(0, 4);
+        headingRow->addWidget(compareButton); headingRow->addWidget(exportButton);
+        layout->addLayout(headingRow);
+        context = new QLabel("Select a comparison entry on either evidence page.");
+        context->setObjectName("physicalComparisonContext"); context->setWordWrap(true);
+        layout->addWidget(context);
+        stack = new QStackedWidget;
+        stack->setObjectName("physicalComparisonContent");
+        layout->addWidget(stack, 1);
+
+        auto *evidencePage = new QWidget;
+        auto *evidenceLayout = new QVBoxLayout(evidencePage);
+        evidenceLayout->setContentsMargins(0, 0, 0, 0); evidenceLayout->setSpacing(10);
+        summary = new QLabel("Choose two IMD or TD0 recordings of the same physical disk, then compare.");
+        summary->setWordWrap(true); evidenceLayout->addWidget(summary);
+        table = new QTableWidget(0, 6);
         table->setObjectName("physicalComparisonRows");
-        table->setHorizontalHeaderLabels(
-            {"Record", "Physical track", "Recorded sector ID", "Finding"});
+        table->setHorizontalHeaderLabels({"Kind", "Physical track", "Recorded sector ID", "Capture A", "Capture B", "Finding"});
         table->setSelectionBehavior(QAbstractItemView::SelectRows);
         table->setSelectionMode(QAbstractItemView::SingleSelection);
         table->setEditTriggers(QAbstractItemView::NoEditTriggers);
+        table->verticalHeader()->hide();
+        table->verticalHeader()->setDefaultSectionSize(32);
         table->horizontalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
         table->horizontalHeader()->setStretchLastSection(true);
-        auto *splitter=new QSplitter(Qt::Vertical);splitter->setObjectName("physicalComparisonSplitter");splitter->setChildrenCollapsible(false);
-        table->setMinimumHeight(85);splitter->addWidget(table);
-        auto *inspection=new QWidget;auto *inspectionLayout=new QVBoxLayout(inspection);inspectionLayout->setContentsMargins(0,0,0,0);inspectionLayout->setSpacing(4);
-        splitter->addWidget(inspection);splitter->setStretchFactor(0,0);splitter->setStretchFactor(1,1);splitter->setSizes({110,550});
-        layout->addWidget(splitter,1);
-        explanation = new QLabel;
-        explanation->setObjectName("physicalComparisonExplanation");
-        explanation->setWordWrap(true);
-        inspectionLayout->addWidget(explanation);
-        auto *technical = new QCheckBox("Show technical evidence");
-        technical->setObjectName("showTechnicalEvidence");
-
-        details = new QPlainTextEdit;
-        details->setReadOnly(true);
-        details->setObjectName("physicalComparisonDetails");
-        details->hide();
+        evidenceLayout->addWidget(table, 1);
+        explanation = new QLabel; explanation->setObjectName("physicalComparisonExplanation");
+        explanation->setWordWrap(true); evidenceLayout->addWidget(explanation);
+        auto *tools = new QHBoxLayout;
+        technical = new QCheckBox("Show technical evidence"); technical->setObjectName("showTechnicalEvidence");
+        tools->addWidget(technical); tools->addStretch();
+        inspectBytes = new QPushButton("View recorded bytes →"); inspectBytes->setObjectName("physicalCompareBytes");
+        inspectDisk = new QPushButton("Physical disk information →"); inspectDisk->setObjectName("physicalCompareDisks");
+        tools->addWidget(inspectBytes); tools->addWidget(inspectDisk); evidenceLayout->addLayout(tools);
+        details = new QPlainTextEdit; details->setReadOnly(true);
+        details->setObjectName("physicalComparisonDetails"); details->setMaximumHeight(130); details->hide();
         connect(technical, &QCheckBox::toggled, details, &QWidget::setVisible);
-        details->setMaximumHeight(95);
-        inspectionLayout->addWidget(details);
-        auto *views = new QHBoxLayout;
-        bytesButton=new QPushButton("Recorded bytes");bytesButton->setObjectName("physicalCompareBytes");
-        diskButton=new QPushButton("Physical disk information");diskButton->setObjectName("physicalCompareDisks");
-        for(auto *button:{bytesButton,diskButton}){button->setCheckable(true);views->addWidget(button);}
-        bytesButton->setChecked(true);
-        connect(bytesButton,&QPushButton::clicked,this,[this]{diskMode=false;selection();});
-        connect(diskButton,&QPushButton::clicked,this,[this]{diskMode=true;selection();});
-        fitBytes=new QCheckBox("Fit bytes to pane");fitBytes->setObjectName("physicalFitBytes");fitBytes->setChecked(true);
+        evidenceLayout->addWidget(details);
+        auto *paging = new QHBoxLayout;
+        previous = new QPushButton("Previous entries"); next = new QPushButton("Next entries");
+        range = new QLabel; range->setObjectName("physicalEvidenceRange");
+        paging->addWidget(previous); paging->addWidget(range); paging->addWidget(next); paging->addStretch();
+        evidenceLayout->addLayout(paging); stack->addWidget(evidencePage);
+
+        auto *bytesPage = new QWidget;
+        auto *byteLayout = new QVBoxLayout(bytesPage); byteLayout->setContentsMargins(0, 0, 0, 0); byteLayout->setSpacing(10);
+        auto *byteControls = new QHBoxLayout;
+        fitBytes = new QCheckBox("Fit bytes to pane"); fitBytes->setObjectName("physicalFitBytes"); fitBytes->setChecked(true);
         fitBytes->setToolTip("Scale both byte views together. Large records retain scrollbars at a readable minimum size.");
-        connect(fitBytes,&QCheckBox::toggled,this,[this]{scheduleFit();});
-        views->addWidget(fitBytes);views->addStretch();views->addWidget(technical);
-        inspectionLayout->addLayout(views);
-        auto *panes=new QHBoxLayout;
-        for(int side=0;side<2;++side){
-            auto *pane=new QWidget;pane->setObjectName(side?"physicalRightPane":"physicalLeftPane");
-            paneLayouts[side]=new QVBoxLayout(pane);paneLayouts[side]->setContentsMargins(0,0,0,0);paneLayouts[side]->setSpacing(4);
-            panes->addWidget(pane,1);
+        linkScroll = new QCheckBox("Link scrolling"); linkScroll->setObjectName("physicalLinkScrolling"); linkScroll->setChecked(true);
+        byteControls->addWidget(fitBytes); byteControls->addWidget(linkScroll); byteControls->addStretch();
+        byteControls->addWidget(new QLabel("Observations are selected independently"));
+        byteLayout->addLayout(byteControls);
+        auto *bytePanes = new QHBoxLayout; bytePanes->setSpacing(18);
+        auto *diskPage = new QWidget;
+        auto *diskLayout = new QHBoxLayout(diskPage); diskLayout->setContentsMargins(0, 0, 0, 0); diskLayout->setSpacing(18);
+        for (int side = 0; side < 2; ++side) {
+            auto *bytePane = new QWidget;
+            bytePane->setObjectName(side ? "physicalRightBytesPane" : "physicalLeftBytesPane");
+            byteLayouts[side] = new QVBoxLayout(bytePane); byteLayouts[side]->setContentsMargins(0, 0, 0, 0);
+            bytePanes->addWidget(bytePane, 1);
+            auto *diskPane = new QWidget;
+            diskPane->setObjectName(side ? "physicalRightPane" : "physicalLeftPane");
+            diskLayouts[side] = new QVBoxLayout(diskPane); diskLayouts[side]->setContentsMargins(0, 0, 0, 0);
+            diskLayout->addWidget(diskPane, 1);
         }
-        inspectionLayout->addLayout(panes,1);
-        auto *close=new QPushButton("Close");auto *footer=new QHBoxLayout;footer->addStretch();footer->addWidget(close);layout->addLayout(footer);
-        connect(close,&QPushButton::clicked,this,&QDialog::close);
+        byteLayout->addLayout(bytePanes, 1); stack->addWidget(bytesPage); stack->addWidget(diskPage);
+        clearPanes();
+        auto *footer = new QHBoxLayout;
+        backPage = new QPushButton("←"); backPage->setAccessibleName("Previous comparison page"); backPage->setObjectName("physicalPreviousPage");
+        nextPage = new QPushButton("→"); nextPage->setAccessibleName("Next comparison page"); nextPage->setObjectName("physicalNextPage");
+        pageNumber = new QLabel;
+        footer->addWidget(backPage); footer->addWidget(pageNumber); footer->addWidget(nextPage);
+        footer->addSpacing(10); footer->addWidget(new QLabel("Ctrl + ← / →")); footer->addStretch();
+        footer->addWidget(new QLabel("Read-only · Originals unchanged"));
+        auto *close = new QPushButton("Close"); footer->addWidget(close); layout->addLayout(footer);
+        connect(close, &QPushButton::clicked, this, &QDialog::close);
+        connect(backPage, &QPushButton::clicked, this, [this] { cyclePage(-1); });
+        connect(nextPage, &QPushButton::clicked, this, [this] { cyclePage(1); });
+#ifdef Q_OS_MACOS
+        const auto control = Qt::META; // Physical Control key; Qt CTRL maps to Command on macOS.
+#else
+        const auto control = Qt::CTRL;
+#endif
+        for (auto pair : {qMakePair(QKeySequence(control | Qt::Key_Left), -1),
+                          qMakePair(QKeySequence(control | Qt::Key_Right), 1),
+                          qMakePair(QKeySequence(control | Qt::Key_Tab), 1),
+                          qMakePair(QKeySequence(control | Qt::SHIFT | Qt::Key_Tab), -1)}) {
+            auto *shortcut = new QShortcut(pair.first, this);
+            shortcut->setContext(Qt::WidgetWithChildrenShortcut);
+            connect(shortcut, &QShortcut::activated, this, [this, step=pair.second] { cyclePage(step); });
+        }
+        connect(navigation, &QTabBar::currentChanged, this, [this](int index) { showPage(index); });
+        connect(inspectBytes, &QPushButton::clicked, this, [this] { navigation->setCurrentIndex(2); });
+        connect(inspectDisk, &QPushButton::clicked, this, [this] { navigation->setCurrentIndex(3); });
+        connect(fitBytes, &QCheckBox::toggled, this, [this] { scheduleFit(); });
         connect(compareButton, &QPushButton::clicked, this, [this] { run(); });
-        connect(filter, &QComboBox::currentIndexChanged, this, [this] {
-            if (!busy && !token.isEmpty())
-                page(0);
-        });
         connect(previous, &QPushButton::clicked, this, [this] { page(std::max(0, start - 32)); });
         connect(next, &QPushButton::clicked, this, [this] { page(start + rows.size()); });
         connect(table, &QTableWidget::itemSelectionChanged, this, [this] { selection(); });
+        connect(table, &QTableWidget::cellDoubleClicked, this, [this](int, int) { if (!activeRow.isEmpty()) navigation->setCurrentIndex(2); });
         connect(exportButton, &QPushButton::clicked, this, [this] { exportReport(); });
-        enable();
+        for (auto *path : paths) connect(path, &QLineEdit::textChanged, this, [this] {
+            for (int side = 0; side < 2; ++side)
+                fileNames[side]->setText(paths[side]->text().isEmpty() ? "No capture selected" : QFileInfo(paths[side]->text()).fileName());
+            clearPanes(); activeRow = {}; token.clear(); rows = {}; table->setRowCount(0);
+            offsets[0] = offsets[1] = 0; selectedRecords[0] = selectedRecords[1] = -1;
+            details->clear(); explanation->clear(); range->clear();
+            context->setText("Select a comparison entry on either evidence page.");
+            summary->setText("Source changed. Compare again to refresh the evidence."); enable();
+        });
+        showPage(0); enable();
     }
 
   private:
+    void cyclePage(int step) {
+        if (!busy) navigation->setCurrentIndex((navigation->currentIndex() + step + 4) % 4);
+    }
+    void showPage(int index) {
+        pageTitle->setText(navigation->tabText(index));
+        pageNumber->setText(QString("Page %1 of 4").arg(index + 1));
+        context->setVisible(index >= 2);
+        stack->setCurrentIndex(index < 2 ? 0 : index - 1);
+        if (index < 2) {
+            const bool changed = evidenceMode != index;
+            evidenceMode = index;
+            table->setColumnHidden(3, index == 0); table->setColumnHidden(4, index == 0);
+            if (changed && !token.isEmpty()) page(offsets[index]);
+        } else renderPanes();
+        scheduleFit();
+    }
     void enable() {
-        filter->setEnabled(!busy);
-        for (auto *path : paths)
-            path->setEnabled(!busy);
-        compareButton->setEnabled(!busy);
+        navigation->setEnabled(!busy); backPage->setEnabled(!busy); nextPage->setEnabled(!busy);
+        for (int side = 0; side < 2; ++side) { paths[side]->setEnabled(!busy); browseButtons[side]->setEnabled(!busy); }
+        compareButton->setEnabled(!busy && !paths[0]->text().isEmpty() && !paths[1]->text().isEmpty());
+        table->setEnabled(!busy);
         previous->setEnabled(!busy && !token.isEmpty() && start > 0);
         next->setEnabled(!busy && !token.isEmpty() && start + rows.size() < total);
         exportButton->setEnabled(!busy && !token.isEmpty());
-        for(auto *button:{bytesButton,diskButton})button->setEnabled(!busy && !token.isEmpty() && table->currentRow()>=0 && table->currentRow()<rows.size());
+        inspectBytes->setEnabled(!busy && !activeRow.isEmpty());
+        inspectDisk->setEnabled(!busy && !activeRow.isEmpty());
     }
     void send(QJsonObject fields, std::function<void(QJsonObject)> accept) {
         busy = true;
@@ -198,8 +249,10 @@ class PhysicalComparison : public QDialog {
             guard->busy = false;
             if (!error.isEmpty()) {
                 guard->summary->setText(error);
+                guard->context->setText(error);
                 guard->clearPanes();
                 guard->token.clear();
+                guard->activeRow = {};
                 guard->rows = {};
                 guard->table->setRowCount(0);
                 guard->details->clear();
@@ -212,7 +265,8 @@ class PhysicalComparison : public QDialog {
     }
     void run() {
         clearPanes();
-        token.clear();
+        token.clear(); activeRow = {};
+        offsets[0] = offsets[1] = 0; selectedRecords[0] = selectedRecords[1] = -1;
         rows = {};
         table->setRowCount(0);
         details->clear();
@@ -242,6 +296,20 @@ class PhysicalComparison : public QDialog {
             return "Ambiguous observations";
         return value;
     }
+    static QString captureSummary(const QJsonObject &row, int side) {
+        if (row["kind"] == "track") {
+            const int count = row["sector_counts"].toArray().at(side).toInt();
+            return count ? QString("%1 recorded sectors").arg(count) : "No recorded sectors";
+        }
+        const auto groups = row["observations"].toArray();
+        const auto observations = groups.at(side).toArray();
+        const int count = row["observation_counts"].toArray().at(side).toInt();
+        if (!count) return "Absent record";
+        if (count > 1) return QString("%1 observations").arg(count);
+        const auto observation = observations.at(0).toObject();
+        if (!observation["available"].toBool()) return "Payload unavailable";
+        return QString("%1 bytes%2").arg(observation["size"].toInt()).arg(observation["crc_error"].toBool() ? " · Recorded error" : "");
+    }
     static QString address(QJsonArray fields) {
         QStringList parts;
         for (auto value : fields)
@@ -252,11 +320,12 @@ class PhysicalComparison : public QDialog {
         send({{"op", "physical_compare_page"},
               {"token", token},
               {"start", offset},
-              {"differences_only", filter->currentData().toBool()}},
+              {"differences_only", evidenceMode == 0}},
              [this](QJsonObject result) {
-                 start = result["start"].toInt();
+                 start = result["start"].toInt(); offsets[evidenceMode] = start;
                  total = result["total"].toInt();
                  rows = result["rows"].toArray();
+                 const QSignalBlocker block(table);
                  table->setRowCount(0);
                  for (auto value : rows) {
                      auto row = value.toObject();
@@ -264,8 +333,9 @@ class PhysicalComparison : public QDialog {
                      table->insertRow(i);
                      QStringList cells{row["kind"].toString(), address(row["address"].toArray()),
                                        address(row["id"].toArray()),
+                                       captureSummary(row, 0), captureSummary(row, 1),
                                        statusName(row["status"].toString())};
-                     for (int c = 0; c < 4; ++c)
+                     for (int c = 0; c < 6; ++c)
                          table->setItem(i, c, new QTableWidgetItem(cells[c]));
                  }
                  const int differences = counts["different"].toInt() + counts["absent"].toInt();
@@ -279,14 +349,24 @@ class PhysicalComparison : public QDialog {
                          : "No differences were established in the entries that could be compared.";
                  summary->setText(QString("%1 differences · %2 uncertain entries. Select a row to inspect both captures.").arg(differences).arg(uncertain));
                  summary->setToolTip(finding+" Neither recording is automatically preferred.");
-                 if (!rows.isEmpty())
-                     table->selectRow(0);
+                 range->setText(rows.isEmpty() ? "No entries" : QString("%1–%2 of %3 entries").arg(start + 1).arg(start + rows.size()).arg(total));
+                 if (!rows.isEmpty()) {
+                     int selected = 0;
+                     for (int i = 0; i < rows.size(); ++i)
+                         if (rows[i].toObject()["index"].toInt() == selectedRecords[evidenceMode]) selected = i;
+                     table->selectRow(selected);
+                 }
+                 selection();
              });
     }
     void selection() {
         int index = table->currentRow();
         if (index >= 0 && index < rows.size()) {
             auto detail = rows[index].toObject();
+            selectedRecords[evidenceMode] = detail["index"].toInt();
+            if (activeRow["index"] != detail["index"] || activeRow.isEmpty()) { clearPanes(); activeRow = detail; }
+            context->setText(QString("%1 · Track %2%3").arg(detail["kind"].toString(), address(detail["address"].toArray()),
+                detail["id"].toArray().isEmpty() ? QString() : " · Sector " + address(detail["id"].toArray())));
             detail["sources"] = provenance["sources"];
             details->setPlainText(
                 QString::fromUtf8(QJsonDocument(detail).toJson(QJsonDocument::Indented)));
@@ -296,7 +376,7 @@ class PhysicalComparison : public QDialog {
             QString next;
             const auto state = detail["status"].toString();
             if (state == "different")
-                next = "View the recorded bytes from either copy below. A difference alone does "
+                next = "View the recorded bytes from both captures. A difference alone does "
                        "not tell us which copy is correct.";
             else if (state == "equal")
                 next = "The available observations match. This does not prove the original data "
@@ -309,6 +389,7 @@ class PhysicalComparison : public QDialog {
                        "disk matches. No missing bytes or addresses have been guessed.";
             explanation->setText(findings.join(" "));
             explanation->setToolTip(next);
+            explanation->setText(findings.join(" ") + (findings.isEmpty() ? QString() : "\n") + next);
         }
         renderPanes();
         enable();
@@ -353,10 +434,15 @@ class PhysicalComparison : public QDialog {
         }
     }
     void clearPanes(){
-        ++generation;
+        ++generation; bytesBuilt = disksBuilt = false;
         for(int side=0;side<2;++side){
-            clearLayout(paneLayouts[side]);
-            hexViews[side]=nullptr;payloads[side].clear();payloadReady[side]=false;
+            clearLayout(byteLayouts[side]); clearLayout(diskLayouts[side]);
+            byteLayouts[side]->addWidget(new QLabel("Select an entry on either evidence page to view recorded bytes."));
+            byteLayouts[side]->addStretch();
+            diskLayouts[side]->addWidget(new QLabel("Select an entry on either evidence page to inspect its original capture."));
+            diskLayouts[side]->addStretch();
+            hexViews[side]=nullptr; diskHexViews[side]=nullptr;
+            payloads[side].clear(); payloadReady[side]=false;
         }
     }
     static QString hexText(const QByteArray &data){
@@ -395,25 +481,30 @@ class PhysicalComparison : public QDialog {
             });
     }
     void renderPanes(){
-        clearPanes();bytesButton->setChecked(!diskMode);diskButton->setChecked(diskMode);
-        const int selected=table->currentRow();if(token.isEmpty() || selected<0 || selected>=rows.size())return;
-        const auto row=rows[selected].toObject();const int version=generation;const auto comparedToken=token;
+        const int pageIndex = navigation->currentIndex();
+        if (pageIndex < 2 || token.isEmpty() || activeRow.isEmpty()) return;
+        const bool diskMode = pageIndex == 3;
+        if (diskMode ? disksBuilt : bytesBuilt) return;
+        if (diskMode) disksBuilt = true; else bytesBuilt = true;
+        const auto row = activeRow; const int version = generation; const auto comparedToken = token;
         for(int side=0;side<2;++side){
+            auto *paneLayout = diskMode ? diskLayouts[side] : byteLayouts[side];
+            clearLayout(paneLayout);
             auto *title=new QHBoxLayout;title->addWidget(new QLabel(side?"Capture B":"Capture A"));
-            auto *name=new QLabel(paths[side]->text().section('/',-1));name->setObjectName(side?"physicalCaptureBResult":"physicalCaptureAResult");
-            auto nameFont=name->font();nameFont.setBold(true);name->setFont(nameFont);name->setTextFormat(Qt::PlainText);name->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Preferred);title->addWidget(name,1);paneLayouts[side]->addLayout(title);
+            auto *name=new QLabel(QFileInfo(paths[side]->text()).fileName());name->setObjectName(side?"physicalCaptureBResult":"physicalCaptureAResult");
+            auto nameFont=name->font();nameFont.setBold(true);name->setFont(nameFont);name->setTextFormat(Qt::PlainText);name->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Preferred);title->addWidget(name,1);paneLayout->addLayout(title);
             if(!diskMode){
                 const int count=row[row["kind"]=="track"?"sector_counts":"observation_counts"].toArray()[side].toInt();
                 auto *picker=new QComboBox;picker->setObjectName(side?"physicalRightObservation":"physicalLeftObservation");
                 for(int i=0;i<count;++i)picker->addItem(QString("Recorded observation %1%2").arg(i+1).arg(count>1?" — scan order; records are not paired":""));
-                paneLayouts[side]->addWidget(picker);picker->setEnabled(count>1);
-                auto *hex=new QPlainTextEdit;hex->setObjectName(side?"physicalRightBytes":"physicalLeftBytes");hex->setReadOnly(true);hex->setLineWrapMode(QPlainTextEdit::NoWrap);hex->setFont(QFontDatabase::systemFont(QFontDatabase::FixedFont));hexViews[side]=hex;prepareHex(hex);paneLayouts[side]->addWidget(hex,1);
+                paneLayout->addWidget(picker);picker->setEnabled(count>1);
+                auto *hex=new QPlainTextEdit;hex->setObjectName(side?"physicalRightBytes":"physicalLeftBytes");hex->setReadOnly(true);hex->setLineWrapMode(QPlainTextEdit::NoWrap);hex->setFont(QFontDatabase::systemFont(QFontDatabase::FixedFont));hexViews[side]=hex;prepareHex(hex);paneLayout->addWidget(hex,1);
                 if(!count){hex->setPlainText("No recorded observation exists in this capture.");continue;}
                 hex->setPlainText("Reading original bytes…");
                 connect(picker,&QComboBox::currentIndexChanged,this,[this,side,version,row](int i){for(auto *hex:hexViews)if(hex)hex->setExtraSelections({});payloadReady[side]=false;loadObservation(side,i,version,row);});
                 loadObservation(side,0,version,row);
             }else{
-                auto *loading=new QLabel("Reading source inventory…");paneLayouts[side]->addWidget(loading);
+                auto *loading=new QLabel("Reading source inventory…");paneLayout->addWidget(loading);
                 const QPointer<PhysicalComparison> guard(this);
                 request({{"op","physical_compare_inspector"},{"token",comparedToken},{"side",side},{"row",row["index"]}},[guard,side,version,comparedToken,loading](QJsonObject result,QString error){
                     if(!guard || guard->generation!=version)return;
@@ -426,15 +517,18 @@ class PhysicalComparison : public QDialog {
                     auto *inspector=new PhysicalDiskInspector(result,fetch,[guard,side,version,fetch](QJsonObject fields,QString,QWidget *){
                         fetch(fields,[guard,side,version](QJsonObject result,QString error){
                             if(!guard || guard->generation!=version)return;
-                            if(!guard->hexViews[side]){auto *hex=new QPlainTextEdit;hex->setReadOnly(true);hex->setFont(QFontDatabase::systemFont(QFontDatabase::FixedFont));hex->setLineWrapMode(QPlainTextEdit::NoWrap);guard->hexViews[side]=hex;guard->prepareHex(hex);guard->paneLayouts[side]->addWidget(hex,1);}
-                            guard->hexViews[side]->setPlainText(!error.isEmpty()?error:result["available"].toBool()?hexText(QByteArray::fromBase64(result["data"].toString().toLatin1())):"Payload unavailable; no bytes have been filled in.");
+                            if(!guard->diskHexViews[side]){auto *hex=new QPlainTextEdit;hex->setReadOnly(true);hex->setFont(QFontDatabase::systemFont(QFontDatabase::FixedFont));hex->setLineWrapMode(QPlainTextEdit::NoWrap);guard->diskHexViews[side]=hex;hex->setMaximumHeight(180);guard->diskLayouts[side]->addWidget(hex,1);}
+                            guard->diskHexViews[side]->setPlainText(!error.isEmpty()?error:result["available"].toBool()?hexText(QByteArray::fromBase64(result["data"].toString().toLatin1())):"Payload unavailable; no bytes have been filled in.");
                         });
-                    },guard->paneLayouts[side]->parentWidget(),false,true);
-                    guard->paneLayouts[side]->addWidget(inspector,1);
+                    },guard->diskLayouts[side]->parentWidget(),false,true);
+                    guard->diskLayouts[side]->addWidget(inspector,1);
                 });
             }
         }
-        if(hexViews[0] && hexViews[1])for(int side=0;side<2;++side)connect(hexViews[side]->verticalScrollBar(),&QScrollBar::valueChanged,hexViews[1-side]->verticalScrollBar(),&QScrollBar::setValue);
+        if(!diskMode && hexViews[0] && hexViews[1])for(int side=0;side<2;++side)
+            connect(hexViews[side]->verticalScrollBar(), &QScrollBar::valueChanged, this, [this, side](int value) {
+                if (linkScroll->isChecked() && hexViews[1-side]) hexViews[1-side]->verticalScrollBar()->setValue(value);
+            });
     }
     void exportReport() {
         QString selected;
@@ -451,12 +545,21 @@ class PhysicalComparison : public QDialog {
                  summary->setText("Evidence exported to " + result["destination"].toString());
              });
     }
-    QVBoxLayout *paneLayouts[2];
+    QVBoxLayout *byteLayouts[2], *diskLayouts[2];
+    QPlainTextEdit *diskHexViews[2] = {nullptr, nullptr};
+    QTabBar *navigation;
+    QStackedWidget *stack;
+    QLabel *pageTitle, *pageNumber, *context, *range;
+    QPushButton *browseButtons[2], *inspectBytes, *inspectDisk, *backPage, *nextPage;
+    QCheckBox *technical, *linkScroll;
+    QJsonObject activeRow;
+    int evidenceMode = 0;
+    int offsets[2] = {0, 0}, selectedRecords[2] = {-1, -1};
+    bool bytesBuilt = false, disksBuilt = false;
     QPlainTextEdit *hexViews[2]={nullptr,nullptr};
     QByteArray payloads[2];
     bool payloadReady[2]={false,false};
     int generation=0;
-    bool diskMode=false;
     bool fitPending=false;
     QCheckBox *fitBytes;
     void request(QJsonObject fields,Reply reply){
@@ -475,10 +578,9 @@ class PhysicalComparison : public QDialog {
     QQueue<QPair<QJsonObject,Reply>> pending;
     bool inFlight=false;
     Request transport;
-    QComboBox *filter;
     QLineEdit *paths[2];
     QLabel *fileNames[2];
-    QPushButton *compareButton, *previous, *next, *exportButton, *bytesButton, *diskButton;
+    QPushButton *compareButton, *previous, *next, *exportButton;
     QLabel *summary, *explanation;
     QTableWidget *table;
     QPlainTextEdit *details;

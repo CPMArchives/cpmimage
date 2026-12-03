@@ -73,6 +73,11 @@ public:
             summary->setWordWrap(true);
             summary->setTextInteractionFlags(Qt::TextSelectableByMouse);
             metadataLayout->addWidget(summary);
+            if (embedded) {
+                auto *compact = new QLabel(QString("IMD · %1 cylinders · %2 heads · %3 kbps")
+                    .arg(imd["cylinders"].toInt()).arg(imd["heads"].toInt()).arg(rates.join(", ")));
+                compact->setWordWrap(true); layout->addWidget(compact);
+            }
         }
 
         const bool rawSlots = result["raw_slots"].toBool();
@@ -147,7 +152,7 @@ public:
             sectors->setMinimumHeight(150);
             layout->addWidget(sectors, 1);
 
-            auto loadTrack = [request, dialog, tracks, blockSectors, focus, trackPicker, trackStatus, sectors](int index) {
+            auto loadTrack = [request, dialog, tracks, blockSectors, focus, trackPicker, trackStatus, sectors, embedded](int index) {
                 if (index < 0 || index >= tracks.size()) return;
                 const auto track = tracks.at(index).toObject();
                 const QJsonArray address{track["cylinder"], track["head"]};
@@ -156,9 +161,9 @@ public:
                 trackStatus->setText("Reading track…");
                 request({{"track", address}, {"track_index", index}},
                                     [guard = QPointer<QDialog>(dialog), address, count = track["sector_count"].toInt(),
-                                     trackPicker, trackStatus, sectors, blockSectors, focus, index]
+                                     trackPicker, trackStatus, sectors, blockSectors, focus, index, embedded]
                                     (const QJsonObject &details, const QString &error) {
-                    if (!guard || !guard->isVisible()) return;
+                    if (!guard || (!embedded && !guard->isVisible())) return;
                     trackPicker->setEnabled(true);
                     if (!error.isEmpty()) {
                         trackStatus->setText(error);
@@ -182,7 +187,10 @@ public:
                                                   sector["density"].toString("Unavailable"),
                                                   sector["status"].toString("Unavailable")};
                         for (int column = 0; column < columns.size(); ++column)
-                            sectors->setItem(i, column, new QTableWidgetItem(columns.at(column)));
+                        {
+                            auto *item = new QTableWidgetItem(columns.at(column));
+                            item->setToolTip(columns.at(column)); sectors->setItem(i, column, item);
+                        }
                         for (const auto &entry : blockSectors) {
                             const auto linked = entry.toObject();
                             if (linked["cylinder"] == address[0] && linked["head"] == address[1] &&

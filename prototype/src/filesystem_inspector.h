@@ -10,6 +10,11 @@
 #include <functional>
 
 class QComboBox;
+class QCheckBox;
+class QLineEdit;
+class QTabBar;
+class QStackedWidget;
+class QPlainTextEdit;
 class QLabel;
 class AllocationMap;
 class QPushButton;
@@ -28,6 +33,21 @@ private:
     void load(View view, int start = 0, int block = -1, int selected = -1);
     void render(const QJsonObject &result, int selected);
     void updateLinks();
+    void showFileDetails(View view);
+    void loadFindings();
+    QTableWidget *fileTable, *findingsTable;
+    QLineEdit *fileFilter;
+    QCheckBox *allSlots;
+    QTabBar *mainPages;
+    QStackedWidget *mainStack;
+    QLabel *detailTitle, *blockDetails, *findingsStatus, *snapshotInfo;
+    QPlainTextEdit *structureEvidence, *findingEvidence;
+    QPushButton *findingBlock, *findingSlot;
+    QJsonObject lastMetadata, mapMetadata;
+    QMap<QString, QJsonArray> fileRecords;
+    QJsonArray findingRows;
+    QString selectedFile, findingsRevision;
+    bool syncingFiles = false, fileScope = false;
     void loadMap(const QString &kind = "blocks", int offset = 0);
     void finishMap();
     void highlightFile(const QString &key);

@@ -2824,7 +2824,7 @@ void Window::showFilesystemInspector(int slot, QString revision, int allocationB
             reply({}, "The image session changed. Reopen the inspector.");
             return;
         }
-        fields["op"] = "filesystem_structure";
+        if (fields["op"] != "filesystem_check") fields["op"] = "filesystem_structure";
         fields["session"] = inspectedSession;
         requestBrokerResult(std::move(fields), std::move(reply));
     }, QFileInfo(image).fileName(), this, slot, std::move(revision), allocationBlock,
