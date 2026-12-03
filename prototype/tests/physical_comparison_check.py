@@ -92,6 +92,54 @@ class PhysicalComparisonCheck(unittest.TestCase):
         _,rows=self.run_comparison(fixture([(1,1,b'A'*128,0)]),imd(ids=(1,),fills=(65,)))
         self.assertEqual(rows[1]['status'],'ambiguous')
 
+    def test_full_inspectors_follow_each_source_and_preserve_record_identity(self):
+        import base64
+        first=imd();tail=bytearray(imd(fills=(67,68)).split(b'\x1a',1)[1]);tail[1]=1
+        left=first+tail;right=first+tail[:-1]+b'Z'
+        info,rows=self.run_comparison(left,right)
+        target=next(i for i,r in enumerate(rows) if r['kind']=='sector' and r['address']==[1,0] and r['id']==[1,0,2])
+        def inspect(side,**fields):return self.result('physical_compare_inspector',token=info['token'],side=side,**fields)
+        a=inspect(0,row=target);b=inspect(1,row=target)
+        self.assertEqual(len(a['tracks']),2);self.assertEqual(a['focus']['track_index'],1)
+        self.assertEqual(b['focus']['id'],[1,0,2]);self.assertEqual(a['source']['sha256'],hashlib.sha256(left).hexdigest())
+        self.assertEqual(b['source']['sha256'],hashlib.sha256(right).hexdigest())
+        self.assertEqual(inspect(0,track_index=1,track=[1,0])['sectors'][1]['recorded_id'],[1,0,2])
+        self.assertEqual(base64.b64decode(inspect(1,track_index=1,sector_index=1)['data']),b'Z'*128)
+        self.assertEqual(base64.b64decode(inspect(0,track_index=1,sector_index=1)['data']),b'D'*128)
+        for fields in (dict(side=True),dict(side=2),dict(side=0,track_index=-1),dict(side=0,track_index=1,track=[0,0]),dict(side=0,track_index=0,sector_index=99)):
+            self.assertFalse(self.request('physical_compare_inspector',token=info['token'],**fields)['ok'])
+        self.assertEqual(self.left.read_bytes(),left);self.assertEqual(self.right.read_bytes(),right)
+        self.left.write_bytes(left+b'changed')
+        self.assertEqual(self.request('physical_compare_inspector',token=info['token'],side=0)['error'],'source_changed')
+
+    def test_inspector_ambiguity_missing_tracks_and_unavailable_payload(self):
+        import base64
+        duplicate=imd(ids=(1,1),fills=(65,66))
+        info,rows=self.run_comparison(duplicate,duplicate)
+        focus=self.result('physical_compare_inspector',token=info['token'],side=0,row=1)
+        self.assertEqual(focus['focus']['id'],[0,0,1])
+        records=self.result('physical_compare_inspector',token=info['token'],side=0,track_index=0)['sectors']
+        self.assertEqual([r['id'] for r in records],[1,1])
+        second=self.result('physical_compare_inspector',token=info['token'],side=0,track_index=0,sector_index=1)
+        self.assertEqual(base64.b64decode(second['data']),b'B'*128)
+        repeated=imd()+imd().split(b'\x1a',1)[1]
+        info,rows=self.run_comparison(repeated,imd())
+        focus=self.result('physical_compare_inspector',token=info['token'],side=0,row=0)['focus']
+        self.assertEqual(focus['track_index'],-1);self.assertIn('explicitly',focus['note'])
+        other=bytearray(imd().split(b'\x1a',1)[1]);other[1]=1
+        info,rows=self.run_comparison(imd()+other,imd())
+        target=next(i for i,r in enumerate(rows) if r['address']==[1,0])
+        missing=self.result('physical_compare_inspector',token=info['token'],side=1,row=target)
+        self.assertEqual(missing['focus']['track_index'],-1);self.assertEqual(len(missing['tracks']),1)
+        info,rows=self.run_comparison(imd(ids=(1,),fills=(0,),codes=[0]),imd())
+        empty=self.result('physical_compare_inspector',token=info['token'],side=0,track_index=0,sector_index=0)
+        self.assertFalse(empty['available']);self.assertEqual(empty['data'],'')
+        old=info['token'];self.run_comparison(imd(),imd())
+        self.assertEqual(self.request('physical_compare_inspector',token=old,side=0)['error'],'stale_comparison')
+        info,rows=self.run_comparison(fixture([(1,2,b'A'*128,0)]),imd(ids=(1,),fills=(65,)))
+        td0=self.result('physical_compare_inspector',token=info['token'],side=0,track_index=0)
+        self.assertEqual(td0['source']['container'],'td0');self.assertEqual(td0['sectors'][0]['size'],128)
+
     def test_report_protects_inputs_aliases_and_stale_sources(self):
         info,rows=self.run_comparison(imd(),imd(fills=(65,90)))
         before=self.left.read_bytes(),self.right.read_bytes()

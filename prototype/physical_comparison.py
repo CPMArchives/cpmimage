@@ -106,7 +106,7 @@ def compare(left, right):
         a, b = [tracks[0] if tracks else None for tracks in pair]
         track_findings = [];known_difference=False;metadata_unknown=False
         if a is None or b is None:
-            track_findings.append('Track absent from ' + ('left' if a is None else 'right') + ' capture.')
+            track_findings.append('Track absent from Capture ' + ('A' if a is None else 'B') + '.')
         else:
             for field in ('encoding', 'rate_kbps'):
                 if a[field] is None or b[field] is None:
@@ -140,7 +140,7 @@ def compare(left, right):
                 continue
             x,y = [group[0] if group else None for group in rows]
             if x is None or y is None:
-                findings = ['Sector record absent from ' + ('left' if x is None else 'right') + ' capture.']
+                findings = ['Sector record absent from Capture ' + ('A' if x is None else 'B') + '.']
                 status = 'absent'
             else:
                 findings = [];known_difference=False;metadata_unknown=False
@@ -193,3 +193,52 @@ def report(sources, results):
                              'Compressed TD0 track boundaries and encoding/rate metadata are unavailable in this inventory; tracks are not paired or guessed.',
                              'Equal available bytes do not establish capture integrity or filesystem equality.'],
                 counts=dict(Counter(row['status'] for row in results)), results=[public_row(row) for row in results])
+
+
+def inspector_view(tracks, source, request, differences):
+    """Full original-source inventory with positional record identities, not guessed joins."""
+    import base64
+    origin=dict(source,name=Path(source['path']).name,sector_order='scan')
+    if 'track_index' not in request:
+        rows=[dict(cylinder=t['address'][0],head=t['address'][1],sector_count=len(t['sectors'])) for t in tracks]
+        focus={}
+        if 'row' in request:
+            index=request['row']
+            if type(index) is not int or not 0<=index<len(differences):raise ValueError('Select a comparison difference.')
+            difference=differences[index]
+            matches=[i for i,t in enumerate(tracks) if t['address']==difference['address']]
+            focus=dict(track_index=matches[0] if len(matches)==1 else -1,id=difference.get('id',[]))
+            if not matches:focus['note']='This track was not recorded in this capture. The complete source inventory is still available.'
+            elif len(matches)>1:focus['note']='Several recorded tracks share this address. Choose a track explicitly; observations are not paired.'
+            elif tracks[matches[0]].get('ambiguous_track'):focus['note']='Original track boundaries are ambiguous in this inventory. Recorded observations remain separate.'
+        result=dict(source=origin,tracks=rows,focus=focus)
+        if source['container']=='imd' and tracks:
+            modes=sorted({(0 if t['encoding']=='FM' else 3)+(500,300,250).index(t['rate_kbps']) for t in tracks})
+            result['imd_summary']=dict(cylinders=max(t['address'][0] for t in tracks)+1,heads=max(t['address'][1] for t in tracks)+1,
+                                       modes=modes,data_rates_kbps=sorted({t['rate_kbps'] for t in tracks}),
+                                       estimated_max_track_bytes=max(sum(s['size']+85 for s in t['sectors'])+85 for t in tracks))
+        return result
+    index=request['track_index']
+    if type(index) is not int or not 0<=index<len(tracks):raise ValueError('Choose a recorded track.')
+    track=tracks[index]
+    if 'track' in request and request['track']!=track['address']:raise ValueError('The track identity does not match the selected record.')
+    if 'sector_index' in request:
+        sector_index=request['sector_index']
+        if type(sector_index) is not int or not 0<=sector_index<len(track['sectors']):raise ValueError('Choose a recorded sector observation.')
+        sector=track['sectors'][sector_index]
+        return dict(data=base64.b64encode(sector['payload']).decode('ascii'),available=sector['available'],
+                    id=sector['id'],address=track['address'],findings=sector['findings'],source=origin)
+    sectors=[]
+    for sector in track['sectors']:
+        notes=list(sector['findings'])
+        if sector.get('archive_checksum')=='Mismatch':notes.append('Archive checksum mismatch')
+        sectors.append(dict(id=sector['id'][2],recorded_id=sector['id'],size=sector['size'],
+                            density=track.get('encoding') or 'Unavailable',
+                            status='; '.join(notes) or ('Recorded payload' if sector['available'] else 'Payload unavailable')))
+    findings=list(track['findings'])
+    if track.get('rate_kbps') is not None:findings.insert(0,str(track['rate_kbps'])+' kbps')
+    if track.get('ambiguous_track'):findings.append('Original track boundaries are ambiguous; no observations have been joined.')
+    result=dict(source=origin,track=track['address'],sectors=sectors,track_findings=findings)
+    if source['container']=='imd' and track.get('rate_kbps') in (500,300,250):
+        result['mode']=(0 if track['encoding']=='FM' else 3)+(500,300,250).index(track['rate_kbps'])
+    return result

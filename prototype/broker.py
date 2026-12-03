@@ -1348,12 +1348,22 @@ def main():
                 result = {key:value for key,value in document.items() if key != 'results'}
                 result.update(token=token, total=len(rows))
                 reply = dict(v=1,id=rid,ok=True,result=result)
-            elif op in ('physical_compare_page', 'physical_compare_sector', 'physical_compare_report'):
+            elif op in ('physical_compare_page', 'physical_compare_sector', 'physical_compare_report', 'physical_compare_inspector'):
                 from physical_comparison import public_row
                 if not physical_comparison or request.get('token') != physical_comparison['token']:
                     raise backend.Failure('stale_comparison', 'Run the physical comparison again.')
                 comparison = physical_comparison
-                if op == 'physical_compare_page':
+                if op == 'physical_compare_inspector':
+                    from physical_comparison import inspector_view
+                    side=request.get('side')
+                    if type(side) is not int or side not in (0,1):
+                        raise backend.Failure('invalid_request','Choose Capture A or Capture B.')
+                    source=comparison['document']['sources'][side]
+                    if hashlib.sha256(read_image(Path(source['path']))).hexdigest()!=source['sha256']:
+                        raise backend.Failure('source_changed','The original capture changed. Run comparison again before inspecting it.')
+                    try:result=inspector_view(comparison['inventories'][side],source,request,comparison['rows'])
+                    except ValueError as error:raise backend.Failure('invalid_request',str(error)) from error
+                elif op == 'physical_compare_page':
                     start, limit = request.get('start',0), request.get('limit',32)
                     if type(start) is not int or start < 0 or type(limit) is not int or not 1 <= limit <= 64:
                         raise backend.Failure('invalid_request', 'Choose a valid comparison page.')

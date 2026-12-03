@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "investigation_dialog.h"
 #include "physical_comparison.h"
+#include "physical_disk_inspector.h"
 #include "wordstar_preview.h"
 #include "wordstar_pages.h"
 #include <QStackedWidget>
@@ -3216,196 +3217,13 @@ void Window::showPhysicalDiskInspector(int block, QString revision) {
             return;
         }
 
-        auto *dialog = new QDialog(this);
-        dialog->setAttribute(Qt::WA_DeleteOnClose);
-        dialog->setWindowModality(Qt::ApplicationModal);
-        dialog->setObjectName("physicalDiskInspector");
-        dialog->setWindowTitle("Physical Disk Inspector");
-        dialog->resize(620, 460);
-        auto *layout = new QVBoxLayout(dialog);
-        const auto provenance = result["source"].toObject();
-        auto *origin = new QLabel(dialog);
-        origin->setObjectName("physicalDiskSource");
-        origin->setTextFormat(Qt::PlainText);
-        origin->setTextInteractionFlags(Qt::TextSelectableByMouse);
-        origin->setWordWrap(true);
-        if (provenance.isEmpty()) {
-            origin->setText("This image session has no original source.");
-        } else {
-            origin->setText(QString("Original source: %1\nContainer: %2\nSHA-256: %3")
-                            .arg(provenance["name"].toString(), provenance["container"].toString().toUpper(),
-                                 provenance["sha256"].toString()));
-        }
-        layout->addWidget(origin);
-
-        const auto imd = result["imd_summary"].toObject();
-        if (!imd.isEmpty()) {
-            QStringList rates;
-            for (const auto &rate : imd["data_rates_kbps"].toArray())
-                rates.append(QString::number(rate.toInt()));
-            QStringList modes;
-            for (const auto &mode : imd["modes"].toArray()) {
-                const int value = mode.toInt();
-                modes.append(QString("%1 (%2)").arg(value).arg(value < 3 ? "FM" : "MFM"));
-            }
-            auto *summary = new QLabel(
-                QString("ImageDisk summary\nRequired cylinders: %1 · Required heads: %2\n"
-                        "Recorded modes: %3\nData rates: %4 kbps\nEstimated maximum track length: %5 bytes")
-                    .arg(imd["cylinders"].toInt()).arg(imd["heads"].toInt())
-                    .arg(modes.join(", "), rates.join(", "))
-                    .arg(imd["estimated_max_track_bytes"].toInt()), dialog);
-            summary->setObjectName("imageDiskSummary");
-            summary->setWordWrap(true);
-            summary->setTextInteractionFlags(Qt::TextSelectableByMouse);
-            layout->addWidget(summary);
-        }
-
-        const bool rawSlots = result["raw_slots"].toBool();
-        const auto tracks = result["tracks"].toArray();
-        const auto blockSectors = result["block_sectors"].toArray();
-        if (!blockSectors.isEmpty()) {
-            QStringList addresses;
-            for (const auto &entry : blockSectors) {
-                const auto sector = entry.toObject();
-                addresses.append(QString("%1/%2/%3").arg(sector["cylinder"].toInt())
-                                 .arg(sector["head"].toInt()).arg(sector["id"].toInt()));
-            }
-            auto *summary = new QLabel(QString("Block %1 · original source sectors (cylinder/head/ID): %2")
-                                       .arg(result["block"].toInt()).arg(addresses.join(", ")), dialog);
-            summary->setWordWrap(true);
-            layout->addWidget(summary);
-        }
-        std::function<void()> loadFirstTrack;
-        if (tracks.isEmpty()) {
-            layout->addWidget(new QLabel("No physical track or sector data is available for this source.", dialog));
-            layout->addStretch();
-        } else {
-            const auto order = provenance["sector_order"].toString();
-            QString orderLabel = "Reported order";
-            if (order == "scan") orderLabel = "Scan order";
-            else if (order == "sector_map") orderLabel = "Sector map order";
-            else if (order == "track_offset") orderLabel = "Track offset order";
-            else if (order == "descriptor") orderLabel = "Descriptor order";
-
-            auto *trackPicker = new QComboBox(dialog);
-            trackPicker->setObjectName("physicalDiskTrack");
-            trackPicker->setAccessibleName(rawSlots ? "RAW track" : "Source track and head");
-            for (const auto &value : tracks) {
-                const auto track = value.toObject();
-                if (rawSlots) {
-                    trackPicker->addItem(QString("RAW track %1 (%2 sector slots)")
-                                         .arg(track["cylinder"].toInt()).arg(track["sector_count"].toInt()));
-                    continue;
-                }
-                trackPicker->addItem(QString("Cylinder %1, head %2 (%3 sectors)")
-                                     .arg(track["cylinder"].toInt()).arg(track["head"].toInt())
-                                     .arg(track["sector_count"].toInt()));
-            }
-            if (!blockSectors.isEmpty()) {
-                const auto first = blockSectors.first().toObject();
-                for (int i = 0; i < tracks.size(); ++i) {
-                    const auto track = tracks[i].toObject();
-                    if (track["cylinder"] == first["cylinder"] && track["head"] == first["head"]) {
-                        trackPicker->setCurrentIndex(i);
-                        break;
-                    }
-                }
-            }
-            layout->addWidget(trackPicker);
-            auto *trackStatus = new QLabel(dialog);
-            trackStatus->setObjectName("physicalDiskTrackStatus");
-            trackStatus->setTextFormat(Qt::PlainText);
-            trackStatus->setWordWrap(true);
-            layout->addWidget(trackStatus);
-            auto *sectors = new QTableWidget(0, 5, dialog);
-            sectors->setObjectName("physicalDiskSectors");
-            sectors->setAccessibleName("Source sector details");
-            sectors->setHorizontalHeaderLabels({orderLabel, rawSlots ? "RAW slot" : "Sector ID", "Size (bytes)", "Density", "Status"});
-            sectors->setEditTriggers(QAbstractItemView::NoEditTriggers);
-            sectors->setSelectionBehavior(QAbstractItemView::SelectRows);
-            sectors->setSelectionMode(QAbstractItemView::MultiSelection);
-            sectors->verticalHeader()->hide();
-            sectors->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
-            layout->addWidget(sectors, 1);
-
-            auto loadTrack = [this, inspectedSession, dialog, tracks, blockSectors, trackPicker, trackStatus, sectors](int index) {
-                if (index < 0 || index >= tracks.size() || session != inspectedSession) return;
-                const auto track = tracks.at(index).toObject();
-                const QJsonArray address{track["cylinder"], track["head"]};
-                trackPicker->setEnabled(false);
-                sectors->setRowCount(0);
-                trackStatus->setText("Reading track…");
-                requestBrokerResult({{"op", "source_metadata"}, {"session", inspectedSession}, {"include_raw", true}, {"track", address}},
-                                    [guard = QPointer<QDialog>(dialog), address, count = track["sector_count"].toInt(),
-                                     trackPicker, trackStatus, sectors, blockSectors]
-                                    (const QJsonObject &details, const QString &error) {
-                    if (!guard || !guard->isVisible()) return;
-                    trackPicker->setEnabled(true);
-                    if (!error.isEmpty()) {
-                        trackStatus->setText(error);
-                        return;
-                    }
-                    const auto rows = details["sectors"].toArray();
-                    if (details["track"].toArray() != address || rows.size() != count) {
-                        trackStatus->setText("The image reader returned incomplete sector details.");
-                        return;
-                    }
-                    const auto mode = details["mode"];
-                    trackStatus->setText(mode.isDouble() ? QString("IMD mode: %1").arg(mode.toInt()) : QString());
-                    sectors->setRowCount(rows.size());
-                    for (int i = 0; i < rows.size(); ++i) {
-                        const auto sector = rows.at(i).toObject();
-                        const QStringList columns{QString::number(i + 1), QString::number(sector["id"].toInt()),
-                                                  QString::number(sector["size"].toInt()),
-                                                  sector["density"].toString("Unavailable"),
-                                                  sector["status"].toString("Unavailable")};
-                        for (int column = 0; column < columns.size(); ++column)
-                            sectors->setItem(i, column, new QTableWidgetItem(columns.at(column)));
-                        for (const auto &entry : blockSectors) {
-                            const auto linked = entry.toObject();
-                            if (linked["cylinder"] == address[0] && linked["head"] == address[1] &&
-                                linked["id"] == sector["id"]) {
-                                sectors->selectionModel()->select(sectors->model()->index(i, 0),
-                                    QItemSelectionModel::Select | QItemSelectionModel::Rows);
-                                break;
-                            }
-                        }
-                    }
-                });
-            };
-            auto *viewSector = new QPushButton("View Sector Hex…", dialog);
-            viewSector->setObjectName("viewSectorHex");
-            viewSector->setEnabled(false);
-            layout->addWidget(viewSector);
-            connect(sectors, &QTableWidget::itemSelectionChanged, dialog, [sectors, viewSector] {
-                viewSector->setEnabled(sectors->selectionModel()->selectedRows().size() == 1);
-            });
-            const auto openSector = [this, dialog, tracks, trackPicker, sectors, rawSlots](int row) {
-                if (row < 0 || trackPicker->currentIndex() < 0 || !sectors->item(row, 1)) return;
-                const auto track = tracks.at(trackPicker->currentIndex()).toObject();
-                const int id = sectors->item(row, 1)->text().toInt();
-                const auto title = rawSlots
-                    ? QString("RAW Track %1 · Slot %2").arg(track["cylinder"].toInt()).arg(id)
-                    : QString("Cylinder %1 · Head %2 · Sector %3").arg(track["cylinder"].toInt())
-                          .arg(track["head"].toInt()).arg(id);
-                showDiskHex({{"sector", QJsonArray{track["cylinder"], track["head"], id}}, {"raw_slots", rawSlots}},
-                            title, dialog);
-            };
-            connect(viewSector, &QPushButton::clicked, dialog, [sectors, openSector] {
-                const auto selected = sectors->selectionModel()->selectedRows();
-                if (selected.size() == 1) openSector(selected.first().row());
-            });
-            connect(sectors, &QTableWidget::cellDoubleClicked, dialog, [openSector](int row, int) { openSector(row); });
-            connect(trackPicker, &QComboBox::currentIndexChanged, dialog, loadTrack);
-            loadFirstTrack = [loadTrack, trackPicker] { loadTrack(trackPicker->currentIndex()); };
-        }
-
-        auto *buttons = new QDialogButtonBox(QDialogButtonBox::Close, dialog);
-        layout->addWidget(buttons);
-        connect(buttons, &QDialogButtonBox::rejected, dialog, &QDialog::reject);
+        auto *dialog = new PhysicalDiskInspector(result,
+            [this, inspectedSession](QJsonObject fields, PhysicalDiskInspector::Reply reply) {
+                if(session!=inspectedSession){reply({},"The image session changed. Reopen the inspector.");return;}
+                fields["op"]="source_metadata";fields["session"]=inspectedSession;fields["include_raw"]=true;
+                requestBrokerResult(std::move(fields),std::move(reply));
+            }, [this](QJsonObject fields,QString title,QWidget *parent){showDiskHex(std::move(fields),title,parent);}, this);
         registerWorkbenchDialog(dialog);
-        dialog->show();
-        if (loadFirstTrack) loadFirstTrack();
     });
 }
 

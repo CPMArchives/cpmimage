@@ -17,7 +17,7 @@ Status: feature review preview. Not tagged or published.
 
 - Guided unknown-format investigation accepts known parameters, shows candidate hypotheses and rejection reasons, and opens selected drafts in the existing format editor against the investigated source.
 - Investigation evidence exports as JSON, including hashes, parameter constraints, recorded observations, candidate definitions and mapping evidence, checks, applicable extraction results, tool declarations/fingerprints and limitations.
-- Original physical capture comparison supports IMD and TD0 evidence independently of filesystem comparison. Differences and uncertainty are shown first. Inspect recorded samples from either capture and export evidence without changing the sources.
+- Original physical capture comparison supports IMD and TD0 evidence independently of filesystem comparison. Differences and uncertainty are shown first. Inspect recorded samples from either capture and export evidence without changing the sources. The comparison uses left/right source columns and embedded side-by-side recorded-byte and full disk-information views, preserving recorded identities and leaving the active image session unchanged.
 - Add conservative read-only mixed boot-track views with verified data geometry, preserving every source byte. These cover equal-capacity reserved tracks and a complete physical prefix matching a declared byte offset. The Teletek Systemaster definition is checked against the historical B00/C00 captures: all 36 files on each disk match independent command-line extraction. Arbitrary historical layouts are not implied.
 
 ## Scope and limitations
