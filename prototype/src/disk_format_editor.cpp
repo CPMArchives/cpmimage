@@ -548,6 +548,7 @@ void DiskFormatEditor::runDefinition(const QString &operation) {
             else definitionStatus->setText("Disk definition exported.");
         } else if (operation == "definition_check_image") {
             checkedMapping = result["mapping"].toObject();
+            updatePreviews();
             checkedGeometry = checkedMapping.isEmpty() ? QJsonObject{} : geometry;
             applyMapping->setEnabled(!checkedGeometry.isEmpty() && !bundledSelection);
             const auto findings = FormatDiagnostics::describe(result["evaluation"].toObject());
@@ -641,7 +642,20 @@ void DiskFormatEditor::updatePreviews() {
     if(skewMode->currentIndex()==1)emitLine("skew",skewStep->value());else if(skewMode->currentIndex()==2)emitLine("skewtab",slotOrder->text());
     const qint64 multiplier[]={1,1024,1048576,sectorSize->value(),qint64(sectorSize->value())*sectors->value()};if(offset->value())emitLine("offset",double(qint64(offset->value())*multiplier[offsetUnit->currentIndex()]));
     emitLine("os",fields["os"]);emitLine("logicalextents",fields["logicalextents"]);emitLine("libdsk:format",fields["libdsk_format"]);lines<<"end";diskdefsPreview->setPlainText(lines.join('\n'));
-    layoutPreview->setPlainText(explicitLayout?QString::fromUtf8(QJsonDocument(layoutProfile()).toJson(QJsonDocument::Indented)):libdsk->text().isEmpty()?"Layout follows the selected image and verified mapping.\n\nChoose a supported LibDsk preset or enable an explicit physical layout. No physical geometry is inferred from RAW length.":"LibDsk preset: "+libdsk->text()+"\n\nNative validation checks this preset. Physical geometry is resolved by LibDsk; it is not inferred from the filesystem track count.");
+    QString layoutText;
+    if (explicitLayout) {
+        layoutText = "Explicit physical profile\n\n" + QString::fromUtf8(QJsonDocument(layoutProfile()).toJson(QJsonDocument::Indented));
+    } else if (!checkedMapping.isEmpty()) {
+        layoutText = "Verified image mapping\n\n" + QString::fromUtf8(QJsonDocument(checkedMapping).toJson(QJsonDocument::Indented));
+    } else {
+        layoutText = "Disk layout — LibDsk\n\n";
+        layoutText += "preset: " + (libdsk->text().isEmpty() ? QString("unspecified") : libdsk->text()) + '\n';
+        layoutText += QString("logical_tracks: %1\nsector_bytes: %2\nsectors_per_track: %3\n")
+            .arg(tracks->value()).arg(sectorSize->value()).arg(sectors->value());
+        layoutText += "\nPhysical geometry: not yet resolved\n";
+        layoutText += "Cylinders, heads, sector IDs, side order and recording mode require a preset, an explicit profile or a verified image mapping.\n\nCheck against image to resolve its mapping. Filesystem values above do not establish physical geometry.";
+    }
+    layoutPreview->setPlainText(layoutText);
 }
 
 void DiskFormatEditor::updateMatches() {

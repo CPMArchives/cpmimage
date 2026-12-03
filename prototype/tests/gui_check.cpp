@@ -57,6 +57,17 @@ static QFileDialog *fileDialog() {
 class GuiCheck : public QObject {
     Q_OBJECT
 private slots:
+    void diskFormatEditorShowsUnspecifiedLayout() {
+        DiskFormatEditor editor([](QJsonObject, DiskFormatEditor::Reply reply) { reply({}, {}); }, {}, {}, {}, nullptr);
+        auto *preview = editor.findChild<QPlainTextEdit *>("diskFormatGeneratedLayout");
+        QVERIFY(preview);
+        const auto text = preview->toPlainText();
+        QVERIFY(text.contains("preset: unspecified"));
+        QVERIFY(text.contains("logical_tracks:"));
+        QVERIFY(text.contains("sector_bytes:"));
+        QVERIFY(text.contains("Physical geometry: not yet resolved"));
+        QVERIFY(!editor.hasUnsavedWork());
+    }
     void diskFormatEditorProtectsUnsavedClose() {
         DiskFormatEditor::Reply saveReply;
         DiskFormatEditor editor([&](QJsonObject message, DiskFormatEditor::Reply reply) {
