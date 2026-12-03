@@ -161,7 +161,7 @@ int main(int argc,char **argv) {
         for(const auto &line:para->lines)for(const auto &seg:line.segments)if(runs.size()<8192){
             std::vector<std::string> glyphs;seg.GetGraphemes(doc,glyphs);QString text;for(const auto &glyph:glyphs)text+=QString::fromStdString(glyph);
             QJsonArray positions;for(auto position:seg.position)if(positions.size()<400)positions.append(double(position));
-            runs.append(QJsonObject{{"paragraph",n},{"text",text.left(300)},{"font",QString::fromStdString(seg.font)},{"sup",seg.isSuperscript},{"sub",seg.isSubscript},{"width",double(seg.totalWidth)},{"page",int(line.pagenumber)},{"length",int(seg.length)},{"positions",positions}});
+            runs.append(QJsonObject{{"paragraph",n},{"page_x_twips",double(line.pagex)},{"page_y_twips",double(line.pagey)},{"text",text.left(300)},{"font",QString::fromStdString(seg.font)},{"sup",seg.isSuperscript},{"sub",seg.isSubscript},{"width",double(seg.totalWidth)},{"page",int(line.pagenumber)},{"length",int(seg.length)},{"positions",positions}});
         }
     }
     for(const auto &command:commands)findings.append("Not fully rendered: "+command.toString());

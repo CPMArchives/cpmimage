@@ -25,6 +25,10 @@ changes=[]
 def edit(rel,fn):
  path=src/rel;before=path.read_text();after=fn(before);assert before!=after,rel
  path.write_text(after);changes.extend(difflib.unified_diff(before.splitlines(True),after.splitlines(True),fromfile='a/'+rel,tofile='b/'+rel))
+# WordStar's page offset is 0.8 inch (1152 twips), additive to .LM.
+# Patch both initial state and reset: every full layout replays from reset defaults.
+edit('src/core/layout/layoutstate.cpp',lambda s:s.replace('mPageOffsetOdd = 1440;           // 1 inch','mPageOffsetOdd = 1152;           // WordStar default: 0.8 inch').replace('mPageOffsetEven = 1440;          // 1 inch','mPageOffsetEven = 1152;          // WordStar default: 0.8 inch'))
+edit('src/core/layout/layoutbase.cpp',lambda s:s.replace('mLayoutState->SetPageOffsetOdd(1440);   // 1 inch','mLayoutState->SetPageOffsetOdd(1152);   // WordStar default: 0.8 inch').replace('mLayoutState->SetPageOffsetEven(1440);  // 1 inch','mLayoutState->SetPageOffsetEven(1152);  // WordStar default: 0.8 inch'))
 # Preserve extension fields through WordTsar font descriptors and actual painting.
 edit('src/gui/utils/fontutils.cpp',lambda s:s.replace('    return ss.str();','    ss << "|" << (font.stretch() > 0 ? font.stretch() : 100) << "|" << (font.strikeOut() ? "1" : "0");\n    return ss.str();',1).replace('    return font;\n}', '''    if (fields.size() >= 9) {
         try { const int stretch = std::stoi(fields[7]); font.setStretch(stretch == 0 ? 100 : std::clamp(stretch, 1, 4000)); } catch (...) {}

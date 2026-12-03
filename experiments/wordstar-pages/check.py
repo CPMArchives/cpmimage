@@ -39,6 +39,19 @@ checks={
  'soft_indentation_preserved':len([v for v in printTest['margin_evidence'] if v.get('soft_indent_columns')==5])==2,
  'no_continuation_indent_gap':bool(contains('10-pitch setting,')) and bool(contains('cpi) and')),
  'later_formats_use_wordtsar_reader':all(not manifests[p.name]['classic_adapter'] for p in (a.samples/'later-format-samples').iterdir())}
+# Page offset is additive to the document's own left margin, not a substitute.
+checks['default_page_offset_0_8_inch']=any(abs(r['page_x_twips']-1152)<1 for r in printTest['layout_runs'] if 'works with a wide' in r['text'])
+guide=manifests['GUIDE.MAN']
+checks['guide_binder_margin_preserved']=any(c['text'].upper()=='.LM 1.40"' for c in guide['commands']) and any(abs(r['page_x_twips']-3168)<1 for r in guide['layout_runs'] if 'reasonable time' in r['text'])
+# An explicit offset must override the default for odd and even pages.
+explicit=a.output/'explicit-offset.ws';explicit.write_bytes(b'.po 0.5"\r\n.lm 0.2"\r\nOffset probe first page\r\n.pa\r\nOffset probe second page\r\n')
+explicitOut=a.output/'explicit-offset';explicitOut.mkdir(exist_ok=True)
+with (explicitOut/'run.log').open('w') as log:
+ r=subprocess.run([str(a.renderer),str(explicit),str(explicitOut)],env=dict(os.environ,QT_QPA_PLATFORM='offscreen'),stdout=log,stderr=subprocess.STDOUT,timeout=60)
+assert r.returncode==0
+explicitManifest=json.loads((explicitOut/'manifest.json').read_text())
+probeRuns=[r for r in explicitManifest['layout_runs'] if 'Offset probe' in r['text']]
+checks['explicit_offset_overrides_default_both_page_sides']=len(probeRuns)==2 and {r['page'] for r in probeRuns}=={1,2} and all(abs(r['page_x_twips']-1008)<1 for r in probeRuns)
 table=manifests['TABLE.DOC'];tableRuns=[r for r in table['layout_runs'] if r['text'].count('|')>=3]
 columns=[]
 for r in tableRuns:

@@ -31,7 +31,9 @@ notices=contents/'Resources/notices';notices.mkdir(exist_ok=True)
 shutil.copyfile(root/'experiments/wordstar-pages/AGPL-3.0.md',notices/'WordTsar-AGPL-3.0.md')
 (notices/'WordStar-pages.txt').write_text('WordStar pages prototype\nWordTsar 0.5.1850: AGPL-3.0-or-later, Copyright Gerald Brandt and retained contributors.\nWorkbench adapter: GPL-3.0-or-later. Combination under GPLv3/AGPLv3 section 13.\nLocal modifications: classic interpretation, pitch/strikeout, private config, device-aware measurement and bounded page images.\nQt PrintSupport 6.12.0: shared LGPLv3 with retained Qt source/notices.\nNo system fonts or historical test documents are redistributed in this source companion.\nCorresponding source, dependency sources, notices, patch and build instructions: '+str(source_archive)+'\nSHA-256: '+hashlib.sha256(source_archive.read_bytes()).hexdigest()+'\n')
 pinfo=contents/'Info.plist';info=plistlib.loads(pinfo.read_bytes());info['CFBundleIdentifier']='org.cpmarchives.cpmimage.wordstar-pages-preview';info['CFBundleName']='CPM Image Workbench WordStar Pages Preview';pinfo.write_bytes(plistlib.dumps(info))
-(contents/'Resources/SOURCE-REVISION.txt').write_text('Workbench 6ed4ba1-modified; local WordStar pages prototype\n')
+revision=subprocess.check_output(['git','rev-parse','HEAD'],cwd=root,text=True).strip()
+if subprocess.check_output(['git','status','--porcelain'],cwd=root,text=True).strip():revision+='-modified'
+(contents/'Resources/SOURCE-REVISION.txt').write_text('Workbench '+revision+'; local WordStar pages prototype\n')
 # The configured build manifest identifies the application and its source state.
 manifest=a.workbench.parents[3]/'build-info.json'
 if manifest.exists():shutil.copyfile(manifest,contents/'Resources/build-info.json')

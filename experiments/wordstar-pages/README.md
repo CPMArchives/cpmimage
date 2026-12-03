@@ -1,6 +1,6 @@
 # Read-only WordStar pages prototype
 
-This is an optional, local prototype. The ordinary Workbench reading and Hex views remain available. A bundled `cpmimage-wordstar-pages` helper enables the **WordStar pages…** button in a file preview; `CPMWB_WORDSTAR_RENDERER` selects a development helper.
+This is an optional, local prototype. The ordinary Workbench reading and Hex views remain available. A bundled `cpmimage-wordstar-pages` helper enables rendered pages through **WordStar ON** inside the file viewer; `CPMWB_WORDSTAR_RENDERER` selects a development helper.
 
 ## Build and source
 
@@ -12,7 +12,7 @@ The source archive SHA-256 is `0e7768edac31dfd9dd8467e561b4d761a090434d149b5b6d0
 
 Classic files use Workbench's existing parser for emphasis, normal/alternate pitch, `.CW`, `.UL`, binding spaces and soft hyphens. The page adapter joins soft returns for reflow, removes continuation-line padding from paragraph interiors, retains stored hard/blank lines, and preserves soft indentation as a paragraph margin. Classic column margins follow the measured pitch at the next text paragraph. Recognizable ASCII tables keep their stored rows. Actual font metrics calibrate character advances in 1/120-inch units before wrapping.
 
-WordTsar supplies the document, layout, header/footer and painting engines. Later binary-header files use its reader. Local font-descriptor extensions retain stretch and strikeout throughout measurement and painting. Paragraph-boundary handling prevents footer styles leaking into body text. Commands stay at column one so formatting metadata cannot hide them from the parser.
+WordTsar supplies the document, layout, header/footer and painting engines. The adapter uses WordStar’s documented 0.8-inch default page offset on odd and even pages; explicit `.PO` settings override it, and `.LM` remains additive. GUIDE.MAN’s requested 1.4-inch binder margin therefore produces a 2.2-inch body offset. See the [WordStar 7 Reference, Page Layout](https://www.sfwriter.com/reference%20%28wordstar%207%29.pdf#page=194). Later binary-header files use its reader. Local font-descriptor extensions retain stretch and strikeout throughout measurement and painting. Paragraph-boundary handling prevents footer styles leaking into body text. Commands stay at column one so formatting metadata cannot hide them from the parser.
 
 ## Boundaries and limitations
 
