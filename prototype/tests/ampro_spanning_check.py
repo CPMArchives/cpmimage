@@ -57,11 +57,18 @@ class AmproSpanningCheck(unittest.TestCase):
                                      env=env, check=True, capture_output=True, text=True).stdout
             names = sorted(line.strip().upper() for line in listing.splitlines() if line.strip() and not line.endswith(':'))
             self.assertEqual(names, sorted(e['name'][2:] for e in expected['files']))
+            raw_only_cli = os.environ.get('CPMWB_CPMTOOLS_RAW_ONLY') == '1'
+            if raw_only_cli:
+                probe = subprocess.run([os.environ['CPMWB_CPMLS'], '-T', 'imd', '-f', 'ampro400d', str(imd)],
+                                       env=env, capture_output=True, text=True)
+                self.assertNotEqual(probe.returncode, 0)
+                self.assertIn('build compiled without libdsk', probe.stderr)
+                print('Independent CLI coverage: IMDU to RAW plus cpmtools; standalone CLI has no LibDsk.')
             spanning = 0
             for entry in expected['files']:
                 name = entry['name']
                 streams = []
-                for path, flags, label in ((raw, [], 'raw'), (imd, ['-T', 'imd'], 'imd')):
+                for path, flags, label in (((raw, [], 'raw'),) if raw_only_cli else ((raw, [], 'raw'), (imd, ['-T', 'imd'], 'imd'))):
                     destination = client.directory / (label + '-' + name)
                     subprocess.run([os.environ['CPMWB_CPMCP'], *flags, '-f', 'ampro400d', str(path),
                                     '0:' + name[2:], str(destination)], env=env, check=True, capture_output=True)
@@ -69,7 +76,8 @@ class AmproSpanningCheck(unittest.TestCase):
                 destination = client.directory / ('wb-' + name)
                 result('export', session=opened['session'], name=name, destination=str(destination))
                 self.assertEqual(destination.read_bytes(), streams[0])
-                self.assertEqual(streams[0], streams[1])
+                if not raw_only_cli:
+                    self.assertEqual(streams[0], streams[1])
                 self.assertEqual(digest(streams[0]), entry['sha256'])
                 self.assertEqual(len(streams[0]), entry['bytes'])
                 blocks = []
@@ -118,12 +126,15 @@ class AmproSpanningCheck(unittest.TestCase):
                                  {k:v for k,v in new.items() if k != 'sectors'})
                 self.assertEqual([s['id'] for s in old['sectors']], [s['id'] for s in new['sectors']])
             reopened = result('open', image=str(imd), format='ampro400d', container='imd')
+            saved_raw = client.directory / 'saved-oracle.raw'
+            subprocess.run([os.environ['CPMWB_IMDU'], str(imd), str(saved_raw), '-B', '-Q'], check=True, capture_output=True)
+            self.assertEqual(saved_raw.stat().st_size, 409600)
             for entry in expected['files'] + [dict(name='00V24TEST.BIN',sha256=digest(imported.read_bytes()))]:
                 destination = client.directory / ('reopened-' + entry['name'])
                 result('export', session=reopened['session'], name=entry['name'], destination=str(destination))
                 self.assertEqual(digest(destination.read_bytes()), entry['sha256'])
                 independent = client.directory / ('saved-imd-' + entry['name'])
-                subprocess.run([os.environ['CPMWB_CPMCP'], '-T', 'imd', '-f', 'ampro400d', str(imd),
+                subprocess.run([os.environ['CPMWB_CPMCP'], '-f', 'ampro400d', str(saved_raw),
                                 '0:' + entry['name'][2:], str(independent)], env=env, check=True, capture_output=True)
                 self.assertEqual(independent.read_bytes(), destination.read_bytes())
             # Untouched physical sectors retain their complete decoded records.
