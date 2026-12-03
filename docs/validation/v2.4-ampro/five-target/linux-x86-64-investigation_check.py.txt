@@ -1,0 +1,10 @@
+test_invalid_capture_findings_can_be_exported_without_claiming_a_filesystem (__main__.InvestigationCheck.test_invalid_capture_findings_can_be_exported_without_claiming_a_filesystem) ... ok
+test_known_parameters_are_bounded_and_do_not_infer_raw_geometry (__main__.InvestigationCheck.test_known_parameters_are_bounded_and_do_not_infer_raw_geometry) ... ok
+test_no_known_parameters_reports_dynamic_geometry_instead_of_aborting (__main__.InvestigationCheck.test_no_known_parameters_reports_dynamic_geometry_instead_of_aborting) ... ok
+test_observed_layout_constraints_are_hypotheses_and_reject_uncertainty (__main__.InvestigationCheck.test_observed_layout_constraints_are_hypotheses_and_reject_uncertainty) ... ok
+test_supplied_parameters_filter_hypotheses_without_saving (__main__.InvestigationCheck.test_supplied_parameters_filter_hypotheses_without_saving) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 44.342s
+
+OK

@@ -41,7 +41,7 @@ Current starting evidence:
 | --- | --- | --- |
 | Teletek mixed boot tracks | Independently checked RAW and file extraction; existing five-target evidence | Do not generalize the qualified cases to every mixed layout |
 | Milestone mixed sides | Ordinary opening and investigation identify side 0; both head RAW oracles and all 14 supplied files match on macOS | Reverse writes and other-target qualification; not a filesystem spanning both sides |
-| Ampro Little Board spanning filesystem | Qualified automatic IMD mapping, independent RAW, 63 matching files, 39 files referencing both heads; macOS Save As/Discard/Save/reopen and metadata checks | Other layouts, automatic TD0 mapping and other targets |
+| Ampro Little Board spanning filesystem | Qualified automatic IMD mapping, independent RAW, 63 matching files, 39 files referencing both heads; five-target backend Save As/Discard/Save/reopen and metadata checks | Other layouts, automatic TD0 mapping, UI and release packaging |
 
 These are starting fixtures, not a completed audit of the tutorial. See `docs/validation/v2.3-investigation/teletek.md`, `docs/validation/v2.4-milestone/README.md` and `docs/validation/v2.4-ampro/README.md`.
 
