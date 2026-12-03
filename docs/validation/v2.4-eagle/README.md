@@ -15,3 +15,5 @@ qualification.json pins all three original hashes, the independently flattened R
 The catalogue comparison checked Workbench's previous definitions, pinned cpmtools 2.23 (139 parsed definitions), and the user's two local diskdefs copies (131 each). Legacy missing ends were closed only in temporary normalized copies for this comparison. No existing normalized equivalent was found, allowing identity skew 0/1 and equivalent logical-track grouping, while keeping physical LibDsk presets separate. This does not claim that no other catalogue anywhere contains an equivalent definition.
 
 User reports on the alpha-fix preview: dec_pro, headssdd80 and ibm-3740 each pass IMD, RAW and TD0. These are user-reported tests, not newly automated qualifications. The eagle variant is qualified on macOS; Windows/Linux requalification remains pending.
+
+The entry is tracked for eventual original-upstream contribution in [the submission candidate](../../upstream/eagle-pc-320.md), with an exact standalone entry, provenance, usage assumptions and status. It has not been submitted.

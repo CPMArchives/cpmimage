@@ -379,3 +379,7 @@ These items need separate scope and safety/design review before milestone assign
 - Treat the approved 1.0 product/UI design as feature-frozen; **Show All User Areas is required** for 1.0, while the future file viewer is not a release blocker.
 
 **2.3 final packaging (December 3):** Both feature and packaging PRs are merged. All five 2.3.0 Release builds and their portable downloads pass final checks; see `docs/validation/v2.3-release/final`. Matching source and checksum assembly is the final local preparation step. Tagging/publication remains separate.
+
+## Upstream contribution tracking
+
+Locally qualified format additions intended for eventual contribution are indexed in [docs/upstream](upstream/README.md). The Eagle PC 320 KiB definition is recorded with its exact entry, provenance, ordering requirements and 23-file extraction evidence; it is not yet submitted or accepted upstream. This tracking does not add public submission as an automatic release action.
