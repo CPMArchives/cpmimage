@@ -29,4 +29,6 @@ The original disk images remain protected by the existing private working-image 
 
 ## Qualification
 
-Focused checks cover native macOS ARM64 and Windows/Linux ARM64 and x86-64, including 20 interface checks per target, the investigation/comparison backend groups and full historical Teletek extraction. See docs/validation/v2.3-investigation for raw results, exact source fingerprints and runner limits. x86-64 checks use Windows emulation and Linux QEMU rather than native x86-64 hardware. Final portable-package/source/checksum review and publication remain separate steps after feature review.
+Focused checks cover native macOS ARM64 and Windows/Linux ARM64 and x86-64, including 26 QtTest passes per target, the investigation/comparison backend groups and full historical Teletek extraction. See docs/validation/v2.3-investigation for raw results, exact source fingerprints and runner limits. x86-64 checks use Windows emulation and Linux QEMU rather than native x86-64 hardware. Final portable-package/source/checksum review and publication remain separate steps after feature review.
+
+The combined 2.3.0-rc1 candidates also passed seven backend groups, 33 WordStar formatting checks and moved-package checks on all five targets. See [combined candidate qualification](validation/v2.3-release/README.md). Final portable wrappers and matching source/checksum review remain release gates.

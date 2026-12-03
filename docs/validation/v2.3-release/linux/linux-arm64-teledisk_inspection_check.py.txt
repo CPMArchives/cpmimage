@@ -1,0 +1,7 @@
+......
+----------------------------------------------------------------------
+Ran 6 tests in 2.038s
+
+OK
+OSMOS-DD.TD0: 3 tracks, 3 sectors, 3 affected; source unchanged
+OSMO-EMU.TD0: 6 tracks, 20 sectors, 19 affected; source unchanged

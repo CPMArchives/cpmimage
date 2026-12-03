@@ -1,0 +1,13 @@
+PRINT.TST PASS 3 pages
+RULER.DOC PASS 1 pages
+TABLE.DOC PASS 1 pages
+cpmwb-smcpm.DOC PASS 13 pages
+cpmwb-backup.MAC PASS 11 pages
+002080wr.df PASS 4 pages
+GUIDE.MAN PASS 34 pages
+MEMO.WS PASS 1 pages
+README.WS PASS 1 pages
+SIGNS.WS PASS 10 pages
+TR.WS PASS 7 pages
+TTYPRT.ASC PASS 20 pages
+All 33 formatting checks passed
