@@ -257,6 +257,20 @@ diskdef ibmpc-514ds
    libdsk:format ibm320
 end
 
+# Qualified against the Maslin eagle-pc capture. One reserved logical track;
+# structured-image side order is selected by filesystem evidence, not this name.
+diskdef eagle-pc-320
+   seclen 512
+   tracks 80
+   sectrk 8
+   blocksize 2048
+   maxdir 64
+   skew 0
+   boottrk 1
+   os 2.2
+   libdsk:format ibm320
+end
+
 diskdef p112
   seclen 512
   tracks 160

@@ -8,6 +8,7 @@
   "pcw": ["Amstrad", "PCW", "CP/M Plus"],
   "cf2dd": ["Amstrad", "PCW", "CP/M Plus"],
   "cpm86-144feat": ["IBM", "PC compatible", "CP/M-86"],
+  "eagle-pc-320": ["IBM compatible", "Eagle-PC capture", "CP/M-86"],
   "cpm86-720": ["IBM", "PC compatible", "CP/M-86"],
   "amp1": ["Ampro", "Little Board", "Standard CP/M"],
   "ampro400d": ["Ampro", "Little Board", "Standard CP/M"],
