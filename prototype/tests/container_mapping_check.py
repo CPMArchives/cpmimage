@@ -4,10 +4,47 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from container_mapping import MappingError, PhysicalMapping, Track, inspect_imd, derive_mapping
+from container_mapping import MappingError, PhysicalMapping, Track, inspect_imd, derive_mapping, update_imd_payloads
 
 
 class ContainerMappingCheck(unittest.TestCase):
+    def test_qualified_ampro_inference_and_original_imd_structure(self):
+        from imd_inspection import decode_imd
+        geometry = dict(tracks=80, offset=0, sector_size=512, sectors_per_track=10,
+                        libdsk_format='ampro400d', skew=0)
+        scan = (17,22,18,23,19,24,20,25,21,26)
+        header = b'IMD 1.18: 03/12/2026 10:00:00\r\nSynthetic Ampro\x1a'
+        def capture(mode=5, omit=None, changed_ids=False, error=False):
+            result = bytearray(header)
+            for c in range(40):
+                for h in (0,1):
+                    if (c,h)==omit: continue
+                    ids = tuple(x+1 for x in scan) if changed_ids and (c,h)==(0,1) else scan
+                    result.extend(bytes((mode,c,h,10,2)) + bytes(ids))
+                    result.extend(bytes((6 if error and (c,h)==(0,1) else 2,65))*10)
+            return bytes(result)
+        data = capture()
+        mapping = derive_mapping('imd', data, geometry)
+        self.assertEqual([(t.cylinder,t.head) for t in mapping.tracks],[(c,h) for c in range(40) for h in (0,1)])
+        self.assertEqual(mapping.tracks[0].sectors,tuple(range(17,27)))
+        raw = b'A'*409600
+        self.assertEqual(update_imd_payloads(data,mapping,raw),data)
+        changed = bytes(range(256))*2 + raw[512:]
+        encoded = update_imd_payloads(data,mapping,changed)
+        before,after = decode_imd(data),decode_imd(encoded)
+        self.assertEqual(encoded[:len(header)],header)
+        self.assertEqual([s['id'] for s in after['tracks'][0]['sectors']],list(scan))
+        self.assertEqual(after['tracks'][0]['sectors'][0]['payload'],changed[:512])
+        self.assertEqual(before['tracks'][1:],after['tracks'][1:])
+        # A second save uses the latest template, retaining the first edit.
+        self.assertEqual(update_imd_payloads(encoded,mapping,changed),encoded)
+        with self.assertRaises(MappingError):update_imd_payloads(data,mapping,raw[:-1])
+        for candidate,geo in [(capture(mode=4),geometry),(capture(omit=(39,1)),geometry),
+                              (capture(changed_ids=True),geometry),(capture(error=True),geometry),
+                              (data,dict(geometry,libdsk_format='')), (data,dict(geometry,skew=2)),
+                              (data,dict(geometry,offset=512)),(data,dict(geometry,tracks=40))]:
+            with self.subTest(geometry=geo),self.assertRaises(MappingError):derive_mapping('imd',candidate,geo)
+
     def test_inventory_preserves_physical_order_and_comment(self):
         tracks, comment = inspect_imd(b'IMD header\nComment\x1a'
                                       + bytes((5, 0, 0, 2, 0, 2, 1, 2, 65, 2, 66)))

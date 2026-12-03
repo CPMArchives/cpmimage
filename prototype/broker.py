@@ -203,7 +203,7 @@ def main():
     sys.path.insert(0, str(args.root / 'prototype'))
     import catalogue
     from imd_inspection import decode_imd, description as describe_imd, export_head, export_complete_double_sided, export_mixed_boot_view, export_filesystem_head_view, ImdError
-    from container_mapping import MappingError, MappingProfileRequired, PhysicalMapping, imd_header_timestamp, imd_summary, inspect_imd, transfer_dmk, dmk_template, replace_imd_comment, verify_jv3, derive_mapping, strict_profile
+    from container_mapping import MappingError, MappingProfileRequired, PhysicalMapping, imd_header_timestamp, imd_summary, inspect_imd, transfer_dmk, dmk_template, replace_imd_comment, verify_jv3, derive_mapping, strict_profile, update_imd_payloads
     from publication import fingerprint as file_hash, publish, recovery_directory, require_recovery_clear
     from source_ownership import Ownership, OwnershipError, identity, native_lock
     from disk_format_store import DefinitionStore, DefinitionStoreError, atomic_write, encode_record
@@ -381,6 +381,13 @@ def main():
                     mapping_source = 'inferred'
             if mapping_details is not None:
                 mapping_details['mapping_source'] = mapping_source
+                if (mapping_source == 'inferred' and container == 'imd'
+                        and geometry.get('libdsk_format') == 'ampro400d'
+                        and {track.head for track in mapping.tracks} == {0, 1}):
+                    mapping_details.update(mapping_rule='qualified_ampro400d',
+                        mapping_basis=dict(cylinders=40, heads=2, sector_ids=list(range(17,27)),
+                                           sector_bytes=512, mode=5, track_order='cylinder_then_head',
+                                           sector_order='ascending_id', filesystem_skew=0))
             if container == 'dmk':
                 def observe(cylinder, head, sectors):
                     observations[cylinder, head] = sectors
@@ -1838,7 +1845,7 @@ def main():
                                format=fmt, container='raw', definitions=definition,
                                original_container=container, owner=None, identity=source_identity,
                                geometry=geometry, dirty=False, confirmed=False, mapping=mapping, read_only=request.get('read_only') is True,
-                               template=data if container == 'dmk' else None,
+                               template=data if container in ('dmk', 'imd') else None,
                                comment=observations.imd_comment)
                 order = dict(td0='scan', imd='sector_map', dmk='track_offset',
                              jv3='descriptor', dsk='descriptor')
@@ -2183,7 +2190,7 @@ def main():
                                 folder = Path(temp)
                                 try:
                                     profile = destination.with_name(destination.name + '.mapping.json')
-                                    if same and session['mapping'] is not None:
+                                    if session['mapping'] is not None and (same or (output_container == session['original_container'] and not profile.exists())):
                                         mapping = session['mapping']
                                     else:
                                         mapping = PhysicalMapping.from_profile(
@@ -2191,9 +2198,12 @@ def main():
                                     if session['mapping'] is not None and mapping != session['mapping']:
                                         raise MappingError('Destination profile differs from the source RAW slot mapping.')
                                     if output_container == 'dmk':
-                                        template = session['template'] or dmk_template(mapping)
+                                        template = (session['template'] if session['original_container'] == 'dmk' else None) or dmk_template(mapping)
                                         encoded = folder / 'image.dmk'
                                         encoded.write_bytes(transfer_dmk(template, mapping, output.read_bytes()))
+                                    elif output_container == 'imd' and session['original_container'] == 'imd' and session['template']:
+                                        encoded = folder / 'image.imd'
+                                        encoded.write_bytes(update_imd_payloads(session['template'], mapping, output.read_bytes()))
                                     else:
                                         encoded = transfer(output_container, mapping, folder, output, None, True)
                                 except (MappingError, OSError, ValueError) as error:
@@ -2228,6 +2238,8 @@ def main():
                     session.update(owner=owner, source=owner.path, identity=owner.current, sha=file_hash(owner.path), dirty=False, original_container=output_container)
                     if output is not None and output_container in structured:
                         session['mapping'] = mapping
+                    if output is not None:
+                        session['template'] = encoded_bytes if output_container in ('imd', 'dmk') else None
                     session.pop('saved_comment', None)
                     plan['source_sha256'] = session['sha']
                     if output is not None and output_container == 'imd':

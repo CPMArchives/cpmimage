@@ -289,7 +289,7 @@ def verify_jv3(data, mapping):
 
 
 def derive_mapping(container, data, geometry):
-    """Only derive canonical single-sided, sequential sector layouts."""
+    """Derive canonical single-sided layouts and the qualified Ampro 400K case."""
     if container == 'imd':
         tracks = list(inspect_imd(data)[0].values())
     elif container == 'jv3':
@@ -321,6 +321,19 @@ def derive_mapping(container, data, geometry):
                     raise MappingError('Unsupported DMK density or ID pointer.')
                 ids.append(data[base + offset + 3])
             tracks.append(Track(cylinder, 0, 5, geometry['sector_size'], tuple(ids)))
+    # Independently qualified Ampro 400K layout. The named native geometry
+    # establishes side order; inventory alone must not guess it for other disks.
+    if (container == 'imd' and geometry.get('libdsk_format') == 'ampro400d'
+            and geometry.get('tracks') == 80 and geometry.get('sector_size') == 512
+            and geometry.get('sectors_per_track') == 10 and not geometry.get('offset')
+            and geometry.get('skew', 0) == 0 and not geometry.get('skew_table')):
+        ordered = sorted(tracks, key=lambda track: (track.cylinder, track.head))
+        ids = tuple(range(17, 27))
+        if ([(t.cylinder, t.head) for t in ordered] == [(c, h) for c in range(40) for h in (0, 1)]
+                and all(t.mode == 5 and t.size == 512 and tuple(sorted(t.sectors)) == ids for t in ordered)):
+            mapping = PhysicalMapping(tuple(Track(t.cylinder, t.head, t.mode, t.size, ids) for t in ordered))
+            mapping.verify(geometry)
+            return mapping
     tracks.sort(key=lambda track: track.cylinder)
     count = geometry['sectors_per_track']
     canonical = (tuple(range(count)), tuple(range(1, count + 1)))
@@ -351,3 +364,44 @@ def strict_profile(mapping):
     if overrides:
         profile['tracks'] = overrides
     return profile
+
+
+def update_imd_payloads(template, mapping, raw):
+    """Update normal sector payloads while retaining original capture structure."""
+    inventory, _ = inspect_imd(template)
+    mapping.verify_inventory(inventory)
+    expected = sum(track.size * len(track.sectors) for track in mapping.tracks)
+    if len(raw) != expected:
+        raise MappingError('RAW bytes do not cover the complete IMD mapping.')
+    chunks = {}
+    cursor = 0
+    for track in mapping.tracks:
+        for sector in track.sectors:
+            chunks[track.cylinder, track.head, sector] = raw[cursor:cursor + track.size]
+            cursor += track.size
+    position = template.index(b'\x1a') + 1
+    output = bytearray(template[:position])
+    while position < len(template):
+        start = position
+        mode, cylinder, flags, count, shift = template[position:position + 5]
+        position += 5
+        ids = template[position:position + count]
+        position += count * (1 + bool(flags & 0x80) + bool(flags & 0x40))
+        output.extend(template[start:position])
+        size = 128 << shift
+        for sector in ids:
+            start = position
+            code = template[position]
+            position += 1
+            if code not in (1, 2):
+                raise MappingError('Uncertain IMD sectors cannot be rewritten.')
+            position += size if code == 1 else 1
+            chunk = chunks[cylinder, flags & 0x3f, sector]
+            old = template[start + 1:position]
+            if chunk == (old if code == 1 else old * size):
+                output.extend(template[start:position])
+            elif code == 2 and chunk == chunk[:1] * size:
+                output.extend(bytes((2,)) + chunk[:1])
+            else:
+                output.extend(bytes((1,)) + chunk)
+    return bytes(output)

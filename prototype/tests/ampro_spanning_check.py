@@ -41,11 +41,15 @@ class AmproSpanningCheck(unittest.TestCase):
                                for s in sorted(t['sectors'], key=lambda s:s['id']))
             self.assertEqual(raw.read_bytes(), payload)
             self.assertEqual(digest(payload), expected['raw_sha256'])
-            imd.with_name(imd.name + '.mapping.json').write_text(json.dumps(expected['profile']))
+            self.assertFalse(imd.with_name(imd.name + '.mapping.json').exists())
             def result(op, **values):
                 reply = client.request(op, **values)
                 self.assertTrue(reply['ok'], reply)
                 return reply['result']
+            inspected = result('inspect', image=str(imd))
+            candidate = next(row for row in inspected['candidates'] if row['id'] == 'ampro400d')
+            self.assertEqual(candidate['evaluation']['layout']['mapping_source'], 'inferred')
+            self.assertEqual(candidate['evaluation']['layout']['mapping_rule'], 'qualified_ampro400d')
             opened = result('open', image=str(imd), format='ampro400d', container='imd')
             self.assertEqual(sorted(e['name'] for e in opened['entries']), sorted(e['name'] for e in expected['files']))
             env = dict(os.environ, CPMTOOLS_DISKDEFS=str(ROOT / 'fixtures/diskdefs'))
@@ -83,7 +87,51 @@ class AmproSpanningCheck(unittest.TestCase):
                 self.assertEqual(heads, entry['physical_heads'])
                 spanning += heads == [0, 1]
             self.assertEqual(spanning, 39)
+            copy = client.directory / 'unchanged-copy.IMD'
+            options = dict(session=opened['session'], destination=str(copy), container='imd')
+            plan = result('save_plan', **options)
+            result('save', plan=plan, confirm_sidecar=True, **options)
+            self.assertEqual(copy.read_bytes(), capture)
+            self.assertFalse(copy.with_name(copy.name + '.mapping.json').exists())
+            copied = result('open', image=str(copy), format='ampro400d', container='imd')
+            self.assertEqual(len(copied['entries']), 63)
+            opened = result('open', image=str(imd), format='ampro400d', container='imd')
+            # Save a private copy in place: original scan order, modes, maps and
+            # unchanged sector encodings must survive an edit/save/reopen cycle.
+            imported = client.directory / 'new.bin'
+            imported.write_bytes(bytes(range(256)))
+            result('edit', session=opened['session'], action='import', name='00V24TEST.BIN',
+                   path=str(imported), confirmed=True)
+            result('discard', session=opened['session'])
             self.assertEqual(imd.read_bytes(), capture)
+            result('edit', session=opened['session'], action='import', name='00V24TEST.BIN',
+                   path=str(imported), confirmed=True)
+            options = dict(session=opened['session'], destination=str(imd), container='imd')
+            plan = result('save_plan', **options)
+            result('save', plan=plan, confirm_sidecar=True, **options)
+            saved_capture = imd.read_bytes()
+            saved_inventory = decode_imd(saved_capture)
+            self.assertEqual(saved_inventory['comment'], decoded['comment'])
+            self.assertEqual(saved_capture.split(b'\x1a', 1)[0], capture.split(b'\x1a', 1)[0])
+            for old, new in zip(decoded['tracks'], saved_inventory['tracks']):
+                self.assertEqual({k:v for k,v in old.items() if k != 'sectors'},
+                                 {k:v for k,v in new.items() if k != 'sectors'})
+                self.assertEqual([s['id'] for s in old['sectors']], [s['id'] for s in new['sectors']])
+            reopened = result('open', image=str(imd), format='ampro400d', container='imd')
+            for entry in expected['files'] + [dict(name='00V24TEST.BIN',sha256=digest(imported.read_bytes()))]:
+                destination = client.directory / ('reopened-' + entry['name'])
+                result('export', session=reopened['session'], name=entry['name'], destination=str(destination))
+                self.assertEqual(digest(destination.read_bytes()), entry['sha256'])
+                independent = client.directory / ('saved-imd-' + entry['name'])
+                subprocess.run([os.environ['CPMWB_CPMCP'], '-T', 'imd', '-f', 'ampro400d', str(imd),
+                                '0:' + entry['name'][2:], str(independent)], env=env, check=True, capture_output=True)
+                self.assertEqual(independent.read_bytes(), destination.read_bytes())
+            # Untouched physical sectors retain their complete decoded records.
+            changed = sum(a != b for old,new in zip(decoded['tracks'],saved_inventory['tracks'])
+                          for a,b in zip(old['sectors'],new['sectors']))
+            self.assertGreater(changed, 0)
+            self.assertLess(changed, 20)
+
             self.assertEqual(source.read_bytes(), original)
         finally:
             client.tearDown()
