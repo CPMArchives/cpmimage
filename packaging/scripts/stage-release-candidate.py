@@ -56,6 +56,10 @@ if __name__=='__main__':
         shutil.copy2(a.qt/'bin/Qt6PrintSupport.dll',a.output/'Qt6PrintSupport.dll')
     elif platform=='linux':
         copy_library_family(a.qt,a.output/'lib','PrintSupport')
+        # Refresh older runtime launchers; parameter expansion needs no external dirname.
+        launcher=a.output/'cpmwb'
+        launcher.write_text('#!/bin/sh\nHERE=$(CDPATH= cd -- "${0%/*}" && pwd)\nexport QT_PLUGIN_PATH="$HERE/plugins"\nexport QT_QPA_PLATFORM_PLUGIN_PATH="$HERE/plugins/platforms"\nunset QT_QPA_PLATFORMTHEME QT_STYLE_OVERRIDE\nexec "$HERE/bin/cpmwb" "$@"\n')
+        launcher.chmod(0o755)
         for binary in (executable,renderer):run('patchelf','--set-rpath','$ORIGIN/../lib',binary)
     else:
         import plistlib
