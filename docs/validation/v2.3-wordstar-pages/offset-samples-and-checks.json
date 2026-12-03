@@ -1,0 +1,183 @@
+{
+  "samples": [
+    {
+      "name": "PRINT.TST",
+      "sha256": "2ba1b35a301cff62aeadda9a2833de0c8dfdc86fdf622601ea86c9823b24bf18",
+      "pages": 3,
+      "unchanged": true,
+      "classic_adapter": true,
+      "findings": [
+        "Unsupported classic controls remain visible as escaped bytes in the reading view.",
+        "Not fully rendered: .ps on",
+        "Not fully rendered: .uj on",
+        "Not fully rendered: .uj dis",
+        "Not fully rendered: .ps off",
+        "Not fully rendered: .lq off",
+        "Not fully rendered: .lq on"
+      ]
+    },
+    {
+      "name": "RULER.DOC",
+      "sha256": "1d2d1d793d09aa1ba54a5b2214364c798b83d663a511ddee25410824e51cfcc9",
+      "pages": 1,
+      "unchanged": true,
+      "classic_adapter": true,
+      "findings": []
+    },
+    {
+      "name": "TABLE.DOC",
+      "sha256": "0fff6cf4f1f2f711f7a8631421f2199174072b891ff61b786c0417248f842d47",
+      "pages": 1,
+      "unchanged": true,
+      "classic_adapter": true,
+      "findings": []
+    },
+    {
+      "name": "cpmwb-smcpm.DOC",
+      "sha256": "f3d97c52be56d87a22307cbafcde55f9d14ccbf244d9b2c5cdb4ca17ecb3e98c",
+      "pages": 18,
+      "unchanged": true,
+      "classic_adapter": true,
+      "findings": []
+    },
+    {
+      "name": "cpmwb-backup.MAC",
+      "sha256": "60dbf95905bd043584e9eec68f660a55b604137dd637855748d60ade62a402ce",
+      "pages": 13,
+      "unchanged": true,
+      "classic_adapter": true,
+      "findings": []
+    },
+    {
+      "name": "002080wr.df",
+      "sha256": "295878e9b55701d470a02a16d3262b1fc4746b36dcc5c3c7f66e7119f98c2c0e",
+      "pages": 4,
+      "unchanged": true,
+      "classic_adapter": false,
+      "findings": [
+        "Later WordStar structures are interpreted by the prototype; some printer, graphics and note features remain incomplete."
+      ]
+    },
+    {
+      "name": "GUIDE.MAN",
+      "sha256": "a186ad3ff6d614568e340a51476db2b4e94725471161739428d6f055f58703ed",
+      "pages": 41,
+      "unchanged": true,
+      "classic_adapter": false,
+      "findings": [
+        "Later WordStar structures are interpreted by the prototype; some printer, graphics and note features remain incomplete."
+      ]
+    },
+    {
+      "name": "MEMO.WS",
+      "sha256": "652018820aa1ce8fc2f9669c241ce522f4c6f2d5ca8fa03b4deb3a51feecc4b9",
+      "pages": 1,
+      "unchanged": true,
+      "classic_adapter": false,
+      "findings": [
+        "Later WordStar structures are interpreted by the prototype; some printer, graphics and note features remain incomplete.",
+        "Not fully rendered: .uj on"
+      ]
+    },
+    {
+      "name": "README.WS",
+      "sha256": "02b2b24fc52057857695978e87dc1725847e5aeb3b6c1b25c81936474ca6473d",
+      "pages": 2,
+      "unchanged": true,
+      "classic_adapter": false,
+      "findings": [
+        "Later WordStar structures are interpreted by the prototype; some printer, graphics and note features remain incomplete."
+      ]
+    },
+    {
+      "name": "SIGNS.WS",
+      "sha256": "37c1447073177228de06c771bd349f3841f734a723c700c66d19c177be65c490",
+      "pages": 12,
+      "unchanged": true,
+      "classic_adapter": false,
+      "findings": [
+        "Later WordStar structures are interpreted by the prototype; some printer, graphics and note features remain incomplete."
+      ]
+    },
+    {
+      "name": "TR.WS",
+      "sha256": "99ef957e9e168b4c6025dcfdbbecf5e2f67f00d524d4e7a7b7d56d5a2d5c8adb",
+      "pages": 7,
+      "unchanged": true,
+      "classic_adapter": false,
+      "findings": [
+        "Later WordStar structures are interpreted by the prototype; some printer, graphics and note features remain incomplete.",
+        "Not fully rendered: .lh 0.08333\"",
+        "Not fully rendered: .lh 0.16666\""
+      ]
+    },
+    {
+      "name": "TTYPRT.ASC",
+      "sha256": "4bcc644d59dfdf93f05615a44f809e836db954ee1d09950720b7f7b4f0d17816",
+      "pages": 23,
+      "unchanged": true,
+      "classic_adapter": false,
+      "findings": [
+        "Later WordStar structures are interpreted by the prototype; some printer, graphics and note features remain incomplete.",
+        "Not fully rendered: .    Copy the appropriate TTYPRT-?.EXE file for your printer (see list) from",
+        "Not fully rendered: .    OCR-A Soft Font:  If you are planning to use an HP LaserJet or",
+        "Not fully rendered: .    On-Line Help:  To enable on-line help, copy the file named 'HELP-",
+        "Not fully rendered: .    Pre-defined Signature Blocks:  If you want to use pre-defined signature",
+        "Not fully rendered: .    Mini-editor Template:  If you want to have the internal mini-editor to",
+        "Not fully rendered: .    Word Processor Templates:  Two template files for external files are",
+        "Not fully rendered: .    Turbo Pascal (version 5.0) source files are included if you want to get",
+        "Not fully rendered: .p# 1",
+        "Not fully rendered: .    If using a LaserJet without a OCR-A cartridge and the softfont has not",
+        "Not fully rendered: .    Open a new file with an appropriate filename.  (Any word processor is",
+        "Not fully rendered: .    (Optional) Read in the TTY template of your choice with a shorthand",
+        "Not fully rendered: .    Type/modify/add/delete the message text and optional MFR.  Separate text",
+        "Not fully rendered: .    Save the file and exit your text editor or word processor.",
+        "Not fully rendered: .    Run TTYPRT <filename of saved file>.  (Don't type the '< >'s.)",
+        "Not fully rendered: .    Answer header and output questions as appropriate.",
+        "Not fully rendered: .    Insert the DD173/2 form in the printer and strike a <enter> when ready",
+        "Not fully rendered: .    Run TTYPRT.",
+        "Not fully rendered: .    Select the mini-text editor with the E command.",
+        "Not fully rendered: .    Type/modify the text of message and optional MFR, strike a <F10> when",
+        "Not fully rendered: .    Enter or startup your word processor program.  Using the appropriate",
+        "Not fully rendered: .    (Optional) Read in TTY template into the file you just opened.  (In",
+        "Not fully rendered: .    Modify/add/delete anything to create the text of the TTY and any",
+        "Not fully rendered: .    Save the file.  (^K^D in WordStar, <F7> Y in WordPerfect)",
+        "Not fully rendered: .    Run TTYPRT.  You can do this either directly from the DOS command line",
+        "Not fully rendered: .    At the opening TTYPRT menu, enter a 'F' (for external File) and then the",
+        "Not fully rendered: .    Enter header and output information.  If codes for the signature blocks",
+        "Not fully rendered: .    A display of the entered header and output information is shown.  If any",
+        "Not fully rendered: .   If everything is ok, insert a DD173/2 message form in the printer and",
+        "Not fully rendered: .   At completion of the output or upon user abort, TTYPRT will exit back to",
+        "Not fully rendered: .    Enter TTYPRT-? at the command line, where '?' is the appropriate letter",
+        "Not fully rendered: .    At the opening TTYPRT menu, enter an 'E' (for Editor) to start the mini-",
+        "Not fully rendered: .    If the file AUTOLOAD.MSG exists, it will be automatically loaded into",
+        "Not fully rendered: .    Enter the text of the message and optional MFR.  Separate the message",
+        "Not fully rendered: .    If everything is ok, insert a DD173/2 message form in the printer and",
+        "Not fully rendered: .    At completion of the output or upon user abort, TTYPRT will exit back to"
+      ]
+    }
+  ],
+  "checks": {
+    "bold_not_inverted": true,
+    "double_strike_preserved": true,
+    "strikeout_preserved": true,
+    "continuous_underline": true,
+    "word_only_underline": true,
+    "superscript_subscript": true,
+    "CW_UL_hidden": true,
+    "physical_pitch": true,
+    "classic_margin_restoration": true,
+    "headers_recognized": true,
+    "headers_repeated": true,
+    "footers_repeated": true,
+    "no_unintended_blank_body_page": true,
+    "unsupported_commands_reported": true,
+    "soft_indentation_preserved": true,
+    "no_continuation_indent_gap": true,
+    "later_formats_use_wordtsar_reader": true,
+    "default_page_offset_0_8_inch": true,
+    "guide_binder_margin_preserved": true,
+    "explicit_offset_overrides_default_both_page_sides": true,
+    "table_columns_aligned": true
+  }
+}

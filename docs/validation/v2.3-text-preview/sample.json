@@ -1,0 +1,8 @@
+{
+  "source": "Teletek tsysmstr.td0 B00 / BACKUP.MAC",
+  "source_td0_sha256": "6cad3963cea060cf22dc2009afd6596f998d7fba6c218b35810462a463622c5e",
+  "bytes": 10368,
+  "sha256": "60dbf95905bd043584e9eec68f660a55b604137dd637855748d60ade62a402ce",
+  "high_bit_bytes": 9,
+  "ctrl_z_offset": 10301
+}

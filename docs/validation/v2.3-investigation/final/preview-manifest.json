@@ -1,0 +1,13 @@
+{
+  "local_preview": "/tmp/CPMWorkbenchV23InvestigationPreview3.app",
+  "preview_binary_sha256": "4fd620f744e3f24a3e549652aaedb6d84fe7c887021f5f6d98564541bcad832c",
+  "helper_sha256": "cb004b9f3ee663da1309f9d2c5e477778be11b4acc402f9991a0ee8a98dfff77",
+  "source_tar_sha256": "39d64644be9d35cb5a78b0499e278ca3bcf461fadf0774c1ccb012b48d5b86d0",
+  "base_commit": "dd7d34e",
+  "working_changes": true,
+  "manual_verification": [
+    "Teletek capture opened automatically as read-only, 36 files shown",
+    "All investigation known parameters blank; Teletek hypothesis found with 36 files and clean checks",
+    "Latest preview raised after automated test windows closed"
+  ]
+}

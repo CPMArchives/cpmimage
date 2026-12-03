@@ -2042,3 +2042,17 @@ diskdef bcm2ss
   boottrk 4
   os 2.2
 end
+
+# Teletek Systemaster: byte-preserving view of the captured SD first track.
+# Physical prefix is retained; logical geometry begins after its 3328 bytes.
+diskdef teletek-systemaster
+  seclen 256
+  tracks 76
+  sectrk 26
+  blocksize 2048
+  maxdir 128
+  skew 6
+  boottrk 1
+  offset 3328
+  os 2.2
+end

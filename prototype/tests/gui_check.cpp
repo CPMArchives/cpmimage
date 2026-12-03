@@ -1,8 +1,17 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "workspace.h"
+#include <QCheckBox>
 #include "filesystem_check.h"
 #include "filesystem_inspector.h"
 #include "allocation_map.h"
+#include "wordstar_preview.h"
+#include "wordstar_pages.h"
+#include <QDoubleSpinBox>
+#include <QStackedWidget>
+#include <QScrollArea>
+#include <QTextCursor>
+#include <QTextCharFormat>
+#include <QPixmap>
 #include <QScrollBar>
 #include <QCryptographicHash>
 #include <QFile>
@@ -365,6 +374,44 @@ private slots:
         window.openImage(root+"/fixtures/ibm3740-truncated.raw","ibm-3740","raw");
         QVERIFY(done.wait(15000));QVERIFY(!done.takeFirst()[0].toBool());
         QVERIFY(!information->isEnabled());QVERIFY(name->toolTip().isEmpty());
+    }
+
+    void physicalComparisonReadsOriginalCaptureEvidence() {
+        QTemporaryDir temp;const auto root=qEnvironmentVariable("CPMIMAGE_ROOT");
+        Window window(root,qEnvironmentVariable("CPMIMAGE_PYTHON","python3"),qEnvironmentVariable("CPMIMAGE_HELPER"),30000,2000,{},temp.filePath("settings.ini"));window.show();
+        QSignalSpy done(&window,&Window::completed);window.openImage(root+"/fixtures/ibm3740-independent.raw","ibm-3740","raw");QVERIFY(done.wait(15000));QVERIFY(done.takeFirst()[0].toBool());
+        QByteArray left("IMD 1.18: synthetic GUI fixture\x1a");left+=QByteArray::fromHex("0500000100010241");auto right=left;right[right.size()-1]='Z';
+        const auto a=temp.filePath("left.IMD"),b=temp.filePath("right.IMD");for(auto pair:{qMakePair(a,left),qMakePair(b,right)}){QFile f(pair.first);QVERIFY(f.open(QIODevice::WriteOnly));f.write(pair.second);}
+        auto *action=window.findChild<QAction *>("physicalCompareAction");QVERIFY(action);action->trigger();
+        auto *dialog=window.findChild<QDialog *>("physicalComparison");QVERIFY(dialog);
+        dialog->findChild<QLineEdit *>("physicalLeft")->setText(a);dialog->findChild<QLineEdit *>("physicalRight")->setText(b);
+        dialog->findChild<QComboBox *>("physicalEvidenceFilter")->setCurrentIndex(1);
+        dialog->findChild<QPushButton *>("physicalCompareRun")->click();auto *rows=dialog->findChild<QTableWidget *>("physicalComparisonRows");
+        QTRY_COMPARE_WITH_TIMEOUT(rows->rowCount(),2,15000);QCOMPARE(rows->item(1,3)->text(),QString("Different evidence"));rows->selectRow(1);
+        QVERIFY(dialog->findChild<QPlainTextEdit *>("physicalComparisonDetails")->isHidden());
+        QVERIFY(dialog->findChild<QLabel *>("physicalComparisonExplanation")->text().contains("which copy is correct"));
+        QPushButton *inspect=nullptr;for(auto *button:dialog->findChildren<QPushButton *>())if(button->text()=="Inspect right capture…")inspect=button;QVERIFY(inspect);inspect->click();
+        QTRY_VERIFY_WITH_TIMEOUT(dialog->findChild<QDialog *>("physicalObservationInspector"),15000);
+        auto *inspector=dialog->findChild<QDialog *>("physicalObservationInspector");QVERIFY(inspector->findChild<QPlainTextEdit *>()->toPlainText().contains("5a"));
+        QFile unchanged(a);QVERIFY(unchanged.open(QIODevice::ReadOnly));QCOMPARE(unchanged.readAll(),left);QCOMPARE(window.entryCount(),1);
+    }
+
+    void guidedInvestigationKeepsCandidatesAsHypotheses() {
+        QTemporaryDir temp;const auto root=qEnvironmentVariable("CPMIMAGE_ROOT");
+        Window window(root,qEnvironmentVariable("CPMIMAGE_PYTHON","python3"),qEnvironmentVariable("CPMIMAGE_HELPER"),30000,2000,{},temp.filePath("settings.ini"));window.show();
+        QSignalSpy done(&window,&Window::completed);window.openImage(root+"/fixtures/ibm3740-independent.raw","ibm-3740","raw");QVERIFY(done.wait(15000));QVERIFY(done.takeFirst()[0].toBool());
+        auto *action=window.findChild<QAction *>("investigateFormatAction");QVERIFY(action);action->trigger();auto *dialog=window.findChild<QDialog *>("formatInvestigation");QVERIFY(dialog);
+        QVERIFY(!dialog->findChild<QLineEdit *>("investigationSource")->text().isEmpty());
+        auto *knownPanel=dialog->findChild<QWidget *>("investigationKnownPanel");QVERIFY(knownPanel && knownPanel->isHidden());
+        auto *knownToggle=dialog->findChild<QCheckBox *>("investigationKnownToggle");QVERIFY(knownToggle);knownToggle->setChecked(true);QVERIFY(!knownPanel->isHidden());
+        auto *technical=dialog->findChild<QCheckBox *>("showTechnicalEvidence");QVERIFY(technical && !technical->isChecked());QVERIFY(dialog->findChild<QPlainTextEdit *>()->isHidden());
+        dialog->findChild<QLineEdit *>("investigationSource")->setText(root+"/fixtures/ibm3740-independent.raw");
+        QMap<QString,int> known{{"sector_size",128},{"tracks",77},{"sectors_per_track",26},{"block_size",1024},{"directory_entries",64},{"boot_sectors",52},{"skew",6}};
+        for(auto it=known.begin();it!=known.end();++it)dialog->findChild<QLineEdit *>("known-"+it.key())->setText(QString::number(it.value()));
+        dialog->findChild<QPushButton *>("investigateRun")->click();auto *rows=dialog->findChild<QTableWidget *>("investigationRows");QTRY_VERIFY_WITH_TIMEOUT(rows->rowCount()>0,15000);
+        QVERIFY(rows->item(0,2)->text().contains("No filesystem inconsistencies"));QVERIFY(dialog->findChild<QLabel *>("investigationExplanation")->text().contains("not proof"));QVERIFY(dialog->findChild<QPushButton *>("reviewInvestigationHypothesis")->isEnabled());
+        QCOMPARE(window.entryCount(),1);QVERIFY(!QFileInfo::exists(temp.filePath("ibm3740-independent.FDF")));
+        dialog->findChild<QLineEdit *>("known-tracks")->setText("40");QCOMPARE(rows->rowCount(),0);
     }
 
     void workspaceFileDropTargetsTabForImport() {
@@ -3090,6 +3137,186 @@ private slots:
         QTRY_COMPARE(tabs->tabText(0), QString("First.raw"));
         QTRY_COMPARE(tabs->tabText(1), QString("Second disk.raw"));
     }
+    void wordStarParser() {
+        QByteArray bytes("\x02" "IMPORTANT" "\x02" " normal ");
+        bytes += QByteArray("\x13" "underlined" "\x13" " ") + QByteArray("\x19" "italic" "\x19" " ");
+        bytes += QByteArray("\x18" "struck" "\x18" " ") + QByteArray("\x14" "sup" "\x14" " ");
+        bytes += QByteArray("\x16" "sub" "\x16" " ") + QByteArray("\x04" "double" "\x04");
+        bytes += QByteArray::fromHex("a08d0a") + QByteArray(80,'a') + QByteArray::fromHex("a08d0a");
+        bytes += QByteArray("page\x0c") + QByteArray::fromHex("1e1f1b411c1d") + "\x1a" "hidden trailer";
+        const auto decoded=WordStarPreview::decode(bytes);
+        QVERIFY(decoded.text.startsWith("IMPORTANT normal underlined italic struck sup sub double"));
+        QVERIFY(decoded.text.contains("[Page break]"));QVERIFY(decoded.text.contains("\\x1B"));
+        QVERIFY(!decoded.text.contains("hidden trailer"));QVERIFY(decoded.unsupported);
+        const auto styleAt=[&](const QString &word){int style=0;const int position=decoded.text.indexOf(word);for(const auto &span:decoded.spans)if(position>=span.start && position<span.start+span.length)style=span.style;return style;};
+        QCOMPARE(styleAt("IMPORTANT"),int(WordStarPreview::Bold));
+        QCOMPARE(styleAt("normal"),0);QCOMPARE(styleAt("underlined"),int(WordStarPreview::Underline));
+        QCOMPARE(styleAt("italic"),int(WordStarPreview::Italic));QCOMPARE(styleAt("struck"),int(WordStarPreview::Strikeout));
+        QCOMPARE(styleAt("sup"),int(WordStarPreview::Superscript));QCOMPARE(styleAt("sub"),int(WordStarPreview::Subscript));
+        QCOMPARE(styleAt("double"),int(WordStarPreview::DoubleStrike));
+        QVERIFY(!WordStarPreview::recognizes(bytes)); // Extended structures remain explicit, not auto-identified.
+        QByteArray classic("\x02" "IMPORTANT" "\x02");
+        for(int i=0;i<3;++i)classic+=QByteArray(" readable classic WordSta")+char(0xf2)+char(0xa0)+QByteArray("text ")+char(0x8d)+char(10);
+        QVERIFY(WordStarPreview::recognizes(classic));QVERIFY(!WordStarPreview::recognizes(QByteArray(500,'\0')+classic));
+        QVERIFY(!WordStarPreview::recognizes("plain source with no WordStar markers"));
+        const auto widths=WordStarPreview::decode(QByteArray(".CW 24\r\nwide\r\n\x02\x01" "alternate\r\n.cw7\r\nnarrow\x0e" "normal\x02\r\n.cw 0\r\n.cw 481\r\n.cw invalid\r\n"));
+        QVERIFY(!widths.text.contains(".CW 24"));QVERIFY(!widths.text.contains(".cw7"));
+        QVERIFY(widths.text.contains(".cw 0"));QVERIFY(widths.text.contains(".cw 481"));QVERIFY(widths.text.contains(".cw invalid"));
+        const auto widthAt=[&](const QString &word){const int position=widths.text.indexOf(word);for(const auto &span:widths.spans)if(position>=span.start && position<span.start+span.length)return span.width120;return 12;};
+        QCOMPARE(widthAt("wide"),24);QCOMPARE(widthAt("alternate"),10);QCOMPARE(widthAt("narrow"),7);QCOMPARE(widthAt("normal"),24);
+        for(const auto &span:widths.spans)if(span.start==widths.text.indexOf("normal"))QVERIFY(span.style & WordStarPreview::Bold);
+        const auto underlines=WordStarPreview::decode(QByteArray("\x13" "first second\r\n.UL ON\r\nthird fourth\r\n.ul off\r\nfifth sixth\x13\r\n.ul unknown\r\n"));
+        QVERIFY(!underlines.text.contains(".UL ON"));QVERIFY(!underlines.text.contains(".ul off"));QVERIFY(underlines.text.contains(".ul unknown"));
+        const auto underlinedAt=[&](int position){for(const auto &span:underlines.spans)if(position>=span.start && position<span.start+span.length)return bool(span.style & WordStarPreview::Underline);return false;};
+        QVERIFY(underlinedAt(0));QVERIFY(!underlinedAt(underlines.text.indexOf(" second")));
+        QVERIFY(underlinedAt(underlines.text.indexOf(" fourth")));QVERIFY(!underlinedAt(underlines.text.indexOf(" sixth")));
+        const auto indented=WordStarPreview::decode(QByteArray::fromHex("a0a0")+"Indented\r\n");
+        QCOMPARE(indented.softIndents.value(0),2);QVERIFY(indented.text.startsWith("  Indented"));
+        QByteArray many;for(int i=0;i<10000;++i)many+=QByteArray("\x02" "a" "\x02" "b");
+        const auto bounded=WordStarPreview::decode(many);QVERIFY(bounded.formattingLimited);QCOMPARE(bounded.spans.size(),4096);QCOMPARE(bounded.text.size(),20000);
+    }
+
+    void wordStarViewer() {
+        const auto root=qEnvironmentVariable("CPMIMAGE_ROOT"), helper=qEnvironmentVariable("CPMIMAGE_HELPER");
+        QTemporaryDir temp;QVERIFY(temp.isValid());const auto image=temp.filePath("wordstar.raw");
+        QVERIFY(QFile::copy(root+"/fixtures/ibm3740-independent.raw",image));QVERIFY(QFile::copy(root+"/fixtures/diskdefs",temp.filePath("diskdefs")));
+        QByteArray data("\x02" "IMPORTANT" "\x02" " ");
+        data+=QByteArray("\x19" "italic" "\x19" " ")+QByteArray("\x13" "underlined" "\x13" " ");
+        for(int i=0;i<3;++i)data+=QByteArray(" readable classic WordSta")+char(0xf2)+char(0xa0)+QByteArray("text ")+char(0x8d)+char(10);
+        data+="\x0c" "end\x1a";
+        const auto sample=qEnvironmentVariable("CPMWB_WORDSTAR_SAMPLE");if(!sample.isEmpty()){QFile file(sample);QVERIFY(file.open(QIODevice::ReadOnly));data=file.readAll();}
+        const bool printTest=data.startsWith(".hePRINT.TST");const QString boldWord=printTest?"Boldface":"IMPORTANT";
+        QFile input(temp.filePath("input"));QVERIFY(input.open(QIODevice::WriteOnly));QCOMPARE(input.write(data),data.size());input.close();
+        QProcess importer;importer.setWorkingDirectory(temp.path());importer.start(helper,{"edit_import",image,"ibm-3740","raw","00WORDSTAR.DOC",input.fileName()});QVERIFY(importer.waitForFinished());QCOMPARE(importer.exitCode(),0);
+        QFile source(image);QVERIFY(source.open(QIODevice::ReadOnly));const auto before=source.readAll();source.close();
+        Window window(root,qEnvironmentVariable("CPMIMAGE_PYTHON","python3"),helper,30000,2000,{},temp.filePath("settings.ini"));window.show();
+        QSignalSpy done(&window,&Window::completed);window.openImage(image,"ibm-3740","raw");QVERIFY(done.wait(15000));QVERIFY(done.takeFirst()[0].toBool());
+        auto *table=window.findChild<QTableWidget *>("fileList");const auto entries=table->findItems("WORDSTAR.DOC",Qt::MatchExactly);QCOMPARE(entries.size(),1);
+        table->selectRow(entries.first()->row());window.findChild<QAction *>("viewFileAction")->trigger();QVERIFY(done.wait(15000));QVERIFY(done.takeFirst()[0].toBool());
+        auto *text=window.findChild<QPlainTextEdit *>("filePreviewText");QVERIFY(text);auto *dialog=qobject_cast<QDialog *>(text->window());QVERIFY(dialog);
+        auto *wordStar=dialog->findChild<QPushButton *>("previewWordStar");auto *high=dialog->findChild<QPushButton *>("previewHighBit");auto *mode=dialog->findChild<QPushButton *>("previewMode");
+        if(!wordStarPagesRenderer().isEmpty()) {
+            QVERIFY(wordStar && wordStar->isChecked());
+            auto *views=dialog->findChild<QStackedWidget *>("previewViews");QVERIFY(views);
+            auto *panel=dialog->findChild<QWidget *>("wordStarPagesPanel");QVERIFY(panel);
+            QTRY_VERIFY_WITH_TIMEOUT(panel->property("renderReady").toBool(),60000);
+            QCOMPARE(views->currentWidget(),panel);
+            QVERIFY(!dialog->findChild<QPushButton *>("previewWordStarPages"));
+            QVERIFY(!dialog->findChild<QDialog *>("wordStarPagesDialog"));
+            auto *page=panel->findChild<QLabel *>("wordStarPage1");QVERIFY(page && !page->pixmap().isNull());
+            auto *plus=panel->findChild<QPushButton *>("wordStarPageZoomIn");auto *reset=panel->findChild<QPushButton *>("wordStarPageZoomReset");
+            plus->click();QCOMPARE(reset->text(),QString("125%"));reset->click();
+            const auto capture=qEnvironmentVariable("CPMWB_WORDSTAR_PAGES_CAPTURE");if(!capture.isEmpty())QVERIFY(dialog->grab().save(capture));
+            mode->click();QVERIFY(!wordStar->isChecked());QCOMPARE(views->currentWidget(),text);QVERIFY(!text->toPlainText().isEmpty());
+            mode->click();QTRY_VERIFY(text->toPlainText().startsWith("00000000"));QVERIFY(wordStar->isEnabled());
+            wordStar->click();QVERIFY(wordStar->isChecked());QCOMPARE(views->currentWidget(),panel);
+            wordStar->click();QVERIFY(!wordStar->isChecked());QCOMPARE(views->currentWidget(),text);
+            wordStar->click();QCOMPARE(views->currentWidget(),panel);
+            dialog->close();QVERIFY(source.open(QIODevice::ReadOnly));QCOMPARE(source.readAll(),before);return;
+        }
+        QVERIFY(wordStar && wordStar->isChecked());QCOMPARE(high->text(),QString("Highbit: ON (7)"));QVERIFY(!high->isEnabled());
+        QVERIFY(text->toPlainText().contains(boldWord));QVERIFY(!text->toPlainText().contains("\\x02"));if(data.contains(char(12)))QVERIFY(text->toPlainText().contains("[Page break]"));
+        const auto formatAt=[&](QString word){QTextCursor cursor(text->document());const int position=text->toPlainText().indexOf(word);cursor.setPosition(position);cursor.setPosition(position+1,QTextCursor::KeepAnchor);return cursor.charFormat();};
+        QCOMPARE(formatAt(boldWord).fontWeight(),int(QFont::Bold));
+        if(printTest){
+            QCOMPARE(formatAt("5 characters per inch").fontStretch(),200);
+            QCOMPARE(formatAt("17.1 characters per inch").fontStretch(),58);
+            QVERIFY(!text->toPlainText().contains("\n.cw 24\n",Qt::CaseInsensitive));
+            QVERIFY(!text->toPlainText().contains("\\x01"));QVERIFY(!text->toPlainText().contains("\\x0E"));
+            QVERIFY(formatAt("Italics/Alternate").fontItalic());QVERIFY(formatAt("Noncontinuous underline").fontUnderline());
+            QVERIFY(!text->toPlainText().contains("\n.ul on\n",Qt::CaseInsensitive));
+            QVERIFY(!text->toPlainText().contains("\n.ul off\n",Qt::CaseInsensitive));
+            QVERIFY(!formatAt(" underline").fontUnderline());
+            QVERIFY(formatAt("Strike out").fontStrikeOut());QCOMPARE(formatAt("Double strike").fontWeight(),int(QFont::Bold));
+            QCOMPARE(formatAt("SuperScript").verticalAlignment(),QTextCharFormat::AlignSuperScript);
+            QCOMPARE(formatAt("SubScript").verticalAlignment(),QTextCharFormat::AlignSubScript);
+            const int position=text->toPlainText().indexOf("WordStar",text->toPlainText().indexOf("and almost any combination"));QVERIFY(position>=0);
+            QTextCursor combined(text->document());combined.setPosition(position);combined.setPosition(position+1,QTextCursor::KeepAnchor);
+            QVERIFY(combined.charFormat().fontItalic());QVERIFY(combined.charFormat().fontUnderline());QCOMPARE(combined.charFormat().fontWeight(),int(QFont::Bold));
+            QCOMPARE(combined.charFormat().verticalAlignment(),QTextCharFormat::AlignSuperScript);
+            dialog->resize(900,850);QCoreApplication::processEvents();
+        }
+        auto *zoomIn=dialog->findChild<QPushButton *>("previewZoomIn");auto *zoomOut=dialog->findChild<QPushButton *>("previewZoomOut");auto *zoomReset=dialog->findChild<QPushButton *>("previewZoomReset");
+        QVERIFY(zoomIn && zoomOut && zoomReset);const auto originalText=text->toPlainText();const auto originalSize=text->font().pointSizeF();
+        zoomIn->click();QCOMPARE(zoomReset->text(),QString("125%"));QVERIFY(text->font().pointSizeF()>originalSize);
+        QCOMPARE(text->toPlainText(),originalText);QCOMPARE(formatAt(boldWord).fontWeight(),int(QFont::Bold));
+        if(printTest)QCOMPARE(formatAt("5 characters per inch").fontStretch(),200);
+        for(int n=0;n<10;++n)zoomIn->click();QCOMPARE(zoomReset->text(),QString("250%"));QVERIFY(!zoomIn->isEnabled());
+        for(int n=0;n<10;++n)zoomOut->click();QCOMPARE(zoomReset->text(),QString("50%"));QVERIFY(!zoomOut->isEnabled());
+        zoomReset->click();QCOMPARE(text->font().pointSizeF(),originalSize);QCOMPARE(text->toPlainText(),originalText);
+        const auto capture=qEnvironmentVariable("CPMWB_WORDSTAR_CAPTURE");if(!capture.isEmpty())QVERIFY(dialog->grab().save(capture));
+        if(sample.isEmpty()){QVERIFY(formatAt("italic").fontItalic());QVERIFY(formatAt("underlined").fontUnderline());}
+        wordStar->click();QVERIFY(high->isEnabled());QVERIFY(text->toPlainText().contains("\\x02"));
+        high->click();mode->click();QTRY_VERIFY(text->toPlainText().startsWith("00000000  "+QString::fromLatin1(data.left(3).toHex(' ').toUpper())));QVERIFY(wordStar->isEnabled());
+        QCOMPARE(formatAt("00000000").fontWeight(),int(QFont::Normal));mode->click();wordStar->click();
+        QVERIFY(text->toPlainText().contains(boldWord));QCOMPARE(formatAt(boldWord).fontWeight(),int(QFont::Bold));dialog->close();
+        QVERIFY(source.open(QIODevice::ReadOnly));QCOMPARE(source.readAll(),before);
+    }
+
+    void wordStarPagesPreview() {
+        if(wordStarPagesRenderer().isEmpty())QSKIP("Optional prototype renderer is not installed");
+        QByteArray data("\x02" "WordStar" "\x02" " page preview\r\n");
+        const auto sample=qEnvironmentVariable("CPMWB_WORDSTAR_SAMPLE");if(!sample.isEmpty()){QFile file(sample);QVERIFY(file.open(QIODevice::ReadOnly));data=file.readAll();}
+        QWidget parent;parent.show();showWordStarPages(data,"WordStar prototype",&parent);
+        QTRY_VERIFY_WITH_TIMEOUT(parent.findChild<QDialog *>("wordStarPagesDialog"),60000);
+        auto *dialog=parent.findChild<QDialog *>("wordStarPagesDialog");
+        QTRY_VERIFY_WITH_TIMEOUT(dialog->findChild<QWidget *>("wordStarPagesPanel")->property("renderReady").toBool(),60000);
+        auto *page=dialog->findChild<QLabel *>("wordStarPage1");QVERIFY(page);QVERIFY(!page->pixmap().isNull());
+        QVERIFY(dialog->findChild<QScrollArea *>("wordStarPageScroll"));
+        const auto originalSize=page->pixmap().size();auto *plus=dialog->findChild<QPushButton *>("wordStarPageZoomIn");auto *reset=dialog->findChild<QPushButton *>("wordStarPageZoomReset");
+        QVERIFY(plus && reset);plus->click();QCOMPARE(reset->text(),QString("125%"));QVERIFY(page->pixmap().width()>originalSize.width());reset->click();QCOMPARE(page->pixmap().size(),originalSize);
+        QVERIFY(dialog->findChildren<QPlainTextEdit *>().isEmpty());
+        const auto capture=qEnvironmentVariable("CPMWB_WORDSTAR_PAGES_CAPTURE");if(!capture.isEmpty()){QCoreApplication::processEvents();QVERIFY(dialog->grab().save(capture));}
+        QPointer<QDialog> pointer(dialog);dialog->close();QTRY_VERIFY(pointer.isNull());
+    }
+
+    void wordStarPageSettings() {
+        if(wordStarPagesRenderer().isEmpty())QSKIP("Optional prototype renderer is not installed");
+        QWidget parent;auto *panel=createWordStarPages("Page settings probe\r\n.pa\r\nSecond page probe\r\n",&parent);parent.show();
+        QTRY_VERIFY_WITH_TIMEOUT(panel->property("renderReady").toBool(),60000);
+        auto *toggle=panel->findChild<QPushButton *>("wordStarPageSettingsToggle");
+        auto *form=panel->findChild<QWidget *>("wordStarPageSettings");QVERIFY(toggle && form && form->isHidden());QVERIFY(toggle->parentWidget()!=panel);toggle->click();QVERIFY(!form->isHidden());
+        auto *paper=panel->findChild<QComboBox *>("wordStarPagePaper");auto *apply=panel->findChild<QPushButton *>("wordStarPageSettingsApply");auto *restore=panel->findChild<QPushButton *>("wordStarPageSettingsRestore");QVERIFY(paper && apply && restore);
+        const auto geometry=[&]{return panel->property("pageGeometry").toList().first().toMap();};
+        QCOMPARE(geometry()["paper_width"].toDouble(),12240.0);QCOMPARE(geometry()["top"].toDouble(),720.0);QCOMPARE(geometry()["bottom"].toDouble(),1920.0);
+        const auto original=panel->findChild<QLabel *>("wordStarPage1")->pixmap().size();
+        paper->setCurrentIndex(3);QVERIFY(!panel->findChild<QLabel *>("wordStarPageSettingsPending")->isHidden());apply->click();QTRY_VERIFY_WITH_TIMEOUT(panel->property("renderReady").toBool(),60000);
+        QVERIFY(panel->findChild<QLabel *>("wordStarPageSettingsPending")->isHidden());
+        auto *scroll=panel->findChild<QScrollArea *>("wordStarPageScroll");QVERIFY(scroll);QCOMPARE(scroll->horizontalScrollBarPolicy(),Qt::ScrollBarAlwaysOff);
+        panel->resize(850,750);QCoreApplication::processEvents();
+        auto *horizontal=panel->findChild<QScrollBar *>("wordStarPageHorizontalScroll");QVERIFY(horizontal);
+        QTRY_VERIFY(horizontal->maximum()>0);QVERIFY(horizontal->isVisible());QCOMPARE(horizontal->height(),18);
+        QVERIFY(!horizontal->style()->styleHint(QStyle::SH_ScrollBar_Transient,nullptr,horizontal));
+        horizontal->setValue(horizontal->maximum());QTRY_VERIFY(scroll->widget()->x()<0);
+        QCOMPARE(scroll->horizontalScrollBar()->value(),horizontal->maximum());
+        horizontal->setValue(0);QTRY_COMPARE(scroll->widget()->x(),0);
+        QVERIFY(panel->findChild<QLabel *>("wordStarTextWidthNotice"));
+        QCOMPARE(geometry()["paper_width"].toDouble(),21420.0);QCOMPARE(geometry()["right"].toDouble(),19008.0);
+        auto *page=panel->findChild<QLabel *>("wordStarPage1");QVERIFY(page->pixmap().width()>original.width());QCOMPARE(page->pixmap().height(),original.height());
+        panel->findChild<QPushButton *>("wordStarPageZoomIn")->click();QCOMPARE(geometry()["paper_width"].toDouble(),21420.0);
+        auto *left=panel->findChild<QDoubleSpinBox *>("wordStarSetting_left");auto *right=panel->findChild<QDoubleSpinBox *>("wordStarSetting_right");QVERIFY(left && right);left->setValue(15);right->setValue(6.5);apply->click();
+        QVERIFY(!panel->findChild<QLabel *>("wordStarPageSettingsError")->isHidden());QCOMPARE(geometry()["paper_width"].toDouble(),21420.0);
+        restore->click();QTRY_VERIFY_WITH_TIMEOUT(panel->property("renderReady").toBool(),60000);QCOMPARE(paper->currentIndex(),0);QCOMPARE(left->value(),0.0);
+        QCOMPARE(panel->findChild<QLabel *>("wordStarPage1")->pixmap().size(),original);QCOMPARE(geometry()["top"].toDouble(),720.0);
+        auto *top=panel->findChild<QDoubleSpinBox *>("wordStarSetting_top");top->setValue(1.25);apply->click();QTRY_VERIFY_WITH_TIMEOUT(panel->property("renderReady").toBool(),60000);QCOMPARE(geometry()["top"].toDouble(),1800.0);
+        paper->setCurrentIndex(1);apply->click();restore->click();
+        QTRY_VERIFY_WITH_TIMEOUT(panel->property("renderReady").toBool(),60000);QVERIFY(!panel->property("renderFailed").toBool());
+        QCOMPARE(geometry()["paper_width"].toDouble(),12240.0);QCOMPARE(geometry()["top"].toDouble(),720.0);
+        delete panel;
+    }
+
+    void wordStarPagesCancel() {
+        if(wordStarPagesRenderer().isEmpty())QSKIP("Optional prototype renderer is not installed");
+        QWidget parent;auto *panel=createWordStarPages(QByteArray(10000,'A'),&parent);
+        auto *cancel=panel->findChild<QPushButton *>("wordStarPagesCancel");QVERIFY(cancel);cancel->click();
+        QTRY_VERIFY(panel->property("renderFailed").toBool());QVERIFY(panel->findChild<QLabel *>("wordStarPagesStatus")->text().contains("cancelled"));
+        delete panel;
+        auto *binary=createWordStarPages(QByteArray(512,'\0'),&parent);
+        QTRY_VERIFY_WITH_TIMEOUT(binary->property("renderFailed").toBool(),60000);
+        QVERIFY(binary->findChild<QLabel *>("wordStarPagesStatus")->text().contains("Text or Hex"));
+        delete binary;
+    }
+
     void fileViewer() {
         const auto root = qEnvironmentVariable("CPMIMAGE_ROOT");
         const auto helper = qEnvironmentVariable("CPMIMAGE_HELPER");
@@ -3099,11 +3326,19 @@ private slots:
         QVERIFY(QFile::copy(root + "/fixtures/ibm3740-independent.raw", image));
         QVERIFY(QFile::copy(root + "/fixtures/diskdefs", scratch.filePath("diskdefs")));
         const auto input = scratch.filePath("input");
-        for (const auto &name : {QString("00NOTE.TXT"), QString("00EMPTY.TXT"), QString("00HIGH.TXT")}) {
+        for (const auto &name : {QString("00NOTE.TXT"), QString("00EMPTY.TXT"), QString("00HIGH.TXT"), QString("00MARKED.MAC"), QString("00UTF8.TXT")}) {
             QFile payload(input);
             QVERIFY(payload.open(QIODevice::WriteOnly));
             if (name.contains("NOTE")) QVERIFY(payload.write("Hello\r\nWorld\x1a stale final record bytes") > 0);
             if (name.contains("HIGH")) QCOMPARE(payload.write(QByteArray::fromHex("c8e9")), 2);
+            if (name.contains("MARKED")) {
+                QByteArray source("; readable assembler source with an explicitly marked byte\r\n");
+                source += QByteArray(160, ';') + "\r\n" + QByteArray::fromHex("096cc40964652c627566660d0a") + "\x1a";
+                const auto realSample = qEnvironmentVariable("CPMWB_TEXT_SAMPLE");
+                if (!realSample.isEmpty()) { QFile sample(realSample); QVERIFY(sample.open(QIODevice::ReadOnly)); source=sample.readAll(); }
+                QVERIFY(payload.write(source)>0);
+            }
+            if (name.contains("UTF8")) QCOMPARE(payload.write(QByteArray::fromHex("636166c3a90d0a")), 7);
             payload.close();
             QProcess import;
             import.setWorkingDirectory(scratch.path());
@@ -3127,7 +3362,7 @@ private slots:
         auto *table = window.findChild<QTableWidget *>("fileList");
         auto *action = window.findChild<QAction *>("viewFileAction");
         QVERIFY(table && action);
-        for (const auto &name : {QString("NOTE.TXT"), QString("EMPTY.TXT"), QString("BINARY.BIN"), QString("HIGH.TXT")}) {
+        for (const auto &name : {QString("NOTE.TXT"), QString("EMPTY.TXT"), QString("BINARY.BIN"), QString("HIGH.TXT"), QString("MARKED.MAC"), QString("UTF8.TXT")}) {
             const auto matches = table->findItems(name, Qt::MatchExactly);
             QCOMPARE(matches.size(), 1);
             window.activateWindow();
@@ -3157,8 +3392,8 @@ private slots:
             auto *mode = viewer->findChild<QPushButton *>("previewMode");
             auto *high = viewer->findChild<QPushButton *>("previewHighBit");
             QVERIFY(mode && high);
-            QCOMPARE(high->text(), QString("Highbit: OFF (7)"));
-            QCOMPARE(mode->text(), QString(name == "HIGH.TXT" || name == "BINARY.BIN" ? "text/HEX (T)" : "TEXT/hex (T)"));
+            QCOMPARE(high->text(), QString(name == "HIGH.TXT" || name == "MARKED.MAC" ? "Highbit: ON (7)" : "Highbit: OFF (7)"));
+            QCOMPARE(mode->text(), QString(name == "BINARY.BIN" ? "text/HEX (T)" : "TEXT/hex (T)"));
             QVERIFY(!high->isChecked());
             if (name == "NOTE.TXT") {
                 QCOMPARE(text->toPlainText(), QString("Hello\nWorld"));
@@ -3187,8 +3422,9 @@ private slots:
                 auto *close = viewer->findChild<QDialogButtonBox *>()->button(QDialogButtonBox::Close);
                 close->click();
             } else if (name == "HIGH.TXT") {
-                mode->click();
-                QVERIFY(text->toPlainText().contains("unsupported text encoding"));
+                QCOMPARE(text->toPlainText(), QString("Hi"));
+                QTest::keyClick(text, Qt::Key_7);
+                QVERIFY(text->toPlainText().contains("\\xC8\\xE9"));
                 QTest::keyClick(text, Qt::Key_7);
                 QCOMPARE(high->text(), QString("Highbit: ON (7)"));
                 QVERIFY(text->toPlainText().startsWith("Hi"));
@@ -3200,6 +3436,23 @@ private slots:
                 QCOMPARE(high->text(), QString("Highbit: ON (7)"));
                 QVERIFY(text->toPlainText().startsWith("Hi"));
                 QTest::keyClick(text, Qt::Key_Escape);
+            } else if (name == "UTF8.TXT") {
+                QCOMPARE(text->toPlainText(), QString::fromUtf8("caf\xc3\xa9\n"));
+                QVERIFY(viewer->findChild<QLabel *>("previewTextNotice")->isHidden());
+                viewer->close();
+            } else if (name == "MARKED.MAC") {
+                QVERIFY(text->toPlainText().contains("lD\tde,buff"));
+                auto *notice=viewer->findChild<QLabel *>("previewTextNotice");QVERIFY(notice && notice->isHidden());
+                QTest::keyClick(text,Qt::Key_7);
+                QVERIFY(text->toPlainText().contains("\\xC4"));QVERIFY(!notice->isHidden());
+                QVERIFY(notice->text().contains("Highbit"));
+                QTest::keyClick(text,Qt::Key_7);
+                QVERIFY(text->toPlainText().contains("lD\tde,buff"));
+                QVERIFY(notice->isHidden());
+                mode->click();QTRY_VERIFY(text->toPlainText().contains("C4"));
+                mode->click();QVERIFY(text->toPlainText().contains("lD\tde,buff"));
+                QTest::keyClick(text,Qt::Key_7);QVERIFY(text->toPlainText().contains("\\xC4"));
+                viewer->close();
             } else if (name == "BINARY.BIN") {
                 QTRY_VERIFY(text->toPlainText().startsWith("00000000"));
                 for (const int width : {8, 16, 32, 64}) {
@@ -3210,6 +3463,14 @@ private slots:
                     QVERIFY(rows.size() >= 2);
                     QCOMPARE(rows[0].indexOf('|'), rows[1].indexOf('|'));
                     QCOMPARE(rows[1].left(8).toInt(nullptr, 16), width);
+                }
+                if(!wordStarPagesRenderer().isEmpty()) {
+                    auto *wordStar=viewer->findChild<QPushButton *>("previewWordStar");QVERIFY(wordStar && wordStar->isEnabled());
+                    wordStar->click();QVERIFY(wordStar->isChecked());
+                    auto *panel=viewer->findChild<QWidget *>("wordStarPagesPanel");QVERIFY(panel);
+                    QTRY_VERIFY_WITH_TIMEOUT(panel->property("renderFailed").toBool(),60000);
+                    mode->click();QVERIFY(!wordStar->isChecked());mode->click();
+                    QTRY_VERIFY(text->toPlainText().startsWith("00000000"));
                 }
                 QTest::keyClick(text, Qt::Key_Q);
             } else {

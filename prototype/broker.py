@@ -202,7 +202,7 @@ def main():
     sys.path.insert(0, str(args.root / 'experiments/process-comparison'))
     sys.path.insert(0, str(args.root / 'prototype'))
     import catalogue
-    from imd_inspection import decode_imd, description as describe_imd, export_head, export_complete_double_sided, ImdError
+    from imd_inspection import decode_imd, description as describe_imd, export_head, export_complete_double_sided, export_mixed_boot_view, ImdError
     from container_mapping import MappingError, MappingProfileRequired, PhysicalMapping, imd_header_timestamp, imd_summary, inspect_imd, transfer_dmk, dmk_template, replace_imd_comment, verify_jv3, derive_mapping, strict_profile
     from publication import fingerprint as file_hash, publish, recovery_directory, require_recovery_clear
     from source_ownership import Ownership, OwnershipError, identity, native_lock
@@ -234,6 +234,8 @@ def main():
     td0_inspection = None
     imd_inspection = None
     imd_conversion = None
+    physical_comparison = None
+    investigation = None
     worker = None
     active_id = None
     completed = threading.Event()
@@ -884,7 +886,7 @@ def main():
         return hashlib.sha256(data).hexdigest() if data is not None else None
 
     def perform(request):
-        nonlocal snapshot, session, definitions, base_definitions, saved_loaded, td0_inspection, imd_inspection, imd_conversion
+        nonlocal snapshot, session, definitions, base_definitions, saved_loaded, td0_inspection, imd_inspection, imd_conversion, physical_comparison, investigation
         rid = request['id']
         try:
             op = request.get('op')
@@ -981,17 +983,17 @@ def main():
                             if stop.is_set(): raise backend.Failure('cancelled')
                             try:
                                 geometry = describe(fmt, definition, directory)
-                                if geometry.get('boot_geometry') or geometry.get('offset'):
+                                if geometry.get('boot_geometry'):
                                     continue
                                 cylinders = geometry['tracks']
                                 # The filesystem definition bounds the view. Extra captured
                                 # tracks stay in the inventory; no sector inside it is skipped.
                                 selected = [t for t in inventory['tracks'] if t['head'] == head and t['cylinder'] < cylinders]
-                                if len(selected) != cylinders or any(
-                                    t['size'] != geometry['sector_size'] or len(t['sectors']) != geometry['sectors_per_track']
-                                    for t in selected):
-                                    continue
-                                payload = export_head(dict(inventory, tracks=selected), head)
+                                uniform = not geometry.get('offset') and len(selected) == cylinders and all(
+                                    t['size'] == geometry['sector_size'] and len(t['sectors']) == geometry['sectors_per_track']
+                                    for t in selected)
+                                payload = (export_head(dict(inventory, tracks=selected), head) if uniform else
+                                           export_mixed_boot_view(inventory, head, geometry))
                                 raw = directory / 'candidate.raw'
                                 raw.write_bytes(payload)
                                 evaluation, listing, _ = evaluate_candidate(raw, payload, 'raw', fmt, definition, geometry, directory, rid, detecting=True)
@@ -1186,6 +1188,226 @@ def main():
                     for row in candidates:
                         row.pop('evaluation')
                     result.update(rejected=[], diagnostics_truncated=True)
+            elif op == 'investigate':
+                from investigation import checked_known, proposals, observations, observed_layout_hypothesis
+                from physical_comparison import inventory as physical_inventory
+                investigation=None
+                known=checked_known(request.get('known',{}))
+                source=Path(request['image']).absolute()
+                data=read_image(source)
+                container=image_container(source,data,request.get('container'))
+                decode_error=None
+                try:validate_investigation_container(data,container)
+                except backend.Failure as error:decode_error=dict(code=error.code,message=error.message)
+                rows,rejected=[],[]
+                with tempfile.TemporaryDirectory(prefix='cpmwb-investigation-') as temporary:
+                    directory=Path(temporary)
+                    tracks=None
+                    if container in ('imd','td0') and not decode_error:
+                        try:tracks=physical_inventory(data,container,directory,adapter().native)
+                        except backend.Failure as error:
+                            if error.code=='cancelled':raise
+                            decode_error=dict(code=error.code,message=error.message)
+                        except ValueError as error:decode_error=dict(code='invalid_capture',message=str(error))
+                    observed=observations(data,container,tracks)
+                    if decode_error:observed['decoder_finding']=decode_error
+                    # The native catalogue parser remains authoritative for all definitions.
+                    parsed={row['id']:row['geometry'] for row in validate_catalogue(definitions)}
+                    layout_hint=observed_layout_hypothesis(tracks)
+                    effective=dict(layout_hint,**known)
+                    if layout_hint:observed['layout_hypothesis_constraints']=layout_hint
+                    def hypothesis_rows():
+                        yield from sorted(definitions.items())
+                        if not any(row['files'] and row['evaluation']['consistency']['status']=='clean' and not row['evaluation']['layout'].get('missing_bytes') for row in rows):
+                            yield from proposals(effective)
+                    hypotheses=hypothesis_rows()
+                    td_inventory=None
+                    td_error=None
+                    if container=='td0':
+                        try:td_inventory=teledisk_inventory(data,directory)
+                        except backend.Failure as error:
+                            if error.code=='cancelled':raise
+                            td_error=error
+                    for fmt,definition in hypotheses:
+                        if stop.is_set():raise backend.Failure('cancelled')
+                        try:
+                            geo=parsed.get(fmt) or describe(fmt,definition,directory)
+                            if geo.get('boot_geometry'):
+                                rejected.append(dict(id=fmt,stage='layout',detail='This definition depends on boot-sector geometry; a fixed-layout hypothesis cannot be established from these parameters.'))
+                                continue
+                            mismatch=[key for key,value in known.items() if geo.get(key)!=value]
+                            if mismatch:
+                                rejected.append(dict(id=fmt,stage='known_parameters',detail='Does not match supplied '+', '.join(mismatch)))
+                                continue
+                            if decode_error:raise backend.Failure(decode_error['code'],decode_error['message'])
+                            if td_error:raise td_error
+                            mapping_note=None
+                            try:
+                                evaluation,listing,mapping=evaluate_candidate(source,data,container,fmt,definition,geo,directory,rid,inventory=td_inventory,detecting=True)
+                            except CandidateFailure:
+                                if container!='imd':raise
+                                decoded=decode_imd(data)
+                                available=[]
+                                for head in sorted({track['head'] for track in decoded['tracks']}):
+                                    try:available.append((head,export_mixed_boot_view(decoded,head,geo)))
+                                    except ImdError:continue
+                                if len(available)!=1:raise
+                                head,payload=available[0]
+                                view=directory/'boot-view.raw';view.write_bytes(payload)
+                                evaluation,listing,mapping=evaluate_candidate(view,payload,'raw',fmt,definition,geo,directory,rid,detecting=True)
+                                mapping_note=dict(mode='read_only_mixed_boot_view',head=head,prefix_bytes=geo.get('offset',0),all_selected_side_payload_bytes_retained=True,
+                                                  original_tracks_unchanged=True,reverse_mapping_verified=False)
+                            quality,count=consistency_evidence(directory/'candidate.raw',fmt,definition,directory)
+                            evaluation['consistency']=dict(status=quality,findings=count)
+                            rows.append(dict(id=fmt,definition=definition,geometry=geo,evaluation=evaluation,
+                                             files=len(listing['entries']),status='hypothesis',
+                                             mapping=strict_profile(mapping) if mapping else mapping_note,
+                                             definition_sha256=catalogue.digest(definition)))
+                        except backend.Failure as error:
+                            if error.code=='cancelled':raise
+                            rejected.append(dict(id=fmt,stage='check',code=error.code,detail=error.message,
+                                                 evaluation=getattr(error,'evaluation',None)))
+                    rows.sort(key=lambda row:(bool(row['evaluation']['layout'].get('missing_bytes')),row['evaluation']['consistency']['status']!='clean',not bool(row['files']),row['id']))
+                fingerprint=hashlib.sha256(data).hexdigest()
+                if hashlib.sha256(read_image(source)).hexdigest()!=fingerprint:
+                    raise backend.Failure('source_changed','The source changed during investigation. Analyze it again.')
+                document=dict(schema='cpmwb.investigation.v1',source=dict(path=str(source),sha256=fingerprint,bytes=len(data)),
+                              known_parameters=known,observations=observed,candidates=rows,rejected=rejected,
+                              tools=dict(python=sys.version.split()[0],declared_backend='cpmtools 2.23 / patched LibDsk 1.5.22',helper_sha256=hashlib.sha256(args.helper.read_bytes()).hexdigest()),
+                              extraction_results=[],limitations=['Candidates are hypotheses, including those with readable directories and clean consistency checks.',
+                              'File length does not establish geometry. File contents have not been independently verified.',
+                              'No definition, mapping, image, or sidecar has been saved or changed.',
+                              'Capture findings and archive-checksum findings are separate observations.'])
+                investigation=dict(token=str(uuid.uuid4()),document=document)
+                reply=dict(v=1,id=rid,ok=True,result=dict(token=investigation['token'],source=document['source'],
+                    candidate_count=len(rows),rejected_count=len(rejected),limitations=document['limitations'],
+                    observations={key:value for key,value in observed.items() if key!='tracks'}))
+            elif op in ('investigation_page','investigation_report'):
+                if not investigation or request.get('token')!=investigation['token']:
+                    raise backend.Failure('stale_investigation','Analyze the source again.')
+                document=investigation['document']
+                if op=='investigation_page':
+                    view=request.get('view','candidates');start=request.get('start',0);limit=request.get('limit',16)
+                    if view not in ('candidates','rejected','tracks') or type(start) is not int or start<0 or type(limit) is not int or not 1<=limit<=16:
+                        raise backend.Failure('invalid_request','Choose a valid evidence page.')
+                    values=document['observations'].get('tracks',[]) if view=='tracks' else document[view]
+                    page=[];budget=0
+                    for item in values[start:start+limit]:
+                        if view=='tracks':
+                            item=item.copy()
+                            for key in ('sector_ids','capture_findings','archive_checksum_findings'):
+                                item[key+'_count']=len(item.get(key,[]))
+                                item[key]=item.get(key,[])[:8]
+                        size=len(json.dumps(item).encode('utf-8'))
+                        if budget+size>180000:
+                            if not page:raise backend.Failure('output_limit','One evidence row exceeds the page limit. Export the full report.')
+                            break
+                        page.append(item);budget+=size
+                    result=dict(rows=page,start=start,total=len(values))
+                else:
+                    source=Path(document['source']['path']);destination=Path(request['destination']).absolute()
+                    if destination.resolve()==source.resolve() or (destination.exists() and os.path.samefile(destination,source)):
+                        raise backend.Failure('invalid_destination','A report cannot replace its source image.')
+                    if session and any(destination.resolve()==Path(session[key]).resolve() for key in ('source','image','archive_source') if session.get(key)):
+                        raise backend.Failure('invalid_destination','A report cannot replace the active image.')
+                    if hashlib.sha256(read_image(source)).hexdigest()!=document['source']['sha256']:
+                        raise backend.Failure('source_changed','The source changed. Analyze again before exporting evidence.')
+                    chosen=request.get('selected')
+                    if chosen is not None and chosen not in {row['id'] for row in document['candidates']}:
+                        raise backend.Failure('invalid_request','Select a hypothesis from this investigation.')
+                    exported=dict(document,selected_hypothesis=chosen)
+                    content=json.dumps(exported,indent=2,ensure_ascii=False)+'\n'
+                    with tempfile.TemporaryDirectory(prefix='cpmwb-report-') as temporary:
+                        staged=Path(temporary)/'report';staged.write_text(content,encoding='utf-8')
+                        if stop.is_set():raise backend.Failure('cancelled')
+                        adapter().publish(staged,destination)
+                    result=dict(destination=str(destination),sha256=hashlib.sha256(content.encode('utf-8')).hexdigest())
+                reply=dict(v=1,id=rid,ok=True,result=result)
+            elif op == 'physical_compare':
+                from physical_comparison import inventory, compare, report
+                physical_comparison = None
+                sources, inventories = [], []
+                paths = [Path(request[key]).absolute() for key in ('left', 'right')]
+                for index, source in enumerate(paths):
+                    if stop.is_set():
+                        raise backend.Failure('cancelled')
+                    data = read_image(source)
+                    container = 'imd' if data.startswith(b'IMD ') else 'td0' if data[:2] in (b'TD', b'td') else ''
+                    with tempfile.TemporaryDirectory(prefix='cpmwb-physical-') as temp:
+                        inventories.append(inventory(data, container, Path(temp), adapter().native))
+                    sources.append(dict(path=str(source), sha256=hashlib.sha256(data).hexdigest(),
+                                        container=container, bytes=len(data)))
+                rows = compare(*inventories)
+                for source, expected in zip(paths, sources):
+                    if hashlib.sha256(read_image(source)).hexdigest() != expected['sha256']:
+                        raise backend.Failure('source_changed', 'A source changed during comparison. Compare again.')
+                document = report(sources, rows)
+                document['tools']=dict(python=sys.version.split()[0],declared_backend='cpmtools 2.23 / patched LibDsk 1.5.22',helper_sha256=hashlib.sha256(args.helper.read_bytes()).hexdigest())
+                token = str(uuid.uuid4())
+                physical_comparison = dict(token=token, rows=rows, document=document, inventories=inventories)
+                result = {key:value for key,value in document.items() if key != 'results'}
+                result.update(token=token, total=len(rows))
+                reply = dict(v=1,id=rid,ok=True,result=result)
+            elif op in ('physical_compare_page', 'physical_compare_sector', 'physical_compare_report'):
+                from physical_comparison import public_row
+                if not physical_comparison or request.get('token') != physical_comparison['token']:
+                    raise backend.Failure('stale_comparison', 'Run the physical comparison again.')
+                comparison = physical_comparison
+                if op == 'physical_compare_page':
+                    start, limit = request.get('start',0), request.get('limit',32)
+                    if type(start) is not int or start < 0 or type(limit) is not int or not 1 <= limit <= 64:
+                        raise backend.Failure('invalid_request', 'Choose a valid comparison page.')
+                    only=request.get('differences_only',False)
+                    if type(only) is not bool:raise backend.Failure('invalid_request','Choose a valid evidence filter.')
+                    indexed=[(index,row) for index,row in enumerate(comparison['rows']) if not only or row['status']!='equal' or row['findings']]
+                    page = [];budget=0
+                    for index,row in indexed[start:start+limit]:
+                        item = public_row(row,compact=True).copy()
+                        item['index']=index
+                        if item['kind']=='sector':
+                            item['observation_counts'] = list(map(len,item['observations']))
+                            item['observations'] = [group[:8] for group in item['observations']]
+                        size=len(json.dumps(item).encode('utf-8'))
+                        if budget+size>180000:
+                            if not page:raise backend.Failure('output_limit','One evidence row exceeds the page limit. Export the full report.')
+                            break
+                        page.append(item);budget+=size
+                    result = dict(start=start,total=len(indexed),rows=page)
+                elif op == 'physical_compare_sector':
+                    side, index, observation = request.get('side'),request.get('row'),request.get('observation',0)
+                    if (type(side) is not int or side not in (0,1) or type(index) is not int
+                            or not 0 <= index < len(comparison['rows']) or type(observation) is not int or observation < 0):
+                        raise backend.Failure('invalid_request', 'Select a recorded sector observation.')
+                    row = comparison['rows'][index]
+                    matches = [sector for track in comparison['inventories'][side]
+                               if track['address']==row['address'] for sector in track['sectors'] if row['kind']=='track' or sector['id']==row['id']]
+                    if observation >= len(matches):
+                        raise backend.Failure('not_found', 'No such observation in this capture.')
+                    sector = matches[observation]
+                    import base64
+                    result = dict(available=sector['available'],data=base64.b64encode(sector['payload']).decode('ascii'),
+                                  findings=sector['findings'],size=sector['size'],observation=observation,id=sector['id'],address=row['address'])
+                else:
+                    destination=Path(request['destination']).absolute()
+                    for source in comparison['document']['sources']:
+                        path=Path(source['path'])
+                        if destination.resolve()==path.resolve() or (destination.exists() and os.path.samefile(destination,path)):
+                            raise backend.Failure('invalid_destination', 'A report cannot replace a compared capture.')
+                        if hashlib.sha256(read_image(path)).hexdigest()!=source['sha256']:
+                            raise backend.Failure('source_changed', 'A source changed. Compare again before exporting evidence.')
+                    if session and any(destination.resolve()==Path(session[key]).resolve() for key in ('source','image','archive_source') if session.get(key)):
+                        raise backend.Failure('invalid_destination', 'A report cannot replace the open image.')
+                    document=comparison['document']
+                    if request.get('format','json')=='txt':
+                        content='CP/M Image Workbench — Physical comparison\n'+json.dumps(document,indent=2,ensure_ascii=False)+'\n'
+                    else:
+                        content=json.dumps(document,indent=2,ensure_ascii=False)+'\n'
+                    with tempfile.TemporaryDirectory(prefix='cpmwb-report-') as temp:
+                        staged=Path(temp)/'report';staged.write_text(content,encoding='utf-8')
+                        if stop.is_set(): raise backend.Failure('cancelled')
+                        adapter().publish(staged,destination)
+                    result=dict(destination=str(destination),sha256=hashlib.sha256(content.encode('utf-8')).hexdigest())
+                reply=dict(v=1,id=rid,ok=True,result=result)
             elif op == 'comparison_manifest':
                 # Each tab produces its own paged manifest. Join files on the full
                 # CP/M name (including user area) and directory rows on slot.
@@ -1915,6 +2137,16 @@ def main():
                     'format': session['format'], 'container': session['container'],
                     'name': request['name'], 'destination': request['destination'],
                     'text': request.get('text', False)}, defs_override=session['definitions'])
+                if investigation and session['sha']==investigation['document']['source']['sha256']:
+                    record=dict(name=request['name'],status='exported' if reply.get('ok') else 'failed',
+                                text_conversion=request.get('text',False),working_image_edited=session.get('dirty',False),
+                                working_snapshot_sha256=hashlib.sha256(read_image(session['image'])).hexdigest(),
+                                format=session['format'],definition_sha256=catalogue.digest(session['definitions']))
+                    if reply.get('ok'):
+                        payload=read_image(Path(request['destination']))
+                        record.update(bytes=len(payload),sha256=hashlib.sha256(payload).hexdigest())
+                    else:record.update(error=reply.get('error'),message=reply.get('message'))
+                    investigation['document']['extraction_results'].append(record)
             else:
                 raise backend.Failure('read_only', 'Only read-only operations are available.')
             respond(reply)

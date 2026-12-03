@@ -1,0 +1,133 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+import hashlib
+import json
+from pathlib import Path
+import sys
+import unittest
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+import catalogue_check
+from physical_comparison import compare, inventory
+from teledisk_inspection_check import fixture
+
+
+def imd(ids=(1,2), fills=(65,66), mode=5, codes=None):
+    output=b'IMD 1.18: synthetic physical comparison\r\n\x1a'+bytes((mode,0,0,len(ids),0))+bytes(ids)
+    for index,fill in enumerate(fills):
+        code=(codes or [2]*len(ids))[index]
+        output+=bytes((code,))
+        if code: output+=bytes((fill,)) if not code%2 else bytes((fill,))*128
+    return output
+
+
+class PhysicalComparisonCheck(unittest.TestCase):
+    setUp=catalogue_check.CatalogueCheck.setUp
+    tearDown=catalogue_check.CatalogueCheck.tearDown
+    request=catalogue_check.CatalogueCheck.request
+
+    def result(self,op,**fields):
+        reply=self.request(op,**fields);self.assertTrue(reply['ok'],reply);return reply['result']
+
+    def run_comparison(self,left,right):
+        self.left=self.directory/'left.IMD';self.right=self.directory/'right.IMD'
+        self.left.write_bytes(left);self.right.write_bytes(right)
+        info=self.result('physical_compare',left=str(self.left),right=str(self.right))
+        page=self.result('physical_compare_page',token=info['token'])
+        return info,page['rows']
+
+    def test_equal_payload_different_compression_and_reordered_records(self):
+        info,rows=self.run_comparison(imd(),imd(codes=[1,1]))
+        self.assertEqual(info['counts'],{'equal':3})
+        info,rows=self.run_comparison(imd(),imd(ids=(2,1),fills=(66,65)))
+        self.assertIn('Recorded sector order differs.',rows[0]['findings'])
+        self.assertTrue(all(row['status']=='equal' for row in rows[1:]))
+
+    def test_changed_bytes_missing_payload_absent_record_and_modes(self):
+        _,rows=self.run_comparison(imd(),imd(fills=(88,66),mode=2,codes=[2,0]))
+        self.assertIn('encoding: differs.',rows[0]['findings'])
+        self.assertIn('Payload bytes differ.',rows[1]['findings'])
+        self.assertEqual(rows[2]['status'],'unavailable')
+        _,rows=self.run_comparison(imd(),imd(ids=(1,),fills=(65,)))
+        self.assertEqual(rows[-1]['status'],'absent')
+        self.assertIsNone(rows[-1]['observations'][1][0] if rows[-1]['observations'][1] else None)
+
+    def test_difference_filter_retains_original_record_indexes(self):
+        info,_=self.run_comparison(imd(),imd(fills=(65,90)))
+        page=self.result('physical_compare_page',token=info['token'],differences_only=True)
+        self.assertEqual(page['total'],1)
+        self.assertEqual(page['rows'][0]['index'],2)
+        observed=self.result('physical_compare_sector',token=info['token'],row=2,side=1)
+        import base64
+        self.assertEqual(base64.b64decode(observed['data']),b'Z'*128)
+
+    def test_duplicates_never_guessed_and_bytes_are_bounded(self):
+        info,rows=self.run_comparison(imd(ids=(1,1),fills=(65,66)),imd(ids=(1,),fills=(65,)))
+        self.assertEqual(rows[1]['status'],'ambiguous')
+        self.assertEqual(rows[1]['observation_counts'],[2,1])
+        sector=self.result('physical_compare_sector',token=info['token'],row=1,side=0,observation=1)
+        import base64
+        self.assertEqual(base64.b64decode(sector['data']),b'B'*128)
+        repeated=imd()+imd()[imd().index(b'\x1a')+1:]
+        _,rows=self.run_comparison(repeated,imd())
+        self.assertEqual(rows[0]['status'],'ambiguous')
+        self.assertEqual(rows[0]['track_counts'],[2,1])
+
+    def test_td0_capture_errors_remain_evidence_not_archive_corruption(self):
+        source=fixture([(1,2,b'A'*128,0),(2,0x20,b'',0),(3,0x40,b'C'*128,0)])
+        info,rows=self.run_comparison(source,source)
+        self.assertEqual(info['sources'][0]['container'],'td0')
+        self.assertEqual(rows[0]['metadata'][0]['encoding'],'MFM')
+        self.assertEqual(rows[0]['metadata'][0]['rate_kbps'],250)
+        self.assertEqual(rows[1]['observations'][0][0]['archive_checksum'],'Pass')
+        self.assertTrue(rows[1]['observations'][0][0]['crc_error'])
+        self.assertEqual(rows[2]['status'],'unavailable')
+        self.assertEqual(rows[3]['status'],'ambiguous')
+
+    def test_cross_container_missing_metadata_is_not_a_byte_difference(self):
+        source=fixture([(1,2,b'A'*128,0)])
+        info,rows=self.run_comparison(source,imd(ids=(1,),fills=(65,),mode=3,codes=[6]))
+        sector=rows[1]
+        self.assertEqual(sector['status'],'metadata_unavailable')
+        self.assertEqual(sector['observations'][0][0]['sha256'],sector['observations'][1][0]['sha256'])
+        self.assertNotIn('Payload bytes differ.',sector['findings'])
+        _,rows=self.run_comparison(fixture([(1,1,b'A'*128,0)]),imd(ids=(1,),fills=(65,)))
+        self.assertEqual(rows[1]['status'],'ambiguous')
+
+    def test_report_protects_inputs_aliases_and_stale_sources(self):
+        info,rows=self.run_comparison(imd(),imd(fills=(65,90)))
+        before=self.left.read_bytes(),self.right.read_bytes()
+        target=self.directory/'evidence.json'
+        self.result('physical_compare_report',token=info['token'],destination=str(target))
+        report=json.loads(target.read_text());self.assertEqual(len(report['results']),3)
+        self.assertEqual(report['sources'][0]['sha256'],hashlib.sha256(before[0]).hexdigest())
+        self.assertIn('Unsaved working-image changes',report['coverage'])
+        rejected=self.request('physical_compare_report',token=info['token'],destination=str(self.left))
+        self.assertFalse(rejected['ok'])
+        alias=self.directory/'alias'
+        import os
+        os.link(self.right,alias)
+        self.assertFalse(self.request('physical_compare_report',token=info['token'],destination=str(alias))['ok'])
+        self.assertEqual((self.left.read_bytes(),self.right.read_bytes()),before)
+        self.left.write_bytes(imd(fills=(88,88)))
+        self.assertFalse(self.request('physical_compare_report',token=info['token'],destination=str(target))['ok'])
+        self.assertFalse(self.request('physical_compare_page',token='stale')['ok'])
+
+    def test_independent_imdcmp_agrees_with_qualified_cases(self):
+        import os,subprocess
+        executable=os.environ.get('CPMWB_IMDCMP')
+        if not executable:self.skipTest('Set CPMWB_IMDCMP for independent ImageDisk comparison')
+        for right,expected in ((imd(codes=[1,1]),0),(imd(fills=(65,90)),1),(imd(mode=2),1)):
+            self.run_comparison(imd(),right)
+            result=subprocess.run([executable,'-C',str(self.left),str(self.right)],capture_output=True)
+            self.assertEqual(result.returncode,expected,result.stdout+result.stderr)
+
+    def test_malformed_inputs_and_bad_pages_fail_without_writes(self):
+        info,_=self.run_comparison(imd(),imd())
+        self.assertFalse(self.request('physical_compare_page',token=info['token'],start=-1)['ok'])
+        self.assertFalse(self.request('physical_compare_sector',token=info['token'],row=1,side=7)['ok'])
+        self.right.write_bytes(imd()[:-1]);before=self.right.read_bytes()
+        self.assertFalse(self.request('physical_compare',left=str(self.left),right=str(self.right))['ok'])
+        self.assertEqual(self.right.read_bytes(),before)
+        self.assertFalse(self.request('physical_compare_page',token=info['token'])['ok'])
+
+
+if __name__=='__main__': unittest.main()
