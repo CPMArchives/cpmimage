@@ -1,10 +1,10 @@
 # Read-only WordStar pages prototype
 
-This is an optional, local prototype. The ordinary Workbench reading and Hex views remain available. A bundled `cpmimage-wordstar-pages` helper enables rendered pages through **WordStar ON** inside the file viewer; `CPMWB_WORDSTAR_RENDERER` selects a development helper.
+This is the read-only page-rendering integration used by the 2.3 candidate. The ordinary Workbench reading and Hex views remain available. A bundled `cpmimage-wordstar-pages` helper enables rendered pages through **WordStar ON** inside the file viewer; `CPMWB_WORDSTAR_RENDERER` selects a development helper.
 
 ## Build and source
 
-`prepare.py /tmp/wordstar-pages` verifies and extracts the pinned upstream source archive and dependency archive in `vendor/`, copies the adapter and Workbench's classic parser, and records all upstream modifications in `workbench-modifications.patch`. Configure the resulting `wordtsar-0.5.1850` tree with CMake, Qt 6, `-DBUILD_TUI=OFF -DUPDATE_DEPENDENCIES=OFF`, then build its `WordTsar` target. Rename that executable to `cpmimage-wordstar-pages` when staging the private preview. The normal Workbench build does not build or distribute this optional helper automatically.
+`prepare.py /tmp/wordstar-pages` verifies and extracts the pinned upstream source archive and dependency archive in `vendor/`, copies the adapter and Workbench's classic parser, and records all upstream modifications in `workbench-modifications.patch`. Configure the resulting `wordtsar-0.5.1850` tree with CMake, Qt 6, `-DBUILD_TUI=OFF -DUPDATE_DEPENDENCIES=OFF`, then build its `WordTsar` target. Rename that executable to `cpmimage-wordstar-pages` when staging the private preview. Release preparation builds the helper with `packaging/scripts/build-wordstar.py`; all three normal platform packagers require and stage it, including shared Qt PrintSupport and retained notices.
 
 The source archive SHA-256 is `0e7768edac31dfd9dd8467e561b4d761a090434d149b5b6d08a1148e25662a02`. Dependency source revisions and the archive hash are in `dependencies.json`; builds need no dependency downloads. Original notices remain in both archives. No historical sample documents or system fonts are added to the repository.
 
@@ -18,7 +18,7 @@ WordTsar supplies the document, layout, header/footer and painting engines. The 
 
 The page UI displays images, not an editable document. Pages appear inside the original viewer. Selectable raw text remains available by switching WordStar off. Recognition chooses the initial mode but does not restrict manual rendering attempts. A worker reads a private copy, has a 60-second deadline, and writes a bounded manifest and up to 80 page images. The viewer checks the source hash, page names, dimensions and total decoded pixel budget before display. Cancelling terminates the worker. Inputs are limited to 1 MiB; longer documents are not silently treated as complete previews.
 
-This prototype is not a complete WordStar printer emulator. Proportional-printer modes, microjustification, custom printer controls, graphics and several later structures remain incomplete. Findings are shown under **Rendering details…**. Later-format `.CW`/`.UL` interpretation is not yet merged with the classic adapter; that is an explicitly reported limitation rather than a regression in the existing classic reading view. Exact physical-printer fidelity, malformed-file robustness and Windows/Linux helper builds need further qualification before release.
+This prototype is not a complete WordStar printer emulator. Proportional-printer modes, microjustification, custom printer controls, graphics and several later structures remain incomplete. Findings are shown under **Rendering details…**. Later-format `.CW`/`.UL` interpretation is not yet merged with the classic adapter; that is an explicitly reported limitation rather than a regression in the existing classic reading view. Exact physical-printer fidelity remains limited; qualification results identify tested samples and targets. Unused editor spell-checking and process-wide crash-dump hooks are disabled in the read-only worker.
 
 ## Licence
 

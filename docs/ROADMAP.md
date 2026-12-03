@@ -269,6 +269,10 @@ The following milestones turn the remaining backlog into an ordered plan. They h
 
 **Boundary:** Comparison proposes no merge and performs no repairs or physical writes.
 
+### After v2.3 — Keyboard shortcut audit
+
+Review every UI for consistent, discoverable keyboard access. Consider single-key shortcuts in browsing and inspection contexts, with platform-standard modifier combinations where appropriate. Keep typing in text fields safe, show shortcuts in the UI, and verify focus, conflicts and accessibility across platforms. This audit begins after 2.3 is released and is not a 2.3 release gate.
+
 ### v2.4 — Broader verified mapping and reversible interpretations
 
 - Complete and broaden the layout work begun in v2.3, prioritizing independently verified file extraction over additional repair classes. Extend guided definition investigation and reports as new evidence becomes available.

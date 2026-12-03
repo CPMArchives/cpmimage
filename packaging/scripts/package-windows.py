@@ -4,6 +4,7 @@ import argparse,shutil,zipfile
 from pathlib import Path
 from notices import BASE,ROOT,create
 from utility_bundle import install_utilities
+from wordstar_bundle import install_wordstar
 from editor_bundle import install_validator, stage_editor
 p=argparse.ArgumentParser();p.add_argument('executable',type=Path)
 p.add_argument('--arch', choices=('arm64', 'x86-64'), default='arm64')
@@ -20,7 +21,7 @@ out=BASE/'dist'/f'CPMImage-windows-{a.arch}'
 if out.exists():shutil.rmtree(out)
 out.mkdir(parents=True);(out/'cpmwb.exe').write_bytes(executable)
 qt=a.qt or BASE/'qt-msvc'
-for name in ['Core','Gui','Widgets']:shutil.copy2(qt/'bin'/('Qt6'+name+'.dll'),out)
+for name in ['Core','Gui','Widgets','PrintSupport']:shutil.copy2(qt/'bin'/('Qt6'+name+'.dll'),out)
 for group,names in {'platforms':['qwindows.dll','qoffscreen.dll'],'styles':['qmodernwindowsstyle.dll']}.items():
  for name in names:
   f=qt/'plugins'/group/name
@@ -41,6 +42,7 @@ for rel in ['prototype/archive_view.py', 'prototype/broker.py','prototype/td02im
  dst=out/'resources/cpmimage'/rel;dst.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(ROOT/rel,dst)
 stage_editor(out/'resources/cpmimage')
 install_utilities(out, 'windows')
+install_wordstar(out,out/'notices','windows-'+a.arch)
 create(out/'notices','windows',validator)
 with zipfile.ZipFile(BASE/'downloads'/f'windows-package-{a.arch}.zip','w',zipfile.ZIP_DEFLATED,compresslevel=9) as z:
  for f in out.rglob('*'):

@@ -3,6 +3,7 @@ from pathlib import Path
 import os,shutil,subprocess,plistlib,re,tempfile,json
 from notices import BASE,ROOT,create
 from utility_bundle import install_utilities
+from wordstar_bundle import install_wordstar
 from editor_bundle import install_validator, stage_editor
 from macos_dependencies import relocate_dependencies, audit_dependencies
 build_info=json.loads((BASE/'app-macos/build-info.json').read_text())
@@ -47,7 +48,13 @@ for line in subprocess.check_output(['otool','-L',str(py)],text=True).splitlines
 subprocess.run(['install_name_tool','-id','@rpath/libpython3.13.dylib',str(lib)],check=True)
 frameworks=app/'Contents/Frameworks';frameworks.mkdir(exist_ok=True)
 shutil.copy2(str(BASE/'helper-deps-macos/lib/libdsk.5.dylib'),frameworks/'libdsk.5.dylib')
-subprocess.run([str(BASE/'qt-macos/install/bin/macdeployqt'),str(app),'-no-strip','-no-codesign','-verbose=2'],check=True)
+renderer=install_wordstar(app/'Contents/MacOS/helpers',resources/'notices','macos-arm64')
+subprocess.run([str(BASE/'qt-macos/install/bin/macdeployqt'),str(app),'-executable='+str(renderer),'-no-strip','-no-codesign','-verbose=2'],check=True)
+(renderer.parent/'qt.conf').write_text('[Paths]\nPrefix=../..\nPlugins=PlugIns\n')
+commands=subprocess.check_output(['otool','-l',str(renderer)],text=True)
+for search in re.findall(r'cmd LC_RPATH\s+cmdsize \d+\s+path (.*?) \(offset',commands):
+ if search=='@executable_path/../Frameworks':subprocess.run(['install_name_tool','-delete_rpath',search,str(renderer)],check=True)
+subprocess.run(['install_name_tool','-add_rpath','@loader_path/../../Frameworks',str(renderer)],check=True)
 # Retain the headless platform plugin for package diagnostics and automated QA.
 platforms=app/'Contents/PlugIns/platforms'
 shutil.copy2(BASE/'qt-macos/install/plugins/platforms/libqoffscreen.dylib',platforms/'libqoffscreen.dylib')

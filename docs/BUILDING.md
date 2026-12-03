@@ -156,3 +156,9 @@ For a release, build from the approved clean commit and configure with
 source tree, also supply `-DCPMWB_BUILD_COMMIT=<full-approved-commit>`.
 Unidentified or modified source identifiers are rejected for the Release channel.
 `--diagnostics` reports the same compiled version/channel/commit/build date.
+
+## WordStar renderer for 2.3 packages
+
+Fetch locked upstream sources with `python3 packaging/scripts/fetch-dependencies.py --group wordstar`. Then run `python3 packaging/scripts/build-wordstar.py --output packaging/wordstar-macos-arm64 --qt /path/to/Qt --jobs 3` (use `wordstar-linux-arm64`, `wordstar-linux-x86-64`, `wordstar-windows-arm64` or `wordstar-windows-x86-64` for other targets). Run Windows builds in the appropriate MSVC environment; cross builds accept repeated `--cmake-arg=...` settings. The output directory must be fresh. The build disables upstream dependency downloads and records input/renderer hashes plus a complete prepared tree and modification patch.
+
+The normal platform packagers read this build record. `CPMWB_WORDSTAR_RENDERER` may explicitly select an already qualified helper. Release packages include shared Qt PrintSupport and source-backed WordStar/dependency notices. No system fonts or private historical documents are redistributed. Include every `wordstar` dependency archive, the prepared modified source, adapter and build/validation records in the matching corresponding-source companion. `stage-release-candidate.py` can refresh an explicitly selected qualified runtime; its candidate record hashes all staged application sources and binaries.

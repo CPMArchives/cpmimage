@@ -147,5 +147,82 @@
     "url": "https://www.seasip.info/Unix/LibDsk/libdsk-1.5.22.tar.gz",
     "sha256": "810f800bcc7665f4c1b35e19aaecb35f3729b712ad1d807105059b4bdb1cf049",
     "bytes": 1338603
+  },
+  {
+    "group": "wordstar",
+    "path": "vendor/wordtsar-0.5.1850-src.zip",
+    "url": "https://downloads.sourceforge.net/project/wordtsar/Releases/WordTsar-0.5.1850/wordtsar-0.5.1850-src.zip",
+    "sha256": "0e7768edac31dfd9dd8467e561b4d761a090434d149b5b6d08a1148e25662a02",
+    "bytes": 2027347
+  },
+  {
+    "group": "wordstar",
+    "path": "vendor/wordstar-pugixml-ee86beb30e49.tar.gz",
+    "url": "https://codeload.github.com/zeux/pugixml/tar.gz/ee86beb30e4973f5feffe3ce63bfa4fbadf72f38",
+    "sha256": "51c102d4187fac99daa38af281b0772c5e6c586f65004cdc63f8f2e011a21492",
+    "bytes": 583144,
+    "component": "pugixml",
+    "revision": "ee86beb30e4973f5feffe3ce63bfa4fbadf72f38"
+  },
+  {
+    "group": "wordstar",
+    "path": "vendor/wordstar-cpp-unicodelib-469224e560fb.tar.gz",
+    "url": "https://codeload.github.com/yhirose/cpp-unicodelib/tar.gz/469224e560fb3000615fde3186e654d617667c5a",
+    "sha256": "159f6f695d5dd7c4653e7e9b87289ea85c9e85e74ca987001a9cf909d02381e7",
+    "bytes": 1807593,
+    "component": "cpp-unicodelib",
+    "revision": "469224e560fb3000615fde3186e654d617667c5a"
+  },
+  {
+    "group": "wordstar",
+    "path": "vendor/wordstar-simpleini-09c21bda1dc1.tar.gz",
+    "url": "https://codeload.github.com/brofield/simpleini/tar.gz/09c21bda1dc1b578fa55f4a005d79b0afd481296",
+    "sha256": "f53b816e6c534942e63dce33b8c060c64d72d3877343b5d1fbf5c5a9571bb432",
+    "bytes": 65994,
+    "component": "simpleini",
+    "revision": "09c21bda1dc1b578fa55f4a005d79b0afd481296"
+  },
+  {
+    "group": "wordstar",
+    "path": "vendor/wordstar-exprtk-a4b17d543f07.tar.gz",
+    "url": "https://codeload.github.com/ArashPartow/exprtk/tar.gz/a4b17d543f072d2e3ba564e4bc5c3a0d2b05c338",
+    "sha256": "95bde0602bb4d2569b31804ebea852fb4fc4a8471e5994f276ed77ea16fd4abe",
+    "bytes": 1533267,
+    "component": "exprtk",
+    "revision": "a4b17d543f072d2e3ba564e4bc5c3a0d2b05c338"
+  },
+  {
+    "group": "wordstar",
+    "path": "vendor/wordstar-picomath-2be2a1d82727.tar.gz",
+    "url": "https://codeload.github.com/Nitrillo/picomath/tar.gz/2be2a1d82727dcef0b770cd82c4d5a01aa78444c",
+    "sha256": "ee19348cf939a4c5ba105aa9c9708b104982016d17a267e78120ae17c9f35853",
+    "bytes": 18524,
+    "component": "picomath",
+    "revision": "2be2a1d82727dcef0b770cd82c4d5a01aa78444c"
+  },
+  {
+    "group": "wordstar",
+    "path": "vendor/wordstar-zip-4d54eff04dc1.tar.gz",
+    "url": "https://codeload.github.com/kuba--/zip/tar.gz/4d54eff04dc184333cfd91631735da487c8cb3b5",
+    "sha256": "a3bb33c51d2e25ad00c1e10514abea974e5463e89cc1b76cba2fdcc8d2652cbb",
+    "bytes": 490358,
+    "component": "zip",
+    "revision": "4d54eff04dc184333cfd91631735da487c8cb3b5"
+  },
+  {
+    "group": "wordstar",
+    "path": "vendor/wordstar-stb-9f755b604db3.tar.gz",
+    "url": "https://codeload.github.com/nothings/stb/tar.gz/9f755b604db3492df2cbeb39bf84b81e3e3932e3",
+    "sha256": "b129c3649de02603aef71d01510a4aa0ae790032d27a88e78f6f4085e5d70737",
+    "bytes": 1616151,
+    "component": "stb",
+    "revision": "9f755b604db3492df2cbeb39bf84b81e3e3932e3"
+  },
+  {
+    "group": "windows",
+    "path": "packaging/downloads/qtbase-6.12.0-msvc-x86-64.7z",
+    "url": "https://download.qt.io/online/qtsdkrepository/windows_x86/desktop/qt6_6120/qt6_6120_msvc2022_64/qt.qt6.6120.win64_msvc2022_64/6.12.0-0-202609280346qtbase-Windows-Windows_11_24H2-MSVC2022-Windows-Windows_11_24H2-X86_64.7z",
+    "sha256": "219d1b86def3be418e31d704572bc4acc91b2ec373c65595c9fb12b42bf098dc",
+    "bytes": 40184745
   }
 ]

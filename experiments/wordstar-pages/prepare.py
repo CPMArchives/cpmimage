@@ -6,7 +6,7 @@ Dependencies are copied from an existing qualified WordTsar build, without .git.
 No runtime network downloads occur. Build/source materials remain separate from
 Workbench's release packaging until the prototype is qualified.
 """
-import argparse,difflib,hashlib,shutil,zipfile,tarfile,json
+import argparse,difflib,hashlib,shutil,zipfile,tarfile,json,re
 from pathlib import Path
 p=argparse.ArgumentParser();p.add_argument('destination',type=Path);p.add_argument('--dependencies',type=Path);a=p.parse_args()
 root=Path(__file__).resolve().parents[2];archive=root/'vendor/wordtsar-0.5.1850-src.zip'
@@ -25,6 +25,38 @@ changes=[]
 def edit(rel,fn):
  path=src/rel;before=path.read_text();after=fn(before);assert before!=after,rel
  path.write_text(after);changes.extend(difflib.unified_diff(before.splitlines(True),after.splitlines(True),fromfile='a/'+rel,tofile='b/'+rel))
+# Read-only rendering never invokes spell checking. Keep the editor linkable
+# without OS spell services or an extra Hunspell runtime/dictionary dependency.
+edit('src/core/spellcheck/spellcheck.h',lambda s:re.sub(r'    // Platform-specific members\..*?\n};','};',re.sub(r'#ifdef _WIN32\n#include <spellcheck.h>.*?#endif\n','',s,flags=re.S),flags=re.S))
+edit('src/core/spellcheck/spellcheck.cpp',lambda s:s[:s.index('#include <iostream>')]+'''#include "spellcheck.h"
+cSpellChecker::cSpellChecker(const std::string &language):mLanguage(language) {}
+cSpellChecker::~cSpellChecker() = default;
+bool cSpellChecker::CheckWord(const std::string &) { return true; }
+std::vector<std::string> cSpellChecker::suggestions(const std::string &) { return {}; }
+bool cSpellChecker::AddWord(const std::string &) { return false; }
+''')
+edit('CMakeLists.txt',lambda s:s.replace('      hunspell\n','').replace('if (Apple)','if (APPLE)').replace('set(CMAKE_OSX_ARCHITECTURES "arm64;x86_64" CACHE STRING "" FORCE)','set(CMAKE_OSX_ARCHITECTURES "${CMAKE_HOST_SYSTEM_PROCESSOR}" CACHE STRING "Build architecture")'))
+# A disposable read-only worker reports failures to Workbench. It does not
+# install the upstream editor's process-wide crash handler or write crash dumps.
+edit('src/third-party/chillout/src/chillout/chillout.cpp',lambda s:'''// SPDX-License-Identifier: AGPL-3.0-or-later
+// Workbench read-only worker: editor crash-dump hooks are intentionally inactive.
+#include "chillout.h"
+namespace Debug {
+void Chillout::init(const string_t &,const string_t &) {}
+void Chillout::deinit() {}
+void Chillout::setBacktraceCallback(const std::function<void(const char * const)> &) {}
+void Chillout::setCrashCallback(const std::function<void()> &) {}
+void Chillout::backtrace() {}
+#ifdef _WIN32
+void Chillout::createCrashDump(CrashDumpSize) {}
+#else
+void Chillout::createCrashDump() {}
+#endif
+}
+''')
+edit('CMakeLists.txt',lambda s:s.replace('      Dbghelp\n','').replace('qt_add_executable(WordTsar WIN32 MACOSX_BUNDLE','qt_add_executable(WordTsar MACOSX_BUNDLE').replace('WIN32_EXECUTABLE TRUE','WIN32_EXECUTABLE FALSE').replace('qt_add_executable(WordTsar MACOSX_BUNDLE ${SOURCES})','list(FILTER SOURCES EXCLUDE REGEX "/third-party/chillout/src/chillout/(windows|posix)/")\nqt_add_executable(WordTsar MACOSX_BUNDLE ${SOURCES})'))
+# The Windows helper has a plain main entry point and no editor GUI manifest.
+edit('CMakeLists.txt',lambda s:s.replace('qt_add_executable(WordTsar MACOSX_BUNDLE ${SOURCES})','if(WIN32)\nadd_executable(WordTsar ${SOURCES})\nelse()\nqt_add_executable(WordTsar MACOSX_BUNDLE ${SOURCES})\nendif()'))
 # WordStar's page offset is 0.8 inch (1152 twips), additive to .LM.
 # Patch both initial state and reset: every full layout replays from reset defaults.
 edit('src/core/layout/layoutstate.cpp',lambda s:s.replace('mPageOffsetOdd = 1440;           // 1 inch','mPageOffsetOdd = 1152;           // WordStar default: 0.8 inch').replace('mPageOffsetEven = 1440;          // 1 inch','mPageOffsetEven = 1152;          // WordStar default: 0.8 inch'))

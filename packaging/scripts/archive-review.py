@@ -3,7 +3,7 @@
 import argparse,hashlib,json,os,shutil,stat,subprocess,tarfile,zipfile
 from pathlib import Path
 BASE=Path(__file__).resolve().parents[1];ROOT=BASE.parent
-p=argparse.ArgumentParser();p.add_argument('--source-only',action='store_true');a=p.parse_args()
+p=argparse.ArgumentParser();p.add_argument('--source-only',action='store_true');p.add_argument('--wordstar-source',type=Path,action='append',default=[],help='Prepared modified renderer source tree; may be repeated');a=p.parse_args()
 subprocess.run(['git','diff','--quiet','HEAD','--'],cwd=ROOT,check=True)
 tracked=subprocess.check_output(['git','ls-files','-z'],cwd=ROOT).decode().split('\0');tracked=[x for x in tracked if x]
 if not tracked:raise SystemExit('Archive a reviewed Git checkout, not an untracked build tree')
@@ -15,10 +15,19 @@ def copy(src,rel):
 for name in tracked:copy(ROOT/name,name)
 records=json.loads((BASE/'dependencies.json').read_text())
 for item in records:
-    if item['group'] not in ['backend','runtime','disk-utilities']:continue
+    if item['group'] not in ['backend','runtime','disk-utilities','wordstar']:continue
     src=ROOT/item['path']
     if not src.is_file() or hashlib.sha256(src.read_bytes()).hexdigest()!=item['sha256']:raise SystemExit('Fetch matching source inputs first: '+item['path'])
     copy(src,item['path'])
+# Retain the generated modification patch and complete modified renderer tree.
+prepared=list(a.wordstar_source)
+if not prepared:
+    for record in sorted(BASE.glob('wordstar-*/build-record.json')):
+        prepared.append(Path(json.loads(record.read_text())['source']))
+if not prepared:raise SystemExit('Include the prepared renderer source with --wordstar-source')
+for index,folder in enumerate(prepared):
+    if not (folder/'workbench-modifications.patch').is_file():raise SystemExit('Missing renderer modification record: '+str(folder))
+    shutil.copytree(folder,source/'vendor'/('wordtsar-modified-'+str(index)),ignore=shutil.ignore_patterns('.git','.hg','__pycache__','*-build','*-subbuild'))
 # Preserve available generated source/build configuration and SBOM material.
 for platform in ['macos','linux']:
     for rel in ['build/config.summary','build/CMakeCache.txt','install/sbom/qtbase-6.12.0.spdx']:
