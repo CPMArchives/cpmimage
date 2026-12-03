@@ -26,7 +26,7 @@ if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--target',required=True,choices=['macos-arm64','linux-arm64','linux-x86-64','windows-arm64','windows-x86-64'])
     for name in ('base','app','helper','renderer','qt','output'):p.add_argument('--'+name,type=Path,required=True)
-    p.add_argument('--revision',required=True);p.add_argument('--version',default='2.3.0-rc1')
+    p.add_argument('--revision',required=True);p.add_argument('--version',default='2.3.0')
     a=p.parse_args()
     if a.output.exists():p.error('Use a fresh output directory')
     platform=a.target.split('-')[0]
@@ -60,7 +60,7 @@ if __name__=='__main__':
     else:
         import plistlib
         from macos_dependencies import relocate_dependencies,audit_dependencies
-        info=a.output/'Contents/Info.plist';data=plistlib.loads(info.read_bytes());data.update(CFBundleIdentifier='org.cpmarchives.cpmimage.v23-rc1',CFBundleShortVersionString=a.version,CFBundleVersion=a.version);info.write_bytes(plistlib.dumps(data))
+        info=a.output/'Contents/Info.plist';data=plistlib.loads(info.read_bytes());data.update(CFBundleIdentifier='org.cpmarchives.cpmimage',CFBundleShortVersionString=a.version,CFBundleVersion=a.version);info.write_bytes(plistlib.dumps(data))
         run(a.qt/'bin/macdeployqt',a.output,'-executable='+str(renderer),'-no-strip','-no-codesign')
         (helperdir/'qt.conf').write_text('[Paths]\nPrefix=../..\nPlugins=PlugIns\n')
         run('install_name_tool','-add_rpath','@loader_path/../../Frameworks',renderer)
