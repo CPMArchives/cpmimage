@@ -38,6 +38,29 @@ class MixedBootCheck(unittest.TestCase):
         self.assertIn('ibm-3740',[row['format'] for row in detected['result']['filesystems']])
         self.assertEqual(source.read_bytes(),data)
         self.assertEqual(self.image.read_bytes(),original)
+    def test_uniform_head_view_rejects_incomplete_or_uncertain_mapping(self):
+        import copy
+        from imd_inspection import export_filesystem_head_view
+        def track(cylinder, head, size):
+            return dict(cylinder=cylinder,head=head,size=size,mode=2,
+                        sectors=[dict(id=1,cylinder=cylinder,head=head,code=1,payload=b'A'*size)])
+        inventory=dict(tracks=[track(c,h,128 if h==0 else 256) for c in range(2) for h in (0,1)])
+        geometry=dict(tracks=2,sector_size=128,sectors_per_track=1,boot_sectors=0,offset=0)
+        payload,mode=export_filesystem_head_view(inventory,0,geometry)
+        self.assertEqual(payload,b'A'*256)
+        self.assertEqual(mode,'read_only_head_view')
+        for broken in ('missing','duplicate','address','error','ids','size'):
+            value=copy.deepcopy(inventory)
+            first=value['tracks'][0]
+            if broken=='missing':value['tracks'].pop(2)
+            elif broken=='duplicate':value['tracks'][2]['cylinder']=0
+            elif broken=='address':first['sectors'][0]['head']=1
+            elif broken=='error':first['sectors'][0]['code']=5
+            elif broken=='ids':first['sectors'][0]['id']=0
+            else:first['size']=256
+            with self.subTest(broken=broken),self.assertRaises(ImdError):
+                export_filesystem_head_view(value,0,geometry)
+
     def test_no_padding_no_partial_boot_no_uncertain_bytes(self):
         raw=self.image.read_bytes();data=decode_imd(capture(raw))
         geo=dict(sector_size=128,tracks=77,sectors_per_track=26,boot_sectors=52)

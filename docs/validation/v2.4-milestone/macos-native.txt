@@ -1,0 +1,14 @@
+********* Start testing of GuiCheck *********
+Config: Using QtTest library 6.12.0, Qt 6.12.0 (arm64-little_endian-lp64 shared (dynamic) release build; by Apple LLVM 21.0.0 (clang-2100.3.34.2)), macos 27.2.0
+PASS   : GuiCheck::initTestCase()
+PASS   : GuiCheck::milestoneInvestigationExplainsReadOnlyHead()
+2026-12-03 21:46:27.010 gui-check[23586:8401374] TSMSendMessageToUIServer: CFMessagePortSendRequest FAILED(-1) to send to port com.apple.tsm.uiserver
+2026-12-03 21:46:27.010 gui-check[23586:8401374] TSMSendMessageToUIServer: CFMessagePortSendRequest FAILED(-1) to send to port com.apple.tsm.uiserver
+2026-12-03 21:46:27.010 gui-check[23586:8401374] TSMSendMessageToUIServer: CFMessagePortSendRequest FAILED(-1) to send to port com.apple.tsm.uiserver
+2026-12-03 21:46:27.010 gui-check[23586:8401374] TSMSendMessageToUIServer: CFMessagePortSendRequest FAILED(-1) to send to port com.apple.tsm.uiserver
+2026-12-03 21:46:27.011 gui-check[23586:8401374] TSMSendMessageToUIServer: CFMessagePortSendRequest FAILED(-1) to send to port com.apple.tsm.uiserver
+2026-12-03 21:46:27.011 gui-check[23586:8401374] TSMSendMessageToUIServer: CFMessagePortSendRequest FAILED(-1) to send to port com.apple.tsm.uiserver
+PASS   : GuiCheck::guidedInvestigationKeepsCandidatesAsHypotheses()
+PASS   : GuiCheck::cleanupTestCase()
+Totals: 4 passed, 0 failed, 0 skipped, 0 blacklisted, 4735ms
+********* Finished testing of GuiCheck *********

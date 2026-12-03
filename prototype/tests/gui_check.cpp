@@ -576,6 +576,33 @@ private slots:
         for(const auto &name:{a,b}){QFile file(name);QVERIFY(file.open(QIODevice::ReadOnly));QCOMPARE(file.readAll(),bytes);}
     }
 
+    void milestoneInvestigationExplainsReadOnlyHead() {
+        const auto directory = qEnvironmentVariable("CPMWB_MILESTONE_DIR");
+        if (directory.isEmpty()) QSKIP("External Milestone fixture not configured");
+        QTemporaryDir temporary;
+        Window window(qEnvironmentVariable("CPMIMAGE_ROOT"), qEnvironmentVariable("CPMIMAGE_PYTHON", "python3"),
+                      qEnvironmentVariable("CPMIMAGE_HELPER"), 30000, 2000, {}, temporary.filePath("settings.ini"));
+        window.show();
+        window.inspectImage(directory + "/MILST-1.IMD");
+        QTRY_COMPARE_WITH_TIMEOUT(window.entryCount(), 2, 20000);
+        QVERIFY(window.windowTitle().contains("read-only"));
+        window.findChild<QAction *>("investigateFormatAction")->trigger();
+        auto *dialog = window.findChild<QDialog *>("formatInvestigation");
+        QVERIFY(dialog);
+        dialog->findChild<QPushButton *>("investigateRun")->click();
+        auto *rows = dialog->findChild<QTableWidget *>("investigationRows");
+        QTRY_VERIFY_WITH_TIMEOUT(rows->rowCount() > 0, 30000);
+        int found = -1;
+        for (int row = 0; row < rows->rowCount(); ++row)
+            if (rows->item(row, 0)->text() == "osb1sssd") found = row;
+        QVERIFY(found >= 0);
+        rows->selectRow(found);
+        const auto text = dialog->findChild<QLabel *>("investigationExplanation")->text();
+        QVERIFY(text.contains("Read-only filesystem view of recorded side 0"));
+        QVERIFY(text.contains("Other recorded sides: 1"));
+        dialog->reject();
+    }
+
     void guidedInvestigationKeepsCandidatesAsHypotheses() {
         QTemporaryDir temp;const auto root=qEnvironmentVariable("CPMIMAGE_ROOT");
         Window window(root,qEnvironmentVariable("CPMIMAGE_PYTHON","python3"),qEnvironmentVariable("CPMIMAGE_HELPER"),30000,2000,{},temp.filePath("settings.ini"));window.show();

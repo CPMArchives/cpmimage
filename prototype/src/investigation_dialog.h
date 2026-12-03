@@ -155,6 +155,16 @@ class InvestigationDialog : public QDialog {
                                 "If the image already opens, no change is needed.")
                             .arg(item["id"].toString())
                             .arg(item["files"].toInt()));
+                    const auto mapping = item["mapping"].toObject();
+                    if (mapping["mode"].toString().startsWith("read_only_")) {
+                        QStringList otherHeads;
+                        for (const auto &head : mapping["unselected_heads"].toArray())
+                            otherHeads << QString::number(head.toInt());
+                        explanation->setText(explanation->text() +
+                            QString(" Read-only filesystem view of recorded side %1. The original capture retains every side; this view does not establish a complete editable disk mapping.")
+                                .arg(mapping["head"].toInt()) +
+                            (otherHeads.isEmpty() ? QString() : QString(" Other recorded sides: %1.").arg(otherHeads.join(", "))));
+                    }
                 } else if (view->currentData() == "rejected") {
                     explanation->setText("This format did not pass the checks: " +
                                          item["detail"].toString());

@@ -1,0 +1,15 @@
+test_complete_double_sided_conversion_preserves_spanning_file (imd_inspection_check.ImdBrokerCheck) ... ok
+test_detection_checks_filesystems_on_every_readable_head (imd_inspection_check.ImdBrokerCheck) ... ok
+test_inspect_export_and_existing_session (imd_inspection_check.ImdBrokerCheck) ... ok
+test_real_intgr_export_open_and_extract (imd_inspection_check.ImdBrokerCheck) ... skipped 'external INTGR archive'
+test_complete_conversion_never_selects_only_one_side (imd_inspection_check.ImdInspectionCheck) ... ok
+test_identity_cylinder_and_head_maps_remain_compatible (imd_inspection_check.ImdInspectionCheck) ... ok
+test_missing_error_deleted_and_duplicate_records_cannot_be_exported (imd_inspection_check.ImdInspectionCheck) ... ok
+test_mixed_geometry_and_recorded_addresses_are_preserved (imd_inspection_check.ImdInspectionCheck) ... ok
+test_real_intgr_matches_independent_imdu_extraction (imd_inspection_check.ImdInspectionCheck) ... skipped 'external INTGR archive'
+test_truncation_invalid_status_and_size_are_rejected (imd_inspection_check.ImdInspectionCheck) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 3.437s
+
+OK (skipped=2)

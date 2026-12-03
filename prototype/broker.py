@@ -202,7 +202,7 @@ def main():
     sys.path.insert(0, str(args.root / 'experiments/process-comparison'))
     sys.path.insert(0, str(args.root / 'prototype'))
     import catalogue
-    from imd_inspection import decode_imd, description as describe_imd, export_head, export_complete_double_sided, export_mixed_boot_view, ImdError
+    from imd_inspection import decode_imd, description as describe_imd, export_head, export_complete_double_sided, export_mixed_boot_view, export_filesystem_head_view, ImdError
     from container_mapping import MappingError, MappingProfileRequired, PhysicalMapping, imd_header_timestamp, imd_summary, inspect_imd, transfer_dmk, dmk_template, replace_imd_comment, verify_jv3, derive_mapping, strict_profile
     from publication import fingerprint as file_hash, publish, recovery_directory, require_recovery_clear
     from source_ownership import Ownership, OwnershipError, identity, native_lock
@@ -1271,13 +1271,16 @@ def main():
                                 decoded=decode_imd(data)
                                 available=[]
                                 for head in sorted({track['head'] for track in decoded['tracks']}):
-                                    try:available.append((head,export_mixed_boot_view(decoded,head,geo)))
+                                    try:
+                                        payload,view_mode=export_filesystem_head_view(decoded,head,geo)
+                                        available.append((head,payload,view_mode))
                                     except ImdError:continue
                                 if len(available)!=1:raise
-                                head,payload=available[0]
+                                head,payload,view_mode=available[0]
                                 view=directory/'boot-view.raw';view.write_bytes(payload)
                                 evaluation,listing,mapping=evaluate_candidate(view,payload,'raw',fmt,definition,geo,directory,rid,detecting=True)
-                                mapping_note=dict(mode='read_only_mixed_boot_view',head=head,prefix_bytes=geo.get('offset',0),all_selected_side_payload_bytes_retained=True,
+                                mapping_note=dict(mode=view_mode,head=head,prefix_bytes=geo.get('offset',0),all_selected_side_payload_bytes_retained=True,
+                                                  unselected_heads=sorted({track['head'] for track in decoded['tracks']} - {head}),
                                                   original_tracks_unchanged=True,reverse_mapping_verified=False)
                             quality,count=consistency_evidence(directory/'candidate.raw',fmt,definition,directory)
                             evaluation['consistency']=dict(status=quality,findings=count)
