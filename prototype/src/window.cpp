@@ -1088,8 +1088,11 @@ void Window::requestBrokerResult(QJsonObject request, std::function<void(QJsonOb
 
 void Window::registerWorkbenchDialog(QDialog *dialog) {
     if (!workspaceManaged) return;
+    const bool reshow=dialog->isVisible() && (dialog->parentWidget()!=this || dialog->windowModality()!=Qt::NonModal);
+    if(reshow)dialog->hide();
     if (dialog->parentWidget() != this) dialog->setParent(this, dialog->windowFlags());
     dialog->setWindowModality(Qt::NonModal);
+    if(reshow)dialog->show();
 }
 
 bool Window::showDiskFormatEditor(const QString &selectedFormat, const QString &draft, bool modeless, const QString &sourceOverride) {
@@ -3208,7 +3211,7 @@ void Window::showPhysicalDiskInspector(int block, QString revision) {
                 for(auto it=base.begin();it!=base.end();++it)fields[it.key()]=it.value();
                 auto *ready=new QTimer(this);ready->setInterval(15);connect(ready,&QTimer::timeout,this,[this,ready,fields=std::move(fields),reply=std::move(reply)]() mutable {if(busy)return;ready->stop();ready->deleteLater();requestBrokerResult(std::move(fields),std::move(reply));});ready->start();
             };
-            auto *dialog=new PhysicalDiskInspector(result,fetch,{},this);registerWorkbenchDialog(dialog);
+            auto *dialog=new PhysicalDiskInspector(result,fetch,{},this);registerWorkbenchDialog(dialog);dialog->show();
         });return;
     }
     if (session.isEmpty()) return;
@@ -3237,6 +3240,7 @@ void Window::showPhysicalDiskInspector(int block, QString revision) {
                 });ready->start();
             }, [this](QJsonObject fields,QString title,QWidget *parent){showDiskHex(std::move(fields),title,parent);}, this);
         registerWorkbenchDialog(dialog);
+        dialog->show();
     });
 }
 

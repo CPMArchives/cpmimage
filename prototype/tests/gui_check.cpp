@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "workspace.h"
+#include "physical_disk_inspector.h"
+#include "disk_format_editor.h"
 #include <QCheckBox>
 #include <QGroupBox>
 #include "filesystem_check.h"
@@ -821,6 +823,46 @@ private slots:
         QVERIFY(full->findChild<QLabel *>("physicalDiskByteStatus")->text().contains("CRC error"));full->reject();
         QVERIFY(source.open(QIODevice::ReadOnly));
         QCOMPARE(source.readAll(), archive);
+    }
+
+    void physicalMapAxisLabelsDoNotOverlapSelectedTrack() {
+        for(int count:{77,512}) {
+            QTableWidget model(count,1);
+            for(int row=0;row<count;++row){model.setVerticalHeaderItem(row,new QTableWidgetItem(QString("%1/0 [%2]").arg(row).arg(row+1)));model.setItem(row,0,new QTableWidgetItem);}
+            PhysicalInventoryMap map(&model,nullptr);map.resize(620,180);map.show();
+            for(int selected:{0,39,48,51,count-1}){
+                model.setCurrentCell(selected,0);const auto labels=map.axisLabels();bool found=false;
+                for(int i=0;i<labels.size();++i){found|=labels[i].first==selected;QVERIFY(labels[i].second.top()>=24);QVERIFY(labels[i].second.bottom()<=map.height());for(int j=i+1;j<labels.size();++j)QVERIFY(!labels[i].second.intersects(labels[j].second));}QVERIFY(found);
+            }
+            QSignalSpy clicked(&model,&QTableWidget::cellClicked);
+            const qreal rowHeight=(map.height()-24.0-map.fontMetrics().height())/count;
+            QMouseEvent click(QEvent::MouseButtonPress,QPointF(150,24+(count-.5)*rowHeight),QPointF(150,24+(count-.5)*rowHeight),Qt::LeftButton,Qt::LeftButton,Qt::NoModifier);QApplication::sendEvent(&map,&click);
+            QVERIFY(!clicked.isEmpty());QCOMPARE(clicked.last()[0].toInt(),count-1);
+        }
+    }
+
+    void inspectorWindowsCloseIndependentlyWithUnsavedFormatDraft() {
+        QTemporaryDir temp;const auto root=qEnvironmentVariable("CPMIMAGE_ROOT");
+        Workspace workspace({root,qEnvironmentVariable("CPMIMAGE_PYTHON","python3"),qEnvironmentVariable("CPMIMAGE_HELPER"),{}},temp.filePath("workspace.ini"));workspace.show();auto &page=workspace.addSession();
+        QSignalSpy done(&page,&Window::completed);page.openImage(root+"/fixtures/ibm3740-independent.raw","ibm-3740","raw");QTRY_VERIFY_WITH_TIMEOUT(!done.isEmpty(),15000);QVERIFY(done.first()[0].toBool());
+        page.findChild<QAction *>("diskFormatEditorAction")->trigger();
+        QPointer<DiskFormatEditor> editor=dynamic_cast<DiskFormatEditor *>(page.findChild<QDialog *>("diskFormatEditor"));QVERIFY(editor);
+        QTRY_VERIFY(editor->findChild<QComboBox *>("diskFormatRecords")->count()>1);
+        auto *name=editor->findChild<QLineEdit *>("diskFormatIdentifier");name->setText("retained-unsaved-draft");QVERIFY(editor->hasUnsavedWork());
+        page.findChild<QAction *>("filesystemStructureInspectorAction")->trigger();
+        QPointer<QDialog> filesystem=page.findChild<QDialog *>("filesystemStructureInspector");QVERIFY(filesystem);QTRY_COMPARE(filesystem->findChild<AllocationMap *>("filesystemAllocationMap")->count(),243);
+        page.findChild<QAction *>("physicalDiskInspectorAction")->trigger();
+        QPointer<QDialog> physical=page.findChild<QDialog *>("physicalDiskInspector");QTRY_VERIFY(physical=page.findChild<QDialog *>("physicalDiskInspector"));
+        QTRY_VERIFY(!physical->findChild<QPlainTextEdit *>("physicalDiskBytes")->toPlainText().isEmpty());
+        QCOMPARE(filesystem->windowModality(),Qt::NonModal);QCOMPARE(physical->windowModality(),Qt::NonModal);QCOMPARE(editor->windowModality(),Qt::NonModal);
+        QVERIFY(!QApplication::activeModalWidget());QVERIFY(!QGuiApplication::modalWindow());
+        auto *close=filesystem->findChild<QDialogButtonBox *>()->button(QDialogButtonBox::Close);QVERIFY(close&&close->isEnabled());QTest::mouseClick(close,Qt::LeftButton);QTRY_VERIFY(!filesystem);
+        QCOMPARE(name->text(),QString("retained-unsaved-draft"));QVERIFY(editor->hasUnsavedWork());
+        QVERIFY(physical->close());QTRY_VERIFY(!physical);QVERIFY(editor&&editor->hasUnsavedWork());
+        page.findChild<QAction *>("filesystemStructureInspectorAction")->trigger();filesystem=page.findChild<QDialog *>("filesystemStructureInspector");QVERIFY(filesystem);QVERIFY(filesystem->close());QTRY_VERIFY(!filesystem);
+        bool warned=false;QTimer::singleShot(0,&workspace,[&]{auto *warning=qobject_cast<QMessageBox *>(QApplication::activeModalWidget());QVERIFY(warning);warned=true;warning->reject();});
+        QVERIFY(!workspace.close());QVERIFY(warned);QVERIFY(editor&&editor->hasUnsavedWork());
+        name->clear();editor->reject();QTRY_VERIFY(!editor);
     }
 
     void physicalDiskInspectorUsesActiveTab() {

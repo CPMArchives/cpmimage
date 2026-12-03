@@ -34,13 +34,29 @@
 class PhysicalInventoryMap : public QWidget {
 public:
     PhysicalInventoryMap(QTableWidget *model,QWidget *parent):QWidget(parent),model(model){setObjectName("physicalDiskMapCanvas");setAccessibleName("Physical sector map; use arrows to navigate and Enter to inspect");setFocusPolicy(Qt::StrongFocus);setMouseTracking(true);setMinimumHeight(150);setMaximumHeight(250);connect(model,&QTableWidget::currentCellChanged,this,[this]{update();});}
+    QList<QPair<int,QRectF>> axisLabels() const {
+        QList<QPair<int,QRectF>> labels;
+        const auto rows=visibleRows();if(rows.isEmpty())return labels;
+        const qreal height=fontMetrics().height();
+        const auto bounds=[&](int visible){const auto row=cell(visible,0,rows.size());const qreal y=qBound(24.0,row.center().y()-height/2.0,qMax(24.0,this->height()-height));return QRectF(3,y,94,height);};
+        const int selected=rows.indexOf(model->currentRow());
+        if(selected>=0)labels.append({model->currentRow(),bounds(selected)});
+        const int stride=qMax(1,qCeil((height+3)/cell(0,0,rows.size()).height()));
+        for(int visible=0;visible<rows.size();visible+=stride){
+            const auto rect=bounds(visible);bool overlaps=false;
+            for(const auto &label:labels)if(label.second.adjusted(0,-1,0,1).intersects(rect)){overlaps=true;break;}
+            if(!overlaps)labels.append({rows[visible],rect});
+        }
+        return labels;
+    }
 protected:
     QList<int> visibleRows() const {QList<int> rows;for(int i=0;i<model->rowCount();++i)if(!model->isRowHidden(i))rows<<i;return rows;}
-    QRectF cell(int visible,int column,int count) const {const qreal width=qMax(1.0,(this->width()-100.0)/qMax(1,model->columnCount())),height=qMax(1.0,(this->height()-24.0-fontMetrics().height())/qMax(1,count));return {100+column*width,24+visible*height,width,height};}
+    QRectF cell(int visible,int column,int count) const {const qreal width=qMax(1.0,(this->width()-100.0)/qMax(1,model->columnCount())),height=qMax(0.01,(this->height()-24.0-fontMetrics().height())/qMax(1,count));return {100+column*width,24+visible*height,width,height};}
     void paintEvent(QPaintEvent *) override {QPainter painter(this);painter.fillRect(rect(),palette().base());auto rows=visibleRows();if(rows.isEmpty())return;
-        const auto first=cell(0,0,rows.size());painter.setPen(palette().text().color());const int stride=qMax(1,qCeil(fontMetrics().height()/qMax(1.0,first.height()))+1);
+        const auto first=cell(0,0,rows.size());painter.setPen(palette().text().color());
         for(int c=0;c<model->columnCount();++c)if(first.width()>fontMetrics().horizontalAdvance(QString::number(c+1))+5)painter.drawText(QRectF(100+c*first.width(),0,first.width(),22),Qt::AlignCenter,QString::number(c+1));
-        for(int v=0;v<rows.size();++v){const int r=rows[v];const auto rowRect=cell(v,0,rows.size());if(v%stride==0||r==model->currentRow()){painter.setPen(palette().text().color());painter.drawText(QRectF(3,rowRect.center().y()-fontMetrics().height()/2.0,94,fontMetrics().height()),Qt::AlignVCenter|Qt::AlignLeft,model->verticalHeaderItem(r)->text());}
+        for(const auto &label:axisLabels())painter.drawText(label.second,Qt::AlignVCenter|Qt::AlignLeft,model->verticalHeaderItem(label.first)->text());
+        for(int v=0;v<rows.size();++v){const int r=rows[v];
             for(int c=0;c<model->columnCount();++c){const auto *item=model->item(r,c);if(!item)continue;const auto base=cell(v,c,rows.size());const auto rect=base.adjusted(qMin(1.0,base.width()/5),qMin(.5,base.height()/5),-qMin(1.0,base.width()/5),-qMin(.5,base.height()/5));painter.fillRect(rect,item->background());if(r==model->currentRow()&&c==model->currentColumn()){painter.setPen(QPen(palette().highlight().color(),2));painter.drawRect(rect);}}}
     }
     void mousePressEvent(QMouseEvent *event) override {activate(event->position());}
@@ -341,7 +357,8 @@ public:
         layout->addWidget(buttons);
         connect(buttons, &QDialogButtonBox::rejected, dialog, &QDialog::reject);
         }
-        dialog->show();
-        if (loadFirstTrack) loadFirstTrack();
+        // The owning window configures modality before the first native show.
+        if(embedded){dialog->show();if(loadFirstTrack)loadFirstTrack();}
+        else if(loadFirstTrack)QTimer::singleShot(0,dialog,std::move(loadFirstTrack));
     }
 };
