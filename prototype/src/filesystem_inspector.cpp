@@ -100,28 +100,23 @@ FilesystemInspector::FilesystemInspector(Request request, const QString &imageNa
     connect(mapFiles, &QComboBox::currentIndexChanged, this, [this] { highlightFile(mapFiles->currentData().toString()); });
     connect(allocationMap, &AllocationMap::blockActivated, this, [this](int number) {
         mapStatus->setText(allocationMap->description(number));
-        load(View::Blocks, number / pageSize * pageSize, -1, number);
+        selectBlock(number);
     });
     auto *lower = new QSplitter(Qt::Horizontal); lower->setObjectName("filesystemHorizontalSplit"); lower->setChildrenCollapsible(false);
     splitter->addWidget(lower); splitter->setStretchFactor(0, 1); splitter->setStretchFactor(1, 1); splitter->setSizes({350, 350});
-    auto *filePanel = new QWidget; filePanel->setMinimumWidth(235);
+    auto *filePanel = new QWidget; filePanel->setMinimumWidth(210);
     auto *fileLayout = new QVBoxLayout(filePanel); fileLayout->setContentsMargins(0, 0, 8, 0);
     auto *fileTools = new QHBoxLayout; auto *fileHeading = new QLabel("Files"); fileHeading->setFont(headingFont); fileTools->addWidget(fileHeading);
-    fileFilter = new QLineEdit; fileFilter->setObjectName("filesystemFileFilter"); fileFilter->setPlaceholderText("Filter files…"); fileTools->addWidget(fileFilter, 1); fileLayout->addLayout(fileTools);
+    fileFilter = new QLineEdit; fileFilter->setObjectName("filesystemFileFilter"); fileFilter->setPlaceholderText("Filter files…"); fileLayout->addLayout(fileTools); fileLayout->addWidget(fileFilter);
     fileTable = new QTableWidget(0, 3); fileTable->setObjectName("filesystemFiles"); fileTable->setAccessibleName("Files and their allocation blocks");
     fileTable->setHorizontalHeaderLabels({"Filename", "User", "Records"}); fileTable->verticalHeader()->hide();
     fileTable->setSelectionBehavior(QAbstractItemView::SelectRows); fileTable->setSelectionMode(QAbstractItemView::SingleSelection); fileTable->setEditTriggers(QAbstractItemView::NoEditTriggers);
     fileTable->horizontalHeader()->setSectionResizeMode(0, QHeaderView::Stretch); fileTable->horizontalHeader()->setSectionResizeMode(1, QHeaderView::ResizeToContents); fileTable->horizontalHeader()->setSectionResizeMode(2, QHeaderView::ResizeToContents);
     fileTable->setMinimumHeight(120); fileLayout->addWidget(fileTable, 1);
     auto *fileHint = new QLabel("Select a file to highlight all its referenced blocks."); fileHint->setWordWrap(true); fileLayout->addWidget(fileHint); lower->addWidget(filePanel);
-    auto *detailPanel = new QWidget; detailPanel->setMinimumWidth(420); auto *detailLayout = new QVBoxLayout(detailPanel); detailLayout->setContentsMargins(8, 0, 0, 0); detailLayout->setSpacing(6); lower->addWidget(detailPanel); lower->setSizes({360, 720});
+    auto *detailPanel = new QWidget; detailPanel->setMinimumWidth(420); auto *detailLayout = new QVBoxLayout(detailPanel); detailLayout->setContentsMargins(8, 0, 0, 0); detailLayout->setSpacing(6); lower->addWidget(detailPanel); lower->setSizes({270, 810});
     detailTitle = new QLabel("Directory records"); detailTitle->setObjectName("filesystemDetailTitle"); detailTitle->setTextFormat(Qt::PlainText); detailTitle->setFont(headingFont); detailLayout->addWidget(detailTitle);
-    auto *views = new QHBoxLayout;
-    addButton(views, "Directory", "filesystemDirectory", [this] { showFileDetails(View::Directory); });
-    addButton(views, "Extents", "filesystemExtents", [this] { showFileDetails(View::Extents); });
-    addButton(views, "Blocks", "filesystemBlocks", [this] { showFileDetails(View::Blocks); });
-    views->addStretch(); detailLayout->addLayout(views);
-    allSlots = new QCheckBox("Show all directory slots"); allSlots->setObjectName("filesystemAllDirectorySlots"); allSlots->setChecked(true); detailLayout->addWidget(allSlots);
+    allSlots = new QCheckBox("Show all directory slots"); allSlots->setObjectName("filesystemAllDirectorySlots"); allSlots->setChecked(slot >= 0); detailLayout->addWidget(allSlots);
     connect(allSlots, &QCheckBox::toggled, this, [this](bool checked) { if (checked) load(View::Directory); else showFileDetails(View::Directory); });
     page = new QLabel; page->setObjectName("filesystemStructurePage"); page->setTextFormat(Qt::PlainText); detailLayout->addWidget(page);
     table = new QTableWidget(0, 0); table->setObjectName("filesystemStructureRows"); table->setAccessibleName("Filesystem structure rows");
@@ -136,42 +131,12 @@ FilesystemInspector::FilesystemInspector(Request request, const QString &imageNa
         const auto key = fileTable->item(fileTable->currentRow(), 0)->data(Qt::UserRole).toString();
         mapFiles->setCurrentIndex(mapFiles->findData(key)); selectedFile = key; fileScope = true;
         const QSignalBlocker blocker(allSlots); allSlots->setChecked(false);
-        showFileDetails(view == View::References ? View::Directory : view);
+        showFileDetails(View::Directory);
     };
     connect(fileTable, &QTableWidget::itemSelectionChanged, this, chooseFile);
     connect(fileTable, &QTableWidget::cellClicked, this, [chooseFile](int, int) { chooseFile(); });
     connect(fileTable, &QTableWidget::cellActivated, this, [chooseFile](int, int) { chooseFile(); });
-    auto *links = new QHBoxLayout;
-    pointers = new QComboBox(controls);
-    pointers->setObjectName("filesystemExtentPointers");
-    pointers->setAccessibleName("Selected extent's block pointers");
-    links->addWidget(pointers, 1);
-    openBlock = addButton(links, "Go to Block", "filesystemGoToBlock", [this] {
-        const int selected = pointers->currentData().toInt();
-        load(View::Blocks, selected / pageSize * pageSize, -1, selected);
-    });
-    openExtent = addButton(links, "Go to Extent", "filesystemGoToExtent", [this] {
-        const auto row = selectedRow();
-        const int index = row["extent_index"].toInt();
-        load(View::Extents, index / pageSize * pageSize, -1, row["slot"].toInt());
-    });
-    openSlot = addButton(links, "Go to Directory Slot", "filesystemGoToSlot", [this] {
-        const int slot = selectedRow()["slot"].toInt();
-        load(View::Directory, slot / pageSize * pageSize, -1, slot);
-    });
-    references = addButton(links, "Show References", "filesystemShowReferences", [this] {
-        load(View::References, 0, selectedRow()["block"].toInt());
-    });
-    physicalSectors = addButton(links, "Go to Physical Sectors", "filesystemGoToPhysicalSectors",
-        [this, openSectors = std::move(openSectors)] {
-            if (openSectors) openSectors(selectedRow()["block"].toInt(), revision);
-        });
-    detailLayout->addLayout(links);
     connect(table, &QTableWidget::itemSelectionChanged, this, &FilesystemInspector::updateLinks);
-    connect(pointers, &QComboBox::currentIndexChanged, this, [this] {
-        openBlock->setEnabled(pointers->currentData().isValid());
-    });
-
     auto *footer = new QHBoxLayout;
     previous = addButton(footer, "Previous table rows", "filesystemPrevious", [this] {
         load(view, std::max(0, start - pageSize), block);
@@ -179,10 +144,43 @@ FilesystemInspector::FilesystemInspector(Request request, const QString &imageNa
     following = addButton(footer, "Next table rows", "filesystemNext", [this] { load(view, next, block); });
     footer->addStretch();
     detailLayout->addLayout(footer);
-    blockDetails = new QLabel("Select a block to inspect its references."); blockDetails->setObjectName("filesystemBlockDetails"); blockDetails->setWordWrap(true); detailLayout->addWidget(blockDetails);
-    auto *technical = new QCheckBox("Technical evidence"); detailLayout->addWidget(technical);
-    structureEvidence = new QPlainTextEdit; structureEvidence->setReadOnly(true); structureEvidence->setMaximumHeight(110); structureEvidence->hide(); detailLayout->addWidget(structureEvidence);
-    connect(technical, &QCheckBox::toggled, structureEvidence, &QWidget::setVisible);
+    blockStrip = new QWidget; blockStrip->setObjectName("filesystemSelectedBlockStrip");
+    auto *blockLine = new QHBoxLayout(blockStrip); blockLine->setContentsMargins(0, 0, 0, 0);
+    blockDetails = new QLabel("Select a block on the map."); blockDetails->setObjectName("filesystemBlockDetails"); blockDetails->setWordWrap(true);
+    blockLine->addWidget(blockDetails, 1);
+    canOpenSectors = bool(openSectors);
+    physicalSectors = addButton(blockLine, "Inspect sectors…", "filesystemGoToPhysicalSectors",
+        [this, openSectors = std::move(openSectors)] {
+            const int number = allocationMap->selectedBlock();
+            if (openSectors && physicalLinks && number >= 0 && number < blockCount) openSectors(number, revision);
+        });
+    physicalSectors->setAccessibleName("Inspect physical sectors for the selected allocation block");
+    physicalSectors->hide(); detailLayout->addWidget(blockStrip);
+    auto *technical = new QCheckBox("Technical evidence"); technical->setObjectName("filesystemTechnicalToggle"); detailLayout->addWidget(technical);
+    auto *technicalPanel = new QWidget; technicalPanel->setObjectName("filesystemTechnicalPanel");
+    auto *technicalLayout = new QVBoxLayout(technicalPanel); technicalLayout->setContentsMargins(0, 0, 0, 0);
+    structureEvidence = new QPlainTextEdit; structureEvidence->setReadOnly(true); structureEvidence->setMaximumHeight(95); technicalLayout->addWidget(structureEvidence);
+    auto *referenceTools = new QHBoxLayout;
+    references = addButton(referenceTools, "Load directory references", "filesystemShowReferences", [this] {
+        load(View::References, 0, allocationMap->selectedBlock());
+    });
+    referenceStatus = new QLabel; referenceStatus->setWordWrap(true); referenceTools->addWidget(referenceStatus, 1); technicalLayout->addLayout(referenceTools);
+    referenceTable = new QTableWidget(0, 2); referenceTable->setObjectName("filesystemBlockReferences");
+    referenceTable->setHorizontalHeaderLabels({"Directory slot", "Pointer position"}); referenceTable->setEditTriggers(QAbstractItemView::NoEditTriggers);
+    referenceTable->setSelectionBehavior(QAbstractItemView::SelectRows); referenceTable->setSelectionMode(QAbstractItemView::SingleSelection);
+    referenceTable->verticalHeader()->hide(); referenceTable->horizontalHeader()->setStretchLastSection(true); referenceTable->setMaximumHeight(100); technicalLayout->addWidget(referenceTable);
+    auto *referencePaging = new QHBoxLayout;
+    referencePrevious = addButton(referencePaging, "Previous references", "filesystemReferencePrevious", [this] { load(View::References, std::max(0, referenceStart - pageSize), allocationMap->selectedBlock()); });
+    referenceNext = addButton(referencePaging, "Next references", "filesystemReferenceNext", [this] { load(View::References, referenceNextStart, allocationMap->selectedBlock()); });
+    auto *goSlot = addButton(referencePaging, "View directory slot", "filesystemGoToSlot", [this] {
+        const int index = referenceTable->currentRow(); if (index < 0 || index >= referenceRows.size()) return;
+        const int slot = referenceRows[index].toObject()["slot"].toInt();
+        const QSignalBlocker blocker(allSlots); allSlots->setChecked(true); load(View::Directory, slot / pageSize * pageSize, -1, slot);
+    });
+    goSlot->setEnabled(false); referencePrevious->setEnabled(false); referenceNext->setEnabled(false);
+    connect(referenceTable, &QTableWidget::itemSelectionChanged, this, [this, goSlot] { goSlot->setEnabled(referenceTable->currentRow() >= 0); });
+    technicalLayout->addLayout(referencePaging); technicalPanel->hide(); detailLayout->addWidget(technicalPanel);
+    connect(technical, &QCheckBox::toggled, technicalPanel, &QWidget::setVisible);
     auto *findingsPage = new QWidget; auto *findingLayout = new QVBoxLayout(findingsPage); findingLayout->setContentsMargins(0, 0, 0, 0);
     findingsStatus = new QLabel("Open Findings to check the current working-image revision."); findingsStatus->setObjectName("filesystemFindingsStatus"); findingsStatus->setWordWrap(true); findingLayout->addWidget(findingsStatus);
     findingsTable = new QTableWidget(0, 3); findingsTable->setObjectName("filesystemInlineFindings"); findingsTable->setHorizontalHeaderLabels({"Finding", "Directory slot", "Block"}); findingsTable->verticalHeader()->hide();
@@ -191,10 +189,10 @@ FilesystemInspector::FilesystemInspector(Request request, const QString &imageNa
     auto *findingLinks = new QHBoxLayout;
     findingBlock = addButton(findingLinks, "Show block on map", "filesystemFindingBlock", [this] {
         const auto row = findingRows.at(findingsTable->currentRow()).toObject(); mainPages->setCurrentIndex(0);
-        const int number = row["block"].toInt(); load(View::Blocks, number / pageSize * pageSize, -1, number);
+        const int number = row["block"].toInt(); selectBlock(number);
     });
     findingSlot = addButton(findingLinks, "View directory slot", "filesystemFindingSlot", [this] {
-        const int slot = findingRows.at(findingsTable->currentRow()).toObject()["slot"].toInt(); mainPages->setCurrentIndex(0); load(View::Directory, slot / pageSize * pageSize, -1, slot);
+        const int slot = findingRows.at(findingsTable->currentRow()).toObject()["slot"].toInt(); mainPages->setCurrentIndex(0); const QSignalBlocker blocker(allSlots); allSlots->setChecked(true); load(View::Directory, slot / pageSize * pageSize, -1, slot);
     });
     findingLinks->addStretch(); findingLayout->addLayout(findingLinks); mainStack->addWidget(findingsPage);
     connect(findingsTable, &QTableWidget::itemSelectionChanged, this, [this] {
@@ -217,6 +215,7 @@ FilesystemInspector::FilesystemInspector(Request request, const QString &imageNa
     layout->addWidget(close);
     connect(close, &QDialogButtonBox::rejected, this, &QDialog::reject);
     updateLinks();
+    pendingBlock = allocationBlock;
     QTimer::singleShot(0, this, [this, slot, allocationBlock] {
         if (!isVisible()) return;
         if (allocationBlock >= 0)
@@ -232,7 +231,8 @@ void FilesystemInspector::load(View target, int offset, int targetBlock, int sel
     if (!revision.isEmpty()) fields["revision"] = revision;
     if (target == View::References) fields["block"] = targetBlock;
     controls->setEnabled(false);
-    page->setText("Reading filesystem structures…");
+    if (target == View::References) referenceStatus->setText("Reading directory references…");
+    else page->setText("Reading filesystem structures…");
     request(fields, [guard = QPointer<FilesystemInspector>(this), target, offset, targetBlock, selected]
                     (const QJsonObject &result, const QString &error) {
         if (!guard || !guard->isVisible()) return;
@@ -247,6 +247,19 @@ void FilesystemInspector::load(View target, int offset, int targetBlock, int sel
             guard->updateLinks();
             return;
         }
+        if (target == View::References) {
+            if (guard->allocationMap->selectedBlock() != targetBlock) return;
+            guard->referenceRows = result["rows"].toArray(); guard->referenceStart = offset; guard->referenceNextStart = result["next_start"].toInt(-1);
+            guard->referenceTable->setRowCount(guard->referenceRows.size());
+            for (int i = 0; i < guard->referenceRows.size(); ++i) {
+                const auto row = guard->referenceRows[i].toObject();
+                guard->referenceTable->setItem(i, 0, new QTableWidgetItem(QString::number(row["slot"].toInt())));
+                guard->referenceTable->setItem(i, 1, new QTableWidgetItem(QString::number(row["pointer"].toInt() + 1)));
+            }
+            guard->referenceStatus->setText(QString("Block %1 · %2 references").arg(targetBlock).arg(result["total"].toInt()));
+            guard->referencePrevious->setEnabled(offset > 0); guard->referenceNext->setEnabled(guard->referenceNextStart >= 0);
+            return;
+        }
         guard->view = target;
         guard->start = offset;
         guard->block = targetBlock;
@@ -257,12 +270,12 @@ void FilesystemInspector::load(View target, int offset, int targetBlock, int sel
 void FilesystemInspector::render(const QJsonObject &result, int selected) {
     revision = result["revision"].toString();
     lastMetadata = result;
-    allSlots->setVisible(view == View::Directory);
-    for (auto pair : {qMakePair("filesystemDirectory", View::Directory), qMakePair("filesystemExtents", View::Extents), qMakePair("filesystemBlocks", View::Blocks)}) {
-        auto *button = findChild<QPushButton *>(pair.first); button->setCheckable(true);
-        button->setChecked(view == pair.second || (pair.second == View::Blocks && view == View::References));
+    if (view == View::Blocks) {
+        pendingBlock = selected;
+        if (mapRevision != revision) { clearMap(); mapRevision = revision; controls->setEnabled(false); loadMap(); }
+        else { selectBlock(selected); pendingBlock = -1; }
+        return;
     }
-    physicalLinks = result["physical_links"].toBool();
     next = result["next_start"].toInt(-1);
     rows = result["rows"].toArray();
     blockCount = result["block_count"].toInt();
@@ -271,18 +284,8 @@ void FilesystemInspector::render(const QJsonObject &result, int selected) {
                      .arg(result["format"].toString()).arg(result["block_size"].toInt())
                      .arg(result["directory_blocks"].toInt()).arg(result["extent_factor"].toInt())
                      .arg(result["dirty"].toBool() ? "Working image includes unsaved changes." : "Working image has no unsaved changes."));
-    QString title;
-    QStringList columns;
-    if (view == View::Blocks) {
-        title = "Allocation blocks";
-        columns = {"Block", "State"};
-    } else if (view == View::References) {
-        title = QString("References to block %1").arg(block);
-        columns = {"Directory slot", "Pointer position"};
-    } else {
-        title = view == View::Directory ? "Directory entries" : "File extents";
-        columns = {"Slot", "Entry type", "User", "File", "Extent", "Physical extent", "Records", "Attributes"};
-    }
+    const QString title = allSlots->isChecked() ? "Directory slots" : "File records";
+    const QStringList columns{"Slot", "Entry type", "User", "File", "Extent", "Physical extent", "Records", "Referenced blocks", "Attributes"};
     const int total = result["total"].toInt();
     page->setText(rows.isEmpty() ? title + " · No entries" :
                   QString("%1 · %2–%3 of %4").arg(title).arg(start + 1).arg(start + rows.size()).arg(total));
@@ -293,6 +296,9 @@ void FilesystemInspector::render(const QJsonObject &result, int selected) {
     table->setColumnCount(columns.size());
     table->setHorizontalHeaderLabels(columns);
     table->setRowCount(rows.size());
+    for (int column : {1, 2, 3}) table->setColumnHidden(column, !allSlots->isChecked());
+    table->horizontalHeader()->setStretchLastSection(false);
+    for (int c = 0; c < columns.size(); ++c) table->horizontalHeader()->setSectionResizeMode(c, c == 7 ? QHeaderView::Stretch : QHeaderView::ResizeToContents);
     int selectedRowIndex = 0; bool matchedFile = false;
     for (int r = 0; r < rows.size(); ++r) {
         const auto row = rows.at(r).toObject();
@@ -327,7 +333,9 @@ void FilesystemInspector::render(const QJsonObject &result, int selected) {
                     if (flags & 256) attributes << "RO";
                     if (flags & 512) attributes << "SYS";
                     if (flags & 1024) attributes << "ARC";
-                    values << attributes.join(' ');
+                    QStringList numbers;
+                    for (const auto &value : row["pointers"].toArray()) if (value.isDouble()) numbers << QString::number(value.toInt());
+                    values << numbers.join(", ") << attributes.join(' ');
                 }
             }
         }
@@ -336,6 +344,7 @@ void FilesystemInspector::render(const QJsonObject &result, int selected) {
     if (!rows.isEmpty()) { table->selectRow(selectedRowIndex); table->scrollToItem(table->item(selectedRowIndex, 0), QAbstractItemView::PositionAtCenter); }
     updateLinks();
     if (mapRevision != revision) {
+        if (initialFile.isEmpty()) initialFile = selectedFile;
         clearMap();
         controls->setEnabled(false);
         mapRevision = revision;
@@ -358,35 +367,16 @@ void FilesystemInspector::updateLinks() {
         const int index = mapFiles->findData(key);
         if (index >= 0) mapFiles->setCurrentIndex(index);
     }
-    const auto blocks = row["pointers"].toArray();
-    pointers->clear();
-    for (int index = 0; index < blocks.size(); ++index) {
-        const auto value = blocks.at(index);
-        if (!value.isDouble()) {
-            pointers->addItem(QString("Pointer %1 · unused").arg(index + 1));
-        } else {
-            const int number = value.toInt();
-            const bool valid = number > 0 && number < blockCount;
-            pointers->addItem(QString("Pointer %1 · block %2%3").arg(index + 1).arg(number)
-                              .arg(valid ? QString() : " (out of range)"),
-                              valid ? QVariant(number) : QVariant{});
-        }
-    }
-    pointers->setVisible(!blocks.isEmpty());
-    openBlock->setVisible(!blocks.isEmpty());
-    openBlock->setEnabled(pointers->currentData().isValid());
-    openExtent->setVisible(view == View::Directory && row["extent_index"].isDouble());
-    openSlot->setVisible(!row.isEmpty() && (view == View::Extents || view == View::References));
-    references->setVisible(!row.isEmpty() && view == View::Blocks);
-    physicalSectors->setVisible(!row.isEmpty() && view == View::Blocks && physicalLinks);
+    updateBlockDetails();
 }
 
 void FilesystemInspector::clearMap() {
     mapRevision.clear(); mapBlocks = {}; fileBlocks.clear(); blockOwners.clear(); fileRecords.clear();
     blockDetails->setText("Select a block to inspect its references."); structureEvidence->clear();
+    referenceTable->setRowCount(0); referenceRows = {}; referencePrevious->setEnabled(false); referenceNext->setEnabled(false); physicalLinks = false;
     fileTable->setRowCount(0); findingsRevision.clear(); findingRows = {}; findingsTable->setRowCount(0); findingEvidence->clear(); findingBlock->setEnabled(false); findingSlot->setEnabled(false);
     allocationMap->setBlocks({}, {});
-    mapFiles->clear(); mapPanel->hide();
+    mapFiles->clear(); mapPanel->hide(); updateBlockDetails();
 }
 
 void FilesystemInspector::loadMap(const QString &kind, int offset) {
@@ -445,6 +435,7 @@ void FilesystemInspector::loadMap(const QString &kind, int offset) {
 }
 
 void FilesystemInspector::finishMap() {
+    blockCount = mapBlocks.size();
     const QSignalBlocker blocker(mapFiles);
     mapFiles->clear(); mapFiles->addItem("All files — no highlight", QString());
     for (auto it = fileBlocks.cbegin(); it != fileBlocks.cend(); ++it) {
@@ -461,14 +452,18 @@ void FilesystemInspector::finishMap() {
       }
     }
     for (int i = 0; i < fileTable->rowCount(); ++i) fileTable->setRowHidden(i, !fileTable->item(i, 0)->text().contains(fileFilter->text(), Qt::CaseInsensitive));
+    physicalLinks = mapMetadata["physical_links"].toBool();
     allocationMap->setBlocks(mapBlocks, blockOwners);
     mapPanel->show(); controls->setEnabled(true);
     mapStatus->setText(QString("Whole allocation space · %1 blocks. Select a file to highlight all its extents; select a block to inspect it.").arg(mapBlocks.size()));
     updateLinks();
-    const int index = mapFiles->findData(initialFile);
+    int index = mapFiles->findData(initialFile);
+    if (index < 0 && mapFiles->count() > 1) index = 1;
     if (index >= 0) mapFiles->setCurrentIndex(index);
     initialFile.clear();
     highlightFile(mapFiles->currentData().toString());
+    if (!allSlots->isChecked()) showFileDetails(View::Directory);
+    if (pendingBlock >= 0) { selectBlock(pendingBlock); pendingBlock = -1; }
     if (mainPages->currentIndex() == 1) loadFindings();
 }
 
@@ -479,22 +474,41 @@ void FilesystemInspector::highlightFile(const QString &key) {
     syncingFiles = true;
     for (int i = 0; i < fileTable->rowCount(); ++i) if (fileTable->item(i, 0)->data(Qt::UserRole).toString() == key) fileTable->selectRow(i);
     syncingFiles = false;
+    if (!fileBlocks.value(key).contains(allocationMap->selectedBlock())) {
+        auto numbers = fileBlocks.value(key).values(); std::sort(numbers.begin(), numbers.end());
+        selectBlock(numbers.isEmpty() ? -1 : numbers.first());
+    }
     if (!key.isEmpty()) mapStatus->setText(QString("User %1 · %2 · %3 blocks across all extents highlighted. Allocation is not a guarantee of content integrity.")
         .arg(key.left(2).toInt()).arg(key.mid(2)).arg(fileBlocks.value(key).size()));
     else mapStatus->setText(QString("Whole allocation space · %1 blocks · No file highlighted.").arg(mapBlocks.size()));
 }
 
-void FilesystemInspector::showFileDetails(View target) {
-    if (!fileScope || selectedFile.isEmpty() || (target == View::Directory && allSlots->isChecked())) { load(target); return; }
-    QJsonObject result = target == View::Blocks ? mapMetadata : lastMetadata;
-    QJsonArray selected;
-    if (target == View::Blocks) {
-        auto numbers = fileBlocks.value(selectedFile).values(); std::sort(numbers.begin(), numbers.end());
-        for (int number : numbers) selected.append(mapBlocks.at(number));
-    } else selected = fileRecords.value(selectedFile);
-    view = target; start = 0; block = -1;
+void FilesystemInspector::showFileDetails(View) {
+    if (allSlots->isChecked()) { load(View::Directory); return; }
+    QJsonObject result = lastMetadata;
+    const auto selected = fileRecords.value(selectedFile);
+    view = View::Directory; start = 0; block = -1;
     result["revision"] = revision; result["rows"] = selected; result["total"] = selected.size(); result["next_start"] = QJsonValue::Null;
     render(result, -1);
+}
+
+void FilesystemInspector::selectBlock(int number) {
+    if (allocationMap->selectedBlock() != number) {
+        referenceRows = {}; referenceTable->setRowCount(0); referenceStatus->clear();
+        referencePrevious->setEnabled(false); referenceNext->setEnabled(false);
+    }
+    allocationMap->selectBlock(number); updateBlockDetails();
+}
+
+void FilesystemInspector::updateBlockDetails() {
+    const int number = allocationMap->selectedBlock(); const bool selected = number >= 0 && number < allocationMap->count();
+    blockDetails->setText(selected ? allocationMap->description(number) : "Select a block on the map to inspect its sectors.");
+    physicalSectors->setVisible(selected); physicalSectors->setEnabled(selected && physicalLinks && canOpenSectors);
+    physicalSectors->setToolTip(physicalLinks && canOpenSectors ? QString("Inspect the verified physical-sector mapping for block %1").arg(number) : "A verified physical-sector mapping is not available for this snapshot.");
+    references->setEnabled(selected);
+    QJsonObject evidence{{"directory_record", selectedRow()}};
+    if (selected) evidence["selected_block"] = mapBlocks.at(number);
+    structureEvidence->setPlainText(QString::fromUtf8(QJsonDocument(evidence).toJson(QJsonDocument::Indented)));
 }
 
 void FilesystemInspector::loadFindings() {

@@ -33,6 +33,8 @@ private:
     void load(View view, int start = 0, int block = -1, int selected = -1);
     void render(const QJsonObject &result, int selected);
     void updateLinks();
+    void selectBlock(int number);
+    void updateBlockDetails();
     void showFileDetails(View view);
     void loadFindings();
     QTableWidget *fileTable, *findingsTable;
@@ -74,6 +76,12 @@ private:
     QJsonArray mapBlocks;
     QMap<QString, QSet<int>> fileBlocks;
     QHash<int, QStringList> blockOwners;
-    QComboBox *pointers;
-    QPushButton *previous, *following, *openBlock, *openSlot, *openExtent, *references, *physicalSectors;
+    QWidget *blockStrip;
+    QTableWidget *referenceTable;
+    QLabel *referenceStatus;
+    QJsonArray referenceRows;
+    int referenceStart = 0, referenceNextStart = -1, pendingBlock = -1;
+    bool canOpenSectors = false;
+    QPushButton *referencePrevious, *referenceNext;
+    QPushButton *previous, *following, *references, *physicalSectors;
 };
