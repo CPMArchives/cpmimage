@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 from pathlib import Path
 import os,platform,shutil,subprocess
+import sys
+sys.path.insert(0,str(Path(__file__).resolve().parent))
 from notices import BASE,ROOT,create
 from utility_bundle import install_utilities
 from wordstar_bundle import install_wordstar

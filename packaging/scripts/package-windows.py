@@ -2,6 +2,8 @@
 """Assemble the ARM64 review package from native MSVC build output."""
 import argparse,shutil,zipfile
 from pathlib import Path
+import sys
+sys.path.insert(0,str(Path(__file__).resolve().parent))
 from notices import BASE,ROOT,create
 from utility_bundle import install_utilities
 from wordstar_bundle import install_wordstar

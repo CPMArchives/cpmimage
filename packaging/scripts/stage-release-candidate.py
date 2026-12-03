@@ -5,8 +5,10 @@
 The base package is an explicit, separately hashed input. This never replaces an
 existing output. Ordinary clean builds may use package-{macos,linux,windows}.py.
 """
-import argparse, hashlib, json, os, plistlib, shutil, subprocess
+import argparse, hashlib, json, os, shutil, subprocess
 from pathlib import Path
+import sys
+sys.path.insert(0,str(Path(__file__).resolve().parent))
 from wordstar_bundle import install_wordstar, ROOT
 
 def sha(path):return hashlib.sha256(Path(path).read_bytes()).hexdigest()
@@ -23,7 +25,7 @@ def copy_library_family(qt,destination,stem):
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--target',required=True,choices=['macos-arm64','linux-arm64','linux-x86-64','windows-arm64','windows-x86-64'])
-    for name in ('base','app','renderer','qt','output'):p.add_argument('--'+name,type=Path,required=True)
+    for name in ('base','app','helper','renderer','qt','output'):p.add_argument('--'+name,type=Path,required=True)
     p.add_argument('--revision',required=True);p.add_argument('--version',default='2.3.0-rc1')
     a=p.parse_args()
     if a.output.exists():p.error('Use a fresh output directory')
@@ -31,7 +33,7 @@ if __name__=='__main__':
     if a.output.resolve().is_relative_to(a.base.resolve()):p.error('Output must be outside the base package')
     base_files={str(f.relative_to(a.base)):('symlink:'+os.readlink(f) if f.is_symlink() else sha(f)) for f in sorted(a.base.rglob('*')) if f.is_file() or f.is_symlink()}
     base_sha=hashlib.sha256(json.dumps(base_files,sort_keys=True).encode()).hexdigest()
-    shutil.copytree(a.base,a.output,symlinks=True)
+    shutil.copytree(a.base,a.output,symlinks=True,ignore=shutil.ignore_patterns('__pycache__','*.pyc'))
     if platform=='macos':
         executable=a.output/'Contents/MacOS/cpmwb';resources=a.output/'Contents/Resources';backend=resources/'cpmimage';notices=resources/'notices';helperdir=executable.parent/'helpers'
     elif platform=='windows':
@@ -39,6 +41,8 @@ if __name__=='__main__':
     else:
         executable=a.output/'bin/cpmwb';backend=a.output/'share/cpmimage';notices=a.output/'share/licenses/cpmimage';helperdir=executable.parent
     shutil.copy2(a.app,executable)
+    helper=a.output/('Contents/Helpers/cpmimage-helper' if platform=='macos' else 'helpers/cpmimage-helper.exe' if platform=='windows' else 'libexec/cpmimage-helper')
+    helper.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(a.helper,helper)
     for folder in ('prototype','experiments/process-comparison'):
         for source in (ROOT/folder).glob('*.py'):
             target=backend/source.relative_to(ROOT);target.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(source,target)
@@ -54,6 +58,7 @@ if __name__=='__main__':
         copy_library_family(a.qt,a.output/'lib','PrintSupport')
         for binary in (executable,renderer):run('patchelf','--set-rpath','$ORIGIN/../lib',binary)
     else:
+        import plistlib
         from macos_dependencies import relocate_dependencies,audit_dependencies
         info=a.output/'Contents/Info.plist';data=plistlib.loads(info.read_bytes());data.update(CFBundleIdentifier='org.cpmarchives.cpmimage.v23-rc1',CFBundleShortVersionString=a.version,CFBundleVersion=a.version);info.write_bytes(plistlib.dumps(data))
         run(a.qt/'bin/macdeployqt',a.output,'-executable='+str(renderer),'-no-strip','-no-codesign')
@@ -63,11 +68,13 @@ if __name__=='__main__':
         run('xattr','-cr',a.output)
         run('codesign','--force','--deep','--sign','-',a.output)
         run('codesign','--verify','--deep','--strict',a.output)
-    record=dict(target=a.target,version=a.version,revision=a.revision,app_sha256=sha(executable),renderer_sha256=sha(renderer),base=str(a.base),base_sha256=base_sha,source_inputs={str(f.relative_to(ROOT)):sha(f) for folder in ('prototype','experiments/wordstar-pages','packaging/scripts') for f in (ROOT/folder).rglob('*') if f.is_file() and '__pycache__' not in f.parts and f.suffix in ('.py','.cpp','.h','.json','.txt','.cmake')})
     metadata=a.output/('Contents/Resources' if platform=='macos' else '.')
-    (metadata/'candidate-build-record.json').write_text(json.dumps(record,indent=2)+'\n')
     (metadata/'SOURCE-REVISION.txt').write_text(a.revision+'\n')
     if platform=='macos':
         run('codesign','--force','--deep','--sign','-',a.output)
         run('codesign','--verify','--deep','--strict',a.output)
+    # Keep the record outside the signed bundle: an embedded self-hash would
+    # change its own signature and invalidate the recorded executable hash.
+    record=dict(target=a.target,version=a.version,revision=a.revision,app_sha256=sha(executable),helper_sha256=sha(helper),renderer_sha256=sha(renderer),base=str(a.base),base_sha256=base_sha,source_inputs={str(f.relative_to(ROOT)):sha(f) for folder in ('prototype','experiments/wordstar-pages','packaging/scripts') for f in (ROOT/folder).rglob('*') if f.is_file() and '__pycache__' not in f.parts and f.suffix in ('.py','.cpp','.h','.json','.txt','.cmake')})
+    (a.output.parent/(a.output.name+'-build-record.json')).write_text(json.dumps(record,indent=2)+'\n')
     print(a.output)
