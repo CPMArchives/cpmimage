@@ -1,6 +1,6 @@
-# CP/M Image Workbench v2.3 — release candidate
+# CP/M Image Workbench v2.3.0
 
-Status: feature review preview. Not tagged or published.
+Status: final 2.3.0 packages verified; awaiting publication.
 
 ## Changes
 
@@ -14,7 +14,7 @@ Status: feature review preview. Not tagged or published.
 - Command-line help includes TD02IMD and uses the actual executable name, `cpmwb`.
 - Dropping an ordinary file onto a destination tab or elsewhere in its window opens import review for that image, rather than treating the file as a disk image. Recognized external disk images still open separately.
 
-## Investigation additions under review
+## Investigation additions
 
 - Guided unknown-format investigation accepts known parameters, shows candidate hypotheses and rejection reasons, and opens selected drafts in the existing format editor against the investigated source.
 - Investigation evidence exports as JSON, including hashes, parameter constraints, recorded observations, candidate definitions and mapping evidence, checks, applicable extraction results, tool declarations/fingerprints and limitations.
@@ -32,3 +32,5 @@ The original disk images remain protected by the existing private working-image 
 Focused checks cover native macOS ARM64 and Windows/Linux ARM64 and x86-64, including 26 QtTest passes per target, the investigation/comparison backend groups and full historical Teletek extraction. See docs/validation/v2.3-investigation for raw results, exact source fingerprints and runner limits. x86-64 checks use Windows emulation and Linux QEMU rather than native x86-64 hardware. Final portable-package/source/checksum review and publication remain separate steps after feature review.
 
 The combined 2.3.0-rc1 candidates also passed seven backend groups, 33 WordStar formatting checks and moved-package checks on all five targets. See [combined candidate qualification](validation/v2.3-release/README.md). Final portable wrappers and matching source/checksum review remain release gates.
+
+Final Release-mode builds and portable downloads passed on all five targets. The macOS DMG was tested read-only after mounting; Windows single executables and Linux self-extracting downloads passed isolated package checks. See [final verification](validation/v2.3-release/final/README.md).

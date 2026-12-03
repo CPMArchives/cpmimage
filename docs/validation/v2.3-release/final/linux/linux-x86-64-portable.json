@@ -1,0 +1,19 @@
+{
+  "status": "PASS",
+  "sha256": "ae9c293a226e99959c653f6aa0d5d06005b741073800b6a9ff36b2488f112acd",
+  "diagnostics": {
+    "architecture": "x86_64",
+    "build_date_utc": "2026-12-03T07:11:36Z",
+    "channel": "Release",
+    "commit": "210fa864409ec3c0da093d9f2164a299d76d1361",
+    "compiler": "14.2.0",
+    "complete": true,
+    "helper": "/var/tmp/cpmwb-v23-release/v230-portable-cache/.extract.EZGk4hwV/bin/../libexec/cpmimage-helper",
+    "notices": "/var/tmp/cpmwb-v23-release/v230-portable-cache/.extract.EZGk4hwV/bin/../share/licenses/cpmimage",
+    "python": "/var/tmp/cpmwb-v23-release/v230-portable-cache/.extract.EZGk4hwV/bin/../runtime/bin/python3.13",
+    "qt": "6.8.2",
+    "root": "/var/tmp/cpmwb-v23-release/v230-portable-cache/.extract.EZGk4hwV/bin/../share/cpmimage",
+    "version": "2.3.0"
+  },
+  "renderer": "/var/tmp/cpmwb-v23-release/v230-portable-cache/.extract.EZGk4hwV/bin/../bin/cpmimage-wordstar-pages"
+}
