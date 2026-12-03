@@ -6,6 +6,7 @@
 #include "allocation_map.h"
 #include "wordstar_preview.h"
 #include "wordstar_pages.h"
+#include <QDoubleSpinBox>
 #include <QStackedWidget>
 #include <QScrollArea>
 #include <QTextCursor>
@@ -3264,9 +3265,44 @@ private slots:
         QVERIFY(dialog->findChild<QScrollArea *>("wordStarPageScroll"));
         const auto originalSize=page->pixmap().size();auto *plus=dialog->findChild<QPushButton *>("wordStarPageZoomIn");auto *reset=dialog->findChild<QPushButton *>("wordStarPageZoomReset");
         QVERIFY(plus && reset);plus->click();QCOMPARE(reset->text(),QString("125%"));QVERIFY(page->pixmap().width()>originalSize.width());reset->click();QCOMPARE(page->pixmap().size(),originalSize);
-        QVERIFY(dialog->findChildren<QLineEdit *>().isEmpty());
+        QVERIFY(dialog->findChildren<QPlainTextEdit *>().isEmpty());
         const auto capture=qEnvironmentVariable("CPMWB_WORDSTAR_PAGES_CAPTURE");if(!capture.isEmpty()){QCoreApplication::processEvents();QVERIFY(dialog->grab().save(capture));}
         QPointer<QDialog> pointer(dialog);dialog->close();QTRY_VERIFY(pointer.isNull());
+    }
+
+    void wordStarPageSettings() {
+        if(wordStarPagesRenderer().isEmpty())QSKIP("Optional prototype renderer is not installed");
+        QWidget parent;auto *panel=createWordStarPages("Page settings probe\r\n.pa\r\nSecond page probe\r\n",&parent);parent.show();
+        QTRY_VERIFY_WITH_TIMEOUT(panel->property("renderReady").toBool(),60000);
+        auto *toggle=panel->findChild<QPushButton *>("wordStarPageSettingsToggle");
+        auto *form=panel->findChild<QWidget *>("wordStarPageSettings");QVERIFY(toggle && form && form->isHidden());QVERIFY(toggle->parentWidget()!=panel);toggle->click();QVERIFY(!form->isHidden());
+        auto *paper=panel->findChild<QComboBox *>("wordStarPagePaper");auto *apply=panel->findChild<QPushButton *>("wordStarPageSettingsApply");auto *restore=panel->findChild<QPushButton *>("wordStarPageSettingsRestore");QVERIFY(paper && apply && restore);
+        const auto geometry=[&]{return panel->property("pageGeometry").toList().first().toMap();};
+        QCOMPARE(geometry()["paper_width"].toDouble(),12240.0);QCOMPARE(geometry()["top"].toDouble(),720.0);QCOMPARE(geometry()["bottom"].toDouble(),1920.0);
+        const auto original=panel->findChild<QLabel *>("wordStarPage1")->pixmap().size();
+        paper->setCurrentIndex(3);QVERIFY(!panel->findChild<QLabel *>("wordStarPageSettingsPending")->isHidden());apply->click();QTRY_VERIFY_WITH_TIMEOUT(panel->property("renderReady").toBool(),60000);
+        QVERIFY(panel->findChild<QLabel *>("wordStarPageSettingsPending")->isHidden());
+        auto *scroll=panel->findChild<QScrollArea *>("wordStarPageScroll");QVERIFY(scroll);QCOMPARE(scroll->horizontalScrollBarPolicy(),Qt::ScrollBarAlwaysOff);
+        panel->resize(850,750);QCoreApplication::processEvents();
+        auto *horizontal=panel->findChild<QScrollBar *>("wordStarPageHorizontalScroll");QVERIFY(horizontal);
+        QTRY_VERIFY(horizontal->maximum()>0);QVERIFY(horizontal->isVisible());QCOMPARE(horizontal->height(),18);
+        QVERIFY(!horizontal->style()->styleHint(QStyle::SH_ScrollBar_Transient,nullptr,horizontal));
+        horizontal->setValue(horizontal->maximum());QTRY_VERIFY(scroll->widget()->x()<0);
+        QCOMPARE(scroll->horizontalScrollBar()->value(),horizontal->maximum());
+        horizontal->setValue(0);QTRY_COMPARE(scroll->widget()->x(),0);
+        QVERIFY(panel->findChild<QLabel *>("wordStarTextWidthNotice"));
+        QCOMPARE(geometry()["paper_width"].toDouble(),21420.0);QCOMPARE(geometry()["right"].toDouble(),19008.0);
+        auto *page=panel->findChild<QLabel *>("wordStarPage1");QVERIFY(page->pixmap().width()>original.width());QCOMPARE(page->pixmap().height(),original.height());
+        panel->findChild<QPushButton *>("wordStarPageZoomIn")->click();QCOMPARE(geometry()["paper_width"].toDouble(),21420.0);
+        auto *left=panel->findChild<QDoubleSpinBox *>("wordStarSetting_left");auto *right=panel->findChild<QDoubleSpinBox *>("wordStarSetting_right");QVERIFY(left && right);left->setValue(15);right->setValue(6.5);apply->click();
+        QVERIFY(!panel->findChild<QLabel *>("wordStarPageSettingsError")->isHidden());QCOMPARE(geometry()["paper_width"].toDouble(),21420.0);
+        restore->click();QTRY_VERIFY_WITH_TIMEOUT(panel->property("renderReady").toBool(),60000);QCOMPARE(paper->currentIndex(),0);QCOMPARE(left->value(),0.0);
+        QCOMPARE(panel->findChild<QLabel *>("wordStarPage1")->pixmap().size(),original);QCOMPARE(geometry()["top"].toDouble(),720.0);
+        auto *top=panel->findChild<QDoubleSpinBox *>("wordStarSetting_top");top->setValue(1.25);apply->click();QTRY_VERIFY_WITH_TIMEOUT(panel->property("renderReady").toBool(),60000);QCOMPARE(geometry()["top"].toDouble(),1800.0);
+        paper->setCurrentIndex(1);apply->click();restore->click();
+        QTRY_VERIFY_WITH_TIMEOUT(panel->property("renderReady").toBool(),60000);QVERIFY(!panel->property("renderFailed").toBool());
+        QCOMPARE(geometry()["paper_width"].toDouble(),12240.0);QCOMPARE(geometry()["top"].toDouble(),720.0);
+        delete panel;
     }
 
     void wordStarPagesCancel() {

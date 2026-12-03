@@ -10,6 +10,9 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QJsonArray>
+#include <QJsonDocument>
+#include <QMap>
+#include "src/workbench_page_defaults.h"
 #include <QRegularExpression>
 #include <QTemporaryDir>
 #include <QTimer>
@@ -78,9 +81,9 @@ static bool loadClassic(cDocument *doc, const QByteArray &bytes, const QFont &ba
     QVector<int> styles(decoded.text.size(),0),widths(decoded.text.size(),12);
     for(const auto &span:decoded.spans)for(int n=span.start;n<span.start+span.length;++n){styles[n]=span.style;widths[n]=span.width120;}
     int activeStyle=0,activeWidth=12;
-    bool tableMode=false;double currentLeft=0;
+    bool tableMode=false;double currentLeft=workbenchPageDefault("CPMWB_WORDSTAR_LEFT",0)/1440.0;
     const auto advance=[&](int width){const auto font=pitchedFont(base,width);QFontMetricsF metrics(font);return metrics.horizontalAdvance("M")*1440.0/metrics.fontDpi();};
-    doc->Insert((".rm "+QString::number(65*advance(12)/1440.0,'f',8)+"\"\r").toStdString());
+    if(qEnvironmentVariableIsEmpty("CPMWB_WORDSTAR_CUSTOM_RIGHT"))doc->Insert((".rm "+QString::number(65*advance(12)/1440.0,'f',8)+"\"\r").toStdString());
     QList<QPair<QString,double>> pendingMargins;
     const auto format=[&](int index) {
         const int style=index<styles.size()?styles[index]:0,width=index<widths.size()?widths[index]:12;
@@ -141,7 +144,26 @@ int main(int argc,char **argv) {
 #else
     qputenv("QT_FONT_DPI","96");
 #endif
-    QApplication app(argc,argv);if(argc!=3)return 2;
+    QApplication app(argc,argv);if(argc!=3 && argc!=4)return 2;
+    QJsonObject viewDefaults{{"paper_width",12240},{"paper_height",15840},{"page_offset",1152},{"left",0},{"right",9360},{"top",720},{"bottom",1920},{"header",480},{"footer",480}};
+    QJsonObject supplied;
+    if(argc==4){
+        QFile settings(QString::fromLocal8Bit(argv[3]));if(!settings.open(QIODevice::ReadOnly)||settings.size()>8192)return 9;
+        QJsonParseError error;const auto parsed=QJsonDocument::fromJson(settings.readAll(),&error);
+        if(error.error!=QJsonParseError::NoError || !parsed.isObject())return 9;
+        supplied=parsed.object();
+        for(auto it=supplied.begin();it!=supplied.end();++it){
+            if(!viewDefaults.contains(it.key()) || !it.value().isDouble())return 9;
+            const auto value=it.value().toDouble();if(value!=qRound(value) || value<0 || value>25920)return 9;
+            viewDefaults[it.key()]=it.value();
+        }
+    }
+    const auto number=[&](const char *name){return viewDefaults[name].toInt();};
+    if(number("paper_width")<4320 || number("paper_width")>23040 || number("paper_height")<4320 || number("paper_height")>25920 ||
+       number("right")-number("left")<360 || number("page_offset")+number("right")>number("paper_width") ||
+       number("top")+number("bottom")+720>number("paper_height"))return 9;
+    for(auto it=viewDefaults.begin();it!=viewDefaults.end();++it)qputenv(("CPMWB_WORDSTAR_"+it.key().toUpper()).toLatin1(),QByteArray::number(it.value().toInt()));
+    if(supplied.contains("right"))qputenv("CPMWB_WORDSTAR_CUSTOM_RIGHT","1");else qunsetenv("CPMWB_WORDSTAR_CUSTOM_RIGHT");
     QTemporaryDir config;if(!config.isValid())return 3;
     qputenv("CPMWB_WORDSTAR_CONFIG",config.path().toUtf8());
     QFile input(QString::fromLocal8Bit(argv[1]));if(!input.open(QIODevice::ReadOnly)||input.size()>1024*1024)return 4;
@@ -168,12 +190,14 @@ int main(int argc,char **argv) {
     const int total=layout->GetNumberOfPages(),count=qMin(total,80);QJsonArray pages;
     cPrintout printer(editor);
     for(int n=1;n<=count;++n){QString name=QString("page-%1.png").arg(n,3,10,QChar('0'));const auto page=printer.RenderPageImage(n,96);if(!page.save(QDir(output).filePath(name)))return 7;pages.append(QJsonObject{{"file",name},{"width",page.width()},{"height",page.height()}});}
-    QJsonArray headers,footers;
+    QJsonArray headers,footers,geometry;
     for(int n=1;n<=count;++n){
+        const auto info=layout->GetPageInfo(n);
+        geometry.append(QJsonObject{{"page",n},{"paper_width",double(info.paperwidth)},{"paper_height",double(info.paperheight)},{"page_offset",double(info.pageoffset)},{"left",double(info.leftmargin)},{"right",double(info.rightmargin)},{"top",double(info.topmargin)},{"bottom",double(info.bottommargin)},{"header",double(info.headermargin)},{"footer",double(info.footermargin)}});
         for(const auto &hf:layout->GetPageHeaders(n)){QString text;for(const auto &g:hf.graphemes)text+=QString::fromStdString(g);headers.append(QJsonObject{{"page",n},{"text",text}});}
         for(const auto &hf:layout->GetPageFooters(n)){QString text;for(const auto &g:hf.graphemes)text+=QString::fromStdString(g);footers.append(QJsonObject{{"page",n},{"text",text}});}
     }
     if(total>count)findings.append(QString("Showing the first %1 of %2 pages.").arg(count).arg(total));
-    QJsonObject result{{"schema",1},{"renderer","WordTsar 0.5.1850 + Workbench classic formatting"},{"source_sha256",QString::fromLatin1(QCryptographicHash::hash(bytes,QCryptographicHash::Sha256).toHex())},{"classic_adapter",!later},{"page_count",total},{"pages",pages},{"findings",findings},{"margin_evidence",marginEvidence},{"layout_runs",runs},{"commands",commandReport},{"headers",headers},{"footers",footers}};
+    QJsonObject result{{"schema",1},{"renderer","WordTsar 0.5.1850 + Workbench classic formatting"},{"source_sha256",QString::fromLatin1(QCryptographicHash::hash(bytes,QCryptographicHash::Sha256).toHex())},{"classic_adapter",!later},{"page_count",total},{"pages",pages},{"findings",findings},{"margin_evidence",marginEvidence},{"layout_runs",runs},{"commands",commandReport},{"headers",headers},{"footers",footers},{"page_geometry_twips",geometry},{"view_defaults_twips",viewDefaults}};
     QFile manifest(QDir(output).filePath("manifest.json"));if(!manifest.open(QIODevice::WriteOnly))return 8;manifest.write(QJsonDocument(result).toJson());return 0;
 }

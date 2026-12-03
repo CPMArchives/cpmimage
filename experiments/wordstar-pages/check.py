@@ -52,6 +52,44 @@ assert r.returncode==0
 explicitManifest=json.loads((explicitOut/'manifest.json').read_text())
 probeRuns=[r for r in explicitManifest['layout_runs'] if 'Offset probe' in r['text']]
 checks['explicit_offset_overrides_default_both_page_sides']=len(probeRuns)==2 and {r['page'] for r in probeRuns}=={1,2} and all(abs(r['page_x_twips']-1008)<1 for r in probeRuns)
+def probe(name,data,settings=None):
+ path=a.output/(name+'.ws');path.write_bytes(data);out=a.output/name;out.mkdir(exist_ok=True)
+ with (out/'run.log').open('w') as log:
+  arguments=[str(a.renderer),str(path),str(out)]
+  if settings is not None:
+   options=a.output/(name+'.json');options.write_text(json.dumps(settings));arguments.append(str(options))
+  result=subprocess.run(arguments,env=dict(os.environ,QT_QPA_PLATFORM='offscreen'),stdout=log,stderr=subprocess.STDOUT,timeout=60)
+ assert result.returncode==0
+ return json.loads((out/'manifest.json').read_text())
+# A later-format header avoids the classic adapter's measured-pitch RM conversion.
+prefix=(a.samples/'later-format-samples/GUIDE.MAN').read_bytes()[:128]
+defaults=probe('default-margins',prefix+b'Default margins first page\r\n.pa\r\nDefault margins second page\r\n')
+expected=dict(paper_width=12240,paper_height=15840,page_offset=1152,left=0,right=9360,top=720,bottom=1920,header=480,footer=480)
+checks['all_default_margins_both_pages']=len(defaults['page_geometry_twips'])==2 and all(all(abs(g[key]-value)<1 for key,value in expected.items()) for g in defaults['page_geometry_twips'])
+overrides=probe('explicit-margins',prefix+b'.po 1"\r\n.lm 0.3"\r\n.rm 6"\r\n.mt 1"\r\n.mb 1.5"\r\n.hm 0.2"\r\n.fm 0.25"\r\nMargin overrides\r\n.pa\r\nSecond page overrides\r\n')
+expectedOverrides=dict(page_offset=1440,left=432,right=8640,top=1440,bottom=2160,header=288,footer=360)
+checks['document_margin_overrides_both_pages']=len(overrides['page_geometry_twips'])==2 and all(all(abs(g[key]-value)<1 for key,value in expectedOverrides.items()) for g in overrides['page_geometry_twips'])
+lineMargins=probe('line-unit-margins',prefix+b'.mt 3\r\n.mb 8\r\n.hm 2\r\n.fm 2\r\nMargins specified in lines\r\n')
+checks['line_units_use_six_lines_per_inch']=all(abs(lineMargins['page_geometry_twips'][0][key]-expected[key])<1 for key in ('top','bottom','header','footer'))
+wideSettings=dict(paper_width=21420,paper_height=15840,right=19008)
+wide=probe('wide-carriage',prefix+b'Wide carriage probe\r\n.pa\r\nSecond wide page\r\n',wideSettings)
+checks['wide_paper_dimensions']=all(p['width']==1428 and p['height']==1056 for p in wide['pages']) and all(g['paper_width']==21420 and g['right']==19008 for g in wide['page_geometry_twips'])
+custom=dict(paper_width=21420,paper_height=20160,page_offset=720,left=288,right=18000,top=1800,bottom=1440,header=360,footer=360)
+customized=probe('custom-defaults',prefix+b'Custom preview defaults\r\n',custom)
+checks['custom_fallback_margins']=all(abs(customized['page_geometry_twips'][0][k]-v)<1 for k,v in custom.items())
+overrideBytes=prefix+b'.po 1"\r\n.lm 0.3"\r\n.rm 6"\r\n.mt 1"\r\n.mb 1.5"\r\n.hm 0.2"\r\n.fm 0.25"\r\nExplicit document settings\r\n.pa\r\nNext override page\r\n'
+customOverrides=probe('custom-with-document-overrides',overrideBytes,custom)
+checks['document_overrides_custom_defaults']=all(all(abs(g[k]-v)<1 for k,v in expectedOverrides.items()) for g in customOverrides['page_geometry_twips'])
+checks['opening_top_override_positions_body']=all(abs(r['page_y_twips']-1440)<1 for r in customOverrides['layout_runs'] if 'Explicit document' in r['text'] or 'Next override' in r['text'])
+landscape=probe('document-landscape',prefix+b'.pr or=l\r\nLandscape document\r\n')
+checks['document_landscape_dimensions']=landscape['pages'][0]['width']==1056 and landscape['pages'][0]['height']==816
+lengthOverride=probe('document-page-length',prefix+b'.pl 66\r\nDocument page length\r\n',custom)
+checks['document_page_length_overrides_custom_height']=lengthOverride['pages'][0]['height']==1056
+
+# Reject malformed or physically impossible settings before rendering.
+invalid=a.output/'invalid-settings.json';invalid.write_text(json.dumps(dict(paper_width=12240,page_offset=12000,right=9360)))
+rejected=subprocess.run([str(a.renderer),str(explicit),str(a.output/'invalid-settings'),str(invalid)],env=dict(os.environ,QT_QPA_PLATFORM='offscreen'),stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=60)
+checks['invalid_settings_rejected']=rejected.returncode==9
 table=manifests['TABLE.DOC'];tableRuns=[r for r in table['layout_runs'] if r['text'].count('|')>=3]
 columns=[]
 for r in tableRuns:

@@ -37,6 +37,10 @@ Use **−**, **+** and the percentage reset button to zoom the viewer from 50% t
 
 In previews with the optional page renderer, **WordStar ON** displays read-only pages inside the same viewer. Recognized classic and later WordStar documents open in this mode automatically. Page zoom and **Rendering details…** are available above the pages. Page text is displayed as images; switch to Text to select and copy raw readable text. WordStar can be attempted for any file, including from Hex. If rendering fails or is cancelled, the viewer explains the result and Text and Hex remain available.
 
+**Page settings…** expands preview-only defaults. Choose Letter, Legal, A4, wide-carriage (14⅞ × 11 inches) or custom paper dimensions; adjust the page offset, left indent, right text boundary, top/bottom margins and header/footer gaps. All measurements are in inches. The wide preset supplies a 13.2-inch right boundary; document commands still take precedence. **Apply to preview** rerenders the document; **Restore WordStar defaults** resets and rerenders. These choices belong only to the open viewer and do not change the file. Zoom changes the displayed size, while paper and margin settings change the layout. Unapplied changes are labeled until you click Apply. A persistent horizontal scrollbar lets you pan across wide pages, and the viewer reports the effective first-page text width. Increasing paper width does not enlarge text constrained by explicit document margins.
+
+WordStar defaults are a Letter page, 0.8-inch page offset, zero additional left indent, 6.5-inch right boundary, 0.5-inch top margin, 1⅓-inch bottom margin and ⅓-inch header/footer gaps. The default line height is 1/6 inch; explicit document commands override these defaults.
+
 Press **W** or click **WordStar** to switch between the formatted reading view and ordinary Text. Highbit stays on when leaving WordStar mode; **7** then lets you inspect the unmasked text. **T** leaves pages for Text; subsequent presses switch between Text and original Hex bytes. Formatting affects the display and copied readable text, never the file or exported bytes.
 
 ## Edit and save an image

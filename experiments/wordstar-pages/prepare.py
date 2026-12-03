@@ -29,6 +29,47 @@ def edit(rel,fn):
 # Patch both initial state and reset: every full layout replays from reset defaults.
 edit('src/core/layout/layoutstate.cpp',lambda s:s.replace('mPageOffsetOdd = 1440;           // 1 inch','mPageOffsetOdd = 1152;           // WordStar default: 0.8 inch').replace('mPageOffsetEven = 1440;          // 1 inch','mPageOffsetEven = 1152;          // WordStar default: 0.8 inch'))
 edit('src/core/layout/layoutbase.cpp',lambda s:s.replace('mLayoutState->SetPageOffsetOdd(1440);   // 1 inch','mLayoutState->SetPageOffsetOdd(1152);   // WordStar default: 0.8 inch').replace('mLayoutState->SetPageOffsetEven(1440);  // 1 inch','mLayoutState->SetPageOffsetEven(1152);  // WordStar default: 0.8 inch'))
+# At WordStar's default six lines per inch: MT=3, MB=8, HM=FM=2.
+edit('src/core/layout/layoutstate.cpp',lambda s:s.replace('mTopMargin = 1440;', 'mTopMargin = 720;').replace('mBottomMargin = 1440;', 'mBottomMargin = 1920;').replace('mHeaderMargin = 475;', 'mHeaderMargin = 480;').replace('mFooterMargin = 475;', 'mFooterMargin = 480;').replace('mLineHeight = NOT_SET;', 'mLineHeight = 240;').replace('// Page offsets (default to 1 inch for binding margin)', '// WordStar defaults (margins in twips).'))
+edit('src/core/layout/layoutbase.cpp',lambda s:s.replace('SetTopMargin(1440);', 'SetTopMargin(720);').replace('SetBottomMargin(1440);', 'SetBottomMargin(1920);').replace('SetHeaderMargin(720);', 'SetHeaderMargin(480);').replace('SetFooterMargin(720);', 'SetFooterMargin(480);').replace('SetLineHeight(NOT_SET);', 'SetLineHeight(240);'))
+# Resolve opening commands before the first body line. Otherwise a horizontal
+# margin box can mask MT/MB changes and leave stale page-one header geometry.
+edit('src/core/layout/layoutbase.cpp',lambda s:s.replace('    if (CheckMarginChange())\n    {\n        CreateMarginBox(mCurrentPage);', '''    const auto openingBoxes = GetBoxesOnPage(mCurrentPage);
+    const bool emptyPage = !openingBoxes.empty() && std::all_of(openingBoxes.begin(), openingBoxes.end(), [this](BOX_T index) {
+        const auto *box = GetBoxByIndex(index); return box && CoordsEqual(box->currentY, 0);
+    });
+    if (emptyPage) {
+        UpdatePageBox();
+        for (const auto index : openingBoxes) {
+            auto *box = mPageManager->GetBoxByIndexMutable(index);
+            box->pageInfo.paperwidth = mLayoutState->GetPaperWidth();
+            box->pageInfo.paperheight = mLayoutState->GetPageLength() > 0 ? mLayoutState->GetPageLength() : mLayoutState->GetPaperHeight();
+            box->pageInfo.topmargin = mLayoutState->GetTopMargin();
+            box->pageInfo.bottommargin = mLayoutState->GetBottomMargin();
+            box->pageInfo.leftmargin = mLayoutState->GetLeftMargin();
+            box->pageInfo.rightmargin = mLayoutState->GetRightMargin();
+            box->pageInfo.headermargin = mLayoutState->GetHeaderMargin();
+            box->pageInfo.footermargin = mLayoutState->GetFooterMargin();
+            box->pageInfo.pageoffset = mCurrentPage % 2 == 0 ? mLayoutState->GetPageOffsetEven() : mLayoutState->GetPageOffsetOdd();
+        }
+    }
+    if (CheckMarginChange())
+    {
+        CreateMarginBox(mCurrentPage);''',1))
+# Preview-only fallback settings are validated before the editor/layout is made.
+def page_settings(s):
+    s='#include "src/workbench_page_defaults.h"\n'+s
+    fields={'PageOffsetOdd':('PAGE_OFFSET',1152),'PageOffsetEven':('PAGE_OFFSET',1152),
+            'LeftMargin':('LEFT',0),'RightMargin':('RIGHT',9360),'TopMargin':('TOP',720),
+            'BottomMargin':('BOTTOM',1920),'HeaderMargin':('HEADER',480),'FooterMargin':('FOOTER',480),
+            'PaperWidth':('PAPER_WIDTH',12240),'PaperHeight':('PAPER_HEIGHT',15840),'PageLength':('PAPER_HEIGHT',15840)}
+    for field,(key,value) in fields.items():
+        expression='workbenchPageDefault("CPMWB_WORDSTAR_'+key+'", '+str(value)+')'
+        s=s.replace('m'+field+' = '+str(value)+';', 'm'+field+' = '+expression+';')
+        s=s.replace('Set'+field+'('+str(value)+');', 'Set'+field+'('+expression+');')
+    return s
+edit('src/core/layout/layoutstate.cpp',page_settings)
+edit('src/core/layout/layoutbase.cpp',page_settings)
 # Preserve extension fields through WordTsar font descriptors and actual painting.
 edit('src/gui/utils/fontutils.cpp',lambda s:s.replace('    return ss.str();','    ss << "|" << (font.stretch() > 0 ? font.stretch() : 100) << "|" << (font.strikeOut() ? "1" : "0");\n    return ss.str();',1).replace('    return font;\n}', '''    if (fields.size() >= 9) {
         try { const int stretch = std::stoi(fields[7]); font.setStretch(stretch == 0 ? 100 : std::clamp(stretch, 1, 4000)); } catch (...) {}
@@ -42,8 +83,9 @@ edit('src/gui/print/printout.h',lambda s:s.replace('    void PrintPreview(void);
 edit('src/gui/print/printout.cpp',lambda s:s+'''
 // Workbench read-only prototype modification, 2026-12-03.
 QImage cPrintout::RenderPageImage(int page, int dpi) {
-    const bool landscape = mLayout->GetLandscapeMode();
-    const int width = landscape ? 15840 : 12240, height = landscape ? 12240 : 15840;
+    const auto info = mLayout->GetPageInfo(page);
+    const int width = qRound(info.paperwidth), height = qRound(info.paperheight);
+    if (width <= 0 || height <= 0 || width > 27000 || height > 27000) return {};
     QImage image(qRound(width * dpi / 1440.0), qRound(height * dpi / 1440.0), QImage::Format_RGB32);
     image.setDotsPerMeterX(qRound(dpi / 0.0254)); image.setDotsPerMeterY(qRound(dpi / 0.0254));
     image.fill(Qt::white);
@@ -62,5 +104,6 @@ edit('src/core/utils/config.cpp',lambda s:s.replace('std::string cConfig::GetCon
 edit('src/gui/layout/qttextmeasurement.cpp',lambda s:s.replace('pixelWidth * FONTSCALE','pixelWidth * (1440.0 / mFontMetrics->fontDpi())',1).replace('pixelWidth * FONTSCALE','pixelWidth * (1440.0 / tempMetrics.fontDpi())'))
 shutil.copyfile(root/'experiments/wordstar-pages/renderer.cpp',src/'src/main.cpp')
 shutil.copyfile(root/'prototype/src/wordstar_preview.h',src/'src/workbench_wordstar_preview.h')
+shutil.copyfile(root/'experiments/wordstar-pages/page_defaults.h',src/'src/workbench_page_defaults.h')
 (src/'workbench-modifications.patch').write_text(''.join(changes))
 print(src)
