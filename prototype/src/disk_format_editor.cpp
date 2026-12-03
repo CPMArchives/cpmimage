@@ -238,7 +238,23 @@ DiskFormatEditor::DiskFormatEditor(Request request, const QJsonArray &catalogue,
 }
 
 void DiskFormatEditor::reject() {
-    if (!pending) QDialog::reject();
+    if (pending || promptingClose) return;
+    if (!hasUnsavedWork()) { QDialog::reject(); return; }
+    promptingClose = true;
+    QMessageBox prompt(QMessageBox::Warning, "Unsaved format definition",
+        "Save changes to this format definition before closing?",
+        QMessageBox::Save | QMessageBox::Discard | QMessageBox::Cancel, this);
+    prompt.setObjectName("diskFormatUnsavedPrompt");
+    prompt.setDefaultButton(QMessageBox::Cancel);
+    prompt.setEscapeButton(QMessageBox::Cancel);
+    const auto choice = prompt.exec();
+    promptingClose = false;
+    if (choice == QMessageBox::Discard) QDialog::reject();
+    else if (choice == QMessageBox::Save) {
+        closeAfterSave = true;
+        runDefinition("definition_save");
+        if (!pending) closeAfterSave = false;
+    }
 }
 
 void DiskFormatEditor::send(QJsonObject message, Reply reply) {
@@ -500,6 +516,7 @@ void DiskFormatEditor::runDefinition(const QString &operation) {
                 imageStatus->setText(findings.isEmpty() ? error : findings);
             }
             else showError(error);
+            closeAfterSave = false;
             return;
         }
         definitionStatus->setText("Definition accepted by cpmtools.");
@@ -514,6 +531,11 @@ void DiskFormatEditor::runDefinition(const QString &operation) {
             saved = true;
             baseline = record();
             definitionStatus->setText("Definition saved.");
+            if (closeAfterSave) {
+                closeAfterSave = false;
+                QDialog::reject();
+                return;
+            }
             refreshRecords();
         } else if (operation == "definition_export") {
             const auto path = QFileDialog::getSaveFileName(this, "Export diskdefs",

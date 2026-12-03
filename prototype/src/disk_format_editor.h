@@ -67,5 +67,6 @@ private:
     QString preferredSelection;
     int previousSkewStep = 1;
     bool bundledSelection = false;
+    bool closeAfterSave = false, promptingClose = false;
     bool saved = false, loading = false, pending = false, unresolved = false;
 };

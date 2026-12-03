@@ -57,6 +57,52 @@ static QFileDialog *fileDialog() {
 class GuiCheck : public QObject {
     Q_OBJECT
 private slots:
+    void diskFormatEditorProtectsUnsavedClose() {
+        DiskFormatEditor::Reply saveReply;
+        DiskFormatEditor editor([&](QJsonObject message, DiskFormatEditor::Reply reply) {
+            if (message["op"] == "definition_save") saveReply = reply;
+            else reply({}, {});
+        }, {}, {}, {}, nullptr);
+        editor.show();
+        auto *name = editor.findChild<QLineEdit *>("diskFormatIdentifier");
+        QVERIFY(name);
+        name->setText("unsaved-test");
+        QVERIFY(editor.hasUnsavedWork());
+        auto choose = [&](QMessageBox::StandardButton choice) {
+            QTimer::singleShot(0, &editor, [&, choice] {
+                auto *prompt = editor.findChild<QMessageBox *>("diskFormatUnsavedPrompt");
+                QVERIFY(prompt);
+                prompt->button(choice)->click();
+            });
+        };
+        choose(QMessageBox::Cancel);
+        editor.close();
+        QVERIFY(editor.isVisible());
+        QCOMPARE(name->text(), QString("unsaved-test"));
+        choose(QMessageBox::Cancel);
+        QTest::keyClick(&editor, Qt::Key_Escape);
+        QVERIFY(editor.isVisible());
+        choose(QMessageBox::Save);
+        editor.reject();
+        QVERIFY(saveReply);
+        QVERIFY(editor.isVisible());
+        editor.close(); // Pending save cannot discard the draft.
+        QVERIFY(editor.isVisible());
+        saveReply({}, "Save failed");
+        QVERIFY(editor.isVisible());
+        QVERIFY(editor.hasUnsavedWork());
+        choose(QMessageBox::Save);
+        editor.reject();
+        saveReply({}, {});
+        QVERIFY(!editor.isVisible());
+        QVERIFY(!editor.hasUnsavedWork());
+        QVERIFY(editor.savedDefinition());
+        editor.show();
+        name->setText("another-draft");
+        choose(QMessageBox::Discard);
+        editor.close();
+        QVERIFY(!editor.isVisible());
+    }
     void previewLabelStaysOutOfImageTabs() {
         QTemporaryDir temp;
         RuntimePaths paths;
