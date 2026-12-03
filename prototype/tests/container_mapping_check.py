@@ -4,7 +4,7 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from container_mapping import MappingError, PhysicalMapping, Track, inspect_imd, derive_mapping, update_imd_payloads
+from container_mapping import MappingError, PhysicalMapping, Track, inspect_imd, derive_mapping, update_imd_payloads, side_order_candidates
 
 
 class ContainerMappingCheck(unittest.TestCase):
@@ -24,9 +24,12 @@ class ContainerMappingCheck(unittest.TestCase):
                     result.extend(bytes((6 if error and (c,h)==(0,1) else 2,65))*10)
             return bytes(result)
         data = capture()
-        mapping = derive_mapping('imd', data, geometry)
+        mapping = dict(side_order_candidates(data, geometry))['alternating']
         self.assertEqual([(t.cylinder,t.head) for t in mapping.tracks],[(c,h) for c in range(40) for h in (0,1)])
         self.assertEqual(mapping.tracks[0].sectors,tuple(range(17,27)))
+        self.assertEqual(len(side_order_candidates(capture(mode=4),dict(geometry,libdsk_format=''))),2)
+        choices = dict(side_order_candidates(data, dict(geometry, libdsk_format='', skew=1)))
+        self.assertEqual([t.head for t in choices['side_major'].tracks], [0]*40+[1]*40)
         raw = b'A'*409600
         self.assertEqual(update_imd_payloads(data,mapping,raw),data)
         changed = bytes(range(256))*2 + raw[512:]
@@ -39,11 +42,10 @@ class ContainerMappingCheck(unittest.TestCase):
         # A second save uses the latest template, retaining the first edit.
         self.assertEqual(update_imd_payloads(encoded,mapping,changed),encoded)
         with self.assertRaises(MappingError):update_imd_payloads(data,mapping,raw[:-1])
-        for candidate,geo in [(capture(mode=4),geometry),(capture(omit=(39,1)),geometry),
+        for candidate,geo in [(capture(omit=(39,1)),geometry),
                               (capture(changed_ids=True),geometry),(capture(error=True),geometry),
-                              (data,dict(geometry,libdsk_format='')), (data,dict(geometry,skew=2)),
                               (data,dict(geometry,offset=512)),(data,dict(geometry,tracks=40))]:
-            with self.subTest(geometry=geo),self.assertRaises(MappingError):derive_mapping('imd',candidate,geo)
+            with self.subTest(geometry=geo),self.assertRaises(MappingError):side_order_candidates(candidate,geo)
 
     def test_inventory_preserves_physical_order_and_comment(self):
         tracks, comment = inspect_imd(b'IMD header\nComment\x1a'

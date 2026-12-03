@@ -1193,6 +1193,12 @@ static QString associationKey(const QString &image, const QString &catalogue) {
         (QDir::cleanPath(image) + '\n' + catalogue).toUtf8(), QCryptographicHash::Sha256).toHex());
 }
 void Window::openDefinition(const QJsonObject &definition, bool sidecar, bool switching) {
+    if (switching) {
+        QJsonObject request{{"op", "change_format"}, {"session", session}, {"format", definition["id"]}};
+        if (definition.contains("definition_sha256")) request["definition_sha256"] = definition["definition_sha256"];
+        begin(request);
+        return;
+    }
     const QString path = switching ? image : requestedImage;
     requestedImage.clear();
     const auto fingerprint = inspectedHash;
@@ -1213,7 +1219,7 @@ void Window::openDefinition(const QJsonObject &definition, bool sidecar, bool sw
     begin(request);
 }
 void Window::chooseFormat(const QJsonObject &inspection, bool switching) {
-    if (!resolveEdits([this] { formats->click(); })) return;
+    if (!switching && !resolveEdits([this] { formats->click(); })) return;
     QDialog dialog(this);
     dialog.setWindowTitle("Choose disk format");
     dialog.resize(650, 480);
@@ -3303,7 +3309,7 @@ void Window::fail(const QString &message, const QJsonObject &details) {
         if (!busy && closing) QTimer::singleShot(0, this, std::exchange(closing, {}));
         return;
     }
-    previewDirectory.reset();
+    if (operation != "change_format") previewDirectory.reset();
     afterSave = {};
     newImagePicker = false;
     deadline.stop(); cancellationDeadline.stop(); error = message;
@@ -3316,7 +3322,16 @@ void Window::fail(const QString &message, const QJsonObject &details) {
     if (operation == "open" && !retainSource) resetImage();
     if (operation == "catalogue" || operation == "inspect") requestedImage.clear();
     retainSource = false;
-    status->setText(message); emit completed(false);
+    status->setText(message);
+    if (operation == "change_format") {
+        QMessageBox warning(QMessageBox::Warning, "Incompatible disk format",
+            "The selected format could not be applied. The current format and all unsaved changes have been kept.",
+            QMessageBox::Ok, this);
+        warning.setObjectName("incompatibleFormatWarning");
+        warning.setInformativeText(message);
+        warning.exec();
+    }
+    emit completed(false);
     if (closing) std::exchange(closing, {})();
 }
 void Window::readReply() {
@@ -3391,7 +3406,12 @@ void Window::readReply() {
             container = "raw";
             source->setText(image);
             formats->setText(format);
-            session = result["session"].toString();
+            if (operation == "change_format") {
+            format = result["format"].toString();
+            formats->setText(format);
+            dirty = result["dirty"].toBool();
+        }
+        session = result["session"].toString();
             writeConfirmed = true;
             imageGeometry = result["geometry"].toObject();
         } else if (result["closed"].toBool()) resetImage();
@@ -3555,7 +3575,7 @@ void Window::readReply() {
         chooseFormat(result, false);
         return;
     }
-    if (operation == "open") {
+    if (operation == "open" || operation == "change_format") {
         if (!result["entries"].isArray() || result["session"].toString().isEmpty()) {
             stopReader(); fail("Incomplete directory response."); return;
         }
@@ -3595,7 +3615,7 @@ void Window::readReply() {
             imageNote = "Decoded from TeleDisk. Save to publish this RAW working image.";
         }
         const auto definitionHash = result["definition_sha256"].toString();
-        if (sideOriginal.isEmpty() && !unpublished && (retainSource || requestedFormat.isEmpty()) && !activeCatalogue.isEmpty() && hash.match(definitionHash).hasMatch()) {
+        if (sideOriginal.isEmpty() && !unpublished && (operation != "change_format" || !dirty) && (retainSource || requestedFormat.isEmpty()) && !activeCatalogue.isEmpty() && hash.match(definitionHash).hasMatch()) {
             settings->setValue(associationKey(image, activeCatalogue),
                                QStringList{snapshotHash, format, definitionHash, container});
         }
@@ -3626,7 +3646,7 @@ void Window::readReply() {
         QTimer::singleShot(0,this,&Window::nextBatchFile); return;
     }
     setBusy(false);
-    if (operation == "open") {
+    if (operation == "open" || operation == "change_format") {
         updateSelectionStatus();
         if (!unpublished) emit imageOpened(sideOriginal.isEmpty() ? image : sideOriginal);
     }

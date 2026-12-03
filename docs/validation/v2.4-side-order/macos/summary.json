@@ -1,0 +1,54 @@
+{
+  "backend": [
+    {
+      "test": "teledisk_check.txt",
+      "total": 3,
+      "skipped": 1
+    },
+    {
+      "test": "ampro_spanning_check.txt",
+      "total": 1,
+      "skipped": 0
+    },
+    {
+      "test": "container_mapping_check.txt",
+      "total": 6,
+      "skipped": 0
+    },
+    {
+      "test": "investigation_check.txt",
+      "total": 5,
+      "skipped": 0
+    },
+    {
+      "test": "imd_inspection_check.txt",
+      "total": 10,
+      "skipped": 2
+    },
+    {
+      "test": "bondwell_side_order_check.txt",
+      "total": 1,
+      "skipped": 0
+    },
+    {
+      "test": "mixed_boot_check.txt",
+      "total": 4,
+      "skipped": 0
+    },
+    {
+      "test": "side_order_check.txt",
+      "total": 3,
+      "skipped": 0
+    },
+    {
+      "test": "container_save_check.txt",
+      "total": 9,
+      "skipped": 0
+    }
+  ],
+  "native_gui": {
+    "passed": 7,
+    "failed": 0,
+    "skipped": 0
+  }
+}

@@ -47,4 +47,4 @@ These are starting fixtures, not a completed audit of the tutorial. See `docs/va
 
 ## Delivery approach
 
-Keep the existing 2.4 mapping and reversible-interpretation commitments. Use the worked-example ledger to choose subsequent analyzer slices and review their release assignment explicitly. Do not silently adopt the proposal’s expanded 2.4 list, new 2.8 milestone or changes to later milestones. Continue the Ampro automatic-mapping and preservation work as the current 2.4 implementation sequence; use each fixture to improve the connected workflow as well as backend coverage.
+Keep the existing 2.4 mapping and reversible-interpretation commitments. Use the worked-example ledger to choose subsequent analyzer slices and review their release assignment explicitly. Do not silently adopt the proposal’s expanded 2.4 list, new 2.8 milestone or changes to later milestones. Continue the general side-order and transactional format-change work as the current 2.4 implementation sequence; use each fixture to improve the connected workflow as well as backend coverage.

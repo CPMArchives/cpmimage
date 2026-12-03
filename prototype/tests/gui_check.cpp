@@ -2702,19 +2702,68 @@ private slots:
         QVERIFY(done.wait(30000));
         QVERIFY2(done.takeFirst()[0].toBool(), qPrintable(window->lastError()));
 
-        // An incompatible reinterpretation keeps the source selected and disables export.
+        // Keep a real unsaved import through the incompatible selection and popup.
+        const auto pendingPath = temp.filePath("UNSAVED.BIN");
+        QFile pendingFile(pendingPath); QVERIFY(pendingFile.open(QIODevice::WriteOnly));
+        pendingFile.write(QByteArray(128, 'U')); pendingFile.close();
+        QTimer approveImport;
+        connect(&approveImport, &QTimer::timeout, window.get(), [&] {
+            if (auto *review = qobject_cast<QDialog *>(QApplication::activeModalWidget()))
+                if (review->windowTitle() == "Review import") review->accept();
+        });
+        approveImport.start(20);
+        window->importFiles({pendingPath});
+        QVERIFY(done.wait(30000));
+        QVERIFY(done.takeFirst()[0].toBool());
+        approveImport.stop();
+        QVERIFY(window->windowTitle().endsWith(" *"));
+        // An incompatible reinterpretation warns and preserves the existing document.
         QTimer::singleShot(50, window.get(), [&] {
             auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget());
             if (!dialog) return;
             dialog->findChild<QLineEdit *>()->setText("apple-do");
             dialog->accept();
         });
+        bool warned = false;
+        QTimer dismiss;
+        connect(&dismiss, &QTimer::timeout, window.get(), [&] {
+            auto *warning = qobject_cast<QMessageBox *>(QApplication::activeModalWidget());
+            if (warning && warning->objectName() == "incompatibleFormatWarning") {
+                warned = true;
+                warning->button(QMessageBox::Ok)->click();
+                dismiss.stop();
+            }
+        });
+        dismiss.start(20);
+        const int previousEntries = window->entryCount();
+        const auto previousTitle = window->windowTitle();
         format->click();
         QVERIFY(done.wait(30000));
         QVERIFY(!done.takeFirst()[0].toBool());
+        QVERIFY(warned);
         QCOMPARE(source->text(), QString("test.raw"));
+        QCOMPARE(format->text(), QString("ibm-3740"));
+        QCOMPARE(window->windowTitle(), previousTitle);
         QVERIFY(format->isEnabled());
-        QCOMPARE(window->entryCount(), 0);
+        QCOMPARE(window->entryCount(), previousEntries);
+        QTimer::singleShot(50, window.get(), [&] {
+            auto *picker = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+            QVERIFY(picker); picker->reject();
+        });
+        format->click();
+        QCOMPARE(done.size(), 1); QVERIFY(!done.takeFirst()[0].toBool());
+        QCOMPARE(window->windowTitle(), previousTitle);
+        QCOMPARE(window->entryCount(), previousEntries);
+        auto *files = window->findChild<QTableWidget *>("fileList");
+        int retained = -1;
+        for (int row = 0; row < files->rowCount(); ++row)
+            if (files->item(row, 0)->text() == "UNSAVED.BIN") retained = row;
+        QVERIFY(retained >= 0); files->selectRow(retained);
+        const auto exportedPath = temp.filePath("retained.bin");
+        window->exportFile(exportedPath);
+        QVERIFY(done.wait(30000)); QVERIFY(done.takeFirst()[0].toBool());
+        QFile exported(exportedPath); QVERIFY(exported.open(QIODevice::ReadOnly));
+        QCOMPARE(exported.readAll(), QByteArray(128, 'U'));
     }
 
     void exportPlanning() {

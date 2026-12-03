@@ -1,0 +1,15 @@
+test_complete_double_sided_conversion_preserves_spanning_file (__main__.ImdBrokerCheck.test_complete_double_sided_conversion_preserves_spanning_file) ... ok
+test_detection_checks_filesystems_on_every_readable_head (__main__.ImdBrokerCheck.test_detection_checks_filesystems_on_every_readable_head) ... ok
+test_inspect_export_and_existing_session (__main__.ImdBrokerCheck.test_inspect_export_and_existing_session) ... ok
+test_real_intgr_export_open_and_extract (__main__.ImdBrokerCheck.test_real_intgr_export_open_and_extract) ... skipped 'external INTGR archive'
+test_complete_conversion_never_selects_only_one_side (__main__.ImdInspectionCheck.test_complete_conversion_never_selects_only_one_side) ... ok
+test_identity_cylinder_and_head_maps_remain_compatible (__main__.ImdInspectionCheck.test_identity_cylinder_and_head_maps_remain_compatible) ... ok
+test_missing_error_deleted_and_duplicate_records_cannot_be_exported (__main__.ImdInspectionCheck.test_missing_error_deleted_and_duplicate_records_cannot_be_exported) ... ok
+test_mixed_geometry_and_recorded_addresses_are_preserved (__main__.ImdInspectionCheck.test_mixed_geometry_and_recorded_addresses_are_preserved) ... ok
+test_real_intgr_matches_independent_imdu_extraction (__main__.ImdInspectionCheck.test_real_intgr_matches_independent_imdu_extraction) ... skipped 'external INTGR archive'
+test_truncation_invalid_status_and_size_are_rejected (__main__.ImdInspectionCheck.test_truncation_invalid_status_and_size_are_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 4.208s
+
+OK (skipped=2)

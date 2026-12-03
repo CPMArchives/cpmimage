@@ -203,7 +203,7 @@ def main():
     sys.path.insert(0, str(args.root / 'prototype'))
     import catalogue
     from imd_inspection import decode_imd, description as describe_imd, export_head, export_complete_double_sided, export_mixed_boot_view, export_filesystem_head_view, ImdError
-    from container_mapping import MappingError, MappingProfileRequired, PhysicalMapping, imd_header_timestamp, imd_summary, inspect_imd, transfer_dmk, dmk_template, replace_imd_comment, verify_jv3, derive_mapping, strict_profile, update_imd_payloads
+    from container_mapping import MappingError, MappingProfileRequired, PhysicalMapping, imd_header_timestamp, imd_summary, inspect_imd, transfer_dmk, dmk_template, replace_imd_comment, verify_jv3, derive_mapping, strict_profile, update_imd_payloads, side_order_candidates, side_track_orders
     from publication import fingerprint as file_hash, publish, recovery_directory, require_recovery_clear
     from source_ownership import Ownership, OwnershipError, identity, native_lock
     from disk_format_store import DefinitionStore, DefinitionStoreError, atomic_write, encode_record
@@ -366,7 +366,36 @@ def main():
         extension = source.suffix.lower().lstrip('.')
         return extension if extension in structured else 'raw'
 
-    def mapped_image(container, source, data, geometry, directory, raw, *, proposed_profile=None, observations=None, mapping_details=None):
+    def select_side_order(candidates, write_candidate, raw, directory, interpretation, geometry,
+                          first_sector_id, mapping_details=None):
+        fmt, definition = interpretation
+        trials, accepted = [], []
+        for order, candidate in candidates:
+            if stop.is_set(): raise backend.Failure('cancelled')
+            write_candidate(candidate)
+            probe = adapter().request(dict(v=1,id='side-order',op='list',image=str(raw),
+                                           format=fmt,container='raw'),defs_override=definition)
+            if stop.is_set() or probe.get('error') == 'cancelled': raise backend.Failure('cancelled')
+            entries = probe.get('result',{}).get('entries',[]) if probe['ok'] else []
+            quality, findings = consistency_evidence(raw,fmt,definition,directory) if entries else ('not checked',0)
+            positive = bool(probe['ok'] and entries and quality == 'clean')
+            trials.append(dict(order=order,files=len(entries),directory='populated' if entries else 'empty' if probe['ok'] else 'failed',
+                               consistency=quality,findings=findings,accepted=positive,
+                               error=probe.get('error') if not probe['ok'] else None))
+            if positive: accepted.append((order,candidate))
+        if mapping_details is not None: mapping_details['side_order_trials'] = trials
+        if len(accepted) != 1:
+            reason = ('Ambiguous side order: multiple populated, structurally consistent interpretations remain.'
+                      if accepted else 'No side order has both a populated directory and clean structural checks; an empty directory is insufficient evidence.')
+            raise MappingProfileRequired(reason + ' Select an explicit mapping profile.')
+        order,candidate = accepted[0]
+        if mapping_details is not None:
+            mapping_details.update(mapping_rule='general_side_order',side_order=order,
+                mapping_basis=dict(track_order=order,sector_order='ascending_id',
+                                   first_sector_id=first_sector_id,filesystem_skew=geometry.get('skew',0)))
+        return candidate
+
+    def mapped_image(container, source, data, geometry, directory, raw, *, proposed_profile=None, observations=None, mapping_details=None, interpretation=None):
         profile = source.with_name(source.name + '.mapping.json')
         try:
             if proposed_profile is not None:
@@ -377,17 +406,17 @@ def main():
                     mapping = PhysicalMapping.from_profile(json.loads(catalogue.read_text(profile)), geometry)
                     mapping_source = 'sidecar'
                 except FileNotFoundError:
-                    mapping = derive_mapping(container, data, geometry)
+                    try:
+                        mapping = derive_mapping(container, data, geometry)
+                    except MappingProfileRequired:
+                        if container != 'imd' or interpretation is None: raise
+                        candidates = side_order_candidates(data,geometry)
+                        mapping = select_side_order(candidates,
+                            lambda candidate: transfer(container,candidate,directory,raw,data,False),
+                            raw,directory,interpretation,geometry,candidates[0][1].tracks[0].sectors[0],mapping_details)
                     mapping_source = 'inferred'
             if mapping_details is not None:
                 mapping_details['mapping_source'] = mapping_source
-                if (mapping_source == 'inferred' and container == 'imd'
-                        and geometry.get('libdsk_format') == 'ampro400d'
-                        and {track.head for track in mapping.tracks} == {0, 1}):
-                    mapping_details.update(mapping_rule='qualified_ampro400d',
-                        mapping_basis=dict(cylinders=40, heads=2, sector_ids=list(range(17,27)),
-                                           sector_bytes=512, mode=5, track_order='cylinder_then_head',
-                                           sector_order='ascending_id', filesystem_skew=0))
             if container == 'dmk':
                 def observe(cylinder, head, sectors):
                     observations[cylinder, head] = sectors
@@ -443,7 +472,7 @@ def main():
                 track[sector] = payload
         return inventory
 
-    def teledisk_raw(source, inventory, geometry, raw, *, verified_order=None):
+    def teledisk_raw(source, inventory, geometry, raw, *, verified_order=None, interpretation=None, mapping_details=None):
         profile = source.with_name(source.name + '.mapping.json')
         try:
             count = geometry['sectors_per_track']
@@ -457,10 +486,20 @@ def main():
             else:
                 first = inventory.get((0, 0), {})
                 ids = tuple(sorted(first))
-                if (set(inventory) != {(c, 0) for c in range(geometry['tracks'])}
-                        or ids not in (tuple(range(count)), tuple(range(1, count + 1)))):
-                    raise MappingProfileRequired(f'Multi-sided or nonstandard TD0 layouts require {profile.name}.')
-                order = [(c, 0, ids) for c in range(geometry['tracks'])]
+                if (set(inventory) == {(c,0) for c in range(geometry['tracks'])}
+                        and ids in (tuple(range(count)),tuple(range(1,count+1)))):
+                    order = [(c,0,ids) for c in range(geometry['tracks'])]
+                else:
+                    if interpretation is None:
+                        raise MappingProfileRequired(f'Multi-sided or nonstandard TD0 layouts require {profile.name}.')
+                    if (not ids or len(ids)!=count or ids!=tuple(range(ids[0],ids[0]+count))
+                            or any(tuple(sorted(sectors))!=ids or any(len(payload)!=size for payload in sectors.values())
+                                   for sectors in inventory.values())):
+                        raise MappingProfileRequired('Side-order trials need uniform sector sizes and contiguous recorded IDs.')
+                    candidates = [(label,[(c,h,ids) for c,h in addresses]) for label,addresses in side_track_orders(inventory)]
+                    def write_candidate(candidate):
+                        raw.write_bytes(b''.join(inventory[c,h][sid] for c,h,slots in candidate for sid in slots))
+                    order = select_side_order(candidates,write_candidate,raw,raw.parent,interpretation,geometry,ids[0],mapping_details)
                 mapping_source = 'inferred'
             for cylinder, head, ids in order:
                 sectors = inventory.get((cylinder, head), {})
@@ -488,7 +527,7 @@ def main():
                          container, map_path, raw, encoded)
         return encoded
 
-    def stage_image(source, data, container, geometry, directory, *, proposed_profile=None, observations=None):
+    def stage_image(source, data, container, geometry, directory, *, proposed_profile=None, observations=None, interpretation=None):
         if container not in ('raw', 'dsk', *structured):
             raise backend.Failure('unsupported_container', 'Select RAW or standard CPCEMU DSK.')
         if data.startswith(b'EXTENDED CPC DSK File'):
@@ -499,7 +538,7 @@ def main():
         mapping = None
         if container in structured:
             mapping = mapped_image(container, source, data, geometry, directory, image,
-                                   proposed_profile=proposed_profile, observations=observations)
+                                   proposed_profile=proposed_profile, observations=observations, interpretation=interpretation)
             end = image.stat().st_size
         elif container == 'dsk':
             check_standard_dsk(data, geometry, backend, observations=observations)
@@ -535,13 +574,17 @@ def main():
                 if inventory is None:
                     inventory = teledisk_inventory(data, directory)
                 layout['observed'] = dict(tracks=len(inventory))
-                layout['mapping_source'] = teledisk_raw(source, inventory, geometry, raw)
+                layout['mapping_source'] = teledisk_raw(source, inventory, geometry, raw, interpretation=(fmt,definition), mapping_details=layout)
+                if layout.get('side_order'):
+                    layout['interpretation_notice'] = 'Private RAW view; all original TD0 records are retained in the unchanged archive.'
                 evidence = 'Verified TeleDisk sector mapping and readable directory'
             elif container in structured:
                 raw.unlink(missing_ok=True)
                 mapping = mapped_image(container, source, data, geometry, directory, raw,
-                                       mapping_details=layout, proposed_profile=proposed_profile)
+                                       mapping_details=layout, proposed_profile=proposed_profile, interpretation=(fmt,definition))
                 evidence = 'Verified sector mapping and readable directory'
+                if layout.get('side_order'):
+                    evidence += (' · alternating sides' if layout['side_order']=='alternating' else ' · all of side 0, then side 1')
             elif container == 'dsk':
                 check_standard_dsk(data, geometry, backend)
                 if not raw.exists():
@@ -718,9 +761,9 @@ def main():
                     else:
                         geometry = describe(fmt, definition, directory)
                         if container == 'td0':
-                            teledisk_raw(source, teledisk_inventory(data, directory), geometry, working)
+                            teledisk_raw(source, teledisk_inventory(data, directory), geometry, working, interpretation=(fmt,definition))
                         else:
-                            working, _, _ = stage_image(source, data, container, geometry, directory)
+                            working, _, _ = stage_image(source, data, container, geometry, directory, interpretation=(fmt,definition))
                 except backend.Failure as error:
                     if stop.is_set() or error.code == 'cancelled':
                         raise backend.Failure('cancelled') from error
@@ -868,7 +911,7 @@ def main():
                     original_data = mapping_bytes(path)
                     original_hash = mapping_hash(original_data)
                 image, mapping, _ = stage_image(source, data, container, geometry, directory,
-                                                proposed_profile=profile)
+                                                proposed_profile=profile, interpretation=(fmt,definition))
                 if op == 'mapping_preview':
                     if mapping_bytes(path) != original_data:
                         raise backend.Failure('source_changed', 'The mapping changed. Preview it again.')
@@ -1716,7 +1759,7 @@ def main():
                         raise backend.Failure('physical_mapping', 'No unambiguous original-source byte mapping is available.')
                     track, slot = matches[0]
                     with tempfile.TemporaryDirectory(prefix='cpmimage-original-sector-') as temp:
-                        raw, _, _ = stage_image(original, data, provenance['container'], session['geometry'], Path(temp))
+                        raw, _, _ = stage_image(original, data, provenance['container'], session['geometry'], Path(temp), interpretation=(session['format'],session['definitions']))
                         with raw.open('rb') as stream:
                             stream.seek(session['geometry'].get('offset', 0) + (track * session['geometry']['sectors_per_track'] + slot) * session['geometry']['sector_size'])
                             payload = stream.read(session['geometry']['sector_size'])
@@ -1761,6 +1804,56 @@ def main():
                         result['tracks'] = [dict(cylinder=c, head=h, sector_count=len(sectors))
                                             for (c, h), sectors in sorted(tracks.items())]
                 reply = dict(v=1, id=rid, ok=True, result=result)
+            elif op == 'change_format':
+                if not session or request.get('session') != session['token']:
+                    raise backend.Failure('stale_session', 'Open the image again.')
+                fmt = request.get('format')
+                if fmt not in definitions:
+                    raise backend.Failure('unknown_format', 'Select a catalogued disk definition.')
+                definition = definitions[fmt]
+                if request.get('definition_sha256', catalogue.digest(definition)) != catalogue.digest(definition):
+                    raise backend.Failure('definition_changed', 'The definition changed; select it again.')
+                # Reinterpret the private working bytes, including unsaved edits.
+                # No source, owner, snapshot, baseline or current definition is
+                # replaced until every proposed interpretation check succeeds.
+                with tempfile.TemporaryDirectory(prefix='cpmimage-format-check-') as temporary:
+                    directory = Path(temporary)
+                    geometry = describe(fmt, definition, directory)
+                    data = read_image(session['image'])
+                    if geometry.get('boot_geometry'):
+                        raise backend.Failure('incompatible_format', 'This format needs a separate boot-geometry investigation.')
+                    if raw_extent(data, geometry, backend) > len(data):
+                        raise backend.Failure('incompatible_format', 'This format requires bytes outside the working image.')
+                    if (session.get('source_mapping') or session.get('read_only')) and any(
+                            geometry.get(key,0) != session['geometry'].get(key,0)
+                            for key in ('tracks','sector_size','sectors_per_track','offset')):
+                        raise backend.Failure('incompatible_format', 'This format needs a different physical interpretation; review it against the original capture separately.')
+                    declared = definition_layouts.get((fmt,catalogue.digest(definition)))
+                    if declared is not None and PhysicalMapping.from_profile(declared,geometry) != session.get('mapping'):
+                        raise backend.Failure('incompatible_format', 'This definition requires a different physical mapping; review it against the original capture separately.')
+                    if session.get('mapping') is not None:
+                        try: session['mapping'].verify(geometry)
+                        except MappingError as error:
+                            raise backend.Failure('incompatible_format', 'The format conflicts with the verified physical mapping.') from error
+                    old = adapter().request(dict(v=1,id=rid,op='list',image=str(session['image']),
+                        format=session['format'],container='raw'),defs_override=session['definitions'])
+                    checked = adapter().request(dict(v=1,id=rid,op='list',image=str(session['image']),
+                        format=fmt,container='raw'),defs_override=definition)
+                    if not checked['ok']:
+                        raise backend.Failure('incompatible_format', checked.get('message','The directory cannot be read with this format.'))
+                    if old['ok'] and old['result']['entries'] and not checked['result']['entries']:
+                        raise backend.Failure('incompatible_format', 'This interpretation hides the populated directory; an empty directory is insufficient evidence.')
+                    quality, count = consistency_evidence(session['image'],fmt,definition,directory)
+                    if quality != 'clean':
+                        raise backend.Failure('incompatible_format', 'The proposed interpretation did not pass filesystem consistency checks.')
+                    if stop.is_set(): raise backend.Failure('cancelled')
+                    session.update(format=fmt,definitions=definition,geometry=geometry)
+                    checked['result'].update(session=session['token'],format=fmt,dirty=session['dirty'],
+                        source_sha256=session['sha'] or hashlib.sha256(data).hexdigest(),definition_sha256=catalogue.digest(definition),
+                        geometry=geometry,imd_comment=session['comment'].decode('utf-8',errors='replace'),
+                        imd_timestamp=imd_header_timestamp(session['template'])
+                            if session['original_container']=='imd' and session.get('template') else '')
+                    reply = checked
             elif op == 'open':
                 continuation = request.get('continue_session')
                 previous = None
@@ -1809,13 +1902,13 @@ def main():
                 if importing_td0:
                     image = directory / 'image.raw'
                     inventory = teledisk_inventory(data, directory)
-                    teledisk_raw(source, inventory, geometry, image, verified_order=source_mapping)
+                    teledisk_raw(source, inventory, geometry, image, verified_order=source_mapping, interpretation=(fmt,definition))
                     observations.update((key, tuple((sector, len(payload)) for sector, payload in sectors.items()))
                                         for key, sectors in inventory.items())
                     mapping, end = None, image.stat().st_size
                 else:
                     image, mapping, end = stage_image(source, data, container, geometry, directory,
-                                                      observations=observations, proposed_profile=definition_layouts.get((fmt,catalogue.digest(definition))))
+                                                      observations=observations, proposed_profile=definition_layouts.get((fmt,catalogue.digest(definition))), interpretation=(fmt,definition))
                 trimmed = image.stat().st_size < end
                 reply = adapter().request({
                     'v': 1, 'id': rid, 'op': 'list', 'image': str(image),

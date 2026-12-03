@@ -1,0 +1,11 @@
+test_duplicate_missing_and_truncated_imd_sectors (__main__.ContainerMappingCheck.test_duplicate_missing_and_truncated_imd_sectors) ... ok
+test_inventory_preserves_physical_order_and_comment (__main__.ContainerMappingCheck.test_inventory_preserves_physical_order_and_comment) ... ok
+test_mapping_checks_geometry_without_applying_skew (__main__.ContainerMappingCheck.test_mapping_checks_geometry_without_applying_skew) ... ok
+test_noncanonical_order_requires_profile (__main__.ContainerMappingCheck.test_noncanonical_order_requires_profile) ... ok
+test_profile_expands_track_specific_exception (__main__.ContainerMappingCheck.test_profile_expands_track_specific_exception) ... ok
+test_qualified_ampro_inference_and_original_imd_structure (__main__.ContainerMappingCheck.test_qualified_ampro_inference_and_original_imd_structure) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.010s
+
+OK

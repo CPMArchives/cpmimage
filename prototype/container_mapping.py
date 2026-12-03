@@ -289,7 +289,7 @@ def verify_jv3(data, mapping):
 
 
 def derive_mapping(container, data, geometry):
-    """Derive canonical single-sided layouts and the qualified Ampro 400K case."""
+    """Derive only canonical single-sided layouts without filesystem trials."""
     if container == 'imd':
         tracks = list(inspect_imd(data)[0].values())
     elif container == 'jv3':
@@ -321,19 +321,6 @@ def derive_mapping(container, data, geometry):
                     raise MappingError('Unsupported DMK density or ID pointer.')
                 ids.append(data[base + offset + 3])
             tracks.append(Track(cylinder, 0, 5, geometry['sector_size'], tuple(ids)))
-    # Independently qualified Ampro 400K layout. The named native geometry
-    # establishes side order; inventory alone must not guess it for other disks.
-    if (container == 'imd' and geometry.get('libdsk_format') == 'ampro400d'
-            and geometry.get('tracks') == 80 and geometry.get('sector_size') == 512
-            and geometry.get('sectors_per_track') == 10 and not geometry.get('offset')
-            and geometry.get('skew', 0) == 0 and not geometry.get('skew_table')):
-        ordered = sorted(tracks, key=lambda track: (track.cylinder, track.head))
-        ids = tuple(range(17, 27))
-        if ([(t.cylinder, t.head) for t in ordered] == [(c, h) for c in range(40) for h in (0, 1)]
-                and all(t.mode == 5 and t.size == 512 and tuple(sorted(t.sectors)) == ids for t in ordered)):
-            mapping = PhysicalMapping(tuple(Track(t.cylinder, t.head, t.mode, t.size, ids) for t in ordered))
-            mapping.verify(geometry)
-            return mapping
     tracks.sort(key=lambda track: track.cylinder)
     count = geometry['sectors_per_track']
     canonical = (tuple(range(count)), tuple(range(1, count + 1)))
@@ -344,6 +331,46 @@ def derive_mapping(container, data, geometry):
     mapping = PhysicalMapping(tuple(tracks))
     mapping.verify(geometry)
     return mapping
+
+
+def side_track_orders(addresses):
+    """Return distinct complete two-head traversals, without choosing meaning."""
+    addresses = list(addresses)
+    cylinders = sorted({c for c,h in addresses})
+    expected = [(c,h) for c in range(len(cylinders)) for h in (0,1)]
+    if cylinders != list(range(len(cylinders))) or sorted(addresses) != expected:
+        raise MappingProfileRequired('Side-order trials require both heads at every consecutive cylinder.')
+    orders = [('alternating', expected),
+              ('side_major', [(c,h) for h in (0,1) for c in range(len(cylinders))])]
+    return [(label,order) for index,(label,order) in enumerate(orders)
+            if order not in [previous for _,previous in orders[:index]]]
+
+
+def side_order_candidates(data, geometry):
+    """Enumerate complete uniform two-head IMD mappings, without selecting one.
+
+    Sector IDs establish slots; scan interleave is retained in the source.
+    Filesystem skew remains in cpmtools, and is not applied here.
+    """
+    inventory, _ = inspect_imd(data)
+    tracks = list(inventory.values())
+    if geometry.get('offset') or geometry.get('boot_geometry') or not tracks:
+        raise MappingProfileRequired('Side-order trials require complete fixed geometry without a prefix.')
+    orders = side_track_orders(inventory)
+    first = tracks[0]
+    ids = tuple(sorted(first.sectors))
+    if (not ids or ids != tuple(range(ids[0], ids[0]+len(ids)))
+            or any(t.mode != first.mode or t.size != first.size or tuple(sorted(t.sectors)) != ids for t in tracks)):
+        raise MappingProfileRequired('Side-order trials require uniform sizes, recording modes and contiguous sector IDs.')
+    results = []
+    seen = set()
+    for label, addresses in orders:
+        if tuple(addresses) in seen: continue
+        seen.add(tuple(addresses))
+        mapping = PhysicalMapping(tuple(Track(c,h,first.mode,first.size,ids) for c,h in addresses))
+        mapping.verify(geometry)
+        results.append((label,mapping))
+    return results
 
 
 def strict_profile(mapping):
