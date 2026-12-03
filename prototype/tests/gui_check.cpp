@@ -2543,6 +2543,53 @@ private slots:
         QCOMPARE(saved.readAll(), original.readAll());
     }
 
+    void rawLayoutHypothesisAndWeakEvidence() {
+        QTemporaryDir temp;
+        const auto root=qEnvironmentVariable("CPMIMAGE_ROOT");
+        QFile defs(temp.filePath("diskdefs")); QVERIFY(defs.open(QIODevice::WriteOnly));
+        defs.write("diskdef unfamiliar\n seclen 128\n tracks 8\n sectrk 8\n blocksize 1024\n maxdir 32\n boottrk 2\n skew 1\n os 2.2\nend\n"); defs.close();
+        const auto path=temp.filePath("unknown.raw");
+        QFile file(path); QVERIFY(file.open(QIODevice::WriteOnly)); file.write(QByteArray(8192,char(0xe5))); file.close();
+        Window window(root,qEnvironmentVariable("CPMIMAGE_PYTHON","python3"),qEnvironmentVariable("CPMIMAGE_HELPER"),30000,2000,{},temp.filePath("settings.ini"));
+        window.show(); QSignalSpy done(&window,&Window::completed);
+        window.loadCatalogue(defs.fileName()); QVERIFY(done.wait(30000)); done.clear();
+        QTimer poll; int stage=0; bool weak=false,invalidDisabled=false,selected=false;
+        connect(&poll,&QTimer::timeout,&window,[&] {
+            auto *dialog=qobject_cast<QDialog *>(QApplication::activeModalWidget()); if(!dialog)return;
+            if(stage==0 && dialog->windowTitle()=="Choose disk format") {
+                auto *list=dialog->findChild<QListWidget *>("formatPickerList");
+                auto *findings=dialog->findChild<QPlainTextEdit *>("formatPickerDiagnostics");
+                weak=list && list->count()==1 && list->item(0)->text().contains("Weak match") && findings->toPlainText().contains("does not identify");
+                stage=1; dialog->reject();
+            } else if(stage==2 && dialog->windowTitle()=="Choose disk format") {
+                stage=3; auto *button=dialog->findChild<QPushButton *>("formatPickerRawLayouts"); QTimer::singleShot(0,button,&QPushButton::click);
+            } else if(stage==3 && dialog->objectName()=="rawLayoutHypothesis") {
+                auto *buttons=dialog->findChild<QDialogButtonBox *>();
+                invalidDisabled=!buttons->button(QDialogButtonBox::Ok)->isEnabled();
+                dialog->findChild<QSpinBox *>("rawCylinders")->setValue(4);
+                dialog->findChild<QSpinBox *>("rawSectors")->setValue(8);
+                dialog->findChild<QSpinBox *>("rawSectorBytes")->setValue(128);
+                stage=4; buttons->button(QDialogButtonBox::Ok)->click();
+            } else if(stage==4 && dialog->windowTitle()=="Choose disk format") {
+                auto *list=dialog->findChild<QListWidget *>("formatPickerList");
+                auto *findings=dialog->findChild<QPlainTextEdit *>("formatPickerDiagnostics");
+                selected=list && list->count()==1 && findings->toPlainText().contains("RAW hypothesis") && findings->toPlainText().contains("side_major");
+                stage=5; poll.stop(); dialog->accept();
+            }
+        }); poll.start(20);
+        window.inspectImage(path); QVERIFY(done.wait(30000)); QVERIFY(weak); done.clear();
+        QByteArray logical(8192,char(0xe5)); QByteArray entry(32,char(0));
+        entry.replace(1,11,"TEST    BIN"); entry[15]=1; entry[16]=1;
+        logical.replace(2048,32,entry); logical.replace(3072,128,QByteArray(128,'X'));
+        QByteArray scan; for(int c=0;c<4;++c)for(int h=0;h<2;++h)scan+=logical.mid((h*4+c)*1024,1024);
+        QVERIFY(file.open(QIODevice::WriteOnly|QIODevice::Truncate)); file.write(scan); file.close();
+        stage=2; window.inspectImage(path); QVERIFY(done.wait(30000));
+        QVERIFY2(done.takeFirst().first().toBool(),qPrintable(window.lastError()));
+        QVERIFY(invalidDisabled); QVERIFY(selected); QCOMPARE(stage,5); QCOMPARE(window.entryCount(),1);
+        QVERIFY(window.windowTitle().contains("unknown-interpreted.raw")); QVERIFY(window.windowTitle().endsWith("*"));
+        QVERIFY(file.open(QIODevice::ReadOnly)); QCOMPARE(file.readAll(),scan);
+    }
+
     void formatPickerExplainsRankAndRejection() {
         QTemporaryDir temp;
         QVERIFY(temp.isValid());
@@ -2583,7 +2630,7 @@ private slots:
             QVERIFY(list && findings && group);
             QCOMPARE(list->count(), 3);
             QVERIFY(findings->isReadOnly());
-            QVERIFY(findings->toPlainText().contains("Rank 1 of 3"));
+            QVERIFY(findings->toPlainText().contains("Candidate 1 of 3"));
             QVERIFY(findings->toPlainText().contains("equal evidence are ordered by format ID"));
             QVERIFY(findings->toPlainText().contains("128 bytes short"));
             QVERIFY(findings->toPlainText().contains("CP/M directory readable"));

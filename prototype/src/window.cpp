@@ -1,5 +1,7 @@
 #include "build_info.h"
 #include <QPointer>
+#include <QFormLayout>
+#include <QSpinBox>
 #include <QDateTime>
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "investigation_dialog.h"
@@ -1216,6 +1218,7 @@ void Window::openDefinition(const QJsonObject &definition, bool sidecar, bool sw
     if (switching && !previousSession.isEmpty()) request["continue_session"] = previousSession;
     if (!fingerprint.isEmpty()) request["source_sha256"] = fingerprint;
     if (definition.contains("definition_sha256")) request["definition_sha256"] = definition["definition_sha256"];
+    if (definition["raw_layout"].isObject()) request["raw_layout"] = definition["raw_layout"];
     begin(request);
 }
 void Window::chooseFormat(const QJsonObject &inspection, bool switching) {
@@ -1243,7 +1246,7 @@ void Window::chooseFormat(const QJsonObject &inspection, bool switching) {
     search->setPlaceholderText("Search disk definitions");
     layout->addWidget(search);
     auto *group = new QComboBox;
-    group->addItems({"Plausible candidates", "All formats", "Manufacturer and model", "System family", "Favorites"});
+    group->addItems({"Candidate interpretations", "All formats", "Manufacturer and model", "System family", "Favorites"});
     auto proposals = inspection["proposed"].toArray();
     constexpr int proposalsGroup = 5;
     if (!proposals.isEmpty()) group->addItem("Proposed definitions");
@@ -1261,6 +1264,51 @@ void Window::chooseFormat(const QJsonObject &inspection, bool switching) {
     layout->addWidget(findings);
     auto *favorite = new QPushButton("Toggle favorite");
     layout->addWidget(favorite);
+    QJsonObject rawHypothesis;
+    auto *rawLayouts = new QPushButton("Try RAW layouts…");
+    rawLayouts->setObjectName("formatPickerRawLayouts");
+    rawLayouts->setAutoDefault(false);
+    rawLayouts->setVisible(!switching && inspectedContainer == "raw" && !newImagePicker);
+    layout->addWidget(rawLayouts);
+    connect(rawLayouts, &QPushButton::clicked, &dialog, [&] {
+        QDialog editor(&dialog);
+        editor.setWindowTitle("RAW layout hypothesis");
+        editor.setObjectName("rawLayoutHypothesis");
+        auto *form = new QFormLayout(&editor);
+        auto *notice = new QLabel("RAW has no recorded geometry. Starting values are not detected geometry. Enter a hypothesis; Workbench will test both logical side orders. Sectors within each track stay unchanged. A unique populated filesystem with clean checks is required. The original is preserved.");
+        notice->setWordWrap(true); notice->setMaximumWidth(480); form->addRow(notice);
+        auto number = [&](const QString &label, const QString &name, int low, int high, int value) {
+            auto *field = new QSpinBox(&editor); field->setRange(low,high); field->setValue(value);
+            field->setObjectName(name); form->addRow(label,field); return field;
+        };
+        const auto previous = inspection["raw_layout"].toObject();
+        auto *cylinders = number("Cylinders", "rawCylinders", 2,256,previous["cylinders"].toInt(40));
+        auto *heads = number("Heads", "rawHeads", 2,2,2);
+        auto *sectors = number("Sectors per track", "rawSectors", 1,256,previous["sectors_per_track"].toInt(18));
+        auto *bytes = number("Bytes per sector", "rawSectorBytes", 128,8192,previous["sector_size"].toInt(256));
+        auto *order = new QComboBox(&editor); order->setObjectName("rawSourceOrder");
+        order->addItem("Alternating sides (cylinder, then head)","alternating");
+        order->addItem("All of side 0, then all of side 1","side_major");
+        if(previous["source_order"] == "side_major") order->setCurrentIndex(1);
+        form->addRow("Track order in this RAW",order);
+        auto *expected = new QLabel(&editor); form->addRow("Expected size",expected);
+        auto *controls = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel,&editor);
+        controls->button(QDialogButtonBox::Ok)->setText("Test layouts"); form->addRow(controls);
+        auto update = [&] {
+            const qint64 capacity = qint64(cylinders->value())*heads->value()*sectors->value()*bytes->value();
+            const qint64 actual = QFileInfo(requestedImage).size();
+            expected->setText(QString("%1 bytes · image %2 bytes").arg(capacity).arg(actual));
+            controls->button(QDialogButtonBox::Ok)->setEnabled(capacity==actual && (bytes->value() & (bytes->value()-1))==0);
+        };
+        for(auto *field : {cylinders,heads,sectors,bytes}) connect(field,&QSpinBox::valueChanged,&editor,update);
+        connect(controls,&QDialogButtonBox::accepted,&editor,&QDialog::accept);
+        connect(controls,&QDialogButtonBox::rejected,&editor,&QDialog::reject); update();
+        if(editor.exec()!=QDialog::Accepted) return;
+        rawHypothesis={{"cylinders",cylinders->value()},{"heads",heads->value()},
+                       {"sectors_per_track",sectors->value()},{"sector_size",bytes->value()},
+                       {"source_order",order->currentData().toString()}};
+        dialog.done(2);
+    });
     auto *editFormats = new QPushButton("Disk Format Editor…");
     editFormats->setObjectName("formatPickerEditor");
     editFormats->setAutoDefault(false);
@@ -1308,7 +1356,9 @@ void Window::chooseFormat(const QJsonObject &inspection, bool switching) {
                 const auto candidate = candidates.at(index).toObject();
                 const auto evaluation = candidate["evaluation"].toObject();
                 const auto rank = evaluation["rank"].toArray();
-                lines << QString("Rank %1 of %2 plausible candidates.").arg(index + 1).arg(candidates.size());
+                if (evaluation["directory"].toObject()["entries"].toInt()==0)
+                    lines << "WEAK MATCH — EMPTY DIRECTORY. This does not identify the disk format or prove the disk is empty.";
+                else lines << QString("Candidate %1 of %2 · populated directory.").arg(index + 1).arg(candidates.size());
                 if (rank.size() >= 3 && candidates.size() > 1) {
                     const auto rankAt = [&candidates](int position) {
                         return candidates.at(position).toObject()["evaluation"].toObject()["rank"].toArray();
@@ -1324,9 +1374,9 @@ void Window::chooseFormat(const QJsonObject &inspection, bool switching) {
                             const auto otherId = candidates.at(other).toObject()["id"].toString();
                             QString reason;
                             if (rank.at(0) != compared.at(0))
-                                reason = "full extent ranks ahead of a short extent";
+                                reason = "a populated directory provides stronger evidence than an empty directory";
                             else if (rank.at(1) != compared.at(1))
-                                reason = "for short images, a populated directory ranks ahead of an empty directory";
+                                reason = "full extent ranks ahead of a short extent";
                             else if (rank.at(2) != compared.at(2))
                                 reason = "fewer missing bytes rank higher";
                             else if (rank != compared)
@@ -1373,7 +1423,8 @@ void Window::chooseFormat(const QJsonObject &inspection, bool switching) {
         const int mode = group->currentIndex();
         const auto rows = mode == 0 ? candidates : (mode == proposalsGroup ? proposals : catalogueRows);
         for (const auto &value : rows) {
-            const auto row = value.toObject();
+            auto row = value.toObject();
+            if (inspection["raw_layout"].isObject()) row["raw_layout"] = inspection["raw_layout"];
             const auto id = row["id"].toString();
             if (mode == 4 && !favorites.contains(id)) continue;
             const auto maker = row["manufacturer"].toString().isEmpty() ? QString("Unclassified") : row["manufacturer"].toString();
@@ -1422,7 +1473,12 @@ void Window::chooseFormat(const QJsonObject &inspection, bool switching) {
     });
     populate();
     const bool creating = std::exchange(newImagePicker, false);
-    if (dialog.exec() == QDialog::Accepted && list->currentItem() && group->currentIndex() != proposalsGroup) {
+    const int outcome = dialog.exec();
+    if (outcome==2) {
+        begin({{"op","inspect"},{"image",requestedImage},{"container","raw"},{"raw_layout",rawHypothesis}});
+        return;
+    }
+    if (outcome == QDialog::Accepted && list->currentItem() && group->currentIndex() != proposalsGroup) {
         if (creating) {
             newDefinition = list->currentItem()->data(Qt::UserRole).toJsonObject();
             auto options = initializeOptions(newDefinition["geometry"].toObject());
@@ -3537,6 +3593,7 @@ void Window::readReply() {
             showTeleDiskInspection(result["td0_inspection"].toObject(), inspectedHash);
             return;
         }
+        if (result["raw_layout"].isObject()) { chooseFormat(result,false); return; }
         const auto warning = result["sidecar_warning"].toString();
         if (!warning.isEmpty()) QMessageBox::warning(this, "Invalid image sidecar", warning);
         if (!requestedFormat.isEmpty()) {
@@ -3612,7 +3669,7 @@ void Window::readReply() {
             unpublished = true;
             dirty = true;
             container = "raw";
-            imageNote = "Decoded from TeleDisk. Save to publish this RAW working image.";
+            imageNote = result["raw_layout"].isObject() ? "RAW layout hypothesis applied. Save As preserves the original image." : "Decoded from TeleDisk. Save to publish this RAW working image.";
         }
         const auto definitionHash = result["definition_sha256"].toString();
         if (sideOriginal.isEmpty() && !unpublished && (operation != "change_format" || !dirty) && (retainSource || requestedFormat.isEmpty()) && !activeCatalogue.isEmpty() && hash.match(definitionHash).hasMatch()) {

@@ -449,7 +449,7 @@ def main():
         archive = session.get('archive_source')
         if archive and (destination.resolve() == archive.resolve()
                         or (destination.exists() and identity(destination.stat()) == session['archive_identity'])):
-            raise backend.Failure('invalid_destination', 'Choose a destination separate from the original TeleDisk archive.')
+            raise backend.Failure('invalid_destination', 'Choose a destination separate from the original source image.')
 
     def teledisk_inventory(data, directory):
         if data[:2] not in (b'TD', b'td'):
@@ -527,7 +527,21 @@ def main():
                          container, map_path, raw, encoded)
         return encoded
 
-    def stage_image(source, data, container, geometry, directory, *, proposed_profile=None, observations=None, interpretation=None):
+    def raw_layout_view(data, hypothesis, geometry, directory, raw, interpretation, details=None):
+        from raw_layout import layout_candidates
+        try:
+            candidates = layout_candidates(data,hypothesis,geometry)
+            chosen = select_side_order(candidates,raw.write_bytes,raw,directory,interpretation,geometry,
+                                       None,details)
+        except (ValueError, MappingError) as error:
+            raise backend.Failure('raw_layout',str(error)) from error
+        raw.write_bytes(chosen)
+        if details is not None:
+            details.update(kind='raw_layout_hypothesis',hypothesis=hypothesis,
+                           mapping_rule='raw_layout_trials',reordered=chosen != data)
+        return chosen
+
+    def stage_image(source, data, container, geometry, directory, *, proposed_profile=None, observations=None, interpretation=None, raw_layout=None):
         if container not in ('raw', 'dsk', *structured):
             raise backend.Failure('unsupported_container', 'Select RAW or standard CPCEMU DSK.')
         if data.startswith(b'EXTENDED CPC DSK File'):
@@ -548,7 +562,10 @@ def main():
             end = image.stat().st_size
         else:
             end = raw_extent(data, geometry, backend)
-            image.write_bytes(data)
+            if raw_layout:
+                raw_layout_view(data,raw_layout,geometry,directory,image,interpretation)
+            else:
+                image.write_bytes(data)
         return image, mapping, end
 
     class CandidateFailure(backend.Failure):
@@ -557,7 +574,7 @@ def main():
             self.evaluation = evaluation
 
     def evaluate_candidate(source, data, container, fmt, definition, geometry, directory, rid,
-                           *, inventory=None, detecting=False, proposed_profile=None):
+                           *, inventory=None, detecting=False, proposed_profile=None, raw_layout=None):
         """Stage one interpretation in scratch storage and probe its directory read-only."""
         if proposed_profile is None:proposed_profile=definition_layouts.get((fmt,catalogue.digest(definition)))
         raw = directory / 'candidate.raw'
@@ -602,7 +619,9 @@ def main():
                     layout['trailing_bytes'] = len(data) - end
                     if detecting:
                         raise backend.Failure('image_size', 'The RAW image exceeds the selected definition extent.')
-                if not raw.exists():
+                if raw_layout:
+                    raw_layout_view(data,raw_layout,geometry,directory,raw,(fmt,definition),layout)
+                else:
                     raw.write_bytes(data)
                 missing = max(0, end - len(data))
                 evidence = 'Exact RAW extent and readable directory'
@@ -638,10 +657,14 @@ def main():
                 evaluation['directory'] = dict(status='failed', code=error.code, message=error.message)
                 raise CandidateFailure(error, evaluation)
         evaluation['directory'] = dict(status='passed', entries=len(entries))
+        if not entries:
+            evidence = 'Weak match — empty directory; does not identify the format'
+        elif raw_layout:
+            evidence = 'Populated filesystem under RAW layout hypothesis · ' + layout['side_order']
         if missing:
             directory_evidence = 'populated directory' if entries else 'empty directory'
             evidence += f' ({missing:,} bytes short) and {directory_evidence}'
-        evaluation.update(evidence=evidence, rank=[int(bool(missing)), bool(missing and not entries), missing])
+        evaluation.update(evidence=evidence, rank=[int(not bool(entries)), int(bool(missing)), missing])
         return evaluation, probe['result'], mapping
 
     def consistency_evidence(raw, fmt, definition, directory):
@@ -1183,6 +1206,13 @@ def main():
                                           sector_count=len(inspected['records']), read_only=True))
                         respond(dict(v=1, id=rid, ok=True, result=result))
                         return
+                raw_hypothesis = request.get('raw_layout')
+                if raw_hypothesis is not None:
+                    from raw_layout import checked_layout
+                    if container != 'raw' or working:
+                        raise backend.Failure('raw_layout','RAW layout trials require an external RAW image.')
+                    try: raw_hypothesis=checked_layout(raw_hypothesis,len(data))
+                    except ValueError as error: raise backend.Failure('raw_layout',str(error)) from error
                 explicit = request.get('explicit_format')
                 if explicit and explicit not in definitions:
                     raise backend.Failure('unknown_format', f'{explicit} is absent from the selected catalogue.')
@@ -1194,7 +1224,7 @@ def main():
                     validate_catalogue(definitions)
                 with tempfile.TemporaryDirectory(prefix='cpmimage-inspect-') as temp:
                     directory = Path(temp)
-                    if not working and not request.get('explicit_format'):
+                    if not working and not request.get('explicit_format') and raw_hypothesis is None:
                         try:
                             selected = resolve_sidecar(source, directory)
                         except backend.Failure as error:
@@ -1216,7 +1246,7 @@ def main():
                         try:
                             evaluation, _, _ = evaluate_candidate(
                                 source, data, container, fmt, definition, geometry, directory, rid,
-                                inventory=inventory, detecting=True)
+                                inventory=inventory, detecting=True, raw_layout=raw_hypothesis)
                         except CandidateFailure as error:
                             rejected_count += 1
                             stage = 'layout' if error.evaluation['layout']['status'] == 'failed' else 'directory'
@@ -1238,12 +1268,12 @@ def main():
                         maker, model, family = metadata.get(fmt, ('', '', ''))
                         ranked.append((*evaluation['rank'], fmt, dict(id=fmt, manufacturer=maker,
                             model=model, family=family, evidence=evaluation['evidence'],
-                            definition_sha256=catalogue.digest(definition), evaluation=evaluation)))
+                            definition_sha256=catalogue.digest(definition), evaluation=evaluation, raw_layout=raw_hypothesis)))
                     candidates = [row for *_, row in sorted(ranked)]
                     if not candidates and not selected and not explicit:
                         proposed, tested, matches, proposal_note = propose_diskdefs(
                             source, data, container, directory, rid, inventory=inventory, working=working)
-                result = dict(container=container, source_sha256=fingerprint, candidates=candidates,
+                result = dict(container=container, source_sha256=fingerprint, candidates=candidates, raw_layout=raw_hypothesis,
                               rejected=rejected, rejected_count=rejected_count,
                               proposed=proposed, proposal_tested=tested, proposal_matches=matches,
                               proposal_note=proposal_note,
@@ -1897,6 +1927,13 @@ def main():
                     geometry = describe(fmt, definition, directory)
                 if request.get('definition_sha256', catalogue.digest(definition)) != catalogue.digest(definition):
                     raise backend.Failure('definition_changed', 'The disk definition changed. Select it again.')
+                raw_hypothesis = request.get('raw_layout')
+                if raw_hypothesis is not None and container != 'raw':
+                    raise backend.Failure('raw_layout','RAW hypotheses apply only to RAW images.')
+                if raw_hypothesis is not None:
+                    from raw_layout import checked_layout
+                    try: raw_hypothesis=checked_layout(raw_hypothesis,len(data))
+                    except ValueError as error: raise backend.Failure('raw_layout',str(error)) from error
                 observations = SourceTracks()
                 source_mapping = []
                 if importing_td0:
@@ -1908,7 +1945,7 @@ def main():
                     mapping, end = None, image.stat().st_size
                 else:
                     image, mapping, end = stage_image(source, data, container, geometry, directory,
-                                                      observations=observations, proposed_profile=definition_layouts.get((fmt,catalogue.digest(definition))), interpretation=(fmt,definition))
+                                                      observations=observations, proposed_profile=definition_layouts.get((fmt,catalogue.digest(definition))), interpretation=(fmt,definition), raw_layout=raw_hypothesis)
                 trimmed = image.stat().st_size < end
                 reply = adapter().request({
                     'v': 1, 'id': rid, 'op': 'list', 'image': str(image),
@@ -1960,10 +1997,13 @@ def main():
                     if 'archive_source' in previous:
                         session.update(archive_source=previous['archive_source'],
                                        archive_identity=previous['archive_identity'])
-                if importing_td0:
+                if importing_td0 or raw_hypothesis:
                     session.update(source=None, identity=None, original_container='raw', dirty=True,
                                    archive_source=source, archive_identity=source_identity)
-                    reply['result']['suggested_name'] = source.with_suffix('.raw').name
+                    reply['result']['suggested_name'] = (source.stem + '-interpreted.raw' if raw_hypothesis else source.with_suffix('.raw').name)
+                    if raw_hypothesis:
+                        reply['result']['raw_layout'] = raw_hypothesis
+                        reply['result']['interpretation_notice'] = 'RAW layout hypothesis applied to a private copy. Save As preserves the original.'
                 reply['result'].update(session=token, source_sha256=fingerprint, unused_tail_filled=trimmed,
                                        definition_sha256=catalogue.digest(definition),
                                        imd_timestamp=imd_header_timestamp(data) if container == 'imd' else '',
