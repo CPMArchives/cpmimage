@@ -325,6 +325,8 @@ Approved following review of Larry Kraemer’s workflow: prioritize broader veri
 
 ## Linked visual investigation — target v3.0, earlier delivery encouraged
 
+**Agreed workflow coverage (December 3):** Use Larry Kraemer’s image-based workflow as the design and long-term acceptance model, including independently implemented ANADISK-style analysis. Workbench should cover every applicable image-based step; examining a live CP/M system remains external. Build a worked-example coverage ledger and keep observations, hypotheses and verification distinct. See [the agreed workflow](design/DISK_INVESTIGATION_WORKFLOW.md). This direction does not expand 2.4 release gates or adopt the supplied proposal’s later version assignments.
+
 **Status:** Agreed December 2, 2026. Make visual disk investigation a central part of v3.0 alongside Recovery Projects. Ship independently useful views in earlier v2.x releases when their evidence, UI and platform tests are ready; the v3.0 target is not a reason to hold a completed view. These are planned features, not claims about the current release.
 
 **User outcome:** See what is on a disk, where it lives, and what might be wrong. Link the file list, filesystem allocation and physical sector evidence so selecting a file highlights its blocks and corresponding sectors; selecting a block or sector explains its ownership and recorded condition.
