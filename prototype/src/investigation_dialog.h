@@ -304,6 +304,10 @@ class InvestigationDialog : public QDialog {
                              evaluation["consistency"].toObject()["status"].toString() == "clean"
                                  ? "No filesystem inconsistencies found"
                                  : "Needs further review";
+                         if(row["origin"]=="near_match") {
+                             name += " (proposed)"; evidence=row["evidence"].toString();
+                             status=row["support"]=="ambiguous" ? "Alternative interpretation — review required" : "Files fully read — review required";
+                         }
                      }
                      if (view->currentData() == "tracks") {
                          auto address = row["address"].toArray();

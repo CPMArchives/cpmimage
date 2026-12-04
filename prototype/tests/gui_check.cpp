@@ -2654,6 +2654,47 @@ private slots:
         QVERIFY(!done.takeFirst().first().toBool());
     }
 
+    void nearMatchPickerRequiresReview() {
+        QTemporaryDir temp;const auto root=qEnvironmentVariable("CPMIMAGE_ROOT");
+        QFile defs(temp.filePath("diskdefs"));QVERIFY(defs.open(QIODevice::WriteOnly));
+        defs.write("diskdef unfamiliar-format\n seclen 128\n tracks 8\n sectrk 8\n blocksize 1024\n maxdir 32\n boottrk 3\n skew 1\n os 2.2\nend\n");defs.close();
+        QByteArray raw(8192,char(0xe5)),entry(32,char(0));entry.replace(1,11,"TEST    BIN");entry[15]=1;entry[16]=1;raw.replace(2048,32,entry);raw.replace(3072,128,QByteArray(128,'X'));
+        QFile source(temp.filePath("unknown.raw"));QVERIFY(source.open(QIODevice::WriteOnly));source.write(raw);source.close();
+        Window window(root,qEnvironmentVariable("CPMIMAGE_PYTHON","python3"),qEnvironmentVariable("CPMIMAGE_HELPER"),60000,2000,{},temp.filePath("settings.ini"));window.show();QSignalSpy done(&window,&Window::completed);
+        window.loadCatalogue(defs.fileName());QVERIFY(done.wait(30000));QVERIFY(done.takeFirst().first().toBool());
+        bool checked=false;QTimer poll;
+        connect(&poll,&QTimer::timeout,&window,[&]{
+            auto *dialog=qobject_cast<QDialog *>(QApplication::activeModalWidget());if(!dialog || dialog->windowTitle()!="Choose disk format")return;
+            poll.stop();const auto close=qScopeGuard([dialog]{dialog->reject();});
+            auto *list=dialog->findChild<QListWidget *>("formatPickerList");auto *review=dialog->findChild<QPushButton *>("formatPickerEditor");auto *buttons=dialog->findChild<QDialogButtonBox *>();
+            QVERIFY(list && list->count()>0 && review && buttons);QCOMPARE(review->text(),QString("Review Candidate…"));QVERIFY(review->isEnabled());QVERIFY(!buttons->button(QDialogButtonBox::Open)->isEnabled());checked=true;
+        });poll.start(20);window.inspectImage(source.fileName());QVERIFY(done.wait(60000));QVERIFY(checked);QVERIFY(!done.takeFirst().first().toBool());
+        QVERIFY(source.open(QIODevice::ReadOnly));QCOMPARE(source.readAll(),raw);
+    }
+
+    void scopedFilesystemViewDisablesWriting() {
+        QTemporaryDir temp;
+        const auto root=qEnvironmentVariable("CPMIMAGE_ROOT");
+        QFile fixture(root+"/fixtures/ibm3740-independent.raw");
+        QVERIFY(fixture.open(QIODevice::ReadOnly));const auto raw=fixture.readAll();
+        QByteArray image("IMD scoped read-only test\x1a");
+        for(int track=0;track<77;++track){
+            image.append(char(0));image.append(char(track));image.append(char(0));image.append(char(26));image.append(char(0));
+            for(int sector=1;sector<=26;++sector)image.append(char(sector));
+            for(int sector=0;sector<26;++sector){image.append(char(1));image.append(raw.mid(track*3328+sector*128,128));}
+        }
+        for(int value:{0,77,0,1,0,1,2,90})image.append(char(value));
+        QFile source(temp.filePath("extra.imd"));QVERIFY(source.open(QIODevice::WriteOnly));source.write(image);source.close();
+        Window window(root,qEnvironmentVariable("CPMIMAGE_PYTHON","python3"),qEnvironmentVariable("CPMIMAGE_HELPER"),60000,2000,{},temp.filePath("settings.ini"));
+        window.show();QSignalSpy done(&window,&Window::completed);
+        window.openImage(source.fileName(),"ibm-3740","imd");QVERIFY(done.wait(60000));QVERIFY(done.takeFirst().first().toBool());
+        QVERIFY(window.entryCount()>0);QVERIFY(window.windowTitle().contains("read-only"));
+        for(auto *menu:window.findChildren<QMenu *>())QMetaObject::invokeMethod(menu,"aboutToShow",Qt::DirectConnection);
+        for(auto *action:window.findChildren<QAction *>())
+            if(action->text()=="Save" || action->text()=="Save As…" || action->text()=="Delete…")QVERIFY(!action->isEnabled());
+        QVERIFY(source.open(QIODevice::ReadOnly));QCOMPARE(source.readAll(),image);QVERIFY(window.close());
+    }
+
     void formatPickerOffersDraftsForReview() {
         QTemporaryDir temp;
         QVERIFY(temp.isValid());

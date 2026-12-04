@@ -544,7 +544,7 @@ Window::Window(QString root, QString python, QString helper, int deadlineMs, int
     });
     auto *commentAction = editMenu->addAction("Edit IMD comment…");
     connect(editMenu, &QMenu::aboutToShow, this, [this, commentAction] {
-        commentAction->setEnabled(!busy && !session.isEmpty() && container == "imd");
+        commentAction->setEnabled(!busy && !session.isEmpty() && sideOriginal.isEmpty() && container == "imd");
     });
     connect(commentAction, &QAction::triggered, this, [this] {
         if (busy || session.isEmpty() || container != "imd") return;
@@ -1097,9 +1097,12 @@ void Window::registerWorkbenchDialog(QDialog *dialog) {
     if(reshow)dialog->show();
 }
 
-bool Window::showDiskFormatEditor(const QString &selectedFormat, const QString &draft, bool modeless, const QString &sourceOverride) {
+bool Window::showDiskFormatEditor(const QString &selectedFormat, const QString &draft, bool modeless, const QString &sourceOverride, const QJsonObject &rawHypothesis) {
     if (busy) return false;
-    auto *editor = new DiskFormatEditor([this](auto request, auto reply) {
+    const auto checkedPath=sourceOverride.isEmpty() ? (requestedImage.isEmpty() ? image : requestedImage) : sourceOverride;
+    auto *editor = new DiskFormatEditor([this,rawHypothesis,checkedPath](auto request, auto reply) {
+        if (!rawHypothesis.isEmpty() && request["op"] == "definition_check_image" && request["image"].toString()==checkedPath)
+            request["raw_layout"]=rawHypothesis;
         requestBrokerResult(std::move(request), std::move(reply));
     }, catalogueRows, sourceOverride.isEmpty() ? (requestedImage.isEmpty() ? image : requestedImage) : sourceOverride, selectedFormat, this);
     auto load = [this, editor, draft] {
@@ -1352,7 +1355,19 @@ void Window::chooseFormat(const QJsonObject &inspection, bool switching) {
         if (const auto *item = list->currentItem()) {
             const auto id = item->data(Qt::UserRole).toJsonObject()["id"].toString();
             const int index = candidatePositions.value(id, -1);
-            if (index >= 0) {
+            const auto selectedRow=item->data(Qt::UserRole).toJsonObject();
+            if (group->currentIndex()==proposalsGroup && selectedRow["origin"]=="near_match") {
+                lines << selectedRow["evidence"].toString();
+                const auto evaluation=selectedRow["evaluation"].toObject();
+                const auto verified=evaluation["file_verification"].toObject();
+                lines << QString("Complete extraction checked: %1 files, %2 bytes. File contents are readable under this interpretation; historical identity is unconfirmed.")
+                    .arg(verified["files"].toInt()).arg(verified["bytes"].toInteger());
+                const auto support=selectedRow["support"].toString();
+                lines << (support=="ambiguous" ? "Several alternatives passed. Review their differences; Workbench has not chosen between them." :
+                          support=="strongly_supported" ? "Strongly supported interpretation. Review before saving a format." :
+                          "Supported by the completed checks; the bounded investigation is incomplete.");
+                const auto details=FormatDiagnostics::describe(evaluation); if(!details.isEmpty())lines<<details;
+            } else if (index >= 0) {
                 const auto candidate = candidates.at(index).toObject();
                 const auto evaluation = candidate["evaluation"].toObject();
                 const auto rank = evaluation["rank"].toArray();
@@ -1396,10 +1411,13 @@ void Window::chooseFormat(const QJsonObject &inspection, bool switching) {
                 if (!detail.isEmpty()) lines << detail;
             }
         }
-        if (!findingsInvalidated && inspection["proposal_tested"].toInt() > 0)
-            lines << QString("No catalogue match for %1. %2 layouts passed the directory and consistency checks. Appearance here does not verify file contents. Select a layout and choose Review Candidate…")
+        if (!findingsInvalidated && inspection["proposal_tested"].toInt() > 0) {
+            if (inspection["near_match"].toObject()["tested"].toInt()>0)
+                lines << "Proposed changes have not been saved or applied. Choose Review Candidate… to inspect the generated definition and its layout notes.";
+            else lines << QString("No catalogue match for %1. %2 layouts passed the directory and consistency checks. Appearance here does not verify file contents. Select a layout and choose Review Candidate…")
                          .arg(QFileInfo(requestedImage.isEmpty() ? image : requestedImage).fileName())
                          .arg(inspection["proposal_matches"].toInt());
+        }
         if (!findingsInvalidated && !inspection["proposal_note"].toString().isEmpty())
             lines << inspection["proposal_note"].toString();
         if (rejectedCount > 0 && group->currentIndex() != proposalsGroup) {
@@ -1447,7 +1465,9 @@ void Window::chooseFormat(const QJsonObject &inspection, bool switching) {
         updateButtons();
         showFindings();
     };
-    group->setCurrentIndex(candidates.isEmpty() ? (proposals.isEmpty() ? 1 : proposalsGroup) : 0);
+    bool populatedCandidate=false;
+    for(const auto &value:candidates)if(value.toObject()["evaluation"].toObject()["directory"].toObject()["entries"].toInt()>0)populatedCandidate=true;
+    group->setCurrentIndex(!proposals.isEmpty() && !populatedCandidate ? proposalsGroup : candidates.isEmpty() ? 1 : 0);
     connect(group, &QComboBox::currentIndexChanged, &dialog, populate);
     connect(search, &QLineEdit::textChanged, &dialog, populate);
     connect(favorite, &QPushButton::clicked, &dialog, [&] {
@@ -1459,7 +1479,7 @@ void Window::chooseFormat(const QJsonObject &inspection, bool switching) {
     connect(editFormats, &QPushButton::clicked, &dialog, [&] {
         const auto row = list->currentItem() ? list->currentItem()->data(Qt::UserRole).toJsonObject() : QJsonObject();
         const auto draft = row["definition"].toString();
-        if (showDiskFormatEditor(draft.isEmpty() ? row["id"].toString() : QString(), draft)) {
+        if (showDiskFormatEditor(draft.isEmpty() ? row["id"].toString() : QString(), draft, false, {}, row["raw_layout"].toObject())) {
             findingsInvalidated = findingsInvalidated || !candidates.isEmpty() || rejectedCount > 0;
             candidates = {};
             proposals = {};
@@ -1590,7 +1610,7 @@ void Window::updateSelectionStatus() {
     const auto rows = table->selectionModel()->selectedRows();
     qint64 bytes = 0;
     for (const auto &row : rows) bytes += table->item(row.row(), 1)->data(Qt::DisplayRole).toLongLong();
-    status->setText((sideOriginal.isEmpty() ? QString() : QString("Read-only · %1 · Side %2 · Original unchanged · ").arg(QFileInfo(sideOriginal).fileName()).arg(sideNumber)) + QString("%1 · %2 of %3 files selected · %4 bytes")
+    status->setText((sideOriginal.isEmpty() ? QString() : (sideNumber<0 ? QString("Read-only filesystem view · %1 · Original unchanged · ").arg(QFileInfo(sideOriginal).fileName()) : QString("Read-only · %1 · Side %2 · Original unchanged · ").arg(QFileInfo(sideOriginal).fileName()).arg(sideNumber))) + QString("%1 · %2 of %3 files selected · %4 bytes")
         .arg(userAreas->currentRow() == 0 ? QString("All user areas") :
             QString("User area %1").arg(userAreas->currentItem()->data(Qt::UserRole).toInt()))
         .arg(rows.size()).arg(table->rowCount()).arg(bytes));
@@ -3668,6 +3688,10 @@ void Window::readReply() {
         imageGeometry = result["geometry"].toObject();
         imdComment = result["imd_comment"].toString();
         imdTimestamp = result["imd_timestamp"].toString();
+        if(result["read_only_view"].isObject()) {
+            sideOriginal=image;sideNumber=-1;
+            imageNote=result["interpretation_notice"].toString();
+        }
         if (result["suggested_name"].isString()) {
             const auto suggested = result["suggested_name"].toString();
             if (suggested.isEmpty() || suggested != QFileInfo(suggested).fileName() ||

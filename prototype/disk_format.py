@@ -87,6 +87,7 @@ def render_definition(record):
         except MappingError as error:
             raise DiskFormatError(str(error)) from error
     lines = [f'diskdef {identifier}']
+    lines.extend('# '+comment for comment in record.get('comments',[]))
 
     def emit(key, value):
         if isinstance(value, (int, float)):

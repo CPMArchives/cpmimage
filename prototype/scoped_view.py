@@ -1,0 +1,76 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Read-only filesystem regions; original capture bytes remain authoritative."""
+import hashlib
+
+
+def definition_for_view(text, tracks, offset):
+    lines=[]
+    for line in text.splitlines():
+        words=line.split('#',1)[0].split(';',1)[0].split()
+        if not words or words[0] in ('tracks','boottrk','bootsec','offset'):continue
+        if words[0]=='end':
+            lines += [f' tracks {tracks}',f' offset {offset}',' bootsec 0']
+        lines.append(' '.join(words))
+    return '\n'.join(lines)+'\n'
+
+
+def candidates(data,container,geometry,definition,recorded=None):
+    if geometry.get('offset') or geometry.get('boot_geometry'):return []
+    size,spt=geometry['sector_size'],geometry['sectors_per_track']
+    expected=geometry['tracks']*spt*size;boot_bytes=geometry['boot_sectors']*size
+    data_bytes=expected-boot_bytes
+    result=[]
+    if container=='raw':
+        # Catalogue-based filesystem boundaries, not inferred physical geometry.
+        if expected<len(data)<=expected+spt*size:
+            result.append(dict(payload=data[:expected],definition=definition,kind='extra_capture_tail',
+                retained_source_bytes=len(data),unmapped_tail_bytes=len(data)-expected,order='as_stored'))
+        prefix=len(data)-data_bytes
+        if 0<=prefix<boot_bytes and prefix%size==0 and data_bytes%(spt*size)==0:
+            result.append(dict(payload=data,definition=definition_for_view(definition,data_bytes//(spt*size),prefix),
+                kind='reserved_prefix_hypothesis',prefix_bytes=prefix,retained_source_bytes=len(data),order='as_stored'))
+        return result
+    if not recorded:return []
+    addresses=[(t['cylinder'],t['head']) for t in recorded]
+    if len(set(addresses))!=len(addresses):return []
+    heads=sorted({h for c,h in addresses});cylinders=sorted({c for c,h in addresses})
+    if heads not in ([0],[0,1]) or cylinders!=list(range(len(cylinders))):return []
+    # Extra captured tracks can lie beyond a complete, bounded filesystem region.
+    orders=[('alternating',sorted(recorded,key=lambda t:(t['cylinder'],t['head'])))]
+    if heads==[0,1]:orders.append(('side_major',sorted(recorded,key=lambda t:(t['head'],t['cylinder']))))
+    for order,tracks in orders:
+        first=tracks[0];count=len(first['ids'])
+        if first['size']==size and count and expected%(size*count)==0:
+            needed=expected//(size*count);selected=tracks[:needed];extra=tracks[needed:]
+            if extra and len(selected)==needed and all(t['size']==size and len(t['ids'])==count and t['ids']==first['ids'] for t in selected):
+                # Never skip a track inside the bounded prefix or include another side implicitly.
+                keys=[(t['cylinder'],t['head']) for t in selected]
+                if heads==[0]:complete=keys==[(c,0) for c in range(needed)]
+                else:
+                    extent=needed//2
+                    complete=needed%2==0 and set(keys)=={(c,h) for c in range(extent) for h in (0,1)}
+                if complete:
+                    result.append(dict(payload=b''.join(t['payload'] for t in selected),definition=definition,
+                        kind='extra_capture_tracks',unmapped_tracks=[dict(cylinder=t['cylinder'],head=t['head'],bytes=len(t['payload'])) for t in extra],
+                        retained_source_bytes=sum(len(t['payload']) for t in tracks),order=order))
+        # Skip a fully observed nonuniform boot prefix through a byte offset, without padding.
+        if not boot_bytes or data_bytes%(spt*size):continue
+        for index in range(1,min(9,len(tracks))):
+            tail=tracks[index:];prefix=tracks[:index]
+            if not tail:continue
+            ids=tail[0]['ids'];count=len(ids)
+            if any(t['size']!=size or t['ids']!=ids for t in tail):continue
+            if sum(len(t['payload']) for t in tail)!=data_bytes:continue
+            if all(t['size']==size and len(t['ids'])==count for t in prefix):continue
+            prefix_bytes=sum(len(t['payload']) for t in prefix)
+            if prefix_bytes>2*boot_bytes:continue
+            if heads==[0,1] and set(addresses)!={(c,h) for c in cylinders for h in heads}:continue
+            result.append(dict(payload=b''.join(t['payload'] for t in tracks),
+                definition=definition_for_view(definition,data_bytes//(spt*size),prefix_bytes),
+                kind='mixed_boot_prefix',prefix_bytes=prefix_bytes,retained_source_bytes=sum(len(t['payload']) for t in tracks),order=order))
+    # One identical byte interpretation needs no artificial side-order ambiguity.
+    unique={}
+    for row in result:
+        key=(hashlib.sha256(row['payload']).digest(),row['definition'])
+        if key not in unique:unique[key]=row
+    return list(unique.values())

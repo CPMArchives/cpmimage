@@ -97,6 +97,9 @@ end
 # Royal alphatronic
 # setfdprm /dev/fd1 dd ssize=256 cyl=40 sect=16 head=2
 diskdef alpha
+# Qualified alphacpm capture: 40 cylinders, 2 heads, 16 sectors/track, 256 bytes/sector; IDs 1..16.
+# LibDsk recording: MFM, 300 kbps. Tested RAW order: SIDES_ALT.
+# This definition counts both physical heads together as one logical track of 32 sectors.
   seclen 256
   tracks 40
   sectrk 32
@@ -260,6 +263,9 @@ end
 # Qualified against the Maslin eagle-pc capture. One reserved logical track;
 # structured-image side order is selected by filesystem evidence, not this name.
 diskdef eagle-pc-320
+# LibDsk observed Maslin capture: 40 cylinders, 2 heads, 8 sectors/track, 512 bytes/sector; IDs 1..8.
+# Recording: MFM, 250 kbps. Tested RAW order: SIDES_OUTOUT (all head 0, then all head 1).
+# Base preset ibm320 has SIDES_ALT defaults; these comments do not change or convert byte order.
    seclen 512
    tracks 80
    sectrk 8
@@ -568,6 +574,8 @@ end
 
 # Bondwell 12 and 14 disk images in IMD raw binary format
 diskdef bw12
+# Qualified bondwl12 capture: 40 cylinders, 1 head, 18 sectors/track, 256 bytes/sector; IDs 0..17.
+# LibDsk recording: MFM, 300 kbps; cylinder order ascending, sector slots by ID.
   seclen 256
   tracks 40
   sectrk 18
@@ -579,6 +587,8 @@ diskdef bw12
 end
 
 diskdef bw14
+# Qualified bondw14 capture: 40 cylinders, 2 heads, 18 sectors/track, 256 bytes/sector; IDs 0..17.
+# LibDsk recording: MFM, 300 kbps. Tested RAW order: SIDES_OUTOUT (head 0, then head 1).
   seclen 256
   tracks 80
   sectrk 18

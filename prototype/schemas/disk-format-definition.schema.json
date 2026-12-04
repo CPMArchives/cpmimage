@@ -45,6 +45,15 @@
     "definition": {
       "$ref": "#/$defs/definition"
     },
+    "comments": {
+      "type": "array",
+      "maxItems": 2048,
+      "items": {
+        "type": "string",
+        "maxLength": 252,
+        "pattern": "^[^\\r\\n\\u0000]*$"
+      }
+    },
     "import_source": {
       "type": "object",
       "additionalProperties": false,

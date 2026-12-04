@@ -1,0 +1,8 @@
+test_empty_and_ambiguous_interpretations_are_not_supported_proposals (__main__.NearMatchCheck.test_empty_and_ambiguous_interpretations_are_not_supported_proposals) ... ok
+test_generation_is_bounded_and_raw_geometry_is_not_invented (__main__.NearMatchCheck.test_generation_is_bounded_and_raw_geometry_is_not_invented) ... ok
+test_neighbour_is_proposed_with_files_verified_and_no_source_changes (__main__.NearMatchCheck.test_neighbour_is_proposed_with_files_verified_and_no_source_changes) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 9.071s
+
+OK

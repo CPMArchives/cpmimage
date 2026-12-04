@@ -12,6 +12,9 @@ The [standalone entry](eagle-pc-320.diskdefs) can be used as a small diskdefs ca
 
 ```text
 diskdef eagle-pc-320
+# LibDsk observed Maslin capture: 40 cylinders, 2 heads, 8 sectors/track, 512 bytes/sector; IDs 1..8.
+# Recording: MFM, 250 kbps. Tested RAW order: SIDES_OUTOUT (all head 0, then all head 1).
+# Base preset ibm320 has SIDES_ALT defaults; these comments do not change or convert byte order.
    seclen 512
    tracks 80
    sectrk 8

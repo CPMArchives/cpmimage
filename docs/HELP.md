@@ -152,3 +152,12 @@ Candidate rows with no files say **Weak match — empty directory**. Such a resu
 A diskdefs logical track need not equal one recorded physical track. For complete uniform two-head IMD/TD0 captures, Workbench also tests definitions that count both heads together as one logical track (twice the sectors per logical track). This does not change the recorded physical geometry or discard a head. A uniquely populated, structurally consistent interpretation remains required.
 
 The qualified Maslin `eagle-pc` capture uses **eagle-pc-320**, a 320 KiB filesystem variant with one reserved logical track and side-major interpretation. The generic **ibmpc-514ds** definition reserves two tracks and is retained separately. IMD/TD0 detection tests their recorded track orders; for the supplied alternating RAW derivative choose 40 cylinders, 2 heads, 8 sectors per track and 512 bytes per sector in Try RAW layouts, then open eagle-pc-320. The selected interpretation is supported by full-file extraction, not a filename-based machine identification.
+
+
+### 2.4 preview: qualified read-only filesystem views and near matches
+
+Some captures contain different boot/data track layouts or additional captured tracks. Workbench can offer a read-only filesystem view when the bounded data region passes structural checks and every listed file can be read completely. The original capture remains unchanged, including its boot prefix and extra records. Export files normally; editing and image saving are unavailable for these views. Inspect the original capture to see all recorded tracks.
+
+When known definitions do not provide a supported populated match, Workbench can test a bounded set of neighbouring definitions. Proposals explain the changed parameter, complete extraction results, ambiguity and work limits. Choose **Review Candidate…** to inspect and test the draft before saving a definition. No proposal is applied or saved automatically. Empty-directory matches remain weak evidence. RAW source-order trials still require an explicit geometry/source-order hypothesis.
+
+Supported LibDsk observations and qualified layout notes are retained as comments in reviewed definitions. A RAW hypothesis is labelled explicitly; comments do not reorder image bytes or establish historical machine identity.

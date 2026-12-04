@@ -1,0 +1,67 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+import sys,json,hashlib
+from pathlib import Path
+import unittest
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+import catalogue_check
+from near_match import variants,layout_comments
+from side_order_check import DEFINITION,capture
+from imd_inspection import decode_imd
+
+class NearMatchCheck(unittest.TestCase):
+    setUp=catalogue_check.CatalogueCheck.setUp
+    tearDown=catalogue_check.CatalogueCheck.tearDown
+    request=catalogue_check.CatalogueCheck.request
+    def result(self,op,**kw):
+        r=self.request(op,**kw);self.assertTrue(r['ok'],r);return r['result']
+    def test_neighbour_is_proposed_with_files_verified_and_no_source_changes(self):
+        path=self.directory/'unfamiliar.imd';path.write_bytes(capture('side_major'))
+        definitions=self.directory/'diskdefs';text=DEFINITION.replace('BOOT','3');definitions.write_text(text)
+        self.result('catalogue',path=str(definitions))
+        original=path.read_bytes()
+        result=self.result('inspect',image=str(path))
+        proposed=result['proposed'];self.assertTrue(proposed,result)
+        row=next(r for r in proposed if r['change']==dict(field='boot_sectors',before=24,after=16))
+        self.assertEqual(row['based_on'],['unfamiliar-format'])
+        self.assertEqual(row['evaluation']['file_verification']['status'],'complete')
+        self.assertEqual(row['evaluation']['file_verification']['files'],1)
+        self.assertEqual(row['evaluation']['layout']['side_order'],'side_major')
+        self.assertIn('SIDES_OUTOUT',row['definition']);self.assertIn('Recorded sector IDs: 9..16',row['definition'])
+        self.assertEqual(path.read_bytes(),original);self.assertEqual(definitions.read_text(),text)
+        self.assertFalse(path.with_name(path.name+'.mapping.json').exists());self.assertFalse(path.with_suffix('.FDF').exists())
+        # The draft can be reviewed/tested by the existing format editor API.
+        imported=self.result('definition_import',text=row['definition'])
+        checked=self.result('definition_check_image',record=imported['record'],image=str(path))
+        self.assertEqual(len(checked['entries']),1)
+        self.assertIn('SIDES_OUTOUT',checked['diskdefs'])
+        self.assertIn('Source SHA-256',checked['diskdefs'])
+        from disk_format import render_definition,DiskFormatError
+        bad=dict(imported['record'],comments=['unsafe\nend\ndiskdef injected'])
+        with self.assertRaises(DiskFormatError):render_definition(bad)
+        # The same near definition works with an explicit RAW source hypothesis.
+        inv=decode_imd(original);raw=self.directory/'unfamiliar.raw'
+        raw.write_bytes(b''.join(s['payload'] for t in inv['tracks'] for s in sorted(t['sectors'],key=lambda s:s['id'])))
+        h=dict(cylinders=4,heads=2,sectors_per_track=8,sector_size=128,source_order='alternating')
+        raw_result=self.result('inspect',image=str(raw),raw_layout=h)
+        raw_row=next(r for r in raw_result['proposed'] if r['change']['field']=='boot_sectors' and r['change']['after']==16)
+        self.assertIn('RAW geometry hypothesis (not observed)',raw_row['definition'])
+        imported=self.result('definition_import',text=raw_row['definition'])
+        checked=self.result('definition_check_image',record=imported['record'],image=str(raw),raw_layout=h)
+        self.assertEqual(len(checked['entries']),1)
+    def test_empty_and_ambiguous_interpretations_are_not_supported_proposals(self):
+        definitions=self.directory/'diskdefs';definitions.write_text(DEFINITION.replace('BOOT','3'))
+        self.result('catalogue',path=str(definitions))
+        path=self.directory/'empty.imd'
+        for empty,ambiguous in ((True,False),(False,True)):
+            path.write_bytes(capture('alternating',empty=empty,ambiguous=ambiguous))
+            result=self.result('inspect',image=str(path));self.assertFalse(result['proposed'],result)
+    def test_generation_is_bounded_and_raw_geometry_is_not_invented(self):
+        g=dict(sector_size=128,tracks=8,sectors_per_track=8,offset=0,boot_sectors=24,block_size=1024,directory_entries=32,skew=1,skew_table=[])
+        rows,limited=variants([('base',DEFINITION.replace('BOOT','3'),g)],raw_bytes=8192)
+        self.assertLessEqual(len(rows),96);self.assertFalse(limited)
+        self.assertEqual(variants([('base',DEFINITION.replace('BOOT','3'),g)],raw_bytes=8191)[0],[])
+        many=[(str(i),DEFINITION.replace('BOOT','3'),g) for i in range(100)]
+        self.assertTrue(variants(many,raw_bytes=8192)[1])
+        self.assertNotIn('cylinders',layout_comments())
+
+if __name__=='__main__':unittest.main()
