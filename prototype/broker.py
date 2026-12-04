@@ -662,6 +662,48 @@ def main():
             return result
         return None
 
+    extent_cache={}
+    def bounded_capture_extent(source,data,container,directory):
+        from capture_extent import unaddressed_tail
+        from collections import Counter
+        linked=None
+        if container=='raw':
+            linked=linked_raw_capture(source,data,directory)
+            if not linked:return None
+            tracks=linked['tracks']
+        elif container=='td0':
+            tracks=recovery_tracks(data,container,directory)
+        elif container=='imd':
+            # IMD cannot retain TD0's missing-ID bit. Require a byte- and
+            # address-matched original before using that lost distinction.
+            sibling=next((source.with_suffix(ext) for ext in ('.td0','.TD0') if source.with_suffix(ext).is_file()),None)
+            if sibling is None:return None
+            original=read_image(sibling)
+            key=(str(source),container,hashlib.sha256(data).digest(),hashlib.sha256(original).hexdigest())
+            if key in extent_cache:return extent_cache[key]
+            extent_cache.clear()
+            try:anchor=recovery_tracks(original,'td0',directory)
+            except (backend.Failure,ValueError) as error:
+                if getattr(error,'code',None)=='cancelled':raise
+                extent_cache[key]=None
+                return None
+            actual=recovery_tracks(data,'imd',directory)
+            def signature(values):
+                return Counter((t['cylinder'],t['head'],r['id'],r['size'],r['recorded_cylinder'],r['recorded_head'],r['payload'],r['payload_healthy']) for t in values for r in t['sectors'])
+            if (sorted((t['cylinder'],t['head'],len(t['sectors'])) for t in anchor)!=sorted((t['cylinder'],t['head'],len(t['sectors'])) for t in actual)
+                    or signature(anchor)!=signature(actual)):
+                extent_cache[key]=None
+                return None
+            tracks=anchor
+            linked=dict(path=str(sibling),container='td0',sha256=hashlib.sha256(original).hexdigest(),imd_sha256=hashlib.sha256(data).hexdigest())
+        else:return None
+        key=(str(source),container,hashlib.sha256(data).digest(),linked['sha256'] if linked else None)
+        if key in extent_cache:return extent_cache[key]
+        qualified=unaddressed_tail(tracks)
+        if qualified and linked:qualified['linked_capture']={k:v for k,v in linked.items() if k!='tracks'}
+        extent_cache.clear();extent_cache[key]=qualified
+        return qualified
+
     def evaluate_recovery(source,data,container,fmt,definition,geometry,directory,rid):
         if container not in ('td0','imd','raw'):return None
         linked=linked_raw_capture(source,data,directory) if container=='raw' else None
@@ -732,28 +774,35 @@ def main():
         empty_tail_cache.clear();empty_tail_cache[key]=qualified
         return qualified
 
-    def evaluate_scoped_view(source,data,container,fmt,definition,geometry,directory,rid,inventory=None):
+    def evaluate_scoped_view(source,data,container,fmt,definition,geometry,directory,rid,inventory=None,extent=None):
         from scoped_view import candidates
-        recorded=empty_tail_tracks(data,container,directory) if container in ('imd','td0') else None
-        empty_tail=recorded is not None
-        if not empty_tail:recorded=recorded_head_zero(data,container,directory) if container in ('imd','td0') else None
-        head_zero=not empty_tail and recorded is not None
-        if container=='imd' and not head_zero and not empty_tail:
-            inspect_imd(data) # No guessed addresses or unavailable/error payloads.
-            decoded=decode_imd(data)
-            recorded=[dict(cylinder=t['cylinder'],head=t['head'],size=t['size'],
-                ids=tuple(s['id'] for s in sorted(t['sectors'],key=lambda s:s['id'])),
-                payload=b''.join(s['payload'] for s in sorted(t['sectors'],key=lambda s:s['id']))) for t in decoded['tracks']]
-        elif container=='td0' and not head_zero and not empty_tail:
-            if inventory is None:inventory=teledisk_inventory(data,directory)
-            recorded=[]
-            for (c,h),parts in inventory.items():
-                sizes={len(p) for p in parts.values()}
-                if len(sizes)!=1:return None
-                recorded.append(dict(cylinder=c,head=h,size=sizes.pop(),ids=tuple(sorted(parts)),payload=b''.join(parts[sid] for sid in sorted(parts))))
-        if recorded and any(list(t['ids'])!=list(range(t['ids'][0],t['ids'][0]+len(t['ids']))) for t in recorded if t['ids']):return None
+        if extent:
+            from capture_extent import views
+            candidate_views=views(extent,geometry,definition)
+            for view in candidate_views:
+                if extent.get('linked_capture'):view['linked_capture']=extent['linked_capture']
+        else:
+            recorded=empty_tail_tracks(data,container,directory) if container in ('imd','td0') else None
+            empty_tail=recorded is not None
+            if not empty_tail:recorded=recorded_head_zero(data,container,directory) if container in ('imd','td0') else None
+            head_zero=not empty_tail and recorded is not None
+            if container=='imd' and not head_zero and not empty_tail:
+                inspect_imd(data) # No guessed addresses or unavailable/error payloads.
+                decoded=decode_imd(data)
+                recorded=[dict(cylinder=t['cylinder'],head=t['head'],size=t['size'],
+                    ids=tuple(s['id'] for s in sorted(t['sectors'],key=lambda s:s['id'])),
+                    payload=b''.join(s['payload'] for s in sorted(t['sectors'],key=lambda s:s['id']))) for t in decoded['tracks']]
+            elif container=='td0' and not head_zero and not empty_tail:
+                if inventory is None:inventory=teledisk_inventory(data,directory)
+                recorded=[]
+                for (c,h),parts in inventory.items():
+                    sizes={len(p) for p in parts.values()}
+                    if len(sizes)!=1:return None
+                    recorded.append(dict(cylinder=c,head=h,size=sizes.pop(),ids=tuple(sorted(parts)),payload=b''.join(parts[sid] for sid in sorted(parts))))
+            if recorded and any(list(t['ids'])!=list(range(t['ids'][0],t['ids'][0]+len(t['ids']))) for t in recorded if t['ids']):return None
+            candidate_views=candidates(data,container,geometry,definition,recorded,head_zero=head_zero)
         accepted=[]
-        for view in candidates(data,container,geometry,definition,recorded,head_zero=head_zero):
+        for view in candidate_views:
             try:
                 effective=describe(fmt,view['definition'],directory)
                 evaluation,listing,_=evaluate_candidate(source,view['payload'],'raw',fmt,view['definition'],effective,directory,rid,detecting=True,allow_scoped=False)
@@ -766,6 +815,8 @@ def main():
                 detail={key:value for key,value in view.items() if key not in ('payload','definition')}
                 evaluation['layout'].update(kind='read_only_filesystem_view',source_view=detail)
                 evaluation['evidence']='Read-only filesystem view · '+str(len(listing['entries']))+' files fully read · original capture unchanged'
+                if detail.get('kind')=='unaddressed_capture_tail':
+                    evaluation['evidence']+=' · '+str(len(detail['excluded_tracks']))+' trailing scan tracks excluded from this filesystem view; all original records retained'
                 accepted.append((view,evaluation,listing))
             except backend.Failure as error:
                 if error.code=='cancelled':raise
@@ -784,6 +835,10 @@ def main():
                            *, inventory=None, detecting=False, proposed_profile=None, raw_layout=None,allow_scoped=True):
         """Stage one interpretation in scratch storage and probe its directory read-only."""
         if allow_scoped and not raw_layout and container in ('imd','td0','raw'):
+            extent=bounded_capture_extent(source,data,container,directory)
+            if extent:
+                viewed=evaluate_scoped_view(source,data,container,fmt,definition,geometry,directory,rid,extent=extent)
+                if viewed:return viewed
             linked=linked_raw_capture(source,data,directory) if container=='raw' else None
             tracks=linked['tracks'] if linked else recovery_tracks(data,container,directory)
             uncertain=any(not t['sectors'] or len({row['id'] for row in t['sectors']})!=len(t['sectors']) or any(not row['healthy'] for row in t['sectors']) for t in tracks)
@@ -1295,6 +1350,10 @@ def main():
             op = request.get('op')
             if session and session.get('read_only') and op in ('edit', 'systems_import', 'imd_comment', 'save_plan', 'save', 'format_image', 'filesystem_repair'):
                 raise backend.Failure('read_only', 'This filesystem view is open for read-only browsing. The original image is unchanged.')
+            linked=session.get('linked_capture') if session else None
+            if linked and op in ('export','preview','systems_export','source_metadata','capture_inspector'):
+                if not Path(linked['path']).is_file() or hashlib.sha256(read_image(Path(linked['path']))).hexdigest()!=linked['sha256']:
+                    raise backend.Failure('source_changed','The linked capture changed. Open the image again.')
             if session and session.get('recovery'):
                 recovery=session['recovery']
                 if op in ('export','preview') and (not isinstance(request.get('name'),str) or request['name'].upper() not in recovery['exports']):
@@ -2373,6 +2432,14 @@ def main():
                         reply['result']['interpretation_notice'] = 'RAW layout hypothesis applied to a private copy. Save As preserves the original.'
                 if scoped:
                     reply['result'].update(read_only_view=preflight['layout']['source_view'],interpretation_notice=preflight['evidence'])
+                    linked=preflight['layout']['source_view'].get('linked_capture')
+                    if linked:
+                        session['linked_capture']=linked
+                        if container=='raw':
+                            session['archive_source']=Path(linked['path'])
+                            session['archive_identity']=identity(Path(linked['path']).stat())
+                            provenance.update(name=Path(linked['path']).name,container=linked['container'],sha256=linked['sha256'],linked_raw=dict(name=source.name,sha256=fingerprint))
+                            session['source_metadata']=(provenance,observations)
                     if preflight.get('recovery_exports') is not None:
                         session['recovery']=dict(exports=preflight['recovery_exports'],report=preflight['layout']['source_view'])
                         linked=session['recovery']['report'].get('linked_capture')

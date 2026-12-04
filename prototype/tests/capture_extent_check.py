@@ -1,0 +1,91 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""No source records may disappear when qualifying a read-only disk region."""
+import copy
+import hashlib
+import struct
+import unittest
+from pathlib import Path
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from capture_extent import unaddressed_tail, views
+import catalogue_check
+from teledisk_check import td0_crc
+
+
+class ExtentEvidenceCheck(unittest.TestCase):
+    def records(self):
+        tracks=[]
+        for c in range(2):
+            for h in (0,1):
+                tracks.append(dict(cylinder=c,head=h,sectors=[dict(id=h*2+i,size=128,payload=bytes([c*4+h*2+i])*128,identified=True,payload_healthy=True,recorded_cylinder=c,recorded_head=0) for i in range(2)]))
+        for h in (0,1):tracks.append(dict(cylinder=2,head=h,sectors=[dict(id=100,size=128,payload=b'Z'*128,identified=False,payload_healthy=True,recorded_cylinder=1,recorded_head=0)]))
+        return tracks
+
+    def test_complete_head_zero_region_is_selected_without_rewriting_records(self):
+        source=self.records();before=copy.deepcopy(source);qualified=unaddressed_tail(source)
+        self.assertIsNotNone(qualified);self.assertEqual(len(qualified['excluded_tracks']),2)
+        g=dict(tracks=4,sector_size=128,sectors_per_track=2,offset=0)
+        choices=views(qualified,g,'definition');self.assertEqual(len(choices),2)
+        self.assertTrue(all(len(v['payload'])==1024 for v in choices));self.assertEqual(source,before)
+        self.assertEqual(views(qualified,dict(g,tracks=5),'definition'),[])
+
+    def test_internal_errors_and_unproved_tail_records_are_rejected(self):
+        for edit in ('payload','identified_tail','wrong_tail_address','gap','conflicting_id','too_many'):
+            with self.subTest(edit=edit):
+                tracks=self.records()
+                if edit=='payload':tracks[0]['sectors'][0]['payload_healthy']=False
+                if edit=='identified_tail':tracks[-1]['sectors'][0]['identified']=True
+                if edit=='wrong_tail_address':tracks[-1]['sectors'][0]['recorded_cylinder']=0
+                if edit=='gap':tracks.pop(1)
+                if edit=='conflicting_id':tracks[1]['sectors'][1]['id']=tracks[1]['sectors'][0]['id']
+                if edit=='too_many':
+                    for c in range(3,7):
+                        for h in (0,1):tracks.append(dict(copy.deepcopy(tracks[-1]),cylinder=c,head=h))
+                self.assertIsNone(unaddressed_tail(tracks))
+
+
+class ExtentBrokerCheck(unittest.TestCase):
+    setUp=catalogue_check.CatalogueCheck.setUp
+    tearDown=catalogue_check.CatalogueCheck.tearDown
+    request=catalogue_check.CatalogueCheck.request
+
+    def result(self,op,**kw):
+        r=self.request(op,**kw);self.assertTrue(r['ok'],r);return r['result']
+
+    def captures(self):
+        raw=self.image.read_bytes();header=b'TD'+bytes((0,0,21,0,1,0,0,1));td=bytearray(header+struct.pack('<H',td0_crc(header)));imd=bytearray(b'IMD tail sample regression\x1a')
+        for c in range(79):
+            rows=[(sid,c,raw[c*3328+(sid-1)*128:c*3328+sid*128],0) for sid in range(1,27)] if c<77 else [(100,76,b'Z'*128,64)]
+            track=bytes((len(rows),c,0));td.extend(track+bytes((td0_crc(track)&255,)))
+            imd.extend(bytes((2,c,0x80 if c>=77 else 0,len(rows),0))+bytes(r[0] for r in rows))
+            if c>=77:imd.extend(bytes(r[1] for r in rows))
+            for sid,ic,payload,flags in rows:
+                td.extend(bytes((ic,0,sid,0,flags,td0_crc(payload)&255))+struct.pack('<H',129)+b'\0'+payload);imd.extend(b'\1'+payload)
+        td.extend(b'\xff');source=self.directory/'samples.td0';source.write_bytes(td);source.with_suffix('.imd').write_bytes(imd);source.with_suffix('.raw').write_bytes(raw+b'Z'*256)
+        return source
+
+    def test_all_three_views_export_original_files_and_preserve_source_inspection(self):
+        definitions=self.directory/'only.diskdefs';definitions.write_text(catalogue_check.CUSTOM.replace('custom-3740','ibm-3740'));self.result('catalogue',path=str(definitions))
+        base=self.result('open',image=str(self.image),format='ibm-3740',container='raw');expected={}
+        for entry in base['entries']:
+            out=self.directory/('expected-'+entry['name']);self.result('export',session=base['session'],name=entry['name'],destination=str(out));expected[entry['name']]=out.read_bytes()
+        source=self.captures();original={ext:source.with_suffix('.'+ext).read_bytes() for ext in ('td0','imd','raw')}
+        for ext in original:
+            with self.subTest(ext=ext):
+                path=source.with_suffix('.'+ext);inspected=self.result('inspect',image=str(path));self.assertEqual([r['id'] for r in inspected['candidates']],['ibm-3740'])
+                opened=self.result('open',image=str(path),format='ibm-3740',container=ext);view=opened['read_only_view'];self.assertEqual(view['kind'],'unaddressed_capture_tail');self.assertEqual(len(view['excluded_tracks']),2)
+                for name,data in expected.items():
+                    out=self.directory/(ext+'-'+name);self.result('export',session=opened['session'],name=name,destination=str(out));self.assertEqual(out.read_bytes(),data)
+                boot=self.directory/(ext+'-boot');self.result('systems_export',session=opened['session'],path=str(boot));self.assertEqual(boot.read_bytes(),self.image.read_bytes()[:6656])
+                metadata=self.result('source_metadata',session=opened['session'],track=[78,0]);self.assertEqual(metadata['sectors'][0]['id'],100)
+                self.assertEqual(self.request('save_plan',session=opened['session'],destination=str(self.directory/'unsafe.raw'))['error'],'read_only')
+                self.assertEqual(path.read_bytes(),original[ext])
+                if ext!='td0':
+                    source.write_bytes(b'changed linked archive');out=self.directory/(ext+'-refused');reply=self.request('export',session=opened['session'],name='00BINARY.BIN',destination=str(out));self.assertEqual(reply['error'],'source_changed');self.assertFalse(out.exists());source.write_bytes(original['td0'])
+        # Matching filenames cannot authorize altered recorded addresses.
+        altered=bytearray(original['imd']);altered[-1]^=1;source.with_suffix('.imd').write_bytes(altered)
+        result=self.result('inspect',image=str(source.with_suffix('.imd')))
+        self.assertFalse(any(r['evaluation']['layout'].get('source_view',{}).get('kind')=='unaddressed_capture_tail' for r in result['candidates']))
+
+
+if __name__=='__main__':unittest.main()

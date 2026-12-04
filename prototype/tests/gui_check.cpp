@@ -2863,6 +2863,30 @@ private slots:
         QVERIFY(source.open(QIODevice::ReadOnly));QCOMPARE(source.readAll(),raw);
     }
 
+    void unaddressedTailCaptureReads_data() {
+        QTest::addColumn<QString>("type");
+        for(const auto &type:{QString("td0"),QString("imd"),QString("raw")})QTest::newRow(qPrintable(type))<<type;
+    }
+    void unaddressedTailCaptureReads() {
+        QFETCH(QString,type);
+        const auto source=qEnvironmentVariable("CPMWB_TAIL_SOURCE");
+        const auto manifest=qEnvironmentVariable("CPMWB_TAIL_PROOF");
+        if(source.isEmpty() || manifest.isEmpty())QSKIP("Qualified historical tail capture not configured");
+        QFile proofFile(manifest);QVERIFY(proofFile.open(QIODevice::ReadOnly));QJsonObject proof;
+        for(const auto &value:QJsonDocument::fromJson(proofFile.readAll()).array())if(value.toObject()["name"]==QFileInfo(source).completeBaseName())proof=value.toObject();
+        QVERIFY(!proof.isEmpty());const auto path=QFileInfo(source).path()+"/"+QFileInfo(source).completeBaseName()+"."+type;
+        QFile original(path);QVERIFY(original.open(QIODevice::ReadOnly));const auto before=original.readAll();original.close();QTemporaryDir temp;
+        Window window(qEnvironmentVariable("CPMIMAGE_ROOT"),qEnvironmentVariable("CPMIMAGE_PYTHON","python3"),qEnvironmentVariable("CPMIMAGE_HELPER"),60000,2000,{},temp.filePath("settings.ini"),temp.filePath("formats"));
+        window.show();QSignalSpy done(&window,&Window::completed);QTimer poll;bool chose=false;
+        connect(&poll,&QTimer::timeout,&window,[&]{auto *dialog=qobject_cast<QDialog *>(QApplication::activeModalWidget());if(!dialog || dialog->windowTitle()!="Choose disk format")return;auto *list=dialog->findChild<QListWidget *>("formatPickerList");if(!list)return;
+            for(int i=0;i<list->count();++i)if(list->item(i)->data(Qt::UserRole).toJsonObject()["id"]==proof["format"]){list->setCurrentRow(i);chose=true;poll.stop();dialog->accept();return;}
+        });poll.start(20);window.inspectImage(path);QVERIFY(done.wait(60000));poll.stop();QVERIFY(chose);QVERIFY2(done.takeFirst().first().toBool(),qPrintable(window.lastError()));
+        QVERIFY(window.windowTitle().contains("read-only"));QVERIFY(!window.findChild<QPushButton *>("toolbarSave")->isEnabled());window.findChild<QListWidget *>("userAreas")->setCurrentRow(0);QCOMPARE(window.entryCount(),proof["files"].toInt());
+        auto *table=window.findChild<QTableWidget *>("fileList");QVERIFY(table);int selected=-1;for(int row=0;row<table->rowCount();++row)if(table->item(row,0)->data(Qt::UserRole).toString()==proof["gui_file"].toString())selected=row;QVERIFY(selected>=0);
+        window.selectEntry(selected);window.exportFile(temp.filePath("verified.bin"));QVERIFY(done.wait(15000));QVERIFY(done.takeFirst().first().toBool());QFile exported(temp.filePath("verified.bin"));QVERIFY(exported.open(QIODevice::ReadOnly));QCOMPARE(QCryptographicHash::hash(exported.readAll(),QCryptographicHash::Sha256).toHex(),proof["gui_sha256"].toString().toLatin1());
+        QVERIFY(original.open(QIODevice::ReadOnly));QCOMPARE(original.readAll(),before);
+    }
+
     void scopedFilesystemViewDisablesWriting() {
         QTemporaryDir temp;
         const auto root=qEnvironmentVariable("CPMIMAGE_ROOT");

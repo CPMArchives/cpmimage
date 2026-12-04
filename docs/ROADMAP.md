@@ -413,3 +413,14 @@ Locally qualified format additions intended for eventual contribution are indexe
 ## Candidate capture qualification — December 4, 2026
 
 Delivered bounded single-head terminal-repeat handling and byte-proven RAW/sibling capture linkage for conservative intact-file recovery. Original observations and source hashes remain available. See validation/v2.4-candidates. This does not establish missing boot bytes. Multihead sparse recovery and incomplete-directory reconstruction remain future work; neither is inferred from this qualification.
+
+## Recognition corpus audit — December 4, 2026
+
+Use the 195-image unresolved cohort as a measured recognition regression corpus.
+The first general fix supports bounded unaddressed scan tails as read-only
+filesystem views; ten images pass full independent extraction in all three
+containers. See validation/v2.4-recognition. Continue with address conventions,
+mixed boot/data geometry, catalogue/skew coverage, per-file and boot-region
+error coverage, and parser/converter failures. Separate verification-harness
+limitations and non-CP/M archives from actual reader defects. Preserve baseline
+results so improvements are measured rather than inferred from batch totals.
