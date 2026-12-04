@@ -2654,6 +2654,18 @@ private slots:
         QVERIFY(!done.takeFirst().first().toBool());
     }
 
+    void morrowRawAmbiguityStillAllowsVerifiedChoice() {
+        const auto path=qEnvironmentVariable("CPMWB_MORROW_RAW");if(path.isEmpty())QSKIP("Morrow historical capture not configured");QTemporaryDir temp;
+        Window window(qEnvironmentVariable("CPMIMAGE_ROOT"),qEnvironmentVariable("CPMIMAGE_PYTHON","python3"),qEnvironmentVariable("CPMIMAGE_HELPER"),30000,2000,{},temp.filePath("settings.ini"));window.show();QSignalSpy done(&window,&Window::completed);QTimer poll;bool reviewed=false;
+        connect(&poll,&QTimer::timeout,&window,[&]{
+            auto *dialog=qobject_cast<QDialog *>(QApplication::activeModalWidget());if(!dialog || dialog->windowTitle()!="Choose disk format")return;
+            auto *list=dialog->findChild<QListWidget *>("formatPickerList");if(!list)return;bool warning=false;for(auto *label:dialog->findChildren<QLabel *>())if(label->text().contains("first row is not an identification"))warning=true;
+            if(!warning){poll.stop();dialog->reject();return;}
+            for(int i=0;i<list->count();++i)if(list->item(i)->data(Qt::UserRole).toJsonObject()["id"]=="mordsdd") {list->setCurrentRow(i);reviewed=true;poll.stop();dialog->accept();return;}
+        });poll.start(20);window.inspectImage(path);QVERIFY(done.wait(30000));poll.stop();QVERIFY(reviewed);QVERIFY2(done.takeFirst().first().toBool(),qPrintable(window.lastError()));QCOMPARE(window.entryCount(),36);
+        auto *files=window.findChild<QTableWidget *>("fileList");QVERIFY(files);int dump=-1;for(int row=0;row<files->rowCount();++row)if(files->item(row,0)->text()=="DUMP.COM")dump=row;QVERIFY(dump>=0);window.selectEntry(dump);window.exportFile(temp.filePath("DUMP.COM"));QVERIFY(done.wait(15000));QVERIFY(done.takeFirst().first().toBool());QFile result(temp.filePath("DUMP.COM"));QVERIFY(result.open(QIODevice::ReadOnly));QCOMPARE(QCryptographicHash::hash(result.readAll(),QCryptographicHash::Sha256).toHex(),QByteArray("9a99911c0fe0aaec22fdec61b1b2b03dd012ea12d20cc17f21c6f6d9c5399fe3"));
+    }
+
     void unmatchedLobo3DetectionReturnsBeforeDeadline() {
         const auto path=qEnvironmentVariable("CPMWB_LCPM30A_TD0");if(path.isEmpty())QSKIP("Lobo CP/M 3 capture not configured");
         QTemporaryDir temp;Window window(qEnvironmentVariable("CPMIMAGE_ROOT"),qEnvironmentVariable("CPMIMAGE_PYTHON","python3"),qEnvironmentVariable("CPMIMAGE_HELPER"),30000,2000,{},temp.filePath("settings.ini"));window.show();QSignalSpy done(&window,&Window::completed);bool chose=false;QTimer poll;

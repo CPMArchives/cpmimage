@@ -164,3 +164,6 @@ Supported LibDsk observations and qualified layout notes are retained as comment
 
 
 A bounded extra-track filesystem view may exclude at most two additional physical tracks. Excluding a substantial part of a capture is not accepted as a whole-image format match. Such cases need further investigation. If only empty-directory interpretations exist, the chooser explicitly reports **Format not identified**; an empty listing does not prove an empty disk.
+
+
+When RAW bytes support multiple populated filesystem interpretations, the chooser reports **Format ambiguous**. Candidate order is not a machine identification. Several definitions may list the same filenames but interpret file bytes differently; use supplied format provenance, file/reference comparisons and explicit layout evidence before choosing. For the qualified momd3r23 capture, choose mordsdd (search by name); the first alphabetic candidate is not the correct content interpretation.

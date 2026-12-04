@@ -867,6 +867,11 @@ end
 # Entry derived from above data
 # Test OK - image siae = 409600, from Dave Dunfield
 diskdef mordsdd
+# Qualified momd3r23 capture: 40 cylinders, 2 heads, 5 x 1024-byte sectors/track.
+# LibDsk observed sector IDs: 1..5; MFM, 250 kbps. Logical order: SIDES_ALT.
+# Filesystem skew 3 is required after ascending recorded-ID normalization.
+# Same RAW extent and readable directory under other definitions do not verify file data.
+# No standard LibDsk preset assigned: Ampro presets with this capacity differ physically.
   seclen 1024
   tracks 80
   sectrk 5

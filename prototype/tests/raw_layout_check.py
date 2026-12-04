@@ -14,6 +14,13 @@ class RawLayoutCheck(side_order_check.SideOrderCheck):
     test_machine_independent_orders_and_ambiguous_empty_rejection = None
     test_failed_format_change_keeps_unsaved_work_and_session = None
 
+    def test_multiple_populated_raw_interpretations_are_not_an_identification(self):
+        definitions=self.directory/'diskdefs';definitions.write_text(DEFINITION.replace('BOOT','2')+DEFINITION.replace('unfamiliar-format','same-geometry-alias').replace('BOOT','2'))
+        self.result('catalogue',path=str(definitions))
+        path=self.directory/'ambiguous.raw';inv=decode_imd(capture('alternating'));path.write_bytes(b''.join(s['payload'] for t in inv['tracks'] for s in sorted(t['sectors'],key=lambda s:s['id'])))
+        report=self.result('inspect',image=str(path));self.assertEqual(len(report['candidates']),2)
+        self.assertIn('Format ambiguous',report['detection_warning']);self.assertIn('first row is not an identification',report['detection_warning'])
+
     def test_empty_only_results_explicitly_leave_format_unidentified(self):
         definitions=self.directory/'diskdefs';definitions.write_text(DEFINITION.replace('BOOT','2'))
         self.result('catalogue',path=str(definitions))
