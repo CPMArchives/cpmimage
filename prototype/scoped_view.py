@@ -9,12 +9,12 @@ def definition_for_view(text, tracks, offset):
         words=line.split('#',1)[0].split(';',1)[0].split()
         if not words or words[0] in ('tracks','boottrk','bootsec','offset'):continue
         if words[0]=='end':
-            lines += [f' tracks {tracks}',f' offset {offset}',' bootsec 0']
+            lines += [f' tracks {tracks}',f' offset {offset}',' boottrk 0']
         lines.append(' '.join(words))
     return '\n'.join(lines)+'\n'
 
 
-def candidates(data,container,geometry,definition,recorded=None,head_zero=False):
+def candidates(data,container,geometry,definition,recorded=None,head_zero=False,observed_mixed=False):
     if geometry.get('boot_geometry'):return []
     if geometry.get('offset'):
         # A cpmtools RAW definition may locate a fully recorded mixed boot
@@ -47,9 +47,11 @@ def candidates(data,container,geometry,definition,recorded=None,head_zero=False)
             result.append(dict(payload=data[:expected],definition=definition,kind='extra_capture_tail',
                 retained_source_bytes=len(data),unmapped_tail_bytes=len(data)-expected,order='as_stored'))
         prefix=len(data)-data_bytes
-        if 0<=prefix<boot_bytes and prefix%size==0 and data_bytes%(spt*size)==0:
+        observed=bool(isinstance(observed_mixed,dict) and prefix in observed_mixed['prefix_boundaries']
+                      and size==observed_mixed['shape'][2] and spt%observed_mixed['shape'][1]==0)
+        if 0<=prefix and (prefix<boot_bytes or observed and prefix==boot_bytes) and (prefix%size==0 or observed) and data_bytes%(spt*size)==0:
             result.append(dict(payload=data,definition=definition_for_view(definition,data_bytes//(spt*size),prefix),
-                kind='reserved_prefix_hypothesis',prefix_bytes=prefix,retained_source_bytes=len(data),order='as_stored'))
+                kind='mixed_boot_prefix' if observed else 'reserved_prefix_hypothesis',prefix_bytes=prefix,retained_source_bytes=len(data),order='as_stored'))
         return result
     if not recorded:return []
     if head_zero:

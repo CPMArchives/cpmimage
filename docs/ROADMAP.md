@@ -431,3 +431,11 @@ Use that evidence for bounded neighbouring-definition searches. Preserve
 competing file manifests when clean candidates disagree; do not promote them
 to new named formats automatically. Report newly readable disks separately
 from new definitions and verification-procedure corrections.
+
+Mixed boot/data recognition follow-up: feed a fully recorded, bounded
+nonuniform boot prefix into neighbouring-definition search; carry the effective
+byte offset and filesystem extent through extraction and review. RAW may use
+sibling evidence only after complete payload matching and exact physical-track
+boundary checks. Keep generated zero-boot definitions portable to stock
+cpmtools by emitting boottrk 0. The ALSPA and Xerox capture additions are
+tracked for eventual upstream review; no submission is automatic.

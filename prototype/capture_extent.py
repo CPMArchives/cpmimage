@@ -96,3 +96,28 @@ def views(extent, geometry, definition):
                            retained_source_bytes=extent['retained_source_bytes'],
                            address_convention=extent['address_convention']))
     return result
+
+
+def mixed_boot_shape(tracks):
+    """Bounded observed boot prefix followed by a uniform, fully recorded body.
+
+    Returns a search constraint, never a filesystem definition or repaired image.
+    """
+    if not tracks or len(tracks)>512:return None
+    ordered=sorted(tracks,key=lambda t:(t['cylinder'],t['head']))
+    addresses={(t['cylinder'],t['head']) for t in ordered}
+    heads=sorted({h for c,h in addresses});cylinders=sorted({c for c,h in addresses})
+    if (heads not in ([0],[0,1]) or cylinders!=list(range(len(cylinders)))
+            or len(addresses)!=len(tracks) or addresses!={(c,h) for c in cylinders for h in heads}):return None
+    shapes=[]
+    for t in ordered:
+        rows=t['sectors']
+        if not rows or any(not s['healthy'] or len(s['payload'])!=s['size'] for s in rows):return None
+        sizes={s['size'] for s in rows};ids=sorted(s['id'] for s in rows)
+        if len(sizes)!=1 or ids!=list(range(ids[0],ids[0]+len(ids))):return None
+        shapes.append((sizes.pop(),tuple(ids)))
+    tail=shapes[-1];boundary=next((i for i in range(len(shapes)) if all(shape==tail for shape in shapes[i:])),len(shapes))
+    if not 1<=boundary<=8 or len(ordered)-boundary<8:return None
+    return dict(shape=(len(ordered),len(tail[1]),tail[0]),prefix_tracks=boundary,
+                prefix_bytes=sum(s['size'] for t in ordered[:boundary] for s in t['sectors']),
+                prefix_boundaries=[sum(s['size'] for t in ordered[:i] for s in t['sectors']) for i in range(boundary,min(8,len(ordered)-1)+1)])

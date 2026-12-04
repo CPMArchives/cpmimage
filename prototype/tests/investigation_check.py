@@ -67,6 +67,8 @@ class InvestigationCheck(unittest.TestCase):
             with self.assertRaises(ValueError):checked_known(known)
         self.assertEqual(proposals({}),[])
         self.assertLessEqual(len(proposals(dict(tracks=40,sector_size=512,sectors_per_track=9))),81)
+        zero=proposals(dict(tracks=40,sector_size=512,sectors_per_track=9,boot_sectors=0))
+        self.assertTrue(zero);self.assertTrue(all(' boottrk 0\n' in definition and ' bootsec 0\n' not in definition for _,definition in zero))
         self.assertFalse(self.request('investigate',image=str(self.image),known={'tracks':True})['ok'])
         info=self.result('investigate',image=str(self.image),known={'tracks':1})
         self.assertIn('file length',info['observations']['geometry_status'])

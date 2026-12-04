@@ -1,4 +1,6 @@
 {
+  "alspa-acidos": ["ALSPA", "ACIDOS single-sided 8-inch capture", "CP/M"],
+  "xerox820ii-ssdd": ["Xerox", "820-II single-sided 5.25-inch capture", "Standard CP/M"],
   "amp1": ["Ampro", "Little Board", "Standard CP/M"],
   "trs5": ["Tandy", "TRS-80 Model II Lifeboat CP/M", "Standard CP/M"],
   "compupro-ssdd-256": ["CompuPro", "CP/M-80 UniForm 11-B", "Standard CP/M"],

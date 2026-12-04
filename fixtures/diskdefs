@@ -2150,3 +2150,49 @@ diskdef teletek-systemaster
   offset 3328
   os 2.2
 end
+
+diskdef alspa-acidos
+# ALSPA ACIDOS 8-inch system capture; archive attribution, not a universal machine-format claim.
+# LibDsk observed physical layout: 77 tracks, one head.
+# 1 tracks: 26 sectors x 128 bytes; FM, 500 kbps.
+# 76 tracks: 8 sectors x 1024 bytes; MFM, 500 kbps.
+# No single fixed-geometry LibDsk preset verified for the mixed boot/data layout.
+# tracks describes the filesystem extent; offset retains the complete boot prefix.
+# Tested logical track order: SIDES_ALT (alternating); sector slots use ascending recorded IDs.
+# Filesystem skew is applied separately; these comments do not reorder image bytes.
+# Source SHA-256: 42c63adb9980bb42744348d62586c95abc49966a844944b84caae5bff0598464
+# Observed nonuniform boot prefix: 1 physical tracks, 3328 bytes.
+# Uniform data-track search constraint: 8 sectors/track, 1024 bytes/sector; original boot bytes retained.
+seclen 1024
+sectrk 8
+blocksize 2048
+maxdir 128
+skew 0
+os 2.2
+ tracks 75
+ offset 11520
+ boottrk 0
+end
+
+diskdef xerox820ii-ssdd
+# Xerox 820-II 5.25-inch single-sided system capture; archive attribution, not a universal machine-format claim.
+# LibDsk observed physical layout: 40 tracks, one head.
+# 1 tracks: 18 sectors x 128 bytes; FM, 250 kbps.
+# 39 tracks: 17 sectors x 256 bytes; MFM, 250 kbps.
+# No single fixed-geometry LibDsk preset verified for the mixed boot/data layout.
+# tracks describes the filesystem extent; offset retains the complete boot prefix.
+# Tested logical track order: SIDES_ALT (alternating); sector slots use ascending recorded IDs.
+# Filesystem skew is applied separately; these comments do not reorder image bytes.
+# Source SHA-256: 40d2788291b0af17bdd6cbf95abf5b678fad4a1868e08004d97ffeb22f4e68d9
+# Observed nonuniform boot prefix: 1 physical tracks, 2304 bytes.
+# Uniform data-track search constraint: 17 sectors/track, 256 bytes/sector; original boot bytes retained.
+seclen 256
+sectrk 17
+maxdir 64
+skew 0
+os 2.2
+blocksize 1024
+ tracks 37
+ offset 11008
+ boottrk 0
+end

@@ -39,6 +39,70 @@ class MixedBootCheck(unittest.TestCase):
         self.assertEqual(opened['result']['read_only_view']['kind'],'mixed_boot_prefix')
         self.assertEqual(source.read_bytes(),data)
         self.assertEqual(self.image.read_bytes(),original)
+    def test_mixed_prefix_near_search_uses_effective_definition_in_all_containers(self):
+        import struct
+        from teledisk_check import td0_crc
+        from capture_extent import mixed_boot_shape
+        from scoped_view import candidates
+        original=self.image.read_bytes();imd=capture(original);decoded=decode_imd(imd)
+        header=b'TD'+bytes((0,0,21,0,1,0,0,1));td0=bytearray(header+struct.pack('<H',td0_crc(header)))
+        for t in decoded['tracks']:
+            c,h=t['cylinder'],t['head'];rows=t['sectors'];head=bytes((len(rows),c,h));td0.extend(head+bytes((td0_crc(head)&255,)))
+            for row in rows:
+                payload=row['payload'];code=(len(payload)//128).bit_length()-1
+                td0.extend(bytes((c,h,row['id'],code,0,td0_crc(payload)&255))+struct.pack('<H',len(payload)+1)+b'\0'+payload)
+        td0.extend(b'\xff')
+        definitions=self.directory/'mixed.diskdefs';definitions.write_text(catalogue_check.CUSTOM.replace('bootsec 52','bootsec 78'))
+        self.assertTrue(self.request('catalogue',path=str(definitions))['ok'])
+        for ext,data in (('td0',bytes(td0)),('imd',imd),('raw',original)):
+            path=self.directory/('mixed.'+ext);path.write_bytes(data)
+            inspected=self.request('inspect',image=str(path));self.assertTrue(inspected['ok'],inspected)
+            found=[r for r in inspected['result']['proposed'] if r.get('change')==dict(field='boot_sectors',before=78,after=52)]
+            self.assertEqual(len(found),1,(ext,inspected))
+            row=found[0];self.assertEqual(row['geometry']['offset'],6656);self.assertEqual(row['geometry']['tracks'],75)
+            self.assertEqual(row['geometry']['boot_sectors'],0);self.assertEqual(row['evaluation']['file_verification']['status'],'complete')
+            self.assertIn('offset 6656',row['definition']);self.assertEqual(path.read_bytes(),data)
+        # An unaligned byte prefix is permitted only with explicit observed evidence.
+        geo=dict(tracks=10,sectors_per_track=8,sector_size=1024,boot_sectors=16,offset=0)
+        raw=b'X'*(8*8*1024+3328)
+        self.assertEqual(candidates(raw,'raw',geo,'definition'),[])
+        self.assertTrue(candidates(raw,'raw',geo,'definition',observed_mixed=dict(shape=(10,8,1024),prefix_boundaries=[3328])))
+        records=[dict(cylinder=t['cylinder'],head=t['head'],sectors=[dict(id=r['id'],size=len(r['payload']),payload=r['payload'],healthy=True) for r in t['sectors']]) for t in decoded['tracks']]
+        self.assertIsNotNone(mixed_boot_shape(records))
+        import copy
+        for fault in ('gap','duplicate','error','internal-change'):
+            broken=copy.deepcopy(records)
+            if fault=='gap':broken.pop(10)
+            elif fault=='duplicate':broken.append(copy.deepcopy(broken[10]))
+            elif fault=='error':broken[0]['sectors'][0]['healthy']=False
+            else:broken[10]['sectors'].pop()
+            with self.subTest(fault=fault):self.assertIsNone(mixed_boot_shape(broken))
+
+    def test_generated_prefix_definition_works_with_stock_cpmtools(self):
+        import os,subprocess
+        from scoped_view import definition_for_view
+        cli=os.environ.get('CPMWB_STOCK_CPMCP')
+        if not cli:self.skipTest('Independent stock cpmtools binary not configured')
+        definition=definition_for_view(catalogue_check.CUSTOM,75,6656)
+        self.assertIn('boottrk 0',definition);self.assertNotIn('bootsec 0',definition)
+        (self.directory/'diskdefs').write_text(definition)
+        destination=self.directory/'stock.bin'
+        completed=subprocess.run([cli,'-f','custom-3740',str(self.image),'0:BINARY.BIN',str(destination)],cwd=self.directory,capture_output=True)
+        self.assertEqual(completed.returncode,0,completed.stderr)
+        opened=self.request('open',image=str(self.image),format='ibm-3740',container='raw');self.assertTrue(opened['ok'],opened)
+        expected=self.directory/'workbench.bin'
+        exported=self.request('export',session=opened['result']['session'],name='00BINARY.BIN',destination=str(expected));self.assertTrue(exported['ok'],exported)
+        self.assertEqual(destination.read_bytes(),expected.read_bytes())
+        definitions=self.directory/'prefix.defs';definitions.write_text(definition)
+        self.assertTrue(self.request('catalogue',path=str(definitions))['ok'])
+        opened=self.request('open',image=str(self.image),format='custom-3740',container='raw');self.assertTrue(opened['ok'],opened)
+        prefix=self.directory/'boot-prefix.bin';token=opened['result']['session']
+        exported=self.request('systems_export',session=token,path=str(prefix));self.assertTrue(exported['ok'],exported)
+        self.assertEqual(prefix.read_bytes(),self.image.read_bytes()[:6656])
+        page=self.request('inspect_bytes',session=token);self.assertTrue(page['ok'],page)
+        self.assertEqual(page['result']['size'],6656);self.assertEqual(page['result']['image_offset'],0)
+        self.assertFalse(self.request('systems_import',session=token,path=str(prefix),confirmed=True)['ok'])
+
     def test_uniform_head_view_rejects_incomplete_or_uncertain_mapping(self):
         import copy
         from imd_inspection import export_filesystem_head_view

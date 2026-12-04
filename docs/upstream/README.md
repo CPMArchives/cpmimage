@@ -13,3 +13,12 @@ For cpmtools, the original upstream is [Michael Haardt's site](https://www.moria
 
 - [compupro-ssdd-256](compupro-ssdd-256.md): new entry, locally qualified; not submitted.
 - [zen8](zen8.md): logical extent correction, locally qualified; not submitted.
+
+- [alspa-acidos](alspa-acidos.diskdefs): mixed boot/data capture entry, locally
+  qualified on 61kcpm3b; not submitted.
+- [xerox820ii-ssdd](xerox820ii-ssdd.diskdefs): mixed boot/data capture entry,
+  locally qualified on 5sys-ii; not submitted.
+  Both retain the original boot prefix through a byte offset and include
+  observed LibDsk layout information. These entries describe the qualified
+  captures, not every disk for those machines. See
+  [mixed-prefix verification](../validation/v2.4-recognition/README-mixed-prefix.txt).

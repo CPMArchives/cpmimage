@@ -46,7 +46,7 @@ def variants(bases, *, shape=None, raw_bytes=None):
                 words=line.split('#',1)[0].split(';',1)[0].split()
                 if not words or words[0] in ('diskdef','end',*directives[key]):continue
                 body.append(' '+' '.join(words))
-            body.append(f' {output[key]} {value}');body.append('end')
+            body.append(' boottrk 0' if key=='boot_sectors' and value==0 else f' {output[key]} {value}');body.append('end')
             content='\n'.join(body)+'\n'
             if len(content.encode('ascii'))>8192:
                 base_limited=True;continue

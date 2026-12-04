@@ -774,7 +774,7 @@ def main():
         empty_tail_cache.clear();empty_tail_cache[key]=qualified
         return qualified
 
-    def evaluate_scoped_view(source,data,container,fmt,definition,geometry,directory,rid,inventory=None,extent=None,convention=None):
+    def evaluate_scoped_view(source,data,container,fmt,definition,geometry,directory,rid,inventory=None,extent=None,convention=None,observed_mixed=False):
         from scoped_view import candidates
         if extent:
             from capture_extent import views
@@ -800,7 +800,7 @@ def main():
                     if len(sizes)!=1:return None
                     recorded.append(dict(cylinder=c,head=h,size=sizes.pop(),ids=tuple(sorted(parts)),payload=b''.join(parts[sid] for sid in sorted(parts))))
             if recorded and any(list(t['ids'])!=list(range(t['ids'][0],t['ids'][0]+len(t['ids']))) for t in recorded if t['ids']):return None
-            candidate_views=candidates(data,container,geometry,definition,recorded,head_zero=head_zero)
+            candidate_views=candidates(data,container,geometry,definition,recorded,head_zero=head_zero,observed_mixed=observed_mixed)
         accepted=[]
         for view in candidate_views:
             try:
@@ -817,6 +817,8 @@ def main():
                 evaluation['evidence']='Read-only filesystem view · '+str(len(listing['entries']))+' files fully read · original capture unchanged'
                 if detail.get('kind')=='unaddressed_capture_tail':
                     evaluation['evidence']+=' · '+str(len(detail['excluded_tracks']))+' trailing scan tracks excluded from this filesystem view; all original records retained'
+                elif detail.get('kind')=='mixed_boot_prefix':
+                    evaluation['evidence']+=' · recorded boot prefix retained ('+str(detail['prefix_bytes'])+' bytes)'
                 accepted.append((view,evaluation,listing))
             except backend.Failure as error:
                 if error.code=='cancelled':raise
@@ -843,6 +845,13 @@ def main():
             tracks=linked['tracks'] if linked else recovery_tracks(data,container,directory)
             uncertain=any(not t['sectors'] or len({row['id'] for row in t['sectors']})!=len(t['sectors']) or any(not row['healthy'] for row in t['sectors']) for t in tracks)
             if linked:
+                from capture_extent import mixed_boot_shape
+                mixed=mixed_boot_shape(tracks)
+                if mixed:
+                    viewed=evaluate_scoped_view(source,data,container,fmt,definition,geometry,directory,rid,observed_mixed=mixed)
+                    if viewed:
+                        viewed[0]['layout']['source_view']['linked_capture']={k:v for k,v in linked.items() if k!='tracks'}
+                        return viewed
                 from address_convention import convention_tracks
                 convention=convention_tracks([dict(cylinder=t['cylinder'],head=t['head'],sectors=[
                     dict(r,cylinder=r['recorded_cylinder'],head=r['recorded_head'],healthy=r['identified'] and r['payload_healthy'])
@@ -984,7 +993,7 @@ def main():
     def propose_near_matches(source,data,container,directory,rid,*,inventory=None,raw_hypothesis=None,known=None):
         from near_match import variants,layout_comments,MAX_RESULTS
         from types import SimpleNamespace
-        known=known or {};observed=None;shape=None;convention=None
+        known=known or {};observed=None;shape=None;convention=None;mixed=None
         if container in ('imd','td0'):
             convention=recorded_head_convention(data,container,directory)
         elif container=='raw':
@@ -994,7 +1003,14 @@ def main():
                 convention=convention_tracks([dict(cylinder=t['cylinder'],head=t['head'],sectors=[
                     dict(r,cylinder=r['recorded_cylinder'],head=r['recorded_head'],healthy=r['identified'] and r['payload_healthy'])
                     for r in t['sectors']]) for t in linked['tracks']])
-        if convention:
+        if not convention and container in ('imd','td0','raw'):
+            from capture_extent import mixed_boot_shape
+            recorded=linked['tracks'] if container=='raw' and linked else recovery_tracks(data,container,directory)
+            mixed=mixed_boot_shape(recorded)
+        if mixed:
+            observed=[SimpleNamespace(cylinder=t['cylinder'],head=t['head'],size=t['sectors'][0]['size'],sectors=tuple(s['id'] for s in t['sectors']),mode=None) for t in recorded]
+            shape=mixed['shape']
+        elif convention:
             observed=[SimpleNamespace(cylinder=t['cylinder'],head=t['head'],size=t['size'],sectors=t['ids'],mode=None) for t in convention]
         elif container=='imd':
             try: observed=list(inspect_imd(data)[0].values())
@@ -1004,7 +1020,7 @@ def main():
                       for (c,h),parts in inventory.items() if parts]
             if len(observed)!=len(inventory):return [],0,0,'Empty tracks require separate layout investigation.',{}
         elif container!='raw':return [],0,0,'',{}
-        if observed:
+        if observed and not mixed:
             shapes={(t.size,len(t.sectors)) for t in observed}
             if len(shapes)!=1:return [],0,0,'Mixed track layouts require separate investigation.',{}
             size,sectors=next(iter(shapes));shape=(len(observed),sectors,size)
@@ -1018,8 +1034,16 @@ def main():
                 geometry=describe(fmt,definition,directory)
                 if any(geometry.get(key)!=value for key,value in known.items()):continue
                 tested+=1
-                evaluation,listing,mapping=evaluate_candidate(source,data,container,fmt,definition,geometry,directory,rid,
-                    inventory=inventory,detecting=True,raw_layout=raw_hypothesis,allow_scoped=convention is not None)
+                if mixed:
+                    viewed=evaluate_scoped_view(source,data,container,fmt,definition,geometry,directory,rid,inventory,observed_mixed=mixed)
+                    if not viewed:continue
+                    evaluation,listing,mapping=viewed
+                else:
+                    evaluation,listing,mapping=evaluate_candidate(source,data,container,fmt,definition,geometry,directory,rid,
+                        inventory=inventory,detecting=True,raw_layout=raw_hypothesis,allow_scoped=convention is not None)
+                nominal_definition=definition
+                definition=evaluation.get('effective_definition',definition)
+                geometry=describe(fmt,definition,directory)
                 entries=listing['entries']
                 if not entries or evaluation['layout'].get('missing_bytes') or evaluation['layout'].get('trailing_bytes'):continue
                 quality,count=consistency_evidence(directory/'candidate.raw',fmt,definition,directory)
@@ -1039,12 +1063,15 @@ def main():
                     manifest_sha256=hashlib.sha256(json.dumps(manifests,sort_keys=True).encode('utf-8')).hexdigest())
                 comments=layout_comments(tracks=observed,raw_hypothesis=raw_hypothesis,
                     side_order=evaluation['layout'].get('side_order',evaluation['layout'].get('source_view',{}).get('order')),preset=geometry.get('libdsk_format',''),source_sha256=hashlib.sha256(data).hexdigest())
+                if mixed:
+                    comments+='# Observed nonuniform boot prefix: '+str(mixed['prefix_tracks'])+' physical tracks, '+str(mixed['prefix_bytes'])+' bytes.\n'
+                    comments+='# Uniform data-track search constraint: '+str(shape[1])+' sectors/track, '+str(shape[2])+' bytes/sector; original boot bytes retained.\n'
                 head_labels=evaluation['layout'].get('source_view',{}).get('head_labels')
                 if head_labels:
                     comments+='# Recorded head labels by physical side: '+', '.join(str(h)+'='+str(label) for h,label in head_labels.items())+'.\n'
                     comments+='# Original addresses are retained; Workbench uses a read-only physical-side interpretation.\n'
                 definition=definition.replace('\n','\n'+comments,1)
-                candidate.update(definition=definition,definition_sha256=catalogue.digest(definition),geometry=geometry,
+                candidate.update(definition=definition,nominal_definition=nominal_definition,definition_sha256=catalogue.digest(definition),geometry=geometry,
                     evaluation=evaluation,files=len(entries),origin='near_match',status='hypothesis',raw_layout=raw_hypothesis,
                     mapping=strict_profile(mapping) if mapping else None)
                 field=candidate['change']['field'];before=candidate['change']['before'];after=candidate['change']['after']
@@ -1103,7 +1130,7 @@ def main():
             else:
                 skew_line = f'skew {skew}'
             body = (f' seclen {size}\n tracks {tracks}\n sectrk {sectors}\n blocksize {block}\n'
-                    f' maxdir {count}\n bootsec {boot}\n {skew_line}\n os 2.2\nend\n')
+                    f' maxdir {count}\n '+(f' bootsec {boot}\n' if boot else ' boottrk 0\n')+f' {skew_line}\n os 2.2\nend\n')
             identifier = 'candidate-' + hashlib.sha256(body.encode('ascii')).hexdigest()[:12]
             if identifier in definitions:
                 continue
@@ -2108,6 +2135,8 @@ def main():
                 start = geo.get('offset', 0)
                 size = geo.get('boot_sectors', 0) * sector_size
                 relative = request.get('offset', 0)
+                if not size and start and 'sector' not in request:
+                    start,size=0,start # Declared bytes before an offset-only filesystem.
                 if 'sector' in request:
                     address = request['sector']
                     mapping = session.get('source_mapping', [])
@@ -2675,6 +2704,8 @@ def main():
                     geo = session['geometry']
                     start = geo.get('offset', 0)
                     size = geo.get('boot_sectors', 0) * geo.get('sector_size', 0)
+                    if op=='systems_export' and not size and start:
+                        start,size=0,start # Export the intact prefix; importing it is not implied.
                     if not size or start + size > working.stat().st_size:
                         raise backend.Failure('unsupported_backend', 'No accessible reserved system-track region.')
                     path = Path(request['path'])
