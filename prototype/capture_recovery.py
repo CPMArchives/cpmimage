@@ -24,15 +24,43 @@ def plan(tracks, geometry):
         raise RecoveryError('Unsupported recovery geometry.')
     if count*spt*size>16*1024*1024 or not 0<=boot<count*spt:
         raise RecoveryError('Unsupported recovery extent.')
-    if len(tracks)!=count or {(t['cylinder'],t['head']) for t in tracks}!={(c,0) for c in range(count)}:
-        raise RecoveryError('Recovery requires every physical track and one head.')
+    by_address={(t['cylinder'],t['head']):t for t in tracks}
+    if len(by_address)!=len(tracks) or any(h!=0 for c,h in by_address):
+        raise RecoveryError('Recovery requires unique physical tracks and one head.')
+    nominal=[by_address.get((c,0)) for c in range(count)]
+    if any(t is None for t in nominal):raise RecoveryError('Recovery requires every nominal physical track.')
+    extras=[t for t in tracks if t['cylinder']>=count]
+    if extras and (len(extras)>3 or sorted(t['cylinder'] for t in extras)!=list(range(count,count+len(extras)))):
+        raise RecoveryError('Excluded capture tracks are not a bounded terminal over-capture.')
+    tracks=nominal
     conventions=set()
     for t in tracks:
         ids=sorted(s['id'] for s in t['sectors'])
         if len(ids)==spt and ids==list(range(ids[0],ids[0]+spt)) and all(s['healthy'] and s['size']==size for s in t['sectors']):
             conventions.add(tuple(ids))
     if len(conventions)!=1:raise RecoveryError('The sector-ID convention is unavailable or ambiguous.')
-    ids=next(iter(conventions));observed=defaultdict(list)
+    ids=next(iter(conventions));extra_report=[]
+    if extras:
+        # Do not infer new addresses. A complete terminal repeat must match
+        # every healthy byte of the nominal last track; other trailing reads
+        # can only be unaddressed samples pointing to that same last track.
+        last_groups=defaultdict(list)
+        for row in tracks[-1]['sectors']:last_groups[row['id']].append(row)
+        if set(last_groups)!=set(ids) or any(not all(r['healthy'] and r['size']==size for r in rows) or len({r['payload'] for r in rows})!=1 for rows in last_groups.values()):
+            raise RecoveryError('The nominal terminal track is not completely and unambiguously available.')
+        last={sid:rows[0] for sid,rows in last_groups.items()}
+        repeat=False
+        for t in extras:
+            rows=t['sectors']
+            if not rows or any(r.get('recorded_cylinder')!=count-1 or r.get('recorded_head')!=0 or not r.get('payload_healthy') for r in rows):
+                raise RecoveryError('Trailing observations do not establish a terminal read repeat.')
+            if sorted(r['id'] for r in rows)==list(ids) and all(r.get('identified',True) and r['size']==size and r['payload']==last[r['id']]['payload'] for r in rows):
+                repeat=True;reason='Complete byte-identical read of the nominal terminal track'
+            elif len(rows)<=2 and all(r['id'] not in ids for r in rows):reason='Non-filesystem terminal read samples'
+            else:raise RecoveryError('Trailing track bytes conflict or require an unsupported interpretation.')
+            extra_report.append(dict(cylinder=t['cylinder'],head=0,records=len(rows),reason=reason))
+        if not repeat:raise RecoveryError('No complete byte-identical terminal repeat establishes the excluded extent.')
+    observed=defaultdict(list)
     for t in tracks:
         for s in t['sectors']:
             observed[t['cylinder'],t['head'],s['id']].append(s)
@@ -46,7 +74,7 @@ def plan(tracks, geometry):
             else:missing.append(list(address))
     for a,rows in observed.items():
         if a[2] not in ids:excluded.append(dict(address=list(a),records=len(rows)))
-    if not missing and not duplicates and not excluded:
+    if not missing and not duplicates and not excluded and not extra_report:
         raise RecoveryError('This capture does not require sparse recovery.')
     table=g.get('skew_table')
     if not table:
@@ -108,7 +136,7 @@ def plan(tracks, geometry):
         else:exports[name]=bytes(data)
     boot_missing=[list((c,0,ids[s])) for lba in range(boot) for c,s in [divmod(lba,spt)] if (c,0,ids[s]) not in known]
     probe=b''.join(known.get((c,0,sid),bytes(size)) for c in range(count) for sid in ids)
-    report=dict(kind='intact_file_recovery',missing_sectors=missing,identical_duplicates=duplicates,
+    report=dict(kind='intact_file_recovery',missing_sectors=missing,identical_duplicates=duplicates,excluded_tracks=extra_report,
                 excluded_records=excluded,blocked_files=blocked,files=len(exports),
                 boot_complete=not boot_missing,boot_missing_sectors=boot_missing,
                 boot_bytes=boot*size,sector_ids=list(ids),read_only=True)

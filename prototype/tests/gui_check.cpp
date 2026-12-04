@@ -2676,6 +2676,30 @@ private slots:
         auto *files=window.findChild<QTableWidget *>("fileList");QVERIFY(files);int dump=-1;for(int row=0;row<files->rowCount();++row)if(files->item(row,0)->text()=="OSMASTER.SYS")dump=row;QVERIFY(dump>=0);window.selectEntry(dump);window.exportFile(temp.filePath("OSMASTER.SYS"));QVERIFY(done.wait(15000));QVERIFY(done.takeFirst().first().toBool());QFile result(temp.filePath("OSMASTER.SYS"));QVERIFY(result.open(QIODevice::ReadOnly));QCOMPARE(QCryptographicHash::hash(result.readAll(),QCryptographicHash::Sha256).toHex(),QByteArray("f601368a323fd46fab40e01ebd4149eea63c72195a914c8de635352010f8f4e4"));
     }
 
+    void candidateBatchReads_data() {
+        QTest::addColumn<QString>("name");QTest::addColumn<QString>("type");QTest::addColumn<QString>("definition");QTest::addColumn<int>("files");QTest::addColumn<QString>("exportName");QTest::addColumn<QByteArray>("expectedHash");
+        const auto path=qEnvironmentVariable("CPMWB_CANDIDATE_MANIFEST");if(path.isEmpty())QSKIP("Historical batch manifest not configured");
+        QFile manifest(path);QVERIFY(manifest.open(QIODevice::ReadOnly));const auto rows=QJsonDocument::fromJson(manifest.readAll()).array();QCOMPARE(rows.size(),8);
+        for(const auto &value:rows){const auto row=value.toObject();for(const auto &type:{QString("td0"),QString("imd"),QString("raw")}){
+            const auto label=row["name"].toString()+"-"+type;QTest::newRow(qPrintable(label))<<row["name"].toString()<<type<<row["format"].toString()<<row["files"].toInt()<<row["gui_file"].toString()<<row["gui_sha256"].toString().toLatin1();
+        }}
+    }
+    void candidateBatchReads() {
+        QFETCH(QString,name);QFETCH(QString,type);QFETCH(QString,definition);QFETCH(int,files);QFETCH(QString,exportName);QFETCH(QByteArray,expectedHash);
+        QTemporaryDir temp;const auto path=qEnvironmentVariable("CPMWB_CANDIDATE_DIR")+"/"+definition+"/"+name+"/"+name+"."+type;
+        Window window(qEnvironmentVariable("CPMIMAGE_ROOT"),qEnvironmentVariable("CPMIMAGE_PYTHON","python3"),qEnvironmentVariable("CPMIMAGE_HELPER"),30000,2000,{},temp.filePath("settings.ini"),temp.filePath("formats"));window.show();QSignalSpy done(&window,&Window::completed);QTimer poll;bool chose=false,ranked=false;
+        connect(&poll,&QTimer::timeout,&window,[&]{
+            auto *dialog=qobject_cast<QDialog *>(QApplication::activeModalWidget());if(!dialog || dialog->windowTitle()!="Choose disk format")return;
+            auto *list=dialog->findChild<QListWidget *>("formatPickerList");if(!list)return;
+            ranked=list->count() && list->item(0)->data(Qt::UserRole).toJsonObject()["id"].toString()==definition;
+            for(int i=0;i<list->count();++i)if(list->item(i)->data(Qt::UserRole).toJsonObject()["id"].toString()==definition){list->setCurrentRow(i);chose=true;poll.stop();dialog->accept();return;}
+        });poll.start(20);window.inspectImage(path);QVERIFY(done.wait(30000));poll.stop();QVERIFY2(chose,qPrintable(window.lastError()));QVERIFY(ranked);QVERIFY2(done.takeFirst().first().toBool(),qPrintable(window.lastError()));
+        window.findChild<QListWidget *>("userAreas")->setCurrentRow(0);QCOMPARE(window.entryCount(),files);
+        if(name.startsWith("cpm"))QVERIFY(!window.findChild<QPushButton *>("toolbarSave")->isEnabled());
+        auto *table=window.findChild<QTableWidget *>("fileList");QVERIFY(table);int selected=-1;for(int row=0;row<table->rowCount();++row)if(table->item(row,0)->data(Qt::UserRole).toString()==exportName)selected=row;QVERIFY(selected>=0);
+        window.selectEntry(selected);window.exportFile(temp.filePath("verified.bin"));QVERIFY(done.wait(15000));QVERIFY2(done.takeFirst().first().toBool(),qPrintable(window.lastError()));QFile output(temp.filePath("verified.bin"));QVERIFY(output.open(QIODevice::ReadOnly));QCOMPARE(QCryptographicHash::hash(output.readAll(),QCryptographicHash::Sha256).toHex(),expectedHash);
+    }
+
     void necApcMixedBootDefinitionReadsAllFiles() {
         const auto path=qEnvironmentVariable("CPMWB_NEC_APC");if(path.isEmpty())QSKIP("NEC APC historical capture not configured");QTemporaryDir temp;
         Window window(qEnvironmentVariable("CPMIMAGE_ROOT"),qEnvironmentVariable("CPMIMAGE_PYTHON","python3"),qEnvironmentVariable("CPMIMAGE_HELPER"),30000,2000,{},temp.filePath("settings.ini"));window.show();QSignalSpy done(&window,&Window::completed);QTimer poll;bool reviewed=false;

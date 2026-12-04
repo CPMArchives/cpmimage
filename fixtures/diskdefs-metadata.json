@@ -1,4 +1,8 @@
 {
+  "amp1": ["Ampro", "Little Board", "Standard CP/M"],
+  "trs5": ["Tandy", "TRS-80 Model II Lifeboat CP/M", "Standard CP/M"],
+  "compupro-ssdd-256": ["CompuPro", "CP/M-80 UniForm 11-B", "Standard CP/M"],
+  "zen8": ["Zenith", "Z-100 double-sided", "CP/M-85 / CP/M-86"],
   "nec-apc-turbodos": ["NEC", "APC", "TurboDOS"],
   "td143ssdd8": ["", "8-inch single-sided", "TurboDOS"],
   "teletek-systemaster": ["Teletek", "Systemaster", "Standard CP/M"],

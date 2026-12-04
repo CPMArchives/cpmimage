@@ -624,20 +624,50 @@ def main():
                 for row in rows:
                     payload=decoded['records'][row['index']][1]
                     healthy=not row['flags'] and row['archive_checksum']=='Pass' and track_ok[c,h] and (row['id_cylinder'],row['id_head'])==(c,h)
-                    sectors.append(dict(id=row['id'],size=row['size'],payload=payload,healthy=healthy))
+                    sectors.append(dict(id=row['id'],size=row['size'],payload=payload,healthy=healthy,recorded_cylinder=row['id_cylinder'],recorded_head=row['id_head'],identified=not bool(row['flags'] & 0x40),payload_healthy=not (row['flags'] & ~0x40) and row['archive_checksum']=='Pass' and track_ok[c,h]))
                 tracks.append(dict(cylinder=c,head=h,sectors=sectors))
         elif container=='imd':
             decoded=decode_imd(data)
             for t in decoded['tracks']:
-                sectors=[dict(s,healthy=s['code'] in (1,2) and (s['cylinder'],s['head'])==(t['cylinder'],t['head'])) for s in t['sectors']]
+                sectors=[dict(s,healthy=s['code'] in (1,2) and (s['cylinder'],s['head'])==(t['cylinder'],t['head']),recorded_cylinder=s['cylinder'],recorded_head=s['head'],identified=True,payload_healthy=s['code'] in (1,2)) for s in t['sectors']]
                 tracks.append(dict(cylinder=t['cylinder'],head=t['head'],sectors=sectors))
         recovery_cache.clear();recovery_cache[key]=tracks
         return tracks
 
+    linked_capture_cache={}
+    def linked_raw_capture(source,data,directory):
+        """Use sibling metadata only after proving a full byte-for-byte RAW match.
+
+        A matching filename alone is never evidence of a sector mapping. Only
+        fully recorded payloads can establish the flattening relationship.
+        """
+        inputs=[]
+        for suffix,kind in (('.td0','td0'),('.imd','imd'),('.TD0','td0'),('.IMD','imd')):
+            sibling=source.with_suffix(suffix)
+            if sibling.is_file() and all(sibling!=p for p,k,b in inputs):
+                inputs.append((sibling,kind,read_image(sibling)))
+        key=(str(source),hashlib.sha256(data).digest(),tuple((str(p),hashlib.sha256(b).digest()) for p,k,b in inputs))
+        if key in linked_capture_cache:return linked_capture_cache[key]
+        linked_capture_cache.clear();linked_capture_cache[key]=None
+        for sibling,kind,payload in inputs:
+            try:tracks=recovery_tracks(payload,kind,directory)
+            except (backend.Failure,ValueError) as error:
+                if getattr(error,'code',None)=='cancelled':raise
+                continue
+            ordered=[row for t in sorted(tracks,key=lambda t:(t['cylinder'],t['head'])) for row in sorted(t['sectors'],key=lambda row:row['id'])]
+            if not ordered or any(len(row['payload'])!=row['size'] for row in ordered):continue
+            if b''.join(row['payload'] for row in ordered)!=data:continue
+            result=dict(tracks=tracks,path=str(sibling),container=kind,sha256=hashlib.sha256(payload).hexdigest(),raw_sha256=hashlib.sha256(data).hexdigest())
+            linked_capture_cache[key]=result
+            return result
+        return None
+
     def evaluate_recovery(source,data,container,fmt,definition,geometry,directory,rid):
-        if container not in ('td0','imd'):return None
+        if container not in ('td0','imd','raw'):return None
+        linked=linked_raw_capture(source,data,directory) if container=='raw' else None
+        if container=='raw' and not linked:return None
         from capture_recovery import plan,RecoveryError
-        try:recovery=plan(recovery_tracks(data,container,directory),geometry)
+        try:recovery=plan(linked['tracks'] if linked else recovery_tracks(data,container,directory),geometry)
         except (RecoveryError,UnicodeError):return None
         if not any(recovery['exports'].values()):return None
         raw=directory/'candidate.raw';raw.write_bytes(recovery['probe'])
@@ -652,9 +682,12 @@ def main():
             checked=adapter().request(dict(v=1,id=rid,op='export',image=str(raw),format=fmt,container='raw',name=name,destination=str(target)),defs_override=definition)
             if not checked['ok'] or target.read_bytes()!=payload:return None
             if stop.is_set():raise backend.Failure('cancelled')
-        report=recovery['report'];blocked=len(report['blocked_files']);notice=(f"Read-only recovery: {len(recovery['exports'])} intact files; {blocked} files withheld. "
+        report=recovery['report']
+        if linked:report['linked_capture']={key:value for key,value in linked.items() if key!='tracks'}
+        blocked=len(report['blocked_files']);notice=(f"Read-only recovery: {len(recovery['exports'])} intact files; {blocked} files withheld. "
             +('Boot tracks fully recorded.' if report['boot_complete'] else 'Boot export blocked: reserved bytes unavailable.')
             +' Missing/conflicting sectors remain unavailable; original capture unchanged. This is not a complete disk image.')
+        if linked:notice+=' RAW sector mapping verified against '+Path(linked['path']).name+'.'
         listing['entries']=[row for row in listing['entries'] if row['name'] in recovery['exports']]
         hashes={name:hashlib.sha256(payload).hexdigest() for name,payload in recovery['exports'].items()}
         evaluation=dict(layout=dict(kind='read_only_filesystem_view',status='passed',missing_bytes=0,source_view=report),
@@ -750,12 +783,13 @@ def main():
     def evaluate_candidate(source, data, container, fmt, definition, geometry, directory, rid,
                            *, inventory=None, detecting=False, proposed_profile=None, raw_layout=None,allow_scoped=True):
         """Stage one interpretation in scratch storage and probe its directory read-only."""
-        if allow_scoped and container in ('imd','td0'):
-            tracks=recovery_tracks(data,container,directory)
+        if allow_scoped and not raw_layout and container in ('imd','td0','raw'):
+            linked=linked_raw_capture(source,data,directory) if container=='raw' else None
+            tracks=linked['tracks'] if linked else recovery_tracks(data,container,directory)
             uncertain=any(not t['sectors'] or len({row['id'] for row in t['sectors']})!=len(t['sectors']) or any(not row['healthy'] for row in t['sectors']) for t in tracks)
             # Strict conversion cannot represent these records. Avoid re-running
             # the same failing decoder for every catalogue definition.
-            if uncertain and not recorded_head_zero(data,container,directory) and not empty_tail_tracks(data,container,directory):
+            if uncertain and (container=='raw' or (not recorded_head_zero(data,container,directory) and not empty_tail_tracks(data,container,directory))):
                 recovered=evaluate_recovery(source,data,container,fmt,definition,geometry,directory,rid)
                 if recovered:return recovered
                 error=backend.Failure('incomplete_filesystem','No qualified intact-file recovery under this definition. Original sector inspection remains available.')
@@ -1267,6 +1301,9 @@ def main():
                     raise backend.Failure('unavailable_file','This file depends on unavailable or conflicting sectors and cannot be exported.')
                 if op in ('export','preview','systems_export') and session['source'] and hashlib.sha256(read_image(session['source'])).hexdigest()!=session['sha']:
                     raise backend.Failure('source_changed','The source changed. Open it again.')
+                linked=recovery['report'].get('linked_capture')
+                if linked and op in ('export','preview','systems_export') and (not Path(linked['path']).is_file() or hashlib.sha256(read_image(Path(linked['path']))).hexdigest()!=linked['sha256']):
+                    raise backend.Failure('source_changed','The linked capture changed. Open the RAW image again.')
                 if op=='systems_export' and not recovery['report']['boot_complete']:
                     raise backend.Failure('unavailable_boot','Boot tracks contain unavailable sectors; no boot bytes were exported.')
                 if op in ('inspect_bytes','filesystem_structure','filesystem_check','comparison_manifest','comparison_fingerprints','comparison_recover','change_format') or ('session' in request and op not in ('export','preview','systems_export','source_metadata','capture_inspector')):
@@ -2338,6 +2375,12 @@ def main():
                     reply['result'].update(read_only_view=preflight['layout']['source_view'],interpretation_notice=preflight['evidence'])
                     if preflight.get('recovery_exports') is not None:
                         session['recovery']=dict(exports=preflight['recovery_exports'],report=preflight['layout']['source_view'])
+                        linked=session['recovery']['report'].get('linked_capture')
+                        if linked:
+                            session['archive_source']=Path(linked['path'])
+                            session['archive_identity']=identity(Path(linked['path']).stat())
+                            provenance.update(name=Path(linked['path']).name,container=linked['container'],sha256=linked['sha256'],linked_raw=dict(name=source.name,sha256=fingerprint))
+                            session['source_metadata']=(provenance,observations)
                         reply['result']['entries']=[row for row in reply['result']['entries'] if row['name'] in session['recovery']['exports']]
                 reply['result'].update(session=token, source_sha256=fingerprint, unused_tail_filled=trimmed,
                                        definition_sha256=catalogue.digest(definition),

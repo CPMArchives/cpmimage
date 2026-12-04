@@ -843,6 +843,10 @@ diskdef zen7
 end
 
 # ZEN8  Zenith Z-100 - DSDD 48 tpi 5.25" - 512 x 8
+# LibDsk observations from z100cpm: 40 cylinders, 2 heads, alternating;
+# 8 x 512-byte sectors, IDs 1..8, MFM 250 kbps. Boot prefix 8192 bytes.
+# Boot DPB: BSH 4, BLM 15, EXM 0, DSM 155, DRM 255, AL0 F0, OFF 2.
+# Logical 16-KiB extent records require logicalextents 1. No preset inferred.
 diskdef zen8
   seclen 512
   tracks 80
@@ -852,6 +856,7 @@ diskdef zen8
   skew 1
   boottrk 2
   os 2.2
+  logicalextents 1
 end
 
 # ZEN9  Zenith Z-100 - SSSD 8" - 128 x 26
@@ -1258,6 +1263,11 @@ end
 
 # TRS5  TRS-80, Lifeboat CP/M (1024 bytes/sector) - SSDD 8"
 # The first track is 26 sectors with 128 bytes, the rest are 1024 x 8
+# LibDsk observations from lifeboat/trsiilbt: 77 cylinders, 1 head;
+# track 0 FM 500 kbps 26 x 128, tracks 1..76 MFM 500 kbps 8 x 1024.
+# IDs start at 1. Offset 11520 retains the two fully recorded boot tracks.
+# Boot banner: CP/M2 on TRS-80 Model II, 64K Version 2.25-d.
+# No built-in LibDsk preset is assigned.
 diskdef trs5
   seclen 1024
   tracks 75
@@ -1663,6 +1673,9 @@ end
 # BSH 4 BLM 15 EXM 1 DSM 94 DRM 63 AL0 080H AL1 0 OFS 2
 # END
 
+# LibDsk observations from lbsys-b/lbsys-e: 40 cylinders, 1 head,
+# 10 x 512-byte sectors, IDs 1..10, MFM 250 kbps; 10240 boot bytes.
+# Embedded banners identify AMPRO CP/M 2.2. No preset inferred.
 diskdef amp1
   seclen 512       #= Sectors xx,512
   tracks 40         #= (Cylinders * Sides) = 40*1 = 40
@@ -1856,6 +1869,24 @@ diskdef all1         #= Allen-Bradley Advisor+ - DSDD 3.5"
   skew 0             #= [0..8] try x
   boottrk 1          #= OFS = 1
 #                    #= 2, 2.2, or 3 (NO comment on next line)
+  os 2.2
+end
+
+# CompuPro CP/M-80, UniForm 11-B, SSDD 8-inch.
+# Observed: 77 nominal cylinders, one head, 26 x 256 bytes, IDs 1..26,
+# MFM 500 kbps. BIOS sources/DPBs agree on BSH 4, BLM 15, EXM 0,
+# DSM 242, DRM 127, AL0 C0, OFF 2. No LibDsk preset is inferred.
+# Qualified files only: these three captures lack a usable boot track 0
+# and retain additional terminal read observations in the original archive.
+diskdef compupro-ssdd-256
+  seclen 256
+  tracks 77
+  sectrk 26
+  blocksize 2048
+  maxdir 128
+  skew 9
+  boottrk 2
+  logicalextents 1
   os 2.2
 end
 

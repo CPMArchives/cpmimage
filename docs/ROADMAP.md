@@ -409,3 +409,7 @@ These items need separate scope and safety/design review before milestone assign
 ## Upstream contribution tracking
 
 Locally qualified format additions intended for eventual contribution are indexed in [docs/upstream](upstream/README.md). The Eagle PC 320 KiB definition is recorded with its exact entry, provenance, ordering requirements and 23-file extraction evidence; it is not yet submitted or accepted upstream. This tracking does not add public submission as an automatic release action.
+
+## Candidate capture qualification — December 4, 2026
+
+Delivered bounded single-head terminal-repeat handling and byte-proven RAW/sibling capture linkage for conservative intact-file recovery. Original observations and source hashes remain available. See validation/v2.4-candidates. This does not establish missing boot bytes. Multihead sparse recovery and incomplete-directory reconstruction remain future work; neither is inferred from this qualification.

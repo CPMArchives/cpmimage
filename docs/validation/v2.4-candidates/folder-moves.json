@@ -1,0 +1,82 @@
+[
+  {
+    "before": "/Users/nathanael/Downloads/cpm disks/candidates/cpm822k1",
+    "after": "/Users/nathanael/Downloads/cpm disks/candidates/compupro-ssdd-256/cpm822k1",
+    "sha256": {
+      "cpm822k1.td0": "2df137e27bcb9e7e80e36efb89d75feba0164391cae14e09a5040ad3e39b84dd",
+      "cpm822k1.imd": "6ddf6e03fa71f0413385e737b0b305503f0ecb4ed1346dfe82830865e76649a1",
+      "cpm822k1.TXT": "c9e8c6a800a72dbd043278f8d9e4500a12c38af2f06cb6e25377f874577dadcc",
+      "cpm822k1.raw": "61ab42b292aa7a9947bdd2b4052853eca4035785b9831e078f073b5908e9a454"
+    }
+  },
+  {
+    "before": "/Users/nathanael/Downloads/cpm disks/candidates/cpm822k2",
+    "after": "/Users/nathanael/Downloads/cpm disks/candidates/compupro-ssdd-256/cpm822k2",
+    "sha256": {
+      "cpm822k2.td0": "3da60ddc185ec7b5def4c812c6a04e00c13c8f82cca06de00729fff7065ba01a",
+      "cpm822k2.imd": "c4c356d8cc6a1cb7cf7c8f4f4f804fbf77589cedb5fcb9afab5e6818fcc705f1",
+      "cpm822k2.TXT": "1821a426950a798e261cae90ac52723a6fca6ef76aff2f72357d647d7d3ec08b",
+      "cpm822k2.raw": "bfb4b14148d7977d62e917e7a923b93cf82a533b211e9dbbcc4a1957f96643a4"
+    }
+  },
+  {
+    "before": "/Users/nathanael/Downloads/cpm disks/candidates/cpm8022h",
+    "after": "/Users/nathanael/Downloads/cpm disks/candidates/compupro-ssdd-256/cpm8022h",
+    "sha256": {
+      "cpm8022h.td0": "763701899400d5d6f4c78e6097faa6a656c7fbaa08412cf8496c04172e7ab055",
+      "cpm8022h.imd": "960f9f7dd7ccbdbc313b21559ce4c6aee49b49f749ddc66da3569bb190d712fa",
+      "cpm8022h.TXT": "a7a2e2761923592a64eaf8e4b60f9c212815c895af949fc0ae1a14010b061e25",
+      "cpm8022h.raw": "fe28c264418cd5894cf3e5f76c16e5e09fb6335004910b6b043ba87f9e7ffff1"
+    }
+  },
+  {
+    "before": "/Users/nathanael/Downloads/cpm disks/candidates/lbsys-b",
+    "after": "/Users/nathanael/Downloads/cpm disks/candidates/amp1/lbsys-b",
+    "sha256": {
+      "lbsys-b.raw": "d3425dd795d257794457a9235b4f664a62d021dae84765f6b902c22bcdbd90c1",
+      "lbsys-b.td0": "1b3b02a5b8324f0ffea53179922feaa2c810d9b0720651691035793b8b95fd0b",
+      "lbsys-b.imd": "c3906f4b15e59b39208b27ded39d18ea9f9627249515173145416bc31937db87",
+      "lbsys-b.TXT": "be26bcd98c89e49f296e22e504166f8d0be7c363414dc699176d6334694fa2f4"
+    }
+  },
+  {
+    "before": "/Users/nathanael/Downloads/cpm disks/candidates/lbsys-e",
+    "after": "/Users/nathanael/Downloads/cpm disks/candidates/amp1/lbsys-e",
+    "sha256": {
+      "lbsys-e.raw": "4f26068f52fecba452d4e815a8d7d88b440b9224e0970d309d5fa9bab8fbf1bc",
+      "lbsys-e.td0": "9dca8047df332d819df17e7e9bf27aff03e407cf403b3b7d772a46e0d7841b2c",
+      "lbsys-e.TXT": "043b50fb8a395ddc21c3bf6d91d27e8e223dfaf64c01893da5b65f2e29e38eb8",
+      "lbsys-e.imd": "c7ccc5664225944857ad427e109eaa53f34ed4882a974d2e44c9c371307be22f"
+    }
+  },
+  {
+    "before": "/Users/nathanael/Downloads/cpm disks/candidates/lifeboat",
+    "after": "/Users/nathanael/Downloads/cpm disks/candidates/trs5/lifeboat",
+    "sha256": {
+      "lifeboat.raw": "46273940475f8148c56d4830e8240e090aa4fe6fa682e00cbb0fb1a68dc69896",
+      "lifeboat.td0": "b17c3accadb56f596909eca27b0ae9576b426386e55bc612bffe5dd6eb3d56a5",
+      "lifeboat.imd": "72068be65c3369668d0ab07906a3a136c0564c47bdbce36b237cff961e5a3b0e",
+      "lifeboat.TXT": "d72f50be646a7ebf271158c6dd268873258161cb12a7fbfda56c1160685e9ffd"
+    }
+  },
+  {
+    "before": "/Users/nathanael/Downloads/cpm disks/candidates/trsiilbt",
+    "after": "/Users/nathanael/Downloads/cpm disks/candidates/trs5/trsiilbt",
+    "sha256": {
+      "trsiilbt.td0": "c46ff99bfc609f720742c834de34e0ab19650d0bee09d1e2c51d867299ae116d",
+      "trsiilbt.TXT": "f3043a7ba2d86d50c98d3eb680cbc6d914de5f5a683aae57bf551c77c05dab53",
+      "trsiilbt.imd": "50b23ce67cb41c0fff284b68558c7f1e5db0a20e2f90decee6851a259178bb20",
+      "trsiilbt.raw": "712e3e127f856e5a578e754372036d360cc9d5e317d62a5989b0e27fd4288779"
+    }
+  },
+  {
+    "before": "/Users/nathanael/Downloads/cpm disks/candidates/z100cpm",
+    "after": "/Users/nathanael/Downloads/cpm disks/candidates/zen8/z100cpm",
+    "sha256": {
+      "z100cpm.td0": "c011d7803825d5be2a87d09795fc3be5f808f2713426b0bb0472ea3f4d857cae",
+      "z100cpm.imd": "94137f8ca85909111f1f9df4441639847aed832303472eae7231c96ed5002003",
+      "z100cpm.TXT": "72a2176a337b63587b429c7d0f3027bf948070e127c01400c589050e55929381",
+      "z100cpm.raw": "4f6b1889353aedfc24cda5f81192760a227ef9b338b19fa13bcb8b9039f8d389"
+    }
+  }
+]
