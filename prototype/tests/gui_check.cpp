@@ -2654,6 +2654,51 @@ private slots:
         QVERIFY(!done.takeFirst().first().toBool());
     }
 
+    void extensionOnlyNamesReachWindow_data() {
+        QTest::addColumn<QString>("container");QTest::addColumn<QString>("format");
+        QTest::newRow("synthetic-raw")<<QString("synthetic")<<QString("ibm-3740");
+        if(!qEnvironmentVariable("CPMWB_CPM86_TD0").isEmpty())
+            for(const auto &type:{QString("td0"),QString("imd"),QString("raw")})
+                for(const auto &definition:{QString("ibmpc-514ds"),QString("eagle-pc-320")}) {
+                    if(type=="raw" && definition=="eagle-pc-320")continue;
+                    QTest::newRow(qPrintable(type+"-"+definition))<<type<<definition;
+                }
+    }
+    void extensionOnlyNamesReachWindow() {
+        QFETCH(QString,container);QFETCH(QString,format);
+        QTemporaryDir temp;const auto root=qEnvironmentVariable("CPMIMAGE_ROOT");
+        QString path=qEnvironmentVariable("CPMWB_CPM86_TD0");
+        QByteArray original;
+        if(container=="synthetic") {
+            QFile fixture(root+"/fixtures/ibm3740-empty.raw");QVERIFY(fixture.open(QIODevice::ReadOnly));original=fixture.readAll();
+            QByteArray entry(32,char(0));entry.replace(1,11,"        LIB");original.replace(6656,32,entry);
+            path=temp.filePath("extension.raw");QFile source(path);QVERIFY(source.open(QIODevice::WriteOnly));source.write(original);source.close();
+        } else {
+            path=QFileInfo(path).path()+"/cpm86-11."+container;QFile source(path);QVERIFY(source.open(QIODevice::ReadOnly));original=source.readAll();
+        }
+        Window window(root,qEnvironmentVariable("CPMIMAGE_PYTHON","python3"),qEnvironmentVariable("CPMIMAGE_HELPER"),60000,2000,{},temp.filePath("settings.ini"));window.show();
+        QSignalSpy done(&window,&Window::completed);QTimer picker;bool chose=false;
+        connect(&picker,&QTimer::timeout,&window,[&]{
+            auto *dialog=qobject_cast<QDialog *>(QApplication::activeModalWidget());if(!dialog || dialog->windowTitle()!="Choose disk format")return;
+            auto *list=dialog->findChild<QListWidget *>("formatPickerList");if(!list)return;
+            for(int index=0;index<list->count();++index)
+                if(list->item(index)->data(Qt::UserRole).toJsonObject()["id"].toString()==format) {
+                    list->setCurrentRow(index);chose=true;picker.stop();dialog->accept();return;
+                }
+        });
+        if(container=="synthetic")window.openImage(path,format,"raw");
+        else {picker.start(20);window.inspectImage(path);}
+        QVERIFY(done.wait(60000));picker.stop();QVERIFY2(done.takeFirst().first().toBool(),qPrintable(window.lastError()));
+        QCOMPARE(window.entryCount(),container=="synthetic"?1:21);
+        if(container=="td0" || container=="imd")QVERIFY(chose);
+        auto *files=window.findChild<QTableWidget *>("fileList");QVERIFY(files);int extensionRow=-1;
+        for(int row=0;row<files->rowCount();++row)if(files->item(row,0)->text()==".LIB")extensionRow=row;
+        QVERIFY(extensionRow>=0);window.selectEntry(extensionRow);window.exportFile(temp.filePath("exported.lib"));
+        QVERIFY(done.wait(15000));QVERIFY2(done.takeFirst().first().toBool(),qPrintable(window.lastError()));
+        QFile exported(temp.filePath("exported.lib"));QVERIFY(exported.open(QIODevice::ReadOnly));QCOMPARE(exported.size(),0);
+        QFile source(path);QVERIFY(source.open(QIODevice::ReadOnly));QCOMPARE(source.readAll(),original);
+    }
+
     void nearMatchPickerRequiresReview() {
         QTemporaryDir temp;const auto root=qEnvironmentVariable("CPMIMAGE_ROOT");
         QFile defs(temp.filePath("diskdefs"));QVERIFY(defs.open(QIODevice::WriteOnly));

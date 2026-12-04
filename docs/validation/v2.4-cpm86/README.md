@@ -11,3 +11,7 @@ All 21 files, including `.LIB`, exported identically from TD0, IMD and RAW. Inde
 Detection also finds a structurally readable `eagle-pc-320`/side-major alternative. A readable directory and successful reads do not prove file content ordering or historical identity. Keep this ambiguity visible; use the independently qualified `ibmpc-514ds` interpretation for this capture. Broader content-based discrimination remains roadmap work.
 
 Synthetic regression checks include `.LIB` listing/export, blank stems without extensions, invalid extension characters and host-path-like names. Filesystem and catalogue suites pass. Linux/Windows execution is not claimed here; all native builders apply the shared patch.
+
+## Window response follow-up
+
+The first `2.4.0-cpm86-fix` package corrected native and Python validation but missed the Qt window response validator. The window therefore rejected `.LIB` even though broker-level listing and extraction succeeded. The follow-up aligns that response check with the reader. Native window tests exercise both offered definitions for TD0 and IMD, the catalogue match for RAW, and a synthetic extension-only file. Each path displays the directory, selects `.LIB`, exports its empty contents, and verifies source preservation. See native-window.txt (six cases plus setup/cleanup, all passed).

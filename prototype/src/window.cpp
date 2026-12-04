@@ -3668,10 +3668,12 @@ void Window::readReply() {
             !hash.match(result["source_sha256"].toString()).hasMatch()) { invalid(); return; }
         QSet<QString> names;
         const QRegularExpression filename(QString::fromLatin1(R"CPM(^([012][0-9]|3[01])[A-Z0-9!#$%&'()@^_`{}~+/:\\|"-]{1,8}(\.[A-Z0-9!#$%&'()@^_`{}~+/:\\|"-]{1,3})?$)CPM"));
+        // Match the reader's extension-only name policy without broadening import names.
+        const QRegularExpression extensionOnly(QString::fromLatin1(R"CPM(^([012][0-9]|3[01])\.[A-Z0-9!#$%&'()@^_`{}~+-]{1,3}$)CPM"));
         for (const auto &row : rows) {
             const auto e = row.toObject(); const auto n = e["name"].toString();
             const double size = e["size"].toDouble(-1), attr = e["attr"].toDouble(-1);
-            if (!row.isObject() || !filename.match(n).hasMatch() || names.contains(n) ||
+            if (!row.isObject() || (!filename.match(n).hasMatch() && !extensionOnly.match(n).hasMatch()) || names.contains(n) ||
                 size < 0 || size > 16777216 || std::floor(size) != size ||
                 attr < 0 || attr > 16143 || std::floor(attr) != attr || (int(attr) & ~0x3f0f)) {
                 invalid(); return;
