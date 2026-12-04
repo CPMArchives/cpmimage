@@ -609,6 +609,60 @@ def main():
         address_conventions.clear();address_conventions[key]=qualified
         return qualified
 
+    recovery_cache={}
+    def recovery_tracks(data,container,directory):
+        key=(container,hashlib.sha256(data).digest())
+        if key in recovery_cache:return recovery_cache[key]
+        tracks=[]
+        if container=='td0':
+            from teledisk_inspection import decode_inventory
+            archive=directory/'recovery-source.td0';out=directory/'recovery-records';archive.write_bytes(data)
+            adapter().native(directory,'teledisk-inspect',archive,out)
+            decoded=decode_inventory(out.read_bytes());track_ok={(t['cylinder'],t['head']):not t['findings'] for t in decoded['summary']}
+            for (c,h),rows in decoded['tracks'].items():
+                sectors=[]
+                for row in rows:
+                    payload=decoded['records'][row['index']][1]
+                    healthy=not row['flags'] and row['archive_checksum']=='Pass' and track_ok[c,h] and (row['id_cylinder'],row['id_head'])==(c,h)
+                    sectors.append(dict(id=row['id'],size=row['size'],payload=payload,healthy=healthy))
+                tracks.append(dict(cylinder=c,head=h,sectors=sectors))
+        elif container=='imd':
+            decoded=decode_imd(data)
+            for t in decoded['tracks']:
+                sectors=[dict(s,healthy=s['code'] in (1,2) and (s['cylinder'],s['head'])==(t['cylinder'],t['head'])) for s in t['sectors']]
+                tracks.append(dict(cylinder=t['cylinder'],head=t['head'],sectors=sectors))
+        recovery_cache.clear();recovery_cache[key]=tracks
+        return tracks
+
+    def evaluate_recovery(source,data,container,fmt,definition,geometry,directory,rid):
+        if container not in ('td0','imd'):return None
+        from capture_recovery import plan,RecoveryError
+        try:recovery=plan(recovery_tracks(data,container,directory),geometry)
+        except (RecoveryError,UnicodeError):return None
+        if not any(recovery['exports'].values()):return None
+        raw=directory/'candidate.raw';raw.write_bytes(recovery['probe'])
+        checked=adapter().request(dict(v=1,id=rid,op='list',image=str(raw),format=fmt,container='raw'),defs_override=definition)
+        if not checked['ok']:return None
+        listing=checked['result']
+        if {row['name']:row['size'] for row in listing['entries']}!=recovery['lengths']:return None
+        quality,_=consistency_evidence(raw,fmt,definition,directory)
+        if quality!='clean':return None
+        for name,payload in recovery['exports'].items():
+            target=directory/'recovery-verify';target.unlink(missing_ok=True)
+            checked=adapter().request(dict(v=1,id=rid,op='export',image=str(raw),format=fmt,container='raw',name=name,destination=str(target)),defs_override=definition)
+            if not checked['ok'] or target.read_bytes()!=payload:return None
+            if stop.is_set():raise backend.Failure('cancelled')
+        report=recovery['report'];blocked=len(report['blocked_files']);notice=(f"Read-only recovery: {len(recovery['exports'])} intact files; {blocked} files withheld. "
+            +('Boot tracks fully recorded.' if report['boot_complete'] else 'Boot export blocked: reserved bytes unavailable.')
+            +' Missing/conflicting sectors remain unavailable; original capture unchanged. This is not a complete disk image.')
+        listing['entries']=[row for row in listing['entries'] if row['name'] in recovery['exports']]
+        hashes={name:hashlib.sha256(payload).hexdigest() for name,payload in recovery['exports'].items()}
+        evaluation=dict(layout=dict(kind='read_only_filesystem_view',status='passed',missing_bytes=0,source_view=report),
+            directory=dict(status='passed',entries=len(listing['entries'])),rank=[0,1,len(report['missing_sectors'])],
+            consistency=dict(status='clean',findings=0),effective_definition=definition,effective_geometry=geometry,
+            evidence=notice,recovery_exports=hashes)
+        return evaluation,listing,None
+
     empty_tail_cache={}
     def empty_tail_tracks(data,container,directory):
         """Only healthy, unambiguous records plus at most two empty tail tracks.
@@ -618,6 +672,7 @@ def main():
         """
         key=(container,hashlib.sha256(data).digest())
         if key in empty_tail_cache:return empty_tail_cache[key]
+        empty_tail_cache.clear();empty_tail_cache[key]=None
         tracks=[]
         if container=='imd':
             decoded=decode_imd(data)
@@ -695,6 +750,16 @@ def main():
     def evaluate_candidate(source, data, container, fmt, definition, geometry, directory, rid,
                            *, inventory=None, detecting=False, proposed_profile=None, raw_layout=None,allow_scoped=True):
         """Stage one interpretation in scratch storage and probe its directory read-only."""
+        if allow_scoped and container in ('imd','td0'):
+            tracks=recovery_tracks(data,container,directory)
+            uncertain=any(not t['sectors'] or len({row['id'] for row in t['sectors']})!=len(t['sectors']) or any(not row['healthy'] for row in t['sectors']) for t in tracks)
+            # Strict conversion cannot represent these records. Avoid re-running
+            # the same failing decoder for every catalogue definition.
+            if uncertain and not recorded_head_zero(data,container,directory) and not empty_tail_tracks(data,container,directory):
+                recovered=evaluate_recovery(source,data,container,fmt,definition,geometry,directory,rid)
+                if recovered:return recovered
+                error=backend.Failure('incomplete_filesystem','No qualified intact-file recovery under this definition. Original sector inspection remains available.')
+                raise CandidateFailure(error,dict(layout=dict(status='failed',code=error.code,message=error.message),directory=dict(status='unavailable')))
         if allow_scoped and container in ('imd','td0') and empty_tail_tracks(data,container,directory):
             viewed=evaluate_scoped_view(source,data,container,fmt,definition,geometry,directory,rid,inventory)
             if viewed:return viewed
@@ -761,6 +826,8 @@ def main():
                     if scoped_error.code=='cancelled' or stop.is_set():raise
                     viewed=None
                 if viewed:return viewed
+                recovered=evaluate_recovery(source,data,container,fmt,definition,geometry,directory,rid)
+                if recovered:return recovered
             reason = ('mapping_profile_required' if isinstance(error.__cause__, MappingProfileRequired)
                       else error.code)
             layout.update(status='failed', code=reason, message=error.message)
@@ -782,6 +849,8 @@ def main():
                     if scoped_error.code=='cancelled' or stop.is_set():raise
                     viewed=None
                 if viewed:return viewed
+                recovered=evaluate_recovery(source,data,container,fmt,definition,geometry,directory,rid)
+                if recovered:return recovered
             error = backend.Failure(probe['error'], probe.get('message', ''))
             evaluation['directory'] = dict(status='failed', code=error.code, message=error.message)
             raise CandidateFailure(error, evaluation)
@@ -1192,6 +1261,16 @@ def main():
             op = request.get('op')
             if session and session.get('read_only') and op in ('edit', 'systems_import', 'imd_comment', 'save_plan', 'save', 'format_image', 'filesystem_repair'):
                 raise backend.Failure('read_only', 'This filesystem view is open for read-only browsing. The original image is unchanged.')
+            if session and session.get('recovery'):
+                recovery=session['recovery']
+                if op in ('export','preview') and (not isinstance(request.get('name'),str) or request['name'].upper() not in recovery['exports']):
+                    raise backend.Failure('unavailable_file','This file depends on unavailable or conflicting sectors and cannot be exported.')
+                if op in ('export','preview','systems_export') and session['source'] and hashlib.sha256(read_image(session['source'])).hexdigest()!=session['sha']:
+                    raise backend.Failure('source_changed','The source changed. Open it again.')
+                if op=='systems_export' and not recovery['report']['boot_complete']:
+                    raise backend.Failure('unavailable_boot','Boot tracks contain unavailable sectors; no boot bytes were exported.')
+                if op in ('inspect_bytes','filesystem_structure','filesystem_check','comparison_manifest','comparison_fingerprints','comparison_recover','change_format') or ('session' in request and op not in ('export','preview','systems_export','source_metadata','capture_inspector')):
+                    raise backend.Failure('read_only','This recovery view exposes only verified intact files and recorded boot bytes. Use source inspection for other evidence.')
             if not saved_loaded and op in ('inspect', 'open', 'new_image', 'filesystem_check'):
                 definitions = merged_definitions(base_definitions, store.records()[0])
                 saved_loaded = True
@@ -1378,6 +1457,7 @@ def main():
                 data = read_image(source)
                 container = 'raw' if working else image_container(source, data, request.get('container'))
                 validate_investigation_container(data, container)
+                recovery_inspection_fallback=None
                 mixed_inspection_fallback=None
                 archive_warning=''
                 if container == 'imd':
@@ -1386,7 +1466,7 @@ def main():
                     except ImdError as error:
                         raise backend.Failure('physical_mapping', str(error)) from error
                     unsafe=[reason for reason in inventory['reasons'] if not reason.startswith('Mixed sector sizes')]
-                    if (unsafe and not recorded_head_zero(data,container,None) and not empty_tail_tracks(data,container,None)) or request.get('inspection_only') is True:
+                    if (unsafe and not recorded_head_zero(data,container,None) and not recovery_tracks(data,container,None)) or request.get('inspection_only') is True:
                         imd_inspection = dict(inventory=inventory, token=str(uuid.uuid4()), source=source,
                                               sha=hashlib.sha256(data).hexdigest())
                         result = dict(container='imd', source_sha256=imd_inspection['sha'], candidates=[],
@@ -1412,7 +1492,7 @@ def main():
                             raise backend.Failure('teledisk', str(error)) from error
                         head_zero=recorded_head_zero(data,container,directory) if inspected['requires_inspection'] else None
                         empty_tail=empty_tail_tracks(data,container,directory) if inspected['requires_inspection'] else None
-                    if (inspected['requires_inspection'] and not head_zero and not empty_tail) or request.get('inspection_only') is True:
+                    if request.get('inspection_only') is True:
                         td0_inspection = dict(inspected, token=str(uuid.uuid4()))
                         result = dict(container='td0', source_sha256=hashlib.sha256(data).hexdigest(),
                                       candidates=[], td0_inspection=dict(
@@ -1421,6 +1501,9 @@ def main():
                                           sector_count=len(inspected['records']), read_only=True))
                         respond(dict(v=1, id=rid, ok=True, result=result))
                         return
+                    if inspected['requires_inspection']:
+                        td0_inspection=dict(inspected,token=str(uuid.uuid4()))
+                        recovery_inspection_fallback=dict(token=td0_inspection['token'],name=source.name,tracks=inspected['summary'],affected=inspected['affected'],sector_count=len(inspected['records']),read_only=True)
                 raw_hypothesis = request.get('raw_layout')
                 if raw_hypothesis is not None:
                     from raw_layout import checked_layout
@@ -1446,7 +1529,7 @@ def main():
                             if error.code != 'invalid_sidecar':
                                 raise
                             warning = error.message
-                    inventory = teledisk_inventory(data, directory) if container == 'td0' and not recorded_head_zero(data,container,directory) and not empty_tail_tracks(data,container,directory) else None
+                    inventory = teledisk_inventory(data, directory) if container == 'td0' and not recorded_head_zero(data,container,directory) and not empty_tail_tracks(data,container,directory) and not inspected['requires_inspection'] else None
                     ranked, rejected = [], []
                     proposed, tested, matches, proposal_note = [], 0, 0, ''
                     rejected_count = 0
@@ -1504,6 +1587,7 @@ def main():
                               detection_warning=('No verified container mapping found during detection. '
                                                  'Select a definition to check its mapping and sector diagnostics.'
                                                  if mapping_warning and not candidates else ''))
+                if not candidates and recovery_inspection_fallback:result['td0_inspection']=recovery_inspection_fallback
                 if archive_warning:result['detection_warning']=' '.join(part for part in (archive_warning,result['detection_warning']) if part)
                 populated_clean=sum(bool(row['evaluation']['directory']['entries']) and row['evaluation']['consistency']['status']=='clean' for row in candidates)
                 if container=='raw' and populated_clean>1:
@@ -2252,6 +2336,9 @@ def main():
                         reply['result']['interpretation_notice'] = 'RAW layout hypothesis applied to a private copy. Save As preserves the original.'
                 if scoped:
                     reply['result'].update(read_only_view=preflight['layout']['source_view'],interpretation_notice=preflight['evidence'])
+                    if preflight.get('recovery_exports') is not None:
+                        session['recovery']=dict(exports=preflight['recovery_exports'],report=preflight['layout']['source_view'])
+                        reply['result']['entries']=[row for row in reply['result']['entries'] if row['name'] in session['recovery']['exports']]
                 reply['result'].update(session=token, source_sha256=fingerprint, unused_tail_filled=trimmed,
                                        definition_sha256=catalogue.digest(definition),
                                        imd_timestamp=imd_header_timestamp(data) if container == 'imd' else '',

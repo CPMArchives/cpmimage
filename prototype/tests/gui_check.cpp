@@ -2688,6 +2688,29 @@ private slots:
         auto *files=window.findChild<QTableWidget *>("fileList");QVERIFY(files);int dump=-1;for(int row=0;row<files->rowCount();++row)if(files->item(row,0)->text()=="PIP.COM")dump=row;QVERIFY(dump>=0);window.selectEntry(dump);window.exportFile(temp.filePath("PIP.COM"));QVERIFY(done.wait(15000));QVERIFY(done.takeFirst().first().toBool());QFile result(temp.filePath("PIP.COM"));QVERIFY(result.open(QIODevice::ReadOnly));QCOMPARE(QCryptographicHash::hash(result.readAll(),QCryptographicHash::Sha256).toHex(),QByteArray("acce36279b73ffd71b4b056ca3dbcdea39f2748d0f0b1445733b8e44298f767b"));
     }
 
+    void incompleteCaptureRecoveryExportsFilesAndBoot() {
+        const auto path=qEnvironmentVariable("CPMWB_RM_RECOVERY");if(path.isEmpty())QSKIP("RM historical capture not configured");QTemporaryDir temp;
+        Window window(qEnvironmentVariable("CPMIMAGE_ROOT"),qEnvironmentVariable("CPMIMAGE_PYTHON","python3"),qEnvironmentVariable("CPMIMAGE_HELPER"),30000,2000,{},temp.filePath("settings.ini"));window.show();QSignalSpy done(&window,&Window::completed);QTimer poll;bool reviewed=false;
+        connect(&poll,&QTimer::timeout,&window,[&]{
+            auto *dialog=qobject_cast<QDialog *>(QApplication::activeModalWidget());if(!dialog || dialog->windowTitle()!="Choose disk format")return;
+            auto *list=dialog->findChild<QListWidget *>("formatPickerList");if(!list)return;            for(int i=0;i<list->count();++i)if(list->item(i)->data(Qt::UserRole).toJsonObject()["id"]=="rm-sd") {list->setCurrentRow(i);reviewed=true;poll.stop();dialog->accept();return;}
+        });poll.start(20);window.inspectImage(path);QVERIFY(done.wait(30000));poll.stop();QVERIFY(reviewed);QVERIFY2(done.takeFirst().first().toBool(),qPrintable(window.lastError()));QCOMPARE(window.entryCount(),21);window.findChild<QListWidget *>("userAreas")->setCurrentRow(0);QCOMPARE(window.entryCount(),24);window.findChild<QListWidget *>("userAreas")->setCurrentRow(1);QVERIFY(!window.findChild<QPushButton *>("toolbarSave")->isEnabled());
+        auto *files=window.findChild<QTableWidget *>("fileList");QVERIFY(files);int dump=-1;for(int row=0;row<files->rowCount();++row)if(files->item(row,0)->text()=="PIP.COM")dump=row;QVERIFY(dump>=0);window.selectEntry(dump);window.exportFile(temp.filePath("PIP.COM"));QVERIFY(done.wait(15000));QVERIFY(done.takeFirst().first().toBool());QFile result(temp.filePath("PIP.COM"));QVERIFY(result.open(QIODevice::ReadOnly));QCOMPARE(QCryptographicHash::hash(result.readAll(),QCryptographicHash::Sha256).toHex(),QByteArray("bd4b427bb45bab737efa40a1fc9132db5a8931eb5522ec1574e085820c2f3db6"));
+        bool checkedInfo=false;QTimer information;
+        connect(&information,&QTimer::timeout,&window,[&]{
+            auto *dialog=qobject_cast<QDialog *>(QApplication::activeModalWidget());if(!dialog)return;
+            auto *text=dialog->findChild<QTextEdit *>("imageInformationText");if(!text)return;
+            checkedInfo=text->toPlainText().contains("Read-only recovery: 24 intact files") && text->toPlainText().contains("not a complete disk image") && !dialog->findChild<QPushButton *>("checkEditableConversion");
+            dialog->accept();
+        });information.start(10);window.findChild<QAction *>("imageInformationAction")->trigger();information.stop();QVERIFY(checkedInfo);
+        const bool nativeDisabled=QApplication::testAttribute(Qt::AA_DontUseNativeDialogs);QApplication::setAttribute(Qt::AA_DontUseNativeDialogs,true);const auto restoreNative=qScopeGuard([&]{QApplication::setAttribute(Qt::AA_DontUseNativeDialogs,nativeDisabled);});QTimer picker;bool choseDestination=false;
+        connect(&picker,&QTimer::timeout,&window,[&]{
+            auto *dialog=fileDialog();if(!dialog)return;
+            if(auto *filename=dialog->findChild<QLineEdit *>("fileNameEdit")){filename->setText(temp.filePath("BOOT.raw"));choseDestination=true;QMetaObject::invokeMethod(dialog,"accept");}
+        });QTimer watchdog;watchdog.setSingleShot(true);connect(&watchdog,&QTimer::timeout,&window,[&]{if(auto *dialog=fileDialog())dialog->reject();});watchdog.start(10000);picker.start(10);window.findChild<QAction *>("systems_export")->trigger();watchdog.stop();picker.stop();QVERIFY(choseDestination);QVERIFY(done.wait(15000));QVERIFY(done.takeFirst().first().toBool());
+        QFile boot(temp.filePath("BOOT.raw"));QVERIFY(boot.open(QIODevice::ReadOnly));QCOMPARE(boot.size(),qint64(6144));QCOMPARE(QCryptographicHash::hash(boot.readAll(),QCryptographicHash::Sha256).toHex(),QByteArray("bde9d2322c271b249211524972f86c88af3e006a29ce28f37b602577676b598e"));
+    }
+
     void unmatchedLobo3DetectionReturnsBeforeDeadline() {
         const auto path=qEnvironmentVariable("CPMWB_LCPM30A_TD0");if(path.isEmpty())QSKIP("Lobo CP/M 3 capture not configured");
         QTemporaryDir temp;Window window(qEnvironmentVariable("CPMIMAGE_ROOT"),qEnvironmentVariable("CPMIMAGE_PYTHON","python3"),qEnvironmentVariable("CPMIMAGE_HELPER"),30000,2000,{},temp.filePath("settings.ini"));window.show();QSignalSpy done(&window,&Window::completed);bool chose=false;QTimer poll;

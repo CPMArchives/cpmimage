@@ -1,0 +1,8 @@
+test_files_with_gaps_or_conflicting_copies_are_withheld (__main__.CaptureRecoveryCheck.test_files_with_gaps_or_conflicting_copies_are_withheld) ... ok
+test_intact_exports_boot_export_and_original_metadata (__main__.CaptureRecoveryCheck.test_intact_exports_boot_export_and_original_metadata) ... ok
+test_missing_boot_is_blocked_and_missing_directory_remains_inspection (__main__.CaptureRecoveryCheck.test_missing_boot_is_blocked_and_missing_directory_remains_inspection) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 7.101s
+
+OK

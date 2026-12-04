@@ -1,0 +1,6 @@
+capture_recovery_check.py 0
+scoped_view_check.py 0
+mixed_boot_check.py 0
+teledisk_inspection_check.py 0
+imd_inspection_check.py 0
+catalogue_check.py 0

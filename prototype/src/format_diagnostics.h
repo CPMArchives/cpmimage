@@ -40,7 +40,11 @@ inline QString describe(const QJsonObject &evaluation) {
     }
     if(layout["kind"]=="read_only_filesystem_view") {
         const auto view=layout["source_view"].toObject();
-        lines << "Read-only filesystem view verified. The complete original capture is unchanged.";
+        if(view["kind"]=="intact_file_recovery") {
+            lines << "Read-only recovery from an incomplete capture. Only fully recorded files can be exported; original unchanged.";
+            lines << QString("Unavailable sectors: %1; files withheld: %2.").arg(view["missing_sectors"].toArray().size()).arg(view["blocked_files"].toArray().size());
+            lines << (view["boot_complete"].toBool() ? "Reserved boot bytes are fully recorded and exportable." : "Boot export blocked: reserved bytes are unavailable.");
+        } else lines << "Read-only filesystem view verified. The complete original capture is unchanged.";
         if(view.contains("address_convention")) lines << view["address_convention"].toString();
         if(view.contains("prefix_bytes")) lines << QString("Recorded prefix retained: %1 bytes; filesystem addressed after this prefix.").arg(view["prefix_bytes"].toInteger());
         if(view.contains("unmapped_tracks")) lines << "Additional captured tracks remain in the original; they are outside this filesystem view.";

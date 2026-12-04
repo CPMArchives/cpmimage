@@ -524,6 +524,7 @@ Window::Window(QString root, QString python, QString helper, int deadlineMs, int
             {"Delete…","delete"},{"Move to user area…","move"},{"Properties…","attrs"},
             {"Export system tracks…","systems_export"},{"Replace system tracks…","systems_import"}}) {
         auto *action = editMenu->addAction(item.first);
+        action->setObjectName(item.second);
         if (item.second == "delete") action->setShortcut(QKeySequence::Delete);
         if (item.second == "attrs") action->setShortcut(Qt::Key_F4);
         if (item.second == "move") action->setShortcut(Qt::Key_F6);
@@ -1399,6 +1400,14 @@ void Window::chooseFormat(const QJsonObject &inspection, bool switching) {
                             if (!reason.isEmpty())
                                 lines << QString("%1 %2 because %3.").arg(direction, otherId, reason);
                         }
+                    }
+                }
+                const auto recovery=evaluation["layout"].toObject()["source_view"].toObject();
+                if(recovery["kind"]=="intact_file_recovery") {
+                    lines << candidate["evidence"].toString();
+                    for(const auto &value:recovery["blocked_files"].toArray()) {
+                        const auto file=value.toObject();
+                        lines << QString("Not exportable: %1 — unavailable sector data.").arg(file["name"].toString());
                     }
                 }
                 const auto details = FormatDiagnostics::describe(evaluation);
@@ -2760,6 +2769,11 @@ void Window::finishBatch() {
     if (closing) std::exchange(closing, {})();
 }
 void Window::offerReadOnlyConversion() {
+    if(imageNote.startsWith("Read-only recovery:")) {
+        QMessageBox::information(this,"Read-only recovery","This capture has unavailable or conflicting sectors. Intact files and fully recorded boot tracks can be exported, but this recovery view cannot become a complete editable disk image.");
+        return;
+    }
+
     if (busy) return;
     if (sideInspection.isEmpty()) {
         QMessageBox::information(this, "Read-only image", "The complete original image is preserved. No verified complete editable conversion is available for this view."); return;
@@ -2800,12 +2814,15 @@ void Window::showImageInformation() {
         details = QString("Source image: %1\nContainer: IMD\nOriginal image SHA-256: %2\n\nThis complete image is read-only. Workbench displays verified CP/M files through a private read-only view. The image has differing track layouts or recorded addresses; it cannot safely be edited in place. Every original track remains preserved and is available in Physical Disk Inspector.\n\nImage layout for file browsing: %3\nFiles: %4\nFile-browsing view SHA-256: %5\n\nFiles can be viewed and exported. To make changes, use Convert to Editable Image. Workbench offers a new double-sided image only if it can verify that the complete filesystem and every recorded sector payload are preserved. If that cannot be verified, the image remains read-only.\n\nExport retains CP/M record padding.")
             .arg(sideOriginal, sideFingerprint, format).arg(directoryEntries.size()).arg(snapshotHash);
     }
+    const bool recovery=imageNote.startsWith("Read-only recovery:");
+    if(recovery)details=QString("Source image: %1\nFormat interpretation: %2\nOriginal SHA-256: %3\n\n%4\n\nOnly files whose recorded bytes are complete are listed. File export preserves CP/M record padding. Export system tracks is available only when every reserved byte is recorded. Editing, disk-image saving and interpretation of the temporary recovery view are blocked. Inspect the original capture for unavailable or conflicting sectors.")
+        .arg(sideOriginal,format,snapshotHash,imageNote);
     QDialog dialog(this);dialog.setWindowTitle("Image information");dialog.resize(700,420);
     auto *layout=new QVBoxLayout(&dialog);
     auto *text=new QTextEdit;text->setObjectName("imageInformationText");text->setReadOnly(true);
     text->setPlainText(details+(exportDiagnostics.isEmpty()?QString():"\n\n"+exportDiagnostics));layout->addWidget(text);
     auto *buttons = new QDialogButtonBox(QDialogButtonBox::Close);
-    if (!sideOriginal.isEmpty()) {
+    if (!sideOriginal.isEmpty() && !recovery) {
         auto *conversion = buttons->addButton("Check Editable Conversion…", QDialogButtonBox::ActionRole);
         conversion->setObjectName("checkEditableConversion");
         connect(conversion, &QPushButton::clicked, &dialog, [this, &dialog] { dialog.accept(); QTimer::singleShot(0, this, &Window::offerReadOnlyConversion); });
