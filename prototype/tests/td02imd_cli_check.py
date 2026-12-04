@@ -37,6 +37,38 @@ class Td02ImdCheck(unittest.TestCase):
         return subprocess.run([*command, *map(str,args)],
                               capture_output='stdout' not in options, timeout=120, **options)
 
+    def test_comment_lines_survive_single_nul_double_nul_and_crlf(self):
+        import struct
+        from teledisk_check import td0_crc
+        original=fixture([(1,0,b'X'*128,0)])
+        for index,separator in enumerate((b'\0',b'\0\0',b'\r\n')):
+            source=self.directory/('comment-'+str(index)+'.td0')
+            header=bytearray(original[:10]);header[7]|=0x80
+            text=b'First line'+separator+b'SSQD 256 byte sector, 1-17, 2:1'+separator+b'Third line'
+            comment=struct.pack('<H',len(text))+bytes((95,0,17,22,9,13))+text
+            data=bytes(header)+struct.pack('<H',td0_crc(header))+struct.pack('<H',td0_crc(comment))+comment+original[12:]
+            source.write_bytes(data);result=self.run_cli(source);self.assertEqual(result.returncode,0,result.stderr)
+            decoded=decode_imd(source.with_suffix('.IMD').read_bytes())
+            self.assertIn(b'First line',decoded['comment']);self.assertIn(b'SSQD 256 byte sector, 1-17, 2:1',decoded['comment']);self.assertIn(b'Third line',decoded['comment']);self.assertIn(b'SSQD 256 byte sector, 1-17, 2:1',result.stdout)
+            self.assertNotIn(b'\0',decoded['comment']);self.assertEqual(source.read_bytes(),data)
+            self.assertEqual(evidence(source.with_suffix('.IMD')).popitem()[0][-1],b'X'*128)
+
+    def test_exact_header_rate_and_per_track_fm_mode_survive(self):
+        from teledisk_check import td0_crc
+        import struct
+        original=fixture([(1,0,b'X'*128,0)])
+        for rate,base in ((0,2),(1,1),(2,0)):
+            for fm in (False,True):
+                for global_fm in (False,True):
+                    source=self.directory/('mode-%s-%s-%s.td0'%(rate,fm,global_fm))
+                    header=bytearray(original[:10]);header[5]=rate|(128 if global_fm else 0)
+                    track=bytearray(original[12:15]);track[2]|=128 if fm else 0
+                    data=bytes(header)+struct.pack('<H',td0_crc(header))+bytes(track)+bytes((td0_crc(track)&255,))+original[16:]
+                    source.write_bytes(data);result=self.run_cli(source);self.assertEqual(result.returncode,0,result.stderr)
+                    decoded=decode_imd(source.with_suffix('.IMD').read_bytes())
+                    self.assertEqual(decoded['tracks'][0]['mode'],base+(0 if fm or global_fm else 3))
+                    self.assertEqual(source.read_bytes(),data)
+
     def test_default_imd_and_txt_and_no_overwrite(self):
         original = self.source.read_bytes()
         result = self.run_cli(self.source)

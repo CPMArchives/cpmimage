@@ -1,0 +1,611 @@
+{
+  "geometry_hypothesis": {
+    "tracks": 80,
+    "sectors_per_track": 18,
+    "sector_size": 256,
+    "block_size": 2048,
+    "directory_entries": 128,
+    "boot_tracks": 3
+  },
+  "recorded_ids": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17
+  ],
+  "unrecorded_ids": [
+    0
+  ],
+  "unavailable_directory_slots": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "entries": [
+    {
+      "name": "STAT.COM",
+      "user": 0,
+      "bytes": 5248,
+      "extent": 0,
+      "blocks": [
+        40,
+        41,
+        42,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "missing_sectors": [
+        [
+          21,
+          0,
+          0
+        ]
+      ],
+      "available": false,
+      "reference_length_matches": true,
+      "all_recorded_chunks_match_reference": true
+    },
+    {
+      "name": "LOAD.COM",
+      "user": 0,
+      "bytes": 1792,
+      "extent": 0,
+      "blocks": [
+        43,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "missing_sectors": [],
+      "available": true,
+      "sha256": "c885d061a5dcb3830ab1c29a13e34d3c0560cc3faf569bc55b195c0330a9cbd6",
+      "prefix": "c3400220434f50595249474854202843",
+      "matches_independent_8inch_reference": true,
+      "reference_length_matches": true,
+      "all_recorded_chunks_match_reference": true,
+      "recovered_from_recorded_addresses": [
+        [
+          22,
+          0,
+          2
+        ],
+        [
+          22,
+          0,
+          3
+        ],
+        [
+          22,
+          0,
+          4
+        ],
+        [
+          22,
+          0,
+          5
+        ],
+        [
+          22,
+          0,
+          6
+        ],
+        [
+          22,
+          0,
+          7
+        ],
+        [
+          22,
+          0,
+          8
+        ]
+      ],
+      "matches_independent_reference": true
+    },
+    {
+      "name": "SUBMIT.COM",
+      "user": 0,
+      "bytes": 1280,
+      "extent": 0,
+      "blocks": [
+        44,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "missing_sectors": [],
+      "available": true,
+      "sha256": "4c3fec22ebca595b03c279eb21b19aa4b2dab139741ed29172ca6fa4c43e7066",
+      "prefix": "c3df0120636f70797269676874286329",
+      "reference_length_matches": true,
+      "all_recorded_chunks_match_reference": true,
+      "recovered_from_recorded_addresses": [
+        [
+          22,
+          0,
+          10
+        ],
+        [
+          22,
+          0,
+          11
+        ],
+        [
+          22,
+          0,
+          12
+        ],
+        [
+          22,
+          0,
+          13
+        ],
+        [
+          22,
+          0,
+          14
+        ]
+      ],
+      "matches_independent_reference": true
+    },
+    {
+      "name": "XSUB.COM",
+      "user": 0,
+      "bytes": 768,
+      "extent": 0,
+      "blocks": [
+        45,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "missing_sectors": [
+        [
+          23,
+          0,
+          0
+        ]
+      ],
+      "available": false,
+      "reference_length_matches": true,
+      "all_recorded_chunks_match_reference": true
+    },
+    {
+      "name": "DUMP.COM",
+      "user": 0,
+      "bytes": 512,
+      "extent": 0,
+      "blocks": [
+        46,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "missing_sectors": [],
+      "available": true,
+      "sha256": "9a99911c0fe0aaec22fdec61b1b2b03dd012ea12d20cc17f21c6f6d9c5399fe3",
+      "prefix": "21000039221502315702cdc101feffc2",
+      "reference_length_matches": true,
+      "all_recorded_chunks_match_reference": true,
+      "recovered_from_recorded_addresses": [
+        [
+          23,
+          0,
+          8
+        ],
+        [
+          23,
+          0,
+          9
+        ]
+      ],
+      "matches_independent_reference": true
+    },
+    {
+      "name": "DUMP.ASM",
+      "user": 0,
+      "bytes": 4224,
+      "extent": 0,
+      "blocks": [
+        47,
+        48,
+        49,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "missing_sectors": [
+        [
+          24,
+          0,
+          0
+        ]
+      ],
+      "available": false,
+      "reference_length_matches": true,
+      "all_recorded_chunks_match_reference": true
+    },
+    {
+      "name": "MOVCPM.COM",
+      "user": 0,
+      "bytes": 14592,
+      "extent": 0,
+      "blocks": [
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "missing_sectors": [
+        [
+          26,
+          0,
+          0
+        ],
+        [
+          27,
+          0,
+          0
+        ],
+        [
+          28,
+          0,
+          0
+        ]
+      ],
+      "available": false,
+      "reference_length_matches": true,
+      "all_recorded_chunks_match_reference": false
+    },
+    {
+      "name": "XHARD.COM",
+      "user": 0,
+      "bytes": 2560,
+      "extent": 0,
+      "blocks": [
+        58,
+        59,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "missing_sectors": [
+        [
+          29,
+          0,
+          0
+        ]
+      ],
+      "available": false,
+      "reference_length_matches": true,
+      "all_recorded_chunks_match_reference": true
+    },
+    {
+      "name": "XLOCK.COM",
+      "user": 0,
+      "bytes": 2944,
+      "extent": 0,
+      "blocks": [
+        60,
+        61,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "missing_sectors": [
+        [
+          30,
+          0,
+          0
+        ]
+      ],
+      "available": false,
+      "reference_length_matches": true,
+      "all_recorded_chunks_match_reference": true
+    },
+    {
+      "name": "XCOPY.COM",
+      "user": 0,
+      "bytes": 4096,
+      "extent": 0,
+      "blocks": [
+        62,
+        63,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "missing_sectors": [
+        [
+          31,
+          0,
+          0
+        ]
+      ],
+      "available": false,
+      "reference_length_matches": true,
+      "all_recorded_chunks_match_reference": true
+    },
+    {
+      "name": "XTIME.COM",
+      "user": 0,
+      "bytes": 1792,
+      "extent": 0,
+      "blocks": [
+        64,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "missing_sectors": [],
+      "available": true,
+      "sha256": "c5c74c4f07fe74e8d34824ebb63718211d172bbd400555ad4e4da473f6089acc",
+      "prefix": "31440811af060e09cd0500cd6304cd4d",
+      "reference_length_matches": true,
+      "all_recorded_chunks_match_reference": true,
+      "recovered_from_recorded_addresses": [
+        [
+          31,
+          0,
+          8
+        ],
+        [
+          31,
+          0,
+          9
+        ],
+        [
+          31,
+          0,
+          10
+        ],
+        [
+          31,
+          0,
+          11
+        ],
+        [
+          31,
+          0,
+          12
+        ],
+        [
+          31,
+          0,
+          13
+        ],
+        [
+          31,
+          0,
+          14
+        ]
+      ],
+      "matches_independent_reference": true
+    },
+    {
+      "name": "CPM60.COM",
+      "user": 0,
+      "bytes": 13184,
+      "extent": 0,
+      "blocks": [
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "missing_sectors": [
+        [
+          32,
+          0,
+          0
+        ],
+        [
+          33,
+          0,
+          0
+        ],
+        [
+          34,
+          0,
+          0
+        ]
+      ],
+      "available": false,
+      "reference_length_matches": true,
+      "all_recorded_chunks_match_reference": false
+    },
+    {
+      "name": "50HZ.COM",
+      "user": 0,
+      "bytes": 2560,
+      "extent": 0,
+      "blocks": [
+        72,
+        73,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "missing_sectors": [
+        [
+          35,
+          0,
+          0
+        ]
+      ],
+      "available": false
+    }
+  ],
+  "source_sha256": "aa24268d839b5203015b6e587f63027d2595f7c028ce76e2964286d3b46680b0",
+  "independent_decoder": "Dave Dunfield TD02IMD.COM under DOSBox-X; all 1360 payloads and addresses match Workbench",
+  "reference_url": "https://www.tim-mann.org/max80/loboboot.zip",
+  "reference_member": "CPM22.IMD",
+  "source_unchanged": true
+}

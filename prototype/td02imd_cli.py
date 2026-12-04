@@ -139,7 +139,13 @@ def convert(helper, source, destination, report):
             raise ValueError('Converted IMD exceeds the output limit.')
         converted, corrected = preserve_missing_payloads(observation, image.read_bytes())
         image.write_bytes(converted)
-        warnings = validate(observation, decode_imd(converted))
+        decoded = decode_imd(converted)
+        warnings = validate(observation, decoded)
+        rate = original[5] & 0x7f
+        if rate > 2 or any(t['mode'] % 3 != (2, 1, 0)[rate] for t in decoded['tracks']):
+            raise ValueError('Conversion changed the recorded TD0 data rate.')
+        if original[5] & 0x80 and any(t['mode'] >= 3 for t in decoded['tracks']):
+            raise ValueError('Conversion changed the recorded global FM mode.')
         lines = ['TD02IMD — Workbench converter (LibDsk backend)',
                  "Independent implementation; not Dave Dunfield's TD02IMD.",
                  'Source: ' + str(source), 'Source SHA-256: ' + digest(original),
@@ -150,7 +156,7 @@ def convert(helper, source, destination, report):
                  (sum(bool(row['flags'] & 2) for row, _ in observation['records']),
                   sum(bool(row['flags'] & 0x40) for row, _ in observation['records']),
                   sum(not payload for _, payload in observation['records'])),
-                 'Verified: sector addresses, sizes, available payload bytes, missing data, CRC-error and deleted-data states.',
+                 'Verified: recorded data rate; sector addresses, sizes, available payload bytes, missing data, CRC-error and deleted-data states.',
                  'Conversion does not repair recorded errors or establish a complete filesystem.']
         for track in observation['summary']:
             lines.append('Track %d/%d: %d sectors; %d affected.' %
@@ -162,6 +168,10 @@ def convert(helper, source, destination, report):
                               '; '.join(row['reasons']), row['archive_checksum']))
         if any(row['flags'] & (1 | 0x30 | 0x40 | 0x80) for row, _ in observation['records']):
             warnings.append('IMD cannot retain every TD0-specific flag (including missing-ID and skipped-data distinctions). Those findings remain in this report; retain the original TD0.')
+        if decoded['comment']:
+            comment = decoded['comment'].decode('utf-8', errors='replace')
+            comment = ''.join(c if c.isprintable() or c in '\r\n\t' else '\ufffd' for c in comment)
+            lines += ['Recorded comment:'] + comment.splitlines()
         if corrected:
             warnings.append('%d skipped-sector filler representation(s) replaced with IMD missing-data markers, based on the TD0 inventory.' % corrected)
         lines += ['Warning: ' + warning for warning in warnings]

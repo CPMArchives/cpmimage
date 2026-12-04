@@ -263,6 +263,8 @@ extern dsk_err_t cpmimage_tele_scan(DSK_PDRIVER, FILE *);
 extern dsk_err_t cpmimage_tele_open_checked(DSK_PDRIVER *, const char *);
 extern dsk_err_t cpmimage_tele_inspect(DSK_PDRIVER, FILE *);
 
+extern dsk_err_t cpmimage_tele_apply_imd_modes(DSK_PDRIVER, DSK_PDRIVER);
+
 /* Whole-image LDBS copy: do not probe a guessed uniform sector geometry. */
 static int teledisk_convert(const char *source, const char *destination)
 {
@@ -272,6 +274,7 @@ static int teledisk_convert(const char *source, const char *destination)
   dsk_err_t error = cpmimage_tele_open_checked(&input, source);
   if (!error) error = dsk_creat(&output, destination, "imd", NULL);
   if (!error) error = dsk_copy(NULL, input, output);
+  if (!error) error = cpmimage_tele_apply_imd_modes(input, output);
   if (output) { dsk_err_t closed = dsk_close(&output); if (!error) error = closed; }
   if (input) { dsk_err_t closed = dsk_close(&input); if (!error) error = closed; }
   if (error) { remove(destination); return fail("teledisk", dsk_strerror(error)); }

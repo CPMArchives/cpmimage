@@ -48,3 +48,24 @@ These are starting fixtures, not a completed audit of the tutorial. See `docs/va
 ## Delivery approach
 
 Keep the existing 2.4 mapping and reversible-interpretation commitments. Use the worked-example ledger to choose subsequent analyzer slices and review their release assignment explicitly. Do not silently adopt the proposal’s expanded 2.4 list, new 2.8 milestone or changes to later milestones. Continue the general side-order and transactional format-change work as the current 2.4 implementation sequence; use each fixture to improve the connected workflow as well as backend coverage.
+
+
+## Tutorial first, tools before guided automation — agreed December 4, 2026
+
+Larry Kraemer's image-based workflow is required capability coverage, not the limit of Workbench's toolkit. Audit every tool and operation he uses, including independently implemented ANADISK-style analysis, so he can transfer his process. Equivalent capabilities need not copy the original tool interfaces. Also inventory useful operations demonstrated by Workbench investigations: independent decoder comparison, parameter-table inspection, gap-to-file tracing, reference comparison and provenance-backed extraction. Live examination of a running CP/M system remains external.
+
+Start with a worked tutorial explaining observations, assumptions, tests and optional alternative checks using real images. Identify each action as available, incomplete or missing and link its qualification evidence; do not imply an external/manual investigation is already a Workbench capability. Keep the underlying tools directly accessible.
+
+Repeated deterministic patterns can become automation. When there are clear alternatives, test each and show its directory, allocation, availability and extraction results side by side for user choice. Retain more than two alternatives when evidence warrants them. A choice records an interpretation, not verification; insufficient evidence remains an explicit outcome. Guided windows can be added incrementally after the tutorial demonstrates useful decisions.
+
+| Capability | Current status | Next qualification |
+| --- | --- | --- |
+| Physical metadata, sector inspection and capture findings | Available for supported containers | Preserve complete comments and exact recording rates; do not equate archive health with capture completeness |
+| Native directory/allocation inspection and complete extraction under supported mappings | Available | Continue cross-platform and historical fixture qualification |
+| Automatic candidate parameter-block discovery and interpretation | Missing | Bounded discovery, byte offsets, candidate conflicts and verification against the actual capture |
+| Per-file tracing through incomplete mappings | Missing as a product workflow | Distinguish complete files, incomplete files and unavailable directory slots; map every missing byte to recorded evidence |
+| Export only completely recorded files from an incomplete disk | Missing as a product workflow | No filler or reference substitution may become recovered bytes; block incomplete-file exports explicitly |
+| Independent decoder/reference comparison | Partial | Existing physical/file comparisons help; external converter orchestration and reference selection remain manual |
+| Tutorial and coverage audit of Larry's actual examples | Incomplete | Build the worked-example ledger from his source material before claiming full coverage |
+
+The lcpm22 investigation is an acceptance example, not a completed recovery feature: external checks establish four completely recorded files, nine visible incomplete files and eight unavailable directory slots under the supported 18-slot hypothesis. Workbench currently rejects the incomplete mapping as a whole. See ../validation/v2.4-lcpm22/README.md.

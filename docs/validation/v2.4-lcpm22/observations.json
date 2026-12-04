@@ -38,5 +38,9 @@
   "recorded_encoding": "MFM",
   "recorded_comment": "[1995-01-17T22:09:13] CP/M-2.2 system disk for Lobo Max 80",
   "status": "unqualified capture; no complete filesystem interpretation established",
-  "source_unchanged": true
+  "source_unchanged": true,
+  "td0_full_comment": "CP/M-2.2 system disk for Lobo Max 80\nSSQD 256 byte sector, 1-17, 2:1",
+  "correct_td0_recorded_rate_kbps": 250,
+  "independent_imd_mode": 5,
+  "earlier_workbench_mode_note": "mode 4/300 kbps describes the earlier converted artifact, not the exact TD0 rate"
 }

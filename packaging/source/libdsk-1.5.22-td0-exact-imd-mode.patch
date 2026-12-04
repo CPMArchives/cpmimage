@@ -1,0 +1,28 @@
+--- a/lib/wbtele.h
++++ b/lib/wbtele.h
+@@ -164,3 +164,25 @@
+     wb_checked_open = 0;
+     return error;
+ }
++
++/* Workbench: retain exact TD0 header rate rather than LDBS's 250/300 guess. */
++extern dsk_err_t cpmimage_imd_set_mode(DSK_DRIVER *, unsigned, unsigned, unsigned);
++struct wb_tele_modes { DSK_DRIVER *output; unsigned rate; };
++static dsk_err_t wb_tele_imd_mode(PLDBS store, dsk_pcyl_t cyl, dsk_phead_t head,
++                                LDBS_TRACKHEAD *track, void *parameter)
++{
++    struct wb_tele_modes *modes = parameter;
++    (void)store;
++    if (track->recmode != 1 && track->recmode != 2) return DSK_ERR_BADFMT;
++    unsigned mode = (modes->rate == 0 ? 2 : modes->rate == 1 ? 1 : 0);
++    if (track->recmode == 2) mode += 3;
++    return cpmimage_imd_set_mode(modes->output, cyl, head, mode);
++}
++dsk_err_t cpmimage_tele_apply_imd_modes(DSK_DRIVER *input, DSK_DRIVER *output)
++{
++    TELE_DSK_DRIVER *self = (TELE_DSK_DRIVER *)input;
++    if (input->dr_class != &dc_tele) return DSK_ERR_BADPTR;
++    struct wb_tele_modes modes = {output, self->tele_head.datarate & 0x7f};
++    if (modes.rate > 2) return DSK_ERR_NOTIMPL;
++    return ldbs_all_tracks(self->tele_super.ld_store, wb_tele_imd_mode, SIDES_ALT, &modes);
++}
