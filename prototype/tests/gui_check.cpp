@@ -2676,6 +2676,16 @@ private slots:
         auto *files=window.findChild<QTableWidget *>("fileList");QVERIFY(files);int dump=-1;for(int row=0;row<files->rowCount();++row)if(files->item(row,0)->text()=="OSMASTER.SYS")dump=row;QVERIFY(dump>=0);window.selectEntry(dump);window.exportFile(temp.filePath("OSMASTER.SYS"));QVERIFY(done.wait(15000));QVERIFY(done.takeFirst().first().toBool());QFile result(temp.filePath("OSMASTER.SYS"));QVERIFY(result.open(QIODevice::ReadOnly));QCOMPARE(QCryptographicHash::hash(result.readAll(),QCryptographicHash::Sha256).toHex(),QByteArray("f601368a323fd46fab40e01ebd4149eea63c72195a914c8de635352010f8f4e4"));
     }
 
+    void necApcMixedBootDefinitionReadsAllFiles() {
+        const auto path=qEnvironmentVariable("CPMWB_NEC_APC");if(path.isEmpty())QSKIP("NEC APC historical capture not configured");QTemporaryDir temp;
+        Window window(qEnvironmentVariable("CPMIMAGE_ROOT"),qEnvironmentVariable("CPMIMAGE_PYTHON","python3"),qEnvironmentVariable("CPMIMAGE_HELPER"),30000,2000,{},temp.filePath("settings.ini"));window.show();QSignalSpy done(&window,&Window::completed);QTimer poll;bool reviewed=false;
+        connect(&poll,&QTimer::timeout,&window,[&]{
+            auto *dialog=qobject_cast<QDialog *>(QApplication::activeModalWidget());if(!dialog || dialog->windowTitle()!="Choose disk format")return;
+            auto *list=dialog->findChild<QListWidget *>("formatPickerList");if(!list)return;            for(int i=0;i<list->count();++i)if(list->item(i)->data(Qt::UserRole).toJsonObject()["id"]=="nec-apc-turbodos") {list->setCurrentRow(i);reviewed=true;poll.stop();dialog->accept();return;}
+        });poll.start(20);window.inspectImage(path);QVERIFY(done.wait(30000));poll.stop();QVERIFY(reviewed);QVERIFY2(done.takeFirst().first().toBool(),qPrintable(window.lastError()));QCOMPARE(window.entryCount(),116);if(!path.endsWith(".raw"))QVERIFY(!window.findChild<QPushButton *>("toolbarSave")->isEnabled());
+        auto *files=window.findChild<QTableWidget *>("fileList");QVERIFY(files);int dump=-1;for(int row=0;row<files->rowCount();++row)if(files->item(row,0)->text()=="OSMASTER.SYS")dump=row;QVERIFY(dump>=0);window.selectEntry(dump);window.exportFile(temp.filePath("OSMASTER.SYS"));QVERIFY(done.wait(15000));QVERIFY(done.takeFirst().first().toBool());QFile result(temp.filePath("OSMASTER.SYS"));QVERIFY(result.open(QIODevice::ReadOnly));QCOMPARE(QCryptographicHash::hash(result.readAll(),QCryptographicHash::Sha256).toHex(),QByteArray("7740dfe6aab113e2ad1679b793475e2ae0cfceeaf510423b2c9bf46d95d6ae2c"));
+    }
+
     void legacyMorrowTd0OpensWithWarning() {
         const auto path=qEnvironmentVariable("CPMWB_MD2_TD0");if(path.isEmpty())QSKIP("Morrow historical capture not configured");QTemporaryDir temp;
         Window window(qEnvironmentVariable("CPMIMAGE_ROOT"),qEnvironmentVariable("CPMIMAGE_PYTHON","python3"),qEnvironmentVariable("CPMIMAGE_HELPER"),30000,2000,{},temp.filePath("settings.ini"));window.show();QSignalSpy done(&window,&Window::completed);QTimer poll;bool reviewed=false;

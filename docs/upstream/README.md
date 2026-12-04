@@ -5,6 +5,7 @@ Locally qualified Workbench additions to review for submission to their original
 | Candidate | Destination | Status | Evidence |
 | --- | --- | --- | --- |
 | [Lobo MAX-80 5.25-inch candidates](lobo-max80-5inch-candidates.diskdefs) | Potential cpmtools coverage | Investigation candidates only; not bundled or submitted | [lcpm22](../validation/v2.4-lcpm22/README.md), [lcpm30a](../validation/v2.4-lcpm30a/README.md); incomplete source coverage and LibDsk observations recorded |
+| [nec-apc-turbodos](nec-apc-turbodos.md), [standalone entry](nec-apc-turbodos.diskdefs) | Original cpmtools, Michael Haardt | Qualified locally; not submitted | [116-file qualification](../validation/v2.4-nec-apc/README.md) |
 | [td143ssdd8 correction](td143ssdd8.md), [standalone entry](td143ssdd8.diskdefs) | Original cpmtools, Michael Haardt | Qualified locally; not submitted | [98-file qualification](../validation/v2.4-td143/README.md) |
 | [eagle-pc-320](eagle-pc-320.md), [standalone entry](eagle-pc-320.diskdefs) | Original cpmtools, Michael Haardt | Qualified locally; not submitted | [23-file qualification](../validation/v2.4-eagle/README.md) |
 

@@ -52,13 +52,16 @@ class CatalogueCheck(unittest.TestCase):
         bundled = self.request('catalogue')
         self.assertTrue(bundled['ok'], bundled)
         formats = {row['id']: row for row in bundled['result']['formats']}
-        self.assertEqual(len(formats), 150)
+        self.assertEqual(len(formats), 151)
         self.assertEqual(formats['eagle-pc-320']['family'], 'CP/M-86')
         self.assertEqual(formats['eagle-pc-320']['geometry']['boot_sectors'], 8)
         self.assertEqual(formats['ibmpc-514ds']['geometry']['boot_sectors'], 16)
         td143=formats['td143ssdd8']['geometry']
         self.assertEqual((td143['tracks'],td143['sectors_per_track'],td143['sector_size'],td143['block_size'],td143['directory_entries'],td143['boot_sectors']),(77,8,1024,2048,128,0))
         self.assertEqual(formats['td143ssdd8']['family'],'TurboDOS')
+        apc=formats['nec-apc-turbodos']['geometry']
+        self.assertEqual((apc['tracks'],apc['sector_size'],apc['sectors_per_track'],apc['offset'],apc['block_size'],apc['directory_entries'],apc['skew']),(152,256,26,9984,2048,256,3))
+        self.assertEqual(formats['nec-apc-turbodos']['model'],'APC')
         self.assertEqual(formats['bettercpm-default']['family'], 'BetterCP/M')
         self.assertEqual(formats['apple-do']['manufacturer'], 'Apple')
         self.assertEqual(formats['memotech-type1F']['geometry']['offset'], 56 * 1024 * 1024)

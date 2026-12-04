@@ -78,6 +78,20 @@ class ScopedViewCheck(unittest.TestCase):
                 source.write_bytes(capture(ext,**options));inspected=self.result('inspect',image=str(source));self.assertIn(ext+'_inspection',inspected)
                 self.assertFalse(self.request('open',image=str(source),format='ibm-3740',container=ext)['ok'])
 
+    def test_explicit_recorded_prefix_offset_preserves_payload_and_rejects_gaps(self):
+        from mixed_boot_check import capture
+        original=self.image.read_bytes();normal=self.result('open',image=str(self.image),format='ibm-3740',container='raw')
+        dest=self.directory/'reference';self.result('export',session=normal['session'],name='00BINARY.BIN',destination=str(dest));expected=dest.read_bytes()
+        definition=catalogue_check.CUSTOM.replace('custom-3740','explicit-prefix').replace('tracks 77','tracks 75').replace('bootsec 52','offset 6656\n bootsec 0')
+        defs=self.directory/'prefix.diskdefs';defs.write_text(definition);self.result('catalogue',path=str(defs))
+        source=self.directory/'prefix.imd';data=capture(original);source.write_bytes(data)
+        inspected=self.result('inspect',image=str(source));self.assertEqual([r['id'] for r in inspected['candidates']],['explicit-prefix'])
+        opened=self.result('open',image=str(source),format='explicit-prefix',container='imd');self.assertEqual(opened['read_only_view']['prefix_bytes'],6656)
+        output=self.directory/'exported';self.result('export',session=opened['session'],name='00BINARY.BIN',destination=str(output));self.assertEqual(output.read_bytes(),expected)
+        self.assertEqual(source.read_bytes(),data);self.assertEqual(self.request('save_plan',session=opened['session'],destination=str(self.directory/'forbidden.raw'))['error'],'read_only')
+        source.write_bytes(data[:-3359]);self.assertFalse(self.request('open',image=str(source),format='explicit-prefix',container='imd')['ok'])
+        source.write_bytes(data);defs.write_text(definition.replace('offset 6656','offset 6784'));self.result('catalogue',path=str(defs));self.assertFalse(self.request('open',image=str(source),format='explicit-prefix',container='imd')['ok'])
+
     def test_head_zero_id_convention_is_read_only_and_keeps_original_addresses(self):
         import struct,copy
         from side_order_check import capture,DEFINITION

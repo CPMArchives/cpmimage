@@ -1,4 +1,5 @@
 {
+  "nec-apc-turbodos": ["NEC", "APC", "TurboDOS"],
   "td143ssdd8": ["", "8-inch single-sided", "TurboDOS"],
   "teletek-systemaster": ["Teletek", "Systemaster", "Standard CP/M"],
   "ibm-3740": ["IBM", "3740", "Standard CP/M"],

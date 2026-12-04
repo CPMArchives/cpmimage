@@ -15,7 +15,28 @@ def definition_for_view(text, tracks, offset):
 
 
 def candidates(data,container,geometry,definition,recorded=None,head_zero=False):
-    if geometry.get('offset') or geometry.get('boot_geometry'):return []
+    if geometry.get('boot_geometry'):return []
+    if geometry.get('offset'):
+        # A cpmtools RAW definition may locate a fully recorded mixed boot
+        # prefix with an exact byte offset rather than nominal boot tracks.
+        if container=='raw' or not recorded or geometry.get('boot_sectors'):return []
+        size,spt=geometry['sector_size'],geometry['sectors_per_track']
+        addresses=[(t['cylinder'],t['head']) for t in recorded]
+        heads=sorted({h for c,h in addresses});cylinders=sorted({c for c,h in addresses})
+        if heads not in ([0],[0,1]) or len(set(addresses))!=len(addresses) or cylinders!=list(range(len(cylinders))) or set(addresses)!={(c,h) for c in cylinders for h in heads}:return []
+        orders=[('alternating',sorted(recorded,key=lambda t:(t['cylinder'],t['head'])))]
+        if heads==[0,1]:orders.append(('side_major',sorted(recorded,key=lambda t:(t['head'],t['cylinder']))))
+        views=[]
+        for order,tracks in orders:
+            for index in range(1,min(9,len(tracks))):
+                prefix,tail=tracks[:index],tracks[index:]
+                if sum(len(t['payload']) for t in prefix)!=geometry['offset'] or len(tail)!=geometry['tracks']:continue
+                ids=tail[0]['ids']
+                if len(ids)!=spt or any(t['size']!=size or t['ids']!=ids or len(t['payload'])!=size*spt for t in tail):continue
+                views.append(dict(payload=b''.join(t['payload'] for t in tracks),definition=definition,kind='mixed_boot_prefix',prefix_bytes=geometry['offset'],retained_source_bytes=sum(len(t['payload']) for t in tracks),order=order))
+        unique={}
+        for view in views:unique.setdefault(hashlib.sha256(view['payload']).digest(),view)
+        return list(unique.values())
     size,spt=geometry['sector_size'],geometry['sectors_per_track']
     expected=geometry['tracks']*spt*size;boot_bytes=geometry['boot_sectors']*size
     data_bytes=expected-boot_bytes

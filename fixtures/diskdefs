@@ -741,6 +741,25 @@ diskdef dec_pro
   os 2.2
 end
 
+# TurboDOS NEC APC capture tdos-cmd.td0. LibDsk observations:
+# 77 cylinders, 2 heads, IDs 1..26. Track 0/0: FM 500 kbps, 26 x 128;
+# remaining tracks: MFM 500 kbps, 26 x 256. Alternating physical heads.
+# The two recorded boot tracks total 9984 bytes, addressed as an exact offset.
+# 152 uniform filesystem tracks follow. Full recorded RAW size: 1021696 bytes.
+# Directory 256 entries; allocation blocks 2048 bytes; skew 3.
+# No built-in LibDsk preset has been qualified. Distinct from tdos-ds below.
+diskdef nec-apc-turbodos
+  seclen 256
+  tracks 152
+  sectrk 26
+  blocksize 2048
+  maxdir 256
+  skew 3
+  offset 9984
+  boottrk 0
+  os 2.2
+end
+
 # TDOS with DateStamper
 diskdef tdos-ds
   seclen 1024
