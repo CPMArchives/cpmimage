@@ -42,6 +42,42 @@ class ScopedViewCheck(unittest.TestCase):
             self.assertEqual(len(metadata['tracks']),77 if mixed else 78)
         # Broken payloads and missing tracks cannot become usable by scoping.
         source.write_bytes(image(True)[:-128]);self.assertFalse(self.request('open',image=str(source),format='ibm-3740',container='imd')['ok'])
+    def test_empty_tail_tracks_are_read_only_and_internal_gaps_stay_inspection(self):
+        import struct
+        from teledisk_check import td0_crc
+        raw=self.image.read_bytes()
+        # Restrict detection to the known independent fixture definition.
+        definitions=self.directory/'only.diskdefs';definitions.write_text(catalogue_check.CUSTOM.replace('custom-3740','ibm-3740'))
+        self.result('catalogue',path=str(definitions))
+        normal=self.result('open',image=str(self.image),format='ibm-3740',container='raw');expected=self.directory/'expected';self.result('export',session=normal['session'],name='00BINARY.BIN',destination=str(expected))
+        def capture(ext,empty_at=77,extra=1,corrupt=False):
+            if ext=='imd':out=bytearray(b'IMD empty-tail regression\x1a')
+            else:
+                h=b'TD'+bytes((0,0,21,0,1,0,0,1));out=bytearray(h+struct.pack('<H',td0_crc(h)))
+            for c in range(77+extra):
+                count=0 if c>=77 or c==empty_at else 26
+                if ext=='imd':out.extend(bytes((2,c,0,count,0))+bytes(range(1,count+1)))
+                else:
+                    t=bytes((count,c,0));out.extend(t+bytes((td0_crc(t)&255,)))
+                for sid in range(1,count+1):
+                    data=raw[c*3328+(sid-1)*128:c*3328+sid*128]
+                    if ext=='imd':out.extend(bytes((5 if corrupt and c==0 and sid==1 else 1,))+data)
+                    else:out.extend(bytes((c,0,sid,0,2 if corrupt and c==0 and sid==1 else 0,td0_crc(data)&255))+struct.pack('<H',129)+b'\0'+data)
+            if ext=='td0':out.extend(b'\xff')
+            return bytes(out)
+        for ext in ('imd','td0'):
+            source=self.directory/('empty-tail.'+ext);data=capture(ext);source.write_bytes(data)
+            inspected=self.result('inspect',image=str(source));self.assertEqual([row['id'] for row in inspected['candidates']],['ibm-3740'])
+            opened=self.result('open',image=str(source),format='ibm-3740',container=ext)
+            self.assertEqual(opened['read_only_view']['unmapped_tracks'],[dict(cylinder=77,head=0,bytes=0)])
+            dest=self.directory/(ext+'-binary');self.result('export',session=opened['session'],name='00BINARY.BIN',destination=str(dest));self.assertEqual(dest.read_bytes(),expected.read_bytes())
+            self.assertEqual(self.request('save_plan',session=opened['session'],destination=str(self.directory/'bad.raw'))['error'],'read_only')
+            metadata=self.result('source_metadata',session=opened['session'],include_raw=True);self.assertEqual(len(metadata['tracks']),78)
+            self.assertEqual(source.read_bytes(),data)
+            for options in (dict(empty_at=10),dict(extra=3),dict(corrupt=True)):
+                source.write_bytes(capture(ext,**options));inspected=self.result('inspect',image=str(source));self.assertIn(ext+'_inspection',inspected)
+                self.assertFalse(self.request('open',image=str(source),format='ibm-3740',container=ext)['ok'])
+
     def test_head_zero_id_convention_is_read_only_and_keeps_original_addresses(self):
         import struct,copy
         from side_order_check import capture,DEFINITION

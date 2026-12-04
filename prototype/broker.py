@@ -609,24 +609,61 @@ def main():
         address_conventions.clear();address_conventions[key]=qualified
         return qualified
 
+    empty_tail_cache={}
+    def empty_tail_tracks(data,container,directory):
+        """Only healthy, unambiguous records plus at most two empty tail tracks.
+
+        Empty records remain in the scoped view evidence, never in an editable
+        normalized image. A catalogue candidate must prove its complete extent.
+        """
+        key=(container,hashlib.sha256(data).digest())
+        if key in empty_tail_cache:return empty_tail_cache[key]
+        tracks=[]
+        if container=='imd':
+            decoded=decode_imd(data)
+            if any(reason!='An empty track requires read-only inspection.' and not reason.startswith('Mixed sector sizes') for reason in decoded['reasons']):return None
+            for t in decoded['tracks']:
+                if any(s['code'] not in (1,2) or (s['cylinder'],s['head'])!=(t['cylinder'],t['head']) for s in t['sectors']):return None
+                parts=sorted(t['sectors'],key=lambda s:s['id'])
+                tracks.append(dict(cylinder=t['cylinder'],head=t['head'],size=t['size'],ids=tuple(s['id'] for s in parts),payload=b''.join(s['payload'] for s in parts)))
+        elif container=='td0':
+            from teledisk_inspection import decode_inventory
+            archive=directory/'tail-source.td0';out=directory/'tail-records';archive.write_bytes(data)
+            adapter().native(directory,'teledisk-inspect',archive,out)
+            decoded=decode_inventory(out.read_bytes())
+            if decoded['affected'] or any(t['findings'] not in ([],['No sectors recorded on this track']) for t in decoded['summary']):return None
+            payloads={row['index']:payload for row,payload in decoded['records']}
+            for (c,h),rows in decoded['tracks'].items():
+                parts=sorted(rows,key=lambda row:row['id']);sizes={row['size'] for row in rows}
+                if len(sizes)>1:return None
+                tracks.append(dict(cylinder=c,head=h,size=next(iter(sizes),0),ids=tuple(row['id'] for row in parts),payload=b''.join(payloads[row['index']] for row in parts)))
+        else:return None
+        tracks.sort(key=lambda t:(t['cylinder'],t['head']))
+        empty=[i for i,t in enumerate(tracks) if not t['ids']]
+        qualified=tracks if empty and 0<empty[0] and len(empty)<=2 and empty==list(range(empty[0],len(tracks))) else None
+        empty_tail_cache.clear();empty_tail_cache[key]=qualified
+        return qualified
+
     def evaluate_scoped_view(source,data,container,fmt,definition,geometry,directory,rid,inventory=None):
         from scoped_view import candidates
-        recorded=recorded_head_zero(data,container,directory) if container in ('imd','td0') else None
-        head_zero=recorded is not None
-        if container=='imd' and not head_zero:
+        recorded=empty_tail_tracks(data,container,directory) if container in ('imd','td0') else None
+        empty_tail=recorded is not None
+        if not empty_tail:recorded=recorded_head_zero(data,container,directory) if container in ('imd','td0') else None
+        head_zero=not empty_tail and recorded is not None
+        if container=='imd' and not head_zero and not empty_tail:
             inspect_imd(data) # No guessed addresses or unavailable/error payloads.
             decoded=decode_imd(data)
             recorded=[dict(cylinder=t['cylinder'],head=t['head'],size=t['size'],
                 ids=tuple(s['id'] for s in sorted(t['sectors'],key=lambda s:s['id'])),
                 payload=b''.join(s['payload'] for s in sorted(t['sectors'],key=lambda s:s['id']))) for t in decoded['tracks']]
-        elif container=='td0' and not head_zero:
+        elif container=='td0' and not head_zero and not empty_tail:
             if inventory is None:inventory=teledisk_inventory(data,directory)
             recorded=[]
             for (c,h),parts in inventory.items():
                 sizes={len(p) for p in parts.values()}
                 if len(sizes)!=1:return None
                 recorded.append(dict(cylinder=c,head=h,size=sizes.pop(),ids=tuple(sorted(parts)),payload=b''.join(parts[sid] for sid in sorted(parts))))
-        if recorded and any(not t['ids'] or list(t['ids'])!=list(range(t['ids'][0],t['ids'][0]+len(t['ids']))) for t in recorded):return None
+        if recorded and any(list(t['ids'])!=list(range(t['ids'][0],t['ids'][0]+len(t['ids']))) for t in recorded if t['ids']):return None
         accepted=[]
         for view in candidates(data,container,geometry,definition,recorded,head_zero=head_zero):
             try:
@@ -658,6 +695,9 @@ def main():
     def evaluate_candidate(source, data, container, fmt, definition, geometry, directory, rid,
                            *, inventory=None, detecting=False, proposed_profile=None, raw_layout=None,allow_scoped=True):
         """Stage one interpretation in scratch storage and probe its directory read-only."""
+        if allow_scoped and container in ('imd','td0') and empty_tail_tracks(data,container,directory):
+            viewed=evaluate_scoped_view(source,data,container,fmt,definition,geometry,directory,rid,inventory)
+            if viewed:return viewed
         if proposed_profile is None:proposed_profile=definition_layouts.get((fmt,catalogue.digest(definition)))
         raw = directory / 'candidate.raw'
         layout = dict(kind='raw_extent' if container == 'raw' else 'physical_mapping')
@@ -1346,7 +1386,7 @@ def main():
                     except ImdError as error:
                         raise backend.Failure('physical_mapping', str(error)) from error
                     unsafe=[reason for reason in inventory['reasons'] if not reason.startswith('Mixed sector sizes')]
-                    if (unsafe and not recorded_head_zero(data,container,None)) or request.get('inspection_only') is True:
+                    if (unsafe and not recorded_head_zero(data,container,None) and not empty_tail_tracks(data,container,None)) or request.get('inspection_only') is True:
                         imd_inspection = dict(inventory=inventory, token=str(uuid.uuid4()), source=source,
                                               sha=hashlib.sha256(data).hexdigest())
                         result = dict(container='imd', source_sha256=imd_inspection['sha'], candidates=[],
@@ -1371,7 +1411,8 @@ def main():
                         except ValueError as error:
                             raise backend.Failure('teledisk', str(error)) from error
                         head_zero=recorded_head_zero(data,container,directory) if inspected['requires_inspection'] else None
-                    if (inspected['requires_inspection'] and not head_zero) or request.get('inspection_only') is True:
+                        empty_tail=empty_tail_tracks(data,container,directory) if inspected['requires_inspection'] else None
+                    if (inspected['requires_inspection'] and not head_zero and not empty_tail) or request.get('inspection_only') is True:
                         td0_inspection = dict(inspected, token=str(uuid.uuid4()))
                         result = dict(container='td0', source_sha256=hashlib.sha256(data).hexdigest(),
                                       candidates=[], td0_inspection=dict(
@@ -1405,7 +1446,7 @@ def main():
                             if error.code != 'invalid_sidecar':
                                 raise
                             warning = error.message
-                    inventory = teledisk_inventory(data, directory) if container == 'td0' and not recorded_head_zero(data,container,directory) else None
+                    inventory = teledisk_inventory(data, directory) if container == 'td0' and not recorded_head_zero(data,container,directory) and not empty_tail_tracks(data,container,directory) else None
                     ranked, rejected = [], []
                     proposed, tested, matches, proposal_note = [], 0, 0, ''
                     rejected_count = 0
