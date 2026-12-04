@@ -2654,6 +2654,22 @@ private slots:
         QVERIFY(!done.takeFirst().first().toBool());
     }
 
+    void loboCaptureDoesNotBecomeAnUnrelatedFormat_data() {
+        QTest::addColumn<QString>("container");for(const auto &type:{QString("td0"),QString("imd"),QString("raw")})QTest::newRow(qPrintable(type))<<type;
+    }
+    void loboCaptureDoesNotBecomeAnUnrelatedFormat() {
+        if(qEnvironmentVariable("CPMWB_LCPM_TD0").isEmpty())QSKIP("Lobo capture not configured");
+        QFETCH(QString,container);QTemporaryDir temp;const auto original=qEnvironmentVariable("CPMWB_LCPM_TD0");const auto path=QFileInfo(original).path()+"/lcpm22."+container;
+        Window window(qEnvironmentVariable("CPMIMAGE_ROOT"),qEnvironmentVariable("CPMIMAGE_PYTHON","python3"),qEnvironmentVariable("CPMIMAGE_HELPER"),60000,2000,{},temp.filePath("settings.ini"));window.show();QSignalSpy done(&window,&Window::completed);bool checked=false;QTimer poll;
+        connect(&poll,&QTimer::timeout,&window,[&]{
+            auto *dialog=qobject_cast<QDialog *>(QApplication::activeModalWidget());if(!dialog || dialog->windowTitle()!="Choose disk format")return;
+            poll.stop();const auto close=qScopeGuard([dialog]{dialog->reject();});auto *group=dialog->findChild<QComboBox *>();auto *list=dialog->findChild<QListWidget *>("formatPickerList");QVERIFY(group && list);group->setCurrentIndex(0);
+            if(container=="raw") {QVERIFY(list->count()>0);for(int row=0;row<list->count();++row)QVERIFY(list->item(row)->text().contains("Weak match"));}
+            else QCOMPARE(list->count(),0);
+            checked=true;
+        });poll.start(20);window.inspectImage(path);QVERIFY(done.wait(60000));poll.stop();QVERIFY(checked);QVERIFY(!done.takeFirst().first().toBool());QCOMPARE(window.entryCount(),0);
+    }
+
     void kayproHeadZeroReadonlyWindow_data() {
         QTest::addColumn<QString>("container");QTest::newRow("td0")<<QString("td0");QTest::newRow("imd")<<QString("imd");
     }

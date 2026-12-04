@@ -1,0 +1,42 @@
+{
+  "source_sha256": {
+    "td0": "aa24268d839b5203015b6e587f63027d2595f7c028ce76e2964286d3b46680b0",
+    "imd": "7d54867db41ffb0cbf3b692eda143383a6676c716462c8e42cf877aa1ece91cf",
+    "raw": "0bff44435368dc21c14ad54fad74f79cbe346ea3f4cde21fb36aa3b7d486f9a9"
+  },
+  "recorded_tracks": 80,
+  "heads": [
+    0
+  ],
+  "cylinders": [
+    0,
+    79
+  ],
+  "sector_size": 256,
+  "sector_ids": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17
+  ],
+  "sectors_per_track": 17,
+  "imd_mode": 4,
+  "recorded_rate_kbps": 300,
+  "recorded_encoding": "MFM",
+  "recorded_comment": "[1995-01-17T22:09:13] CP/M-2.2 system disk for Lobo Max 80",
+  "status": "unqualified capture; no complete filesystem interpretation established",
+  "source_unchanged": true
+}

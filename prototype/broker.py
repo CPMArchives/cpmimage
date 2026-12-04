@@ -1460,6 +1460,8 @@ def main():
                               detection_warning=('No verified container mapping found during detection. '
                                                  'Select a definition to check its mapping and sector diagnostics.'
                                                  if mapping_warning and not candidates else ''))
+                if candidates and not any(row['evaluation']['directory']['entries'] for row in candidates):
+                    result['detection_warning']='Format not identified. Only weak empty-directory interpretations were found; these do not prove the disk is empty.'
                 if mixed_inspection_fallback and not candidates and not selected and not explicit:
                     result['imd_inspection']=mixed_inspection_fallback
                 if selected:

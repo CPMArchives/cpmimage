@@ -92,6 +92,16 @@ class ScopedViewCheck(unittest.TestCase):
         inspected=self.result('inspect',image=str(source));self.assertIn('td0_inspection',inspected)
         self.assertFalse(self.request('open',image=str(source),format='unfamiliar-format',container='td0')['ok'])
 
+    def test_large_excluded_capture_is_not_promoted_to_a_format_match(self):
+        geo=dict(tracks=40,sectors_per_track=17,sector_size=256,boot_sectors=51,offset=0)
+        definition='diskdef shorter\n seclen 256\n tracks 40\n sectrk 17\n boottrk 3\nend\n'
+        recorded=[dict(cylinder=c,head=0,size=256,ids=tuple(range(1,18)),payload=b'P'*4352) for c in range(80)]
+        self.assertEqual(candidates(b'', 'imd',geo,definition,recorded),[])
+        self.assertEqual(candidates(b'', 'td0',geo,definition,recorded),[])
+        # At most two complete extra physical tracks qualify as bounded over-capture.
+        self.assertTrue(candidates(b'', 'imd',geo,definition,recorded[:42]))
+        self.assertFalse(candidates(b'', 'imd',geo,definition,recorded[:43]))
+
     def test_unknown_raw_boundaries_are_labelled_hypotheses_not_physical_tracks(self):
         geo=dict(tracks=8,sectors_per_track=8,sector_size=128,boot_sectors=16,offset=0)
         rows=candidates(bytes(8192-512),'raw',geo,'diskdef x\n tracks 8\n boottrk 2\nend\n')

@@ -14,6 +14,15 @@ class RawLayoutCheck(side_order_check.SideOrderCheck):
     test_machine_independent_orders_and_ambiguous_empty_rejection = None
     test_failed_format_change_keeps_unsaved_work_and_session = None
 
+    def test_empty_only_results_explicitly_leave_format_unidentified(self):
+        definitions=self.directory/'diskdefs';definitions.write_text(DEFINITION.replace('BOOT','2'))
+        self.result('catalogue',path=str(definitions))
+        path=self.directory/'empty.raw';path.write_bytes(b'\xe5'*8192)
+        report=self.result('inspect',image=str(path))
+        self.assertTrue(report['candidates']);self.assertTrue(all(row['evaluation']['directory']['entries']==0 for row in report['candidates']))
+        self.assertIn('Format not identified',report['detection_warning'])
+        self.assertIn('do not prove the disk is empty',report['detection_warning'])
+
     def test_raw_hypothesis_selects_order_and_preserves_original(self):
         h=dict(cylinders=4,heads=2,sectors_per_track=8,sector_size=128,source_order='alternating')
         definitions=self.directory/'diskdefs';definitions.write_text(DEFINITION.replace('BOOT','2'))

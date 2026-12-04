@@ -48,7 +48,8 @@ def candidates(data,container,geometry,definition,recorded=None,head_zero=False)
         first=tracks[0];count=len(first['ids'])
         if first['size']==size and count and expected%(size*count)==0:
             needed=expected//(size*count);selected=tracks[:needed];extra=tracks[needed:]
-            if extra and len(selected)==needed and all(t['size']==size and len(t['ids'])==count and t['ids']==first['ids'] for t in selected):
+            # Small over-captures are bounded; a large excluded region is not a format match.
+            if 0<len(extra)<=2 and len(selected)==needed and all(t['size']==size and len(t['ids'])==count and t['ids']==first['ids'] for t in selected):
                 # Never skip a track inside the bounded prefix or include another side implicitly.
                 keys=[(t['cylinder'],t['head']) for t in selected]
                 if heads==[0]:complete=keys==[(c,0) for c in range(needed)]

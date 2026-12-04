@@ -161,3 +161,6 @@ Some captures contain different boot/data track layouts or additional captured t
 When known definitions do not provide a supported populated match, Workbench can test a bounded set of neighbouring definitions. Proposals explain the changed parameter, complete extraction results, ambiguity and work limits. Choose **Review Candidate…** to inspect and test the draft before saving a definition. No proposal is applied or saved automatically. Empty-directory matches remain weak evidence. RAW source-order trials still require an explicit geometry/source-order hypothesis.
 
 Supported LibDsk observations and qualified layout notes are retained as comments in reviewed definitions. A RAW hypothesis is labelled explicitly; comments do not reorder image bytes or establish historical machine identity.
+
+
+A bounded extra-track filesystem view may exclude at most two additional physical tracks. Excluding a substantial part of a capture is not accepted as a whole-image format match. Such cases need further investigation. If only empty-directory interpretations exist, the chooser explicitly reports **Format not identified**; an empty listing does not prove an empty disk.
