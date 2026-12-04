@@ -2863,15 +2863,15 @@ private slots:
         QVERIFY(source.open(QIODevice::ReadOnly));QCOMPARE(source.readAll(),raw);
     }
 
-    void unaddressedTailCaptureReads_data() {
+    void qualifiedReadOnlyCaptureReads_data() {
         QTest::addColumn<QString>("type");
         for(const auto &type:{QString("td0"),QString("imd"),QString("raw")})QTest::newRow(qPrintable(type))<<type;
     }
-    void unaddressedTailCaptureReads() {
+    void qualifiedReadOnlyCaptureReads() {
         QFETCH(QString,type);
-        const auto source=qEnvironmentVariable("CPMWB_TAIL_SOURCE");
-        const auto manifest=qEnvironmentVariable("CPMWB_TAIL_PROOF");
-        if(source.isEmpty() || manifest.isEmpty())QSKIP("Qualified historical tail capture not configured");
+        const auto source=qEnvironmentVariable("CPMWB_QUALIFIED_SOURCE");
+        const auto manifest=qEnvironmentVariable("CPMWB_QUALIFIED_PROOF");
+        if(source.isEmpty() || manifest.isEmpty())QSKIP("Qualified historical read-only capture not configured");
         QFile proofFile(manifest);QVERIFY(proofFile.open(QIODevice::ReadOnly));QJsonObject proof;
         for(const auto &value:QJsonDocument::fromJson(proofFile.readAll()).array())if(value.toObject()["name"]==QFileInfo(source).completeBaseName())proof=value.toObject();
         QVERIFY(!proof.isEmpty());const auto path=QFileInfo(source).path()+"/"+QFileInfo(source).completeBaseName()+"."+type;

@@ -588,7 +588,7 @@ def main():
             manifest_sha256=hashlib.sha256(json.dumps(manifest,sort_keys=True).encode()).hexdigest())
 
     address_conventions={}
-    def recorded_head_zero(data,container,directory):
+    def recorded_head_convention(data,container,directory):
         key=(container,hashlib.sha256(data).digest())
         if key in address_conventions:return address_conventions[key]
         tracks=[]
@@ -603,8 +603,8 @@ def main():
             findings={(row['cylinder'],row['head']):row['findings'] for row in decoded['summary']}
             for (c,h),rows in decoded['tracks'].items():
                 tracks.append(dict(cylinder=c,head=h,sectors=[dict(id=row['id'],size=row['size'],cylinder=row['id_cylinder'],head=row['id_head'],payload=payloads[row['index']],healthy=not row['flags'] and row['archive_checksum']=='Pass' and not findings[c,h] and not any('checksum' in reason for reason in row['reasons'])) for row in rows]))
-        from address_convention import head_zero_tracks
-        qualified=head_zero_tracks(tracks)
+        from address_convention import convention_tracks
+        qualified=convention_tracks(tracks)
         # Retain only the current source's result; do not accumulate capture payloads.
         address_conventions.clear();address_conventions[key]=qualified
         return qualified
@@ -774,7 +774,7 @@ def main():
         empty_tail_cache.clear();empty_tail_cache[key]=qualified
         return qualified
 
-    def evaluate_scoped_view(source,data,container,fmt,definition,geometry,directory,rid,inventory=None,extent=None):
+    def evaluate_scoped_view(source,data,container,fmt,definition,geometry,directory,rid,inventory=None,extent=None,convention=None):
         from scoped_view import candidates
         if extent:
             from capture_extent import views
@@ -782,9 +782,9 @@ def main():
             for view in candidate_views:
                 if extent.get('linked_capture'):view['linked_capture']=extent['linked_capture']
         else:
-            recorded=empty_tail_tracks(data,container,directory) if container in ('imd','td0') else None
+            recorded=None if convention else (empty_tail_tracks(data,container,directory) if container in ('imd','td0') else None)
             empty_tail=recorded is not None
-            if not empty_tail:recorded=recorded_head_zero(data,container,directory) if container in ('imd','td0') else None
+            if not empty_tail:recorded=convention or (recorded_head_convention(data,container,directory) if container in ('imd','td0') else None)
             head_zero=not empty_tail and recorded is not None
             if container=='imd' and not head_zero and not empty_tail:
                 inspect_imd(data) # No guessed addresses or unavailable/error payloads.
@@ -842,9 +842,19 @@ def main():
             linked=linked_raw_capture(source,data,directory) if container=='raw' else None
             tracks=linked['tracks'] if linked else recovery_tracks(data,container,directory)
             uncertain=any(not t['sectors'] or len({row['id'] for row in t['sectors']})!=len(t['sectors']) or any(not row['healthy'] for row in t['sectors']) for t in tracks)
+            if linked:
+                from address_convention import convention_tracks
+                convention=convention_tracks([dict(cylinder=t['cylinder'],head=t['head'],sectors=[
+                    dict(r,cylinder=r['recorded_cylinder'],head=r['recorded_head'],healthy=r['identified'] and r['payload_healthy'])
+                    for r in t['sectors']]) for t in tracks])
+                if convention:
+                    viewed=evaluate_scoped_view(source,data,container,fmt,definition,geometry,directory,rid,convention=convention)
+                    if viewed:
+                        viewed[0]['layout']['source_view']['linked_capture']={k:v for k,v in linked.items() if k!='tracks'}
+                        return viewed
             # Strict conversion cannot represent these records. Avoid re-running
             # the same failing decoder for every catalogue definition.
-            if uncertain and (container=='raw' or (not recorded_head_zero(data,container,directory) and not empty_tail_tracks(data,container,directory))):
+            if uncertain and (container=='raw' or (not recorded_head_convention(data,container,directory) and not empty_tail_tracks(data,container,directory))):
                 recovered=evaluate_recovery(source,data,container,fmt,definition,geometry,directory,rid)
                 if recovered:return recovered
                 error=backend.Failure('incomplete_filesystem','No qualified intact-file recovery under this definition. Original sector inspection remains available.')
@@ -974,8 +984,19 @@ def main():
     def propose_near_matches(source,data,container,directory,rid,*,inventory=None,raw_hypothesis=None,known=None):
         from near_match import variants,layout_comments,MAX_RESULTS
         from types import SimpleNamespace
-        known=known or {};observed=None;shape=None
-        if container=='imd':
+        known=known or {};observed=None;shape=None;convention=None
+        if container in ('imd','td0'):
+            convention=recorded_head_convention(data,container,directory)
+        elif container=='raw':
+            linked=linked_raw_capture(source,data,directory)
+            if linked:
+                from address_convention import convention_tracks
+                convention=convention_tracks([dict(cylinder=t['cylinder'],head=t['head'],sectors=[
+                    dict(r,cylinder=r['recorded_cylinder'],head=r['recorded_head'],healthy=r['identified'] and r['payload_healthy'])
+                    for r in t['sectors']]) for t in linked['tracks']])
+        if convention:
+            observed=[SimpleNamespace(cylinder=t['cylinder'],head=t['head'],size=t['size'],sectors=t['ids'],mode=None) for t in convention]
+        elif container=='imd':
             try: observed=list(inspect_imd(data)[0].values())
             except MappingError:return [],0,0,'Capture findings prevent uniform near-match trials.',{}
         elif container=='td0' and inventory:
@@ -998,7 +1019,7 @@ def main():
                 if any(geometry.get(key)!=value for key,value in known.items()):continue
                 tested+=1
                 evaluation,listing,mapping=evaluate_candidate(source,data,container,fmt,definition,geometry,directory,rid,
-                    inventory=inventory,detecting=True,raw_layout=raw_hypothesis,allow_scoped=False)
+                    inventory=inventory,detecting=True,raw_layout=raw_hypothesis,allow_scoped=convention is not None)
                 entries=listing['entries']
                 if not entries or evaluation['layout'].get('missing_bytes') or evaluation['layout'].get('trailing_bytes'):continue
                 quality,count=consistency_evidence(directory/'candidate.raw',fmt,definition,directory)
@@ -1017,7 +1038,11 @@ def main():
                 evaluation['file_verification']=dict(status='complete',files=len(entries),bytes=total,
                     manifest_sha256=hashlib.sha256(json.dumps(manifests,sort_keys=True).encode('utf-8')).hexdigest())
                 comments=layout_comments(tracks=observed,raw_hypothesis=raw_hypothesis,
-                    side_order=evaluation['layout'].get('side_order'),preset=geometry.get('libdsk_format',''),source_sha256=hashlib.sha256(data).hexdigest())
+                    side_order=evaluation['layout'].get('side_order',evaluation['layout'].get('source_view',{}).get('order')),preset=geometry.get('libdsk_format',''),source_sha256=hashlib.sha256(data).hexdigest())
+                head_labels=evaluation['layout'].get('source_view',{}).get('head_labels')
+                if head_labels:
+                    comments+='# Recorded head labels by physical side: '+', '.join(str(h)+'='+str(label) for h,label in head_labels.items())+'.\n'
+                    comments+='# Original addresses are retained; Workbench uses a read-only physical-side interpretation.\n'
                 definition=definition.replace('\n','\n'+comments,1)
                 candidate.update(definition=definition,definition_sha256=catalogue.digest(definition),geometry=geometry,
                     evaluation=evaluation,files=len(entries),origin='near_match',status='hypothesis',raw_layout=raw_hypothesis,
@@ -1562,7 +1587,7 @@ def main():
                     except ImdError as error:
                         raise backend.Failure('physical_mapping', str(error)) from error
                     unsafe=[reason for reason in inventory['reasons'] if not reason.startswith('Mixed sector sizes')]
-                    if (unsafe and not recorded_head_zero(data,container,None) and not recovery_tracks(data,container,None)) or request.get('inspection_only') is True:
+                    if (unsafe and not recorded_head_convention(data,container,None) and not recovery_tracks(data,container,None)) or request.get('inspection_only') is True:
                         imd_inspection = dict(inventory=inventory, token=str(uuid.uuid4()), source=source,
                                               sha=hashlib.sha256(data).hexdigest())
                         result = dict(container='imd', source_sha256=imd_inspection['sha'], candidates=[],
@@ -1586,7 +1611,7 @@ def main():
                             inspected = decode_inventory(records.read_bytes())
                         except ValueError as error:
                             raise backend.Failure('teledisk', str(error)) from error
-                        head_zero=recorded_head_zero(data,container,directory) if inspected['requires_inspection'] else None
+                        head_zero=recorded_head_convention(data,container,directory) if inspected['requires_inspection'] else None
                         empty_tail=empty_tail_tracks(data,container,directory) if inspected['requires_inspection'] else None
                     if request.get('inspection_only') is True:
                         td0_inspection = dict(inspected, token=str(uuid.uuid4()))
@@ -1625,7 +1650,7 @@ def main():
                             if error.code != 'invalid_sidecar':
                                 raise
                             warning = error.message
-                    inventory = teledisk_inventory(data, directory) if container == 'td0' and not recorded_head_zero(data,container,directory) and not empty_tail_tracks(data,container,directory) and not inspected['requires_inspection'] else None
+                    inventory = teledisk_inventory(data, directory) if container == 'td0' and not recorded_head_convention(data,container,directory) and not empty_tail_tracks(data,container,directory) and not inspected['requires_inspection'] else None
                     ranked, rejected = [], []
                     proposed, tested, matches, proposal_note = [], 0, 0, ''
                     rejected_count = 0

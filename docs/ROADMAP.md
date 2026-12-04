@@ -424,3 +424,10 @@ mixed boot/data geometry, catalogue/skew coverage, per-file and boot-region
 error coverage, and parser/converter failures. Separate verification-harness
 limitations and non-CP/M archives from actual reader defects. Preserve baseline
 results so improvements are measured rather than inferred from batch totals.
+
+Recognition follow-up: complete captures with consistent recorded head labels
+can be interpreted read-only, including RAW linked by full payload equality.
+Use that evidence for bounded neighbouring-definition searches. Preserve
+competing file manifests when clean candidates disagree; do not promote them
+to new named formats automatically. Report newly readable disks separately
+from new definitions and verification-procedure corrections.

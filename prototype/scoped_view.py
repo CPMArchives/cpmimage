@@ -41,7 +41,7 @@ def candidates(data,container,geometry,definition,recorded=None,head_zero=False)
     expected=geometry['tracks']*spt*size;boot_bytes=geometry['boot_sectors']*size
     data_bytes=expected-boot_bytes
     result=[]
-    if container=='raw':
+    if container=='raw' and not head_zero:
         # Catalogue-based filesystem boundaries, not inferred physical geometry.
         if expected<len(data)<=expected+spt*size:
             result.append(dict(payload=data[:expected],definition=definition,kind='extra_capture_tail',
@@ -54,9 +54,11 @@ def candidates(data,container,geometry,definition,recorded=None,head_zero=False)
     if not recorded:return []
     if head_zero:
         if len(recorded)!=geometry['tracks'] or any(t['size']!=size or len(t['ids'])!=spt for t in recorded):return []
+        convention=recorded[0].get('address_convention',{})
         return [dict(payload=b''.join(t['payload'] for t in sorted(recorded,key=key)),definition=definition,
-                     kind='recorded_head_zero',retained_source_bytes=expected,order=order,
-                     address_convention='Physical heads select tracks; recorded head IDs remain zero; sector ID ranges distinguish sides.')
+                     kind=convention.get('kind','recorded_head_zero'),retained_source_bytes=expected,order=order,
+                     address_convention=convention.get('description','Physical heads select tracks; recorded head IDs remain zero; sector ID ranges distinguish sides.'),
+                     **({'head_labels':convention['head_labels']} if convention else {}))
                 for order,key in (('alternating',lambda t:(t['cylinder'],t['head'])),('side_major',lambda t:(t['head'],t['cylinder']))) ]
     addresses=[(t['cylinder'],t['head']) for t in recorded]
     if len(set(addresses))!=len(addresses):return []

@@ -1,0 +1,79 @@
+{
+  "date": "2026-12-04",
+  "version": "2.4.0-recognition",
+  "baseline_unresolved": 195,
+  "newly_verified": [
+    {
+      "name": "beev13",
+      "format": "amp2",
+      "files": 17,
+      "directory": "/Users/nathanael/Downloads/cpm disks/_VERIFIED/amp2/beev13",
+      "source_hashes_verified": true
+    },
+    {
+      "name": "cdp-mpc",
+      "format": "eagle-pc-320",
+      "files": 27,
+      "directory": "/Users/nathanael/Downloads/cpm disks/_VERIFIED/eagle-pc-320/cdp-mpc",
+      "source_hashes_verified": true
+    },
+    {
+      "name": "beev10",
+      "format": "amp2",
+      "files": 31,
+      "directory": "/Users/nathanael/Downloads/cpm disks/_VERIFIED/amp2/beev10",
+      "source_hashes_verified": true
+    },
+    {
+      "name": "k10frlod",
+      "format": "kpiv",
+      "files": 31,
+      "directory": "/Users/nathanael/Downloads/cpm disks/_VERIFIED/kpiv/k10frlod",
+      "source_hashes_verified": true
+    },
+    {
+      "name": "k10hload",
+      "format": "kpiv",
+      "files": 41,
+      "directory": "/Users/nathanael/Downloads/cpm disks/_VERIFIED/kpiv/k10hload",
+      "source_hashes_verified": true
+    },
+    {
+      "name": "kaypro1",
+      "format": "kpiv",
+      "files": 22,
+      "directory": "/Users/nathanael/Downloads/cpm disks/_VERIFIED/kpiv/kaypro1",
+      "source_hashes_verified": true
+    },
+    {
+      "name": "kp-trom",
+      "format": "kpiv",
+      "files": 15,
+      "directory": "/Users/nathanael/Downloads/cpm disks/_VERIFIED/kpiv/kp-trom",
+      "source_hashes_verified": true
+    },
+    {
+      "name": "pro884mx",
+      "format": "kpiv",
+      "files": 29,
+      "directory": "/Users/nathanael/Downloads/cpm disks/_VERIFIED/kpiv/pro884mx",
+      "source_hashes_verified": true
+    },
+    {
+      "name": "md5-boot",
+      "format": "amp3",
+      "files": 35,
+      "directory": "/Users/nathanael/Downloads/cpm disks/_VERIFIED/amp3/md5-boot",
+      "source_hashes_verified": true
+    },
+    {
+      "name": "md5-gen3",
+      "format": "amp3",
+      "files": 25,
+      "directory": "/Users/nathanael/Downloads/cpm disks/_VERIFIED/amp3/md5-gen3",
+      "source_hashes_verified": true
+    }
+  ],
+  "remaining_unresolved": 185,
+  "originals_unchanged": true
+}

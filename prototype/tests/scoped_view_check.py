@@ -142,6 +142,76 @@ class ScopedViewCheck(unittest.TestCase):
         inspected=self.result('inspect',image=str(source));self.assertIn('td0_inspection',inspected)
         self.assertFalse(self.request('open',image=str(source),format='unfamiliar-format',container='td0')['ok'])
 
+    def test_distinct_recorded_head_labels_are_read_only_and_preserved(self):
+        import struct,copy
+        from side_order_check import capture,DEFINITION
+        from imd_inspection import decode_imd
+        from teledisk_check import td0_crc
+        from address_convention import labelled_head_tracks
+        definitions=self.directory/'convention.diskdefs';definitions.write_text(DEFINITION.replace('BOOT','2'))
+        self.result('catalogue',path=str(definitions))
+        tracks=decode_imd(capture('alternating'))['tracks']
+        imd=bytearray(b'IMD synthetic recorded head-zero convention\x1a')
+        header=b'TD'+bytes((0,0,21,0,1,0,0,2));td0=bytearray(header+struct.pack('<H',td0_crc(header)))
+        qualified=[]
+        for track in tracks:
+            c,h=track['cylinder'],track['head'];sectors=sorted(track['sectors'],key=lambda row:row['id']);ids=list(range(1,9));label=(240,242)[h]
+            imd.extend(bytes((5,c,h|0x40,8,0))+bytes(ids)+bytes([label])*8)
+            head=bytes((8,c,h));td0.extend(head+bytes((td0_crc(head)&255,)))
+            checked=[]
+            for sid,sector in zip(ids,sectors):
+                payload=sector['payload'];imd.extend(b'\x01'+payload)
+                td0.extend(bytes((c,label,sid,0,0,td0_crc(payload)&255))+struct.pack('<H',129)+b'\0'+payload)
+                checked.append(dict(id=sid,size=128,cylinder=c,head=label,payload=payload,healthy=True))
+            qualified.append(dict(cylinder=c,head=h,sectors=checked))
+        td0.extend(b'\xff')
+        self.assertIsNotNone(labelled_head_tracks(qualified))
+        for kind in ('missing','recorded-cylinder','recorded-head','sector-range','unhealthy','duplicate','shared-label'):
+            broken=copy.deepcopy(qualified)
+            if kind=='missing':broken.pop()
+            elif kind=='recorded-cylinder':broken[1]['sectors'][0]['cylinder']=9
+            elif kind=='recorded-head':broken[1]['sectors'][0]['head']=1
+            elif kind=='sector-range':broken[1]['sectors'][0]['id']=0
+            elif kind=='unhealthy':broken[1]['sectors'][0]['healthy']=False
+            elif kind=='shared-label':
+                for track in broken:
+                    for sector in track['sectors']:sector['head']=240
+            else:broken.append(copy.deepcopy(broken[0]))
+            with self.subTest(kind=kind):self.assertIsNone(labelled_head_tracks(broken))
+        raw=b''.join(sector['payload'] for track in tracks for sector in sorted(track['sectors'],key=lambda row:row['id']))
+        (self.directory/'head-zero.td0').write_bytes(td0)
+        for ext,data in (('imd',bytes(imd)),('td0',bytes(td0)),('raw',raw)):
+            source=self.directory/('head-zero.'+ext);source.write_bytes(data)
+            inspected=self.result('inspect',image=str(source));self.assertEqual([row['id'] for row in inspected['candidates']],['unfamiliar-format'],(ext,inspected))
+            opened=self.result('open',image=str(source),format='unfamiliar-format',container=ext)
+            self.assertEqual(opened['read_only_view']['kind'],'recorded_head_labels');self.assertEqual(len(opened['entries']),1)
+            metadata=self.result('source_metadata',session=opened['session'],track=[0,1])
+            self.assertTrue(all(row['recorded_id'][:2]==[0,242] for row in metadata['sectors']))
+            if ext=='td0':self.assertIn('td0_inspection',self.result('inspect',image=str(source),inspection_only=True))
+            dest=self.directory/('export-'+ext);self.result('export',session=opened['session'],name='00TEST.BIN',destination=str(dest));self.assertEqual(dest.read_bytes(),b'X'*128)
+            self.assertEqual(self.request('save_plan',session=opened['session'],destination=str(self.directory/'bad.raw'))['error'],'read_only')
+            self.assertEqual(source.read_bytes(),data)
+        # Known physical evidence also supports bounded neighbouring definitions.
+        definitions.write_text(DEFINITION.replace('BOOT','3'))
+        self.result('catalogue',path=str(definitions))
+        for ext in ('td0','imd','raw'):
+            proposed=self.result('inspect',image=str(self.directory/('head-zero.'+ext)))['proposed']
+            self.assertTrue(any(row['change']==dict(field='boot_sectors',before=24,after=16)
+                                and row['evaluation']['layout']['source_view']['kind']=='recorded_head_labels'
+                                for row in proposed),(ext,proposed))
+        definitions.write_text(DEFINITION.replace('BOOT','2'))
+        self.result('catalogue',path=str(definitions))
+        source=self.directory/'head-zero.td0'
+        source.write_bytes(td0[:-1])
+        reply=self.request('export',session=opened['session'],name='00TEST.BIN',destination=str(self.directory/'changed-link'))
+        self.assertEqual(reply['error'],'source_changed')
+        source.write_bytes(td0)
+        # A real capture error still takes the physical-inspection path.
+        damaged=bytearray(td0);damaged[20]=2
+        source.write_bytes(damaged)
+        inspected=self.result('inspect',image=str(source));self.assertIn('td0_inspection',inspected)
+        self.assertFalse(self.request('open',image=str(source),format='unfamiliar-format',container='td0')['ok'])
+
     def test_large_excluded_capture_is_not_promoted_to_a_format_match(self):
         geo=dict(tracks=40,sectors_per_track=17,sector_size=256,boot_sectors=51,offset=0)
         definition='diskdef shorter\n seclen 256\n tracks 40\n sectrk 17\n boottrk 3\nend\n'
