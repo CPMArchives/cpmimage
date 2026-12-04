@@ -17,4 +17,6 @@ fi
 
 if ! grep -q 'A TD0 terminator is the count byte' lib/wbtele.h; then
  patch -p1 < "$base/source/libdsk-1.5.22-td0-short-terminator.patch"
+ # Upstream makefiles may not list the added inventory header dependency.
+ touch lib/drvtele.c
 fi
