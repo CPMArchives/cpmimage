@@ -35,6 +35,7 @@ def native(helper, operation, source, destination):
         raise ValueError('The native reader did not return a valid result.')
     if result.returncode or not reply.get('ok'):
         raise ValueError(reply.get('message', 'Native image conversion failed.'))
+    return reply
 
 
 def validate(source, output):
@@ -127,7 +128,7 @@ def convert(helper, source, destination, report):
         directory = Path(directory)
         snapshot, inventory, image = directory/'source.td0', directory/'inventory', directory/'converted.imd'
         snapshot.write_bytes(original)
-        native(helper, 'teledisk-inspect', snapshot, inventory)
+        inspection_metadata = native(helper, 'teledisk-inspect', snapshot, inventory)
         observation = decode_inventory(inventory.read_bytes())
         for row, _ in observation['records']:
             if row['archive_checksum'] == 'Mismatch' or any('Archive track-header checksum mismatch' in reason for reason in row['reasons']):
@@ -141,6 +142,8 @@ def convert(helper, source, destination, report):
         image.write_bytes(converted)
         decoded = decode_imd(converted)
         warnings = validate(observation, decoded)
+        if inspection_metadata.get('archive_terminator_missing'):
+            warnings.append('Legacy TD0 1.4 ends after a complete track without its final marker. All recorded sectors were retained; whole-disk completeness requires a matching layout.')
         rate = original[5] & 0x7f
         if rate > 2 or any(t['mode'] % 3 != (2, 1, 0)[rate] for t in decoded['tracks']):
             raise ValueError('Conversion changed the recorded TD0 data rate.')

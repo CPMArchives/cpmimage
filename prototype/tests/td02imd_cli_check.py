@@ -69,6 +69,22 @@ class Td02ImdCheck(unittest.TestCase):
                     self.assertEqual(decoded['tracks'][0]['mode'],base+(0 if fm or global_fm else 3))
                     self.assertEqual(source.read_bytes(),data)
 
+    def test_legacy_14_track_boundary_eof_is_warned_but_partial_records_fail(self):
+        from teledisk_check import td0_crc
+        import struct
+        original=fixture([(1,0,b'X'*128,0)])
+        header=bytearray(original[:10]);header[4]=0x14
+        legacy=bytes(header)+struct.pack('<H',td0_crc(header))+original[12:-4]
+        for label,data in (('plain',legacy),('commented',None)):
+            if data is None:
+                commented=bytearray(header);commented[7]|=0x80
+                text=b'First\0Second';comment=struct.pack('<H',len(text))+bytes((95,0,1,0,0,0))+text
+                data=bytes(commented)+struct.pack('<H',td0_crc(commented))+struct.pack('<H',td0_crc(comment))+comment+legacy[12:]
+            source=self.directory/(label+'.td0');source.write_bytes(data);result=self.run_cli(source);self.assertEqual(result.returncode,0,result.stderr)
+            self.assertIn(b'without its final marker',result.stdout);self.assertEqual(evidence(source.with_suffix('.IMD')).popitem()[0][-1],b'X'*128);self.assertEqual(source.read_bytes(),data)
+        for label,data in (('partial-payload',legacy[:-1]),('partial-header',legacy+b'\1\2'),('empty',legacy[:12]),('newer',original[:-4])):
+            source=self.directory/(label+'.td0');source.write_bytes(data);self.assertNotEqual(self.run_cli(source).returncode,0);self.assertFalse(source.with_suffix('.IMD').exists())
+
     def test_default_imd_and_txt_and_no_overwrite(self):
         original = self.source.read_bytes()
         result = self.run_cli(self.source)

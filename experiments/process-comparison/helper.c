@@ -263,6 +263,7 @@ extern dsk_err_t cpmimage_tele_scan(DSK_PDRIVER, FILE *);
 extern dsk_err_t cpmimage_tele_open_checked(DSK_PDRIVER *, const char *);
 extern dsk_err_t cpmimage_tele_inspect(DSK_PDRIVER, FILE *);
 
+extern int cpmimage_tele_legacy_eof(void);
 extern dsk_err_t cpmimage_tele_apply_imd_modes(DSK_PDRIVER, DSK_PDRIVER);
 
 /* Whole-image LDBS copy: do not probe a guessed uniform sector geometry. */
@@ -278,7 +279,7 @@ static int teledisk_convert(const char *source, const char *destination)
   if (output) { dsk_err_t closed = dsk_close(&output); if (!error) error = closed; }
   if (input) { dsk_err_t closed = dsk_close(&input); if (!error) error = closed; }
   if (error) { remove(destination); return fail("teledisk", dsk_strerror(error)); }
-  puts("{\"v\":1,\"ok\":true}");
+  printf("{\"v\":1,\"ok\":true,\"archive_terminator_missing\":%s}\n", cpmimage_tele_legacy_eof() ? "true" : "false");
   return 0;
 }
 
@@ -301,7 +302,7 @@ static int teledisk_records(const char *source, const char *destination, int ins
     if (out) remove(destination);
     return fail("teledisk", dsk_strerror(error));
   }
-  puts("{\"v\":1,\"ok\":true}");
+  printf("{\"v\":1,\"ok\":true,\"archive_terminator_missing\":%s}\n", cpmimage_tele_legacy_eof() ? "true" : "false");
   return 0;
 }
 #endif

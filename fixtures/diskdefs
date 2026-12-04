@@ -886,6 +886,10 @@ end
 # BEGIN morsddd Morrow MD2 - SSDD 48 tpi 5.25" - 1024 x 5
 # Test OK - image size = 204,800, from Don Maslin's archive
 # Also tested with image from Dave Dunfield
+# LibDsk geometry verified from Maslin momd2r16.td0 (2026-12-04):
+# 40 cylinders, 1 head, 5 x 1024-byte sectors, IDs 1..5, MFM 250 kbps.
+# Full 204800-byte payload and two reserved tracks match Dunfield conversion.
+# No equivalent built-in LibDsk format preset has been qualified.
 diskdef morsddd
   seclen 1024
   tracks 40

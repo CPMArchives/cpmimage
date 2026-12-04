@@ -30,3 +30,8 @@ if ! grep -q 'cpmimage_tele_apply_imd_modes' lib/wbtele.h; then
  patch -p1 < "$base/source/libdsk-1.5.22-td0-exact-imd-mode.patch"
  touch lib/drvtele.c
 fi
+
+if ! grep -q 'static int wb_legacy_eof' lib/wbtele.h; then
+ patch -p1 < "$base/source/libdsk-1.5.22-td0-legacy-eof.patch"
+ touch lib/drvtele.c
+fi

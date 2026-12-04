@@ -1,0 +1,46 @@
+--- a/lib/wbtele.h
++++ b/lib/wbtele.h
+@@ -4,6 +4,8 @@
+ /* The broker's isolated helper processes one request at a time. Ordinary CLI
+  * opens keep upstream behavior, including layouts beyond Workbench's limits. */
+ static int wb_checked_open;
++static int wb_legacy_eof;
++int cpmimage_tele_legacy_eof(void) { return wb_legacy_eof; }
+ extern void updt_crc(unsigned short *, unsigned char *, unsigned short);
+ 
+ static dsk_err_t wb_read(FILE *in, void *buf, size_t size)
+@@ -18,14 +20,16 @@
+     unsigned char seen_track[256][2] = {{0}};
+     unsigned long total = 0, records = 0, tracks = 0;
+     dsk_err_t error = DSK_ERR_OK;
+-    unsigned sides;
++    unsigned sides, version;
+     *strict = DSK_ERR_OK;
++    wb_legacy_eof = 0;
+     if (!in) return DSK_ERR_NOTME;
+ #define WB_REQUIRE(test, code) do { if (!(test)) { error = (code); goto done; } } while (0)
+     WB_REQUIRE(!wb_read(in, header, 12), DSK_ERR_NOTME);
+     WB_REQUIRE(!memcmp(header, "TD", 2), DSK_ERR_NOTME);
+     WB_REQUIRE(teledisk_crc(header, 10) == (header[10] | (header[11] << 8)), DSK_ERR_DATAERR);
+     sides = header[9];
++    version = header[4];
+     WB_REQUIRE(!header[2] && sides >= 1 && sides <= 2, DSK_ERR_BADFMT);
+     if (header[7] & 0x80) {
+         unsigned length;
+@@ -42,7 +46,15 @@
+         unsigned count, cylinder, head, track_ok;
+         unsigned char ids[256] = {0};
+         /* A TD0 terminator is the count byte, not a complete track header. */
+-        WB_REQUIRE(!wb_read(in, track, 1), DSK_ERR_BADFMT);
++        /* Legacy TD0 1.4 may finish at a complete track boundary without FF.
++         * This does not establish whole-disk completeness; retain a warning. */
++        if (fread(track, 1, 1, in) != 1) {
++            if (version == 0x14 && tracks && feof(in) && !ferror(in)) {
++                wb_legacy_eof = 1;
++                break;
++            }
++            WB_REQUIRE(0, DSK_ERR_BADFMT);
++        }
+         count = track[0];
+         if (count == 255) { WB_REQUIRE(tracks, DSK_ERR_BADFMT); break; }
+         WB_REQUIRE(!wb_read(in, track + 1, 3), DSK_ERR_BADFMT);

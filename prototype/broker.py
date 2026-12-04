@@ -1339,6 +1339,7 @@ def main():
                 container = 'raw' if working else image_container(source, data, request.get('container'))
                 validate_investigation_container(data, container)
                 mixed_inspection_fallback=None
+                archive_warning=''
                 if container == 'imd':
                     try:
                         inventory = decode_imd(data)
@@ -1362,7 +1363,9 @@ def main():
                         directory = Path(temp)
                         archive, records = directory / 'source.td0', directory / 'inspection'
                         archive.write_bytes(data)
-                        adapter().native(directory, 'teledisk-inspect', archive, records)
+                        inspection_metadata=adapter().native(directory, 'teledisk-inspect', archive, records)
+                        if inspection_metadata.get('archive_terminator_missing'):
+                            archive_warning='Legacy TD0 1.4 ends at a complete track boundary without its final marker. Verify the full extent against the selected format; the original archive is unchanged.'
                         try:
                             inspected = decode_inventory(records.read_bytes())
                         except ValueError as error:
@@ -1460,6 +1463,7 @@ def main():
                               detection_warning=('No verified container mapping found during detection. '
                                                  'Select a definition to check its mapping and sector diagnostics.'
                                                  if mapping_warning and not candidates else ''))
+                if archive_warning:result['detection_warning']=' '.join(part for part in (archive_warning,result['detection_warning']) if part)
                 populated_clean=sum(bool(row['evaluation']['directory']['entries']) and row['evaluation']['consistency']['status']=='clean' for row in candidates)
                 if container=='raw' and populated_clean>1:
                     result['detection_warning']='Format ambiguous: multiple filesystem interpretations fit these RAW bytes. The first row is not an identification. Directory and allocation checks do not verify file contents; compare extracted data before choosing.'
