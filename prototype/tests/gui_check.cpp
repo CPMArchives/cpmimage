@@ -2654,6 +2654,15 @@ private slots:
         QVERIFY(!done.takeFirst().first().toBool());
     }
 
+    void unmatchedLobo3DetectionReturnsBeforeDeadline() {
+        const auto path=qEnvironmentVariable("CPMWB_LCPM30A_TD0");if(path.isEmpty())QSKIP("Lobo CP/M 3 capture not configured");
+        QTemporaryDir temp;Window window(qEnvironmentVariable("CPMIMAGE_ROOT"),qEnvironmentVariable("CPMIMAGE_PYTHON","python3"),qEnvironmentVariable("CPMIMAGE_HELPER"),30000,2000,{},temp.filePath("settings.ini"));window.show();QSignalSpy done(&window,&Window::completed);bool chose=false;QTimer poll;
+        connect(&poll,&QTimer::timeout,&window,[&]{
+            auto *dialog=qobject_cast<QDialog *>(QApplication::activeModalWidget());if(!dialog || dialog->windowTitle()!="Choose disk format")return;
+            chose=true;poll.stop();dialog->reject();
+        });poll.start(20);window.inspectImage(path);QVERIFY(done.wait(35000));poll.stop();QVERIFY2(chose,qPrintable(window.lastError()));QVERIFY(!window.lastError().contains("cancellation"));QCOMPARE(window.entryCount(),0);
+    }
+
     void loboCaptureDoesNotBecomeAnUnrelatedFormat_data() {
         QTest::addColumn<QString>("container");for(const auto &type:{QString("td0"),QString("imd"),QString("raw")})QTest::newRow(qPrintable(type))<<type;
     }
