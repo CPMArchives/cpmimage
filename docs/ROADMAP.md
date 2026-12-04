@@ -439,3 +439,11 @@ sibling evidence only after complete payload matching and exact physical-track
 boundary checks. Keep generated zero-boot definitions portable to stock
 cpmtools by emitting boottrk 0. The ALSPA and Xerox capture additions are
 tracked for eventual upstream review; no submission is automatic.
+
+Recorded-parameter recognition: use validated DPB bytes to constrain geometry,
+allocation and extent packing, then test sector translation separately. Support
+logical tracks spanning physical sides, retain competing results and report
+bounded-search limits. Current little-endian CP/M 2 scanning is conservative;
+broader DPB variants, explicit BIOS translation-table evidence and other
+architectures remain future coverage. The Sanyo and shared Televideo entries
+are tracked locally for upstream review, with no automatic submission.

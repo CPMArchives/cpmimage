@@ -1,0 +1,24 @@
+diskdef televideo-802
+# Televideo TS-802 / TPC-1 / TS-803: archive attribution corroborated by recorded parameter tables.
+# Recorded mode: MFM, 250 kbps.
+# Filesystem extent excludes trailing scan samples; all samples remain in originals.
+# No LibDsk preset has been independently verified for this layout.
+# LibDsk observed capture: 40 cylinders, 2 heads, 18 sectors/track, 256 bytes/sector.
+# Recorded sector IDs: 1..18.
+# Tested logical track order: SIDES_ALT (alternating); sector slots use ascending recorded IDs.
+# Filesystem skew is applied separately; these comments do not reorder image bytes.
+# Source SHA-256: 451e194e43b468462d699dda3fd667e5e5d66e0e331b4d27b1687cf2e13eb1a9
+# Recorded CP/M DPB byte offsets in the ascending physical-track view: 7577,14957,29685.
+# Parameter bytes constrain allocation and extent packing; sector translation remains a tested hypothesis.
+# Filesystem search uses a complete recorded region; 4 trailing unaddressed scan tracks are retained in the original capture.
+# Open as a read-only interpretation; a candidate does not repair or discard original records.
+ seclen 256
+ tracks 40
+ sectrk 36
+ blocksize 2048
+ maxdir 64
+ boottrk 2
+ logicalextents 1
+ os 2.2
+ skew 0
+end

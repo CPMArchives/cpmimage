@@ -22,3 +22,9 @@ For cpmtools, the original upstream is [Michael Haardt's site](https://www.moria
   observed LibDsk layout information. These entries describe the qualified
   captures, not every disk for those machines. See
   [mixed-prefix verification](../validation/v2.4-recognition/README-mixed-prefix.txt).
+
+- [sanyo-mbc1000](sanyo-mbc1000.diskdefs): recorded-DPB and 32-file qualification;
+  not submitted.
+- [televideo-802](televideo-802.diskdefs): shared by 802-cpm, tpc-1 and ts-803;
+  recorded-DPB and 80-file qualification; not submitted.
+  See [recorded-parameter verification](../validation/v2.4-recognition/README-recorded-parameters.txt).

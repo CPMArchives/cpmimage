@@ -28,6 +28,8 @@ class ExtentEvidenceCheck(unittest.TestCase):
         choices=views(qualified,g,'definition');self.assertEqual(len(choices),2)
         self.assertTrue(all(len(v['payload'])==1024 for v in choices));self.assertEqual(source,before)
         self.assertEqual(views(qualified,dict(g,tracks=5),'definition'),[])
+        grouped=views(qualified,dict(g,tracks=2,sectors_per_track=4),'definition')
+        self.assertTrue(grouped);self.assertTrue(all(row['logical_track_grouping']==2 and len(row['payload'])==1024 for row in grouped))
 
     def test_internal_errors_and_unproved_tail_records_are_rejected(self):
         for edit in ('payload','identified_tail','wrong_tail_address','gap','conflicting_id','too_many'):
@@ -86,6 +88,23 @@ class ExtentBrokerCheck(unittest.TestCase):
         altered=bytearray(original['imd']);altered[-1]^=1;source.with_suffix('.imd').write_bytes(altered)
         result=self.result('inspect',image=str(source.with_suffix('.imd')))
         self.assertFalse(any(r['evaluation']['layout'].get('source_view',{}).get('kind')=='unaddressed_capture_tail' for r in result['candidates']))
+
+
+    def test_complete_region_supports_neighbouring_definition_search(self):
+        definitions=self.directory/'wrong-boot.diskdefs'
+        definitions.write_text(catalogue_check.CUSTOM.replace('bootsec 52','bootsec 78'))
+        self.result('catalogue',path=str(definitions))
+        source=self.captures()
+        for ext in ('td0','imd','raw'):
+            path=source.with_suffix('.'+ext);before=path.read_bytes()
+            inspected=self.result('inspect',image=str(path))
+            proposals=[row for row in inspected['proposed'] if row.get('change')==dict(field='boot_sectors',before=78,after=52)]
+            self.assertEqual(len(proposals),1,(ext,inspected))
+            row=proposals[0];view=row['evaluation']['layout']['source_view']
+            self.assertEqual(view['kind'],'unaddressed_capture_tail');self.assertEqual(len(view['excluded_tracks']),2)
+            self.assertEqual(row['evaluation']['file_verification']['status'],'complete')
+            self.assertIn('read-only interpretation',row['definition'])
+            self.assertEqual(path.read_bytes(),before)
 
 
 if __name__=='__main__':unittest.main()

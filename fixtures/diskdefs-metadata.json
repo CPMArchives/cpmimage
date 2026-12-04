@@ -1,4 +1,6 @@
 {
+  "sanyo-mbc1000": ["Sanyo", "MBC-1000", "Standard CP/M"],
+  "televideo-802": ["Televideo", "TS-802 / TPC-1 / TS-803", "Standard CP/M"],
   "alspa-acidos": ["ALSPA", "ACIDOS single-sided 8-inch capture", "CP/M"],
   "xerox820ii-ssdd": ["Xerox", "820-II single-sided 5.25-inch capture", "Standard CP/M"],
   "amp1": ["Ampro", "Little Board", "Standard CP/M"],

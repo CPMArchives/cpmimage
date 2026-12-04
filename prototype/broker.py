@@ -994,20 +994,23 @@ def main():
         from near_match import variants,layout_comments,MAX_RESULTS
         from types import SimpleNamespace
         known=known or {};observed=None;shape=None;convention=None;mixed=None
-        if container in ('imd','td0'):
+        extent=bounded_capture_extent(source,data,container,directory) if not raw_hypothesis else None
+        if not extent and container in ('imd','td0'):
             convention=recorded_head_convention(data,container,directory)
-        elif container=='raw':
+        elif not extent and container=='raw':
             linked=linked_raw_capture(source,data,directory)
             if linked:
                 from address_convention import convention_tracks
                 convention=convention_tracks([dict(cylinder=t['cylinder'],head=t['head'],sectors=[
                     dict(r,cylinder=r['recorded_cylinder'],head=r['recorded_head'],healthy=r['identified'] and r['payload_healthy'])
                     for r in t['sectors']]) for t in linked['tracks']])
-        if not convention and container in ('imd','td0','raw'):
+        if not extent and not convention and container in ('imd','td0','raw'):
             from capture_extent import mixed_boot_shape
             recorded=linked['tracks'] if container=='raw' and linked else recovery_tracks(data,container,directory)
             mixed=mixed_boot_shape(recorded)
-        if mixed:
+        if extent:
+            observed=[SimpleNamespace(cylinder=t['cylinder'],head=t['head'],size=t['size'],sectors=t['ids'],mode=None) for t in extent['recorded']]
+        elif mixed:
             observed=[SimpleNamespace(cylinder=t['cylinder'],head=t['head'],size=t['sectors'][0]['size'],sectors=tuple(s['id'] for s in t['sectors']),mode=None) for t in recorded]
             shape=mixed['shape']
         elif convention:
@@ -1026,6 +1029,12 @@ def main():
             size,sectors=next(iter(shapes));shape=(len(observed),sectors,size)
         bases=[(name,text,describe(name,text,directory)) for name,text in definitions.items()]
         candidates,limited=variants(bases,shape=shape,raw_bytes=len(data) if container=='raw' else None)
+        tables=[]
+        if extent:
+            from dpb_probe import parameter_tables,variants as dpb_variants
+            recorded=extent['recorded'];payload=b''.join(t['payload'] for t in sorted(recorded,key=lambda t:(t['cylinder'],t['head'])))
+            tables=parameter_tables(payload,len(recorded),len(recorded[0]['ids']),recorded[0]['size'])
+            extra,dpb_limited=dpb_variants(tables);candidates+=extra;limited=limited or dpb_limited
         results=[];tested=0;matches=0;verification_limited=0;extracted_bytes=0;extracted_files=0
         for candidate in candidates:
             if stop.is_set():raise backend.Failure('cancelled')
@@ -1034,7 +1043,11 @@ def main():
                 geometry=describe(fmt,definition,directory)
                 if any(geometry.get(key)!=value for key,value in known.items()):continue
                 tested+=1
-                if mixed:
+                if extent:
+                    viewed=evaluate_scoped_view(source,data,container,fmt,definition,geometry,directory,rid,extent=extent)
+                    if not viewed:continue
+                    evaluation,listing,mapping=viewed
+                elif mixed:
                     viewed=evaluate_scoped_view(source,data,container,fmt,definition,geometry,directory,rid,inventory,observed_mixed=mixed)
                     if not viewed:continue
                     evaluation,listing,mapping=viewed
@@ -1063,6 +1076,12 @@ def main():
                     manifest_sha256=hashlib.sha256(json.dumps(manifests,sort_keys=True).encode('utf-8')).hexdigest())
                 comments=layout_comments(tracks=observed,raw_hypothesis=raw_hypothesis,
                     side_order=evaluation['layout'].get('side_order',evaluation['layout'].get('source_view',{}).get('order')),preset=geometry.get('libdsk_format',''),source_sha256=hashlib.sha256(data).hexdigest())
+                if candidate.get('table'):
+                    comments+='# Recorded CP/M DPB byte offsets in the ascending physical-track view: '+','.join(map(str,candidate['table']['offsets']))+'.\n'
+                    comments+='# Parameter bytes constrain allocation and extent packing; sector translation remains a tested hypothesis.\n'
+                if extent:
+                    comments+='# Filesystem search uses a complete recorded region; '+str(len(extent['excluded_tracks']))+' trailing unaddressed scan tracks are retained in the original capture.\n'
+                    comments+='# Open as a read-only interpretation; a candidate does not repair or discard original records.\n'
                 if mixed:
                     comments+='# Observed nonuniform boot prefix: '+str(mixed['prefix_tracks'])+' physical tracks, '+str(mixed['prefix_bytes'])+' bytes.\n'
                     comments+='# Uniform data-track search constraint: '+str(shape[1])+' sectors/track, '+str(shape[2])+' bytes/sector; original boot bytes retained.\n'
@@ -1075,8 +1094,8 @@ def main():
                     evaluation=evaluation,files=len(entries),origin='near_match',status='hypothesis',raw_layout=raw_hypothesis,
                     mapping=strict_profile(mapping) if mapping else None)
                 field=candidate['change']['field'];before=candidate['change']['before'];after=candidate['change']['after']
-                label={'boot_sectors':'Reserved sectors','block_size':'Block bytes','directory_entries':'Directory entries','skew':'Sector skew'}[field]
-                candidate['evidence']=f'Based on {candidate["based_on"][0]} · {label} {before} → {after} · {len(entries)} files fully read; structural checks passed'
+                label={'recorded_dpb':'Recorded parameter table','boot_sectors':'Reserved sectors','block_size':'Block bytes','directory_entries':'Directory entries','skew':'Sector skew'}[field]
+                candidate['evidence']=(f'Recorded CP/M parameter table · tested skew {candidate["skew"]} · {len(entries)} files fully read; structural checks passed' if candidate.get('table') else f'Based on {candidate["based_on"][0]} · {label} {before} → {after} · {len(entries)} files fully read; structural checks passed')
                 matches+=1
                 if len(results)<MAX_RESULTS:results.append(candidate)
             except backend.Failure as error:
@@ -1084,12 +1103,14 @@ def main():
         incomplete=limited or verification_limited>0
         for row in results:
             row['support']='ambiguous' if matches>1 else 'plausible' if incomplete else 'strongly_supported'
-        note=(f'Near-match investigation tested {tested} one-parameter variants. '
+        note=(f'Bounded definition investigation tested {tested} alternatives. '
               f'{matches} alternatives passed structural checks and complete extraction. '
               'These are interpretations, not historical machine identifications.') if tested else ''
+        if tables:note+=f' {len(tables)} recorded CP/M parameter table(s) matched the observed volume; sector translation was tested separately.'
         if incomplete:note+=' The bounded search or extraction limit was reached; investigation is incomplete.'
         if matches>MAX_RESULTS:note+=f' Showing {MAX_RESULTS} of {matches} supported alternatives.'
         return results,tested,matches,note,dict(tested=tested,matches=matches,incomplete=incomplete,
+            recorded_parameter_tables=[{key:value for key,value in table.items() if key!='body'} for table in tables],
             verification_limited=verification_limited,extracted_files=extracted_files,extracted_bytes=extracted_bytes)
 
     def propose_diskdefs(source, data, container, directory, rid, *, inventory, working):

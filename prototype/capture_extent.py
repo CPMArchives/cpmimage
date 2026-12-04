@@ -79,9 +79,12 @@ def views(extent, geometry, definition):
         return []
     tracks = extent['recorded']
     size, count = geometry['sector_size'], geometry['sectors_per_track']
-    if (len(tracks) != geometry['tracks']
-            or any(t['size'] != size or len(t['ids']) != count
-                   or len(t['payload']) != size * count for t in tracks)):
+    grouping=2 if len(tracks)==2*geometry['tracks'] and count%2==0 else 1
+    physical_count=count//grouping
+    if (len(tracks)!=grouping*geometry['tracks']
+            or grouping==2 and {t['head'] for t in tracks}!={0,1}
+            or any(t['size']!=size or len(t['ids'])!=physical_count
+                   or len(t['payload'])!=size*physical_count for t in tracks)):
         return []
     result, seen = [], set()
     for order, key in (('alternating', lambda t: (t['cylinder'], t['head'])),
@@ -92,7 +95,7 @@ def views(extent, geometry, definition):
             continue
         seen.add(digest)
         result.append(dict(payload=payload, definition=definition, kind='unaddressed_capture_tail',
-                           order=order, excluded_tracks=extent['excluded_tracks'],
+                           order=order, logical_track_grouping=grouping, excluded_tracks=extent['excluded_tracks'],
                            retained_source_bytes=extent['retained_source_bytes'],
                            address_convention=extent['address_convention']))
     return result
