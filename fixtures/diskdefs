@@ -780,18 +780,21 @@ diskdef pmc101
   os 3
 end
   
-# BEGIN td143ssdd8  Turbo Dos 1.43 - SSDD 8" - 512 x 16
-# Test OK - image size = 630,784, from Don Maslin's archive
+# BEGIN td143ssdd8  TurboDOS 1.43 - SSDD 8" - 1024 x 8
+# Qualified Maslin td143-1.td0; full image size 630,784 bytes.
+# LibDsk geometry: 77 cylinders, 1 head, 8 x 1024 bytes, IDs 1..8.
+# Recording: MFM, 500 kbps. No built-in LibDsk preset has been qualified.
+# Directory occupies 4096 bytes (128 entries); allocation blocks are 2048 bytes.
+# No separate reserved-track region is defined; this does not establish bootability.
 diskdef td143ssdd8
-  seclen 512
+  seclen 1024
   tracks 77
-  sectrk 9
-  blocksize 1024
-  maxdir 64
+  sectrk 8
+  blocksize 2048
+  maxdir 128
   skew 0
   boottrk 0
   os 2.2
-# DENSITY MFM ,LOW 
 end
 
 # BEGIN headsdd8  Heath H89, Magnolia CP/M - SSDD 8" - 512 x 16

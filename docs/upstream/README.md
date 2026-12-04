@@ -5,6 +5,7 @@ Locally qualified Workbench additions to review for submission to their original
 | Candidate | Destination | Status | Evidence |
 | --- | --- | --- | --- |
 | [Lobo MAX-80 5.25-inch candidates](lobo-max80-5inch-candidates.diskdefs) | Potential cpmtools coverage | Investigation candidates only; not bundled or submitted | [lcpm22](../validation/v2.4-lcpm22/README.md), [lcpm30a](../validation/v2.4-lcpm30a/README.md); incomplete source coverage and LibDsk observations recorded |
+| [td143ssdd8 correction](td143ssdd8.md), [standalone entry](td143ssdd8.diskdefs) | Original cpmtools, Michael Haardt | Qualified locally; not submitted | [98-file qualification](../validation/v2.4-td143/README.md) |
 | [eagle-pc-320](eagle-pc-320.md), [standalone entry](eagle-pc-320.diskdefs) | Original cpmtools, Michael Haardt | Qualified locally; not submitted | [23-file qualification](../validation/v2.4-eagle/README.md) |
 
 For cpmtools, the original upstream is [Michael Haardt's site](https://www.moria.de/~michael/cpmtools/). [lipro-cpm4l/cpmtools](https://github.com/lipro-cpm4l/cpmtools) explicitly describes itself as an unofficial fork. As checked December 4, 2026, Michael's [contact page](https://www.moria.de/~michael/) lists michael@moria.de and requests email contact. Submission to a fork would not by itself establish inclusion in the original distribution.
