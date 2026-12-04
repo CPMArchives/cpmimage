@@ -1,0 +1,23 @@
+diskdef wavemate-bullet-ssdd
+# Qualified capture layout; archive attribution is not a universal machine-format claim.
+# Observed mode: MFM, 250 kbps.
+# No machine-specific LibDsk preset is independently verified.
+# LibDsk observed capture: 40 cylinders, 1 heads, 16 sectors/track, 256 bytes/sector.
+# Recorded sector IDs: 1..16.
+# Tested logical track order: SIDES_ALT (alternating); sector slots use ascending recorded IDs.
+# Filesystem skew is applied separately; these comments do not reorder image bytes.
+# Source SHA-256: 61a411e5c009c1c86ffe3dbe40333857463f504406088067eb4c60807cb70749
+# Recorded CP/M DPB byte offsets in the ascending physical-track view: 7919,7934,7949,7964.
+# Parameter bytes constrain allocation and extent packing; sector translation remains a tested hypothesis.
+# Filesystem search uses a complete recorded region; all original records are retained.
+# Open as a read-only interpretation; a candidate does not repair or discard original records.
+ seclen 256
+ tracks 40
+ sectrk 16
+ blocksize 1024
+ maxdir 64
+ boottrk 2
+ logicalextents 1
+ os 2.2
+ skew 0
+end

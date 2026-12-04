@@ -1,0 +1,520 @@
+[
+  {
+    "name": "60kcpm22",
+    "format": "ibm-3740",
+    "containers": 3,
+    "files": 30,
+    "source_unchanged": true
+  },
+  {
+    "name": "fp1000fl",
+    "format": "alpha",
+    "containers": 3,
+    "files": 24,
+    "source_unchanged": true
+  },
+  {
+    "name": "eaglii-a",
+    "format": "amp3",
+    "containers": 3,
+    "files": 19,
+    "source_unchanged": true
+  },
+  {
+    "name": "seeqcpm",
+    "format": "ibm-8ds",
+    "containers": 3,
+    "files": 19,
+    "source_unchanged": true
+  },
+  {
+    "name": "ccs-cpm",
+    "format": "ibm-3740",
+    "containers": 3,
+    "files": 24,
+    "source_unchanged": true
+  },
+  {
+    "name": "aster-ct",
+    "format": "17153",
+    "containers": 3,
+    "files": 38,
+    "source_unchanged": true
+  },
+  {
+    "name": "mmsb180a",
+    "format": "amp2",
+    "containers": 3,
+    "files": 95,
+    "source_unchanged": true
+  },
+  {
+    "name": "eaglii-e",
+    "format": "17153",
+    "containers": 3,
+    "files": 55,
+    "source_unchanged": true
+  },
+  {
+    "name": "dltadcpm",
+    "format": "ibm-3740",
+    "containers": 3,
+    "files": 32,
+    "source_unchanged": true
+  },
+  {
+    "name": "psy48k20",
+    "format": "ibm-3740",
+    "containers": 3,
+    "files": 27,
+    "source_unchanged": true
+  },
+  {
+    "name": "sb80-1k",
+    "format": "tdos-ds",
+    "containers": 3,
+    "files": 17,
+    "source_unchanged": true
+  },
+  {
+    "name": "sol20-2",
+    "format": "compupro-ssdd-256",
+    "containers": 3,
+    "files": 28,
+    "source_unchanged": true
+  },
+  {
+    "name": "sol20-3",
+    "format": "compupro-ssdd-256",
+    "containers": 3,
+    "files": 25,
+    "source_unchanged": true
+  },
+  {
+    "name": "tarblcpm",
+    "format": "ibm-3740",
+    "containers": 3,
+    "files": 34,
+    "source_unchanged": true
+  },
+  {
+    "name": "unk64k22",
+    "format": "ibm-3740",
+    "containers": 3,
+    "files": 21,
+    "source_unchanged": true
+  },
+  {
+    "name": "vdp-80-2",
+    "format": "ibm-3740",
+    "containers": 3,
+    "files": 36,
+    "source_unchanged": true
+  },
+  {
+    "name": "a4-ccp86",
+    "format": "altdsdd",
+    "containers": 3,
+    "files": 52,
+    "source_unchanged": true
+  },
+  {
+    "name": "a5-5mpm2",
+    "format": "altdsdd",
+    "containers": 3,
+    "files": 92,
+    "source_unchanged": true
+  },
+  {
+    "name": "a8-2cpm1",
+    "format": "ibm-3740",
+    "containers": 3,
+    "files": 27,
+    "source_unchanged": true
+  },
+  {
+    "name": "a8-2cpmf",
+    "format": "ibm-3740",
+    "containers": 3,
+    "files": 31,
+    "source_unchanged": true
+  },
+  {
+    "name": "a8-2diag",
+    "format": "ibm-3740",
+    "containers": 3,
+    "files": 8,
+    "source_unchanged": true
+  },
+  {
+    "name": "lb-hds-i",
+    "format": "amp2",
+    "containers": 3,
+    "files": 13,
+    "source_unchanged": true
+  },
+  {
+    "name": "x4acpm22",
+    "format": "ibm-3740",
+    "containers": 3,
+    "files": 29,
+    "source_unchanged": true
+  },
+  {
+    "name": "bondwl02",
+    "format": "bw14",
+    "containers": 3,
+    "files": 59,
+    "source_unchanged": true
+  },
+  {
+    "name": "fp1000hd",
+    "format": "alpha",
+    "containers": 3,
+    "files": 20,
+    "source_unchanged": true
+  },
+  {
+    "name": "fp10bios",
+    "format": "alpha",
+    "containers": 3,
+    "files": 22,
+    "source_unchanged": true
+  },
+  {
+    "name": "cpmpm816",
+    "format": "trs5",
+    "containers": 3,
+    "files": 54,
+    "source_unchanged": true
+  },
+  {
+    "name": "mdm9-cpm",
+    "format": "dec_pro",
+    "containers": 3,
+    "files": 43,
+    "source_unchanged": true
+  },
+  {
+    "name": "pcom-cpm",
+    "format": "dec_pro",
+    "containers": 3,
+    "files": 29,
+    "source_unchanged": true
+  },
+  {
+    "name": "robndiag",
+    "format": "vt180",
+    "containers": 3,
+    "files": 2,
+    "source_unchanged": true
+  },
+  {
+    "name": "robnkerm",
+    "format": "vt180",
+    "containers": 3,
+    "files": 3,
+    "source_unchanged": true
+  },
+  {
+    "name": "e-spbndr",
+    "format": "17153",
+    "containers": 3,
+    "files": 59,
+    "source_unchanged": true
+  },
+  {
+    "name": "e-ulcalc",
+    "format": "amp3",
+    "containers": 3,
+    "files": 8,
+    "source_unchanged": true
+  },
+  {
+    "name": "eagle-p1",
+    "format": "ibmpc-514ds",
+    "containers": 3,
+    "files": 19,
+    "source_unchanged": true
+  },
+  {
+    "name": "td122-2",
+    "format": "td143ssdd8",
+    "containers": 3,
+    "files": 102,
+    "source_unchanged": true
+  },
+  {
+    "name": "td143-2",
+    "format": "td143ssdd8",
+    "containers": 3,
+    "files": 90,
+    "source_unchanged": true
+  },
+  {
+    "name": "kii-ssdd",
+    "format": "kpii",
+    "containers": 3,
+    "files": 18,
+    "source_unchanged": true
+  },
+  {
+    "name": "kpii-old",
+    "format": "kpii",
+    "containers": 3,
+    "files": 33,
+    "source_unchanged": true
+  },
+  {
+    "name": "md2prgmr",
+    "format": "morsddd",
+    "containers": 3,
+    "files": 8,
+    "source_unchanged": true
+  },
+  {
+    "name": "mombasic",
+    "format": "morsddd",
+    "containers": 3,
+    "files": 8,
+    "source_unchanged": true
+  },
+  {
+    "name": "momd216",
+    "format": "morsddd",
+    "containers": 3,
+    "files": 23,
+    "source_unchanged": true
+  },
+  {
+    "name": "momd2r21",
+    "format": "morsddd",
+    "containers": 3,
+    "files": 27,
+    "source_unchanged": true
+  },
+  {
+    "name": "momd3r22",
+    "format": "amp3",
+    "containers": 3,
+    "files": 35,
+    "source_unchanged": true
+  },
+  {
+    "name": "momd3r31",
+    "format": "amp3",
+    "containers": 3,
+    "files": 36,
+    "source_unchanged": true
+  },
+  {
+    "name": "md05dsk1",
+    "format": "amp3",
+    "containers": 3,
+    "files": 51,
+    "source_unchanged": true
+  },
+  {
+    "name": "md05dsk2",
+    "format": "amp3",
+    "containers": 3,
+    "files": 31,
+    "source_unchanged": true
+  },
+  {
+    "name": "md11dsk1",
+    "format": "amp3",
+    "containers": 3,
+    "files": 48,
+    "source_unchanged": true
+  },
+  {
+    "name": "md11dsk2",
+    "format": "amp3",
+    "containers": 3,
+    "files": 38,
+    "source_unchanged": true
+  },
+  {
+    "name": "mmsb180b",
+    "format": "amp2",
+    "containers": 3,
+    "files": 24,
+    "source_unchanged": true
+  },
+  {
+    "name": "mmsb180c",
+    "format": "amp2",
+    "containers": 3,
+    "files": 25,
+    "source_unchanged": true
+  },
+  {
+    "name": "mmsb180d",
+    "format": "amp2",
+    "containers": 3,
+    "files": 38,
+    "source_unchanged": true
+  },
+  {
+    "name": "mmsb180e",
+    "format": "amp2",
+    "containers": 3,
+    "files": 28,
+    "source_unchanged": true
+  },
+  {
+    "name": "mmsb180f",
+    "format": "amp2",
+    "containers": 3,
+    "files": 35,
+    "source_unchanged": true
+  },
+  {
+    "name": "mmsb180g",
+    "format": "amp2",
+    "containers": 3,
+    "files": 7,
+    "source_unchanged": true
+  },
+  {
+    "name": "8801-ar",
+    "format": "alpha",
+    "containers": 3,
+    "files": 47,
+    "source_unchanged": true
+  },
+  {
+    "name": "beev13",
+    "format": "amp2",
+    "containers": 3,
+    "files": 17,
+    "source_unchanged": true
+  },
+  {
+    "name": "cdp-mpc",
+    "format": "eagle-pc-320",
+    "containers": 3,
+    "files": 27,
+    "source_unchanged": true
+  },
+  {
+    "name": "beev10",
+    "format": "amp2",
+    "containers": 3,
+    "files": 31,
+    "source_unchanged": true
+  },
+  {
+    "name": "k10frlod",
+    "format": "kpiv",
+    "containers": 3,
+    "files": 31,
+    "source_unchanged": true
+  },
+  {
+    "name": "k10hload",
+    "format": "kpiv",
+    "containers": 3,
+    "files": 41,
+    "source_unchanged": true
+  },
+  {
+    "name": "kaypro1",
+    "format": "kpiv",
+    "containers": 3,
+    "files": 22,
+    "source_unchanged": true
+  },
+  {
+    "name": "kp-trom",
+    "format": "kpiv",
+    "containers": 3,
+    "files": 15,
+    "source_unchanged": true
+  },
+  {
+    "name": "pro884mx",
+    "format": "kpiv",
+    "containers": 3,
+    "files": 29,
+    "source_unchanged": true
+  },
+  {
+    "name": "md5-boot",
+    "format": "amp3",
+    "containers": 3,
+    "files": 35,
+    "source_unchanged": true
+  },
+  {
+    "name": "md5-gen3",
+    "format": "amp3",
+    "containers": 3,
+    "files": 25,
+    "source_unchanged": true
+  },
+  {
+    "name": "copwrcpm",
+    "format": "kpiv",
+    "containers": 3,
+    "files": 30,
+    "source_unchanged": true
+  },
+  {
+    "name": "psy48k14",
+    "format": "ibm-3740",
+    "containers": 3,
+    "files": 22,
+    "source_unchanged": true
+  },
+  {
+    "name": "61kcpm3b",
+    "format": "alspa-acidos",
+    "containers": 3,
+    "files": 50,
+    "source_unchanged": true
+  },
+  {
+    "name": "5sys-ii",
+    "format": "xerox820ii-ssdd",
+    "containers": 3,
+    "files": 24,
+    "source_unchanged": true
+  },
+  {
+    "name": "icm-sdd",
+    "format": "heassdd8",
+    "containers": 3,
+    "files": 60,
+    "source_unchanged": true
+  },
+  {
+    "name": "smbc1000",
+    "format": "sanyo-mbc1000",
+    "containers": 3,
+    "files": 32,
+    "source_unchanged": true
+  },
+  {
+    "name": "802-cpm",
+    "format": "televideo-802",
+    "containers": 3,
+    "files": 17,
+    "source_unchanged": true
+  },
+  {
+    "name": "tpc-1",
+    "format": "televideo-802",
+    "containers": 3,
+    "files": 33,
+    "source_unchanged": true
+  },
+  {
+    "name": "ts-803",
+    "format": "televideo-802",
+    "containers": 3,
+    "files": 30,
+    "source_unchanged": true
+  }
+]

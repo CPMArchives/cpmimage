@@ -709,6 +709,24 @@ int main(int argc,char **argv) {
     Device_close(&sb.dev);
     return fail(boo && !strncmp(boo,"Missing ",8) ? "image_truncated" : "image_incompatible",boo);
   }
+  /* Never merge two distinct recorded spellings during case-insensitive lookup. */
+  for (int a=0; a<sb.maxdir; ++a) {
+    const struct PhysDirectoryEntry *left=&sb.dir[a];
+    if ((unsigned char)left->status>(sb.type&CPMFS_HI_USER ? 31 : 15)) continue;
+    int lowercase=0;
+    for (int k=0;k<11;++k) {int v=(k<8?left->name[k]:left->ext[k-8])&127;if(v>='a'&&v<='z')lowercase=1;}
+    if (!lowercase) continue;
+    for (int b=0;b<sb.maxdir;++b) {
+      const struct PhysDirectoryEntry *right=&sb.dir[b];
+      if (a==b || left->status!=right->status) continue;
+      int same=1,exact=1;
+      for (int k=0;k<11;++k) {
+        int l=(k<8?left->name[k]:left->ext[k-8])&127,r=(k<8?right->name[k]:right->ext[k-8])&127;
+        if (toupper(l)!=toupper(r))same=0;if(l!=r)exact=0;
+      }
+      if(same&&!exact) {cpmUmount(&sb);return fail("ambiguous_filename","Distinct recorded filenames collide when case is ignored");}
+    }
+  }
   if (structures) return filesystem_structure(&sb, argv[5], start, limit, block);
   if(editing) return edit(&sb,&root,op,argv[5],argv[6]);
   if(!strcmp(op,"list")) {

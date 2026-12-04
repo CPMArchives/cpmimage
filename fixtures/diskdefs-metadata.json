@@ -1,4 +1,12 @@
 {
+  "ncr-dmv-cpm80": ["NCR", "Decisionmate V CP/M-80", "Standard CP/M"],
+  "wavemate-bullet-ssdd": ["Wavemate", "Bullet single-sided CP/M 2.2", "Standard CP/M"],
+  "zorba-dsdd": ["Telcon", "Zorba double-sided CP/M 2.2", "Standard CP/M"],
+  "magic-cpm224": ["", "MAGIC CP/M 2.24", "Standard CP/M"],
+  "impactech-pt20": ["Impactech", "PT-20 CP/M 2.2", "Standard CP/M"],
+  "sanyo-mbc1200": ["Sanyo", "MBC-1200 CP/M 2.2", "Standard CP/M"],
+  "cdc-110": ["Control Data", "CDC-110 Viking CP/M 2.2", "Standard CP/M"],
+  "multitech-mic540": ["Multitech", "MIC-540 CP/M 2.2", "Standard CP/M"],
   "sanyo-mbc1000": ["Sanyo", "MBC-1000", "Standard CP/M"],
   "televideo-802": ["Televideo", "TS-802 / TPC-1 / TS-803", "Standard CP/M"],
   "alspa-acidos": ["ALSPA", "ACIDOS single-sided 8-inch capture", "CP/M"],

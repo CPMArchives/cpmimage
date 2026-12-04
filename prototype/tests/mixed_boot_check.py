@@ -103,6 +103,22 @@ class MixedBootCheck(unittest.TestCase):
         self.assertEqual(page['result']['size'],6656);self.assertEqual(page['result']['image_offset'],0)
         self.assertFalse(self.request('systems_import',session=token,path=str(prefix),confirmed=True)['ok'])
 
+    def test_large_but_fully_recorded_boot_tracks_are_preserved(self):
+        raw=self.image.read_bytes();data=bytearray(b'IMD larger physical boot tracks\x1a');prefix=b''
+        for c in range(77):
+            if c<2:
+                rows=[bytes([c+sid])*1024 for sid in range(1,10)];data.extend(bytes((2,c,0,9,3))+bytes(range(1,10)));prefix+=b''.join(rows)
+            else:
+                rows=[raw[c*3328+i*128:c*3328+(i+1)*128] for i in range(26)];data.extend(bytes((2,c,0,26,0))+bytes(range(1,27)))
+            for payload in rows:data.extend(b'\1'+payload)
+        source=self.directory/'large-boot.imd';source.write_bytes(data)
+        found=self.request('inspect',image=str(source));self.assertTrue(found['ok'],found)
+        self.assertIn('ibm-3740',[row['id'] for row in found['result']['candidates']])
+        opened=self.request('open',image=str(source),format='ibm-3740',container='imd');self.assertTrue(opened['ok'],opened)
+        self.assertEqual(opened['result']['read_only_view']['prefix_bytes'],18432)
+        boot=self.directory/'whole-boot.bin';reply=self.request('systems_export',session=opened['result']['session'],path=str(boot));self.assertTrue(reply['ok'],reply)
+        self.assertEqual(boot.read_bytes(),prefix);self.assertEqual(source.read_bytes(),data)
+
     def test_uniform_head_view_rejects_incomplete_or_uncertain_mapping(self):
         import copy
         from imd_inspection import export_filesystem_head_view

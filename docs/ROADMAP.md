@@ -447,3 +447,16 @@ bounded-search limits. Current little-endian CP/M 2 scanning is conservative;
 broader DPB variants, explicit BIOS translation-table evidence and other
 architectures remain future coverage. The Sanyo and shared Televideo entries
 are tracked locally for upstream review, with no automatic submission.
+
+
+Recognition batch follow-up (December 5): ordinary complete captures can supply
+validated DPB evidence, with linked DPH/XLT pointers constraining sector skew.
+Parameter-backed complete prefixes may exclude bounded terminal records from a
+private filesystem view while preserving every original record. Check extent
+continuity independently of readable listings; distinct extent factors can list
+the same names while losing leading bytes. Support historical lowercase names
+with explicit case-collision refusal. Reuse cached inventories and completed
+verification stages; invalidate only relevant dependencies, test affected groups,
+and reserve whole-corpus reruns for release checkpoints. See
+validation/v2.4-recognition/batch-176/README.txt. Persistent recovery projects and
+broader non-CP/M coverage remain follow-up work.

@@ -28,3 +28,16 @@ For cpmtools, the original upstream is [Michael Haardt's site](https://www.moria
 - [televideo-802](televideo-802.diskdefs): shared by 802-cpm, tpc-1 and ts-803;
   recorded-DPB and 80-file qualification; not submitted.
   See [recorded-parameter verification](../validation/v2.4-recognition/README-recorded-parameters.txt).
+
+Batch qualification adds eight local entries, not submitted upstream:
+
+- [cdc-110](cdc-110.diskdefs)
+- [impactech-pt20](impactech-pt20.diskdefs)
+- [magic-cpm224](magic-cpm224.diskdefs)
+- [multitech-mic540](multitech-mic540.diskdefs)
+- [ncr-dmv-cpm80](ncr-dmv-cpm80.diskdefs)
+- [sanyo-mbc1200](sanyo-mbc1200.diskdefs)
+- [wavemate-bullet-ssdd](wavemate-bullet-ssdd.diskdefs)
+- [zorba-dsdd](zorba-dsdd.diskdefs)
+
+See [the 176-disk checkpoint](../validation/v2.4-recognition/batch-176/README.txt) for file, boot-byte and source-preservation evidence.

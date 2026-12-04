@@ -48,17 +48,20 @@ def candidates(data,container,geometry,definition,recorded=None,head_zero=False,
                 retained_source_bytes=len(data),unmapped_tail_bytes=len(data)-expected,order='as_stored'))
         prefix=len(data)-data_bytes
         observed=bool(isinstance(observed_mixed,dict) and prefix in observed_mixed['prefix_boundaries']
-                      and size==observed_mixed['shape'][2] and spt%observed_mixed['shape'][1]==0)
-        if 0<=prefix and (prefix<boot_bytes or observed and prefix==boot_bytes) and (prefix%size==0 or observed) and data_bytes%(spt*size)==0:
+                      and prefix<=65536 and size==observed_mixed['shape'][2] and spt%observed_mixed['shape'][1]==0)
+        if 0<=prefix and (prefix<boot_bytes or observed) and (prefix%size==0 or observed) and data_bytes%(spt*size)==0:
             result.append(dict(payload=data,definition=definition_for_view(definition,data_bytes//(spt*size),prefix),
                 kind='mixed_boot_prefix' if observed else 'reserved_prefix_hypothesis',prefix_bytes=prefix,retained_source_bytes=len(data),order='as_stored'))
         return result
     if not recorded:return []
     if head_zero:
-        if len(recorded)!=geometry['tracks'] or any(t['size']!=size or len(t['ids'])!=spt for t in recorded):return []
+        grouping=2 if len(recorded)==2*geometry['tracks'] and spt%2==0 else 1
+        if (len(recorded)!=grouping*geometry['tracks']
+                or grouping==2 and {t['head'] for t in recorded}!={0,1}
+                or any(t['size']!=size or len(t['ids'])!=spt//grouping for t in recorded)):return []
         convention=recorded[0].get('address_convention',{})
         return [dict(payload=b''.join(t['payload'] for t in sorted(recorded,key=key)),definition=definition,
-                     kind=convention.get('kind','recorded_head_zero'),retained_source_bytes=expected,order=order,
+                     kind=convention.get('kind','recorded_head_zero'),retained_source_bytes=expected,order=order,logical_track_grouping=grouping,
                      address_convention=convention.get('description','Physical heads select tracks; recorded head IDs remain zero; sector ID ranges distinguish sides.'),
                      **({'head_labels':convention['head_labels']} if convention else {}))
                 for order,key in (('alternating',lambda t:(t['cylinder'],t['head'])),('side_major',lambda t:(t['head'],t['cylinder']))) ]
@@ -95,7 +98,7 @@ def candidates(data,container,geometry,definition,recorded=None,head_zero=False,
             if sum(len(t['payload']) for t in tail)!=data_bytes:continue
             if all(t['size']==size and len(t['ids'])==count for t in prefix):continue
             prefix_bytes=sum(len(t['payload']) for t in prefix)
-            if prefix_bytes>2*boot_bytes:continue
+            if prefix_bytes>65536:continue # Bounded observed prefix; its sector sizes may differ substantially.
             if heads==[0,1] and set(addresses)!={(c,h) for c in cylinders for h in heads}:continue
             result.append(dict(payload=b''.join(t['payload'] for t in tracks),
                 definition=definition_for_view(definition,data_bytes//(spt*size),prefix_bytes),

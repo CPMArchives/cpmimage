@@ -1,0 +1,9 @@
+{
+  "prototype/broker.py": "50d4193570a9c9158ad5c33f616897eac6db41467d87c8bf944a28563c16f28a",
+  "prototype/capture_extent.py": "34710a045e382c1e8b9c161ba08beaa980275bc52bd8529cbff8b8025767da4a",
+  "prototype/dpb_probe.py": "addc070deeebb01eabfff59a9331fe202e1723cb4e43e2ef2ef9edb5ea85b781",
+  "prototype/extent_evidence.py": "b3ce8e9a9042c6adef14346e6b1386073028969499086301780ab7ceac945807",
+  "experiments/process-comparison/helper.c": "970c0497f3971d8cf918d8216583dce3f2692cbcec4191f65476f946ad6337b9",
+  "packaging/source/cpmtools-2.23-readonly-casefold.patch": "974d28c1ff4317d12f982a4895791a0fde14f59af80a569c707413705f04cf7d",
+  "fixtures/diskdefs": "888a09f8233e89c483ecab99c21ddffb651fb2970261f1eb0526ce79cb2fa871"
+}

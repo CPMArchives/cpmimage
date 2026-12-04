@@ -1,0 +1,24 @@
+diskdef cdc-110
+# Qualified capture layout; archive attribution is not a universal machine-format claim.
+# Observed mode: MFM, 500 kbps.
+# No machine-specific LibDsk preset is independently verified.
+# LibDsk observed capture: 77 cylinders, 2 heads, 16 sectors/track, 512 bytes/sector.
+# Recorded sector IDs: 0..15.
+# Tested logical track order: SIDES_ALT (alternating); sector slots use ascending recorded IDs.
+# Filesystem skew is applied separately; these comments do not reorder image bytes.
+# Source SHA-256: 1d7131f988f2cbb9cc1a1ce2c7c59a7f54e33a8f893f4cbe5beaccc658679155
+# Recorded CP/M DPB byte offsets in the ascending physical-track view: 5505.
+# Parameter bytes constrain allocation and extent packing; sector translation is checked separately.
+# DPH pointers link the recorded DPB to XLT bytes; corroborated sector skew: 4.
+# Filesystem search uses a complete recorded region; all original records are retained.
+# Open as a read-only interpretation; a candidate does not repair or discard original records.
+ seclen 512
+ tracks 154
+ sectrk 16
+ blocksize 2048
+ maxdir 256
+ boottrk 2
+ logicalextents 1
+ os 2.2
+ skew 4
+end

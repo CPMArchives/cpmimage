@@ -31,6 +31,68 @@ class ParameterEvidenceCheck(unittest.TestCase):
         self.assertFalse(parameter_tables(table()[:-1],80,16,256))
         self.assertFalse(parameter_tables(bytes(65536)+table(),80,16,256))
 
+    def test_recorded_table_bounds_region_without_discarding_tail(self):
+        import copy
+        from capture_extent import parameter_bounded_region
+        records=[]
+        for c in range(42):
+            for h in (0,1):
+                size,count=(256,16) if c<40 else (512,9)
+                records.append(dict(cylinder=c,head=h,sectors=[dict(id=i,size=size,payload=b'A'*size,
+                    recorded_cylinder=c,recorded_head=h,identified=True,payload_healthy=True) for i in range(count)]))
+        records[0]['sectors'][0]['payload']=table()+b'A'*(256-15)
+        before=copy.deepcopy(records);q=parameter_bounded_region(records)
+        self.assertEqual(len(q['recorded']),80);self.assertEqual(len(q['excluded_tracks']),4)
+        self.assertEqual(q['retained_source_bytes'],80*4096+4*4608);self.assertEqual(records,before)
+        for change in ('no_table','missing','duplicate','bad_payload','bad_address'):
+            bad=copy.deepcopy(records)
+            if change=='no_table':bad[0]['sectors'][0]['payload']=b'A'*256
+            elif change=='missing':bad.pop(2)
+            elif change=='duplicate':bad.append(copy.deepcopy(bad[-1]))
+            elif change=='bad_payload':bad[-1]['sectors'][0]['payload_healthy']=False
+            elif change=='bad_address':bad[0]['sectors'][1]['recorded_cylinder']=9
+            with self.subTest(change=change):self.assertIsNone(parameter_bounded_region(bad))
+
+    def test_translation_array_requires_matching_dph_and_dpb_pointers(self):
+        import copy
+        from dpb_probe import translation_evidence
+        data=bytearray(b'\xe5'*2048);data[512:527]=table()
+        order=[];j=0
+        for _ in range(16):
+            while j in order:j=(j+1)%16
+            order.append(j);j=(j+3)%16
+        data[400:432]=bytes(slot*2+part+1 for slot in order for part in (0,1))
+        data[256:272]=struct.pack('<8H',0xD000+400,0,0,0,0xF000,0xD000+512,0xF100,0xF200)
+        rows=parameter_tables(data,80,16,256);self.assertEqual(len(rows),1)
+        evidence=translation_evidence(data,rows[0],256)
+        self.assertEqual({r['skew'] for r in evidence},{3})
+        self.assertTrue(all(r['xlt_offset']==400 and r['dpb_offset']==512 for r in evidence))
+        constrained=dict(rows[0],translation_evidence=evidence)
+        candidates,_=variants([constrained]);self.assertEqual({r['skew'] for r in candidates},{3})
+        for mode in ('dpb_pointer','array','no_dph','null_pointer'):
+            bad=bytearray(data)
+            if mode=='dpb_pointer':bad[266]^=1
+            elif mode=='array':bad[410]^=1
+            elif mode=='no_dph':bad[256:272]=b'\xe5'*16
+            else:bad[256:258]=bytes(2)
+            with self.subTest(mode=mode):self.assertFalse(translation_evidence(bad,rows[0],256))
+
+    def test_uniform_region_requires_complete_physical_evidence(self):
+        import copy
+        from capture_extent import complete_uniform_region
+        records=[dict(cylinder=c,head=h,sectors=[dict(id=i,size=128,payload=b'A'*128,
+            recorded_cylinder=c,recorded_head=h,identified=True,payload_healthy=True) for i in range(1,9)]) for c in range(4) for h in (0,1)]
+        q=complete_uniform_region(records);self.assertIsNotNone(q);self.assertEqual(q['kind'],'recorded_parameter_region')
+        for change in ('gap','duplicate','payload','unidentified','address','ids'):
+            bad=copy.deepcopy(records)
+            if change=='gap':bad.pop()
+            elif change=='duplicate':bad.append(copy.deepcopy(bad[0]))
+            elif change=='payload':bad[0]['sectors'][0]['payload_healthy']=False
+            elif change=='unidentified':bad[0]['sectors'][0]['identified']=False
+            elif change=='address':bad[0]['sectors'][0]['recorded_cylinder']=7
+            else:bad[2]['sectors'][0]['id']=99
+            with self.subTest(change=change):self.assertIsNone(complete_uniform_region(bad))
+
     def test_logical_track_spanning_sides_has_explicit_extent_packing(self):
         rows=parameter_tables(table(72,0,170),80,18,256);self.assertEqual(len(rows),1)
         self.assertEqual(rows[0]['grouping'],2)
@@ -62,6 +124,18 @@ class ParameterBrokerCheck(unittest.TestCase):
             self.assertTrue(all(row['table']['offsets']==[7] for row in found))
             self.assertTrue(all(row['evaluation']['file_verification']['status']=='complete' for row in found))
             self.assertTrue(all(row['evaluation']['layout']['source_view']['kind']=='unaddressed_capture_tail' for row in found))
+        # A healthy ordinary IMD also supplies observed geometry; bare RAW does not.
+        from imd_inspection import decode_imd
+        decoded=decode_imd(source.with_suffix('.imd').read_bytes());normal=bytearray(b'IMD complete ordinary region\x1a')
+        for t in decoded['tracks'][:77]:
+            rows=sorted(t['sectors'],key=lambda row:row['id']);normal.extend(bytes((2,t['cylinder'],0,len(rows),0))+bytes(row['id'] for row in rows))
+            for row in rows:normal.extend(b'\1'+row['payload'])
+        plain=self.directory/'ordinary.imd';plain.write_bytes(normal)
+        proposed=self.result('inspect',image=str(plain))['proposed']
+        self.assertTrue(any(row.get('table') and row['evaluation']['layout']['source_view']['kind']=='recorded_parameter_region' for row in proposed))
+        unlinked=self.directory/'unlinked.raw';unlinked.write_bytes(raw)
+        proposed=self.result('inspect',image=str(unlinked))['proposed']
+        self.assertFalse(any(row.get('table') for row in proposed))
 
 
 if __name__=='__main__':unittest.main()

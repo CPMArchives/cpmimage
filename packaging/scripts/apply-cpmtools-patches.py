@@ -38,3 +38,8 @@ if 'Raw images have linear track order.' not in (source/'device_libdsk.c').read_
 # Keep extension-only historical filenames visible without accepting blank names.
 if 'CPMImage extension-only filename qualification' not in (source/'cpmfs.c').read_text():
  subprocess.run(['patch','-p1','-i',str(patch.parent/'cpmtools-2.23-extension-only-names.patch')],cwd=source,check=True)
+
+# Historical lowercase names use the same case-insensitive lookup as callers.
+# The bridge rejects differently spelled case-fold collisions before lookup.
+if 'Historical disks may store lowercase names' not in (source/'cpmfs.c').read_text():
+ subprocess.run(['patch','-p1','-i',str(patch.parent/'cpmtools-2.23-readonly-casefold.patch')],cwd=source,check=True)

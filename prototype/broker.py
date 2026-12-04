@@ -575,17 +575,26 @@ def main():
                 image.write_bytes(data)
         return image, mapping, end
 
+    extraction_cache={}
     def complete_extraction(raw,fmt,definition,entries,directory):
         if len(entries)>256 or sum(e['size'] for e in entries)>64*1024*1024:
             raise backend.Failure('verification_limit','Complete extraction exceeds this investigation budget.')
+        geometry=describe(fmt,definition,directory)
+        key=(hashlib.sha256(raw.read_bytes()).digest(),json.dumps(geometry,sort_keys=True),
+             tuple(sorted((e['name'],e['size']) for e in entries)))
+        if stop.is_set():raise backend.Failure('cancelled')
+        if key in extraction_cache:return dict(extraction_cache[key])
         (directory/'diskdefs').write_text(definition,encoding='utf-8');manifest=[]
         for entry in sorted(entries,key=lambda e:e['name']):
             if stop.is_set():raise backend.Failure('cancelled')
             out=directory/'verify-file';out.unlink(missing_ok=True)
             digest=adapter().export(raw,fmt,'raw',directory,entry['name'],out,entry)
             manifest.append(dict(name=entry['name'],bytes=entry['size'],sha256=digest));out.unlink()
-        return dict(status='complete',files=len(entries),bytes=sum(e['size'] for e in entries),
+        result=dict(status='complete',files=len(entries),bytes=sum(e['size'] for e in entries),
             manifest_sha256=hashlib.sha256(json.dumps(manifest,sort_keys=True).encode()).hexdigest())
+        if len(extraction_cache)>=128:extraction_cache.clear()
+        extraction_cache[key]=dict(result)
+        return result
 
     address_conventions={}
     def recorded_head_convention(data,container,directory):
@@ -664,7 +673,7 @@ def main():
 
     extent_cache={}
     def bounded_capture_extent(source,data,container,directory):
-        from capture_extent import unaddressed_tail
+        from capture_extent import unaddressed_tail,parameter_bounded_region
         from collections import Counter
         linked=None
         if container=='raw':
@@ -699,7 +708,7 @@ def main():
         else:return None
         key=(str(source),container,hashlib.sha256(data).digest(),linked['sha256'] if linked else None)
         if key in extent_cache:return extent_cache[key]
-        qualified=unaddressed_tail(tracks)
+        qualified=unaddressed_tail(tracks) or parameter_bounded_region(tracks)
         if qualified and linked:qualified['linked_capture']={k:v for k,v in linked.items() if k!='tracks'}
         extent_cache.clear();extent_cache[key]=qualified
         return qualified
@@ -845,7 +854,14 @@ def main():
             tracks=linked['tracks'] if linked else recovery_tracks(data,container,directory)
             uncertain=any(not t['sectors'] or len({row['id'] for row in t['sectors']})!=len(t['sectors']) or any(not row['healthy'] for row in t['sectors']) for t in tracks)
             if linked:
-                from capture_extent import mixed_boot_shape
+                from capture_extent import mixed_boot_shape,complete_uniform_region
+                region=complete_uniform_region(tracks)
+                if region:
+                    region['linked_capture']={k:v for k,v in linked.items() if k!='tracks'}
+                    viewed=evaluate_scoped_view(source,data,container,fmt,definition,geometry,directory,rid,extent=region)
+                    # Preserve ordinary RAW editing when the stored byte order
+                    # already works. Only an evidenced reorder needs this view.
+                    if viewed and (directory/'candidate.raw').read_bytes()!=data:return viewed
                 mixed=mixed_boot_shape(tracks)
                 if mixed:
                     viewed=evaluate_scoped_view(source,data,container,fmt,definition,geometry,directory,rid,observed_mixed=mixed)
@@ -877,6 +893,16 @@ def main():
         evaluation = dict(layout=layout, directory=dict(status='unavailable'))
         missing = 0
         mapping = None
+        def alternate_view():
+            if (container in ('imd','td0') and proposed_profile is None
+                    and not recorded_head_convention(data,container,directory)
+                    and not source.with_name(source.name+'.mapping.json').is_file()):
+                from capture_extent import complete_uniform_region
+                region=complete_uniform_region(recovery_tracks(data,container,directory))
+                if region:
+                    viewed=evaluate_scoped_view(source,data,container,fmt,definition,geometry,directory,rid,extent=region)
+                    if viewed:return viewed
+            return evaluate_scoped_view(source,data,container,fmt,definition,geometry,directory,rid,inventory)
         try:
             if container != 'raw':
                 layout['expected'] = {key: geometry[key] for key in
@@ -928,7 +954,7 @@ def main():
             if error.code == 'cancelled':
                 raise
             if allow_scoped and not raw_layout:
-                try:viewed=evaluate_scoped_view(source,data,container,fmt,definition,geometry,directory,rid,inventory)
+                try:viewed=alternate_view()
                 except MappingError:viewed=None
                 except backend.Failure as scoped_error:
                     if scoped_error.code=='cancelled' or stop.is_set():raise
@@ -951,7 +977,7 @@ def main():
             raise backend.Failure('cancelled')
         if not probe['ok']:
             if allow_scoped and not raw_layout:
-                try:viewed=evaluate_scoped_view(source,data,container,fmt,definition,geometry,directory,rid,inventory)
+                try:viewed=alternate_view()
                 except MappingError:viewed=None
                 except backend.Failure as scoped_error:
                     if scoped_error.code=='cancelled' or stop.is_set():raise
@@ -988,12 +1014,16 @@ def main():
             if error.code == 'cancelled' or stop.is_set():
                 raise
             return 'unavailable', 0
+        if report['status']=='clean':
+            from extent_evidence import extent_gaps
+            gaps=extent_gaps(raw.read_bytes(),describe(fmt,definition,directory))
+            if gaps:return 'findings',len(gaps)
         return report['status'], report['finding_count']
 
     def propose_near_matches(source,data,container,directory,rid,*,inventory=None,raw_hypothesis=None,known=None):
         from near_match import variants,layout_comments,MAX_RESULTS
         from types import SimpleNamespace
-        known=known or {};observed=None;shape=None;convention=None;mixed=None
+        known=known or {};observed=None;shape=None;convention=None;mixed=None;uniform_tables=None
         extent=bounded_capture_extent(source,data,container,directory) if not raw_hypothesis else None
         if not extent and container in ('imd','td0'):
             convention=recorded_head_convention(data,container,directory)
@@ -1008,6 +1038,17 @@ def main():
             from capture_extent import mixed_boot_shape
             recorded=linked['tracks'] if container=='raw' and linked else recovery_tracks(data,container,directory)
             mixed=mixed_boot_shape(recorded)
+        if not extent and not mixed and not raw_hypothesis and container in ('imd','td0','raw'):
+            from capture_extent import complete_uniform_region
+            source_link=linked_raw_capture(source,data,directory) if container=='raw' else None
+            physical=source_link['tracks'] if source_link else recovery_tracks(data,container,directory)
+            region=complete_uniform_region(physical)
+            if region:
+                from dpb_probe import parameter_tables
+                body=region['recorded'];payload=b''.join(row['payload'] for row in sorted(body,key=lambda row:(row['cylinder'],row['head'])))
+                uniform_tables=parameter_tables(payload,len(body),len(body[0]['ids']),body[0]['size'])
+                if uniform_tables:extent=region
+            if extent and source_link:extent['linked_capture']={k:v for k,v in source_link.items() if k!='tracks'}
         if extent:
             observed=[SimpleNamespace(cylinder=t['cylinder'],head=t['head'],size=t['size'],sectors=t['ids'],mode=None) for t in extent['recorded']]
         elif mixed:
@@ -1031,10 +1072,11 @@ def main():
         candidates,limited=variants(bases,shape=shape,raw_bytes=len(data) if container=='raw' else None)
         tables=[]
         if extent:
-            from dpb_probe import parameter_tables,variants as dpb_variants
+            from dpb_probe import parameter_tables,translation_evidence,variants as dpb_variants
             recorded=extent['recorded'];payload=b''.join(t['payload'] for t in sorted(recorded,key=lambda t:(t['cylinder'],t['head'])))
-            tables=parameter_tables(payload,len(recorded),len(recorded[0]['ids']),recorded[0]['size'])
-            extra,dpb_limited=dpb_variants(tables);candidates+=extra;limited=limited or dpb_limited
+            tables=uniform_tables or parameter_tables(payload,len(recorded),len(recorded[0]['ids']),recorded[0]['size'])
+            for table in tables:table['translation_evidence']=translation_evidence(payload,table,recorded[0]['size'],min(65536,8*len(recorded[0]['ids'])*recorded[0]['size']))
+            extra,dpb_limited=dpb_variants(tables);candidates=extra+candidates;limited=limited or dpb_limited
         results=[];tested=0;matches=0;verification_limited=0;extracted_bytes=0;extracted_files=0
         for candidate in candidates:
             if stop.is_set():raise backend.Failure('cancelled')
@@ -1064,23 +1106,22 @@ def main():
                 total=sum(entry['size'] for entry in entries)
                 if len(entries)>256 or total>64*1024*1024 or extracted_bytes+total>128*1024*1024 or extracted_files+len(entries)>1024:
                     verification_limited+=1;continue
-                manifests=[]
-                for index,entry in enumerate(sorted(entries,key=lambda e:e['name'])):
-                    if stop.is_set():raise backend.Failure('cancelled')
-                    out=directory/'near-extraction';out.unlink(missing_ok=True)
-                    digest=adapter().export(directory/'candidate.raw',fmt,'raw',directory,entry['name'],out,entry)
-                    manifests.append(dict(name=entry['name'],bytes=entry['size'],sha256=digest))
-                    extracted_bytes+=entry['size'];extracted_files+=1;out.unlink()
                 evaluation['consistency']=dict(status='clean',findings=0)
-                evaluation['file_verification']=dict(status='complete',files=len(entries),bytes=total,
-                    manifest_sha256=hashlib.sha256(json.dumps(manifests,sort_keys=True).encode('utf-8')).hexdigest())
+                verified=evaluation.get('file_verification')
+                if not verified or verified.get('status')!='complete':
+                    verified=complete_extraction(directory/'candidate.raw',fmt,definition,entries,directory)
+                evaluation['file_verification']=verified
+                extracted_bytes+=total;extracted_files+=len(entries)
                 comments=layout_comments(tracks=observed,raw_hypothesis=raw_hypothesis,
                     side_order=evaluation['layout'].get('side_order',evaluation['layout'].get('source_view',{}).get('order')),preset=geometry.get('libdsk_format',''),source_sha256=hashlib.sha256(data).hexdigest())
                 if candidate.get('table'):
                     comments+='# Recorded CP/M DPB byte offsets in the ascending physical-track view: '+','.join(map(str,candidate['table']['offsets']))+'.\n'
-                    comments+='# Parameter bytes constrain allocation and extent packing; sector translation remains a tested hypothesis.\n'
+                    comments+='# Parameter bytes constrain allocation and extent packing; sector translation is checked separately.\n'
+                    translation_links=candidate['table'].get('translation_evidence',[])
+                    if translation_links:comments+='# DPH pointers link the recorded DPB to XLT bytes; corroborated sector skew: '+','.join(map(str,sorted({row['skew'] for row in translation_links})))+'.\n'
                 if extent:
-                    comments+='# Filesystem search uses a complete recorded region; '+str(len(extent['excluded_tracks']))+' trailing unaddressed scan tracks are retained in the original capture.\n'
+                    comments+='# Filesystem search uses a complete recorded region; all original records are retained.\n'
+                    if extent['excluded_tracks']:comments+='# Trailing unaddressed scan tracks excluded only from this filesystem view: '+str(len(extent['excluded_tracks']))+'.\n'
                     comments+='# Open as a read-only interpretation; a candidate does not repair or discard original records.\n'
                 if mixed:
                     comments+='# Observed nonuniform boot prefix: '+str(mixed['prefix_tracks'])+' physical tracks, '+str(mixed['prefix_bytes'])+' bytes.\n'
@@ -1151,7 +1192,7 @@ def main():
             else:
                 skew_line = f'skew {skew}'
             body = (f' seclen {size}\n tracks {tracks}\n sectrk {sectors}\n blocksize {block}\n'
-                    f' maxdir {count}\n '+(f' bootsec {boot}\n' if boot else ' boottrk 0\n')+f' {skew_line}\n os 2.2\nend\n')
+                    f' maxdir {count}\n '+(f' boottrk {boot//sectors}\n' if boot%sectors==0 else f' boottrk 0\n bootsec {boot}\n')+f' {skew_line}\n os 2.2\nend\n')
             identifier = 'candidate-' + hashlib.sha256(body.encode('ascii')).hexdigest()[:12]
             if identifier in definitions:
                 continue

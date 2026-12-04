@@ -52,7 +52,7 @@ class CatalogueCheck(unittest.TestCase):
         bundled = self.request('catalogue')
         self.assertTrue(bundled['ok'], bundled)
         formats = {row['id']: row for row in bundled['result']['formats']}
-        self.assertEqual(len(formats), 156)
+        self.assertEqual(len(formats), 164)
         self.assertEqual(formats['eagle-pc-320']['family'], 'CP/M-86')
         self.assertEqual(formats['eagle-pc-320']['geometry']['boot_sectors'], 8)
         self.assertEqual(formats['ibmpc-514ds']['geometry']['boot_sectors'], 16)
@@ -126,7 +126,7 @@ class CatalogueCheck(unittest.TestCase):
         self.assertGreater(result['proposal_matches'], 1)
         drafts = result['proposed']
         self.assertLessEqual(len(drafts), 12)
-        self.assertTrue(any(' bootsec 20\n' in row['definition'] and
+        self.assertTrue(any(' boottrk 2\n' in row['definition'] and
                             ' blocksize 2048\n' in row['definition'] for row in drafts))
         self.assertTrue(all(' sectrk 10\n' in row['definition'] for row in drafts))
         self.assertEqual(self.request('open', image=str(image), format=drafts[0]['id'], container='dsk')['error'],
@@ -144,7 +144,7 @@ class CatalogueCheck(unittest.TestCase):
             draft = next(row for row in drafts
                          if all(line in row['definition'] for line in
                                 (' blocksize 2048\n', f' maxdir {directory_entries}\n',
-                                 ' bootsec 20\n', ' skew 0\n')))
+                                 ' boottrk 2\n', ' skew 0\n')))
             path.write_text(draft['definition'])
             self.assertTrue(self.request('catalogue', path=str(path))['ok'])
             opened = self.request('open', image=str(image), format=draft['id'], container='dsk')

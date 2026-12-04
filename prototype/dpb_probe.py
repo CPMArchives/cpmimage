@@ -3,7 +3,7 @@
 import hashlib
 
 
-def parameter_tables(data, track_count, sectors_per_track, sector_size):
+def parameter_tables(data, track_count, sectors_per_track, sector_size, *, allow_shorter=False):
     if (not 1<=track_count<=512 or not 1<=sectors_per_track<=256
             or sector_size not in (128,256,512,1024,2048,4096,8192)):
         return []
@@ -24,6 +24,11 @@ def parameter_tables(data, track_count, sectors_per_track, sector_size):
         for grouping in (1,2):
             if track_count%grouping or spt!=grouping*sectors_per_track*sector_size//128:continue
             tracks=track_count//grouping;sectors=sectors_per_track*grouping
+            if allow_shorter:
+                volume_bytes=(dsm+1)*block
+                if volume_bytes%(sectors*sector_size):continue
+                tracks=volume_bytes//(sectors*sector_size)+reserved
+                if not 1<=tracks*grouping<=track_count:continue
             if not 0<=reserved<=8 or reserved>=tracks:continue
             if dsm+1!=(tracks-reserved)*sectors*sector_size//block:continue
             body=(f' seclen {sector_size}\n tracks {tracks}\n sectrk {sectors}\n'
@@ -33,7 +38,7 @@ def parameter_tables(data, track_count, sectors_per_track, sector_size):
             row=result.setdefault(key,dict(id='dpb-'+key,body=body,offsets=[],parameters=dict(
                 logical_records_per_track=spt,block_size=block,directory_entries=entries,
                 max_block=dsm,extent_mask=exm,directory_allocation=int.from_bytes(p[9:11],'big'),
-                checksum_entries=cks,reserved_tracks=reserved),grouping=grouping))
+                checksum_entries=cks,reserved_tracks=reserved),grouping=grouping,physical_tracks=tracks*grouping))
             row['offsets'].append(start)
     return list(result.values())
 
@@ -43,7 +48,8 @@ def variants(tables):
     for table in tables[:4]:
         sectors=int(next(line.split()[1] for line in table['body'].splitlines() if line.strip().startswith('sectrk ')))
         limited=limited or sectors>64
-        for skew in range(min(sectors,64)):
+        recorded=sorted({row['skew'] for row in table.get('translation_evidence',[])})
+        for skew in (recorded or range(min(sectors,64))):
             if skew==1:continue # Identical translation to skew zero.
             body=table['body']+f' skew {skew}\nend\n'
             identifier='dpb-'+hashlib.sha256(body.encode('ascii')).hexdigest()[:12]
@@ -52,3 +58,43 @@ def variants(tables):
                              change=dict(field='recorded_dpb',before=None,after=table['parameters'])))
             row['table_observations'].append(table)
     return list(rows.values())[:64],limited or len(rows)>64
+
+
+def translation_evidence(data, table, sector_size, scan_limit=65536):
+    """Link an actual DPH's DPB/XLT pointers to recorded translation bytes.
+
+    A coincidental permutation alone is insufficient. Zero XLT pointers are not
+    interpreted without a separately established load address.
+    """
+    data=data[:min(scan_limit,65536)]
+    count=table['parameters']['logical_records_per_track'];factor=sector_size//128
+    if not factor or count>255 or count%factor:return []
+    physical=count//factor;arrays={}
+    for skew in range(min(physical,64)):
+        if skew==1:continue
+        order=[];j=0
+        for _ in range(physical):
+            while j in order:j=(j+1)%physical
+            order.append(j);j=(j+skew)%physical
+        logical=[slot*factor+part for slot in order for part in range(factor)]
+        for base in (0,1):
+            pattern=bytes(v+base for v in logical);start=0
+            for _ in range(16):
+                offset=data.find(pattern,start)
+                if offset<0:break
+                arrays.setdefault(offset,[]).append((skew,base));start=offset+1
+    if not arrays:return []
+    results=[]
+    for offset in range(max(0,len(data)-15)):
+        dph=data[offset:offset+16]
+        if dph[2:8]!=bytes(6):continue
+        xlt=int.from_bytes(dph[:2],'little');dpb=int.from_bytes(dph[10:12],'little')
+        if not xlt or not dpb or int.from_bytes(dph[8:10],'little')<256 or int.from_bytes(dph[14:16],'little')<256:continue
+        if table['parameters']['checksum_entries'] and int.from_bytes(dph[12:14],'little')<256:continue
+        for dpb_offset in table['offsets']:
+            bias=(dpb-dpb_offset)&65535;xlt_offset=(xlt-bias)&65535
+            for skew,base in arrays.get(xlt_offset,[]):
+                results.append(dict(dph_offset=offset,dpb_offset=dpb_offset,xlt_offset=xlt_offset,
+                                    load_bias=bias,skew=skew,record_base=base))
+                if len(results)>=128:return results
+    return results

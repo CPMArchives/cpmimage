@@ -1,0 +1,24 @@
+diskdef multitech-mic540
+# Qualified capture layout; archive attribution is not a universal machine-format claim.
+# Observed mode: MFM, 250 kbps.
+# No machine-specific LibDsk preset is independently verified.
+# diskdefs tracks/sectors describe CP/M logical tracks, which can span physical heads.
+# LibDsk observed capture: 80 cylinders, 2 heads, 18 sectors/track, 256 bytes/sector.
+# Recorded sector IDs: 1..18.
+# Tested logical track order: SIDES_ALT (alternating); sector slots use ascending recorded IDs.
+# Filesystem skew is applied separately; these comments do not reorder image bytes.
+# Source SHA-256: d2049b22c20e5d82fe80b4377e7bab16b55b0959af13f6b8022cd8a4463363f2
+# Recorded CP/M DPB byte offsets in the ascending physical-track view: 12691,12718.
+# Parameter bytes constrain allocation and extent packing; sector translation is checked separately.
+# Filesystem search uses a complete recorded region; all original records are retained.
+# Open as a read-only interpretation; a candidate does not repair or discard original records.
+ seclen 256
+ tracks 80
+ sectrk 36
+ blocksize 2048
+ maxdir 128
+ boottrk 2
+ logicalextents 1
+ os 2.2
+ skew 0
+end

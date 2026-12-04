@@ -32,7 +32,7 @@ def proposals(known):
     for block,entries,boot,skew in product(*choices):
         if block<known['sector_size'] or boot>=known['tracks']*known['sectors_per_track']:continue
         body=(f" seclen {known['sector_size']}\n tracks {known['tracks']}\n sectrk {known['sectors_per_track']}\n"
-              f" blocksize {block}\n maxdir {entries}\n {'bootsec '+str(boot) if boot else 'boottrk 0'}\n offset {known.get('offset',0)}\n skew {skew}\n os 2.2\nend\n")
+              f" blocksize {block}\n maxdir {entries}\n {'boottrk '+str(boot//known['sectors_per_track']) if boot%known['sectors_per_track']==0 else 'boottrk 0'+chr(10)+' bootsec '+str(boot)}\n offset {known.get('offset',0)}\n skew {skew}\n os 2.2\nend\n")
         identifier='hypothesis-'+hashlib.sha256(body.encode('ascii')).hexdigest()[:12]
         rows.append((identifier,'diskdef '+identifier+'\n'+body))
     return rows

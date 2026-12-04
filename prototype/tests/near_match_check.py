@@ -28,6 +28,13 @@ class NearMatchCheck(unittest.TestCase):
         self.assertEqual(row['evaluation']['layout']['side_order'],'side_major')
         self.assertIn('SIDES_OUTOUT',row['definition']);self.assertIn('Recorded sector IDs: 9..16',row['definition'])
         self.assertEqual(path.read_bytes(),original);self.assertEqual(definitions.read_text(),text)
+        repeated=self.result('inspect',image=str(path))
+        same=next(r for r in repeated['proposed'] if r['id']==row['id'])
+        self.assertEqual(same['evaluation']['file_verification'],row['evaluation']['file_verification'])
+        offset=original.index(b'X'*128);changed=original[:offset]+b'Y'+original[offset+1:];path.write_bytes(changed)
+        refreshed=self.result('inspect',image=str(path));updated=next(r for r in refreshed['proposed'] if r['id']==row['id'])
+        self.assertNotEqual(updated['evaluation']['file_verification']['manifest_sha256'],row['evaluation']['file_verification']['manifest_sha256'])
+        path.write_bytes(original)
         self.assertFalse(path.with_name(path.name+'.mapping.json').exists());self.assertFalse(path.with_suffix('.FDF').exists())
         # The draft can be reviewed/tested by the existing format editor API.
         imported=self.result('definition_import',text=row['definition'])
@@ -59,6 +66,7 @@ class NearMatchCheck(unittest.TestCase):
         g=dict(sector_size=128,tracks=8,sectors_per_track=8,offset=0,boot_sectors=24,block_size=1024,directory_entries=32,skew=1,skew_table=[])
         rows,limited=variants([('base',DEFINITION.replace('BOOT','3'),g)],raw_bytes=8192)
         self.assertLessEqual(len(rows),96);self.assertFalse(limited)
+        self.assertTrue(all(' bootsec ' not in row['definition'] for row in rows if row['change']['field']=='boot_sectors'))
         self.assertEqual(variants([('base',DEFINITION.replace('BOOT','3'),g)],raw_bytes=8191)[0],[])
         many=[(str(i),DEFINITION.replace('BOOT','3'),g) for i in range(100)]
         self.assertTrue(variants(many,raw_bytes=8192)[1])

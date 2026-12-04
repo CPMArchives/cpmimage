@@ -94,7 +94,7 @@ def views(extent, geometry, definition):
         if digest in seen:
             continue
         seen.add(digest)
-        result.append(dict(payload=payload, definition=definition, kind='unaddressed_capture_tail',
+        result.append(dict(payload=payload, definition=definition, kind=extent.get('kind','unaddressed_capture_tail'),
                            order=order, logical_track_grouping=grouping, excluded_tracks=extent['excluded_tracks'],
                            retained_source_bytes=extent['retained_source_bytes'],
                            address_convention=extent['address_convention']))
@@ -124,3 +124,64 @@ def mixed_boot_shape(tracks):
     return dict(shape=(len(ordered),len(tail[1]),tail[0]),prefix_tracks=boundary,
                 prefix_bytes=sum(s['size'] for t in ordered[:boundary] for s in t['sectors']),
                 prefix_boundaries=[sum(s['size'] for t in ordered[:i] for s in t['sectors']) for i in range(boundary,min(8,len(ordered)-1)+1)])
+
+
+def complete_uniform_region(tracks):
+    """Require physical coverage and healthy records before probing DPB bytes."""
+    from address_convention import convention_tracks
+    if not tracks or len(tracks)>512:return None
+    ordered=sorted(tracks,key=lambda t:(t['cylinder'],t['head']))
+    addresses={(t['cylinder'],t['head']) for t in tracks}
+    heads=sorted({h for c,h in addresses});cylinders=sorted({c for c,h in addresses})
+    if (heads not in ([0],[0,1]) or len(addresses)!=len(tracks)
+            or cylinders!=list(range(len(cylinders)))
+            or addresses!={(c,h) for c in cylinders for h in heads}):return None
+    evidence=[dict(cylinder=t['cylinder'],head=t['head'],sectors=[
+        dict(s,cylinder=s['recorded_cylinder'],head=s['recorded_head'],healthy=s['identified'] and s['payload_healthy'])
+        for s in t['sectors']]) for t in ordered]
+    recorded=convention_tracks(evidence)
+    convention='Consistent recorded head convention; original address labels retained.'
+    if not recorded:
+        first=ordered[0]['sectors']
+        if not first:return None
+        count,size=len(first),first[0]['size'];ids_by_head={};recorded=[]
+        for t in ordered:
+            rows=sorted(t['sectors'],key=lambda s:s['id']);ids=tuple(s['id'] for s in rows)
+            if (len(rows)!=count or ids!=tuple(range(ids[0],ids[0]+count))
+                    or ids_by_head.setdefault(t['head'],ids)!=ids
+                    or any(not s['identified'] or not s['payload_healthy'] or len(s['payload'])!=size
+                           or s['size']!=size or (s['recorded_cylinder'],s['recorded_head'])!=(t['cylinder'],t['head']) for s in rows)):
+                return None
+            recorded.append(dict(cylinder=t['cylinder'],head=t['head'],size=size,ids=ids,payload=b''.join(s['payload'] for s in rows)))
+        convention='Recorded addresses match every physical track; all sector payloads are present.'
+    return dict(recorded=recorded,excluded_tracks=[],kind='recorded_parameter_region',
+                address_convention=convention,retained_source_bytes=sum(len(t['payload']) for t in recorded))
+
+
+def parameter_bounded_region(tracks):
+    """Use an on-disk DPB to bound a complete prefix, retaining every tail record."""
+    from dpb_probe import parameter_tables
+    ordered=sorted(tracks,key=lambda t:(t['cylinder'],t['head']))
+    if not ordered or len(ordered)>512:return None
+    heads=sorted({t['head'] for t in ordered})
+    cylinders=sorted({t['cylinder'] for t in ordered})
+    addresses=[(t['cylinder'],t['head']) for t in ordered]
+    if (heads not in ([0],[0,1]) or cylinders!=list(range(len(cylinders))) or
+        len(set(addresses))!=len(ordered) or set(addresses)!={(c,h) for c in cylinders for h in heads}):return None
+    # A missing/uncertain record is a recovery case, not a complete-region match.
+    if any(not t['sectors'] or any(not r.get('identified',True) or not r.get('payload_healthy') or len(r['payload'])!=r['size'] for r in t['sectors']) for t in ordered):return None
+    first=ordered[0]['sectors'];shape=(first[0]['size'],tuple(sorted(r['id'] for r in first)))
+    boundary=next((i for i,t in enumerate(ordered) if (len({r['size'] for r in t['sectors']})!=1 or
+        (t['sectors'][0]['size'],tuple(sorted(r['id'] for r in t['sectors'])))!=shape)),len(ordered))
+    if boundary<8:return None
+    payload=b''.join(r['payload'] for t in ordered[:boundary] for r in sorted(t['sectors'],key=lambda r:r['id']))
+    tables=parameter_tables(payload,boundary,len(shape[1]),shape[0],allow_shorter=True)
+    counts={r['physical_tracks'] for r in tables if r['physical_tracks']%len(heads)==0 and
+            0<len(ordered)-r['physical_tracks']<=min(16,len(ordered)//4)}
+    if len(counts)!=1:return None
+    count=counts.pop();region=complete_uniform_region(ordered[:count])
+    if not region:return None
+    region.update(kind='recorded_parameter_region',retained_source_bytes=sum(len(r['payload']) for t in ordered for r in t['sectors']),
+        parameter_tables=[t for t in tables if t['physical_tracks']==count],
+        excluded_tracks=[dict(cylinder=t['cylinder'],head=t['head'],records=len(t['sectors']),bytes=sum(len(r['payload']) for r in t['sectors']),reason='Outside the recorded DPB filesystem extent; original records retained') for t in ordered[count:]])
+    return region

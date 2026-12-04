@@ -2028,6 +2028,12 @@ end
 # Hewlett-Packard HP9000-200 - 70-track SS drive that emulates a
 # 35 track DSDD 48 tpi 5.25"
 diskdef HP25
+# Also byte-qualified on Maslin HP 100-series (120/125) captures, December 2026.
+# Observed capture: 40 cylinders, 2 heads; C0..34 use 16 x 256-byte sectors,
+# C35..39 use 9 x 512-byte sectors. Recorded DPB bounds the filesystem to
+# 66 physical tracks (C0..32), alternating heads, ascending IDs 0..15.
+# All extra records are retained; Workbench uses a private read-only region.
+# No machine-specific LibDsk preset independently verified for these captures.
   seclen 256
   tracks 66
   sectrk 16
@@ -2241,6 +2247,200 @@ diskdef televideo-802
  sectrk 36
  blocksize 2048
  maxdir 64
+ boottrk 2
+ logicalextents 1
+ os 2.2
+ skew 0
+end
+
+diskdef ncr-dmv-cpm80
+# Qualified capture layout; archive attribution is not a universal machine-format claim.
+# Observed mode: MFM, 250 kbps.
+# No machine-specific LibDsk preset is independently verified.
+# Independent cpmtools testing uses a side-major logical RAW view.
+# Original alternating-order RAW bytes are preserved; Workbench reorders only a private read-only view.
+# LibDsk observed capture: 40 cylinders, 2 heads, 8 sectors/track, 512 bytes/sector.
+# Recorded sector IDs: 1..8.
+# Tested logical track order: SIDES_OUTOUT (side_major); sector slots use ascending recorded IDs.
+# Filesystem skew is applied separately; these comments do not reorder image bytes.
+# Search used ibm320 as a geometric base, not a verified NCR preset.
+# Recorded evidence and the tested order take precedence over preset defaults.
+# Source SHA-256: f3f71d9b5e4f145cc5571804703a333aaf3b34317e64055c9669dc468c88ab2c
+# Filesystem search uses a complete recorded region; all original records are retained.
+# Open as a read-only interpretation; a candidate does not repair or discard original records.
+ seclen 512
+ tracks 80
+ sectrk 8
+ blocksize 2048
+ maxdir 64
+ skew 0
+ os 2.2
+ boottrk 3
+end
+
+diskdef wavemate-bullet-ssdd
+# Qualified capture layout; archive attribution is not a universal machine-format claim.
+# Observed mode: MFM, 250 kbps.
+# No machine-specific LibDsk preset is independently verified.
+# LibDsk observed capture: 40 cylinders, 1 heads, 16 sectors/track, 256 bytes/sector.
+# Recorded sector IDs: 1..16.
+# Tested logical track order: SIDES_ALT (alternating); sector slots use ascending recorded IDs.
+# Filesystem skew is applied separately; these comments do not reorder image bytes.
+# Source SHA-256: 61a411e5c009c1c86ffe3dbe40333857463f504406088067eb4c60807cb70749
+# Recorded CP/M DPB byte offsets in the ascending physical-track view: 7919,7934,7949,7964.
+# Parameter bytes constrain allocation and extent packing; sector translation remains a tested hypothesis.
+# Filesystem search uses a complete recorded region; all original records are retained.
+# Open as a read-only interpretation; a candidate does not repair or discard original records.
+ seclen 256
+ tracks 40
+ sectrk 16
+ blocksize 1024
+ maxdir 64
+ boottrk 2
+ logicalextents 1
+ os 2.2
+ skew 0
+end
+
+diskdef zorba-dsdd
+# Qualified capture layout; archive attribution is not a universal machine-format claim.
+# Observed mode: MFM, 250 kbps.
+# No machine-specific LibDsk preset is independently verified.
+# diskdefs tracks/sectors describe CP/M logical tracks, which can span physical heads.
+# Tested logical track order: SIDES_ALT (alternating); sector slots use ascending recorded IDs.
+# Filesystem skew is applied separately; these comments do not reorder image bytes.
+# Source SHA-256: e3d0c21a0ac0fe2f4d213c413c9123cf7ce251352475444d8d5dece7b141c6da
+# Recorded CP/M DPB byte offsets in the ascending physical-track view: 5918,20254.
+# Parameter bytes constrain allocation and extent packing; sector translation remains a tested hypothesis.
+# Filesystem search uses a complete recorded region; all original records are retained.
+# Open as a read-only interpretation; a candidate does not repair or discard original records.
+ seclen 512
+ tracks 40
+ sectrk 20
+ blocksize 2048
+ maxdir 64
+ boottrk 1
+ logicalextents 2
+ os 2.2
+ skew 0
+end
+
+diskdef magic-cpm224
+# Qualified capture layout; archive attribution is not a universal machine-format claim.
+# Observed mode: MFM, 250 kbps.
+# No machine-specific LibDsk preset is independently verified.
+# LibDsk observed capture: 40 cylinders, 2 heads, 10 sectors/track, 512 bytes/sector.
+# Recorded sector IDs: 1..10.
+# Tested logical track order: SIDES_ALT (alternating); sector slots use ascending recorded IDs.
+# Filesystem skew is applied separately; these comments do not reorder image bytes.
+# Source SHA-256: a772083478e7cbe0b346d9987e80a7d0db0b7fdb304219c47e763ca8a03d6923
+# Recorded CP/M DPB byte offsets in the ascending physical-track view: 5863,5878,15947.
+# Parameter bytes constrain allocation and extent packing; sector translation remains a tested hypothesis.
+# Filesystem search uses a complete recorded region; all original records are retained.
+# Open as a read-only interpretation; a candidate does not repair or discard original records.
+ seclen 512
+ tracks 80
+ sectrk 10
+ blocksize 2048
+ maxdir 64
+ boottrk 2
+ logicalextents 1
+ os 2.2
+ skew 0
+end
+
+diskdef impactech-pt20
+# Qualified capture layout; archive attribution is not a universal machine-format claim.
+# Observed mode: MFM, 250 kbps.
+# No machine-specific LibDsk preset is independently verified.
+# diskdefs tracks/sectors describe CP/M logical tracks, which can span physical heads.
+# Tested logical track order: SIDES_ALT (alternating); sector slots use ascending recorded IDs.
+# Filesystem skew is applied separately; these comments do not reorder image bytes.
+# Source SHA-256: d49e41bfe8bb92dbeed1637e3e6a5e3c89f968bdce962458f5a032a954b441a2
+# Recorded CP/M DPB byte offsets in the ascending physical-track view: 6818,6891,6964,7037,23330,23403,23476,23549.
+# Parameter bytes constrain allocation and extent packing; sector translation remains a tested hypothesis.
+# Filesystem search uses a complete recorded region; all original records are retained.
+# Open as a read-only interpretation; a candidate does not repair or discard original records.
+ seclen 1024
+ tracks 40
+ sectrk 10
+ blocksize 2048
+ maxdir 128
+ boottrk 1
+ logicalextents 2
+ os 2.2
+ skew 0
+end
+
+diskdef sanyo-mbc1200
+# Qualified capture layout; archive attribution is not a universal machine-format claim.
+# Observed mode: MFM, 250 kbps.
+# No machine-specific LibDsk preset is independently verified.
+# LibDsk observed capture: 80 cylinders, 2 heads, 16 sectors/track, 256 bytes/sector.
+# Recorded sector IDs: 1..16.
+# Tested logical track order: SIDES_ALT (alternating); sector slots use ascending recorded IDs.
+# Filesystem skew is applied separately; these comments do not reorder image bytes.
+# Source SHA-256: fb301ea2d6c6696937460da1011b29c769cde1fb2a1bdb1a9742740248b9f246
+# Recorded CP/M DPB byte offsets in the ascending physical-track view: 6102.
+# Parameter bytes constrain allocation and extent packing; sector translation is checked separately.
+# DPH pointers link the recorded DPB to XLT bytes; corroborated sector skew: 3.
+# Filesystem search uses a complete recorded region; all original records are retained.
+# Open as a read-only interpretation; a candidate does not repair or discard original records.
+ seclen 256
+ tracks 160
+ sectrk 16
+ blocksize 4096
+ maxdir 128
+ boottrk 4
+ logicalextents 4
+ os 2.2
+ skew 3
+end
+
+diskdef cdc-110
+# Qualified capture layout; archive attribution is not a universal machine-format claim.
+# Observed mode: MFM, 500 kbps.
+# No machine-specific LibDsk preset is independently verified.
+# LibDsk observed capture: 77 cylinders, 2 heads, 16 sectors/track, 512 bytes/sector.
+# Recorded sector IDs: 0..15.
+# Tested logical track order: SIDES_ALT (alternating); sector slots use ascending recorded IDs.
+# Filesystem skew is applied separately; these comments do not reorder image bytes.
+# Source SHA-256: 1d7131f988f2cbb9cc1a1ce2c7c59a7f54e33a8f893f4cbe5beaccc658679155
+# Recorded CP/M DPB byte offsets in the ascending physical-track view: 5505.
+# Parameter bytes constrain allocation and extent packing; sector translation is checked separately.
+# DPH pointers link the recorded DPB to XLT bytes; corroborated sector skew: 4.
+# Filesystem search uses a complete recorded region; all original records are retained.
+# Open as a read-only interpretation; a candidate does not repair or discard original records.
+ seclen 512
+ tracks 154
+ sectrk 16
+ blocksize 2048
+ maxdir 256
+ boottrk 2
+ logicalextents 1
+ os 2.2
+ skew 4
+end
+
+diskdef multitech-mic540
+# Qualified capture layout; archive attribution is not a universal machine-format claim.
+# Observed mode: MFM, 250 kbps.
+# No machine-specific LibDsk preset is independently verified.
+# diskdefs tracks/sectors describe CP/M logical tracks, which can span physical heads.
+# LibDsk observed capture: 80 cylinders, 2 heads, 18 sectors/track, 256 bytes/sector.
+# Recorded sector IDs: 1..18.
+# Tested logical track order: SIDES_ALT (alternating); sector slots use ascending recorded IDs.
+# Filesystem skew is applied separately; these comments do not reorder image bytes.
+# Source SHA-256: d2049b22c20e5d82fe80b4377e7bab16b55b0959af13f6b8022cd8a4463363f2
+# Recorded CP/M DPB byte offsets in the ascending physical-track view: 12691,12718.
+# Parameter bytes constrain allocation and extent packing; sector translation is checked separately.
+# Filesystem search uses a complete recorded region; all original records are retained.
+# Open as a read-only interpretation; a candidate does not repair or discard original records.
+ seclen 256
+ tracks 80
+ sectrk 36
+ blocksize 2048
+ maxdir 128
  boottrk 2
  logicalextents 1
  os 2.2
