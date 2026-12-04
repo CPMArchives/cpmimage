@@ -1,0 +1,56 @@
+{
+  "format": "kpiv",
+  "sources": [
+    {
+      "container": "td0",
+      "source_sha256": "4d6cd95081e500e436951ebce34d1f78f368f825a5482e9eb582186c9b128861",
+      "files": 30,
+      "source_unchanged": true
+    },
+    {
+      "container": "imd",
+      "source_sha256": "0164b77dfb77fdd1ba658ad243f84ae22d98f529c1402fd421c3491a9e2a4f24",
+      "files": 30,
+      "source_unchanged": true
+    },
+    {
+      "container": "raw",
+      "source_sha256": "179eca12f2c2929375c24bb2319cf7a76cdb1ed865134af8a875efe673fefe93",
+      "files": 30,
+      "source_unchanged": true
+    }
+  ],
+  "file_sha256": {
+    "00ASM.COM": "1ee7db36b127de3182d70b897a568f5dafd461cbd21ef25c48900d8a7b7c011b",
+    "00BASICLIB.REL": "7dffc8bdbfd15bb87db1b8a387baa0c44b73534f62c7a4e56493e01e2407cee0",
+    "00BAUD.COM": "d9814eafae2c129f4fa6e53ed6f925dcae45446c848287476a8f8bda19fc57b0",
+    "00CLS.COM": "48c0f002ec7e7d631fa2557f2e71a012f1923e4386a7e608c0072ca9118fba68",
+    "00CONFIG.COM": "7011bd070bf36ae59ad7fc3d060e601d8e70619568542196d2c8a57225a4eb0f",
+    "00COPY.COM": "f14123905b035380efa61b8afe2891bb4c6cec697341a88320ab255e675b6af3",
+    "00CPM64.COM": "0c2da103b17116712b3af79da4f29870961798507dbc9b01d283c6fdbff08eca",
+    "00D.COM": "cefd77dc29007296bc099cb01658ff264203a7276e674e740be84506332a8a81",
+    "00DDT.COM": "d79890f0a637aee317a255bdac6b27215b1ad4452a1b6da822828bcba5a49ecf",
+    "00DPLAY.BAS": "7b2122d1b01490467e9fa668ca09cb97554fba784a25d9acb9835b169625a620",
+    "00DU-V78.COM": "fbcc86c392cbd4307351c158c9383f341926f0a0a24b8253fd1ab9923d304db6",
+    "00DUMP.ASM": "0ed417f983049ddc351823ed33bed6477d523331254960db21778fe035bb8495",
+    "00DUMP.COM": "9a99911c0fe0aaec22fdec61b1b2b03dd012ea12d20cc17f21c6f6d9c5399fe3",
+    "00ED.COM": "0397b96b6d48ba92a0b41cdf974bf8ad31e4d49783f1ff7eed9e701b6a8870db",
+    "00FAC.BAS": "75332392d87d1a3ad7cad56f10589143e9b003021a3e60294f13b9211fdac3f3",
+    "00LOAD.COM": "c885d061a5dcb3830ab1c29a13e34d3c0560cc3faf569bc55b195c0330a9cbd6",
+    "00MOVCPM.COM": "e68b3e4d9fbc86f7769bf77b287443a1dc0dfa176c85a121705bcbc52c00bac3",
+    "00NSWP.COM": "da8a02fc65fae27fe5f615e4e9fa4049f5681ffed7592abe09e641df5222204a",
+    "00OVERLAYB.COM": "f4a2bb9ff2af553c8a67985be437ffe6b464041fc16f32822d2c008c2f9021fa",
+    "00PIP.COM": "f3084c67365b60bb48bb4a2e7f3a5a6067908a48a0c00b5b79b0cc34e2984e66",
+    "00SBASIC.COM": "6c96eb0501fb530bba645a694043258e56e734d40e40420082ce61d70ab5f244",
+    "00SSCOPY.COM": "aedb2ea4b28c9e02238d3156d85df6ee17c448b6c0935bb0eb499aeb719713dd",
+    "00STAT.COM": "614d0b1d66466177e5b2bf585251d53d1e24eda34ada136b4ae178ab5944dc73",
+    "00SUBMIT.COM": "e466b44f7ba5313eabd9b574e647c0fe85e953b0f24aa7214afa494ccea5e618",
+    "00SYSGEN.COM": "7836f71963baab1b5b86063afcbdd5320af5462839ed81aee0d0c23a1e02387a",
+    "00TELL.COM": "ffec0735a5bd81a9fc4fd8e76b5092474a7115db18b702d94b8033251f328e16",
+    "00TERM.COM": "6eda877f70e5914dedc0c4fa2e2a2b0232c63bf3cdbdcd33bc9a288a98698eb1",
+    "00USERLIB.REL": "fd02e433d6026e5c4f69d678c2c89dcf55800015b453e37cb3e81083a3d917b0",
+    "00XAMN.BAS": "1b0c4c0305996064fb62c23daa1f3fd358a1e4bea05cd0ae9f289e0923657565",
+    "00XSUB.COM": "817a16b595ea6de8df0dd5e808f89a49e85dea546673283d759d01e960598bed"
+  },
+  "independent_oracle": "Unmodified standalone cpmtools extraction from original converted RAW using kpiv"
+}

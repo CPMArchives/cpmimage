@@ -2654,6 +2654,26 @@ private slots:
         QVERIFY(!done.takeFirst().first().toBool());
     }
 
+    void kayproHeadZeroReadonlyWindow_data() {
+        QTest::addColumn<QString>("container");QTest::newRow("td0")<<QString("td0");QTest::newRow("imd")<<QString("imd");
+    }
+    void kayproHeadZeroReadonlyWindow() {
+        if(qEnvironmentVariable("CPMWB_KPIV_TD0").isEmpty())QSKIP("Kaypro IV historical capture not configured");
+        QFETCH(QString,container);QTemporaryDir temp;
+        auto path=qEnvironmentVariable("CPMWB_KPIV_TD0");path=QFileInfo(path).path()+"/kpivdsdd."+container;
+        QFile source(path);QVERIFY(source.open(QIODevice::ReadOnly));const auto original=source.readAll();source.close();
+        Window window(qEnvironmentVariable("CPMIMAGE_ROOT"),qEnvironmentVariable("CPMIMAGE_PYTHON","python3"),qEnvironmentVariable("CPMIMAGE_HELPER"),60000,2000,{},temp.filePath("settings.ini"));window.show();QSignalSpy done(&window,&Window::completed);
+        QTimer picker;connect(&picker,&QTimer::timeout,&window,[&]{
+            auto *dialog=qobject_cast<QDialog *>(QApplication::activeModalWidget());if(!dialog || dialog->windowTitle()!="Choose disk format")return;
+            auto *list=dialog->findChild<QListWidget *>("formatPickerList");if(!list)return;
+            for(int row=0;row<list->count();++row)if(list->item(row)->data(Qt::UserRole).toJsonObject()["id"]=="kpiv") {list->setCurrentRow(row);picker.stop();dialog->accept();return;}
+        });picker.start(20);window.inspectImage(path);QVERIFY(done.wait(60000));picker.stop();QVERIFY2(done.takeFirst().first().toBool(),qPrintable(window.lastError()));
+        QCOMPARE(window.entryCount(),30);QVERIFY(window.windowTitle().contains("read-only"));
+        QVERIFY(!window.findChild<QPushButton *>("toolbarSave")->isEnabled());
+        window.selectEntry(0);window.exportFile(temp.filePath("first.bin"));QVERIFY(done.wait(15000));QVERIFY(done.takeFirst().first().toBool());QVERIFY(QFileInfo(temp.filePath("first.bin")).size()>0);
+        QVERIFY(source.open(QIODevice::ReadOnly));QCOMPARE(source.readAll(),original);QVERIFY(window.close());
+    }
+
     void extensionOnlyNamesReachWindow_data() {
         QTest::addColumn<QString>("container");QTest::addColumn<QString>("format");
         QTest::newRow("synthetic-raw")<<QString("synthetic")<<QString("ibm-3740");

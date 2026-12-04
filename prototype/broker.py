@@ -587,16 +587,39 @@ def main():
         return dict(status='complete',files=len(entries),bytes=sum(e['size'] for e in entries),
             manifest_sha256=hashlib.sha256(json.dumps(manifest,sort_keys=True).encode()).hexdigest())
 
+    address_conventions={}
+    def recorded_head_zero(data,container,directory):
+        key=(container,hashlib.sha256(data).digest())
+        if key in address_conventions:return address_conventions[key]
+        tracks=[]
+        if container=='imd':
+            decoded=decode_imd(data)
+            tracks=[dict(cylinder=t['cylinder'],head=t['head'],sectors=[dict(s,healthy=s['code'] in (1,2)) for s in t['sectors']]) for t in decoded['tracks']]
+        elif container=='td0':
+            from teledisk_inspection import decode_inventory
+            archive=directory/'address-source.td0';out=directory/'address-records';archive.write_bytes(data)
+            adapter().native(directory,'teledisk-inspect',archive,out)
+            decoded=decode_inventory(out.read_bytes());payloads={row['index']:payload for row,payload in decoded['records']}
+            findings={(row['cylinder'],row['head']):row['findings'] for row in decoded['summary']}
+            for (c,h),rows in decoded['tracks'].items():
+                tracks.append(dict(cylinder=c,head=h,sectors=[dict(id=row['id'],size=row['size'],cylinder=row['id_cylinder'],head=row['id_head'],payload=payloads[row['index']],healthy=not row['flags'] and row['archive_checksum']=='Pass' and not findings[c,h] and not any('checksum' in reason for reason in row['reasons'])) for row in rows]))
+        from address_convention import head_zero_tracks
+        qualified=head_zero_tracks(tracks)
+        # Retain only the current source's result; do not accumulate capture payloads.
+        address_conventions.clear();address_conventions[key]=qualified
+        return qualified
+
     def evaluate_scoped_view(source,data,container,fmt,definition,geometry,directory,rid,inventory=None):
         from scoped_view import candidates
-        recorded=None
-        if container=='imd':
+        recorded=recorded_head_zero(data,container,directory) if container in ('imd','td0') else None
+        head_zero=recorded is not None
+        if container=='imd' and not head_zero:
             inspect_imd(data) # No guessed addresses or unavailable/error payloads.
             decoded=decode_imd(data)
             recorded=[dict(cylinder=t['cylinder'],head=t['head'],size=t['size'],
                 ids=tuple(s['id'] for s in sorted(t['sectors'],key=lambda s:s['id'])),
                 payload=b''.join(s['payload'] for s in sorted(t['sectors'],key=lambda s:s['id']))) for t in decoded['tracks']]
-        elif container=='td0':
+        elif container=='td0' and not head_zero:
             if inventory is None:inventory=teledisk_inventory(data,directory)
             recorded=[]
             for (c,h),parts in inventory.items():
@@ -605,7 +628,7 @@ def main():
                 recorded.append(dict(cylinder=c,head=h,size=sizes.pop(),ids=tuple(sorted(parts)),payload=b''.join(parts[sid] for sid in sorted(parts))))
         if recorded and any(not t['ids'] or list(t['ids'])!=list(range(t['ids'][0],t['ids'][0]+len(t['ids']))) for t in recorded):return None
         accepted=[]
-        for view in candidates(data,container,geometry,definition,recorded):
+        for view in candidates(data,container,geometry,definition,recorded,head_zero=head_zero):
             try:
                 effective=describe(fmt,view['definition'],directory)
                 evaluation,listing,_=evaluate_candidate(source,view['payload'],'raw',fmt,view['definition'],effective,directory,rid,detecting=True,allow_scoped=False)
@@ -1322,7 +1345,7 @@ def main():
                     except ImdError as error:
                         raise backend.Failure('physical_mapping', str(error)) from error
                     unsafe=[reason for reason in inventory['reasons'] if not reason.startswith('Mixed sector sizes')]
-                    if unsafe or request.get('inspection_only') is True:
+                    if (unsafe and not recorded_head_zero(data,container,None)) or request.get('inspection_only') is True:
                         imd_inspection = dict(inventory=inventory, token=str(uuid.uuid4()), source=source,
                                               sha=hashlib.sha256(data).hexdigest())
                         result = dict(container='imd', source_sha256=imd_inspection['sha'], candidates=[],
@@ -1344,7 +1367,8 @@ def main():
                             inspected = decode_inventory(records.read_bytes())
                         except ValueError as error:
                             raise backend.Failure('teledisk', str(error)) from error
-                    if inspected['requires_inspection']:
+                        head_zero=recorded_head_zero(data,container,directory) if inspected['requires_inspection'] else None
+                    if (inspected['requires_inspection'] and not head_zero) or request.get('inspection_only') is True:
                         td0_inspection = dict(inspected, token=str(uuid.uuid4()))
                         result = dict(container='td0', source_sha256=hashlib.sha256(data).hexdigest(),
                                       candidates=[], td0_inspection=dict(
@@ -1378,7 +1402,7 @@ def main():
                             if error.code != 'invalid_sidecar':
                                 raise
                             warning = error.message
-                    inventory = teledisk_inventory(data, directory) if container == 'td0' else None
+                    inventory = teledisk_inventory(data, directory) if container == 'td0' and not recorded_head_zero(data,container,directory) else None
                     ranked, rejected = [], []
                     proposed, tested, matches, proposal_note = [], 0, 0, ''
                     rejected_count = 0

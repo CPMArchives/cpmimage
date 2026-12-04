@@ -353,6 +353,10 @@ end
 # setfdprm /dev/fd0 zerobased DS DD ssize=512 cyl=40 sect=10 head=2
 # Kayro IV
 diskdef kpiv
+# Qualified kpivdsdd capture: 40 cylinders, 2 heads, 10 x 512-byte sectors/track.
+# Recorded IDs: head 0 uses 0..9, head 1 uses 10..19; both record ID head 0.
+# Observed IMD mode: MFM, 250 kbps. Tested logical order: SIDES_ALT.
+# Workbench qualifies this address convention as a read-only filesystem view.
   seclen 512
   tracks 80
   sectrk 10

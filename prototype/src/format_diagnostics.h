@@ -41,6 +41,7 @@ inline QString describe(const QJsonObject &evaluation) {
     if(layout["kind"]=="read_only_filesystem_view") {
         const auto view=layout["source_view"].toObject();
         lines << "Read-only filesystem view verified. The complete original capture is unchanged.";
+        if(view.contains("address_convention")) lines << view["address_convention"].toString();
         if(view.contains("prefix_bytes")) lines << QString("Recorded prefix retained: %1 bytes; filesystem addressed after this prefix.").arg(view["prefix_bytes"].toInteger());
         if(view.contains("unmapped_tracks")) lines << "Additional captured tracks remain in the original; they are outside this filesystem view.";
         if(view.contains("unmapped_tail_bytes")) lines << QString("%1 trailing bytes retained in the original, outside this filesystem view.").arg(view["unmapped_tail_bytes"].toInteger());

@@ -14,7 +14,7 @@ def definition_for_view(text, tracks, offset):
     return '\n'.join(lines)+'\n'
 
 
-def candidates(data,container,geometry,definition,recorded=None):
+def candidates(data,container,geometry,definition,recorded=None,head_zero=False):
     if geometry.get('offset') or geometry.get('boot_geometry'):return []
     size,spt=geometry['sector_size'],geometry['sectors_per_track']
     expected=geometry['tracks']*spt*size;boot_bytes=geometry['boot_sectors']*size
@@ -31,6 +31,12 @@ def candidates(data,container,geometry,definition,recorded=None):
                 kind='reserved_prefix_hypothesis',prefix_bytes=prefix,retained_source_bytes=len(data),order='as_stored'))
         return result
     if not recorded:return []
+    if head_zero:
+        if len(recorded)!=geometry['tracks'] or any(t['size']!=size or len(t['ids'])!=spt for t in recorded):return []
+        return [dict(payload=b''.join(t['payload'] for t in sorted(recorded,key=key)),definition=definition,
+                     kind='recorded_head_zero',retained_source_bytes=expected,order=order,
+                     address_convention='Physical heads select tracks; recorded head IDs remain zero; sector ID ranges distinguish sides.')
+                for order,key in (('alternating',lambda t:(t['cylinder'],t['head'])),('side_major',lambda t:(t['head'],t['cylinder']))) ]
     addresses=[(t['cylinder'],t['head']) for t in recorded]
     if len(set(addresses))!=len(addresses):return []
     heads=sorted({h for c,h in addresses});cylinders=sorted({c for c,h in addresses})

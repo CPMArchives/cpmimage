@@ -42,6 +42,56 @@ class ScopedViewCheck(unittest.TestCase):
             self.assertEqual(len(metadata['tracks']),77 if mixed else 78)
         # Broken payloads and missing tracks cannot become usable by scoping.
         source.write_bytes(image(True)[:-128]);self.assertFalse(self.request('open',image=str(source),format='ibm-3740',container='imd')['ok'])
+    def test_head_zero_id_convention_is_read_only_and_keeps_original_addresses(self):
+        import struct,copy
+        from side_order_check import capture,DEFINITION
+        from imd_inspection import decode_imd
+        from teledisk_check import td0_crc
+        from address_convention import head_zero_tracks
+        definitions=self.directory/'convention.diskdefs';definitions.write_text(DEFINITION.replace('BOOT','2'))
+        self.result('catalogue',path=str(definitions))
+        tracks=decode_imd(capture('alternating'))['tracks']
+        imd=bytearray(b'IMD synthetic recorded head-zero convention\x1a')
+        header=b'TD'+bytes((0,0,21,0,1,0,0,2));td0=bytearray(header+struct.pack('<H',td0_crc(header)))
+        qualified=[]
+        for track in tracks:
+            c,h=track['cylinder'],track['head'];sectors=sorted(track['sectors'],key=lambda row:row['id']);ids=list(range(h*8,(h+1)*8))
+            imd.extend(bytes((5,c,h|0x40,8,0))+bytes(ids)+bytes(8))
+            head=bytes((8,c,h));td0.extend(head+bytes((td0_crc(head)&255,)))
+            checked=[]
+            for sid,sector in zip(ids,sectors):
+                payload=sector['payload'];imd.extend(b'\x01'+payload)
+                td0.extend(bytes((c,0,sid,0,0,td0_crc(payload)&255))+struct.pack('<H',129)+b'\0'+payload)
+                checked.append(dict(id=sid,size=128,cylinder=c,head=0,payload=payload,healthy=True))
+            qualified.append(dict(cylinder=c,head=h,sectors=checked))
+        td0.extend(b'\xff')
+        self.assertIsNotNone(head_zero_tracks(qualified))
+        for kind in ('missing','recorded-cylinder','recorded-head','sector-range','unhealthy','duplicate'):
+            broken=copy.deepcopy(qualified)
+            if kind=='missing':broken.pop()
+            elif kind=='recorded-cylinder':broken[1]['sectors'][0]['cylinder']=9
+            elif kind=='recorded-head':broken[1]['sectors'][0]['head']=1
+            elif kind=='sector-range':broken[1]['sectors'][0]['id']=0
+            elif kind=='unhealthy':broken[1]['sectors'][0]['healthy']=False
+            else:broken.append(copy.deepcopy(broken[0]))
+            with self.subTest(kind=kind):self.assertIsNone(head_zero_tracks(broken))
+        for ext,data in (('imd',bytes(imd)),('td0',bytes(td0))):
+            source=self.directory/('head-zero.'+ext);source.write_bytes(data)
+            inspected=self.result('inspect',image=str(source));self.assertEqual([row['id'] for row in inspected['candidates']],['unfamiliar-format'])
+            opened=self.result('open',image=str(source),format='unfamiliar-format',container=ext)
+            self.assertEqual(opened['read_only_view']['kind'],'recorded_head_zero');self.assertEqual(len(opened['entries']),1)
+            metadata=self.result('source_metadata',session=opened['session'],track=[0,1])
+            self.assertTrue(all(row['recorded_id'][:2]==[0,0] for row in metadata['sectors']))
+            if ext=='td0':self.assertIn('td0_inspection',self.result('inspect',image=str(source),inspection_only=True))
+            dest=self.directory/('export-'+ext);self.result('export',session=opened['session'],name='00TEST.BIN',destination=str(dest));self.assertEqual(dest.read_bytes(),b'X'*128)
+            self.assertEqual(self.request('save_plan',session=opened['session'],destination=str(self.directory/'bad.raw'))['error'],'read_only')
+            self.assertEqual(source.read_bytes(),data)
+        # A real capture error still takes the physical-inspection path.
+        damaged=bytearray(td0);damaged[20]=2
+        source.write_bytes(damaged)
+        inspected=self.result('inspect',image=str(source));self.assertIn('td0_inspection',inspected)
+        self.assertFalse(self.request('open',image=str(source),format='unfamiliar-format',container='td0')['ok'])
+
     def test_unknown_raw_boundaries_are_labelled_hypotheses_not_physical_tracks(self):
         geo=dict(tracks=8,sectors_per_track=8,sector_size=128,boot_sectors=16,offset=0)
         rows=candidates(bytes(8192-512),'raw',geo,'diskdef x\n tracks 8\n boottrk 2\nend\n')
