@@ -1,0 +1,47 @@
+{
+  "format": "ibmpc-514ds",
+  "sources": [
+    {
+      "container": "td0",
+      "source_sha256": "c920fbe10be5f74b0e6e86000f4d9bee7f487d10164444938f4295f6d7f603bd",
+      "files": 21,
+      "source_unchanged": true
+    },
+    {
+      "container": "imd",
+      "source_sha256": "005e627c6930adb9cf2b5148c5cdfc712d3ed8839947875129e0e67e77f938f1",
+      "files": 21,
+      "source_unchanged": true
+    },
+    {
+      "container": "raw",
+      "source_sha256": "3122c61015507b4aaec443297ec4562c2a0a667035c2a39296c901c25e2adee8",
+      "files": 21,
+      "source_unchanged": true
+    }
+  ],
+  "file_sha256": {
+    "00.LIB": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "00ASM86.CMD": "7e168b877241df162f4c83e7299a9029165c37d7f33bbfb99157d9d7a3360baf",
+    "00ASSIGN.CMD": "4eeadcf3f10adcdaf1c222df5cb12862d1fb89e40b6a37f4c6b8c7ea98617744",
+    "00CONFIG.CMD": "400acb351ef56f8125121db49c8927769da0e256aaa307c84bdbd986e3761c4b",
+    "00CPM.SYS": "eccc364b567d8bb256fc07749bc40dd22c06c546d4f4fda68b32cd06850ec7b2",
+    "00DATA.PFK": "048a714902aeb90e56a5c141a964096d998e98a829cf83b7d82223c51bc9e0d6",
+    "00DDT86.CMD": "8c46ea25c55d79f885f2ac6c8dcd3db35177a77ac72f3aee75e13bcfe76588e4",
+    "00DSKMAINT.CMD": "2a07bd6352be563fca134cad8fd46aca948564add9297c6b04a9a711dca30763",
+    "00ED.CMD": "f698c5a021ec298c338ac5754384b7a5114734bf11cf165b1ecf16bd4e12b55e",
+    "00FUNCTION.CMD": "aaafc2af763e500950a1fd302b07eb92d2e86d3dbe016cb16f25c2d66d268ca4",
+    "00GENCMD.CMD": "89b55843d9a6430e79ea65a0b657131ed82e11603c41c6203226117597415cb2",
+    "00GENDEF.CMD": "1d027ba561f74b32466151bd8313b8845e40362042c042e446c68696aa148eac",
+    "00HDMAINT.CMD": "e312c68e27347cd61da583da67d9684eabe42f224aabadb8208b3d9bdb617478",
+    "00HELP.CMD": "917beaec3b1625a9fb3c170faf4209a35b74f9914d17161f6b7043c9abcb01a9",
+    "00HELP.HLP": "1bc52c92c0b6bff36ef59cadba059734e33a4b7b5db4f2a0fee6d7f43016e452",
+    "00PIP.CMD": "90b1b9066a95ff605ff21576ae389eb1c18b2dff331142d167c702ce37fff5ce",
+    "00PRINT.CMD": "dd36555cec66812a9dc4fd19e0984ac6141254abc70552c708621522f712fcfc",
+    "00SETUP.CMD": "b7f284dc9423976994eb7de09efd6caf05a1b1a93e0ad53b694eff859ca1ca29",
+    "00STAT.CMD": "dea8070da6cf5970ad0689cfc8fcf3b50398986b40e457a02ebd415462ed25f7",
+    "00SUBMIT.CMD": "d5e6c67078363895c5f1198feac1f1df43863a22181f68e97accb2daa08fe247",
+    "00TOD.CMD": "fcc50e546c86dc929fe1b23ede830e73e7ce787116c28b0fb7f3c87400c9388c"
+  },
+  "independent_oracle": "Unmodified standalone cpmtools extraction from original converted RAW using ibmpc-514ds"
+}

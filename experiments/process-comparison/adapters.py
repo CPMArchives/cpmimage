@@ -24,7 +24,7 @@ def filename(n,read_only=False):
  if not isinstance(n,str):raise Failure('invalid_name')
  if not n.isascii():raise Failure('invalid_name')
  n=n.upper() if read_only else n.lower()
- if not (READ_ONLY_NAME if read_only else NAME).fullmatch(n):raise Failure('invalid_name','supported scope: user 0-15 and strict CP/M 8.3')
+ if not ((READ_ONLY_NAME if read_only else NAME).fullmatch(n) or (read_only and re.fullmatch(r'(?:0[0-9]|[12][0-9]|3[01])\.[A-Z0-9!#$%&\'()@^_`{}~+-]{1,3}',n))):raise Failure('invalid_name','supported scope: user 0-15 and strict CP/M 8.3')
  return n
 def validate(data,fmt,container,read_only=False):
  if fmt not in FORMATS:raise Failure('unsupported_format')

@@ -574,11 +574,15 @@ static int filesystem_check(const char *path, const char *format)
     extent->key[0] = status;
     extent->group = EXTENT(entry->extnol, entry->extnoh) / sb.extents;
     extent->slot = slot;
+    /* Extension-only files are representable by cpmtools (for example .LIB).
+       Require all eight stem bytes to be spaces; ordinary leading spaces remain invalid. */
+    int extensionOnly = ISFILECHAR(0, entry->ext[0] & 0x7f);
+    for (int i = 0; i < 8; ++i) if ((entry->name[i] & 0x7f) != ' ') extensionOnly = 0;
     for (int i = 0; i < 11; ++i)
     {
       const unsigned char value = (i < 8 ? entry->name[i] : entry->ext[i-8]) & 0x7f;
       extent->key[i+1] = (unsigned char)toupper(value);
-      if (!ISFILECHAR(i != 0, value))
+      if (!ISFILECHAR(i != 0 || extensionOnly, value))
         check_field(&total, "invalid_name_character", slot, value, "Valid CP/M filename character");
     }
     const unsigned char low = entry->extnol, high = entry->extnoh;

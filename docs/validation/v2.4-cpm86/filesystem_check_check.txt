@@ -1,0 +1,12 @@
+test_cpm_plus_metadata_is_recognized (__main__.FilesystemCheck.test_cpm_plus_metadata_is_recognized) ... ok
+test_extension_only_filename_is_readable_but_blank_names_are_rejected (__main__.FilesystemCheck.test_extension_only_filename_is_readable_but_blank_names_are_rejected) ... ok
+test_findings_are_bounded_and_counted (__main__.FilesystemCheck.test_findings_are_bounded_and_counted) ... ok
+test_missing_sectors_and_incomplete_reports (__main__.FilesystemCheck.test_missing_sectors_and_incomplete_reports) ... ok
+test_mixed_findings_cannot_be_applied (__main__.FilesystemCheck.test_mixed_findings_cannot_be_applied) ... ok
+test_verified_extent_repair_discard_and_save (__main__.FilesystemCheck.test_verified_extent_repair_discard_and_save) ... ok
+test_working_revision_and_external_damage (__main__.FilesystemCheck.test_working_revision_and_external_damage) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 2.906s
+
+OK

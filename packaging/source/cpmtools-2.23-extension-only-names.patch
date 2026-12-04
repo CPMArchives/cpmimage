@@ -1,0 +1,15 @@
+--- a/cpmfs.c
++++ b/cpmfs.c
+@@ -1114,8 +1114,11 @@
+     unsigned char status=(unsigned char)entry->status;
+     if (status==0xe5 || ((d->type&CPMFS_CPM3_OTHER) && status>=16 && status<=32) ||
+         ((d->type&CPMFS_CPM3_DATES) && status==33)) continue;
++    /* CPMImage extension-only filename qualification: .LIB is not an empty name. */
++    int extensionOnly=ISFILECHAR(0,entry->ext[0]&127);
++    for (int j=0;j<8;++j) if ((entry->name[j]&127)!=' ') extensionOnly=0;
+     if (status>(d->type&CPMFS_HI_USER ? 31 : 15) || (unsigned char)entry->blkcnt>128 ||
+-        !ISFILECHAR(0,entry->name[0]&127))
++        (!ISFILECHAR(0,entry->name[0]&127) && !extensionOnly))
+     {
+       boo="Invalid directory entry"; free(seen); return -1;
+     }

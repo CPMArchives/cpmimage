@@ -34,3 +34,7 @@ if 'cpmImageReadDirectory' not in (source/'cpmfs.c').read_text():
 # RCP/M reproduction d0e08be: directory bytes must not choose RAW sidedness.
 if 'Raw images have linear track order.' not in (source/'device_libdsk.c').read_text():
  subprocess.run(['patch','-p1','-i',str(patch.parent/'cpmtools-2.23-raw-linear-order.patch')],cwd=source,check=True)
+
+# Keep extension-only historical filenames visible without accepting blank names.
+if 'CPMImage extension-only filename qualification' not in (source/'cpmfs.c').read_text():
+ subprocess.run(['patch','-p1','-i',str(patch.parent/'cpmtools-2.23-extension-only-names.patch')],cwd=source,check=True)
