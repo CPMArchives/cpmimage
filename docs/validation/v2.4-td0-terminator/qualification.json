@@ -1,0 +1,22 @@
+[
+  {
+    "input": "epsqx10/epsnqx10.td0",
+    "source_sha256": "f3427eb2212ad89c604bb2e2d3d17980ed72498908c211c93a5dd81b9ad333fc",
+    "imd_sha256": "e23291a47c8b156faf4844e31d2ccac7efd98833b6fcb7234adaa185595f119c",
+    "raw_sha256": "a01db476b2be73accd0f7e511090c15ebc277c7aba4c2ca125b77a74f0052a76",
+    "tracks": 80,
+    "sectors": 824,
+    "raw_bytes": 405504,
+    "source_unchanged": true
+  },
+  {
+    "input": "kpii/kii-6085.td0",
+    "source_sha256": "7ae64374ee64158a71520856eda0485f1f37618d93073d45fd55073a97f1f60d",
+    "imd_sha256": "ff430ffc7217dae23c56ab68085536f715828171d5ba9e5ef0685bdff0a78669",
+    "raw_sha256": "2589c8b2bccafc745952a283d5ff88e89d4e61ec065e9861d7028e5666bdd4f2",
+    "tracks": 41,
+    "sectors": 401,
+    "raw_bytes": 204928,
+    "source_unchanged": true
+  }
+]

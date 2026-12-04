@@ -1,0 +1,17 @@
+--- a/lib/wbtele.h
++++ b/lib/wbtele.h
+@@ -41,9 +41,12 @@
+     for (;;) {
+         unsigned count, cylinder, head, track_ok;
+         unsigned char ids[256] = {0};
+-        WB_REQUIRE(!wb_read(in, track, 4), DSK_ERR_BADFMT);
+-        count = track[0]; cylinder = track[1]; head = track[2] & 0x7f;
++        /* A TD0 terminator is the count byte, not a complete track header. */
++        WB_REQUIRE(!wb_read(in, track, 1), DSK_ERR_BADFMT);
++        count = track[0];
+         if (count == 255) { WB_REQUIRE(tracks, DSK_ERR_BADFMT); break; }
++        WB_REQUIRE(!wb_read(in, track + 1, 3), DSK_ERR_BADFMT);
++        cylinder = track[1]; head = track[2] & 0x7f;
+         WB_REQUIRE(++tracks <= 512 && head < sides, DSK_ERR_BADFMT);
+         track_ok = (unsigned char)teledisk_crc(track, 3) == track[3];
+         if (!count || seen_track[cylinder][head]++) *strict = DSK_ERR_BADFMT;

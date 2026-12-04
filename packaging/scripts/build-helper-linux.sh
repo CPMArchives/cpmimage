@@ -11,12 +11,12 @@ if [ ! -f "$BUILD/libdsk-1.5.22/configure" ]; then
  cp "$BUILD/cpmtools-2.23/config.sub" "$BUILD/libdsk-1.5.22/config/config.sub"
 fi
 sh "$BASE/scripts/apply-libdsk-td0-patch.sh" "$BUILD/libdsk-1.5.22"
-if [ ! -f "$PREFIX/td0-1522-inventory-v1" ]; then
+if [ ! -f "$PREFIX/td0-1522-inventory-v2" ]; then
  (cd "$BUILD/libdsk-1.5.22" && CPPFLAGS="-include sys/sysmacros.h" ./configure --prefix="$PREFIX")
  make -C "$BUILD/libdsk-1.5.22/lib" -j2
  make -C "$BUILD/libdsk-1.5.22/include" install
  make -C "$BUILD/libdsk-1.5.22/lib" install
- touch "$PREFIX/td0-1522-inventory-v1"
+ touch "$PREFIX/td0-1522-inventory-v2"
 fi
 python3 "$BASE/scripts/apply-cpmtools-patches.py" "$BUILD/cpmtools-2.23"
 (cd "$BUILD/cpmtools-2.23" && {

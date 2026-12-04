@@ -1,0 +1,8 @@
+test_import_save_reopen_and_extract (__main__.TeleDiskCheck.test_import_save_reopen_and_extract) ... skipped 'external Maslin corpus'
+test_sector_inventory_rejects_corrupt_and_ambiguous_records (__main__.TeleDiskCheck.test_sector_inventory_rejects_corrupt_and_ambiguous_records) ... ok
+test_source_metadata_lifetime (__main__.TeleDiskCheck.test_source_metadata_lifetime) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.854s
+
+OK (skipped=1)

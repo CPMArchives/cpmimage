@@ -14,3 +14,7 @@ fi
 if ! grep -q 'cpmimage_imd_set_mode' lib/drvimd.c; then
  patch -p1 < "$base/source/libdsk-1.5.22-imd-explicit-mode.patch"
 fi
+
+if ! grep -q 'A TD0 terminator is the count byte' lib/wbtele.h; then
+ patch -p1 < "$base/source/libdsk-1.5.22-td0-short-terminator.patch"
+fi

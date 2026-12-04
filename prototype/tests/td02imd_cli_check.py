@@ -50,6 +50,24 @@ class Td02ImdCheck(unittest.TestCase):
         self.assertEqual((image.read_bytes(),text.read_bytes()), retained)
         self.assertEqual(self.source.read_bytes(), original)
 
+    def test_short_terminators_keep_complete_sectors_and_reject_truncation(self):
+        original=fixture([(1,0,b'X'*128,0)])
+        for suffix in (b'\xff',b'\xff\x27',b'\xff\0\0\0'):
+            with self.subTest(terminator=suffix):
+                source=self.directory/('ending-'+str(len(suffix))+'.td0')
+                source.write_bytes(original[:-4]+suffix)
+                result=self.run_cli(source)
+                self.assertEqual(result.returncode,0,result.stderr)
+                self.assertEqual(evidence(source.with_suffix('.IMD')).popitem()[0][-1],b'X'*128)
+                self.assertEqual(source.read_bytes(),original[:-4]+suffix)
+        for label,data in (('no marker',original[:-4]),('partial header',original[:-4]+b'\x01\x01'),
+                           ('partial payload',original[:-5]+b'\xff'),('no tracks',original[:12]+b'\xff')):
+            with self.subTest(rejected=label):
+                source=self.directory/(label+'.td0');source.write_bytes(data)
+                self.assertNotEqual(self.run_cli(source).returncode,0)
+                self.assertFalse(source.with_suffix('.IMD').exists())
+                self.assertFalse(source.with_suffix('.TXT').exists())
+
     def test_relative_paths_and_unusable_external_scratch_directory(self):
         env = dict(os.environ, TMPDIR=str(self.directory/'does-not-exist'))
         result = self.run_cli(self.source.name, cwd=self.directory, env=env)
