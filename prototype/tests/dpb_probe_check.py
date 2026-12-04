@@ -44,12 +44,15 @@ class ParameterEvidenceCheck(unittest.TestCase):
         before=copy.deepcopy(records);q=parameter_bounded_region(records)
         self.assertEqual(len(q['recorded']),80);self.assertEqual(len(q['excluded_tracks']),4)
         self.assertEqual(q['retained_source_bytes'],80*4096+4*4608);self.assertEqual(records,before)
+        tail_error=copy.deepcopy(records);tail_error[-1]['sectors'][0]['payload_healthy']=False
+        qualified=parameter_bounded_region(tail_error);self.assertEqual(qualified['excluded_tracks'][-1]['affected_records'],1)
+        partial=copy.deepcopy(records[:-1]);self.assertIsNotNone(parameter_bounded_region(partial))
         for change in ('no_table','missing','duplicate','bad_payload','bad_address'):
             bad=copy.deepcopy(records)
             if change=='no_table':bad[0]['sectors'][0]['payload']=b'A'*256
             elif change=='missing':bad.pop(2)
             elif change=='duplicate':bad.append(copy.deepcopy(bad[-1]))
-            elif change=='bad_payload':bad[-1]['sectors'][0]['payload_healthy']=False
+            elif change=='bad_payload':bad[0]['sectors'][0]['payload_healthy']=False
             elif change=='bad_address':bad[0]['sectors'][1]['recorded_cylinder']=9
             with self.subTest(change=change):self.assertIsNone(parameter_bounded_region(bad))
 

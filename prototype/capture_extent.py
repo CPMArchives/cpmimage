@@ -167,11 +167,13 @@ def parameter_bounded_region(tracks):
     cylinders=sorted({t['cylinder'] for t in ordered})
     addresses=[(t['cylinder'],t['head']) for t in ordered]
     if (heads not in ([0],[0,1]) or cylinders!=list(range(len(cylinders))) or
-        len(set(addresses))!=len(ordered) or set(addresses)!={(c,h) for c in cylinders for h in heads}):return None
-    # A missing/uncertain record is a recovery case, not a complete-region match.
-    if any(not t['sectors'] or any(not r.get('identified',True) or not r.get('payload_healthy') or len(r['payload'])!=r['size'] for r in t['sectors']) for t in ordered):return None
-    first=ordered[0]['sectors'];shape=(first[0]['size'],tuple(sorted(r['id'] for r in first)))
-    boundary=next((i for i,t in enumerate(ordered) if (len({r['size'] for r in t['sectors']})!=1 or
+        len(set(addresses))!=len(ordered)):return None
+    # The selected filesystem must be complete and healthy. Excluded terminal
+    # observations can retain capture errors without tainting unrelated bytes.
+    first=ordered[0]['sectors']
+    if not first:return None
+    shape=(first[0]['size'],tuple(sorted(r['id'] for r in first)))
+    boundary=next((i for i,t in enumerate(ordered) if (not t['sectors'] or len({r['size'] for r in t['sectors']})!=1 or
         (t['sectors'][0]['size'],tuple(sorted(r['id'] for r in t['sectors'])))!=shape)),len(ordered))
     if boundary<8:return None
     payload=b''.join(r['payload'] for t in ordered[:boundary] for r in sorted(t['sectors'],key=lambda r:r['id']))
@@ -183,5 +185,29 @@ def parameter_bounded_region(tracks):
     if not region:return None
     region.update(kind='recorded_parameter_region',retained_source_bytes=sum(len(r['payload']) for t in ordered for r in t['sectors']),
         parameter_tables=[t for t in tables if t['physical_tracks']==count],
-        excluded_tracks=[dict(cylinder=t['cylinder'],head=t['head'],records=len(t['sectors']),bytes=sum(len(r['payload']) for r in t['sectors']),reason='Outside the recorded DPB filesystem extent; original records retained') for t in ordered[count:]])
+        excluded_tracks=[dict(cylinder=t['cylinder'],head=t['head'],records=len(t['sectors']),bytes=sum(len(r['payload']) for r in t['sectors']),affected_records=sum(not r.get('identified',True) or not r.get('payload_healthy') for r in t['sectors']),reason='Outside the recorded DPB filesystem extent; original records retained') for t in ordered[count:]])
     return region
+
+
+def terminal_sample_region(tracks, geometry):
+    """Catalogue-sized complete prefix followed by at most three short bad reads."""
+    if geometry.get('offset') or geometry.get('boot_geometry'):return None
+    ordered=sorted(tracks,key=lambda t:(t['cylinder'],t['head']))
+    if not ordered or len(ordered)>512 or len({(t['cylinder'],t['head']) for t in ordered})!=len(ordered):return None
+    size,spt=geometry['sector_size'],geometry['sectors_per_track']
+    choices=[]
+    for grouping in (1,2):
+        count=geometry['tracks']*grouping
+        if spt%grouping or not 0<len(ordered)-count<=3:continue
+        selected,tail=ordered[:count],ordered[count:]
+        region=complete_uniform_region(selected)
+        if not region or any(t['size']!=size or len(t['ids'])!=spt//grouping for t in region['recorded']):continue
+        last=max(t['cylinder'] for t in selected)
+        if any(not last<t['cylinder']<=last+2 or not 1<=len(t['sectors'])<=2 or
+               all(r.get('identified',True) and r.get('payload_healthy') for r in t['sectors']) for t in tail):continue
+        # A complete normal track with read errors remains a recovery case.
+        if any(len(t['sectors'])==spt//grouping and all(r['size']==size for r in t['sectors']) for t in tail):continue
+        region.update(kind='recorded_terminal_samples',retained_source_bytes=sum(len(r['payload']) for t in ordered for r in t['sectors']),
+            excluded_tracks=[dict(cylinder=t['cylinder'],head=t['head'],records=len(t['sectors']),bytes=sum(len(r['payload']) for r in t['sectors']),affected_records=sum(not r.get('identified',True) or not r.get('payload_healthy') for r in t['sectors']),reason='Short erroneous terminal read outside the complete catalogue-sized filesystem; original retained') for t in tail])
+        choices.append(region)
+    return choices[0] if len(choices)==1 else None

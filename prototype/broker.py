@@ -853,6 +853,13 @@ def main():
             linked=linked_raw_capture(source,data,directory) if container=='raw' else None
             tracks=linked['tracks'] if linked else recovery_tracks(data,container,directory)
             uncertain=any(not t['sectors'] or len({row['id'] for row in t['sectors']})!=len(t['sectors']) or any(not row['healthy'] for row in t['sectors']) for t in tracks)
+            if uncertain and (container!='raw' or linked):
+                from capture_extent import terminal_sample_region
+                terminal=terminal_sample_region(tracks,geometry)
+                if terminal:
+                    if linked:terminal['linked_capture']={k:v for k,v in linked.items() if k!='tracks'}
+                    viewed=evaluate_scoped_view(source,data,container,fmt,definition,geometry,directory,rid,extent=terminal)
+                    if viewed:return viewed
             if linked:
                 from capture_extent import mixed_boot_shape,complete_uniform_region
                 region=complete_uniform_region(tracks)

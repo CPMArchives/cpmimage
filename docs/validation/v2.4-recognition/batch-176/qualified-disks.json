@@ -8639,5 +8639,2553 @@
     ],
     "boot_execution_tested": false,
     "stock_staging_normalized_name_bytes": 10
+  },
+  {
+    "name": "8800cpm",
+    "format": "alpha",
+    "files": 76,
+    "effective_definition": "diskdef alpha\n# Qualified alphacpm capture: 40 cylinders, 2 heads, 16 sectors/track, 256 bytes/sector; IDs 1..16.\n# LibDsk recording: MFM, 300 kbps. Tested RAW order: SIDES_ALT.\n# This definition counts both physical heads together as one logical track of 32 sectors.\n  seclen 256\n  tracks 40\n  sectrk 32\n  blocksize 2048\n  maxdir 128\n  skew 1\n  boottrk 2\n  os 2.2\nend\n",
+    "effective_geometry": {
+      "v": 1,
+      "ok": true,
+      "sector_size": 256,
+      "tracks": 40,
+      "sectors_per_track": 32,
+      "offset": 0,
+      "block_size": 2048,
+      "directory_entries": 128,
+      "directory_blocks": 2,
+      "boot_sectors": 64,
+      "extent_factor": 2,
+      "skew": 1,
+      "os_flags": 1,
+      "libdsk_format": "",
+      "cpm_plus": false,
+      "skew_table": []
+    },
+    "sources": [
+      {
+        "container": "td0",
+        "sha256": "066de30106ad23b34129438e8be063c5c42759cf312f59b6d770a8ed86490aa9",
+        "source_unchanged": true,
+        "read_only_view": {
+          "kind": "recorded_parameter_region",
+          "order": "alternating",
+          "logical_track_grouping": 2,
+          "excluded_tracks": [
+            {
+              "cylinder": 40,
+              "head": 0,
+              "records": 1,
+              "bytes": 128,
+              "affected_records": 1,
+              "reason": "Outside the recorded DPB filesystem extent; original records retained"
+            }
+          ],
+          "retained_source_bytes": 327808,
+          "address_convention": "Recorded addresses match every physical track; all sector payloads are present."
+        }
+      },
+      {
+        "container": "imd",
+        "sha256": "fc7d6a32dc05fa06dc70aa3c28087ec79938959bac0cf7e945da133f1ba9c6f4",
+        "source_unchanged": true,
+        "read_only_view": {
+          "kind": "recorded_parameter_region",
+          "order": "alternating",
+          "logical_track_grouping": 2,
+          "excluded_tracks": [
+            {
+              "cylinder": 40,
+              "head": 0,
+              "records": 1,
+              "bytes": 128,
+              "affected_records": 1,
+              "reason": "Outside the recorded DPB filesystem extent; original records retained"
+            }
+          ],
+          "retained_source_bytes": 327808,
+          "address_convention": "Recorded addresses match every physical track; all sector payloads are present.",
+          "linked_capture": {
+            "path": "$COLLECTION/_UNVERIFIED/8800cpm/8800cpm.td0",
+            "container": "td0",
+            "sha256": "066de30106ad23b34129438e8be063c5c42759cf312f59b6d770a8ed86490aa9",
+            "imd_sha256": "fc7d6a32dc05fa06dc70aa3c28087ec79938959bac0cf7e945da133f1ba9c6f4"
+          }
+        }
+      },
+      {
+        "container": "raw",
+        "sha256": "c69e5af4db74680ef50131baa95f684804feab5d282d1fffafd208dbc997c335",
+        "source_unchanged": true,
+        "read_only_view": {
+          "kind": "recorded_parameter_region",
+          "order": "alternating",
+          "logical_track_grouping": 2,
+          "excluded_tracks": [
+            {
+              "cylinder": 40,
+              "head": 0,
+              "records": 1,
+              "bytes": 128,
+              "affected_records": 1,
+              "reason": "Outside the recorded DPB filesystem extent; original records retained"
+            }
+          ],
+          "retained_source_bytes": 327808,
+          "address_convention": "Recorded addresses match every physical track; all sector payloads are present.",
+          "linked_capture": {
+            "path": "$COLLECTION/_UNVERIFIED/8800cpm/8800cpm.td0",
+            "container": "td0",
+            "sha256": "066de30106ad23b34129438e8be063c5c42759cf312f59b6d770a8ed86490aa9",
+            "raw_sha256": "c69e5af4db74680ef50131baa95f684804feab5d282d1fffafd208dbc997c335"
+          }
+        }
+      }
+    ],
+    "file_hashes": {
+      "00MOVCPM.COM": {
+        "bytes": 18688,
+        "sha256": "f010841eed9ec8b1ca4ea0c855dc9bca83fa829317adbfff0152549a65ecf6cc"
+      },
+      "00ASM.COM": {
+        "bytes": 8192,
+        "sha256": "ef403388a04f18d735984fe497f9fa5dbb48f114b52dab323e33e82073133c2c"
+      },
+      "00AUTO8.COM": {
+        "bytes": 768,
+        "sha256": "90984a2635ae1e415ef2a3270dd49239cfc84669eeba3a3a6fa2046969158985"
+      },
+      "00BUILD8.COM": {
+        "bytes": 2176,
+        "sha256": "cde5bc2a6e193994aa11e5345105ccbf4a4063f2ec3ca958bb612146d26ca4a3"
+      },
+      "00C8.COM": {
+        "bytes": 1152,
+        "sha256": "9e72a3c54768db0ac8d321832006c948bb27aa5563e9aa68f51051d9d651ba2c"
+      },
+      "00CNVKEY8.COM": {
+        "bytes": 896,
+        "sha256": "5a1ec809a69de93bfea0e74d049a83a85fcdfb34a8829be9486da84a45998422"
+      },
+      "00DDT.COM": {
+        "bytes": 4864,
+        "sha256": "d79890f0a637aee317a255bdac6b27215b1ad4452a1b6da822828bcba5a49ecf"
+      },
+      "00DISK8.COM": {
+        "bytes": 18176,
+        "sha256": "716053c27d1d4fef8fdd6669b66dc1ccdc50055d3da0058bb444151e82422d68"
+      },
+      "00DPARM8.COM": {
+        "bytes": 1152,
+        "sha256": "209731c3dd28657081ceb5d94e02fc5f448a1930dc118ddae91e65f27e4f5fa0"
+      },
+      "00DUMP.COM": {
+        "bytes": 512,
+        "sha256": "9a99911c0fe0aaec22fdec61b1b2b03dd012ea12d20cc17f21c6f6d9c5399fe3"
+      },
+      "00ED.COM": {
+        "bytes": 6656,
+        "sha256": "0397b96b6d48ba92a0b41cdf974bf8ad31e4d49783f1ff7eed9e701b6a8870db"
+      },
+      "00FILECOM8.COM": {
+        "bytes": 896,
+        "sha256": "39bea3de72c6168af4e749b0649f0334f9cf77e35e0e105a1f623c9bee4a5834"
+      },
+      "00FORMHD1B.COM": {
+        "bytes": 640,
+        "sha256": "ae6a90e382c794a5b37a33bd78a9880ec8e7969608a80274b86af60fc6735671"
+      },
+      "00FORMHD2B.COM": {
+        "bytes": 640,
+        "sha256": "7041aa9e3da6620fdf74232612bdf34d5339f016bed309273c310e0d4f2cbdc0"
+      },
+      "00FORMHD3B.COM": {
+        "bytes": 640,
+        "sha256": "adf7b2b597a79f15a91f6881b02030600263fbc20f9727c0b48b696370762bf2"
+      },
+      "00INSTALL8.COM": {
+        "bytes": 4352,
+        "sha256": "8a613166caad0b7e973a48297b7474974fa24c2c294a9aa5832ab30526496944"
+      },
+      "00KEY8.COM": {
+        "bytes": 8320,
+        "sha256": "ef3a71b078767d8002af605c3799ea38254d9b5a5cc921c1e9790e161372f347"
+      },
+      "00LOAD.COM": {
+        "bytes": 1792,
+        "sha256": "c885d061a5dcb3830ab1c29a13e34d3c0560cc3faf569bc55b195c0330a9cbd6"
+      },
+      "00P8.COM": {
+        "bytes": 1536,
+        "sha256": "6f95c74fd27950d57002f0a314e0352ba0f098f659d5e0162bb0cf88d5b6ea2b"
+      },
+      "00PAUSE8.COM": {
+        "bytes": 256,
+        "sha256": "b2fb65b3b67ee108480738d585f704347b3f7d892c7dbc747ec10e9903459c44"
+      },
+      "00PIP.COM": {
+        "bytes": 7424,
+        "sha256": "7f9e12a92e2bcfd814b5b680a2f7d5c2a2c50c9a5ef94a6891dcaa3527f08ec2"
+      },
+      "00REBOOT8.COM": {
+        "bytes": 128,
+        "sha256": "70dc2efdfb8fee7c19c4d90e0e3209e30dff66ca3f5003b97688e9d47a4462ce"
+      },
+      "00SETBOOT8.COM": {
+        "bytes": 128,
+        "sha256": "d8c5bc306ff21a5d46b7faf3740772f581912b16b11a1d25c4261054c466b652"
+      },
+      "00STAT.COM": {
+        "bytes": 5248,
+        "sha256": "614d0b1d66466177e5b2bf585251d53d1e24eda34ada136b4ae178ab5944dc73"
+      },
+      "00SUBMIT.COM": {
+        "bytes": 1280,
+        "sha256": "4c3fec22ebca595b03c279eb21b19aa4b2dab139741ed29172ca6fa4c43e7066"
+      },
+      "00SYSGEN.COM": {
+        "bytes": 1152,
+        "sha256": "2158a9f64a5b0b5cd30f2c94e75706b666a02766793f3ca8357eb12d2127ab9f"
+      },
+      "00TAPER8.COM": {
+        "bytes": 1536,
+        "sha256": "0395599d4c249bb1e3b939c0c859e80d0b62e46504cfdff21dabc302d5645443"
+      },
+      "00TERM8.COM": {
+        "bytes": 128,
+        "sha256": "0332779cfe5ffd8fb9af6fe1d0bb655c0972f4d161a4b37ffda392fdbe1b65ca"
+      },
+      "00TYPE8.COM": {
+        "bytes": 384,
+        "sha256": "4caab682579b2c05725e0b5b45b76925978566ec4fdffddb90a6de030ae2e19d"
+      },
+      "00VERSION8.COM": {
+        "bytes": 128,
+        "sha256": "1b7b350eb6b32d5b9b4ce8fe11226af337be1f409e6babfd283fed9a7607d603"
+      },
+      "00XSUB.COM": {
+        "bytes": 768,
+        "sha256": "817a16b595ea6de8df0dd5e808f89a49e85dea546673283d759d01e960598bed"
+      },
+      "00MP.KEY": {
+        "bytes": 256,
+        "sha256": "9629f18987623ded5506b867acfdc269178ccdf1aecc1264e58b7f3d0a1f1016"
+      },
+      "00WS.KEY": {
+        "bytes": 256,
+        "sha256": "65068516c2ac40a4a3bb9cadabe387a0b8aaed7a55a7a371d681ed5ecb300c9b"
+      },
+      "00CLOCK1B.DRV": {
+        "bytes": 640,
+        "sha256": "5f5290c7fe77e67c424a4887f48b4d1a2b0e8f269093a18aee8639c2dd86c32f"
+      },
+      "00CLOCK2B.DRV": {
+        "bytes": 384,
+        "sha256": "f895a05f87ededcc63708c97a9b7fe1ac2404d59df2cee6689cf6efcca68b5a0"
+      },
+      "00HRS232B.DRV": {
+        "bytes": 1408,
+        "sha256": "ddaca8c3065cbc631646d8e353395b07d040c6be86d8fab36daf4d54301c8fe7"
+      },
+      "00IRS232B.DRV": {
+        "bytes": 1152,
+        "sha256": "c023769c8dc6524bc663d79b57de5459a2327a584eab5d3c51c9438cb8ef4c59"
+      },
+      "00LPENB.DRV": {
+        "bytes": 256,
+        "sha256": "721ccfc00b05b7f0fa5e1682d0b7f0042655e0f98a135bb76f5174b53b5ee1bd"
+      },
+      "00PC8031B.DRV": {
+        "bytes": 512,
+        "sha256": "2b584c24ee47d2784e70ecc951171bb74b5847a510c9fc72a8991d8ada13139a"
+      },
+      "00PC8032B.DRV": {
+        "bytes": 256,
+        "sha256": "a38bd75bb8203d456365304d774276a393c22547e9189cab177882aa492fdde6"
+      },
+      "00PC80312B.DRV": {
+        "bytes": 512,
+        "sha256": "dacd605af3b901a0a3875d11dd5823c4fda8e0656d61570c5ffc38075c3883b3"
+      },
+      "00PC80322B.DRV": {
+        "bytes": 256,
+        "sha256": "db8b7b9374110b0d21657c89dc2a2f35301ac4d18f86d184a8be9547a895bcea"
+      },
+      "00PC8831B.DRV": {
+        "bytes": 1536,
+        "sha256": "f8357e1294d8bef45ea3db55586afa137ee48efac210ec6f5889b90c3c5c8b57"
+      },
+      "00PC8832B.DRV": {
+        "bytes": 256,
+        "sha256": "7aaffddbe848a0537948c8ca904d7cd38ae1ebc384bd47a0c2b12b1c506f210a"
+      },
+      "00PC8881B.DRV": {
+        "bytes": 1408,
+        "sha256": "5aa0d4cc151d92232f3ca8488c280b322af6ffd34442347a5710941e023fb193"
+      },
+      "00PC8882B.DRV": {
+        "bytes": 256,
+        "sha256": "20670e6a439f2521a173803fd5b117e25b59836d8ab25d1f04da1c28874d72d4"
+      },
+      "00PCHARD1B.DRV": {
+        "bytes": 768,
+        "sha256": "2ce7cf1a7ae04ebbdafce4c1e11acb4f4097007836cc3dbb7d5fdd561f4b42f6"
+      },
+      "00PCHARD2B.DRV": {
+        "bytes": 896,
+        "sha256": "417a2253ed1d4c5aacda9b2b22cc192bf26b036d6d431513337be8214ced00ea"
+      },
+      "00PCHARD3B.DRV": {
+        "bytes": 1024,
+        "sha256": "976a98163f6cfea1b0ce43034b4c27d7a9af6f2300486ff8465e826da41e8be9"
+      },
+      "00RAMDSK1B.DRV": {
+        "bytes": 384,
+        "sha256": "7a95c7b5e8c430ab7fefc0b75b251d19967a2ff788ae0ca44b1fe59806766d58"
+      },
+      "00RAMDSK2B.DRV": {
+        "bytes": 384,
+        "sha256": "523374b83e8a6a35e01326c2936fce674149effa4f4f5c7207b2d43c7c132061"
+      },
+      "00RAMDSK3B.DRV": {
+        "bytes": 384,
+        "sha256": "c9905d764943f53d8d93702a5dff7cff192a5b2fd539a71ecd68a6ac9ba7ea67"
+      },
+      "00RAMDSK4B.DRV": {
+        "bytes": 384,
+        "sha256": "6ace4ee1a25f2f98ef5cac141420cc03d48e23bea7597d5a96d0f892d3a193b1"
+      },
+      "00RS232B.DRV": {
+        "bytes": 896,
+        "sha256": "749455f43d43e102963af3358027df97ba71439ae8f52d4c114ae4c1cfc33a4e"
+      },
+      "00SOUNDB.DRV": {
+        "bytes": 256,
+        "sha256": "f0de5303de7a9d7ac2e135e8a0bc9f85b19669f585cb5ab4690ab5ec36ab2612"
+      },
+      "00SPL128KB.DRV": {
+        "bytes": 384,
+        "sha256": "f720278d8d41920a94d7667d1fbb5fabefbc380793cd828d41e03997a858796b"
+      },
+      "00ACTRIX.CFG": {
+        "bytes": 128,
+        "sha256": "cefb79c5d666c71a8fc1059bef12f1fe3b25e92038d2d900eb15a77bbdaaa55b"
+      },
+      "00KAYPRO2.CFG": {
+        "bytes": 128,
+        "sha256": "68882fb60e29bc878260b332d0c23abf8a2cadc7f7fcb5d3790bd8877ff43c0e"
+      },
+      "00MORROW.CFG": {
+        "bytes": 128,
+        "sha256": "c1035f859d07c293fdd1036270695742ecc652fd35e3574ac218458e793efce3"
+      },
+      "00MS5DS.CFG": {
+        "bytes": 128,
+        "sha256": "1da09b98038723e4a60dd49a5eaa8ea3836221abb15c94f1e4cfbcedd66af2de"
+      },
+      "00MS5SS.CFG": {
+        "bytes": 128,
+        "sha256": "11295ec157cb65e1eacb24cfcf734a9df59f0cb613ff0f2088fd611ea26a5e5c"
+      },
+      "00MS8DS.CFG": {
+        "bytes": 128,
+        "sha256": "b353bcdd5df7aca27e9ff31c5cd3d52b7458686bd44c22c2fc54e5191afd69c3"
+      },
+      "00MS8SS.CFG": {
+        "bytes": 128,
+        "sha256": "8fddfa13ba2676f8f99e11bc79dc93d7d5a4a3b8609ecc3835654684fc522126"
+      },
+      "00MS9DS.CFG": {
+        "bytes": 128,
+        "sha256": "76f892c6facda68b8ccb505feede1b8c8b8a00c500aa013b71cc40b65183a02e"
+      },
+      "00MS9SS.CFG": {
+        "bytes": 128,
+        "sha256": "86aeb26f9f788d02fc4e4a46b95741325d503b617fd0a709a9a6182cae9eec25"
+      },
+      "00OSBORNE2.CFG": {
+        "bytes": 128,
+        "sha256": "1fc16f1a2a0eb5790ebe6236faea62ceeb68c067a0218dc81a26c52bf23b1935"
+      },
+      "00PC9800.CFG": {
+        "bytes": 128,
+        "sha256": "1854e8bc6005e638371d64f58e3424229083828e1ef2f24b54b5ea35921f69cc"
+      },
+      "00PC8031.CFG": {
+        "bytes": 128,
+        "sha256": "1bcbe10b89e26e39eece0b13ef378ba1d367b16ea47e3b5227e7366e27b749f8"
+      },
+      "00SANYOMBC.CFG": {
+        "bytes": 128,
+        "sha256": "41030c7b158ef69907bbb3cab8ad273172c689b928ffd503958bcc1c92b8b54d"
+      },
+      "00TRS80M4.CFG": {
+        "bytes": 128,
+        "sha256": "c0a71d18225d24dbf2255052b3343dc9860146d324be2b2dbba89ab156df56eb"
+      },
+      "00TRS80MII.CFG": {
+        "bytes": 128,
+        "sha256": "857bde37ee2d9d232923bc4f5945f0d1d844d65d33ce0aa527da72635e349668"
+      },
+      "00ZEN100.CFG": {
+        "bytes": 128,
+        "sha256": "e461fc13c34130a89a7ceb5c0b4fda41ce4e29abfeb6462b0657771c76a6502e"
+      },
+      "00ZEN256.CFG": {
+        "bytes": 128,
+        "sha256": "d4b34f5b6a98df7f640c9ee8f89b0c1ab8be17598afa70f18b03aad6f71a3d3d"
+      },
+      "00DEBLOCK.ASM": {
+        "bytes": 10240,
+        "sha256": "944a49f754008af7fdad4f0def4245710e0d97671ab3d99d8d07b524d6386d4c"
+      },
+      "00DUMP.ASM": {
+        "bytes": 4224,
+        "sha256": "0ed417f983049ddc351823ed33bed6477d523331254960db21778fe035bb8495"
+      },
+      "00READ.ME": {
+        "bytes": 14208,
+        "sha256": "2552080ad267eef41e4db10e3dcff84dd9124620e086aa1a2076cd6e4284ce80"
+      }
+    },
+    "boot": {
+      "complete": true,
+      "bytes": 16384,
+      "sha256": "c4d08126631726647715f458dbb775f007e0b4e41d4440d54ca069c9d693bb0c",
+      "exported_in_containers": [
+        "td0",
+        "imd",
+        "raw"
+      ]
+    },
+    "gui_file": "00MOVCPM.COM",
+    "gui_sha256": "f010841eed9ec8b1ca4ea0c855dc9bca83fa829317adbfff0152549a65ecf6cc",
+    "gui_bytes": 18688,
+    "source": "$COLLECTION/_UNVERIFIED/8800cpm/8800cpm.td0",
+    "candidate_evidence": null,
+    "coverage": {
+      "unreliable_recorded_sectors": 0,
+      "all_file_directory_and_boot_sectors_healthy": true
+    },
+    "independent_checks": [
+      "Stock cpmtools 2.23 extraction with uppercase-only staging of directory names; original file payloads unchanged",
+      "Separate allocation/skew/final-byte reconstruction",
+      "Original-sector health coverage for directory, files and reserved bytes"
+    ],
+    "boot_execution_tested": false,
+    "stock_staging_normalized_name_bytes": 0
+  },
+  {
+    "name": "zobx-ssd",
+    "format": "heassdd8",
+    "files": 9,
+    "effective_definition": "diskdef heassdd8\n  seclen 512\n  tracks 77\n  sectrk 16\n  blocksize 2048\n  maxdir 128\n  skew 0\n  boottrk 2\n  os 2.2\n# DENSITY MFM ,LOW \nend\n",
+    "effective_geometry": {
+      "v": 1,
+      "ok": true,
+      "sector_size": 512,
+      "tracks": 77,
+      "sectors_per_track": 16,
+      "offset": 0,
+      "block_size": 2048,
+      "directory_entries": 128,
+      "directory_blocks": 2,
+      "boot_sectors": 32,
+      "extent_factor": 1,
+      "skew": 0,
+      "os_flags": 1,
+      "libdsk_format": "",
+      "cpm_plus": false,
+      "skew_table": []
+    },
+    "sources": [
+      {
+        "container": "td0",
+        "sha256": "481f50984cc476e28ef78a3465e573ea6e1db4a797e38f9779ba1babd80fae49",
+        "source_unchanged": true,
+        "read_only_view": {
+          "kind": "recorded_parameter_region",
+          "order": "alternating",
+          "logical_track_grouping": 1,
+          "excluded_tracks": [
+            {
+              "cylinder": 77,
+              "head": 0,
+              "records": 26,
+              "bytes": 3328,
+              "affected_records": 1,
+              "reason": "Outside the recorded DPB filesystem extent; original records retained"
+            },
+            {
+              "cylinder": 78,
+              "head": 0,
+              "records": 26,
+              "bytes": 3328,
+              "affected_records": 1,
+              "reason": "Outside the recorded DPB filesystem extent; original records retained"
+            },
+            {
+              "cylinder": 79,
+              "head": 0,
+              "records": 26,
+              "bytes": 3328,
+              "affected_records": 1,
+              "reason": "Outside the recorded DPB filesystem extent; original records retained"
+            }
+          ],
+          "retained_source_bytes": 640768,
+          "address_convention": "Recorded addresses match every physical track; all sector payloads are present."
+        }
+      },
+      {
+        "container": "imd",
+        "sha256": "0748cb2d929cce4543bb382facb937ad4ab2d41e06b005d819d558dc7d25a3d3",
+        "source_unchanged": true,
+        "read_only_view": {
+          "kind": "recorded_parameter_region",
+          "order": "alternating",
+          "logical_track_grouping": 1,
+          "excluded_tracks": [
+            {
+              "cylinder": 77,
+              "head": 0,
+              "records": 26,
+              "bytes": 3328,
+              "affected_records": 1,
+              "reason": "Outside the recorded DPB filesystem extent; original records retained"
+            },
+            {
+              "cylinder": 78,
+              "head": 0,
+              "records": 26,
+              "bytes": 3328,
+              "affected_records": 1,
+              "reason": "Outside the recorded DPB filesystem extent; original records retained"
+            },
+            {
+              "cylinder": 79,
+              "head": 0,
+              "records": 26,
+              "bytes": 3328,
+              "affected_records": 1,
+              "reason": "Outside the recorded DPB filesystem extent; original records retained"
+            }
+          ],
+          "retained_source_bytes": 640768,
+          "address_convention": "Recorded addresses match every physical track; all sector payloads are present.",
+          "linked_capture": {
+            "path": "$COLLECTION/_UNVERIFIED/zobx-ssd/zobx-ssd.td0",
+            "container": "td0",
+            "sha256": "481f50984cc476e28ef78a3465e573ea6e1db4a797e38f9779ba1babd80fae49",
+            "imd_sha256": "0748cb2d929cce4543bb382facb937ad4ab2d41e06b005d819d558dc7d25a3d3"
+          }
+        }
+      },
+      {
+        "container": "raw",
+        "sha256": "ae088b024094340cac7f3a8ff1c118985f1d7f11a59a96de3670acd4d6d1e0b7",
+        "source_unchanged": true,
+        "read_only_view": {
+          "kind": "recorded_parameter_region",
+          "order": "alternating",
+          "logical_track_grouping": 1,
+          "excluded_tracks": [
+            {
+              "cylinder": 77,
+              "head": 0,
+              "records": 26,
+              "bytes": 3328,
+              "affected_records": 1,
+              "reason": "Outside the recorded DPB filesystem extent; original records retained"
+            },
+            {
+              "cylinder": 78,
+              "head": 0,
+              "records": 26,
+              "bytes": 3328,
+              "affected_records": 1,
+              "reason": "Outside the recorded DPB filesystem extent; original records retained"
+            },
+            {
+              "cylinder": 79,
+              "head": 0,
+              "records": 26,
+              "bytes": 3328,
+              "affected_records": 1,
+              "reason": "Outside the recorded DPB filesystem extent; original records retained"
+            }
+          ],
+          "retained_source_bytes": 640768,
+          "address_convention": "Recorded addresses match every physical track; all sector payloads are present.",
+          "linked_capture": {
+            "path": "$COLLECTION/_UNVERIFIED/zobx-ssd/zobx-ssd.td0",
+            "container": "td0",
+            "sha256": "481f50984cc476e28ef78a3465e573ea6e1db4a797e38f9779ba1babd80fae49",
+            "raw_sha256": "ae088b024094340cac7f3a8ff1c118985f1d7f11a59a96de3670acd4d6d1e0b7"
+          }
+        }
+      }
+    ],
+    "file_hashes": {
+      "00D.COM": {
+        "bytes": 3072,
+        "sha256": "2c499b38282fed3635b2ff9b0077e7f002cee798b9b2a470424114b8c18890dc"
+      },
+      "00PIP.COM": {
+        "bytes": 7424,
+        "sha256": "7f9e12a92e2bcfd814b5b680a2f7d5c2a2c50c9a5ef94a6891dcaa3527f08ec2"
+      },
+      "00IDAHH": {
+        "bytes": 18944,
+        "sha256": "4f8908026042786bbe54d682652a5bfa844166fae74ac62b9005d85dfdf3c99b"
+      },
+      "00IDFACT.BAK": {
+        "bytes": 4096,
+        "sha256": "ab2f463b99ba8fb902bcffe83b1497930242a7305b02a385026ae947b018f95e"
+      },
+      "00IDENT1": {
+        "bytes": 7296,
+        "sha256": "e208dcb1ca71431a1ea731c7fc486946b485062bee34a913bb9ac53185597414"
+      },
+      "00IDENT2": {
+        "bytes": 2560,
+        "sha256": "df0e6a3cb91ebe9e9ca623de3cac77cdf85f2cb0720d27bad18dd35efe21c7f1"
+      },
+      "00IDFACT": {
+        "bytes": 6912,
+        "sha256": "f07013fb9a19bb9f7f7da1aad4dd7819cb0f267cc2cc7055fee5cd56ad574cfb"
+      },
+      "00IDENT": {
+        "bytes": 15872,
+        "sha256": "4090d6399fcae3c6682c1683d5d66a1ed370b17551af1a2407e00d64fd3806e9"
+      },
+      "00IDAHHAS": {
+        "bytes": 3072,
+        "sha256": "ebef21445a6b1c09fbffc889e0aa99ac158013419fb35bba1dc527f94292f556"
+      }
+    },
+    "boot": {
+      "complete": true,
+      "bytes": 16384,
+      "sha256": "abc59725ee88f663a21683e5d6de3d4fe725d783fb772e6a2686d0bdc03a2212",
+      "exported_in_containers": [
+        "td0",
+        "imd",
+        "raw"
+      ]
+    },
+    "gui_file": "00IDAHH",
+    "gui_sha256": "4f8908026042786bbe54d682652a5bfa844166fae74ac62b9005d85dfdf3c99b",
+    "gui_bytes": 18944,
+    "source": "$COLLECTION/_UNVERIFIED/zobx-ssd/zobx-ssd.td0",
+    "candidate_evidence": null,
+    "coverage": {
+      "unreliable_recorded_sectors": 0,
+      "all_file_directory_and_boot_sectors_healthy": true
+    },
+    "independent_checks": [
+      "Stock cpmtools 2.23 extraction with uppercase-only staging of directory names; original file payloads unchanged",
+      "Separate allocation/skew/final-byte reconstruction",
+      "Original-sector health coverage for directory, files and reserved bytes"
+    ],
+    "boot_execution_tested": false,
+    "stock_staging_normalized_name_bytes": 0
+  },
+  {
+    "name": "100-word",
+    "format": "HP25",
+    "files": 32,
+    "effective_definition": "diskdef HP25\n# Also byte-qualified on Maslin HP 100-series (120/125) captures, December 2026.\n# Observed capture: 40 cylinders, 2 heads; C0..34 use 16 x 256-byte sectors,\n# C35..39 use 9 x 512-byte sectors. Recorded DPB bounds the filesystem to\n# 66 physical tracks (C0..32), alternating heads, ascending IDs 0..15.\n# All extra records are retained; Workbench uses a private read-only region.\n# No machine-specific LibDsk preset independently verified for these captures.\n  seclen 256\n  tracks 66\n  sectrk 16\n  blocksize 1024\n  maxdir 128\n  skew 0\n  boottrk 3\n  os 2.2\nend\n",
+    "effective_geometry": {
+      "v": 1,
+      "ok": true,
+      "sector_size": 256,
+      "tracks": 66,
+      "sectors_per_track": 16,
+      "offset": 0,
+      "block_size": 1024,
+      "directory_entries": 128,
+      "directory_blocks": 4,
+      "boot_sectors": 48,
+      "extent_factor": 1,
+      "skew": 0,
+      "os_flags": 1,
+      "libdsk_format": "",
+      "cpm_plus": false,
+      "skew_table": []
+    },
+    "sources": [
+      {
+        "container": "td0",
+        "sha256": "83cfdb1d5b83c7130058558c52921a8478146fd7a45a9bba0a588a53f8120d60",
+        "source_unchanged": true,
+        "read_only_view": {
+          "kind": "recorded_parameter_region",
+          "order": "alternating",
+          "logical_track_grouping": 1,
+          "excluded_tracks": [
+            {
+              "cylinder": 33,
+              "head": 0,
+              "records": 16,
+              "bytes": 4096,
+              "affected_records": 0,
+              "reason": "Outside the recorded DPB filesystem extent; original records retained"
+            },
+            {
+              "cylinder": 33,
+              "head": 1,
+              "records": 16,
+              "bytes": 4096,
+              "affected_records": 0,
+              "reason": "Outside the recorded DPB filesystem extent; original records retained"
+            },
+            {
+              "cylinder": 34,
+              "head": 0,
+              "records": 16,
+              "bytes": 4096,
+              "affected_records": 0,
+              "reason": "Outside the recorded DPB filesystem extent; original records retained"
+            },
+            {
+              "cylinder": 34,
+              "head": 1,
+              "records": 16,
+              "bytes": 4096,
+              "affected_records": 0,
+              "reason": "Outside the recorded DPB filesystem extent; original records retained"
+            },
+            {
+              "cylinder": 35,
+              "head": 0,
+              "records": 9,
+              "bytes": 4608,
+              "affected_records": 0,
+              "reason": "Outside the recorded DPB filesystem extent; original records retained"
+            },
+            {
+              "cylinder": 35,
+              "head": 1,
+              "records": 9,
+              "bytes": 4608,
+              "affected_records": 0,
+              "reason": "Outside the recorded DPB filesystem extent; original records retained"
+            },
+            {
+              "cylinder": 36,
+              "head": 0,
+              "records": 9,
+              "bytes": 4608,
+              "affected_records": 0,
+              "reason": "Outside the recorded DPB filesystem extent; original records retained"
+            },
+            {
+              "cylinder": 36,
+              "head": 1,
+              "records": 9,
+              "bytes": 4608,
+              "affected_records": 0,
+              "reason": "Outside the recorded DPB filesystem extent; original records retained"
+            },
+            {
+              "cylinder": 37,
+              "head": 0,
+              "records": 9,
+              "bytes": 4608,
+              "affected_records": 0,
+              "reason": "Outside the recorded DPB filesystem extent; original records retained"
+            },
+            {
+              "cylinder": 37,
+              "head": 1,
+              "records": 9,
+              "bytes": 4608,
+              "affected_records": 0,
+              "reason": "Outside the recorded DPB filesystem extent; original records retained"
+            },
+            {
+              "cylinder": 38,
+              "head": 0,
+              "records": 9,
+              "bytes": 4608,
+              "affected_records": 0,
+              "reason": "Outside the recorded DPB filesystem extent; original records retained"
+            },
+            {
+              "cylinder": 38,
+              "head": 1,
+              "records": 9,
+              "bytes": 4608,
+              "affected_records": 0,
+              "reason": "Outside the recorded DPB filesystem extent; original records retained"
+            },
+            {
+              "cylinder": 39,
+              "head": 0,
+              "records": 9,
+              "bytes": 4608,
+              "affected_records": 1,
+              "reason": "Outside the recorded DPB filesystem extent; original records retained"
+            },
+            {
+              "cylinder": 39,
+              "head": 1,
+              "records": 9,
+              "bytes": 4608,
+              "affected_records": 0,
+              "reason": "Outside the recorded DPB filesystem extent; original records retained"
+            }
+          ],
+          "retained_source_bytes": 332800,
+          "address_convention": "Recorded addresses match every physical track; all sector payloads are present."
+        }
+      },
+      {
+        "container": "imd",
+        "sha256": "751e686733de8a164b5978f498c436a3f85f834e427e1d2507035eb5fc091463",
+        "source_unchanged": true,
+        "read_only_view": {
+          "kind": "recorded_parameter_region",
+          "order": "alternating",
+          "logical_track_grouping": 1,
+          "excluded_tracks": [
+            {
+              "cylinder": 33,
+              "head": 0,
+              "records": 16,
+              "bytes": 4096,
+              "affected_records": 0,
+              "reason": "Outside the recorded DPB filesystem extent; original records retained"
+            },
+            {
+              "cylinder": 33,
+              "head": 1,
+              "records": 16,
+              "bytes": 4096,
+              "affected_records": 0,
+              "reason": "Outside the recorded DPB filesystem extent; original records retained"
+            },
+            {
+              "cylinder": 34,
+              "head": 0,
+              "records": 16,
+              "bytes": 4096,
+              "affected_records": 0,
+              "reason": "Outside the recorded DPB filesystem extent; original records retained"
+            },
+            {
+              "cylinder": 34,
+              "head": 1,
+              "records": 16,
+              "bytes": 4096,
+              "affected_records": 0,
+              "reason": "Outside the recorded DPB filesystem extent; original records retained"
+            },
+            {
+              "cylinder": 35,
+              "head": 0,
+              "records": 9,
+              "bytes": 4608,
+              "affected_records": 0,
+              "reason": "Outside the recorded DPB filesystem extent; original records retained"
+            },
+            {
+              "cylinder": 35,
+              "head": 1,
+              "records": 9,
+              "bytes": 4608,
+              "affected_records": 0,
+              "reason": "Outside the recorded DPB filesystem extent; original records retained"
+            },
+            {
+              "cylinder": 36,
+              "head": 0,
+              "records": 9,
+              "bytes": 4608,
+              "affected_records": 0,
+              "reason": "Outside the recorded DPB filesystem extent; original records retained"
+            },
+            {
+              "cylinder": 36,
+              "head": 1,
+              "records": 9,
+              "bytes": 4608,
+              "affected_records": 0,
+              "reason": "Outside the recorded DPB filesystem extent; original records retained"
+            },
+            {
+              "cylinder": 37,
+              "head": 0,
+              "records": 9,
+              "bytes": 4608,
+              "affected_records": 0,
+              "reason": "Outside the recorded DPB filesystem extent; original records retained"
+            },
+            {
+              "cylinder": 37,
+              "head": 1,
+              "records": 9,
+              "bytes": 4608,
+              "affected_records": 0,
+              "reason": "Outside the recorded DPB filesystem extent; original records retained"
+            },
+            {
+              "cylinder": 38,
+              "head": 0,
+              "records": 9,
+              "bytes": 4608,
+              "affected_records": 0,
+              "reason": "Outside the recorded DPB filesystem extent; original records retained"
+            },
+            {
+              "cylinder": 38,
+              "head": 1,
+              "records": 9,
+              "bytes": 4608,
+              "affected_records": 0,
+              "reason": "Outside the recorded DPB filesystem extent; original records retained"
+            },
+            {
+              "cylinder": 39,
+              "head": 0,
+              "records": 9,
+              "bytes": 4608,
+              "affected_records": 1,
+              "reason": "Outside the recorded DPB filesystem extent; original records retained"
+            },
+            {
+              "cylinder": 39,
+              "head": 1,
+              "records": 9,
+              "bytes": 4608,
+              "affected_records": 0,
+              "reason": "Outside the recorded DPB filesystem extent; original records retained"
+            }
+          ],
+          "retained_source_bytes": 332800,
+          "address_convention": "Recorded addresses match every physical track; all sector payloads are present.",
+          "linked_capture": {
+            "path": "$COLLECTION/_UNVERIFIED/100-word/100-word.td0",
+            "container": "td0",
+            "sha256": "83cfdb1d5b83c7130058558c52921a8478146fd7a45a9bba0a588a53f8120d60",
+            "imd_sha256": "751e686733de8a164b5978f498c436a3f85f834e427e1d2507035eb5fc091463"
+          }
+        }
+      },
+      {
+        "container": "raw",
+        "sha256": "b59d6d07ed2e6109a95a69fb7afeb3a6f9b17cb1832ee610c21367b4d57ede44",
+        "source_unchanged": true,
+        "read_only_view": {
+          "kind": "recorded_parameter_region",
+          "order": "alternating",
+          "logical_track_grouping": 1,
+          "excluded_tracks": [
+            {
+              "cylinder": 33,
+              "head": 0,
+              "records": 16,
+              "bytes": 4096,
+              "affected_records": 0,
+              "reason": "Outside the recorded DPB filesystem extent; original records retained"
+            },
+            {
+              "cylinder": 33,
+              "head": 1,
+              "records": 16,
+              "bytes": 4096,
+              "affected_records": 0,
+              "reason": "Outside the recorded DPB filesystem extent; original records retained"
+            },
+            {
+              "cylinder": 34,
+              "head": 0,
+              "records": 16,
+              "bytes": 4096,
+              "affected_records": 0,
+              "reason": "Outside the recorded DPB filesystem extent; original records retained"
+            },
+            {
+              "cylinder": 34,
+              "head": 1,
+              "records": 16,
+              "bytes": 4096,
+              "affected_records": 0,
+              "reason": "Outside the recorded DPB filesystem extent; original records retained"
+            },
+            {
+              "cylinder": 35,
+              "head": 0,
+              "records": 9,
+              "bytes": 4608,
+              "affected_records": 0,
+              "reason": "Outside the recorded DPB filesystem extent; original records retained"
+            },
+            {
+              "cylinder": 35,
+              "head": 1,
+              "records": 9,
+              "bytes": 4608,
+              "affected_records": 0,
+              "reason": "Outside the recorded DPB filesystem extent; original records retained"
+            },
+            {
+              "cylinder": 36,
+              "head": 0,
+              "records": 9,
+              "bytes": 4608,
+              "affected_records": 0,
+              "reason": "Outside the recorded DPB filesystem extent; original records retained"
+            },
+            {
+              "cylinder": 36,
+              "head": 1,
+              "records": 9,
+              "bytes": 4608,
+              "affected_records": 0,
+              "reason": "Outside the recorded DPB filesystem extent; original records retained"
+            },
+            {
+              "cylinder": 37,
+              "head": 0,
+              "records": 9,
+              "bytes": 4608,
+              "affected_records": 0,
+              "reason": "Outside the recorded DPB filesystem extent; original records retained"
+            },
+            {
+              "cylinder": 37,
+              "head": 1,
+              "records": 9,
+              "bytes": 4608,
+              "affected_records": 0,
+              "reason": "Outside the recorded DPB filesystem extent; original records retained"
+            },
+            {
+              "cylinder": 38,
+              "head": 0,
+              "records": 9,
+              "bytes": 4608,
+              "affected_records": 0,
+              "reason": "Outside the recorded DPB filesystem extent; original records retained"
+            },
+            {
+              "cylinder": 38,
+              "head": 1,
+              "records": 9,
+              "bytes": 4608,
+              "affected_records": 0,
+              "reason": "Outside the recorded DPB filesystem extent; original records retained"
+            },
+            {
+              "cylinder": 39,
+              "head": 0,
+              "records": 9,
+              "bytes": 4608,
+              "affected_records": 1,
+              "reason": "Outside the recorded DPB filesystem extent; original records retained"
+            },
+            {
+              "cylinder": 39,
+              "head": 1,
+              "records": 9,
+              "bytes": 4608,
+              "affected_records": 0,
+              "reason": "Outside the recorded DPB filesystem extent; original records retained"
+            }
+          ],
+          "retained_source_bytes": 332800,
+          "address_convention": "Recorded addresses match every physical track; all sector payloads are present.",
+          "linked_capture": {
+            "path": "$COLLECTION/_UNVERIFIED/100-word/100-word.td0",
+            "container": "td0",
+            "sha256": "83cfdb1d5b83c7130058558c52921a8478146fd7a45a9bba0a588a53f8120d60",
+            "raw_sha256": "b59d6d07ed2e6109a95a69fb7afeb3a6f9b17cb1832ee610c21367b4d57ede44"
+          }
+        }
+      }
+    ],
+    "file_hashes": {
+      "00BATCH.WPM": {
+        "bytes": 1408,
+        "sha256": "0540e5533f1f0f422a5b72cb9f89a28743349fc5aba4707ba495a7981da3632e"
+      },
+      "00WORD125.COM": {
+        "bytes": 26624,
+        "sha256": "e298815fa4161fa878a01fcd1be05b98d1b0a2d30ce7704ad9854f88124f4853"
+      },
+      "002601A.TAB": {
+        "bytes": 2048,
+        "sha256": "18827d8baf418c49ff3f4fda86b1a52333de7344a4a4dcbe2ca988fc6ff1a4ab"
+      },
+      "00BOILER.LET": {
+        "bytes": 128,
+        "sha256": "20fd1926693fefda88a47971bdebc24443ea24d46591d75c337bc07a3385b729"
+      },
+      "00THEMEPS.TAB": {
+        "bytes": 896,
+        "sha256": "9b782062efe2bfcced14ac6d642527365fe68dcc934c9eae4ad32927405af3d3"
+      },
+      "00SPACE.TAB": {
+        "bytes": 896,
+        "sha256": "8c3d8172d8c4f7d6d9bc2662eaf1125e1524754ca19fc38d23c219b502b93ab0"
+      },
+      "002CPRNT.WPM": {
+        "bytes": 4480,
+        "sha256": "4a0ea470abb1309b07333abdd13c06cd935a9162bb3da7f34d3ee6eebda988bc"
+      },
+      "002631B.TAB": {
+        "bytes": 2688,
+        "sha256": "2f04da027ff417b83e7f2eddb135b106f0bc95fdd3fe561e3e9efcf8f629236f"
+      },
+      "00FORM.1": {
+        "bytes": 768,
+        "sha256": "3fe84aa44e5c1b8677ff82e66eb6a7b8ede0ca368b5334ff70bd3f6dc274dfac"
+      },
+      "00DISC.HEP": {
+        "bytes": 3072,
+        "sha256": "c692313be9cec41ae47c0b57562f25c314a2287a2d718536d2e7c0befef3c61e"
+      },
+      "002601A.HEP": {
+        "bytes": 4480,
+        "sha256": "528fc564ce61b38b757f9e780cad45fa079562b295c2e00edd402bedfd56cdd3"
+      },
+      "00ALPHA.WPM": {
+        "bytes": 3072,
+        "sha256": "c3cd193204acbc73f16f5b32e87cc58fc411093d5481ba9c75cebf8ef77bfcd5"
+      },
+      "00LETTER": {
+        "bytes": 512,
+        "sha256": "c45170a4dccd4749e644ad20d127c2201c30c2218cfb46c9c9fb635ebf2e7d74"
+      },
+      "00COMMAND.HEP": {
+        "bytes": 18048,
+        "sha256": "6603d0dc607f89ef193fd1be8a7a37ed7dea2706072d80b8f1da549a775d3553"
+      },
+      "00BOLDPS.TAB": {
+        "bytes": 896,
+        "sha256": "bfc58b38fccbf408a5de2d5ec883672969679028320e1b645ef69c7168d95420"
+      },
+      "00LINENB.WPM": {
+        "bytes": 3584,
+        "sha256": "29b3cd3b82c245de96a6e2731149c7dd1d78fe71cf053781eb1a0bc959f32aea"
+      },
+      "00PRINT.HEP": {
+        "bytes": 4096,
+        "sha256": "2236a4c147efcd3641cf2e1bfe1fd516128df66661b800e43e4df0323fb35e52"
+      },
+      "00BOILER.WPM": {
+        "bytes": 2432,
+        "sha256": "feb0c4f833ccf1088a5724162aff9727e45e42f233dc8afe6ef221f392cbbf67"
+      },
+      "00HE.HEP": {
+        "bytes": 2560,
+        "sha256": "44a117da58e19d287b4a6a9d7afb2fea52ed7cf75fd68c444534df3e68fb2839"
+      },
+      "002631B.HEP": {
+        "bytes": 1792,
+        "sha256": "2b1bed872efdf3a15f3ee8ec8cced3fbfde7925e6c53e6211e5528a39673cced"
+      },
+      "00EDIT.HEP": {
+        "bytes": 4096,
+        "sha256": "756e2c59d1fef9766f7a83f22b500a6be274af76428c9ef70afc2830bdbbd3ee"
+      },
+      "00CF.1": {
+        "bytes": 384,
+        "sha256": "f82f9ecf729c109a192f7df29782fefdc5d5f1dbefa7e655dc64a0be0dd8e117"
+      },
+      "00MMERGE.WPM": {
+        "bytes": 2816,
+        "sha256": "f6ba8ae7c1fa87bebb3555cba400b9f8183177eb964a7e81d0c48ad260531829"
+      },
+      "00QF.DEM": {
+        "bytes": 1024,
+        "sha256": "221d786883edf4bfa2b4754f4b018d4f76cbe62a89a448a4d195be20906199cd"
+      },
+      "00FORMAT.HEP": {
+        "bytes": 4096,
+        "sha256": "ccb3634c84a13c9098c5905797b686de19ee966d7670d8ed1faded9d66d3d495"
+      },
+      "00ZIPSORT.WPM": {
+        "bytes": 1664,
+        "sha256": "5d98dcc60d2d277e3e360e19611dd1bf2be8f09e24f3c4e57d7d85eee91303d4"
+      },
+      "00INSTALL.WPM": {
+        "bytes": 1920,
+        "sha256": "71a62ff303465e4fe31197f91fe53cccd28233c5cad41c40c70e0c07a1871348"
+      },
+      "00BOILER.1": {
+        "bytes": 640,
+        "sha256": "ddadc3309d34b7681475319857984c9d091d54a29af5ac2fadf5fa2c25ecf34e"
+      },
+      "00FORMS.WPM": {
+        "bytes": 1664,
+        "sha256": "b40db1a6842666e0a1a8cfdb0efe9339c8d4a087798a85faf80b766607030d9d"
+      },
+      "00CUESORT.WPM": {
+        "bytes": 3328,
+        "sha256": "86fef0769b5894f9630f630879fdf5cf3d51d2c5dcdc6988ada9134914e1d502"
+      },
+      "00WELCOME.COM": {
+        "bytes": 8832,
+        "sha256": "a3c818759658a70cc32260ab8ea21c3ae7db602f4b9ddc7ba6d40106c1e5a861"
+      },
+      "00WELCOME.TBL": {
+        "bytes": 384,
+        "sha256": "4ced98c838bf121deab6a5e23aa3343fb3c1675205f8c1b2df2d4a478ea841aa"
+      }
+    },
+    "boot": {
+      "complete": true,
+      "bytes": 12288,
+      "sha256": "4bc22e0250166bb248afdef39ba51f53f4f57a21156517388488d17f7a9e2e06",
+      "exported_in_containers": [
+        "td0",
+        "imd",
+        "raw"
+      ]
+    },
+    "gui_file": "00WORD125.COM",
+    "gui_sha256": "e298815fa4161fa878a01fcd1be05b98d1b0a2d30ce7704ad9854f88124f4853",
+    "gui_bytes": 26624,
+    "source": "$COLLECTION/_UNVERIFIED/100-word/100-word.td0",
+    "candidate_evidence": null,
+    "coverage": {
+      "unreliable_recorded_sectors": 0,
+      "all_file_directory_and_boot_sectors_healthy": true
+    },
+    "independent_checks": [
+      "Stock cpmtools 2.23 extraction with uppercase-only staging of directory names; original file payloads unchanged",
+      "Separate allocation/skew/final-byte reconstruction",
+      "Original-sector health coverage for directory, files and reserved bytes"
+    ],
+    "boot_execution_tested": false,
+    "stock_staging_normalized_name_bytes": 18
+  },
+  {
+    "name": "k4836768",
+    "format": "kpiv",
+    "files": 24,
+    "effective_definition": "diskdef kpiv\n# Qualified kpivdsdd capture: 40 cylinders, 2 heads, 10 x 512-byte sectors/track.\n# Recorded IDs: head 0 uses 0..9, head 1 uses 10..19; both record ID head 0.\n# Observed IMD mode: MFM, 250 kbps. Tested logical order: SIDES_ALT.\n# Workbench qualifies this address convention as a read-only filesystem view.\n  seclen 512\n  tracks 80\n  sectrk 10\n  blocksize 2048\n  maxdir 64\n  dirblks 2\n  skew 0\n  boottrk 1\n  os 2.2\nend\n",
+    "effective_geometry": {
+      "v": 1,
+      "ok": true,
+      "sector_size": 512,
+      "tracks": 80,
+      "sectors_per_track": 10,
+      "offset": 0,
+      "block_size": 2048,
+      "directory_entries": 64,
+      "directory_blocks": 2,
+      "boot_sectors": 10,
+      "extent_factor": 2,
+      "skew": 0,
+      "os_flags": 1,
+      "libdsk_format": "",
+      "cpm_plus": false,
+      "skew_table": []
+    },
+    "sources": [
+      {
+        "container": "td0",
+        "sha256": "0c5e167dc20e5f74e582e589739f093edf0d740b9f5963a530a9a031dfda4ad7",
+        "source_unchanged": true,
+        "read_only_view": {
+          "kind": "recorded_terminal_samples",
+          "order": "alternating",
+          "logical_track_grouping": 1,
+          "excluded_tracks": [
+            {
+              "cylinder": 40,
+              "head": 0,
+              "records": 1,
+              "bytes": 128,
+              "affected_records": 1,
+              "reason": "Short erroneous terminal read outside the complete catalogue-sized filesystem; original retained"
+            }
+          ],
+          "retained_source_bytes": 409728,
+          "address_convention": "Consistent recorded head convention; original address labels retained."
+        }
+      },
+      {
+        "container": "imd",
+        "sha256": "d6a8226bb2bc64b4970dab0804db8b05edf44985aa432028bb19f48f647713d9",
+        "source_unchanged": true,
+        "read_only_view": {
+          "kind": "recorded_terminal_samples",
+          "order": "alternating",
+          "logical_track_grouping": 1,
+          "excluded_tracks": [
+            {
+              "cylinder": 40,
+              "head": 0,
+              "records": 1,
+              "bytes": 128,
+              "affected_records": 1,
+              "reason": "Short erroneous terminal read outside the complete catalogue-sized filesystem; original retained"
+            }
+          ],
+          "retained_source_bytes": 409728,
+          "address_convention": "Consistent recorded head convention; original address labels retained."
+        }
+      },
+      {
+        "container": "raw",
+        "sha256": "af452ddf70eb1264c68a726458345096810ede31eb77c0a46c05d5c300074880",
+        "source_unchanged": true,
+        "read_only_view": {
+          "kind": "recorded_terminal_samples",
+          "order": "alternating",
+          "logical_track_grouping": 1,
+          "excluded_tracks": [
+            {
+              "cylinder": 40,
+              "head": 0,
+              "records": 1,
+              "bytes": 128,
+              "affected_records": 1,
+              "reason": "Short erroneous terminal read outside the complete catalogue-sized filesystem; original retained"
+            }
+          ],
+          "retained_source_bytes": 409728,
+          "address_convention": "Consistent recorded head convention; original address labels retained.",
+          "linked_capture": {
+            "path": "$COLLECTION/_UNVERIFIED/k4836768/k4836768.td0",
+            "container": "td0",
+            "sha256": "0c5e167dc20e5f74e582e589739f093edf0d740b9f5963a530a9a031dfda4ad7",
+            "raw_sha256": "af452ddf70eb1264c68a726458345096810ede31eb77c0a46c05d5c300074880"
+          }
+        }
+      }
+    ],
+    "file_hashes": {
+      "00MOVCPM.COM": {
+        "bytes": 9728,
+        "sha256": "e68b3e4d9fbc86f7769bf77b287443a1dc0dfa176c85a121705bcbc52c00bac3"
+      },
+      "00PIP.COM": {
+        "bytes": 7424,
+        "sha256": "f3084c67365b60bb48bb4a2e7f3a5a6067908a48a0c00b5b79b0cc34e2984e66"
+      },
+      "00SUBMIT.COM": {
+        "bytes": 1280,
+        "sha256": "e466b44f7ba5313eabd9b574e647c0fe85e953b0f24aa7214afa494ccea5e618"
+      },
+      "00XSUB.COM": {
+        "bytes": 768,
+        "sha256": "817a16b595ea6de8df0dd5e808f89a49e85dea546673283d759d01e960598bed"
+      },
+      "00ED.COM": {
+        "bytes": 6656,
+        "sha256": "0397b96b6d48ba92a0b41cdf974bf8ad31e4d49783f1ff7eed9e701b6a8870db"
+      },
+      "00ASM.COM": {
+        "bytes": 8192,
+        "sha256": "1ee7db36b127de3182d70b897a568f5dafd461cbd21ef25c48900d8a7b7c011b"
+      },
+      "00DDT.COM": {
+        "bytes": 4864,
+        "sha256": "d79890f0a637aee317a255bdac6b27215b1ad4452a1b6da822828bcba5a49ecf"
+      },
+      "00STAT.COM": {
+        "bytes": 5248,
+        "sha256": "614d0b1d66466177e5b2bf585251d53d1e24eda34ada136b4ae178ab5944dc73"
+      },
+      "00SYSGEN.COM": {
+        "bytes": 1024,
+        "sha256": "7836f71963baab1b5b86063afcbdd5320af5462839ed81aee0d0c23a1e02387a"
+      },
+      "00DUMP.ASM": {
+        "bytes": 4224,
+        "sha256": "0ed417f983049ddc351823ed33bed6477d523331254960db21778fe035bb8495"
+      },
+      "00COPY.COM": {
+        "bytes": 7680,
+        "sha256": "96bd746538dfd1231d685b7304809cd7cc619f1926d8a27ea8252bd6979864c6"
+      },
+      "00SSCOPY.COM": {
+        "bytes": 7680,
+        "sha256": "aedb2ea4b28c9e02238d3156d85df6ee17c448b6c0935bb0eb499aeb719713dd"
+      },
+      "00TERM.COM": {
+        "bytes": 768,
+        "sha256": "6eda877f70e5914dedc0c4fa2e2a2b0232c63bf3cdbdcd33bc9a288a98698eb1"
+      },
+      "00SBASIC.COM": {
+        "bytes": 26112,
+        "sha256": "6c96eb0501fb530bba645a694043258e56e734d40e40420082ce61d70ab5f244"
+      },
+      "00OVERLAYB.COM": {
+        "bytes": 6912,
+        "sha256": "f4a2bb9ff2af553c8a67985be437ffe6b464041fc16f32822d2c008c2f9021fa"
+      },
+      "00BASICLIB.REL": {
+        "bytes": 41472,
+        "sha256": "46c1a502ea18dc5c715cba875aa240e79598e1de5d7284d3e39187f5b633ce97"
+      },
+      "00USERLIB.REL": {
+        "bytes": 768,
+        "sha256": "fd02e433d6026e5c4f69d678c2c89dcf55800015b453e37cb3e81083a3d917b0"
+      },
+      "00FAC.BAS": {
+        "bytes": 256,
+        "sha256": "75332392d87d1a3ad7cad56f10589143e9b003021a3e60294f13b9211fdac3f3"
+      },
+      "00XAMN.BAS": {
+        "bytes": 19712,
+        "sha256": "1b0c4c0305996064fb62c23daa1f3fd358a1e4bea05cd0ae9f289e0923657565"
+      },
+      "00DPLAY.BAS": {
+        "bytes": 512,
+        "sha256": "7b2122d1b01490467e9fa668ca09cb97554fba784a25d9acb9835b169625a620"
+      },
+      "00CONFIG.COM": {
+        "bytes": 11392,
+        "sha256": "7011bd070bf36ae59ad7fc3d060e601d8e70619568542196d2c8a57225a4eb0f"
+      },
+      "00LOAD.COM": {
+        "bytes": 1792,
+        "sha256": "c885d061a5dcb3830ab1c29a13e34d3c0560cc3faf569bc55b195c0330a9cbd6"
+      },
+      "00DUMP.COM": {
+        "bytes": 512,
+        "sha256": "9a99911c0fe0aaec22fdec61b1b2b03dd012ea12d20cc17f21c6f6d9c5399fe3"
+      },
+      "00BAUD.COM": {
+        "bytes": 768,
+        "sha256": "d9814eafae2c129f4fa6e53ed6f925dcae45446c848287476a8f8bda19fc57b0"
+      }
+    },
+    "boot": {
+      "complete": true,
+      "bytes": 5120,
+      "sha256": "9bc4802b671c2fc35044a87e0c0cc38cef25659046d47f03aa034fae1131b5ee",
+      "exported_in_containers": [
+        "td0",
+        "imd",
+        "raw"
+      ]
+    },
+    "gui_file": "00BASICLIB.REL",
+    "gui_sha256": "46c1a502ea18dc5c715cba875aa240e79598e1de5d7284d3e39187f5b633ce97",
+    "gui_bytes": 41472,
+    "source": "$COLLECTION/_UNVERIFIED/k4836768/k4836768.td0",
+    "candidate_evidence": null,
+    "coverage": {
+      "unreliable_recorded_sectors": 0,
+      "all_file_directory_and_boot_sectors_healthy": true
+    },
+    "independent_checks": [
+      "Stock cpmtools 2.23 extraction with uppercase-only staging of directory names; original file payloads unchanged",
+      "Separate allocation/skew/final-byte reconstruction",
+      "Original-sector health coverage for directory, files and reserved bytes"
+    ],
+    "boot_execution_tested": false,
+    "stock_staging_normalized_name_bytes": 0
+  },
+  {
+    "name": "kii-blnk",
+    "format": "kpii",
+    "files": 1,
+    "effective_definition": "diskdef kpii\n  seclen 512\n  tracks 40\n  sectrk 10\n  blocksize 1024\n  maxdir 64\n  dirblks 4\n  skew 0\n  boottrk 1\n  os 2.2\nend\n",
+    "effective_geometry": {
+      "v": 1,
+      "ok": true,
+      "sector_size": 512,
+      "tracks": 40,
+      "sectors_per_track": 10,
+      "offset": 0,
+      "block_size": 1024,
+      "directory_entries": 64,
+      "directory_blocks": 4,
+      "boot_sectors": 10,
+      "extent_factor": 1,
+      "skew": 0,
+      "os_flags": 1,
+      "libdsk_format": "",
+      "cpm_plus": false,
+      "skew_table": []
+    },
+    "sources": [
+      {
+        "container": "td0",
+        "sha256": "c7b5c75eff427df1495b813adc79a42d61f74356bbc24c71fb459b0acaa43a7b",
+        "source_unchanged": true,
+        "read_only_view": {
+          "kind": "recorded_terminal_samples",
+          "order": "alternating",
+          "logical_track_grouping": 1,
+          "excluded_tracks": [
+            {
+              "cylinder": 40,
+              "head": 0,
+              "records": 2,
+              "bytes": 1024,
+              "affected_records": 1,
+              "reason": "Short erroneous terminal read outside the complete catalogue-sized filesystem; original retained"
+            }
+          ],
+          "retained_source_bytes": 205824,
+          "address_convention": "Recorded addresses match every physical track; all sector payloads are present."
+        }
+      },
+      {
+        "container": "imd",
+        "sha256": "d54a69ce8f5a3071696d5d2bfebb8fa5db10fa0dd77f4ac5c26080ccbe938438",
+        "source_unchanged": true,
+        "read_only_view": {
+          "kind": "recorded_terminal_samples",
+          "order": "alternating",
+          "logical_track_grouping": 1,
+          "excluded_tracks": [
+            {
+              "cylinder": 40,
+              "head": 0,
+              "records": 2,
+              "bytes": 1024,
+              "affected_records": 1,
+              "reason": "Short erroneous terminal read outside the complete catalogue-sized filesystem; original retained"
+            }
+          ],
+          "retained_source_bytes": 205824,
+          "address_convention": "Recorded addresses match every physical track; all sector payloads are present."
+        }
+      },
+      {
+        "container": "raw",
+        "sha256": "23b72e5b257c340171e79c5450838ce5b999c0b0e34861931d226314e4f8afe5",
+        "source_unchanged": true,
+        "read_only_view": {
+          "kind": "recorded_terminal_samples",
+          "order": "alternating",
+          "logical_track_grouping": 1,
+          "excluded_tracks": [
+            {
+              "cylinder": 40,
+              "head": 0,
+              "records": 2,
+              "bytes": 1024,
+              "affected_records": 1,
+              "reason": "Short erroneous terminal read outside the complete catalogue-sized filesystem; original retained"
+            }
+          ],
+          "retained_source_bytes": 205824,
+          "address_convention": "Recorded addresses match every physical track; all sector payloads are present.",
+          "linked_capture": {
+            "path": "$COLLECTION/_UNVERIFIED/kii-blnk/kii-blnk.td0",
+            "container": "td0",
+            "sha256": "c7b5c75eff427df1495b813adc79a42d61f74356bbc24c71fb459b0acaa43a7b",
+            "raw_sha256": "23b72e5b257c340171e79c5450838ce5b999c0b0e34861931d226314e4f8afe5"
+          }
+        }
+      }
+    ],
+    "file_hashes": {
+      "00D.COM": {
+        "bytes": 3072,
+        "sha256": "8f05b65a18b4903142b61a571dc8b70b9d6ef3b119926576cd9ae93381d9e5a6"
+      }
+    },
+    "boot": {
+      "complete": true,
+      "bytes": 5120,
+      "sha256": "9bc4802b671c2fc35044a87e0c0cc38cef25659046d47f03aa034fae1131b5ee",
+      "exported_in_containers": [
+        "td0",
+        "imd",
+        "raw"
+      ]
+    },
+    "gui_file": "00D.COM",
+    "gui_sha256": "8f05b65a18b4903142b61a571dc8b70b9d6ef3b119926576cd9ae93381d9e5a6",
+    "gui_bytes": 3072,
+    "source": "$COLLECTION/_UNVERIFIED/kii-blnk/kii-blnk.td0",
+    "candidate_evidence": null,
+    "coverage": {
+      "unreliable_recorded_sectors": 0,
+      "all_file_directory_and_boot_sectors_healthy": true
+    },
+    "independent_checks": [
+      "Stock cpmtools 2.23 extraction with uppercase-only staging of directory names; original file payloads unchanged",
+      "Separate allocation/skew/final-byte reconstruction",
+      "Original-sector health coverage for directory, files and reserved bytes"
+    ],
+    "boot_execution_tested": false,
+    "stock_staging_normalized_name_bytes": 0
+  },
+  {
+    "name": "k10urlod",
+    "format": "kpiv",
+    "files": 41,
+    "effective_definition": "diskdef kpiv\n# Qualified kpivdsdd capture: 40 cylinders, 2 heads, 10 x 512-byte sectors/track.\n# Recorded IDs: head 0 uses 0..9, head 1 uses 10..19; both record ID head 0.\n# Observed IMD mode: MFM, 250 kbps. Tested logical order: SIDES_ALT.\n# Workbench qualifies this address convention as a read-only filesystem view.\n  seclen 512\n  tracks 80\n  sectrk 10\n  blocksize 2048\n  maxdir 64\n  dirblks 2\n  skew 0\n  boottrk 1\n  os 2.2\nend\n",
+    "effective_geometry": {
+      "v": 1,
+      "ok": true,
+      "sector_size": 512,
+      "tracks": 80,
+      "sectors_per_track": 10,
+      "offset": 0,
+      "block_size": 2048,
+      "directory_entries": 64,
+      "directory_blocks": 2,
+      "boot_sectors": 10,
+      "extent_factor": 2,
+      "skew": 0,
+      "os_flags": 1,
+      "libdsk_format": "",
+      "cpm_plus": false,
+      "skew_table": []
+    },
+    "sources": [
+      {
+        "container": "td0",
+        "sha256": "38c4edc99b65abfb094689ddf32653f33b1ad797cd2963c2c1f08070123d905c",
+        "source_unchanged": true,
+        "read_only_view": {
+          "kind": "recorded_terminal_samples",
+          "order": "alternating",
+          "logical_track_grouping": 1,
+          "excluded_tracks": [
+            {
+              "cylinder": 40,
+              "head": 0,
+              "records": 1,
+              "bytes": 128,
+              "affected_records": 1,
+              "reason": "Short erroneous terminal read outside the complete catalogue-sized filesystem; original retained"
+            }
+          ],
+          "retained_source_bytes": 409728,
+          "address_convention": "Consistent recorded head convention; original address labels retained."
+        }
+      },
+      {
+        "container": "imd",
+        "sha256": "3710e58a042e2c3bfa3b11c560d6b3965b6fd2f007908d6a4f568028ca607038",
+        "source_unchanged": true,
+        "read_only_view": {
+          "kind": "recorded_terminal_samples",
+          "order": "alternating",
+          "logical_track_grouping": 1,
+          "excluded_tracks": [
+            {
+              "cylinder": 40,
+              "head": 0,
+              "records": 1,
+              "bytes": 128,
+              "affected_records": 1,
+              "reason": "Short erroneous terminal read outside the complete catalogue-sized filesystem; original retained"
+            }
+          ],
+          "retained_source_bytes": 409728,
+          "address_convention": "Consistent recorded head convention; original address labels retained."
+        }
+      },
+      {
+        "container": "raw",
+        "sha256": "36eefd6de091ef0812ff1c53f8f715cfdd13c8c0f391365a0bdfd88bbca41c28",
+        "source_unchanged": true,
+        "read_only_view": {
+          "kind": "recorded_terminal_samples",
+          "order": "alternating",
+          "logical_track_grouping": 1,
+          "excluded_tracks": [
+            {
+              "cylinder": 40,
+              "head": 0,
+              "records": 1,
+              "bytes": 128,
+              "affected_records": 1,
+              "reason": "Short erroneous terminal read outside the complete catalogue-sized filesystem; original retained"
+            }
+          ],
+          "retained_source_bytes": 409728,
+          "address_convention": "Consistent recorded head convention; original address labels retained.",
+          "linked_capture": {
+            "path": "$COLLECTION/_UNVERIFIED/k10urlod/k10urlod.td0",
+            "container": "td0",
+            "sha256": "38c4edc99b65abfb094689ddf32653f33b1ad797cd2963c2c1f08070123d905c",
+            "raw_sha256": "36eefd6de091ef0812ff1c53f8f715cfdd13c8c0f391365a0bdfd88bbca41c28"
+          }
+        }
+      }
+    ],
+    "file_hashes": {
+      "00EX.COM": {
+        "bytes": 2560,
+        "sha256": "a5d6234777f6d40c1192b8120e9ef20f41a637fff2abf75725eadd974268366d"
+      },
+      "00FORMAT06.COM": {
+        "bytes": 2304,
+        "sha256": "2f338701fe4158d65d771d8e49f3ebde9d0b5e6f588d545db3048bafcbfa16a1"
+      },
+      "13FORMAT.MOC": {
+        "bytes": 3328,
+        "sha256": "04c09b6c4d4dbc36724226ba48d2021bc38a59ebde2583b05edc77fe6b209c4c"
+      },
+      "00PIP.COM": {
+        "bytes": 7424,
+        "sha256": "f3084c67365b60bb48bb4a2e7f3a5a6067908a48a0c00b5b79b0cc34e2984e66"
+      },
+      "00RELOAD.BAK": {
+        "bytes": 5248,
+        "sha256": "ccd7d481d0b04cfa578ac6879dec6569cec9d0ac1b51d60c2d71683e2fb39cdf"
+      },
+      "01ASM.COM": {
+        "bytes": 8192,
+        "sha256": "1ee7db36b127de3182d70b897a568f5dafd461cbd21ef25c48900d8a7b7c011b"
+      },
+      "01BAUDM.COM": {
+        "bytes": 768,
+        "sha256": "85a64d7c5b3f0781967a2bb46b927e31698e5e9a722f1c332815fb910951b89e"
+      },
+      "01BAUDP.COM": {
+        "bytes": 768,
+        "sha256": "85c03f90f209142acdf0887fa229bc2955455422f792c2574050ea7b6bb829d4"
+      },
+      "01CHECK.COM": {
+        "bytes": 2944,
+        "sha256": "d144d3a67a0a04dd9e8727de3de0aa43b34219702f27df925f795b518652bebd"
+      },
+      "01CONFIG.COM": {
+        "bytes": 34944,
+        "sha256": "428f50dfaeeceebd05d048afc18ab048b8decef3280bc30dbd618c34a859dbb5"
+      },
+      "01D.COM": {
+        "bytes": 3072,
+        "sha256": "cefd77dc29007296bc099cb01658ff264203a7276e674e740be84506332a8a81"
+      },
+      "01DDT.COM": {
+        "bytes": 4864,
+        "sha256": "d79890f0a637aee317a255bdac6b27215b1ad4452a1b6da822828bcba5a49ecf"
+      },
+      "01DUMP.ASM": {
+        "bytes": 4224,
+        "sha256": "0ed417f983049ddc351823ed33bed6477d523331254960db21778fe035bb8495"
+      },
+      "01DUMP.COM": {
+        "bytes": 512,
+        "sha256": "9a99911c0fe0aaec22fdec61b1b2b03dd012ea12d20cc17f21c6f6d9c5399fe3"
+      },
+      "01ED.COM": {
+        "bytes": 6656,
+        "sha256": "0397b96b6d48ba92a0b41cdf974bf8ad31e4d49783f1ff7eed9e701b6a8870db"
+      },
+      "01FINDBAD.COM": {
+        "bytes": 2048,
+        "sha256": "4ae0544383e9e62f1337408c8ea8ee4fe1dd5fcebfc078bf9bbf3914591c390f"
+      },
+      "01FLPYFMT.COM": {
+        "bytes": 2048,
+        "sha256": "d874039a005e797bcfe7b94332f4802db147989c8bdd69599b4dfccf76430e83"
+      },
+      "01GENFLPY.COM": {
+        "bytes": 8960,
+        "sha256": "124b0e9bf824718f68362c720abf27326da4e05fdc375254dd581004cef62547"
+      },
+      "01LOAD.COM": {
+        "bytes": 1792,
+        "sha256": "c885d061a5dcb3830ab1c29a13e34d3c0560cc3faf569bc55b195c0330a9cbd6"
+      },
+      "01MFDISK.COM": {
+        "bytes": 29440,
+        "sha256": "c7805d968d7768e06ef1e33a30726fda64b4ac21b5159cd41d18198b5feb04ef"
+      },
+      "01MOVCPM.COM": {
+        "bytes": 10752,
+        "sha256": "58dc762548145bd7b359904d12c3e8dd6660df3f9c2b3bbfbfa18582907939fe"
+      },
+      "01MUFBACK.COM": {
+        "bytes": 2560,
+        "sha256": "c40e76a387816934440652f808e958183abb44054c57b6d055b266cf963f348f"
+      },
+      "01MUFDESC.COM": {
+        "bytes": 5632,
+        "sha256": "24c7d4ea4647fe7d591a62074f3c64b4228d2abf0e5d5aaf5ed04087b220a87a"
+      },
+      "01MUFLOOK.COM": {
+        "bytes": 1536,
+        "sha256": "8d1aa25efeea149c391fb5d0eb01c53cac60363a84faaa9d615f1174accb58de"
+      },
+      "01MUFREST.COM": {
+        "bytes": 2176,
+        "sha256": "ff929a67f16093d0373039c0e6e7b765121620ae9f4c80164f4a497c2f3fd400"
+      },
+      "01NOMENU.COM": {
+        "bytes": 4864,
+        "sha256": "c8a578b2a299e85e110dcd45af0d05a3f1ab700e1f572f61dbc3860fc36acc3c"
+      },
+      "01PAUSE.COM": {
+        "bytes": 128,
+        "sha256": "3c6b508f77b1e1ca77a82bf0526e02e5edb86f969bf9b54c3e07ebfe679d7a26"
+      },
+      "01PUTOVL.COM": {
+        "bytes": 25600,
+        "sha256": "e88e45cb57085ea61443591d7d1aad69a5585baae3a8be7066bc2c0b0d789cd8"
+      },
+      "01PUTSYS.COM": {
+        "bytes": 25600,
+        "sha256": "7454745a0a46b5d40ef5d4e386774da65173169502f7b46bf559709f3d1d3047"
+      },
+      "01READ.COM": {
+        "bytes": 512,
+        "sha256": "57ae988498344e189f668e02f9bb9d554b49055c9cee8f43d8b6095d555cbc30"
+      },
+      "01SAFETY.COM": {
+        "bytes": 384,
+        "sha256": "712c88fe6431fc892cb10eb444b9dffcbc5dac6a944713c98ff56e92966e7706"
+      },
+      "01STAT.COM": {
+        "bytes": 5248,
+        "sha256": "614d0b1d66466177e5b2bf585251d53d1e24eda34ada136b4ae178ab5944dc73"
+      },
+      "01SUBMIT.COM": {
+        "bytes": 1280,
+        "sha256": "e466b44f7ba5313eabd9b574e647c0fe85e953b0f24aa7214afa494ccea5e618"
+      },
+      "01TERM.COM": {
+        "bytes": 768,
+        "sha256": "6eda877f70e5914dedc0c4fa2e2a2b0232c63bf3cdbdcd33bc9a288a98698eb1"
+      },
+      "01XSUB.COM": {
+        "bytes": 768,
+        "sha256": "817a16b595ea6de8df0dd5e808f89a49e85dea546673283d759d01e960598bed"
+      },
+      "01YESMENU.COM": {
+        "bytes": 4992,
+        "sha256": "b69318156cae9c7ca12ce0622687c6352bd4bb175c14a2f12b9a43dea020cafb"
+      },
+      "15RCHECK.COM": {
+        "bytes": 9984,
+        "sha256": "7ae84e1a86276e2cbb4d7797a05d315b95fe8a93024e723ee67ee48803d0ad8f"
+      },
+      "15RELOAD.1": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "00LOAD4MAT.BAK": {
+        "bytes": 6912,
+        "sha256": "65832f26cecbadf5f1a80e693919a2d91135a0987b38767fca4487ee45552075"
+      },
+      "00RELOAD.SUB": {
+        "bytes": 5248,
+        "sha256": "c1ec1b9f56603ea28a0dec13935ab6f60015baf96e338f3ca8112a0e554ee36d"
+      },
+      "00LOAD4MAT.SUB": {
+        "bytes": 6912,
+        "sha256": "24b21a32547d9654fc8d6ec07f559f80af519296ce424ec627f603eea3e80615"
+      }
+    },
+    "boot": {
+      "complete": true,
+      "bytes": 5120,
+      "sha256": "655aa4673f987ea7cae20f2a0e1f09deb7b0a846cf4cc7709979a52b832b9896",
+      "exported_in_containers": [
+        "td0",
+        "imd",
+        "raw"
+      ]
+    },
+    "gui_file": "01CONFIG.COM",
+    "gui_sha256": "428f50dfaeeceebd05d048afc18ab048b8decef3280bc30dbd618c34a859dbb5",
+    "gui_bytes": 34944,
+    "source": "$COLLECTION/_UNVERIFIED/k10urlod/k10urlod.td0",
+    "candidate_evidence": null,
+    "coverage": {
+      "unreliable_recorded_sectors": 0,
+      "all_file_directory_and_boot_sectors_healthy": true
+    },
+    "independent_checks": [
+      "Stock cpmtools 2.23 extraction with uppercase-only staging of directory names; original file payloads unchanged",
+      "Separate allocation/skew/final-byte reconstruction",
+      "Original-sector health coverage for directory, files and reserved bytes"
+    ],
+    "boot_execution_tested": false,
+    "stock_staging_normalized_name_bytes": 0
+  },
+  {
+    "name": "k10fload",
+    "format": "kpiv",
+    "files": 12,
+    "effective_definition": "diskdef kpiv\n# Qualified kpivdsdd capture: 40 cylinders, 2 heads, 10 x 512-byte sectors/track.\n# Recorded IDs: head 0 uses 0..9, head 1 uses 10..19; both record ID head 0.\n# Observed IMD mode: MFM, 250 kbps. Tested logical order: SIDES_ALT.\n# Workbench qualifies this address convention as a read-only filesystem view.\n  seclen 512\n  tracks 80\n  sectrk 10\n  blocksize 2048\n  maxdir 64\n  dirblks 2\n  skew 0\n  boottrk 1\n  os 2.2\nend\n",
+    "effective_geometry": {
+      "v": 1,
+      "ok": true,
+      "sector_size": 512,
+      "tracks": 80,
+      "sectors_per_track": 10,
+      "offset": 0,
+      "block_size": 2048,
+      "directory_entries": 64,
+      "directory_blocks": 2,
+      "boot_sectors": 10,
+      "extent_factor": 2,
+      "skew": 0,
+      "os_flags": 1,
+      "libdsk_format": "",
+      "cpm_plus": false,
+      "skew_table": []
+    },
+    "sources": [
+      {
+        "container": "td0",
+        "sha256": "b1ca348d44df7a8d1c412b83c6f8fcabc9949c1317bab980910d9d8b850456e6",
+        "source_unchanged": true,
+        "read_only_view": {
+          "kind": "recorded_terminal_samples",
+          "order": "alternating",
+          "logical_track_grouping": 1,
+          "excluded_tracks": [
+            {
+              "cylinder": 40,
+              "head": 0,
+              "records": 1,
+              "bytes": 128,
+              "affected_records": 1,
+              "reason": "Short erroneous terminal read outside the complete catalogue-sized filesystem; original retained"
+            }
+          ],
+          "retained_source_bytes": 409728,
+          "address_convention": "Consistent recorded head convention; original address labels retained."
+        }
+      },
+      {
+        "container": "imd",
+        "sha256": "a16f88d0013c49d5844a13de85bb758cc9ad1ae54d3d6bfbe0c2864bb95a0029",
+        "source_unchanged": true,
+        "read_only_view": {
+          "kind": "recorded_terminal_samples",
+          "order": "alternating",
+          "logical_track_grouping": 1,
+          "excluded_tracks": [
+            {
+              "cylinder": 40,
+              "head": 0,
+              "records": 1,
+              "bytes": 128,
+              "affected_records": 1,
+              "reason": "Short erroneous terminal read outside the complete catalogue-sized filesystem; original retained"
+            }
+          ],
+          "retained_source_bytes": 409728,
+          "address_convention": "Consistent recorded head convention; original address labels retained."
+        }
+      },
+      {
+        "container": "raw",
+        "sha256": "802a0acd2ea5366eb3336c6c79253d9b3dd50465d31927096e18508dd4193dee",
+        "source_unchanged": true,
+        "read_only_view": {
+          "kind": "recorded_terminal_samples",
+          "order": "alternating",
+          "logical_track_grouping": 1,
+          "excluded_tracks": [
+            {
+              "cylinder": 40,
+              "head": 0,
+              "records": 1,
+              "bytes": 128,
+              "affected_records": 1,
+              "reason": "Short erroneous terminal read outside the complete catalogue-sized filesystem; original retained"
+            }
+          ],
+          "retained_source_bytes": 409728,
+          "address_convention": "Consistent recorded head convention; original address labels retained.",
+          "linked_capture": {
+            "path": "$COLLECTION/_UNVERIFIED/k10fload/k10fload.td0",
+            "container": "td0",
+            "sha256": "b1ca348d44df7a8d1c412b83c6f8fcabc9949c1317bab980910d9d8b850456e6",
+            "raw_sha256": "802a0acd2ea5366eb3336c6c79253d9b3dd50465d31927096e18508dd4193dee"
+          }
+        }
+      }
+    ],
+    "file_hashes": {
+      "00RLOADSYS.COM": {
+        "bytes": 10496,
+        "sha256": "16523d5fc617240f040ff24f8ef2ef6adc29fb53c13306e16e8c667e873af59d"
+      },
+      "00PUTSYS.COM": {
+        "bytes": 10240,
+        "sha256": "517c3b6bbd15556bba9bcbfdab637e3bfa19bbf111dd5339e1165f10ccba5448"
+      },
+      "00GENFLPY.COM": {
+        "bytes": 10240,
+        "sha256": "e1fd15e4abfb57f105e8d1216ff6b99670d8895a2738f595049e87155fff16af"
+      },
+      "00FLPYFMT.COM": {
+        "bytes": 2048,
+        "sha256": "d874039a005e797bcfe7b94332f4802db147989c8bdd69599b4dfccf76430e83"
+      },
+      "00PUTOVL.COM": {
+        "bytes": 10240,
+        "sha256": "c9caeced5813f33aea62c4c45caf8da8f4a3cc40133ff88daf756c95c708eb24"
+      },
+      "00FORMAT.COM": {
+        "bytes": 3328,
+        "sha256": "04c09b6c4d4dbc36724226ba48d2021bc38a59ebde2583b05edc77fe6b209c4c"
+      },
+      "00SAFETY.COM": {
+        "bytes": 384,
+        "sha256": "712c88fe6431fc892cb10eb444b9dffcbc5dac6a944713c98ff56e92966e7706"
+      },
+      "00NOMENU.COM": {
+        "bytes": 10496,
+        "sha256": "fdb859eafc1e82c65a5b0e3d88958da878a2d068c27b3957fc30c5c88415bd15"
+      },
+      "00PIP.COM": {
+        "bytes": 7424,
+        "sha256": "f3084c67365b60bb48bb4a2e7f3a5a6067908a48a0c00b5b79b0cc34e2984e66"
+      },
+      "00FINDBAD.COM": {
+        "bytes": 2048,
+        "sha256": "4ae0544383e9e62f1337408c8ea8ee4fe1dd5fcebfc078bf9bbf3914591c390f"
+      },
+      "00SUBMIT.COM": {
+        "bytes": 1280,
+        "sha256": "e466b44f7ba5313eabd9b574e647c0fe85e953b0f24aa7214afa494ccea5e618"
+      },
+      "00RELOAD.SUB": {
+        "bytes": 896,
+        "sha256": "b7946b951c94eb11833d76da7f2ad763cf5057f7c627c1e6196e481c5dd4c889"
+      }
+    },
+    "boot": {
+      "complete": true,
+      "bytes": 5120,
+      "sha256": "663f417296e3b77c57ae1e591770f86101315c1aa5135b95748e4c0a616e28eb",
+      "exported_in_containers": [
+        "td0",
+        "imd",
+        "raw"
+      ]
+    },
+    "gui_file": "00RLOADSYS.COM",
+    "gui_sha256": "16523d5fc617240f040ff24f8ef2ef6adc29fb53c13306e16e8c667e873af59d",
+    "gui_bytes": 10496,
+    "source": "$COLLECTION/_UNVERIFIED/k10fload/k10fload.td0",
+    "candidate_evidence": null,
+    "coverage": {
+      "unreliable_recorded_sectors": 0,
+      "all_file_directory_and_boot_sectors_healthy": true
+    },
+    "independent_checks": [
+      "Stock cpmtools 2.23 extraction with uppercase-only staging of directory names; original file payloads unchanged",
+      "Separate allocation/skew/final-byte reconstruction",
+      "Original-sector health coverage for directory, files and reserved bytes"
+    ],
+    "boot_execution_tested": false,
+    "stock_staging_normalized_name_bytes": 0
+  },
+  {
+    "name": "k10u-rld",
+    "format": "kpiv",
+    "files": 40,
+    "effective_definition": "diskdef kpiv\n# Qualified kpivdsdd capture: 40 cylinders, 2 heads, 10 x 512-byte sectors/track.\n# Recorded IDs: head 0 uses 0..9, head 1 uses 10..19; both record ID head 0.\n# Observed IMD mode: MFM, 250 kbps. Tested logical order: SIDES_ALT.\n# Workbench qualifies this address convention as a read-only filesystem view.\n  seclen 512\n  tracks 80\n  sectrk 10\n  blocksize 2048\n  maxdir 64\n  dirblks 2\n  skew 0\n  boottrk 1\n  os 2.2\nend\n",
+    "effective_geometry": {
+      "v": 1,
+      "ok": true,
+      "sector_size": 512,
+      "tracks": 80,
+      "sectors_per_track": 10,
+      "offset": 0,
+      "block_size": 2048,
+      "directory_entries": 64,
+      "directory_blocks": 2,
+      "boot_sectors": 10,
+      "extent_factor": 2,
+      "skew": 0,
+      "os_flags": 1,
+      "libdsk_format": "",
+      "cpm_plus": false,
+      "skew_table": []
+    },
+    "sources": [
+      {
+        "container": "td0",
+        "sha256": "59785f2234c7c5789701a1ba228e556a57fc0f5b772b5a4029a14f0366380c8b",
+        "source_unchanged": true,
+        "read_only_view": {
+          "kind": "recorded_terminal_samples",
+          "order": "alternating",
+          "logical_track_grouping": 1,
+          "excluded_tracks": [
+            {
+              "cylinder": 40,
+              "head": 0,
+              "records": 1,
+              "bytes": 128,
+              "affected_records": 1,
+              "reason": "Short erroneous terminal read outside the complete catalogue-sized filesystem; original retained"
+            }
+          ],
+          "retained_source_bytes": 409728,
+          "address_convention": "Consistent recorded head convention; original address labels retained."
+        }
+      },
+      {
+        "container": "imd",
+        "sha256": "211c670d00fc390f1527cee0703bbc6eebb430f5448ed8c0bbe2fddb13fa02fd",
+        "source_unchanged": true,
+        "read_only_view": {
+          "kind": "recorded_terminal_samples",
+          "order": "alternating",
+          "logical_track_grouping": 1,
+          "excluded_tracks": [
+            {
+              "cylinder": 40,
+              "head": 0,
+              "records": 1,
+              "bytes": 128,
+              "affected_records": 1,
+              "reason": "Short erroneous terminal read outside the complete catalogue-sized filesystem; original retained"
+            }
+          ],
+          "retained_source_bytes": 409728,
+          "address_convention": "Consistent recorded head convention; original address labels retained."
+        }
+      },
+      {
+        "container": "raw",
+        "sha256": "1152dcba767c34d7e24654e4e381dbecc7dec0f5d7b1eb74b820a1f4c67997b1",
+        "source_unchanged": true,
+        "read_only_view": {
+          "kind": "recorded_terminal_samples",
+          "order": "alternating",
+          "logical_track_grouping": 1,
+          "excluded_tracks": [
+            {
+              "cylinder": 40,
+              "head": 0,
+              "records": 1,
+              "bytes": 128,
+              "affected_records": 1,
+              "reason": "Short erroneous terminal read outside the complete catalogue-sized filesystem; original retained"
+            }
+          ],
+          "retained_source_bytes": 409728,
+          "address_convention": "Consistent recorded head convention; original address labels retained.",
+          "linked_capture": {
+            "path": "$COLLECTION/_UNVERIFIED/k10u-rld/k10u-rld.td0",
+            "container": "td0",
+            "sha256": "59785f2234c7c5789701a1ba228e556a57fc0f5b772b5a4029a14f0366380c8b",
+            "raw_sha256": "1152dcba767c34d7e24654e4e381dbecc7dec0f5d7b1eb74b820a1f4c67997b1"
+          }
+        }
+      }
+    ],
+    "file_hashes": {
+      "00EX.COM": {
+        "bytes": 2560,
+        "sha256": "a5d6234777f6d40c1192b8120e9ef20f41a637fff2abf75725eadd974268366d"
+      },
+      "00HDFMT.COM": {
+        "bytes": 31104,
+        "sha256": "e9d343999626778afe91d569d03097957be15148a3c7ccf617af2e91149ecb11"
+      },
+      "00LOAD4MAT.SUB": {
+        "bytes": 4736,
+        "sha256": "cad6b970b2a6654749823228244c2f953ded96c27f5786babdfabe87cd9b75a9"
+      },
+      "00PIP.COM": {
+        "bytes": 7424,
+        "sha256": "f3084c67365b60bb48bb4a2e7f3a5a6067908a48a0c00b5b79b0cc34e2984e66"
+      },
+      "00RELOAD.SUB": {
+        "bytes": 3072,
+        "sha256": "17aafd23108b0b78cfa49c8804bf2aeb2e6016d276ec8d9d8f575ec288235a4b"
+      },
+      "00XSUB.COM": {
+        "bytes": 768,
+        "sha256": "817a16b595ea6de8df0dd5e808f89a49e85dea546673283d759d01e960598bed"
+      },
+      "01ASM.COM": {
+        "bytes": 8192,
+        "sha256": "1ee7db36b127de3182d70b897a568f5dafd461cbd21ef25c48900d8a7b7c011b"
+      },
+      "01BAUDM.COM": {
+        "bytes": 768,
+        "sha256": "85a64d7c5b3f0781967a2bb46b927e31698e5e9a722f1c332815fb910951b89e"
+      },
+      "01BAUDP.COM": {
+        "bytes": 768,
+        "sha256": "85c03f90f209142acdf0887fa229bc2955455422f792c2574050ea7b6bb829d4"
+      },
+      "01CHECK.COM": {
+        "bytes": 2944,
+        "sha256": "d144d3a67a0a04dd9e8727de3de0aa43b34219702f27df925f795b518652bebd"
+      },
+      "01CONFIG.COM": {
+        "bytes": 15360,
+        "sha256": "2bfd37790b5052cf208497ff99f1aaa9cbb682367c09516dc23012c21f39854a"
+      },
+      "01D.COM": {
+        "bytes": 3072,
+        "sha256": "cefd77dc29007296bc099cb01658ff264203a7276e674e740be84506332a8a81"
+      },
+      "01DDT.COM": {
+        "bytes": 4864,
+        "sha256": "d79890f0a637aee317a255bdac6b27215b1ad4452a1b6da822828bcba5a49ecf"
+      },
+      "01DUMP.ASM": {
+        "bytes": 4224,
+        "sha256": "0ed417f983049ddc351823ed33bed6477d523331254960db21778fe035bb8495"
+      },
+      "01DUMP.COM": {
+        "bytes": 512,
+        "sha256": "9a99911c0fe0aaec22fdec61b1b2b03dd012ea12d20cc17f21c6f6d9c5399fe3"
+      },
+      "01DUTIL.COM": {
+        "bytes": 23552,
+        "sha256": "ec0ce6155f644f0c7a894d584763e2424571ff69eefa1dcb776b4627c7a0dd48"
+      },
+      "01ED.COM": {
+        "bytes": 6656,
+        "sha256": "0397b96b6d48ba92a0b41cdf974bf8ad31e4d49783f1ff7eed9e701b6a8870db"
+      },
+      "01FINDBAD.COM": {
+        "bytes": 2048,
+        "sha256": "4ae0544383e9e62f1337408c8ea8ee4fe1dd5fcebfc078bf9bbf3914591c390f"
+      },
+      "01LOAD.COM": {
+        "bytes": 1792,
+        "sha256": "c885d061a5dcb3830ab1c29a13e34d3c0560cc3faf569bc55b195c0330a9cbd6"
+      },
+      "01MASMENU.COM": {
+        "bytes": 15104,
+        "sha256": "968876d2deba60a33b685eca09bb1ab9f687ea76276aefaab131955f0078980a"
+      },
+      "01MASMENU.DAT": {
+        "bytes": 15104,
+        "sha256": "c2cdbe709a1cf72e9372475e421cb8deee81f51c245a554461cee6fe90dad989"
+      },
+      "01MASMENU.TXT": {
+        "bytes": 17664,
+        "sha256": "5fc190a8872d4be09ded740c48784dad460a02ac8aad7b9c992439eeaa84e3bc"
+      },
+      "01MASPREP.COM": {
+        "bytes": 20224,
+        "sha256": "56714b467ebc18928d593bfa9d365c15f1f0a9b85bdedd84a308bbe6a3554c7d"
+      },
+      "01MFDISK.COM": {
+        "bytes": 28800,
+        "sha256": "6c379bb413d02d01384a47e66ad7fc2245d0baa201a4b02a1a990ed5c98425e1"
+      },
+      "01MOVCPM.COM": {
+        "bytes": 10752,
+        "sha256": "498ca12b8a7ba963e8b7cabcb8b1a221422709a477b9e407051f1cacea4f4c0f"
+      },
+      "01MUFBACK.COM": {
+        "bytes": 2560,
+        "sha256": "c40e76a387816934440652f808e958183abb44054c57b6d055b266cf963f348f"
+      },
+      "01MUFDESC.COM": {
+        "bytes": 5632,
+        "sha256": "24c7d4ea4647fe7d591a62074f3c64b4228d2abf0e5d5aaf5ed04087b220a87a"
+      },
+      "01MUFLOOK.COM": {
+        "bytes": 1536,
+        "sha256": "8d1aa25efeea149c391fb5d0eb01c53cac60363a84faaa9d615f1174accb58de"
+      },
+      "01MUFREST.COM": {
+        "bytes": 2176,
+        "sha256": "ff929a67f16093d0373039c0e6e7b765121620ae9f4c80164f4a497c2f3fd400"
+      },
+      "01NOMENU.COM": {
+        "bytes": 4864,
+        "sha256": "c8a578b2a299e85e110dcd45af0d05a3f1ab700e1f572f61dbc3860fc36acc3c"
+      },
+      "01PAUSE.COM": {
+        "bytes": 128,
+        "sha256": "3c6b508f77b1e1ca77a82bf0526e02e5edb86f969bf9b54c3e07ebfe679d7a26"
+      },
+      "01PUTSYSU.COM": {
+        "bytes": 896,
+        "sha256": "fc6c8073b34aa83a5827fda2a817b6953bcdbcac21ccf47791cd0ffc7cec6fc0"
+      },
+      "01READ.COM": {
+        "bytes": 512,
+        "sha256": "57ae988498344e189f668e02f9bb9d554b49055c9cee8f43d8b6095d555cbc30"
+      },
+      "01STAT.COM": {
+        "bytes": 5248,
+        "sha256": "614d0b1d66466177e5b2bf585251d53d1e24eda34ada136b4ae178ab5944dc73"
+      },
+      "01SUBMIT.COM": {
+        "bytes": 1280,
+        "sha256": "e466b44f7ba5313eabd9b574e647c0fe85e953b0f24aa7214afa494ccea5e618"
+      },
+      "01TERM.COM": {
+        "bytes": 768,
+        "sha256": "6eda877f70e5914dedc0c4fa2e2a2b0232c63bf3cdbdcd33bc9a288a98698eb1"
+      },
+      "01TIME.COM": {
+        "bytes": 13440,
+        "sha256": "b0bbeef0436a3f142360df6f54ef546ed49fecaf10aa02470478014725681209"
+      },
+      "01YESMENU.COM": {
+        "bytes": 4992,
+        "sha256": "b69318156cae9c7ca12ce0622687c6352bd4bb175c14a2f12b9a43dea020cafb"
+      },
+      "15RCHECK.COM": {
+        "bytes": 9984,
+        "sha256": "7ae84e1a86276e2cbb4d7797a05d315b95fe8a93024e723ee67ee48803d0ad8f"
+      },
+      "15RELOAD.1": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "boot": {
+      "complete": true,
+      "bytes": 5120,
+      "sha256": "c97e07c97787fa4785d919cb311c75bc445bfd2561b2bbaa092154c7e2593928",
+      "exported_in_containers": [
+        "td0",
+        "imd",
+        "raw"
+      ]
+    },
+    "gui_file": "00HDFMT.COM",
+    "gui_sha256": "e9d343999626778afe91d569d03097957be15148a3c7ccf617af2e91149ecb11",
+    "gui_bytes": 31104,
+    "source": "$COLLECTION/_UNVERIFIED/k10u-rld/k10u-rld.td0",
+    "candidate_evidence": null,
+    "coverage": {
+      "unreliable_recorded_sectors": 0,
+      "all_file_directory_and_boot_sectors_healthy": true
+    },
+    "independent_checks": [
+      "Stock cpmtools 2.23 extraction with uppercase-only staging of directory names; original file payloads unchanged",
+      "Separate allocation/skew/final-byte reconstruction",
+      "Original-sector health coverage for directory, files and reserved bytes"
+    ],
+    "boot_execution_tested": false,
+    "stock_staging_normalized_name_bytes": 0
+  },
+  {
+    "name": "k483fdsd",
+    "format": "kpiv",
+    "files": 24,
+    "effective_definition": "diskdef kpiv\n# Qualified kpivdsdd capture: 40 cylinders, 2 heads, 10 x 512-byte sectors/track.\n# Recorded IDs: head 0 uses 0..9, head 1 uses 10..19; both record ID head 0.\n# Observed IMD mode: MFM, 250 kbps. Tested logical order: SIDES_ALT.\n# Workbench qualifies this address convention as a read-only filesystem view.\n  seclen 512\n  tracks 80\n  sectrk 10\n  blocksize 2048\n  maxdir 64\n  dirblks 2\n  skew 0\n  boottrk 1\n  os 2.2\nend\n",
+    "effective_geometry": {
+      "v": 1,
+      "ok": true,
+      "sector_size": 512,
+      "tracks": 80,
+      "sectors_per_track": 10,
+      "offset": 0,
+      "block_size": 2048,
+      "directory_entries": 64,
+      "directory_blocks": 2,
+      "boot_sectors": 10,
+      "extent_factor": 2,
+      "skew": 0,
+      "os_flags": 1,
+      "libdsk_format": "",
+      "cpm_plus": false,
+      "skew_table": []
+    },
+    "sources": [
+      {
+        "container": "td0",
+        "sha256": "a5bd88b239ef4260a47ab9a1e20c884d5910d22e765a0f9a2264c53c44c093b2",
+        "source_unchanged": true,
+        "read_only_view": {
+          "kind": "recorded_terminal_samples",
+          "order": "alternating",
+          "logical_track_grouping": 1,
+          "excluded_tracks": [
+            {
+              "cylinder": 40,
+              "head": 0,
+              "records": 1,
+              "bytes": 128,
+              "affected_records": 1,
+              "reason": "Short erroneous terminal read outside the complete catalogue-sized filesystem; original retained"
+            }
+          ],
+          "retained_source_bytes": 409728,
+          "address_convention": "Consistent recorded head convention; original address labels retained."
+        }
+      },
+      {
+        "container": "imd",
+        "sha256": "3459dd377282d73b27215c0c2b9ef1504a46272db06c1f1debc99e1333c3dd8a",
+        "source_unchanged": true,
+        "read_only_view": {
+          "kind": "recorded_terminal_samples",
+          "order": "alternating",
+          "logical_track_grouping": 1,
+          "excluded_tracks": [
+            {
+              "cylinder": 40,
+              "head": 0,
+              "records": 1,
+              "bytes": 128,
+              "affected_records": 1,
+              "reason": "Short erroneous terminal read outside the complete catalogue-sized filesystem; original retained"
+            }
+          ],
+          "retained_source_bytes": 409728,
+          "address_convention": "Consistent recorded head convention; original address labels retained."
+        }
+      },
+      {
+        "container": "raw",
+        "sha256": "d4143ce9433b4d766a5ecffe70124d2f02d7fb765a80dd7a9355e30f9563e049",
+        "source_unchanged": true,
+        "read_only_view": {
+          "kind": "recorded_terminal_samples",
+          "order": "alternating",
+          "logical_track_grouping": 1,
+          "excluded_tracks": [
+            {
+              "cylinder": 40,
+              "head": 0,
+              "records": 1,
+              "bytes": 128,
+              "affected_records": 1,
+              "reason": "Short erroneous terminal read outside the complete catalogue-sized filesystem; original retained"
+            }
+          ],
+          "retained_source_bytes": 409728,
+          "address_convention": "Consistent recorded head convention; original address labels retained.",
+          "linked_capture": {
+            "path": "$COLLECTION/_UNVERIFIED/k483fdsd/k483fdsd.td0",
+            "container": "td0",
+            "sha256": "a5bd88b239ef4260a47ab9a1e20c884d5910d22e765a0f9a2264c53c44c093b2",
+            "raw_sha256": "d4143ce9433b4d766a5ecffe70124d2f02d7fb765a80dd7a9355e30f9563e049"
+          }
+        }
+      }
+    ],
+    "file_hashes": {
+      "00MOVCPM.COM": {
+        "bytes": 9728,
+        "sha256": "e68b3e4d9fbc86f7769bf77b287443a1dc0dfa176c85a121705bcbc52c00bac3"
+      },
+      "00PIP.COM": {
+        "bytes": 7424,
+        "sha256": "f3084c67365b60bb48bb4a2e7f3a5a6067908a48a0c00b5b79b0cc34e2984e66"
+      },
+      "00SUBMIT.COM": {
+        "bytes": 1280,
+        "sha256": "e466b44f7ba5313eabd9b574e647c0fe85e953b0f24aa7214afa494ccea5e618"
+      },
+      "00XSUB.COM": {
+        "bytes": 768,
+        "sha256": "817a16b595ea6de8df0dd5e808f89a49e85dea546673283d759d01e960598bed"
+      },
+      "00ED.COM": {
+        "bytes": 6656,
+        "sha256": "0397b96b6d48ba92a0b41cdf974bf8ad31e4d49783f1ff7eed9e701b6a8870db"
+      },
+      "00ASM.COM": {
+        "bytes": 8192,
+        "sha256": "1ee7db36b127de3182d70b897a568f5dafd461cbd21ef25c48900d8a7b7c011b"
+      },
+      "00DDT.COM": {
+        "bytes": 4864,
+        "sha256": "d79890f0a637aee317a255bdac6b27215b1ad4452a1b6da822828bcba5a49ecf"
+      },
+      "00STAT.COM": {
+        "bytes": 5248,
+        "sha256": "614d0b1d66466177e5b2bf585251d53d1e24eda34ada136b4ae178ab5944dc73"
+      },
+      "00SYSGEN.COM": {
+        "bytes": 1024,
+        "sha256": "7836f71963baab1b5b86063afcbdd5320af5462839ed81aee0d0c23a1e02387a"
+      },
+      "00DUMP.ASM": {
+        "bytes": 4224,
+        "sha256": "0ed417f983049ddc351823ed33bed6477d523331254960db21778fe035bb8495"
+      },
+      "00COPY.COM": {
+        "bytes": 7680,
+        "sha256": "96bd746538dfd1231d685b7304809cd7cc619f1926d8a27ea8252bd6979864c6"
+      },
+      "00SSCOPY.COM": {
+        "bytes": 7680,
+        "sha256": "aedb2ea4b28c9e02238d3156d85df6ee17c448b6c0935bb0eb499aeb719713dd"
+      },
+      "00TERM.COM": {
+        "bytes": 768,
+        "sha256": "6eda877f70e5914dedc0c4fa2e2a2b0232c63bf3cdbdcd33bc9a288a98698eb1"
+      },
+      "00SBASIC.COM": {
+        "bytes": 26112,
+        "sha256": "6c96eb0501fb530bba645a694043258e56e734d40e40420082ce61d70ab5f244"
+      },
+      "00OVERLAYB.COM": {
+        "bytes": 6912,
+        "sha256": "f4a2bb9ff2af553c8a67985be437ffe6b464041fc16f32822d2c008c2f9021fa"
+      },
+      "00BASICLIB.REL": {
+        "bytes": 41472,
+        "sha256": "46c1a502ea18dc5c715cba875aa240e79598e1de5d7284d3e39187f5b633ce97"
+      },
+      "00USERLIB.REL": {
+        "bytes": 768,
+        "sha256": "fd02e433d6026e5c4f69d678c2c89dcf55800015b453e37cb3e81083a3d917b0"
+      },
+      "00FAC.BAS": {
+        "bytes": 256,
+        "sha256": "75332392d87d1a3ad7cad56f10589143e9b003021a3e60294f13b9211fdac3f3"
+      },
+      "00XAMN.BAS": {
+        "bytes": 19712,
+        "sha256": "1b0c4c0305996064fb62c23daa1f3fd358a1e4bea05cd0ae9f289e0923657565"
+      },
+      "00DPLAY.BAS": {
+        "bytes": 512,
+        "sha256": "7b2122d1b01490467e9fa668ca09cb97554fba784a25d9acb9835b169625a620"
+      },
+      "00CONFIG.COM": {
+        "bytes": 11392,
+        "sha256": "7011bd070bf36ae59ad7fc3d060e601d8e70619568542196d2c8a57225a4eb0f"
+      },
+      "00LOAD.COM": {
+        "bytes": 1792,
+        "sha256": "c885d061a5dcb3830ab1c29a13e34d3c0560cc3faf569bc55b195c0330a9cbd6"
+      },
+      "00DUMP.COM": {
+        "bytes": 512,
+        "sha256": "9a99911c0fe0aaec22fdec61b1b2b03dd012ea12d20cc17f21c6f6d9c5399fe3"
+      },
+      "00BAUD.COM": {
+        "bytes": 768,
+        "sha256": "d9814eafae2c129f4fa6e53ed6f925dcae45446c848287476a8f8bda19fc57b0"
+      }
+    },
+    "boot": {
+      "complete": true,
+      "bytes": 5120,
+      "sha256": "9bc4802b671c2fc35044a87e0c0cc38cef25659046d47f03aa034fae1131b5ee",
+      "exported_in_containers": [
+        "td0",
+        "imd",
+        "raw"
+      ]
+    },
+    "gui_file": "00BASICLIB.REL",
+    "gui_sha256": "46c1a502ea18dc5c715cba875aa240e79598e1de5d7284d3e39187f5b633ce97",
+    "gui_bytes": 41472,
+    "source": "$COLLECTION/_UNVERIFIED/k483fdsd/k483fdsd.td0",
+    "candidate_evidence": null,
+    "coverage": {
+      "unreliable_recorded_sectors": 0,
+      "all_file_directory_and_boot_sectors_healthy": true
+    },
+    "independent_checks": [
+      "Stock cpmtools 2.23 extraction with uppercase-only staging of directory names; original file payloads unchanged",
+      "Separate allocation/skew/final-byte reconstruction",
+      "Original-sector health coverage for directory, files and reserved bytes"
+    ],
+    "boot_execution_tested": false,
+    "stock_staging_normalized_name_bytes": 0
   }
 ]

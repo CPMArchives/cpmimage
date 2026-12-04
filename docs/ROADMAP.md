@@ -460,3 +460,10 @@ verification stages; invalidate only relevant dependencies, test affected groups
 and reserve whole-corpus reruns for release checkpoints. See
 validation/v2.4-recognition/batch-176/README.txt. Persistent recovery projects and
 broader non-CP/M coverage remain follow-up work.
+
+Terminal-error coverage: keep archive findings separate from filesystem-byte
+coverage. A complete parameter-backed region may be usable despite unrelated
+errors beyond its extent. A catalogue-sized complete prefix may retain bounded
+short erroneous terminal observations without inventing records. Interior errors
+and normal track-sized failures still require sparse recovery. Nine more disks
+qualified under these shared rules; no whole-corpus rerun was performed.
