@@ -60,3 +60,10 @@ cases; no further identical recognition reruns are justified without new evidenc
 Shared packagers now stage every top-level runtime Python module. This prevents
 new reader modules from being omitted in packaged builds, while tests remain
 separate. Recognition 6 is the preview checkpoint for this follow-up.
+
+Packaged Recognition 6 validation: isolated-runtime fixture/export checks passed;
+one GUI td0 row opened decdstar, selected dec_pro, listed 46 files and exported
+the qualified largest file with its expected SHA-256. The original source was
+unchanged. This targeted packaged check took about three seconds. The full
+recognition corpus was not rerun. See preview6-package-check.json and
+preview6-legacy-window.txt. Packaged source commit: 14cd090.
