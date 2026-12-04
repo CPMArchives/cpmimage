@@ -379,6 +379,8 @@ A future design review must specify project storage/versioning, source identity 
 
 ## Longer-term backlog — no assigned release
 
+- CFI image support: investigate the PcW16 rescue-disk kit (`pcw16_os/BOOT112.CFI`, `FDCOPY.COM`, `README.TXT`). Identify the CFI container structure and any existing LibDsk reader; qualify read-only inspection and lossless conversion before considering writing. The supplied README describes recreating a 1.44 MB rescue floppy using FDCOPY, but does not document the container. Preserve this as a future format sample; do not assume a CP/M filesystem or change the original kit. Requested December 4, 2026.
+
 - Graphical filesystem/sector editing beyond the approved evidence-based repairs. Existing read-only hex views remain available.
 - Physical image merging and speculative reconstruction of incomplete data.
 - Physical floppy-drive access, low-level track editing and flux editing.

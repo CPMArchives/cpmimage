@@ -1590,6 +1590,10 @@ end
 
 # Research Machines 380Z/480Z 5.25" "Single Density" or "MDS" format.
 # All tracks are formatted FM 16x128.
+# LibDsk capture geometry checked against Maslin rml22c56.td0 (2026-12-04):
+# 40 cylinders, 1 head, 16 x 128-byte filesystem sectors, IDs 1..16, FM 250 kbps.
+# Capture additionally records ID 0 on tracks 2..39; track 19 lacks ID 11
+# and repeats ID 1 identically. Preserve these findings; no preset qualified.
 diskdef rm-sd
   seclen 128
   tracks 40
