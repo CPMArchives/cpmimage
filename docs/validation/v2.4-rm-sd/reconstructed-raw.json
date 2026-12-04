@@ -1,0 +1,442 @@
+{
+  "type": "cpmimage-reconstructed-raw",
+  "version": 1,
+  "created_utc": "2026-12-04T05:12:58.849933+00:00",
+  "source": {
+    "path": "/Users/nathanael/Downloads/cpm disks/rm-sd/rml22c56.td0",
+    "sha256": "afe4af6d0381a83995a9b08f88a1c18ce7bcae560e90a0bc4430a5fc2122ca4d",
+    "preserved": true
+  },
+  "format": "rm-sd",
+  "definition": "diskdef rm-sd\n  seclen 128\n  tracks 40\n  sectrk 16\n  blocksize 1024\n  maxdir 64\n  skew 3\n  boottrk 3\n  os 2.2\nend\n",
+  "geometry": {
+    "v": 1,
+    "ok": true,
+    "sector_size": 128,
+    "tracks": 40,
+    "sectors_per_track": 16,
+    "offset": 0,
+    "block_size": 1024,
+    "directory_entries": 64,
+    "directory_blocks": 2,
+    "boot_sectors": 48,
+    "extent_factor": 1,
+    "skew": 3,
+    "os_flags": 1,
+    "libdsk_format": "",
+    "cpm_plus": false,
+    "skew_table": []
+  },
+  "sector_ids": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16
+  ],
+  "raw": {
+    "bytes": 81920,
+    "sha256": "c8d7b819344d1aabf7cf488d6d5f0fb1dbb009af8da3aeece2e2668d846de5b0"
+  },
+  "placeholders": [
+    {
+      "address": [
+        19,
+        0,
+        11
+      ],
+      "offset": 40192,
+      "bytes": 128,
+      "fill_byte": 0,
+      "reason": "No source record for this sector ID; unavailable bytes were not recovered."
+    }
+  ],
+  "capture": {
+    "kind": "intact_file_recovery",
+    "missing_sectors": [
+      [
+        19,
+        0,
+        11
+      ]
+    ],
+    "identical_duplicates": [
+      [
+        19,
+        0,
+        1
+      ]
+    ],
+    "excluded_records": [
+      {
+        "address": [
+          2,
+          0,
+          0
+        ],
+        "records": 1
+      },
+      {
+        "address": [
+          3,
+          0,
+          0
+        ],
+        "records": 1
+      },
+      {
+        "address": [
+          4,
+          0,
+          0
+        ],
+        "records": 1
+      },
+      {
+        "address": [
+          5,
+          0,
+          0
+        ],
+        "records": 1
+      },
+      {
+        "address": [
+          6,
+          0,
+          0
+        ],
+        "records": 1
+      },
+      {
+        "address": [
+          7,
+          0,
+          0
+        ],
+        "records": 1
+      },
+      {
+        "address": [
+          8,
+          0,
+          0
+        ],
+        "records": 1
+      },
+      {
+        "address": [
+          9,
+          0,
+          0
+        ],
+        "records": 1
+      },
+      {
+        "address": [
+          10,
+          0,
+          0
+        ],
+        "records": 1
+      },
+      {
+        "address": [
+          11,
+          0,
+          0
+        ],
+        "records": 1
+      },
+      {
+        "address": [
+          12,
+          0,
+          0
+        ],
+        "records": 1
+      },
+      {
+        "address": [
+          13,
+          0,
+          0
+        ],
+        "records": 1
+      },
+      {
+        "address": [
+          14,
+          0,
+          0
+        ],
+        "records": 1
+      },
+      {
+        "address": [
+          15,
+          0,
+          0
+        ],
+        "records": 1
+      },
+      {
+        "address": [
+          16,
+          0,
+          0
+        ],
+        "records": 1
+      },
+      {
+        "address": [
+          17,
+          0,
+          0
+        ],
+        "records": 1
+      },
+      {
+        "address": [
+          18,
+          0,
+          0
+        ],
+        "records": 1
+      },
+      {
+        "address": [
+          19,
+          0,
+          0
+        ],
+        "records": 1
+      },
+      {
+        "address": [
+          20,
+          0,
+          0
+        ],
+        "records": 1
+      },
+      {
+        "address": [
+          21,
+          0,
+          0
+        ],
+        "records": 1
+      },
+      {
+        "address": [
+          22,
+          0,
+          0
+        ],
+        "records": 1
+      },
+      {
+        "address": [
+          23,
+          0,
+          0
+        ],
+        "records": 1
+      },
+      {
+        "address": [
+          24,
+          0,
+          0
+        ],
+        "records": 1
+      },
+      {
+        "address": [
+          25,
+          0,
+          0
+        ],
+        "records": 1
+      },
+      {
+        "address": [
+          26,
+          0,
+          0
+        ],
+        "records": 1
+      },
+      {
+        "address": [
+          27,
+          0,
+          0
+        ],
+        "records": 1
+      },
+      {
+        "address": [
+          28,
+          0,
+          0
+        ],
+        "records": 1
+      },
+      {
+        "address": [
+          29,
+          0,
+          0
+        ],
+        "records": 1
+      },
+      {
+        "address": [
+          30,
+          0,
+          0
+        ],
+        "records": 1
+      },
+      {
+        "address": [
+          31,
+          0,
+          0
+        ],
+        "records": 1
+      },
+      {
+        "address": [
+          32,
+          0,
+          0
+        ],
+        "records": 1
+      },
+      {
+        "address": [
+          33,
+          0,
+          0
+        ],
+        "records": 1
+      },
+      {
+        "address": [
+          34,
+          0,
+          0
+        ],
+        "records": 1
+      },
+      {
+        "address": [
+          35,
+          0,
+          0
+        ],
+        "records": 1
+      },
+      {
+        "address": [
+          36,
+          0,
+          0
+        ],
+        "records": 1
+      },
+      {
+        "address": [
+          37,
+          0,
+          0
+        ],
+        "records": 1
+      },
+      {
+        "address": [
+          38,
+          0,
+          0
+        ],
+        "records": 1
+      },
+      {
+        "address": [
+          39,
+          0,
+          0
+        ],
+        "records": 1
+      }
+    ],
+    "blocked_files": [],
+    "files": 24,
+    "boot_complete": true,
+    "boot_missing_sectors": [],
+    "boot_bytes": 6144,
+    "sector_ids": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+    ],
+    "read_only": true
+  },
+  "intact_files": {
+    "00MOVCPM.COM": "b043047e41d46d0d33b8dc908b552a97a6bfefc33b1e74ab46e58549344099cf",
+    "00M091282A": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "00CONFIG.COM": "3774a9386c76371fdb22fddad5463bff6718077477cdf7866298831af664f94e",
+    "00COPYSYS.COM": "d668e3e54430e6bef7afa938bdb6f0baf4f253f4bd09fe9f909398cae33c32c1",
+    "00COPYSYS1.COM": "7ad2dddb5fb747d2d9a5d0a23949cc15f06d9a9b5cb4cde5a64f3835258e8f26",
+    "00CPYDSK.COM": "0dedd48e535777cbc80758d1a44a19735044f2f72fe2358113aba8f664a292c0",
+    "00CPYFIL.COM": "2b34ecb1dc2fd4414377ab84567a6b2a3b913797932331fee7b70b389372bfa8",
+    "00DDT.COM": "d79890f0a637aee317a255bdac6b27215b1ad4452a1b6da822828bcba5a49ecf",
+    "00FASTCOPY.COM": "2a5ec686561a53435505f9ba8152792b227b1e70362a611b426d1333bed0a089",
+    "00FILEX.COM": "dce4f9b479c169bd1af7a0f55eb41a38ee9d2d793935d7a973666bdecf73f1e9",
+    "00FORMAT.COM": "7e9bf870f62e90181501039a5a1f2470aee39618304f43a103630be787713b21",
+    "00LOAD.COM": "c885d061a5dcb3830ab1c29a13e34d3c0560cc3faf569bc55b195c0330a9cbd6",
+    "00MDOC.COM": "67033a491eb00ff6f0fbf323d67a6adb33b63a58801e8cb785f452693a0461f7",
+    "00PIP.COM": "bd4b427bb45bab737efa40a1fc9132db5a8931eb5522ec1574e085820c2f3db6",
+    "00RELEASE.TXT": "8b2aef5545517fa42d6aedef77bcb7faaf68dea1534b2ebf591f013991948080",
+    "00SCASS.COM": "7b3a813243a371443d5baeae894f3d5e1a0599f87931713d63d175d4a6d3e959",
+    "00STAT.COM": "614d0b1d66466177e5b2bf585251d53d1e24eda34ada136b4ae178ab5944dc73",
+    "00SUBMIT.COM": "4c3fec22ebca595b03c279eb21b19aa4b2dab139741ed29172ca6fa4c43e7066",
+    "00SYSGEN.COM": "5db44bf06a9d3ae728dcd5f964cb4d9e04ff6101e008066d6d4203b57d390404",
+    "00VERIFY.COM": "f6f1044dce998397e3d686f44f753da50362d6d5612832a92066653ffe734602",
+    "00XSUB.COM": "817a16b595ea6de8df0dd5e808f89a49e85dea546673283d759d01e960598bed",
+    "15CCP.SYS": "e3beadd024c1a9149df6c6b21ad01e43968047a5d7a9e0e00f273b83eba2cfea",
+    "15STAT.COM": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "10PIP.COM": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "boot_sha256": "bde9d2322c271b249211524972f86c88af3e006a29ce28f37b602577676b598e",
+  "boot_execution_tested": false,
+  "missing_sector_impact": "Allocated block 33, slot 6 in FASTCOPY.COM; file length is 37 records, using only slots 0..4 of its final block. Missing slot is beyond recorded file EOF.",
+  "warning": "Reconstructed layout with synthetic placeholder bytes, not an intact original capture. Keep the companion reports beside the RAW."
+}

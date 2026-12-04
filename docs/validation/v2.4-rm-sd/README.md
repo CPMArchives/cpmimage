@@ -29,3 +29,16 @@ The full capture remains incomplete; do not overwrite it with a normalized
 or padded image. See recovery-report.json for per-file hashes.
 
 User also reports all three pmc101 containers open; contents and bootability remain unverified.
+
+## Requested reconstructed RAW, December 4, 2026
+
+Created rml22c56-reconstructed.raw separately from all originals: 81920 bytes,
+SHA-256 c8d7b819344d1aabf7cf488d6d5f0fb1dbb009af8da3aeece2e2668d846de5b0.
+Only track 19/head 0/ID 11 is synthesized: 128 zero bytes at offset 40192
+(0x9D00). Identical ID 1 copies agree; additional ID 0 observations are retained
+in the original archive and excluded from this rm-sd layout. Mandatory JSON and
+text reports accompany the RAW. All 24 exported entries and 6144 boot bytes
+match the qualified hashes; actual booting remains untested. Original TD0 and
+existing converted RAW/IMD are unchanged. Export used the Workbench recovery
+engine and explicit reconstruction publisher. A GUI action and automatic report
+recognition remain follow-up work; no new preview is required to read this RAW.
