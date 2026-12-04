@@ -16,6 +16,8 @@ def sha(data):
 
 def td0_modes(data):
     """Read only ordinary TD0 track headers; native reader validates the archive."""
+    from td0_legacy import is_legacy,expand
+    if is_legacy(data):data=expand(data)
     if data[:2] != b'TD':
         return {}
     rate = {0: 250, 1: 300, 2: 500, 3: 1000}.get(data[5] & 127)

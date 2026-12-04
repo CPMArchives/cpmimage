@@ -17,7 +17,10 @@ with tempfile.TemporaryDirectory(prefix='cpmwb-qualify-') as temp:
   raw=p.stdout.readline();assert raw,'Reader stopped';r=json.loads(raw);assert r['ok'],r;return r['result']
  try:
   defs=d/'one.defs';defs.write_text(definition);request('catalogue',path=str(defs))
-  inventories=d/'inventory';subprocess.run([HELPER,'teledisk-inspect',str(source),str(inventories)],check=True,capture_output=True,timeout=25)
+  from td0_legacy import source_view
+  inventories=d/'inventory'
+  with source_view(source,d) as staged:
+   subprocess.run([HELPER,'teledisk-inspect',str(staged),str(inventories)],check=True,capture_output=True,timeout=25)
   original=decode_inventory(inventories.read_bytes());track_ok={(t['cylinder'],t['head']):not t['findings'] for t in original['summary']}
   imd=decode_imd(source.with_suffix('.imd').read_bytes());raw_bytes=source.with_suffix('.raw').read_bytes()
   flat=b''.join(s['payload'] for t in sorted(imd['tracks'],key=lambda t:(t['cylinder'],t['head'])) for s in sorted(t['sectors'],key=lambda s:s['id']))
@@ -42,7 +45,11 @@ with tempfile.TemporaryDirectory(prefix='cpmwb-qualify-') as temp:
    if not rows:continue
    # The original record bytes are retained; no invented payload is accepted.
    rows=[r for r in rows if not r['flags']&64]
-   assert rows and len({r['id'] for r in rows})==len(rows),('duplicate/missing IDs',address)
+   if not rows:
+    excluded={(t['cylinder'],t['head']) for t in view.get('excluded_tracks',[])}
+    assert address in excluded,('Unproved interior unaddressed track',address)
+    continue
+   assert len({r['id'] for r in rows})==len(rows),('duplicate/missing IDs',address)
    used_tracks.append(address)
    for r in rows:
     payload=original['records'][r['index']][1];assert len(payload)==r['size']

@@ -26,9 +26,11 @@ def native(helper, operation, source, destination):
     # LibDsk's mkstemp fallback uses /tmp even on some Windows builds.
     # Keep decompression scratch files inside this conversion's private folder.
     source, destination = Path(source).resolve(), Path(destination).resolve()
-    result = subprocess.run([str(Path(helper).resolve()), operation, str(source), str(destination)],
-                            cwd=destination.parent, env=dict(os.environ, TMPDIR='.'),
-                            capture_output=True, timeout=120)
+    from td0_legacy import source_view
+    with source_view(source,destination.parent) as staged:
+        result = subprocess.run([str(Path(helper).resolve()), operation, str(staged), str(destination)],
+                                cwd=destination.parent, env=dict(os.environ, TMPDIR='.'),
+                                capture_output=True, timeout=120)
     try:
         reply = json.loads(result.stdout)
     except (ValueError, UnicodeError):

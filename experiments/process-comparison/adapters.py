@@ -124,7 +124,14 @@ class Adapter:
   return p.returncode,bytes(out['stdout']),bytes(out['stderr'])
  def native(self,cwd,*args):
   op_is_description=args[0] in ('describe','describe-catalogue')
-  rc,out,err=self.child([HELPER,*args],cwd)
+  if args[0] in ('teledisk-records','teledisk-inspect','teledisk-convert'):
+   from td0_legacy import source_view
+   try:
+    with source_view(args[1],cwd,cancelled=self.cancel.is_set if self.cancel is not None else None) as staged:
+     rc,out,err=self.child([HELPER,args[0],staged,*args[2:]],cwd)
+   except InterruptedError:raise Failure('cancelled')
+   except ValueError as error:raise Failure('teledisk',str(error))
+  else:rc,out,err=self.child([HELPER,*args],cwd)
   if op_is_description and rc and (not out or args[0]=='describe-catalogue'):
    message=err.decode(errors="replace").strip() or "Incomplete disk definition"
    raise Failure("unknown_format" if ": unknown format " in message else "invalid_definition",message)

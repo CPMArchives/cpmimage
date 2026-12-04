@@ -192,7 +192,8 @@ def parameter_bounded_region(tracks):
 def terminal_sample_region(tracks, geometry):
     """Catalogue-sized complete prefix followed by at most three short bad reads."""
     if geometry.get('offset') or geometry.get('boot_geometry'):return None
-    ordered=sorted(tracks,key=lambda t:(t['cylinder'],t['head']))
+    active,empty=_split_unused_head(tracks)
+    ordered=sorted(active,key=lambda t:(t['cylinder'],t['head']))
     if not ordered or len(ordered)>512 or len({(t['cylinder'],t['head']) for t in ordered})!=len(ordered):return None
     size,spt=geometry['sector_size'],geometry['sectors_per_track']
     choices=[]
@@ -207,7 +208,71 @@ def terminal_sample_region(tracks, geometry):
                all(r.get('identified',True) and r.get('payload_healthy') for r in t['sectors']) for t in tail):continue
         # A complete normal track with read errors remains a recovery case.
         if any(len(t['sectors'])==spt//grouping and all(r['size']==size for r in t['sectors']) for t in tail):continue
-        region.update(kind='recorded_terminal_samples',retained_source_bytes=sum(len(r['payload']) for t in ordered for r in t['sectors']),
+        region.update(kind='recorded_terminal_samples',retained_source_bytes=sum(len(r['payload']) for t in tracks for r in t['sectors']),
             excluded_tracks=[dict(cylinder=t['cylinder'],head=t['head'],records=len(t['sectors']),bytes=sum(len(r['payload']) for r in t['sectors']),affected_records=sum(not r.get('identified',True) or not r.get('payload_healthy') for r in t['sectors']),reason='Short erroneous terminal read outside the complete catalogue-sized filesystem; original retained') for t in tail])
+        region['excluded_tracks']+=_empty_head_report(empty)
         choices.append(region)
     return choices[0] if len(choices)==1 else None
+
+
+def unused_head_region(tracks):
+    """A wholly empty recorded head contributes no sectors to a single-sided view."""
+    active,empty=_split_unused_head(tracks)
+    if not empty:return None
+    region=complete_uniform_region(active) or parameter_bounded_region(active) or unaddressed_tail(active)
+    if not region:return None
+    region['kind']='recorded_unused_head'
+    region['excluded_tracks']+=_empty_head_report(empty)
+    region['retained_source_bytes']+=sum(len(r['payload']) for t in empty for r in t['sectors'])
+    return region
+
+
+def _split_unused_head(tracks):
+    addresses=[(t['cylinder'],t['head']) for t in tracks]
+    if len(set(addresses))!=len(tracks) or not 1<=len(tracks)<=512:return tracks,[]
+    if {h for c,h in addresses}!={0,1}:return tracks,[]
+    active=[t for t in tracks if t['head']==0];empty=[t for t in tracks if t['head']==1]
+    if not active or not any(t['sectors'] for t in active):return tracks,[]
+    active_ids={r['id'] for t in active for r in t['sectors']}
+    active_cylinders={t['cylinder'] for t in active}
+    if any(r.get('identified',True) or not r.get('payload_healthy') or r['recorded_head']!=0
+           or r['recorded_cylinder'] not in active_cylinders or r['id'] in active_ids
+           for t in empty for r in t['sectors']):return tracks,[]
+    # Do not use a few empty records as evidence for discarding a populated side.
+    cylinders=sorted(t['cylinder'] for t in empty)
+    if cylinders!=list(range(len(cylinders))) or len(empty)<len(active)-2:return tracks,[]
+    return active,empty
+
+
+def _empty_head_report(tracks):
+    return [dict(cylinder=t['cylinder'],head=t['head'],records=len(t['sectors']),bytes=sum(len(r['payload']) for r in t['sectors']),
+                 reason='No identified sectors recorded anywhere on this physical head; original track records and unaddressed observations retained') for t in tracks]
+
+
+def repeated_terminal_region(tracks):
+    """Retain proven repeats and unaddressed samples after a complete region."""
+    ordered=sorted(tracks,key=lambda t:(t['cylinder'],t['head']))
+    if not ordered or len(ordered)>512 or len({(t['cylinder'],t['head']) for t in ordered})!=len(ordered):return None
+    boundary=next((i for i,t in enumerate(ordered) if any(not r.get('identified',True) or r['recorded_cylinder']!=t['cylinder'] for r in t['sectors'])),len(ordered))
+    prefix,tail=ordered[:boundary],ordered[boundary:]
+    if not prefix or not 1<=len(tail)<=8:return None
+    region=complete_uniform_region(prefix)
+    if not region:return None
+    last=max(t['cylinder'] for t in prefix);last_rows={t['head']:t['sectors'] for t in prefix if t['cylinder']==last}
+    excluded=[];repeat=False
+    for t in tail:
+        rows=t['sectors'];reference=last_rows.get(t['head'])
+        if not reference or not last<t['cylinder']<=last+8//len(last_rows) or not rows:return None
+        by_id={r['id']:r for r in reference};labels={(r['recorded_cylinder'],r['recorded_head']) for r in reference}
+        if any(not r.get('payload_healthy') or len(r['payload'])!=r['size'] or (r['recorded_cylinder'],r['recorded_head']) not in labels for r in rows):return None
+        if (len(rows)==len(reference) and len({r['id'] for r in rows})==len(rows) and
+            all(r.get('identified',True) and r['id'] in by_id and r['size']==by_id[r['id']]['size'] and r['payload']==by_id[r['id']]['payload'] for r in rows)):
+            reason='Complete byte-identical reread of the nominal terminal track';repeat=True
+        elif len(rows)<=2 and all(not r.get('identified',True) and r['id'] not in by_id for r in rows):
+            reason='Unaddressed terminal observation; original retained'
+        else:return None
+        excluded.append(dict(cylinder=t['cylinder'],head=t['head'],records=len(rows),bytes=sum(len(r['payload']) for r in rows),reason=reason))
+    if not repeat:return None
+    region.update(kind='recorded_terminal_repeat',excluded_tracks=excluded,
+                  retained_source_bytes=sum(len(r['payload']) for t in ordered for r in t['sectors']))
+    return region

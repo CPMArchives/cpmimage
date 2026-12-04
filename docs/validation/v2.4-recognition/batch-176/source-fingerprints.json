@@ -1,9 +1,14 @@
 {
-  "prototype/broker.py": "ca049ce4d80d3a1f0971948cf7c2f3d546914e403ce2671797460c882d12a4c7",
-  "prototype/capture_extent.py": "60fbd43ea449024cfd0420fb662e3b51113577a1557a11951a22cd8dca765897",
-  "prototype/dpb_probe.py": "addc070deeebb01eabfff59a9331fe202e1723cb4e43e2ef2ef9edb5ea85b781",
+  "prototype/broker.py": "b3fcd47d9638dd524fa19f3c0a99d0cd3a98f603d5cb97d860e2fcef705ecd37",
+  "prototype/capture_extent.py": "776ad62211470f450c2b7a2c6379e165b276b15dffc9d7c77bb637b67d101361",
+  "prototype/dpb_probe.py": "a6f2a05631a1e56ede632281b6e17ebfd23c2a0f6db521067ab4646183f5fbf4",
   "prototype/extent_evidence.py": "b3ce8e9a9042c6adef14346e6b1386073028969499086301780ab7ceac945807",
   "experiments/process-comparison/helper.c": "970c0497f3971d8cf918d8216583dce3f2692cbcec4191f65476f946ad6337b9",
   "packaging/source/cpmtools-2.23-readonly-casefold.patch": "974d28c1ff4317d12f982a4895791a0fde14f59af80a569c707413705f04cf7d",
-  "fixtures/diskdefs": "888a09f8233e89c483ecab99c21ddffb651fb2970261f1eb0526ce79cb2fa871"
+  "fixtures/diskdefs": "75606a7403c5b6e7bc6278f9e98b19c858c13e9cf11f88fa662ddc0a316de32f",
+  "prototype/td0_legacy.py": "98e6f1f83713c64755e810758ee62e39932107e30c87bd3bc72f34722ce61104",
+  "prototype/td02imd_cli.py": "5ae1e02d7ef202076ff6b8e799134e47c3d2f6f1a7fe10ca4c9383a666900486",
+  "prototype/physical_comparison.py": "092eaca24397b0482dbc164fda6ef69742e35f63df4b2f2730b386be618e5140",
+  "experiments/process-comparison/adapters.py": "124c1cab387f0ffd01d829b49bac2e9d38c52fd146c853920034d38fc191aa94",
+  "packaging/scripts/editor_bundle.py": "d6fe81095ec0cdc6f20aec5d226c3992d32908296d3189477c37e064a1371f46"
 }

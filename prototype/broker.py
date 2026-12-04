@@ -673,7 +673,7 @@ def main():
 
     extent_cache={}
     def bounded_capture_extent(source,data,container,directory):
-        from capture_extent import unaddressed_tail,parameter_bounded_region
+        from capture_extent import unaddressed_tail,parameter_bounded_region,unused_head_region,repeated_terminal_region
         from collections import Counter
         linked=None
         if container=='raw':
@@ -708,7 +708,7 @@ def main():
         else:return None
         key=(str(source),container,hashlib.sha256(data).digest(),linked['sha256'] if linked else None)
         if key in extent_cache:return extent_cache[key]
-        qualified=unaddressed_tail(tracks) or parameter_bounded_region(tracks)
+        qualified=unaddressed_tail(tracks) or parameter_bounded_region(tracks) or unused_head_region(tracks) or repeated_terminal_region(tracks)
         if qualified and linked:qualified['linked_capture']={k:v for k,v in linked.items() if k!='tracks'}
         extent_cache.clear();extent_cache[key]=qualified
         return qualified

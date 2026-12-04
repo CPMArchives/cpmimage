@@ -18,4 +18,21 @@ class TerminalSampleCheck(unittest.TestCase):
             elif change=='healthy_tail':bad[-1]['sectors'][0]['payload_healthy']=True
             elif change=='normal_track':bad[-1]['sectors']=copy.deepcopy(bad[-2]['sectors'])
             with self.subTest(change=change):self.assertIsNone(terminal_sample_region(bad,g))
+class RepeatedTerminalCheck(unittest.TestCase):
+    def test_only_byte_proven_repeats_and_unaddressed_tail_are_excluded(self):
+        from capture_extent import repeated_terminal_region
+        records=[dict(cylinder=c,head=0,sectors=[dict(id=i,size=128,payload=bytes([c*8+i])*128,recorded_cylinder=c,recorded_head=0,identified=True,payload_healthy=True) for i in range(8)]) for c in range(4)]
+        sample=dict(cylinder=4,head=0,sectors=[dict(id=100,size=128,payload=b'Z'*128,recorded_cylinder=3,recorded_head=0,identified=False,payload_healthy=True)])
+        repeat=dict(cylinder=5,head=0,sectors=copy.deepcopy(records[-1]['sectors']))
+        original=copy.deepcopy(records);records += [sample,repeat];q=repeated_terminal_region(records)
+        self.assertEqual(len(q['recorded']),4);self.assertEqual(len(q['excluded_tracks']),2);self.assertEqual(records[:4],original)
+        for change in ('conflict','identified','address','bad','gap'):
+            bad=copy.deepcopy(records)
+            if change=='conflict':bad[-1]['sectors'][0]['payload']=b'B'*128
+            elif change=='identified':bad[-2]['sectors'][0]['identified']=True
+            elif change=='address':bad[-1]['sectors'][0]['recorded_cylinder']=2
+            elif change=='bad':bad[-1]['sectors'][0]['payload_healthy']=False
+            elif change=='gap':bad.pop(1)
+            with self.subTest(change=change):self.assertIsNone(repeated_terminal_region(bad))
+
 if __name__=='__main__':unittest.main()

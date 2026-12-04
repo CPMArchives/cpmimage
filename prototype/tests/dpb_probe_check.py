@@ -56,6 +56,14 @@ class ParameterEvidenceCheck(unittest.TestCase):
             elif change=='bad_address':bad[0]['sectors'][1]['recorded_cylinder']=9
             with self.subTest(change=change):self.assertIsNone(parameter_bounded_region(bad))
 
+    def test_shorter_volume_keeps_unallocatable_tail_bytes(self):
+        p=struct.pack('<HBBBHHBBHH',40,4,15,1,81,63,0x80,0,16,2)
+        self.assertFalse(parameter_tables(p,42,10,512))
+        rows=parameter_tables(p,42,10,512,allow_shorter=True)
+        self.assertEqual(len(rows),1);self.assertEqual(rows[0]['physical_tracks'],35)
+        self.assertEqual(rows[0]['parameters']['max_block'],81)
+        self.assertEqual(((35-2)*10*512)//2048,82)
+
     def test_translation_array_requires_matching_dph_and_dpb_pointers(self):
         import copy
         from dpb_probe import translation_evidence

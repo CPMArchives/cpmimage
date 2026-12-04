@@ -23,6 +23,7 @@ def add_validator_notices(destination, packages):
 def create(destination,platform,validator=None):
  destination=Path(destination);destination.mkdir(parents=True,exist_ok=True)
  copy(ROOT/'prototype/LICENSE',destination/'GPL-3.0.txt')
+ copy(ROOT/'licenses/third-party/retrocompressor-LICENSE.txt',destination/'retrocompressor-LICENSE.txt')
  copy(ROOT/'prototype/archive_codecs/NOTICE.md',destination/'80un-archive-codecs.md')
  copy(ROOT/'prototype/licenses/libdsk-Library-GPL-2.0.txt',destination/'libdsk-Library-GPL-2.0.txt')
  with tarfile.open(ROOT/'vendor/cpmtools-2.23.tar.gz') as cpm:
@@ -158,6 +159,7 @@ in packaging/dependencies.json. See JSON-Schema-validator/ for package metadata
 and upstream license texts. Runtime wheel metadata is retained with the modules.
 """
  if (destination/'WordStar/README.txt').is_file():summary+='\n'+(destination/'WordStar/README.txt').read_text()
+ summary+='\nOld-advanced Teledisk 1.x LZW reference/parameters: retrocompressor, MIT License, Copyright (c) 2023 Daniel Gordon. See retrocompressor-LICENSE.txt and prototype/td0_legacy.py. Originals remain unchanged; native archive checksums are still validated.\n'
  (destination/'THIRD-PARTY-NOTICES.txt').write_text(summary)
  files={str(f.relative_to(destination)):hashlib.sha256(f.read_bytes()).hexdigest() for f in destination.rglob('*') if f.is_file() and f.name!='notice-sha256.json'}
  (destination/'notice-sha256.json').write_text(json.dumps(files,indent=2)+'\n')

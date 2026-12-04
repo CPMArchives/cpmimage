@@ -731,6 +731,11 @@ end
 
 # PRO CP/M RZ50 DZ format (Perhaps only 79 tracks should be used?)
 diskdef dec_pro
+# Also byte-qualified on Maslin DEC Rainbow captures. Observed LibDsk inventory:
+# 80 cylinders recorded on head 0, 10 sectors/track, 512 bytes/sector, IDs 1..10.
+# The v1.1 old-advanced TD0 samples record MFM, 300 kbps. Other samples include
+# empty records for head 1; these contribute no sectors to the read-only view.
+# This is capture/layout evidence, not a newly verified LibDsk machine preset.
   seclen 512
   tracks 80
   sectrk 10

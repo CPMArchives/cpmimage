@@ -7,9 +7,9 @@ import shutil
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[2]
-EDITOR_FILES = (
-    'prototype/disk_format.py',
-    'prototype/disk_format_store.py',
+# Stage all top-level runtime modules so recognition additions cannot silently
+# disappear from a packaged app. Tests remain in their separate directory.
+EDITOR_FILES = tuple(sorted(str(path.relative_to(ROOT)) for path in (ROOT/'prototype').glob('*.py'))) + (
     'prototype/requirements-disk-format.txt',
     'prototype/schemas/disk-format-definition.schema.json',
     'prototype/schemas/mapping-sidecar.schema.json',

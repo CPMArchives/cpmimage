@@ -467,3 +467,13 @@ errors beyond its extent. A catalogue-sized complete prefix may retain bounded
 short erroneous terminal observations without inventing records. Interior errors
 and normal track-sized failures still require sparse recovery. Nine more disks
 qualified under these shared rules; no whole-corpus rerun was performed.
+
+Unused recorded heads and old TD0 compression (December 5): complete single-sided
+views may retain a wholly empty physical head, or a head containing only proven
+unaddressed observations, without inventing sectors. Exact terminal rereads must
+match original bytes; missing nominal boot tracks remain unavailable. Bounded
+old-advanced TD0 1.x LZW expansion now feeds existing native checksum validation
+and the converter in private scratch storage. Six DEC captures qualify with
+existing dec_pro geometry. Keep packaging runtime-module coverage synchronized
+with recognition dependencies; all top-level reader modules are now staged.
+See validation/v2.4-recognition/batch-176/README-unused-head-and-legacy.txt.

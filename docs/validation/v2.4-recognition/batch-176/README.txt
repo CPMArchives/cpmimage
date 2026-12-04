@@ -70,3 +70,7 @@ repeated. These nine use existing diskdefs; no new definitions were added.
 Current totals: 32 of the 176-disk batch qualified (837 files), 51 of the original
 195 unresolved cohort resolved; 144 remain (143 _UNVERIFIED, one _BAD).
 Proofs for all 32 are in qualified-disks.json. Boot execution remains untested.
+
+Further checkpoint: see README-unused-head-and-legacy.txt for 17 more qualified
+disks, the old TD0 decoder and current totals (127 unresolved). The earlier
+counts in this document describe the preceding checkpoints.
