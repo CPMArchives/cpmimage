@@ -13,6 +13,7 @@
 #include <QTextCursor>
 #include <QTextCharFormat>
 #include "window.h"
+#include "menu_access.h"
 #include "disk_format_editor.h"
 #include "format_diagnostics.h"
 #include "filesystem_inspector.h"
@@ -533,30 +534,37 @@ Window::Window(QString root, QString python, QString helper, int deadlineMs, int
     rename->setShortcut(Qt::Key_F2);
     table->addAction(rename);
     connect(rename, &QAction::triggered, this, [this] { chooseEdit("rename"); });
+    QMenu *systemTracksMenu=nullptr;
     for (const auto &item : QList<QPair<QString,QString>>{{"Import files…","import"},
             {"Delete…","delete"},{"Move to user area…","move"},{"Attributes…","attrs"},
             {"Export system tracks…","systems_export"},{"Replace system tracks…","systems_import"}}) {
-        if (item.second == "systems_export") editMenu->addSeparator();
-        auto *action = editMenu->addAction(item.first);
+        if (item.second == "systems_export") {
+            editMenu->addSeparator();systemTracksMenu=editMenu->addMenu("System Tracks");
+            systemTracksMenu->setObjectName("systemTracksMenu");
+        }
+        auto *action = (item.second.startsWith("systems_") ? systemTracksMenu : editMenu)->addAction(item.first);
         action->setObjectName(item.second);
         if (item.second == "delete") action->setShortcut(QKeySequence::Delete);
         if (item.second == "attrs") action->setShortcut(Qt::Key_F4);
         if (item.second == "move") action->setShortcut(Qt::Key_F6);
         connect(action, &QAction::triggered, this, [this, item] { chooseEdit(item.second); });
     }
-    auto *viewSystem = editMenu->addAction("View Reserved System Tracks…");
+    auto *viewSystem = systemTracksMenu->addAction("View Reserved System Tracks…");
     viewSystem->setObjectName("viewReservedSystemTracks");
-    connect(editMenu, &QMenu::aboutToShow, this, [this, viewSystem] {
+    connect(systemTracksMenu, &QMenu::aboutToShow, this, [this, viewSystem] {
         viewSystem->setEnabled(!busy && !session.isEmpty());
     });
     connect(viewSystem, &QAction::triggered, this, [this] {
         showDiskHex({}, "Reserved System Tracks", this);
     });
-    connect(editMenu, &QMenu::aboutToShow, this, [this, editMenu] {
+    const auto updateEditActions=[this, editMenu, systemTracksMenu] {
         const QSet<QString> mutations{"Cut Files", "Paste Files", "Rename…", "Import files…", "Delete…", "Move to user area…", "Attributes…", "Replace system tracks…"};
-        for (auto *action : editMenu->actions())
-            if (mutations.contains(action->text())) action->setEnabled(!busy && !session.isEmpty() && sideOriginal.isEmpty());
-    });
+        const auto actions=editMenu->actions()+systemTracksMenu->actions();
+        for (auto *action : actions)
+            if (mutations.contains(menuActionName(action))) action->setEnabled(!busy && !session.isEmpty() && sideOriginal.isEmpty());
+    };
+    connect(editMenu,&QMenu::aboutToShow,this,updateEditActions);
+    connect(systemTracksMenu,&QMenu::aboutToShow,this,updateEditActions);
     auto *commentAction = editMenu->addAction("Edit IMD comment…");
     connect(editMenu, &QMenu::aboutToShow, this, [this, commentAction] {
         commentAction->setEnabled(!busy && !session.isEmpty() && sideOriginal.isEmpty() && container == "imd");
@@ -572,6 +580,12 @@ Window::Window(QString root, QString python, QString helper, int deadlineMs, int
     exportAction = fileMenu->addAction("Export…");
     exportAction->setObjectName("exportAction");
     connect(exportAction, &QAction::triggered, this, &Window::chooseContextExport);
+    auto *editExport=new QAction("Export files…",editMenu);
+    editExport->setObjectName("editExportFilesAction");
+    editExport->setEnabled(exportAction->isEnabled());
+    connect(exportAction,&QAction::changed,editExport,[this,editExport] {editExport->setEnabled(exportAction->isEnabled());});
+    connect(editExport,&QAction::triggered,exportAction,&QAction::trigger);
+    editMenu->insertAction(editMenu->findChild<QAction *>("delete"),editExport);
     fileMenu->addSeparator();
     imageInfoAction=fileMenu->addAction("Image information…");
     imageInfoAction->setObjectName("imageInformationAction");
@@ -691,6 +705,7 @@ Window::Window(QString root, QString python, QString helper, int deadlineMs, int
         cancel();
         status->setText("Taking too long. Cancelling the operation…");
     });
+    configureMenuAccess(menuBar());
     resetImage();
     if (!validSettings) status->setText("Saved filename mappings are invalid. Defaults are in use; review Settings → Filename translations.");
 }
@@ -1844,17 +1859,19 @@ void Window::showFilePreview(bool truncated) {
 void Window::inspectPreview(const QByteArray &bytes, const QString &name, const QString &title,
                             QWidget *pane, bool truncated, QString mode, int member,
                             QPointer<QWidget> directoryView,
-                            std::function<void(bool, QByteArray, QByteArray)> extracted) {
+                            std::function<void(bool, QByteArray, QByteArray)> extracted, QPointer<QDialog> replacement) {
     auto work = std::make_shared<QTemporaryDir>();
-    const auto fallback = [this, bytes, title, pane, truncated, member, directoryView, extracted] {
+    const bool replacing=!replacement.isNull();
+    const auto fallback = [this, bytes, name, title, pane, truncated, member, directoryView, extracted, replacement, replacing, mode] {
+        if(replacing && !replacement)return;
         if (directoryView) directoryView->setEnabled(true);
         if (extracted) {
             extracted(false, {}, {});
         } else if (member >= 0) {
             QMessageBox::warning(this, "Cannot open member", "The archive worker could not read this member.");
         } else if (!closing) {
-            showPreview(bytes, {}, {{"notice", "Archive worker could not inspect the file. Showing original bytes."}},
-                        title, pane, truncated);
+            showPreview(bytes, {}, {{"notice", "Archive worker could not inspect the file. Showing original bytes."},{"name",name},{"interpretationMode",mode}},
+                        title, pane, truncated, directoryView, nullptr, replacement);
             emit completed(true);
         }
     };
@@ -1874,11 +1891,13 @@ void Window::inspectPreview(const QByteArray &bytes, const QString &name, const 
     connect(worker, &QProcess::finished, this, [=](int code, QProcess::ExitStatus exit) {
         worker->deleteLater();
         if (directoryView) directoryView->setEnabled(true);
-        if (closing) return;
+        if (closing || (replacing && !replacement)) return;
         const auto output = worker->readAllStandardOutput();
         const auto document = output.size() <= 512 * 1024 ? QJsonDocument::fromJson(output) : QJsonDocument();
         if (exit != QProcess::NormalExit || code || !document.isObject()) { fallback(); return; }
         auto result = document.object();
+        result.insert("interpretationMode",mode);
+        if(replacing && replacement->property("previewMemberName").isValid())result.insert("memberExportName",replacement->property("previewMemberName").toString());
         if (member >= 0) result.insert("memberExportName", result.value("name").toString());
         QByteArray original = bytes, decoded;
         if (member >= 0) {
@@ -1898,8 +1917,8 @@ void Window::inspectPreview(const QByteArray &bytes, const QString &name, const 
         if (extracted) { extracted(true, original, decoded); return; }
         const auto displayTitle = member >= 0 ? result["name"].toString(title) : title;
         if (!result["kind"].toString().isEmpty())
-            showArchive(original, decoded, result, displayTitle, pane, directoryView);
-        else showPreview(original, decoded, result, displayTitle, pane, truncated, directoryView);
+            showArchive(original, decoded, result, displayTitle, pane, directoryView,replacement);
+        else showPreview(original, decoded, result, displayTitle, pane, truncated, directoryView,nullptr,replacement);
         if (member < 0) emit completed(true);
     });
     if (directoryView) directoryView->setEnabled(false);
@@ -1908,13 +1927,53 @@ void Window::inspectPreview(const QByteArray &bytes, const QString &name, const 
                            truncated ? "1" : "0"});
 }
 
+static void clearPreviewLayout(QLayout *layout) {
+    while(auto *item=layout->takeAt(0)) {
+        if(auto *child=item->layout())clearPreviewLayout(child);
+        if(auto *widget=item->widget())delete widget;
+        delete item;
+    }
+}
+static QDialog *preparePreviewDialog(QDialog *reuse,QWidget *parent) {
+    if(!reuse)return new QDialog(parent);
+    for(auto *shortcut:reuse->findChildren<QShortcut *>(QString(),Qt::FindDirectChildrenOnly))delete shortcut;
+    if(auto *layout=reuse->layout()){clearPreviewLayout(layout);delete layout;}
+    for(auto *timer:reuse->findChildren<QTimer *>(QString(),Qt::FindDirectChildrenOnly))delete timer;
+    return reuse;
+}
+
+void Window::addInterpretationControls(QDialog *dialog,QVBoxLayout *layout,const QByteArray &bytes,
+        const QJsonObject &result,const QString &title,QWidget *pane,bool truncated,QPointer<QWidget> returnTo) {
+    auto *row=new QHBoxLayout;
+    auto *label=new QLabel("Interpret as:");auto *choice=new QComboBox;
+    choice->setObjectName("previewInterpretation");choice->setAccessibleName("Interpret as");label->setBuddy(choice);
+    choice->addItem("Auto","auto");choice->addItem("Original bytes","raw");
+    choice->addItem("Squeezed (Q)","sq");choice->addItem("Crunched (Z)","cr");choice->addItem("CrLZH / LZH-Crunch (Y)","lzh");
+    const auto current=result.value("interpretationMode").toString("auto");choice->setCurrentIndex(qMax(0,choice->findData(current)));
+    row->addWidget(label);row->addWidget(choice);row->addStretch();layout->addLayout(row);
+    dialog->setProperty("previewMemberName",result["memberExportName"].toString());
+    const auto name=result["name"].toString(title.section(" · ",0,0));
+    connect(choice,&QComboBox::currentIndexChanged,dialog,[this,choice,bytes,name,title,pane,truncated,returnTo,guard=QPointer<QDialog>(dialog)] {
+        if(!guard || !choice->isEnabled())return;
+        choice->setEnabled(false);
+        inspectPreview(bytes,name,title,pane,truncated,choice->currentData().toString(),-1,returnTo,{},guard);
+    });
+    for(const auto &entry:{qMakePair(Qt::Key_Q,QString("sq")),qMakePair(Qt::Key_Z,QString("cr")),qMakePair(Qt::Key_Y,QString("lzh"))}) {
+        auto *shortcut=new QShortcut(QKeySequence(entry.first),dialog);
+        connect(shortcut,&QShortcut::activated,dialog,[choice,mode=entry.second] {
+            if(choice->isEnabled())choice->setCurrentIndex(choice->findData(mode));
+        });
+    }
+}
+
 void Window::showArchive(QByteArray bytes, QByteArray decoded, const QJsonObject &result,
-                         const QString &title, QWidget *pane, QPointer<QWidget> returnTo) {
-    auto *dialog = new QDialog(this);
+                         const QString &title, QWidget *pane, QPointer<QWidget> returnTo, QDialog *reuse) {
+    auto *dialog = preparePreviewDialog(reuse,this);
     dialog->setAttribute(Qt::WA_DeleteOnClose);
     dialog->setWindowTitle(title);
-    dialog->resize(620, 420);
+    if(!reuse)dialog->resize(620, 420);
     auto *layout = new QVBoxLayout(dialog);
+    addInterpretationControls(dialog,layout,bytes,result,title,pane,false,returnTo);
     const auto entries = result["members"].toArray();
     auto *members = new QTableWidget(entries.size(), 3);
     members->setObjectName("archiveMembers");
@@ -2025,21 +2084,21 @@ void Window::showArchive(QByteArray bytes, QByteArray decoded, const QJsonObject
         next->start(0);
     });
     auto *raw = buttons->addButton("View archive bytes…", QDialogButtonBox::ActionRole);
-    connect(raw, &QPushButton::clicked, dialog, [=] { showPreview(bytes, decoded, {{"memberExportName", result["memberExportName"]}},
+    connect(raw, &QPushButton::clicked, dialog, [=] { showPreview(bytes, {}, {{"memberExportName", result["memberExportName"]},{"name",name},{"interpretationMode","raw"}},
                                                              title, pane, false, members); });
     connect(buttons, &QDialogButtonBox::rejected, dialog, &QDialog::close);
     layout->addWidget(buttons);
-    connect(new QShortcut(QKeySequence(Qt::Key_Q), dialog), &QShortcut::activated, dialog, &QDialog::close);
     members->setFocus();
     finishPreviewDialog(dialog, pane, returnTo);
 }
 
 void Window::showPreview(QByteArray bytes, QByteArray decoded, const QJsonObject &result,
-                         const QString &title, QWidget *pane, bool truncated, QPointer<QWidget> returnTo, QWidget *dialogParent) {
-    auto *dialog = new QDialog(dialogParent ? dialogParent : this);
+                         const QString &title, QWidget *pane, bool truncated, QPointer<QWidget> returnTo, QWidget *dialogParent, QDialog *reuse) {
+    auto *dialog = preparePreviewDialog(reuse,dialogParent ? dialogParent : this);
     dialog->setAttribute(Qt::WA_DeleteOnClose);
     dialog->setWindowTitle(title);
     auto *layout = new QVBoxLayout(dialog);
+    addInterpretationControls(dialog,layout,bytes,result,title,pane,truncated,returnTo);
     if (truncated) layout->addWidget(new QLabel("Preview limited to the first 1 MiB."));
     const auto notice = result["notice"].toString();
     if (!notice.isEmpty() && !truncated) {
@@ -2160,7 +2219,7 @@ void Window::showPreview(QByteArray bytes, QByteArray decoded, const QJsonObject
             + 2 * viewer->document()->documentMargin();
     };
     const auto margins = layout->contentsMargins();
-    dialog->resize(qMax(680, qCeil(rowPixels(16)) + margins.left() + margins.right() +
+    if(!reuse)dialog->resize(qMax(680, qCeil(rowPixels(16)) + margins.left() + margins.right() +
                                viewer->style()->pixelMetric(QStyle::PM_ScrollBarExtent) +
                                2 * viewer->frameWidth()), 480);
     auto *resizeTimer = new QTimer(dialog);
@@ -2254,7 +2313,6 @@ void Window::showPreview(QByteArray bytes, QByteArray decoded, const QJsonObject
     });
     for (const auto &[key, button] : {std::pair{Qt::Key_T, mode}, std::pair{Qt::Key_7, highBit}, std::pair{Qt::Key_W, wordStar}})
         connect(new QShortcut(QKeySequence(key), dialog), &QShortcut::activated, button, &QPushButton::click);
-    connect(new QShortcut(QKeySequence(Qt::Key_Q), dialog), &QShortcut::activated, dialog, &QDialog::close);
     if (stream) connect(stream, &QComboBox::currentIndexChanged, dialog, [=] {
         const bool wasPages=wordStar->isChecked();
         if(wasPages)wordStar->setChecked(false);
@@ -2286,7 +2344,7 @@ void Window::showPreview(QByteArray bytes, QByteArray decoded, const QJsonObject
 
 void Window::finishPreviewDialog(QDialog *dialog, QWidget *pane, QPointer<QWidget> returnTo) {
     if (!returnTo) pane->setFocus(Qt::OtherFocusReason);
-    connect(dialog, &QDialog::finished, this, [this, pane, returnTo] {
+    if(!dialog->property("previewManaged").toBool())connect(dialog, &QDialog::finished, this, [this, pane, returnTo] {
         QTimer::singleShot(0, this, [pane, returnTo] {
             auto *target = returnTo && returnTo->isVisible() && returnTo->isEnabled()
                 ? returnTo.data() : pane;
@@ -2295,6 +2353,7 @@ void Window::finishPreviewDialog(QDialog *dialog, QWidget *pane, QPointer<QWidge
             target->setFocus(Qt::OtherFocusReason);
         });
     });
+    dialog->setProperty("previewManaged",true);
     dialog->show();
     dialog->activateWindow();
     updateSelectionStatus();

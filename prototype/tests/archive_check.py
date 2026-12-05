@@ -8,6 +8,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from archive_view import crc_arc, inspect
+from archive_codecs import crlzh
 
 
 def squeezed():
@@ -47,6 +48,24 @@ def ark(name, content):
 
 
 class ArchiveCheck(unittest.TestCase):
+    def test_crlzh_auto_forced_original_and_member(self):
+        data=(Path(__file__).resolve().parents[2]/'fixtures/archive/crlzh-test.myc').read_bytes()
+        for mode in ('auto','lzh'):
+            result,original,decoded=inspect(data,'UNKNOWN.BIN',mode)
+            self.assertEqual(result['notice'],'')
+            self.assertEqual(original,data)
+            self.assertEqual(hashlib.sha256(decoded).hexdigest(),'bdfa971d2ce081e24526e6578041f11bac756e544b54c8b81de2b79f4ee22168')
+        result,original,decoded=inspect(data,'TEST.MYC','raw')
+        self.assertEqual(original,data);self.assertIsNone(decoded);self.assertEqual(result['kind'],'')
+        result,original,decoded=inspect(library('TEST.MYC',data),'TEST.LBR',index=0)
+        self.assertFalse(result['notice']);self.assertEqual(original,data);self.assertIsNotNone(decoded)
+        result,original,decoded=inspect(library('TEST.MYC',data),'TEST.LBR','raw')
+        self.assertEqual(result['kind'],'');self.assertIsNone(decoded)
+        for bad in (data[:64],b'plain text',b'\x76\xfdNO-NUL'):
+            result,original,decoded=inspect(bad,'BAD.MYC','lzh')
+            self.assertTrue(result['notice']);self.assertEqual(original,bad);self.assertIsNone(decoded)
+        with self.assertRaises(crlzh.CrLZHError):crlzh.uncrlzh(data,limit=16)
+
     def test_sq_cr_auto_and_forced(self):
         for mode, data, expected in [('sq', squeezed(), b'A'), ('cr', crunched(), b'B')]:
             for selector in ('auto', mode):

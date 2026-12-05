@@ -57,6 +57,105 @@ static QFileDialog *fileDialog() {
 class GuiCheck : public QObject {
     Q_OBJECT
 private slots:
+    void directMenuAccessAndTextEntry() {
+        QMainWindow window;
+        window.menuBar()->setNativeMenuBar(false);
+        auto *body=new QWidget;auto *layout=new QVBoxLayout(body);
+        auto *button=new QPushButton("Browse");auto *edit=new QLineEdit;
+        layout->addWidget(button);layout->addWidget(edit);window.setCentralWidget(body);
+        QList<QMenu *> menus;
+        for(const auto &title:{"File","Edit","View","Workbench","Settings","Help"}) {
+            auto *menu=window.menuBar()->addMenu(title);menu->addAction("Example");menus.append(menu);
+        }
+        configureMenuAccess(window.menuBar());window.show();window.activateWindow();button->setFocus();
+        QTRY_COMPARE(QApplication::activeWindow(),&window);
+        for(auto *menu:menus) {
+            const auto name=menuAccessName(menu);const auto key=Qt::Key(name.front().unicode());
+#ifndef Q_OS_MACOS
+            QCOMPARE(QKeySequence::mnemonic(menu->title()),QKeySequence(Qt::ALT|key));
+#endif
+            QTest::keyPress(button,Qt::Key_Alt);
+#ifdef Q_OS_MACOS
+            QVERIFY(menu->title().contains("⌥"+name.left(1)));
+#endif
+            QTest::keyClick(button,key,Qt::AltModifier);
+            QTRY_VERIFY(menu->isVisible());
+            QTest::keyRelease(button,Qt::Key_Alt);QTest::keyClick(menu,Qt::Key_Escape);
+            QTRY_VERIFY(!menu->isVisible());button->setFocus();
+            // Mouse-opened menus use the same unmodified command letters.
+            QSignalSpy invoked(menu->actions().first(),&QAction::triggered);
+            menu->popup(window.mapToGlobal(QPoint(10,30)));
+            QTest::keyClick(menu,Qt::Key_E);
+            QCOMPARE(invoked.size(),1);QVERIFY(!menu->isVisible());
+        }
+        edit->setFocus();QTest::keyClicks(edit,"filename");QCOMPARE(edit->text(),QString("filename"));
+#ifdef Q_OS_MACOS
+        QKeyEvent optionText(QEvent::KeyPress,Qt::Key_F,Qt::AltModifier,QString::fromUtf8("ƒ"));
+        QApplication::sendEvent(edit,&optionText);
+        QCOMPARE(edit->text(),QString::fromUtf8("filenameƒ"));
+#endif
+        QKeyEvent altGrText(QEvent::KeyPress,Qt::Key_E,Qt::ControlModifier|Qt::AltModifier,"@");
+        QApplication::sendEvent(edit,&altGrText);QVERIFY(edit->text().endsWith('@'));
+        for(auto *menu:menus)QVERIFY(!menu->isVisible());
+    }
+    void fileMenuCommandAccessKeys() {
+        QMainWindow window;window.menuBar()->setNativeMenuBar(false);
+        auto *menu=window.menuBar()->addMenu("File");
+        const QStringList titles{"Open Image…","New Image…","Recent Images","Pinned Images","Format Image…","Save","Convert to Editable Image…","Save As…","Discard unsaved changes…","Export…","Image information…","Load diskdefs catalogue…","Use bundled diskdefs","Disk Format Editor…","Pin Current Image"};
+        const QString expected="ONRPFSCADXILUET";
+        for(const auto &title:titles) {
+            if(title=="Recent Images" || title=="Pinned Images")menu->addMenu(title)->addAction("Sample image");
+            else menu->addAction(title);
+        }
+        configureMenuAccess(window.menuBar());window.show();window.activateWindow();QTRY_VERIFY(window.isActiveWindow());
+        for(int i=0;i<titles.size();++i) {
+            auto *action=menu->actions()[i];QCOMPARE(action->property("menuAccessKey").toString(),expected.mid(i,1));
+            QSignalSpy invoked(action,&QAction::triggered);
+            menu->popup(window.mapToGlobal(QPoint(10,30)));QTest::keyClick(menu,Qt::Key(expected[i].unicode()));
+            if(auto *submenu=action->menu()) {QTRY_VERIFY(submenu->isVisible());submenu->close();menu->close();}
+            else {QCOMPARE(invoked.size(),1);QVERIFY(!menu->isVisible());}
+        }
+        auto *save=menu->actions()[5];save->setEnabled(false);QSignalSpy invoked(save,&QAction::triggered);
+        menu->popup(window.mapToGlobal(QPoint(10,30)));QTest::keyClick(menu,Qt::Key_S);QCOMPARE(invoked.size(),0);menu->close();
+    }
+    void editSystemTracksAccessSequence() {
+        QMainWindow window;window.menuBar()->setNativeMenuBar(false);
+        auto *edit=window.menuBar()->addMenu("Edit");
+        for(const auto &title:{"Copy Files","Cut Files","Paste Files","Rename…","Import files…","Delete…","Move to user area…","Attributes…"})edit->addAction(title);
+        auto *system=edit->addMenu("System Tracks");
+        for(const auto &title:{"Export system tracks…","Replace system tracks…","View Reserved System Tracks…"})system->addAction(title);
+        configureMenuAccess(window.menuBar());window.show();window.activateWindow();QTRY_VERIFY(window.isActiveWindow());
+        const QString keys="CXVRIDUAS";
+        for(int i=0;i<edit->actions().size();++i)QCOMPARE(edit->actions()[i]->property("menuAccessKey").toString(),keys.mid(i,1));
+        const QString systemKeys="ERV";
+        for(int i=0;i<system->actions().size();++i)QCOMPARE(system->actions()[i]->property("menuAccessKey").toString(),systemKeys.mid(i,1));
+        QSignalSpy viewed(system->actions()[2],&QAction::triggered);
+        QTest::keyClick(&window,Qt::Key_E,Qt::AltModifier);QTRY_VERIFY(edit->isVisible());
+        QTest::keyClick(edit,Qt::Key_S);QTRY_VERIFY(system->isVisible());
+        QTest::keyClick(system,Qt::Key_V);QCOMPARE(viewed.size(),1);
+        QVERIFY(!edit->isVisible());QVERIFY(!system->isVisible());
+    }
+    void workspaceMenuMappingsAndFullScreen() {
+        QTemporaryDir temp;
+        Workspace workspace({qEnvironmentVariable("CPMIMAGE_ROOT"),qEnvironmentVariable("CPMIMAGE_PYTHON","python3"),qEnvironmentVariable("CPMIMAGE_HELPER"),{}},temp.filePath("settings.ini"));
+        workspace.menuBar()->setNativeMenuBar(false);workspace.addSession();workspace.show();workspace.activateWindow();
+        QTRY_VERIFY(workspace.isActiveWindow());
+        const QMap<QString,QString> expected{{"File","ONRPFSCADXILUET"},{"Edit","CXVRIEDUASM"},{"View","VOBUTWMF"},{"Workbench","DPFCKIO"},{"Settings","FKSHOM"},{"Help","AHOL"}};
+        QMenu *view=nullptr;
+        for(auto *item:workspace.menuBar()->actions())if(auto *menu=item->menu()) {
+            QString actual;QSet<QString> used;
+            for(auto *action:menu->actions())if(!action->isSeparator()) {
+                const auto key=action->property("menuAccessKey").toString();QVERIFY(!key.isEmpty());QVERIFY(!used.contains(key));used.insert(key);actual+=key;
+            }
+            QCOMPARE(actual,expected[menuAccessName(menu)]);
+            if(menuAccessName(menu)=="View")view=menu;
+        }
+        QVERIFY(view);auto *full=workspace.findChild<QAction *>("fullScreenAction");QVERIFY(full);
+        view->popup(workspace.mapToGlobal(QPoint(10,30)));QTest::keyClick(view,Qt::Key_F);
+        QTRY_VERIFY(workspace.isFullScreen());QVERIFY(full->isChecked());
+        full->trigger();QTRY_VERIFY(!workspace.isFullScreen());QVERIFY(!full->isChecked());
+        workspace.showFullScreen();QTRY_VERIFY(full->isChecked());workspace.showNormal();QTRY_VERIFY(!full->isChecked());
+    }
     void readOnlyViewExplainsUnavailableConversion() {
         const auto path=qEnvironmentVariable("CPMWB_READONLY_VIEW");
         if(path.isEmpty()) QSKIP("Read-only filesystem fixture not configured");
@@ -1001,7 +1100,7 @@ private slots:
         auto &first = workspace.addSession();
         auto viewAction = [&workspace]() -> QAction * {
             for (auto *action : workspace.menuBar()->actions()) {
-                if (auto *menu = action->menu(); menu && menu->title() == "Workbench") {
+                if (auto *menu = action->menu(); menu && menuAccessName(menu) == "Workbench") {
                     for (auto *item : menu->actions())
                         if (item->objectName() == "physicalDiskInspectorAction") return item;
                 }
@@ -1311,7 +1410,7 @@ private slots:
         auto &first = workspace.addSession();
         auto viewAction = [&workspace]() -> QAction * {
             for (auto *action : workspace.menuBar()->actions())
-                if (auto *menu = action->menu(); menu && menu->title() == "Workbench")
+                if (auto *menu = action->menu(); menu && menuAccessName(menu) == "Workbench")
                     for (auto *item : menu->actions())
                         if (item->objectName() == "filesystemStructureInspectorAction") return item;
             return nullptr;
@@ -1468,7 +1567,7 @@ private slots:
         auto *action = workspace.findChild<QAction *>("compareImagesAction");
         QMenu *workbenchMenu = nullptr;
         for (auto *item : workspace.menuBar()->actions())
-            if (item->menu() && item->menu()->title() == "Workbench")
+            if (item->menu() && menuAccessName(item->menu()) == "Workbench")
                 workbenchMenu = item->menu();
         QVERIFY(workbenchMenu && workbenchMenu->actions().contains(action));
         QCOMPARE(workbenchMenu->actions().size(), 5);
@@ -1488,7 +1587,7 @@ private slots:
         QVERIFY(action->isEnabled());
         bool onWorkbenchMenu = false;
         for (auto *item : workspace.menuBar()->actions())
-            if (auto *menu = item->menu(); menu && menu->title() == "Workbench")
+            if (auto *menu = item->menu(); menu && menuAccessName(menu) == "Workbench")
                 onWorkbenchMenu = menu->actions().contains(action);
         QVERIFY(onWorkbenchMenu);
 
@@ -1811,7 +1910,7 @@ private slots:
         QVERIFY(action && action->isEnabled());
         bool onWorkbench = false;
         for (auto *item : window.menuBar()->actions())
-            if (auto *menu = item->menu(); menu && menu->title() == "Workbench")
+            if (auto *menu = item->menu(); menu && menuAccessName(menu) == "Workbench")
                 onWorkbench = menu->actions().contains(action);
         QVERIFY(onWorkbench);
         action->trigger();
@@ -2112,10 +2211,10 @@ private slots:
             QVERIFY(source.moveSessionTo(&moving, target, 0));
         }
         QMenu *view = nullptr;
-        for (auto *menu : moving.findChildren<QMenu *>()) if (menu->title() == "View") view = menu;
+        for (auto *menu : moving.findChildren<QMenu *>()) if (menuAccessName(menu) == "View") view = menu;
         QVERIFY(view);
         const auto actions = view->actions();
-        QCOMPARE(std::count_if(actions.cbegin(), actions.cend(), [](QAction *a) { return a->text() == "Move Tab to New Window"; }), 1);
+        QCOMPARE(std::count_if(actions.cbegin(), actions.cend(), [](QAction *a) { return menuActionName(a) == "Move Tab to New Window"; }), 1);
         moving.findChild<QPushButton *>("workbench-compare-images")->click();
         auto *comparison = moving.findChild<QDialog *>("imageComparison");
         QVERIFY(comparison && comparison->isVisible());
@@ -2413,7 +2512,7 @@ private slots:
             QCOMPARE(!workbench->isHidden(), workbenchVisible);
             if (toggle) {
                 for (auto *action : window.findChildren<QAction *>())
-                    if (action->text() == "Toolbar" || action->text() == "Workbench Toolbar")
+                    if (menuActionName(action) == "Toolbar" || menuActionName(action) == "Workbench Toolbar")
                         action->trigger();
                 QVERIFY(main->isHidden());
                 QVERIFY(!workbench->isHidden());
@@ -3486,7 +3585,7 @@ private slots:
         QVERIFY(status->text().contains("1 of 1 files selected · 256 bytes"));
         QAction *showAll = nullptr;
         for (auto *action : window.findChildren<QAction *>())
-            if (action->text() == "Show All User Areas") showAll = action;
+            if (menuActionName(action) == "Show All User Areas") showAll = action;
         QVERIFY(showAll);
         showAll->trigger();
         QCOMPARE(areas->currentItem()->text(), QString("All"));
@@ -3771,15 +3870,15 @@ private slots:
         QTRY_VERIFY(workspace.isActiveWindow());
         QAction *open = nullptr;
         for (auto *menu : workspace.menuBar()->actions()) {
-            if (!menu->menu() || menu->menu()->title() != "File") continue;
+            if (!menu->menu() || menuAccessName(menu->menu()) != "File") continue;
             for (auto *action : menu->menu()->actions())
-                if (action->text() == "Open Image…") open = action;
+                if (menuActionName(action) == "Open Image…") open = action;
         }
         QVERIFY(open);
         QCOMPARE(open->shortcut(), QKeySequence(QKeySequence::Open));
         QPushButton *toolbar = nullptr;
         for (auto *button : page.findChildren<QPushButton *>())
-            if (button->accessibleName() == open->text()) toolbar = button;
+            if (button->accessibleName() == menuActionName(open)) toolbar = button;
         QVERIFY(toolbar);
         QSignalSpy triggered(open, &QAction::triggered);
         bool opened = false;
@@ -4129,7 +4228,7 @@ private slots:
                 QTest::keyClick(secondText, Qt::Key_T);
                 QTRY_VERIFY(secondText->toPlainText().startsWith("00000000"));
                 QCOMPARE(text->toPlainText(), QString("Hello\nWorld"));
-                QTest::keyClick(secondText, Qt::Key_Q);
+                QTest::keyClick(secondText, Qt::Key_Escape);
                 QTRY_VERIFY(viewer->isVisible());
                 auto *close = viewer->findChild<QDialogButtonBox *>()->button(QDialogButtonBox::Close);
                 close->click();
@@ -4185,7 +4284,7 @@ private slots:
                     mode->click();QVERIFY(!wordStar->isChecked());mode->click();
                     QTRY_VERIFY(text->toPlainText().startsWith("00000000"));
                 }
-                QTest::keyClick(text, Qt::Key_Q);
+                QTest::keyClick(text, Qt::Key_Escape);
             } else {
                 QCOMPARE(text->toPlainText(), QString());
                 viewer->close();
@@ -4317,6 +4416,11 @@ private slots:
             QVERIFY(import.waitForFinished());
             QCOMPARE(import.exitCode(), 0);
         }
+        QProcess importY;
+        importY.setWorkingDirectory(scratch.path());
+        importY.start(helper, {"edit_import", image, "ibm-3740", "raw", "00TEST.MYC", root + "/fixtures/archive/crlzh-test.myc"});
+        QVERIFY(importY.waitForFinished());
+        QCOMPARE(importY.exitCode(), 0);
         QFile source(image);
         QVERIFY(source.open(QIODevice::ReadOnly));
         const auto original = source.readAll();
@@ -4357,6 +4461,18 @@ private slots:
             QVERIFY(view && stream);
             QTRY_VERIFY(view->hasFocus());
             QCOMPARE(view->toPlainText(), QString(text));
+            auto *interpretation = dialog->findChild<QComboBox *>("previewInterpretation");
+            QVERIFY(interpretation);
+            interpretation->setCurrentIndex(interpretation->findData("raw"));
+            QTRY_COMPARE(dialog->findChild<QComboBox *>("previewInterpretation")->currentData().toString(), QString("raw"));
+            QTRY_VERIFY(dialog->findChild<QComboBox *>("previewInterpretation")->isEnabled());
+            view = dialog->findChild<QPlainTextEdit *>("filePreviewText");
+            QTest::keyClick(view, QString(name).contains("TZT") ? Qt::Key_Z : Qt::Key_Q);
+            QTRY_VERIFY(dialog->findChild<QComboBox *>("previewStream"));
+            QCOMPARE(opened(QString(name) + " · User area 0"), dialog);
+            view = dialog->findChild<QPlainTextEdit *>("filePreviewText");
+            stream = dialog->findChild<QComboBox *>("previewStream");
+            QCOMPARE(view->toPlainText(), QString(text));
             QTest::keyClick(view, Qt::Key_T);
             stream->setCurrentIndex(1);
             QTRY_VERIFY(view->toPlainText().startsWith(key == Qt::Key_Z ? "00000000  76 FE" : "00000000  76 FF"));
@@ -4364,6 +4480,19 @@ private slots:
             QTRY_VERIFY(view->toPlainText().startsWith(key == Qt::Key_Z ? "00000000  42" : "00000000  41"));
             dialog->close();
         }
+        open("TEST.MYC", Qt::Key_V);
+        auto *yDialog = opened("TEST.MYC · User area 0");
+        auto *yChoice = yDialog->findChild<QComboBox *>("previewInterpretation");
+        QVERIFY(yChoice && yDialog->findChild<QComboBox *>("previewStream"));
+        yChoice->setCurrentIndex(yChoice->findData("raw"));
+        QTRY_VERIFY(!yDialog->findChild<QComboBox *>("previewStream"));
+        auto *yText = yDialog->findChild<QPlainTextEdit *>("filePreviewText");
+        QTest::keyClick(yText, Qt::Key_Y);
+        QTRY_VERIFY(yDialog->findChild<QComboBox *>("previewStream"));
+        QCOMPARE(yDialog->findChild<QComboBox *>("previewInterpretation")->currentData().toString(), QString("lzh"));
+        QPointer<QDialog> yGuard(yDialog);
+        QTest::keyClick(yDialog->findChild<QPlainTextEdit *>("filePreviewText"), Qt::Key_Escape);
+        QTRY_VERIFY(yGuard.isNull());
         open("BINARY.BIN", Qt::Key_Z);
         auto *raw = opened("BINARY.BIN · User area 0");
         QVERIFY(raw && !raw->findChild<QComboBox *>("previewStream"));
@@ -4381,6 +4510,18 @@ private slots:
         };
         auto *outerMembers = outer->findChild<QTableWidget *>("archiveMembers");
         QVERIFY(outerMembers);
+        // Archives default to their directory, and Original bytes is reversible in place.
+        auto *interpretation = outer->findChild<QComboBox *>("previewInterpretation");
+        QVERIFY(interpretation);
+        QCOMPARE(interpretation->currentData().toString(), QString("auto"));
+        interpretation->setCurrentIndex(interpretation->findData("raw"));
+        QTRY_VERIFY(outer->findChild<QPlainTextEdit *>("filePreviewText"));
+        QVERIFY(!outer->findChild<QTableWidget *>("archiveMembers"));
+        interpretation = outer->findChild<QComboBox *>("previewInterpretation");
+        interpretation->setCurrentIndex(interpretation->findData("auto"));
+        QTRY_VERIFY(outer->findChild<QTableWidget *>("archiveMembers"));
+        QCOMPARE(opened("OUTER.ARK · User area 0"), outer);
+        outerMembers = outer->findChild<QTableWidget *>("archiveMembers");
         QTRY_VERIFY(outerMembers->hasFocus());
         QCOMPARE(outerMembers->currentRow(), 0);
         QTest::keyClick(outerMembers, Qt::Key_Down);

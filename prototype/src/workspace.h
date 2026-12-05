@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #pragma once
 #include "window.h"
+#include "menu_access.h"
 #include "build_info.h"
 #include "image_comparison.h"
 #include "disk_format_editor.h"
@@ -22,6 +23,8 @@
 #include <QFileInfo>
 #include <QSettings>
 #include <QScopedValueRollback>
+#include <QSignalBlocker>
+#include <QWindowStateChangeEvent>
 #include <utility>
 #include <memory>
 
@@ -99,6 +102,11 @@ public:
         detachTabAction->setObjectName("detachTabAction");
         connect(detachTabAction, &QAction::triggered, this, [this] {
             if (auto *page = qobject_cast<Window *>(tabs->currentWidget())) detachSession(page, pos() + QPoint(50, 50));
+        });
+        fullScreenAction=new QAction("Full Screen",this);
+        fullScreenAction->setObjectName("fullScreenAction");fullScreenAction->setCheckable(true);
+        connect(fullScreenAction,&QAction::toggled,this,[this](bool full) {
+            if(full)showFullScreen();else if(fullScreenWasMaximized)showMaximized();else showNormal();
         });
         auto *recent = new QMenu("Recent Images", this);
         auto *pinned = new QMenu("Pinned Images", this);
@@ -182,6 +190,14 @@ public:
     QString catalogue;
 
 protected:
+    void changeEvent(QEvent *event) override {
+        QMainWindow::changeEvent(event);
+        if(event->type()==QEvent::WindowStateChange && fullScreenAction) {
+            const auto old=static_cast<QWindowStateChangeEvent *>(event)->oldState();
+            if(isFullScreen() && !(old & Qt::WindowFullScreen))fullScreenWasMaximized=old & Qt::WindowMaximized;
+            QSignalBlocker block(fullScreenAction);fullScreenAction->setChecked(isFullScreen());
+        }
+    }
     void dragEnterEvent(QDragEnterEvent *event) override {
         if (event->mimeData()->hasUrls()) event->acceptProposedAction();
     }
@@ -221,7 +237,7 @@ private:
         disconnect(page, nullptr, this, nullptr);
         for (auto *action : page->menuBar()->actions()) {
             auto *menu = action->menu(); if (!menu) continue;
-            for (auto *owned : {static_cast<QAction *>(recentImages->menuAction()), pinnedImages->menuAction(), pinAction, newTabAction, closeTabAction, detachTabAction, compareAction})
+            for (auto *owned : {static_cast<QAction *>(recentImages->menuAction()), pinnedImages->menuAction(), pinAction, newTabAction, closeTabAction, detachTabAction, fullScreenAction, compareAction})
                 menu->removeAction(owned);
             for (auto *entry : menu->actions()) if (entry->objectName() == "workspaceNavigationSeparator") {
                 menu->removeAction(entry); entry->deleteLater();
@@ -309,8 +325,10 @@ private:
         const auto *page = tabs->currentWidget();
         const auto path = page ? page->property("imagePath").toString() : QString();
         pinAction->setEnabled(!path.isEmpty());
-        pinAction->setText(settings->value("pinnedImages").toStringList().contains(path)
-                           ? "Unpin Current Image" : "Pin Current Image");
+        const QString title=settings->value("pinnedImages").toStringList().contains(path)
+                           ? "Unpin Current Image" : "Pin Current Image";
+        pinAction->setProperty("menuAccessTitle",title);pinAction->setText(title);
+        for(auto *action:menuBar()->actions())if(auto *menu=action->menu();menu && menuAccessName(menu)=="File")configureMenuCommands(menu,"File");
     }
 
     QList<Window *> comparisonTargets(const Window *active) const {
@@ -374,12 +392,12 @@ private:
             for (const auto &title : {"File", "Edit", "View", "Workbench", "Settings", "Help"}) {
                 for (auto *action : actions) {
                     auto *menu = action->menu();
-                    if (!menu || menu->title() != QLatin1String(title)) continue;
+                    if (!menu || menuAccessName(menu) != QLatin1String(title)) continue;
                     if (QLatin1String(title) == "File" && !menu->actions().contains(pinAction)) {
                         QAction *afterNew = nullptr;
                         const auto entries = menu->actions();
                         for (int index = 0; index + 1 < entries.size(); ++index)
-                            if (entries[index]->text() == "New Image…") { afterNew = entries[index + 1]; break; }
+                            if (menuActionName(entries[index]) == "New Image…") { afterNew = entries[index + 1]; break; }
                         menu->insertMenu(afterNew, recentImages);
                         menu->insertMenu(afterNew, pinnedImages);
                         menu->addAction(pinAction);
@@ -389,6 +407,7 @@ private:
                         menu->addAction(newTabAction);
                         menu->addAction(closeTabAction);
                         menu->addAction(detachTabAction);
+                        menu->addAction(fullScreenAction);
                     }
                     if (QLatin1String(title) == "Workbench" && !menu->actions().contains(compareAction))
                         menu->insertAction(page->filesystemCheckAction, compareAction);
@@ -397,6 +416,7 @@ private:
                 }
             }
         }
+        configureMenuAccess(menuBar());
         updatePin();
         updateCompareAction();
     }
@@ -408,6 +428,8 @@ private:
     QAction *newTabAction = nullptr;
     QAction *closeTabAction = nullptr;
     QAction *detachTabAction = nullptr;
+    QAction *fullScreenAction = nullptr;
+    bool fullScreenWasMaximized = false;
     QMenu *recentImages = nullptr;
     QMenu *pinnedImages = nullptr;
     QAction *pinAction = nullptr;

@@ -25,6 +25,7 @@ class TransferFiles;
 
 class QTemporaryDir;
 class QDialog;
+class QVBoxLayout;
 class QDropEvent;
 
 class Window : public QMainWindow {
@@ -105,11 +106,14 @@ private:
     void inspectPreview(const QByteArray &bytes, const QString &name, const QString &title,
                         QWidget *pane, bool truncated, QString mode = "auto", int member = -1,
                         QPointer<QWidget> directoryView = {},
-                        std::function<void(bool, QByteArray, QByteArray)> extracted = {});
+                        std::function<void(bool, QByteArray, QByteArray)> extracted = {}, QPointer<QDialog> replacement = {});
     void showPreview(QByteArray bytes, QByteArray decoded, const QJsonObject &result,
-                     const QString &title, QWidget *pane, bool truncated, QPointer<QWidget> returnTo = {}, QWidget *dialogParent = nullptr);
+                     const QString &title, QWidget *pane, bool truncated, QPointer<QWidget> returnTo = {}, QWidget *dialogParent = nullptr, QDialog *reuse = nullptr);
     void showArchive(QByteArray bytes, QByteArray decoded, const QJsonObject &result,
-                     const QString &title, QWidget *pane, QPointer<QWidget> returnTo = {});
+                     const QString &title, QWidget *pane, QPointer<QWidget> returnTo = {}, QDialog *reuse = nullptr);
+    void addInterpretationControls(QDialog *dialog, QVBoxLayout *layout, const QByteArray &bytes,
+                                  const QJsonObject &result, const QString &title, QWidget *pane,
+                                  bool truncated, QPointer<QWidget> returnTo);
     void finishPreviewDialog(QDialog *dialog, QWidget *pane, QPointer<QWidget> returnTo);
     QString previewMode;
     void showFilePreview(bool truncated);
