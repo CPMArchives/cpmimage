@@ -13,7 +13,7 @@ def quarantine(directory, geometry):
     reserved=(g['directory_entries']*32+block-1)//block
     width=1 if blocks<=256 else 2
     max_user=31 if g['os_flags']&1 and not g['os_flags']&4 else 15
-    owners=defaultdict(list);groups=defaultdict(list);reasons=defaultdict(list);opaque=[]
+    owners=defaultdict(list);groups=defaultdict(list);reasons=defaultdict(list);opaque=[];identical_records={}
     for slot in range(g['directory_entries']):
         e=directory[slot*32:(slot+1)*32]
         if len(e)!=32:raise ValueError('Incomplete directory bytes')
@@ -28,6 +28,10 @@ def quarantine(directory, geometry):
         ext=bytes(v&127 for v in e[9:12]).decode('ascii').rstrip()
         if not stem and not ext:raise ValueError('Blank filename')
         name=f'{e[0]:02d}'+stem.upper()+('.'+ext.upper() if ext else '')
+        key=bytes(e)
+        if key in identical_records:
+            if len(reasons[name])<8:reasons[name].append(dict(kind='duplicate_directory_record',slot=slot,other_slot=identical_records[key],record=e.hex()))
+        else:identical_records[key]=slot
         ex=e[12]+32*e[14]
         groups[name].append((slot,ex*16384+e[15]*128))
         for pointer,i in enumerate(range(16,32,width)):

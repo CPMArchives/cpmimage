@@ -11,6 +11,16 @@ from teledisk_check import td0_crc
 
 
 class DirectoryQuarantineCheck(unittest.TestCase):
+    def test_identical_empty_records_are_retained_and_their_file_group_withheld(self):
+        from directory_recovery import quarantine
+        g=dict(tracks=8,sectors_per_track=2,sector_size=512,block_size=1024,directory_entries=16,boot_sectors=2,extent_factor=1,os_flags=1)
+        data=bytearray(b'\xe5'*512);marker=bytearray(32);marker[1:12]=b'MARKER  TAG';data[:32]=marker;data[64:96]=marker
+        intact=bytearray(32);intact[1:12]=b'INTACT  BIN';intact[15]=1;intact[16]=2;data[32:64]=intact;before=bytes(data)
+        result=quarantine(data,g);self.assertEqual(data,before)
+        self.assertEqual([r['name'] for r in result['blocked_files']],['00MARKER.TAG']);self.assertEqual(result['blocked_files'][0]['bytes'],0)
+        self.assertEqual(result['blocked_files'][0]['allocation_findings'][0]['kind'],'duplicate_directory_record')
+        self.assertEqual([r['slot'] for r in result['withheld_directory_records']],[0,2]);self.assertEqual(result['directory'][32:64],before[32:64])
+        data[64:96]=b'\xe5'*32;self.assertIsNone(quarantine(data,g))
     def test_reference_details_are_bounded_without_losing_any_affected_owner(self):
         from directory_recovery import quarantine
         g=dict(tracks=20,sectors_per_track=2,sector_size=512,block_size=1024,directory_entries=32,boot_sectors=2,extent_factor=1,os_flags=1)

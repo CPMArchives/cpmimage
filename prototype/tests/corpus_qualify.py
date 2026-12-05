@@ -1,5 +1,10 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Independent all-file and reserved-byte verification for one corpus candidate."""
+"""Independent file and reserved-byte verification for one corpus candidate.
+
+Strict full qualification is the default. Explicit allow_directory_recovery jobs
+prove only unaffected files, retain original withheld records in the proof, and
+always emit full_qualification=false; they must not drive verified moves.
+"""
 from pathlib import Path
 import hashlib,json,os,selectors,subprocess,sys,tempfile,math,re
 ROOT=Path(os.environ.get('CPMIMAGE_ROOT',Path(__file__).resolve().parents[2])).resolve();sys.path.insert(0,str(ROOT/'prototype'))
@@ -8,6 +13,7 @@ from imd_inspection import decode_imd
 HELPER=os.environ['CPMIMAGE_HELPER'];STOCK=os.environ['CPMTOOLS_CPMCP']
 sha=lambda data:hashlib.sha256(data).hexdigest()
 job=json.load(open(sys.argv[1]));source=Path(job['source']);fmt=job['format'];definition=job['definition'];versions=[]
+recovery_mode=job.get('allow_directory_recovery') is True
 with tempfile.TemporaryDirectory(prefix='cpmwb-qualify-') as temp:
  d=Path(temp);p=subprocess.Popen([sys.executable,'-I','-B','-u',str(ROOT/'prototype/broker.py'),'--root',str(ROOT),'--helper',HELPER,'--definition-store',str(d/'formats')],stdin=subprocess.PIPE,stdout=subprocess.PIPE)
  sel=selectors.DefaultSelector();sel.register(p.stdout,selectors.EVENT_READ)
@@ -27,7 +33,11 @@ with tempfile.TemporaryDirectory(prefix='cpmwb-qualify-') as temp:
   assert flat==raw_bytes,'RAW conversion does not match complete IMD payload order'
   opened=request('open',image=str(source),format=fmt,container='td0');g=opened['geometry']
   assert not (opened.get('read_only_view') or {}).get('recorded_parameter_conflicts'),'Recorded boot parameters conflict with this layout; directory completeness is unresolved'
-  assert (opened.get('read_only_view') or {}).get('directory_completeness_confirmed') is not False,'Unresolved directory records prevent full qualification'
+  if not recovery_mode:
+   assert (opened.get('read_only_view') or {}).get('directory_completeness_confirmed') is not False,'Unresolved directory records prevent full qualification'
+  else:
+   report=opened.get('read_only_view') or {}
+   assert report.get('kind')=='intact_file_recovery' and report.get('recorded_parameter_evidence') and report.get('boot_complete'),'Partial directory proof needs a recorded-parameter read-only recovery with intact boot bytes'
   if (opened.get('read_only_view') or {}).get('kind')=='mixed_boot_prefix' and g.get('offset'):
    from scoped_view import definition_for_view
    definition=definition_for_view(definition,g['tracks'],g['offset'])
@@ -118,6 +128,15 @@ with tempfile.TemporaryDirectory(prefix='cpmwb-qualify-') as temp:
    covered(start,size);return oracle[start:start+size]
   boot_length=g.get('offset',0) or g['boot_sectors']*size;covered(0,boot_length)
   directory=b''.join(sector(g['boot_sectors']+i) for i in range(math.ceil(g['directory_entries']*32/size)))
+  withheld={}
+  if recovery_mode:
+   filtered=bytearray(directory)
+   for record in opened['read_only_view'].get('withheld_directory_records',[]):
+    slot=record['slot'];assert type(slot) is int and 0<=slot<g['directory_entries'] and slot not in withheld
+    assert bytes.fromhex(record['record'])==directory[slot*32:(slot+1)*32],('Withheld record differs from source',slot)
+    withheld[slot]=record;filtered[slot*32:(slot+1)*32]=b'\xe5'*32
+   assert withheld,'No directory records to qualify as a partial recovery'
+   directory=bytes(filtered)
   groups={};endings={};allocated={};blocks=((g['tracks']*spt-g['boot_sectors'])*size)//g['block_size'];width=1 if blocks<=256 else 2
   for off in range(0,g['directory_entries']*32,32):
    e=directory[off:off+32]
@@ -153,6 +172,10 @@ with tempfile.TemporaryDirectory(prefix='cpmwb-qualify-') as temp:
   aliases=any(not portable.fullmatch(n[2:]) for n in files)
   stock_names={n:(n[:2]+f'F{i:07d}.BIN' if aliases else n) for i,n in enumerate(sorted(files))}
   staged=bytearray(oracle);normalized=0
+  for slot in withheld:
+   for part in range(32):
+    logical=slot*32+part;lba=g['boot_sectors']+logical//size;track,within=divmod(lba,spt)
+    staged[g.get('offset',0)+(track*spt+table[within])*size+logical%size]=229
   for entry_offset in range(0,g['directory_entries']*32,32):
    e=directory[entry_offset:entry_offset+32]
    if e[0]>31:continue
@@ -177,8 +200,13 @@ with tempfile.TemporaryDirectory(prefix='cpmwb-qualify-') as temp:
   for ext in ('td0','imd','raw'):
    path=source.with_suffix('.'+ext);before=sha(path.read_bytes());r=opened if ext=='td0' else request('open',image=str(path),format=fmt,container=ext)
    assert {e['name']:e['size'] for e in r['entries']}=={n:len(data) for n,data in files.items()},('Reader file set differs',ext)
-   recovery=r.get('read_only_view') or {};assert not recovery.get('blocked_files'),('Blocked files',ext)
-   assert recovery.get('directory_completeness_confirmed') is not False,('Unresolved directory records',ext)
+   recovery=r.get('read_only_view') or {}
+   if recovery_mode:
+    assert recovery.get('blocked_files')==opened['read_only_view'].get('blocked_files'),('Different withheld file groups',ext)
+    assert recovery.get('withheld_directory_records')==opened['read_only_view'].get('withheld_directory_records'),('Different withheld directory records',ext)
+   else:
+    assert not recovery.get('blocked_files'),('Blocked files',ext)
+    assert recovery.get('directory_completeness_confirmed') is not False,('Unresolved directory records',ext)
    if recovery.get('kind')=='intact_file_recovery':assert recovery['boot_complete']
    for n,data in files.items():
     out=d/(ext+'-'+sha(n.encode()));request('export',session=r['session'],name=n,destination=str(out));assert out.read_bytes()==data,(ext,n)
@@ -188,8 +216,10 @@ with tempfile.TemporaryDirectory(prefix='cpmwb-qualify-') as temp:
    assert sha(path.read_bytes())==before
    versions.append(dict(container=ext,sha256=before,source_unchanged=True,read_only_view=r.get('read_only_view')))
   chosen=max(stock,key=lambda n:stock[n]['bytes']);proof=dict(name=job['name'],format=fmt,files=len(files),effective_definition=definition,effective_geometry=g,sources=versions,file_hashes=stock,boot=dict(complete=True,bytes=boot_length,sha256=sha(oracle[:boot_length]),exported_in_containers=['td0','imd','raw']),gui_file=chosen,gui_sha256=stock[chosen]['sha256'],gui_bytes=stock[chosen]['bytes'],source=job['source'],candidate_evidence=job.get('evidence'),coverage=dict(unreliable_recorded_sectors=sum(not r[2] for r in ranges),all_file_directory_and_boot_sectors_healthy=True),independent_checks=['Stock cpmtools 2.23 extraction with temporary directory-name staging (uppercase or portable aliases); original file payloads unchanged','Separate allocation/skew/final-byte reconstruction','Original-sector health coverage for directory, files and reserved bytes'],boot_execution_tested=False,stock_staging_normalized_name_bytes=normalized,stock_staging_aliases=stock_names if aliases else {})
+  proof['full_qualification']=not recovery_mode
+  if recovery_mode:proof.update(classification='intact_file_recovery_only',withheld_directory_records=list(withheld.values()),directory_completeness_confirmed=False)
   if sparse:proof['coverage'].update(sparse_capture=True,nominal_unrecorded_bytes=target-sum(b-a for a,b,ok,c,s in ranges),editable_complete_image=False)
-  Path(sys.argv[2]).write_text(json.dumps(proof,indent=2)+'\n');print('PASS',job['name'],fmt,len(files),'files',boot_length,'reserved bytes',flush=True)
+  Path(sys.argv[2]).write_text(json.dumps(proof,indent=2)+'\n');print('RECOVERY' if recovery_mode else 'PASS',job['name'],fmt,len(files),'files',boot_length,'reserved bytes',flush=True)
  finally:
   p.stdin.close()
   try:p.wait(timeout=5)
