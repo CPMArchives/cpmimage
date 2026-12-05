@@ -56,6 +56,11 @@ if __name__=='__main__':
     shutil.copy2(ROOT/'licenses/third-party/retrocompressor-LICENSE.txt',notices/'retrocompressor-LICENSE.txt')
     changes=notices/'cpmtools-local-modifications.txt'
     changes.write_text(changes.read_text()+'\nWorkbench 2.4: dedicated read-only stored-name lookup and diagnostics accept literal square brackets; ordinary CLI import validation is unchanged. Corresponding patch: packaging/source/cpmtools-2.23-readonly-literal-brackets.patch.\n')
+    patches=notices/'LibDsk-local-patches';patches.mkdir(exist_ok=True)
+    for patch in (ROOT/'packaging/source').glob('libdsk-1.5.22-*.patch'):
+        shutil.copy2(patch,patches/patch.name)
+    changes=notices/'libdsk-version-and-modifications.txt'
+    changes.write_text(changes.read_text()+'\nWorkbench 2.4 retains TD0 comment lines, exact IMD recording modes and short terminators, and accepts a legacy 1.4 EOF only after a complete track. Recorded-sector completeness is assessed separately. All current LibDsk 1.5.22 patch sources accompany these notices and the corresponding-source archive.\n')
     (notices/'notice-sha256.json').write_text(json.dumps({str(p.relative_to(notices)):sha(p) for p in notices.rglob('*') if p.is_file() and p.name!='notice-sha256.json'},indent=2)+'\n')
     if platform=='windows':
         shutil.copy2(a.qt/'bin/Qt6PrintSupport.dll',a.output/'Qt6PrintSupport.dll')
