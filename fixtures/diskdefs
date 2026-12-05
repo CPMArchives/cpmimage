@@ -2856,3 +2856,23 @@ diskdef 22disk-oli6
   logicalextents 1
   os 2.2
 end
+
+diskdef pertec-pcc2000
+# Pertec PCC-2000; Maslin archive attribution: SSDD8 CP/M 2.2.
+# Recorded mixed-density prefix: first track 26 x 128 bytes, then 26 x 256.
+# Three reserved physical tracks retain 16640 bytes; 74 data tracks follow.
+# LibDsk observed capture: 77 cylinders, 1 head, IDs 1..26; first mode FM/500,
+# subsequent tracks MFM/500. No machine-specific LibDsk preset was established.
+# Offset explicitly describes the checked physical prefix; no source padding.
+# Verified 2026-12-05: 19 files and complete reserved bytes agree in TD0/IMD/RAW, stock cpmtools and independent byte walker.
+seclen 256
+sectrk 26
+blocksize 2048
+maxdir 128
+skew 9
+logicalextents 1
+os 2.2
+ tracks 74
+ offset 16640
+ boottrk 0
+end

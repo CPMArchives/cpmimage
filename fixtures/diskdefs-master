@@ -134,9 +134,12 @@ diskdef pcw
   libdsk:format pcw180
 # BEGIN WORKBENCH ASSOCIATIONS
 # Maintained by tools/sync_diskdefs_master.py. Source evidence is recorded in diskdefs-associations.json.
-# Associated collection disk sets: 2. Disk sets, ROM variants and hardware models are recorded separately.
+# Associated collection disk sets: 3. Disk sets, ROM variants and hardware models are recorded separately.
+# Archive machine/source headings: AMSTRAD
 # Disk cpm3: Amstrad PCW (catalogue attribution)
 # Evidence: collection _VERIFIED placement; per-disk proof not stored in this folder.
+# Disk locscrpt: AMSTRAD; Locoscript word processor for Amstrad PCW8256
+# Evidence: _VERIFIED/pcw/locscrpt/VERIFICATION.json
 # Disk pcw9512: Amstrad PCW (catalogue attribution)
 # Evidence: collection _VERIFIED placement; per-disk proof not stored in this folder.
 # END WORKBENCH ASSOCIATIONS
@@ -620,7 +623,7 @@ diskdef kpiv
 # Workbench observation: Recorded IDs: head 0 uses 0..9, head 1 uses 10..19; both record ID head 0.
 # Workbench observation: Observed IMD mode: MFM, 250 kbps. Tested logical order: SIDES_ALT.
 # Workbench observation: Workbench qualifies this address convention as a read-only filesystem view.
-# Associated collection disk sets: 12. Disk sets, ROM variants and hardware models are recorded separately.
+# Associated collection disk sets: 13. Disk sets, ROM variants and hardware models are recorded separately.
 # Archive machine/source headings: KAYPRO
 # Disk copwrcpm: KAYPRO; CP/M 2.2F system loader disk for CoPower Bd
 # Evidence: _VERIFIED/kpiv/copwrcpm/VERIFICATION.json
@@ -634,6 +637,8 @@ diskdef kpiv
 # Evidence: _VERIFIED/kpiv/k10u-rld/VERIFICATION.json
 # Disk k10urlod: KAYPRO; CP/M 2.2U reload disk (U ROM)
 # Evidence: _VERIFIED/kpiv/k10urlod/VERIFICATION.json
+# Disk k2x22g: kpiv (catalogue attribution)
+# Evidence: _VERIFIED/kpiv/k2x22g/VERIFICATION.json
 # Disk k4836768: KAYPRO; CP/M 2.2F system disk (81-232-A)
 # Evidence: _VERIFIED/kpiv/k4836768/VERIFICATION.json
 # Disk k483fdsd: KAYPRO; CP/M 2.2G system disk (81-232-A)
@@ -1056,12 +1061,14 @@ diskdef bw14
 # Maintained by tools/sync_diskdefs_master.py. Source evidence is recorded in diskdefs-associations.json.
 # Workbench observation: Qualified bondw14 capture: 40 cylinders, 2 heads, 18 sectors/track, 256 bytes/sector; IDs 0..17.
 # Workbench observation: LibDsk recording: MFM, 300 kbps. Tested RAW order: SIDES_OUTOUT (head 0, then head 1).
-# Associated collection disk sets: 2. Disk sets, ROM variants and hardware models are recorded separately.
-# Archive machine/source headings: BONDWELL
+# Associated collection disk sets: 3. Disk sets, ROM variants and hardware models are recorded separately.
+# Archive machine/source headings: BONDWELL; DOS Disks & Files
 # Disk bondw14: bw14 (catalogue attribution)
 # Evidence: collection _VERIFIED placement; per-disk proof not stored in this folder.
 # Disk bondwl02: BONDWELL; 3.5 CP/M 2.2 System Disk for Bondwell 2 Laptop
 # Evidence: _VERIFIED/bw14/bondwl02/VERIFICATION.json
+# Disk cpc-dos1: DOS Disks & Files; DR Concurrent PC DOS - disk 1
+# Evidence: _VERIFIED/bw14/cpc-dos1/VERIFICATION.json
 # END WORKBENCH ASSOCIATIONS
 end
 
@@ -1248,8 +1255,14 @@ diskdef dec_pro
 # Workbench observation: The v1.1 old-advanced TD0 samples record MFM, 300 kbps. Other samples include
 # Workbench observation: empty records for head 1; these contribute no sectors to the read-only view.
 # Workbench observation: This is capture/layout evidence, not a newly verified LibDsk machine preset.
-# Associated collection disk sets: 15. Disk sets, ROM variants and hardware models are recorded separately.
+# Associated collection disk sets: 18. Disk sets, ROM variants and hardware models are recorded separately.
 # Archive machine/source headings: DEC Rainbow
+# Disk dccpmgsx: DEC Rainbow; CCP/M GSX Graphics System Extensions
+# Evidence: _VERIFIED/dec_pro/dccpmgsx/VERIFICATION.json
+# Disk dccpmsys: DEC Rainbow; Concurrent CP/M System Disk
+# Evidence: _VERIFIED/dec_pro/dccpmsys/VERIFICATION.json
+# Disk dccpmutl: DEC Rainbow; CCP/M Utilities
+# Evidence: _VERIFIED/dec_pro/dccpmutl/VERIFICATION.json
 # Disk decdstar: DEC Rainbow; DATASTAR for Rainbow
 # Evidence: _VERIFIED/dec_pro/decdstar/VERIFICATION.json
 # Disk decovrbw: DEC Rainbow; Rainbow overview
@@ -9973,8 +9986,11 @@ diskdef compupro-ssdd-256
   os 2.2
 # BEGIN WORKBENCH ASSOCIATIONS
 # Maintained by tools/sync_diskdefs_master.py. Source evidence is recorded in diskdefs-associations.json.
-# Associated collection disk sets: 2. Disk sets, ROM variants and hardware models are recorded separately.
+# Associated collection disk sets: 3. Disk sets, ROM variants and hardware models are recorded separately.
 # Archive machine/source headings: 8 IN
+# Disk sol20-1: 8 IN; SOL20 I/O w/ Morrow Designs Disk Jockey 2D
+# Evidence: _VERIFIED/compupro-ssdd-256/sol20-1/VERIFICATION.json
+# Disk sol20-1 effective view: offset 9984 bytes; 75 logical tracks. Preserve this per-disk boundary; it is not a global format correction.
 # Disk sol20-2: 8 IN; "       "       "       "
 # Evidence: _VERIFIED/compupro-ssdd-256/sol20-2/VERIFICATION.json
 # Disk sol20-2 effective view: offset 9984 bytes; 75 logical tracks. Preserve this per-disk boundary; it is not a global format correction.
@@ -10522,4 +10538,53 @@ diskdef cpmish-nano-z80-readonly
  logicalextents 8
  skew 0
  os 2.2
+end
+
+# Workbench catalogue additions (per-disk verification evidence is separate).
+
+diskdef autocontrol-ac85
+# PROVISIONAL RECOVERY ONLY: boot DPB at byte 5875 declares 64 entries, not 32.
+# Thirty-two files are byte-readable, but full directory/format identity is unresolved.
+# Withdrawn from the bundled verified catalogue on 2026-12-05; preserve as research evidence.
+# Auto Control AC-85; Maslin archive attribution: SSSD8 CP/M 2.2 and source.
+# Qualified layout: 77 tracks, 26 x 128 bytes, 32 directory entries, two boot tracks.
+# LibDsk observed capture: 77 cylinders, 1 head, IDs 1..26, FM / 500 kbps.
+# Distinct from IBM 3740: one directory allocation block rather than two.
+# Verified 2026-12-05: 32 files and complete reserved bytes agree in TD0/IMD/RAW, stock cpmtools and independent byte walker.
+ seclen 128
+ tracks 77
+ sectrk 26
+ blocksize 1024
+ skew 6
+ boottrk 2
+ os 2.2
+ maxdir 32
+end
+
+diskdef pertec-pcc2000
+# Pertec PCC-2000; Maslin archive attribution: SSDD8 CP/M 2.2.
+# Recorded mixed-density prefix: first track 26 x 128 bytes, then 26 x 256.
+# Three reserved physical tracks retain 16640 bytes; 74 data tracks follow.
+# LibDsk observed capture: 77 cylinders, 1 head, IDs 1..26; first mode FM/500,
+# subsequent tracks MFM/500. No machine-specific LibDsk preset was established.
+# Offset explicitly describes the checked physical prefix; no source padding.
+# Verified 2026-12-05: 19 files and complete reserved bytes agree in TD0/IMD/RAW, stock cpmtools and independent byte walker.
+seclen 256
+sectrk 26
+blocksize 2048
+maxdir 128
+skew 9
+logicalextents 1
+os 2.2
+ tracks 74
+ offset 16640
+ boottrk 0
+# BEGIN WORKBENCH ASSOCIATIONS
+# Maintained by tools/sync_diskdefs_master.py. Source evidence is recorded in diskdefs-associations.json.
+# Associated collection disk sets: 1. Disk sets, ROM variants and hardware models are recorded separately.
+# Archive machine/source headings: 8 IN
+# Disk prtc2000: 8 IN; Pertec PCC-2000 CP/M 2.2
+# Evidence: _VERIFIED/pertec-pcc2000/prtc2000/VERIFICATION.json
+# Disk prtc2000 effective view: offset 16640 bytes; 74 logical tracks. Preserve this per-disk boundary; it is not a global format correction.
+# END WORKBENCH ASSOCIATIONS
 end

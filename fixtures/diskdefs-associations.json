@@ -14783,6 +14783,78 @@
         },
         "tested_definition": "diskdef bw14\n# Qualified bondw14 capture: 40 cylinders, 2 heads, 18 sectors/track, 256 bytes/sector; IDs 0..17.\n# LibDsk recording: MFM, 300 kbps. Tested RAW order: SIDES_OUTOUT (head 0, then head 1).\n  seclen 256\n  tracks 80\n  sectrk 18\n  blocksize 2048\n  maxdir 64\n  skew 1\n  boottrk 2\n  os 2.2\nend\n",
         "observed_views": []
+      },
+      {
+        "disk": "cpc-dos1",
+        "collection_path": "_VERIFIED/bw14/cpc-dos1/cpc-dos1.td0",
+        "td0_sha256": "78cb9a676c0ed16c3403c12327940d71eba4eadcba1b84f3eb522eded3d24c0f",
+        "archive_heading": "DOS Disks & Files",
+        "archive_description": "DR Concurrent PC DOS - disk 1",
+        "catalogue_machine": "bw14",
+        "stored_verification": true,
+        "verification_path": "_VERIFIED/bw14/cpc-dos1/VERIFICATION.json",
+        "verification_sha256": "cb76550c9de2f685cf2c088e41f26d0acf40734acafe72f998f733c5ca5e0759",
+        "effective_geometry": {
+          "v": 1,
+          "ok": true,
+          "sector_size": 256,
+          "tracks": 80,
+          "sectors_per_track": 18,
+          "offset": 0,
+          "block_size": 2048,
+          "directory_entries": 64,
+          "directory_blocks": 1,
+          "boot_sectors": 36,
+          "extent_factor": 2,
+          "skew": 1,
+          "os_flags": 1,
+          "libdsk_format": "",
+          "cpm_plus": false,
+          "skew_table": []
+        },
+        "tested_definition": "diskdef bw14\n# Qualified bondw14 capture: 40 cylinders, 2 heads, 18 sectors/track, 256 bytes/sector; IDs 0..17.\n# LibDsk recording: MFM, 300 kbps. Tested RAW order: SIDES_OUTOUT (head 0, then head 1).\n  seclen 256\n  tracks 80\n  sectrk 18\n  blocksize 2048\n  maxdir 64\n  skew 1\n  boottrk 2\n  os 2.2\nend\n",
+        "observed_views": [
+          {
+            "container": "td0",
+            "view": {
+              "kind": "logical_sector_units",
+              "order": "alternating",
+              "logical_track_grouping": 1,
+              "excluded_tracks": [],
+              "retained_source_bytes": 368640,
+              "address_convention": "Recorded addresses match every physical track; all sector payloads are present.",
+              "recorded_sector_units": [
+                {
+                  "bytes": 512,
+                  "sectors_per_track": 9
+                }
+              ],
+              "filesystem_sector_bytes": 256,
+              "filesystem_sectors_per_track": 18,
+              "unit_notice": "Filesystem addressing units differ from recorded sectors; no payload bytes have been added, removed or reordered within a track."
+            }
+          },
+          {
+            "container": "imd",
+            "view": {
+              "kind": "logical_sector_units",
+              "order": "alternating",
+              "logical_track_grouping": 1,
+              "excluded_tracks": [],
+              "retained_source_bytes": 368640,
+              "address_convention": "Recorded addresses match every physical track; all sector payloads are present.",
+              "recorded_sector_units": [
+                {
+                  "bytes": 512,
+                  "sectors_per_track": 9
+                }
+              ],
+              "filesystem_sector_bytes": 256,
+              "filesystem_sectors_per_track": 18,
+              "unit_notice": "Filesystem addressing units differ from recorded sectors; no payload bytes have been added, removed or reordered within a track."
+            }
+          }
+        ]
       }
     ],
     "cdc-110": [
@@ -15014,6 +15086,71 @@
     ],
     "compupro-ssdd-256": [
       {
+        "disk": "sol20-1",
+        "collection_path": "_VERIFIED/compupro-ssdd-256/sol20-1/sol20-1.td0",
+        "td0_sha256": "97654a53719a01af5c57d4252318409a7b260622e2cbdc7e493d8575f307fb09",
+        "archive_heading": "8 IN",
+        "archive_description": "SOL20 I/O w/ Morrow Designs Disk Jockey 2D",
+        "catalogue_machine": "CompuPro CP/M-80 UniForm 11-B",
+        "stored_verification": true,
+        "verification_path": "_VERIFIED/compupro-ssdd-256/sol20-1/VERIFICATION.json",
+        "verification_sha256": "99188533dba6d0c8091d7ccca98e6e569b025a4c2958402b98c61c41979f2719",
+        "effective_geometry": {
+          "v": 1,
+          "ok": true,
+          "sector_size": 256,
+          "tracks": 75,
+          "sectors_per_track": 26,
+          "offset": 9984,
+          "block_size": 2048,
+          "directory_entries": 128,
+          "directory_blocks": 2,
+          "boot_sectors": 0,
+          "extent_factor": 1,
+          "skew": 9,
+          "os_flags": 1,
+          "libdsk_format": "",
+          "cpm_plus": false,
+          "skew_table": []
+        },
+        "tested_definition": "diskdef compupro-ssdd-256\nseclen 256\nsectrk 26\nblocksize 2048\nmaxdir 128\nskew 9\nlogicalextents 1\nos 2.2\n tracks 75\n offset 9984\n boottrk 0\nend\n",
+        "observed_views": [
+          {
+            "container": "td0",
+            "view": {
+              "kind": "mixed_boot_prefix",
+              "prefix_bytes": 9984,
+              "retained_source_bytes": 509184,
+              "order": "alternating"
+            }
+          },
+          {
+            "container": "imd",
+            "view": {
+              "kind": "mixed_boot_prefix",
+              "prefix_bytes": 9984,
+              "retained_source_bytes": 509184,
+              "order": "alternating"
+            }
+          },
+          {
+            "container": "raw",
+            "view": {
+              "kind": "mixed_boot_prefix",
+              "prefix_bytes": 9984,
+              "retained_source_bytes": 509184,
+              "order": "as_stored",
+              "linked_capture": {
+                "path": "/Users/nathanael/Downloads/cpm disks/_UNVERIFIED/sol20-1/sol20-1.td0",
+                "container": "td0",
+                "sha256": "97654a53719a01af5c57d4252318409a7b260622e2cbdc7e493d8575f307fb09",
+                "raw_sha256": "2e8e1a808c84ec696e86f2449d732d81898aa5d1cdf1595459e9d804c66e3a62"
+              }
+            }
+          }
+        ]
+      },
+      {
         "disk": "sol20-2",
         "collection_path": "_VERIFIED/compupro-ssdd-256/sol20-2/sol20-2.td0",
         "td0_sha256": "dce7cbc91291652e4f36f60756dc6a344829c78df683debabd54610826700343",
@@ -15133,6 +15270,183 @@
       }
     ],
     "dec_pro": [
+      {
+        "disk": "dccpmgsx",
+        "collection_path": "_VERIFIED/dec_pro/dccpmgsx/dccpmgsx.td0",
+        "td0_sha256": "9f1fceb5a1c7255cbb7ca595dea907b30120ed34462368199510a03d4c571c1d",
+        "archive_heading": "DEC Rainbow",
+        "archive_description": "CCP/M GSX Graphics System Extensions",
+        "catalogue_machine": "dec_pro",
+        "stored_verification": true,
+        "verification_path": "_VERIFIED/dec_pro/dccpmgsx/VERIFICATION.json",
+        "verification_sha256": "6a28cbdc81783bd85e4463e145bab240c07d237d6781c54996a0dd7e84a69fc0",
+        "effective_geometry": {
+          "v": 1,
+          "ok": true,
+          "sector_size": 512,
+          "tracks": 80,
+          "sectors_per_track": 10,
+          "offset": 0,
+          "block_size": 2048,
+          "directory_entries": 128,
+          "directory_blocks": 2,
+          "boot_sectors": 20,
+          "extent_factor": 2,
+          "skew": 2,
+          "os_flags": 7,
+          "libdsk_format": "",
+          "cpm_plus": true,
+          "skew_table": []
+        },
+        "tested_definition": "diskdef dec_pro\n# Also byte-qualified on Maslin DEC Rainbow captures. Observed LibDsk inventory:\n# 80 cylinders recorded on head 0, 10 sectors/track, 512 bytes/sector, IDs 1..10.\n# The v1.1 old-advanced TD0 samples record MFM, 300 kbps. Other samples include\n# empty records for head 1; these contribute no sectors to the read-only view.\n# This is capture/layout evidence, not a newly verified LibDsk machine preset.\n  seclen 512\n  tracks 80\n  sectrk 10\n  blocksize 2048\n  maxdir 128\n  skew 2\n  boottrk 2\n os 3\nend\n",
+        "observed_views": [
+          {
+            "container": "td0",
+            "view": {
+              "kind": "cpm_plus_directory",
+              "evidence": "Timestamp records occupy the fourth directory slots and contain valid BCD times.",
+              "original_container": "td0",
+              "all_payload_bytes_retained": true
+            }
+          },
+          {
+            "container": "imd",
+            "view": {
+              "kind": "cpm_plus_directory",
+              "evidence": "Timestamp records occupy the fourth directory slots and contain valid BCD times.",
+              "original_container": "imd",
+              "all_payload_bytes_retained": true
+            }
+          },
+          {
+            "container": "raw",
+            "view": {
+              "kind": "cpm_plus_directory",
+              "evidence": "Timestamp records occupy the fourth directory slots and contain valid BCD times.",
+              "original_container": "raw",
+              "all_payload_bytes_retained": true
+            }
+          }
+        ]
+      },
+      {
+        "disk": "dccpmsys",
+        "collection_path": "_VERIFIED/dec_pro/dccpmsys/dccpmsys.td0",
+        "td0_sha256": "fb4a59c773749c118c6f660b730f61abb4d1cd3e2c4027290228ac776380e58c",
+        "archive_heading": "DEC Rainbow",
+        "archive_description": "Concurrent CP/M System Disk",
+        "catalogue_machine": "dec_pro",
+        "stored_verification": true,
+        "verification_path": "_VERIFIED/dec_pro/dccpmsys/VERIFICATION.json",
+        "verification_sha256": "37749874228f610221ef8979c6979aa9d94155c5b2d408a0e71fe64077022d9f",
+        "effective_geometry": {
+          "v": 1,
+          "ok": true,
+          "sector_size": 512,
+          "tracks": 80,
+          "sectors_per_track": 10,
+          "offset": 0,
+          "block_size": 2048,
+          "directory_entries": 128,
+          "directory_blocks": 2,
+          "boot_sectors": 20,
+          "extent_factor": 2,
+          "skew": 2,
+          "os_flags": 7,
+          "libdsk_format": "",
+          "cpm_plus": true,
+          "skew_table": []
+        },
+        "tested_definition": "diskdef dec_pro\n# Also byte-qualified on Maslin DEC Rainbow captures. Observed LibDsk inventory:\n# 80 cylinders recorded on head 0, 10 sectors/track, 512 bytes/sector, IDs 1..10.\n# The v1.1 old-advanced TD0 samples record MFM, 300 kbps. Other samples include\n# empty records for head 1; these contribute no sectors to the read-only view.\n# This is capture/layout evidence, not a newly verified LibDsk machine preset.\n  seclen 512\n  tracks 80\n  sectrk 10\n  blocksize 2048\n  maxdir 128\n  skew 2\n  boottrk 2\n os 3\nend\n",
+        "observed_views": [
+          {
+            "container": "td0",
+            "view": {
+              "kind": "cpm_plus_directory",
+              "evidence": "Timestamp records occupy the fourth directory slots and contain valid BCD times.",
+              "original_container": "td0",
+              "all_payload_bytes_retained": true
+            }
+          },
+          {
+            "container": "imd",
+            "view": {
+              "kind": "cpm_plus_directory",
+              "evidence": "Timestamp records occupy the fourth directory slots and contain valid BCD times.",
+              "original_container": "imd",
+              "all_payload_bytes_retained": true
+            }
+          },
+          {
+            "container": "raw",
+            "view": {
+              "kind": "cpm_plus_directory",
+              "evidence": "Timestamp records occupy the fourth directory slots and contain valid BCD times.",
+              "original_container": "raw",
+              "all_payload_bytes_retained": true
+            }
+          }
+        ]
+      },
+      {
+        "disk": "dccpmutl",
+        "collection_path": "_VERIFIED/dec_pro/dccpmutl/dccpmutl.td0",
+        "td0_sha256": "e0e723a82b6269ef4d9eaacf33250572f8f61ad364f9a50030238e658beefc7e",
+        "archive_heading": "DEC Rainbow",
+        "archive_description": "CCP/M Utilities",
+        "catalogue_machine": "dec_pro",
+        "stored_verification": true,
+        "verification_path": "_VERIFIED/dec_pro/dccpmutl/VERIFICATION.json",
+        "verification_sha256": "14940ac4db4d6fd729533b51a97a63c9f0ada34c19fe7061ddc8116b7024e3a9",
+        "effective_geometry": {
+          "v": 1,
+          "ok": true,
+          "sector_size": 512,
+          "tracks": 80,
+          "sectors_per_track": 10,
+          "offset": 0,
+          "block_size": 2048,
+          "directory_entries": 128,
+          "directory_blocks": 2,
+          "boot_sectors": 20,
+          "extent_factor": 2,
+          "skew": 2,
+          "os_flags": 7,
+          "libdsk_format": "",
+          "cpm_plus": true,
+          "skew_table": []
+        },
+        "tested_definition": "diskdef dec_pro\n# Also byte-qualified on Maslin DEC Rainbow captures. Observed LibDsk inventory:\n# 80 cylinders recorded on head 0, 10 sectors/track, 512 bytes/sector, IDs 1..10.\n# The v1.1 old-advanced TD0 samples record MFM, 300 kbps. Other samples include\n# empty records for head 1; these contribute no sectors to the read-only view.\n# This is capture/layout evidence, not a newly verified LibDsk machine preset.\n  seclen 512\n  tracks 80\n  sectrk 10\n  blocksize 2048\n  maxdir 128\n  skew 2\n  boottrk 2\n os 3\nend\n",
+        "observed_views": [
+          {
+            "container": "td0",
+            "view": {
+              "kind": "cpm_plus_directory",
+              "evidence": "Timestamp records occupy the fourth directory slots and contain valid BCD times.",
+              "original_container": "td0",
+              "all_payload_bytes_retained": true
+            }
+          },
+          {
+            "container": "imd",
+            "view": {
+              "kind": "cpm_plus_directory",
+              "evidence": "Timestamp records occupy the fourth directory slots and contain valid BCD times.",
+              "original_container": "imd",
+              "all_payload_bytes_retained": true
+            }
+          },
+          {
+            "container": "raw",
+            "view": {
+              "kind": "cpm_plus_directory",
+              "evidence": "Timestamp records occupy the fourth directory slots and contain valid BCD times.",
+              "original_container": "raw",
+              "all_payload_bytes_retained": true
+            }
+          }
+        ]
+      },
       {
         "disk": "decdstar",
         "collection_path": "_VERIFIED/dec_pro/decdstar/decdstar.td0",
@@ -28893,6 +29207,176 @@
         ]
       },
       {
+        "disk": "k2x22g",
+        "collection_path": "_VERIFIED/kpiv/k2x22g/k2x22g.td0",
+        "td0_sha256": "969202d9fe8ce74922df861ddeae72c8612974764f80f34fd48088f7ca1ba6d5",
+        "archive_heading": null,
+        "archive_description": null,
+        "catalogue_machine": "kpiv",
+        "stored_verification": true,
+        "verification_path": "_VERIFIED/kpiv/k2x22g/VERIFICATION.json",
+        "verification_sha256": "ead231236201e72b3bb93e798671f02e0feed4cff09984bc467d2c00ae1a5ddd",
+        "effective_geometry": {
+          "v": 1,
+          "ok": true,
+          "sector_size": 512,
+          "tracks": 80,
+          "sectors_per_track": 10,
+          "offset": 0,
+          "block_size": 2048,
+          "directory_entries": 64,
+          "directory_blocks": 2,
+          "boot_sectors": 10,
+          "extent_factor": 2,
+          "skew": 0,
+          "os_flags": 1,
+          "libdsk_format": "",
+          "cpm_plus": false,
+          "skew_table": []
+        },
+        "tested_definition": "diskdef kpiv\n# Qualified kpivdsdd capture: 40 cylinders, 2 heads, 10 x 512-byte sectors/track.\n# Recorded IDs: head 0 uses 0..9, head 1 uses 10..19; both record ID head 0.\n# Observed IMD mode: MFM, 250 kbps. Tested logical order: SIDES_ALT.\n# Workbench qualifies this address convention as a read-only filesystem view.\n  seclen 512\n  tracks 80\n  sectrk 10\n  blocksize 2048\n  maxdir 64\n  dirblks 2\n  skew 0\n  boottrk 1\n  os 2.2\nend\n",
+        "observed_views": [
+          {
+            "container": "td0",
+            "view": {
+              "kind": "recorded_terminal_samples",
+              "order": "alternating",
+              "logical_track_grouping": 1,
+              "excluded_tracks": [
+                {
+                  "cylinder": 40,
+                  "head": 0,
+                  "records": 1,
+                  "bytes": 512,
+                  "affected_records": 0,
+                  "reason": "Short terminal records have different sizes or non-filesystem addresses outside the complete catalogue volume; original retained"
+                },
+                {
+                  "cylinder": 40,
+                  "head": 1,
+                  "records": 1,
+                  "bytes": 512,
+                  "affected_records": 0,
+                  "reason": "Short terminal records have different sizes or non-filesystem addresses outside the complete catalogue volume; original retained"
+                },
+                {
+                  "cylinder": 41,
+                  "head": 0,
+                  "records": 1,
+                  "bytes": 512,
+                  "affected_records": 0,
+                  "reason": "Short terminal records have different sizes or non-filesystem addresses outside the complete catalogue volume; original retained"
+                },
+                {
+                  "cylinder": 41,
+                  "head": 1,
+                  "records": 1,
+                  "bytes": 512,
+                  "affected_records": 0,
+                  "reason": "Short terminal records have different sizes or non-filesystem addresses outside the complete catalogue volume; original retained"
+                }
+              ],
+              "retained_source_bytes": 411648,
+              "address_convention": "Consistent recorded head convention; original address labels retained."
+            }
+          },
+          {
+            "container": "imd",
+            "view": {
+              "kind": "recorded_terminal_samples",
+              "order": "alternating",
+              "logical_track_grouping": 1,
+              "excluded_tracks": [
+                {
+                  "cylinder": 40,
+                  "head": 0,
+                  "records": 1,
+                  "bytes": 512,
+                  "affected_records": 0,
+                  "reason": "Short terminal records have different sizes or non-filesystem addresses outside the complete catalogue volume; original retained"
+                },
+                {
+                  "cylinder": 40,
+                  "head": 1,
+                  "records": 1,
+                  "bytes": 512,
+                  "affected_records": 0,
+                  "reason": "Short terminal records have different sizes or non-filesystem addresses outside the complete catalogue volume; original retained"
+                },
+                {
+                  "cylinder": 41,
+                  "head": 0,
+                  "records": 1,
+                  "bytes": 512,
+                  "affected_records": 0,
+                  "reason": "Short terminal records have different sizes or non-filesystem addresses outside the complete catalogue volume; original retained"
+                },
+                {
+                  "cylinder": 41,
+                  "head": 1,
+                  "records": 1,
+                  "bytes": 512,
+                  "affected_records": 0,
+                  "reason": "Short terminal records have different sizes or non-filesystem addresses outside the complete catalogue volume; original retained"
+                }
+              ],
+              "retained_source_bytes": 411648,
+              "address_convention": "Consistent recorded head convention; original address labels retained."
+            }
+          },
+          {
+            "container": "raw",
+            "view": {
+              "kind": "recorded_terminal_samples",
+              "order": "alternating",
+              "logical_track_grouping": 1,
+              "excluded_tracks": [
+                {
+                  "cylinder": 40,
+                  "head": 0,
+                  "records": 1,
+                  "bytes": 512,
+                  "affected_records": 0,
+                  "reason": "Short terminal records have different sizes or non-filesystem addresses outside the complete catalogue volume; original retained"
+                },
+                {
+                  "cylinder": 40,
+                  "head": 1,
+                  "records": 1,
+                  "bytes": 512,
+                  "affected_records": 0,
+                  "reason": "Short terminal records have different sizes or non-filesystem addresses outside the complete catalogue volume; original retained"
+                },
+                {
+                  "cylinder": 41,
+                  "head": 0,
+                  "records": 1,
+                  "bytes": 512,
+                  "affected_records": 0,
+                  "reason": "Short terminal records have different sizes or non-filesystem addresses outside the complete catalogue volume; original retained"
+                },
+                {
+                  "cylinder": 41,
+                  "head": 1,
+                  "records": 1,
+                  "bytes": 512,
+                  "affected_records": 0,
+                  "reason": "Short terminal records have different sizes or non-filesystem addresses outside the complete catalogue volume; original retained"
+                }
+              ],
+              "retained_source_bytes": 411648,
+              "address_convention": "Consistent recorded head convention; original address labels retained.",
+              "linked_capture": {
+                "path": "/Users/nathanael/Downloads/cpm disks/_UNVERIFIED/k2x22g/k2x22g.td0",
+                "container": "td0",
+                "sha256": "969202d9fe8ce74922df861ddeae72c8612974764f80f34fd48088f7ca1ba6d5",
+                "raw_sha256": "7d9a4c40fb423ce436eb3c913ab11e04f3458186a1c445749fa7a310ef77499e"
+              }
+            }
+          }
+        ]
+      },
+      {
         "disk": "k4836768",
         "collection_path": "_VERIFIED/kpiv/k4836768/k4836768.td0",
         "td0_sha256": "0c5e167dc20e5f74e582e589739f093edf0d740b9f5963a530a9a031dfda4ad7",
@@ -31899,6 +32383,93 @@
         "verification_path": null
       },
       {
+        "disk": "locscrpt",
+        "collection_path": "_VERIFIED/pcw/locscrpt/locscrpt.td0",
+        "td0_sha256": "0db2af312631632a7b244fda0a33ee9233e559f717c2fffee7d4e2f638ff0a03",
+        "archive_heading": "AMSTRAD",
+        "archive_description": "Locoscript word processor for Amstrad PCW8256",
+        "catalogue_machine": "Amstrad PCW",
+        "stored_verification": true,
+        "verification_path": "_VERIFIED/pcw/locscrpt/VERIFICATION.json",
+        "verification_sha256": "f8461be04e5a3a76643441d14b110235b7377c9dc7e8286ddb863e8f80d8e022",
+        "effective_geometry": {
+          "v": 1,
+          "ok": true,
+          "sector_size": 512,
+          "tracks": 40,
+          "sectors_per_track": 9,
+          "offset": 0,
+          "block_size": 1024,
+          "directory_entries": 64,
+          "directory_blocks": 2,
+          "boot_sectors": 9,
+          "extent_factor": 1,
+          "skew": 1,
+          "os_flags": 7,
+          "libdsk_format": "pcw180",
+          "cpm_plus": true,
+          "skew_table": []
+        },
+        "tested_definition": "diskdef pcw\n  seclen 512\n  tracks 40\n  sectrk 9\n  blocksize 1024\n  maxdir 64\n  skew 1\n  boottrk 1\n  os 3\n  libdsk:format pcw180\nend\n",
+        "observed_views": [
+          {
+            "container": "td0",
+            "view": {
+              "kind": "extra_capture_tracks",
+              "unmapped_tracks": [
+                {
+                  "cylinder": 40,
+                  "head": 0,
+                  "bytes": 0
+                }
+              ],
+              "retained_source_bytes": 184320,
+              "order": "alternating"
+            }
+          },
+          {
+            "container": "imd",
+            "view": {
+              "kind": "extra_capture_tracks",
+              "unmapped_tracks": [
+                {
+                  "cylinder": 40,
+                  "head": 0,
+                  "bytes": 0
+                }
+              ],
+              "retained_source_bytes": 184320,
+              "order": "alternating"
+            }
+          },
+          {
+            "container": "raw",
+            "view": {
+              "kind": "empty_terminal_scan_records",
+              "order": "alternating",
+              "logical_track_grouping": 1,
+              "excluded_tracks": [
+                {
+                  "cylinder": 40,
+                  "head": 0,
+                  "records": 0,
+                  "bytes": 0,
+                  "reason": "Terminal scan record contains no sectors; all recorded payload bytes are retained"
+                }
+              ],
+              "retained_source_bytes": 184320,
+              "address_convention": "Recorded addresses match every physical track; all sector payloads are present.",
+              "linked_capture": {
+                "path": "/Users/nathanael/Downloads/cpm disks/_UNVERIFIED/locscrpt/locscrpt.td0",
+                "container": "td0",
+                "sha256": "0db2af312631632a7b244fda0a33ee9233e559f717c2fffee7d4e2f638ff0a03",
+                "raw_sha256": "552293a962b267f4db7214ab3a6c1a1b6c0f9166235a369407b433eb9c2ec9bd"
+              }
+            }
+          }
+        ]
+      },
+      {
         "disk": "pcw9512",
         "collection_path": "_VERIFIED/pcw/pcw8512/pcw9512.td0",
         "td0_sha256": "ef66405aa0c3239b37840e6200f91fcbcf67adb22935167f8ea19a1057c8aa06",
@@ -31907,6 +32478,58 @@
         "catalogue_machine": "Amstrad PCW",
         "stored_verification": false,
         "verification_path": null
+      }
+    ],
+    "pertec-pcc2000": [
+      {
+        "disk": "prtc2000",
+        "collection_path": "_VERIFIED/pertec-pcc2000/prtc2000/prtc2000.td0",
+        "td0_sha256": "6f33292e5e9e438b4347822a2cdd685533a052a9252e66bcf1e79d3f7646c9cf",
+        "archive_heading": "8 IN",
+        "archive_description": "Pertec PCC-2000 CP/M 2.2",
+        "catalogue_machine": "Pertec PCC-2000",
+        "stored_verification": true,
+        "verification_path": "_VERIFIED/pertec-pcc2000/prtc2000/VERIFICATION.json",
+        "verification_sha256": "b82bf88ced02a22c42fac8715637aad86bae690e4b41a0853f06ca9207466e5e",
+        "effective_geometry": {
+          "v": 1,
+          "ok": true,
+          "sector_size": 256,
+          "tracks": 74,
+          "sectors_per_track": 26,
+          "offset": 16640,
+          "block_size": 2048,
+          "directory_entries": 128,
+          "directory_blocks": 2,
+          "boot_sectors": 0,
+          "extent_factor": 1,
+          "skew": 9,
+          "os_flags": 1,
+          "libdsk_format": "",
+          "cpm_plus": false,
+          "skew_table": []
+        },
+        "tested_definition": "diskdef pertec-pcc2000\n# Pertec PCC-2000; Maslin archive attribution: SSDD8 CP/M 2.2.\n# Recorded mixed-density prefix: first track 26 x 128 bytes, then 26 x 256.\n# Three reserved physical tracks retain 16640 bytes; 74 data tracks follow.\n# LibDsk observed capture: 77 cylinders, 1 head, IDs 1..26; first mode FM/500,\n# subsequent tracks MFM/500. No machine-specific LibDsk preset was established.\n# Offset explicitly describes the checked physical prefix; no source padding.\n# Verified 2026-12-05: 19 files and complete reserved bytes agree in TD0/IMD/RAW, stock cpmtools and independent byte walker.\nseclen 256\nsectrk 26\nblocksize 2048\nmaxdir 128\nskew 9\nlogicalextents 1\nos 2.2\n tracks 74\n offset 16640\n boottrk 0\nend\n",
+        "observed_views": [
+          {
+            "container": "td0",
+            "view": {
+              "kind": "mixed_boot_prefix",
+              "prefix_bytes": 16640,
+              "retained_source_bytes": 509184,
+              "order": "alternating"
+            }
+          },
+          {
+            "container": "imd",
+            "view": {
+              "kind": "mixed_boot_prefix",
+              "prefix_bytes": 16640,
+              "retained_source_bytes": 509184,
+              "order": "alternating"
+            }
+          }
+        ]
       }
     ],
     "pmc101": [

@@ -21,6 +21,15 @@ inline QString describe(const QJsonObject &evaluation) {
     const auto expected = layout["expected"].toObject();
     const auto observed = layout["observed"].toObject();
     QStringList lines;
+    const auto conflicts=evaluation["recorded_parameter_conflicts"].toArray();
+    if(!conflicts.isEmpty()) {
+        lines<<"Recorded boot parameters conflict with this reading layout. Directory completeness is unconfirmed; open read-only for recovery.";
+        const auto differences=conflicts.first().toObject()["differences"].toObject();
+        for(auto it=differences.begin();it!=differences.end();++it) {
+            QString label=it.key();label.replace('_',' ');const auto pair=it.value().toObject();
+            lines<<QString("%1: recorded %2, selected layout %3.").arg(label).arg(pair["recorded"].toInteger()).arg(pair["interpretation"].toInteger());
+        }
+    }
     if (layout["status"].toString() == "failed") {
         lines << rejection("layout", layout["code"].toString());
         const auto detail = layout["message"].toString();

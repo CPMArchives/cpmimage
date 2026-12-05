@@ -21,6 +21,42 @@ def capture(raw):
 
 
 class MixedBootCheck(unittest.TestCase):
+    def test_mixed_prefix_keeps_all_identified_bytes_and_retains_unaddressed_observations(self):
+        import struct,copy
+        from teledisk_check import td0_crc
+        from capture_extent import mixed_boot_shape
+        raw=self.image.read_bytes();decoded=decode_imd(capture(raw));header=b'TD'+bytes((0,0,21,0,1,0,0,1))
+        td=bytearray(header+struct.pack('<H',td0_crc(header)));imd=bytearray(b'IMD unaddressed observations regression\x1a');flat=bytearray();records=[]
+        for t in decoded['tracks']:
+            c,h=t['cylinder'],t['head'];known=sorted(t['sectors'],key=lambda s:s['id']);size=known[0]['size'];code=(size//128).bit_length()-1
+            rows=[(r['id'],r['payload'],0) for r in known]+[(100,b'?'*size,64)]
+            head=bytes((len(rows),c,h));td.extend(head+bytes((td0_crc(head)&255,)));imd.extend(bytes((t['mode'],c,h,len(rows),code))+bytes(r[0] for r in rows));track=[]
+            for sid,payload,flags in rows:
+                td.extend(bytes((c,h,sid,code,flags,td0_crc(payload)&255))+struct.pack('<H',len(payload)+1)+b'\0'+payload)
+                imd.extend(b'\1'+payload);flat.extend(payload)
+                track.append(dict(id=sid,size=size,payload=payload,identified=not flags,payload_healthy=True,healthy=not flags,recorded_cylinder=c,recorded_head=h))
+            records.append(dict(cylinder=c,head=h,sectors=track))
+        td.extend(b'\xff');before=copy.deepcopy(records);evidence=mixed_boot_shape(records)
+        self.assertIsNotNone(evidence);self.assertEqual(len(evidence['excluded_observations']),77);self.assertEqual(records,before)
+        for fault in ('missing_identified_slot','unhealthy_record','identified_extra','wrong_address'):
+            broken=copy.deepcopy(records)
+            if fault=='missing_identified_slot':broken[10]['sectors'].pop(0)
+            elif fault=='unhealthy_record':broken[10]['sectors'][-1]['payload_healthy']=False
+            elif fault=='identified_extra':broken[10]['sectors'][-1]['identified']=True
+            else:broken[10]['sectors'][0]['recorded_cylinder']=11
+            with self.subTest(fault=fault):self.assertIsNone(mixed_boot_shape(broken))
+        self.assertTrue(self.request('catalogue',path=str(self.directory/'not-present'))['ok'] is False)
+        definitions=self.directory/'only.defs';definitions.write_text(catalogue_check.CUSTOM.replace('custom-3740','ibm-3740'))
+        self.assertTrue(self.request('catalogue',path=str(definitions))['ok'])
+        normal=self.request('open',image=str(self.image),format='ibm-3740',container='raw')['result'];expected=self.directory/'expected'
+        self.assertTrue(self.request('export',session=normal['session'],name='00BINARY.BIN',destination=str(expected))['ok'])
+        for ext,data in (('td0',bytes(td)),('imd',bytes(imd)),('raw',bytes(flat))):
+            source=self.directory/('observed.'+ext);source.write_bytes(data)
+            opened=self.request('open',image=str(source),format='ibm-3740',container=ext);self.assertTrue(opened['ok'],opened);view=opened['result']['read_only_view']
+            self.assertEqual(len(view['excluded_observations']),77);self.assertEqual(view['prefix_bytes'],6656)
+            out=self.directory/(ext+'-binary');self.assertTrue(self.request('export',session=opened['result']['session'],name='00BINARY.BIN',destination=str(out))['ok']);self.assertEqual(out.read_bytes(),expected.read_bytes())
+            boot=self.directory/(ext+'-boot');self.assertTrue(self.request('systems_export',session=opened['result']['session'],path=str(boot))['ok']);self.assertEqual(boot.read_bytes(),raw[:6656])
+            self.assertEqual(source.read_bytes(),data)
     setUp=catalogue_check.CatalogueCheck.setUp
     tearDown=catalogue_check.CatalogueCheck.tearDown
     request=catalogue_check.CatalogueCheck.request

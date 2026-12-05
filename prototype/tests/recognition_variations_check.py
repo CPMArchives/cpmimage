@@ -12,6 +12,54 @@ class RecognitionVariationsCheck(unittest.TestCase):
     request=catalogue_check.CatalogueCheck.request
     def result(self,op,**kw):
         r=self.request(op,**kw);self.assertTrue(r['ok'],r);return r['result']
+    def test_readable_smaller_directory_does_not_override_recorded_boot_parameters(self):
+        defs=self.directory/'conflicting.defs';text=catalogue_check.CUSTOM.replace('maxdir 64','maxdir 32');defs.write_text(text)
+        self.result('catalogue',path=str(defs));raw=bytearray(self.image.read_bytes())
+        raw[100:115]=struct.pack('<HBBBHHBBHH',26,3,7,0,242,63,0xc0,0,16,2)
+        self.image.write_bytes(raw)
+        inspected=self.result('inspect',image=str(self.image),catalogue_only=True)
+        row=inspected['candidates'][0]
+        self.assertEqual(row['evaluation']['recorded_parameter_conflicts'][0]['differences']['directory_entries']['recorded'],64)
+        opened=self.result('open',image=str(self.image),format='custom-3740',container='raw')
+        view=opened['read_only_view'];self.assertFalse(view['directory_completeness_confirmed'])
+        self.assertTrue(view['recorded_parameter_conflicts']);self.assertEqual(len(opened['entries']),3)
+        out=self.directory/'recovered.bin';self.result('export',session=opened['session'],name='00BINARY.BIN',destination=str(out))
+        self.assertTrue(out.stat().st_size);self.assertEqual(self.image.read_bytes(),raw)
+        self.assertEqual(self.request('systems_import',session=opened['session'])['error'],'read_only')
+        self.assertEqual(defs.read_text(),text)
+    def test_multi_parameter_geometry_search_works_for_imd_linked_raw_and_td0(self):
+        from teledisk_check import td0_crc
+        defs=self.directory/'distant.defs';defs.write_text(catalogue_check.CUSTOM.replace('blocksize 1024','blocksize 4096').replace('maxdir 64','maxdir 256').replace('bootsec 52','boottrk 4').replace('skew 6','skew 2'))
+        self.result('catalogue',path=str(defs));raw=self.image.read_bytes();imd=bytearray(b'IMD independently generated geometry search\x1a')
+        header=b'TD'+bytes((0,0,21,0,1,0,0,1));td=bytearray(header+struct.pack('<H',td0_crc(header)))
+        for c in range(77):
+            imd.extend(bytes((0,c,0,26,0))+bytes(range(1,27)));head=bytes((26,c,0));td.extend(head+bytes((td0_crc(head)&255,)))
+            for sid in range(1,27):
+                payload=raw[(c*26+sid-1)*128:(c*26+sid)*128];imd.extend(b'\1'+payload)
+                td.extend(bytes((c,0,sid,0,0,td0_crc(payload)&255))+struct.pack('<H',129)+b'\0'+payload)
+        td.extend(b'\xff')
+        for ext,data in (('imd',bytes(imd)),('raw',raw),('td0',bytes(td))):
+            source=self.directory/('unfamiliar-structure.'+ext);source.write_bytes(data)
+            inspected=self.result('inspect',image=str(source));rows=[r for r in inspected['proposed'] if r.get('origin')=='geometry_search']
+            self.assertTrue(rows,(ext,inspected));row=next(r for r in rows if r['geometry']['directory_entries']==64 and r['geometry']['boot_sectors']==52 and r['geometry']['block_size']==1024 and r['geometry']['skew']==6)
+            self.assertEqual(row['evaluation']['file_verification']['status'],'complete');self.assertTrue(row['reading_hypothesis'])
+            opened=self.result('open',image=str(source),format=row['id'],container=ext,reading_hypothesis=row['reading_hypothesis'])
+            self.assertIn('read_only_view',opened);self.assertEqual(len(opened['entries']),3);self.assertEqual(source.read_bytes(),data)
+    def test_geometry_search_uses_complete_two_head_recorded_layout(self):
+        from teledisk_check import td0_crc
+        defs=self.directory/'distant-two-head.defs';defs.write_text(catalogue_check.CUSTOM.replace('tracks 77','tracks 78').replace('blocksize 1024','blocksize 4096').replace('maxdir 64','maxdir 256').replace('bootsec 52','boottrk 4').replace('skew 6','skew 2'))
+        self.result('catalogue',path=str(defs));raw=self.image.read_bytes()+b'\xe5'*3328
+        header=b'TD'+bytes((0,0,21,0,1,0,0,2));td=bytearray(header+struct.pack('<H',td0_crc(header)))
+        for track in range(78):
+            c,h=divmod(track,2);head=bytes((26,c,h));td.extend(head+bytes((td0_crc(head)&255,)))
+            for sid in range(1,27):
+                payload=raw[(track*26+sid-1)*128:(track*26+sid)*128]
+                td.extend(bytes((c,h,sid,0,0,td0_crc(payload)&255))+struct.pack('<H',129)+b'\0'+payload)
+        td.extend(b'\xff');source=self.directory/'unfamiliar-two-head.td0';source.write_bytes(td)
+        inspected=self.result('inspect',image=str(source));rows=[r for r in inspected['proposed'] if r.get('origin')=='geometry_search']
+        row=next(r for r in rows if r['geometry']['directory_entries']==64 and r['geometry']['boot_sectors']==52 and r['geometry']['block_size']==1024 and r['geometry']['skew']==6)
+        opened=self.result('open',image=str(source),format=row['id'],container='td0',reading_hypothesis=row['reading_hypothesis'])
+        self.assertEqual(len(opened['entries']),3);self.assertIn('read_only_view',opened);self.assertEqual(source.read_bytes(),td)
     def test_timestamp_metadata_selects_read_only_plus_dialect_without_changing_definition(self):
         defs=self.directory/'diskdefs';text=DEFINITION.replace('BOOT','2');defs.write_text(text)
         self.result('catalogue',path=str(defs))

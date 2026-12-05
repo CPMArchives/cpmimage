@@ -749,6 +749,29 @@ def main():
         extent_cache.clear();extent_cache[key]=qualified
         return qualified
 
+    def _source_parameter_evidence(source,data,container,directory):
+        from capture_extent import complete_uniform_region,empty_terminal_region,mixed_boot_shape
+        from dpb_probe import parameter_tables,raw_parameter_tables
+        linked=linked_raw_capture(source,data,directory) if container=='raw' else linked_imd_capture(source,data,directory) if container=='imd' else None
+        if container=='raw' and not linked:return raw_parameter_tables(data)
+        if container not in ('raw','td0','imd'):return []
+        tracks=linked['tracks'] if linked else recovery_tracks(data,container,directory)
+        region=bounded_capture_extent(source,data,container,directory) or complete_uniform_region(tracks) or empty_terminal_region(tracks)
+        if region:
+            rows=region['recorded'];payload=b''.join(t['payload'] for t in sorted(rows,key=lambda t:(t['cylinder'],t['head'])))
+            return parameter_tables(payload,len(rows),len(rows[0]['ids']),rows[0]['size'])
+        mixed=mixed_boot_shape(tracks)
+        if mixed:
+            rows=mixed.get('filtered_tracks',tracks);payload=b''.join(r['payload'] for t in sorted(rows,key=lambda t:(t['cylinder'],t['head'])) for r in sorted(t['sectors'],key=lambda r:r['id']))
+            return parameter_tables(payload,*mixed['shape'])
+        return []
+
+    def source_parameter_evidence(source,data,container,directory):
+        try:return _source_parameter_evidence(source,data,container,directory)
+        except (backend.Failure,MappingError,ValueError) as error:
+            if getattr(error,'code',None)=='cancelled' or stop.is_set():raise
+            return []
+
     def evaluate_recovery(source,data,container,fmt,definition,geometry,directory,rid):
         if container not in ('td0','imd','raw'):return None
         linked=(linked_raw_capture(source,data,directory) if container=='raw' else
@@ -832,13 +855,19 @@ def main():
             empty_tail=recorded is not None
             if not empty_tail:recorded=convention or (recorded_head_convention(data,container,directory) if container in ('imd','td0') else None)
             head_zero=not empty_tail and recorded is not None
-            if container=='imd' and not head_zero and not empty_tail:
+            filtered_mixed=isinstance(observed_mixed,dict) and bool(observed_mixed.get('filtered_tracks'))
+            if filtered_mixed:
+                recorded=[dict(cylinder=t['cylinder'],head=t['head'],size=t['sectors'][0]['size'],
+                    ids=tuple(s['id'] for s in sorted(t['sectors'],key=lambda s:s['id'])),
+                    payload=b''.join(s['payload'] for s in sorted(t['sectors'],key=lambda s:s['id']))) for t in observed_mixed['filtered_tracks']]
+                head_zero=empty_tail=False
+            if container=='imd' and not head_zero and not empty_tail and not filtered_mixed:
                 inspect_imd(data) # No guessed addresses or unavailable/error payloads.
                 decoded=decode_imd(data)
                 recorded=[dict(cylinder=t['cylinder'],head=t['head'],size=t['size'],
                     ids=tuple(s['id'] for s in sorted(t['sectors'],key=lambda s:s['id'])),
                     payload=b''.join(s['payload'] for s in sorted(t['sectors'],key=lambda s:s['id']))) for t in decoded['tracks']]
-            elif container=='td0' and not head_zero and not empty_tail:
+            elif container=='td0' and not head_zero and not empty_tail and not filtered_mixed:
                 if inventory is None:inventory=teledisk_inventory(data,directory)
                 recorded=[]
                 for (c,h),parts in inventory.items():
@@ -846,7 +875,13 @@ def main():
                     if len(sizes)!=1:return None
                     recorded.append(dict(cylinder=c,head=h,size=sizes.pop(),ids=tuple(sorted(parts)),payload=b''.join(parts[sid] for sid in sorted(parts))))
             if recorded and any(list(t['ids'])!=list(range(t['ids'][0],t['ids'][0]+len(t['ids']))) for t in recorded if t['ids']):return None
-            candidate_views=candidates(data,container,geometry,definition,recorded,head_zero=head_zero,observed_mixed=observed_mixed)
+            view_data=b''.join(t['payload'] for t in sorted(recorded,key=lambda t:(t['cylinder'],t['head']))) if filtered_mixed else data
+            candidate_views=candidates(view_data,container,geometry,definition,recorded,head_zero=head_zero,observed_mixed=observed_mixed)
+            if filtered_mixed:
+                for view in candidate_views:
+                    view.update(excluded_observations=observed_mixed['excluded_observations'],
+                        retained_source_bytes=observed_mixed['retained_source_bytes'],view_payload_bytes=len(view_data),source_archive_unchanged=True)
+                    if observed_mixed.get('linked_capture'):view['linked_capture']=observed_mixed['linked_capture']
         accepted=[]
         for view in candidate_views:
             try:
@@ -889,7 +924,16 @@ def main():
                 if viewed:return viewed
             linked=linked_raw_capture(source,data,directory) if container=='raw' else None
             tracks=linked['tracks'] if linked else recovery_tracks(data,container,directory)
+            anchor=linked_imd_capture(source,data,directory) if container=='imd' else None
+            if anchor:tracks=anchor['tracks']
             uncertain=any(not t['sectors'] or len({row['id'] for row in t['sectors']})!=len(t['sectors']) or any(not row['healthy'] for row in t['sectors']) for t in tracks)
+            from capture_extent import mixed_boot_shape
+            mixed_observations=mixed_boot_shape(tracks)
+            if mixed_observations and mixed_observations.get('filtered_tracks'):
+                evidence_source=linked or anchor
+                if evidence_source:mixed_observations['linked_capture']={k:v for k,v in evidence_source.items() if k!='tracks'}
+                viewed=evaluate_scoped_view(source,data,container,fmt,definition,geometry,directory,rid,observed_mixed=mixed_observations)
+                if viewed:return viewed
             if container!='raw' or linked:
                 from capture_extent import terminal_sample_region
                 terminal=terminal_sample_region(tracks,geometry)
@@ -899,6 +943,12 @@ def main():
                     if viewed:return viewed
             if linked:
                 from capture_extent import mixed_boot_shape,complete_uniform_region
+                from capture_extent import empty_terminal_region
+                empty_region=empty_terminal_region(tracks)
+                if empty_region:
+                    empty_region['linked_capture']={k:v for k,v in linked.items() if k!='tracks'}
+                    viewed=evaluate_scoped_view(source,data,container,fmt,definition,geometry,directory,rid,extent=empty_region)
+                    if viewed:return viewed
                 region=complete_uniform_region(tracks)
                 if region:
                     region['linked_capture']={k:v for k,v in linked.items() if k!='tracks'}
@@ -1099,6 +1149,9 @@ def main():
         if not extent and not convention and container in ('imd','td0','raw'):
             from capture_extent import mixed_boot_shape
             recorded=linked['tracks'] if container=='raw' and linked else recovery_tracks(data,container,directory)
+            if container=='imd':
+                anchor=linked_imd_capture(source,data,directory)
+                if anchor:recorded=anchor['tracks']
             mixed=mixed_boot_shape(recorded)
         if not extent and not mixed and not raw_hypothesis and container in ('imd','td0','raw'):
             from capture_extent import complete_uniform_region
@@ -1114,6 +1167,7 @@ def main():
         if extent:
             observed=[SimpleNamespace(cylinder=t['cylinder'],head=t['head'],size=t['size'],sectors=t['ids'],mode=None) for t in extent['recorded']]
         elif mixed:
+            if mixed.get('filtered_tracks'):recorded=mixed['filtered_tracks']
             observed=[SimpleNamespace(cylinder=t['cylinder'],head=t['head'],size=t['sectors'][0]['size'],sectors=tuple(s['id'] for s in t['sectors']),mode=None) for t in recorded]
             shape=mixed['shape']
         elif convention:
@@ -1138,6 +1192,11 @@ def main():
             recorded=extent['recorded'];payload=b''.join(t['payload'] for t in sorted(recorded,key=lambda t:(t['cylinder'],t['head'])))
             tables=uniform_tables or parameter_tables(payload,len(recorded),len(recorded[0]['ids']),recorded[0]['size'])
             for table in tables:table['translation_evidence']=translation_evidence(payload,table,recorded[0]['size'],min(65536,8*len(recorded[0]['ids'])*recorded[0]['size']))
+        elif mixed:
+            from dpb_probe import parameter_tables,translation_evidence
+            payload=b''.join(s['payload'] for t in sorted(recorded,key=lambda t:(t['cylinder'],t['head'])) for s in sorted(t['sectors'],key=lambda s:s['id']))
+            tables=parameter_tables(payload,*shape)
+            for table in tables:table['translation_evidence']=translation_evidence(payload,table,shape[2])
         elif container=='raw' and not raw_hypothesis:
             from dpb_probe import raw_parameter_tables,translation_evidence
             tables=raw_parameter_tables(data)
@@ -1168,6 +1227,8 @@ def main():
                 definition=evaluation.get('effective_definition',definition)
                 geometry=describe(fmt,definition,directory)
                 entries=listing['entries']
+                recovery=evaluation['layout'].get('source_view',{})
+                if recovery.get('blocked_files') or recovery.get('boot_complete') is False:continue
                 short=(candidate.get('table') or {}).get('source_extent',{})
                 missing=evaluation['layout'].get('missing_bytes',0)
                 qualified_short=(container=='raw' and missing and short.get('missing_bytes')==missing
@@ -1252,7 +1313,7 @@ def main():
             entries = tuple(dict.fromkeys((geometry['directory_entries'], 32, 64)))
         elif container == 'dsk':
             size, tracks, sectors = 512, 40, 10
-            reserved, skews, blocks, entries = (0, 10, 20), (0, 2, 6), (1024, 2048, 4096), (32, 64, 128)
+            reserved, skews, blocks, entries = (0, 10, 20), (0, 2, 6), (1024, 2048, 4096), (16, 32, 64, 128)
         elif container == 'td0' and inventory and set(inventory) == {(i, 0) for i in range(len(inventory))}:
             tracks = len(inventory)
             first = inventory[0, 0]
@@ -1260,11 +1321,22 @@ def main():
             if len(sizes) != 1:
                 return [], 0, 0, 'The observed sector sizes are mixed.'
             size, sectors = sizes.pop(), len(first)
-            reserved, skews, blocks, entries = (0, sectors, 2 * sectors), (0, 2, 6), (1024, 2048, 4096), (32, 64, 128)
+            reserved, skews, blocks, entries = (0, sectors, 2 * sectors), (0, 2, 6), (1024, 2048, 4096), (16, 32, 64, 128)
         else:
-            return [], 0, 0, 'A verified supported layout or a working-image geometry is needed for candidate search.'
+            linked=linked_raw_capture(source,data,directory) if container=='raw' else linked_imd_capture(source,data,directory) if container=='imd' else None
+            recorded=linked['tracks'] if linked else recovery_tracks(data,container,directory) if container in ('imd','td0') else []
+            from capture_extent import complete_uniform_region,mixed_boot_shape
+            region=bounded_capture_extent(source,data,container,directory) or complete_uniform_region(recorded)
+            mixed=mixed_boot_shape(recorded)
+            if container=='raw' and not linked:return [],0,0,'RAW has no independently observed track layout for a geometry search.'
+            if not (region or mixed):return [],0,0,'A complete supported recorded layout is needed for geometry search.'
+            if mixed:tracks,sectors,size=mixed['shape']
+            else:
+                tracks=len(region['recorded']);sectors=len(region['recorded'][0]['ids']);size=region['recorded'][0]['size']
+            reserved,skews,blocks,entries=(0,sectors,2*sectors),(0,2,6),(1024,2048,4096),(16,32,64,128)
 
         proposals, tested, matches = [], 0, 0
+        extracted_files=extracted_bytes=0;limited=False
         for boot, skew, block, count in product(reserved, skews, blocks, entries):
             if stop.is_set():
                 raise backend.Failure('cancelled')
@@ -1295,15 +1367,34 @@ def main():
                 continue
             if not listing['entries'] or evaluation['layout'].get('missing_bytes'):
                 continue
+            recovery=evaluation['layout'].get('source_view',{})
+            if recovery.get('blocked_files') or recovery.get('boot_complete') is False:continue
+            nominal=definition;definition=evaluation.get('effective_definition',definition)
             status, _ = consistency_evidence(directory / 'candidate.raw', identifier, definition, directory)
             if status != 'clean':
                 continue
+            total=sum(e['size'] for e in listing['entries'])
+            if extracted_files+len(listing['entries'])>1024 or extracted_bytes+total>128*1024*1024:
+                limited=True;continue
+            try:verified=complete_extraction(directory/'candidate.raw',identifier,definition,listing['entries'],directory)
+            except backend.Failure as error:
+                if error.code=='cancelled' or stop.is_set():raise
+                continue
+            extracted_files+=len(listing['entries']);extracted_bytes+=total
+            evaluation.update(consistency=dict(status='clean',findings=0),file_verification=verified,
+                              content_evidence=verified.get('content_evidence',{}))
             matches += 1
-            if len(proposals) < 12:
-                proposals.append(dict(id=identifier, definition=definition,
+            if len(proposals) < 108:
+                proposals.append(dict(id=identifier, definition=definition,nominal_definition=nominal,
+                                      definition_sha256=catalogue.digest(definition),geometry=describe(identifier,definition,directory),
+                                      evaluation=evaluation,files=len(listing['entries']),origin='geometry_search',status='hypothesis',
                                       evidence=f'{block:,}-byte blocks · {count} directory entries · {boot} boot sectors · '
-                                               + ('Explicit skew table' if isinstance(skew, tuple) else f'Skew {skew}')))
-        return proposals, tested, matches, ''
+                                               + ('Explicit skew table' if isinstance(skew, tuple) else f'Skew {skew}')
+                                               +f" · {len(listing['entries'])} files fully read"))
+        proposals.sort(key=lambda r:(-r['evaluation']['content_evidence'].get('matched_files',0),-r['evaluation']['content_evidence'].get('matched_bytes',0),
+            -r['files'],-r['geometry']['directory_entries'],r['geometry']['block_size'],r['id']))
+        for row in proposals:row['support']='ambiguous' if matches>1 else 'plausible' if limited else 'strongly_supported'
+        return proposals[:8],tested,matches,f'Bounded recorded-geometry search: {tested} trials; {matches} layouts passed consistency and complete extraction.'+(' Showing eight alternatives.' if matches>8 else '')+(' Extraction budget reached.' if limited else '')
 
     def validate_investigation_container(data, container):
         if data.startswith(b'EXTENDED CPC DSK File'):
@@ -1834,6 +1925,7 @@ def main():
                     rejected_count = 0
                     mapping_warning = False
                     choices = () if selected or explicit else sorted(definitions.items())
+                    recorded_tables=source_parameter_evidence(source,data,container,directory) if choices else []
                     content_budget=[32,2*1024*1024]
                     for fmt, definition in choices:
                         if stop.is_set():
@@ -1858,6 +1950,9 @@ def main():
                         if evaluation['directory']['entries']:
                             consistency, count = consistency_evidence(directory / 'candidate.raw', fmt, evaluation.get('effective_definition',definition), directory)
                         evaluation['consistency'] = dict(status=consistency, findings=count)
+                        from dpb_probe import parameter_conflicts
+                        conflicts=parameter_conflicts(geometry,recorded_tables)
+                        if conflicts:evaluation['recorded_parameter_conflicts']=conflicts
                         quality = {'clean': 0, 'not checked': 1, 'findings': 2}.get(consistency, 3)
                         evaluation['rank'].extend((quality, count))
                         content={}
@@ -1871,6 +1966,8 @@ def main():
                                                        else f' · {count} consistency findings')
                         if content.get('matched_files'):
                             evaluation['evidence']+=f" · {content['matched_files']} known file-content matches"
+                        if conflicts:evaluation['evidence']+=' · recorded parameter conflict; directory completeness unconfirmed'
+                        evaluation['rank'].append(int(bool(conflicts)))
                         maker, model, family = metadata.get(fmt, ('', '', ''))
                         ranked.append((*evaluation['rank'], fmt, dict(id=fmt, manufacturer=maker,
                             model=model, family=family, evidence=evaluation['evidence'],
@@ -1878,18 +1975,29 @@ def main():
                     candidates = [row for *_, row in sorted(ranked)]
                     near_summary={}
                     strong=any(row['evaluation']['directory']['entries'] and row['evaluation']['consistency']['status']=='clean'
-                               and not row['evaluation']['layout'].get('missing_bytes') for row in candidates)
+                               and not row['evaluation']['layout'].get('missing_bytes')
+                               and not row['evaluation']['layout'].get('source_view',{}).get('blocked_files')
+                               and row['evaluation']['layout'].get('source_view',{}).get('boot_complete') is not False
+                               and not row['evaluation'].get('recorded_parameter_conflicts') for row in candidates)
                     if not strong and not selected and not explicit and not catalogue_only:
                         proposed,tested,matches,proposal_note,near_summary=propose_near_matches(
                             source,data,container,directory,rid,inventory=inventory,raw_hypothesis=raw_hypothesis)
-                    if not proposed and not candidates and not selected and not explicit and not catalogue_only:
+                    if not proposed and not strong and not selected and not explicit and not catalogue_only:
                         legacy,old_tested,old_matches,old_note=propose_diskdefs(
                             source,data,container,directory,rid,inventory=inventory,working=working)
                         proposed=legacy;tested+=old_tested;matches+=old_matches
                         proposal_note=' '.join(note for note in (proposal_note,old_note) if note)
                 if catalogue_only:proposal_note='Catalogue-only inspection; additional hypothesis search was not run.'
+                from dpb_probe import parameter_conflicts
                 for row in proposed:
-                    if (row.get('origin')=='near_match' and row['evaluation'].get('file_verification',{}).get('status')=='complete'
+                    if not row.get('evaluation'):continue
+                    conflicts=parameter_conflicts(row['geometry'],recorded_tables)
+                    if conflicts:
+                        row['evaluation']['recorded_parameter_conflicts']=conflicts
+                        row['support']='conflicting_evidence'
+                        row['evidence']+=' · recorded parameter conflict; directory completeness unconfirmed'
+                for row in proposed:
+                    if (row.get('evaluation',{}).get('file_verification',{}).get('status')=='complete'
                             and row['evaluation'].get('consistency',{}).get('status')=='clean'):
                         token=str(uuid.uuid4())
                         reading_hypotheses[token]=dict(source=source,sha256=fingerprint,container=container,row=row.copy())
@@ -1909,6 +2017,8 @@ def main():
                     result['detection_warning']='Format ambiguous: multiple filesystem interpretations fit these RAW bytes. The first row is not an identification. Directory and allocation checks do not verify file contents; compare extracted data before choosing.'
                 if candidates and not any(row['evaluation']['directory']['entries'] for row in candidates):
                     result['detection_warning']='Format not identified. Only weak empty-directory interpretations were found; these do not prove the disk is empty.'
+                if any(row['evaluation'].get('recorded_parameter_conflicts') for row in candidates) and not strong:
+                    result['detection_warning']='Reading layouts conflict with parameters recorded in the boot area. Read-only recovery may be possible; directory completeness and format identity are unresolved.'
                 if mixed_inspection_fallback and not candidates and not selected and not explicit:
                     result['imd_inspection']=mixed_inspection_fallback
                 if selected:
@@ -2586,6 +2696,19 @@ def main():
                     try: raw_hypothesis=checked_layout(raw_hypothesis,len(data))
                     except ValueError as error: raise backend.Failure('raw_layout',str(error)) from error
                 preflight,opened_listing,_=evaluate_candidate(source,data,container,fmt,definition,geometry,directory,rid,raw_layout=raw_hypothesis)
+                from dpb_probe import parameter_conflicts
+                conflicts=parameter_conflicts(geometry,source_parameter_evidence(source,data,container,directory))
+                if conflicts:
+                    effective=preflight.get('effective_definition',definition)
+                    effective_geometry=preflight.get('effective_geometry',geometry)
+                    quality,_=consistency_evidence(directory/'candidate.raw',fmt,effective,directory)
+                    if quality!='clean':raise backend.Failure('conflicting_layout','The chosen layout conflicts with recorded parameters and cannot be verified. Use physical inspection or recovery.')
+                    verified=complete_extraction(directory/'candidate.raw',fmt,effective,opened_listing['entries'],directory)
+                    preflight.update(effective_definition=effective,effective_geometry=effective_geometry,file_verification=verified)
+                    preflight['layout']['kind']='read_only_filesystem_view'
+                    preflight['layout'].setdefault('source_view',dict(kind='recorded_parameter_conflict'))
+                    preflight['layout']['source_view'].update(recorded_parameter_conflicts=conflicts,directory_completeness_confirmed=False)
+                    preflight['evidence']='Read-only interpretation conflicts with boot parameter evidence; directory completeness is unconfirmed. Original bytes are unchanged.'
                 if reading_selection:
                     # Recheck through the normal open path. The generated definition
                     # stays private to this read-only session, never in the catalogue.
@@ -2701,6 +2824,8 @@ def main():
                     view=reply['result']['read_only_view']
                     if view.get('kind')=='short_raw_dpb':
                         reply['result']['interpretation_notice']+=f" {view['missing_bytes']} unused tail bytes are absent; no missing bytes have been filled."
+                    if view.get('recorded_parameter_conflicts'):
+                        reply['result']['interpretation_notice']+=' Boot parameter evidence conflicts with this reading layout; directory completeness is unconfirmed.'
                 reply['result'].update(session=token, source_sha256=fingerprint, unused_tail_filled=trimmed,
                                        definition_sha256=catalogue.digest(definition),
                                        imd_timestamp=imd_header_timestamp(data) if container == 'imd' else '',

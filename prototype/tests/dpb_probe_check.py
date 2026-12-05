@@ -5,7 +5,7 @@ import sys
 import unittest
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from dpb_probe import parameter_tables,raw_parameter_tables,variants
+from dpb_probe import parameter_tables,raw_parameter_tables,variants,parameter_conflicts
 from capture_extent_check import ExtentBrokerCheck
 import catalogue_check
 
@@ -15,6 +15,19 @@ def table(spt=32,exm=1,dsm=155):
 
 
 class ParameterEvidenceCheck(unittest.TestCase):
+    def test_boot_parameter_conflicts_are_uncertainty_not_file_data_authority(self):
+        g=dict(tracks=77,sectors_per_track=26,sector_size=128,block_size=1024,
+               directory_entries=32,boot_sectors=52,extent_factor=1)
+        p=dict(reserved_tracks=2,logical_records_per_track=26,max_block=242,
+               block_size=1024,directory_entries=64,extent_mask=0)
+        row=dict(parameters=p,offsets=[100,9000])
+        result=parameter_conflicts(g,[row])
+        self.assertEqual(result,[dict(offsets=[100],differences=dict(directory_entries=dict(recorded=64,interpretation=32)))])
+        self.assertFalse(parameter_conflicts(g,[dict(parameters=p,offsets=[9000])]))
+        other=dict(parameters=dict(p,directory_entries=32),offsets=[200])
+        self.assertFalse(parameter_conflicts(g,[row,other]))
+        self.assertFalse(parameter_conflicts(g,[dict(parameters=dict(p,max_block=99),offsets=[100])]))
+
     def test_raw_dpb_constrains_logical_units_without_claiming_physical_geometry(self):
         # An unrelated synthetic shape: 19 logical tracks, 32 records/track,
         # two reserved tracks, 2 KiB blocks and 64 directory entries.

@@ -1360,14 +1360,15 @@ void Window::chooseFormat(const QJsonObject &inspection, bool switching) {
             const auto id = item->data(Qt::UserRole).toJsonObject()["id"].toString();
             const int index = candidatePositions.value(id, -1);
             const auto selectedRow=item->data(Qt::UserRole).toJsonObject();
-            if (group->currentIndex()==proposalsGroup && selectedRow["origin"]=="near_match") {
+            if (group->currentIndex()==proposalsGroup && selectedRow["evaluation"].isObject()) {
                 lines << selectedRow["evidence"].toString();
                 const auto evaluation=selectedRow["evaluation"].toObject();
                 const auto verified=evaluation["file_verification"].toObject();
                 lines << QString("Complete extraction checked: %1 files, %2 bytes. File contents are readable under this interpretation; historical identity is unconfirmed.")
                     .arg(verified["files"].toInt()).arg(verified["bytes"].toInteger());
                 const auto support=selectedRow["support"].toString();
-                lines << (support=="ambiguous" ? "Several alternatives passed. Compare their evidence; Workbench has not chosen between them." :
+                lines << (support=="conflicting_evidence" ? "This reading layout conflicts with boot parameter evidence. It may describe a different variant or an incomplete directory; use read-only recovery." :
+                          support=="ambiguous" ? "Several alternatives passed. Compare their evidence; Workbench has not chosen between them." :
                           support=="strongly_supported" ? "Strongly supported reading layout. Historical identity remains unconfirmed." :
                           "Supported by the completed checks; the bounded investigation is incomplete.");
                 if(selectedRow["reading_hypothesis"].isString())lines << "Open read-only to browse and export files without saving a disk definition.";
@@ -1402,6 +1403,8 @@ void Window::chooseFormat(const QJsonObject &inspection, bool switching) {
                             else if (rank.size()>=7 && compared.size()>=7 && rank.at(3)==compared.at(3) && rank.at(4)==compared.at(4)
                                      && (rank.at(5)!=compared.at(5) || rank.at(6)!=compared.at(6)))
                                 reason = "more file contents match independently verified copies";
+                            else if (rank.size()>=8 && compared.size()>=8 && rank.at(7)!=compared.at(7))
+                                reason = "agreement with recorded boot parameters provides stronger evidence";
                             else if (rank != compared)
                                 reason = "filesystem consistency provides stronger evidence";
                             if (!reason.isEmpty())

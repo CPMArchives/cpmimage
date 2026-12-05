@@ -3,6 +3,32 @@
 import hashlib
 
 
+def parameter_conflicts(geometry,tables):
+    """Flag same-volume boot tables that disagree; do not declare damage.
+
+    A BIOS may describe other drives. Agreement with any matching boot table is
+    enough. Tables embedded only in file data are not current-volume authority.
+    """
+    g=geometry
+    if g.get('offset') or g.get('boot_geometry'):return []
+    capacity=g['tracks']*g['sectors_per_track']*g['sector_size']
+    conflicts=[]
+    for table in tables:
+        p=table['parameters'];boot=p['reserved_tracks']*p['logical_records_per_track']*128
+        minimum=(p['max_block']+1)*p['block_size']+boot
+        if not (minimum<=capacity<minimum+p['block_size']):continue
+        offsets=[offset for offset in table['offsets'] if offset+15<=boot]
+        if not offsets:continue
+        pairs={'block_bytes':(p['block_size'],g['block_size']),
+               'directory_entries':(p['directory_entries'],g['directory_entries']),
+               'reserved_bytes':(boot,g['boot_sectors']*g['sector_size']),
+               'extent_packing':(p['extent_mask']+1,g['extent_factor'])}
+        differences={k:dict(recorded=a,interpretation=b) for k,(a,b) in pairs.items() if a!=b}
+        if not differences:return []
+        conflicts.append(dict(offsets=offsets[:8],differences=differences))
+    return conflicts[:4]
+
+
 def raw_parameter_tables(data):
     """Find DPBs using logical records, including bounded short RAW volumes.
 

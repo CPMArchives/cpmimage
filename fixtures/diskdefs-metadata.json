@@ -1,4 +1,5 @@
 {
+  "pertec-pcc2000": ["Pertec", "PCC-2000", "Standard CP/M"],
   "ncr-dmv-cpm80": ["NCR", "Decisionmate V CP/M-80", "Standard CP/M"],
   "wavemate-bullet-ssdd": ["Wavemate", "Bullet single-sided CP/M 2.2", "Standard CP/M"],
   "zorba-dsdd": ["Telcon", "Zorba double-sided CP/M 2.2", "Standard CP/M"],

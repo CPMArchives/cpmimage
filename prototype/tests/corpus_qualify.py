@@ -26,6 +26,7 @@ with tempfile.TemporaryDirectory(prefix='cpmwb-qualify-') as temp:
   flat=b''.join(s['payload'] for t in sorted(imd['tracks'],key=lambda t:(t['cylinder'],t['head'])) for s in sorted(t['sectors'],key=lambda s:s['id']))
   assert flat==raw_bytes,'RAW conversion does not match complete IMD payload order'
   opened=request('open',image=str(source),format=fmt,container='td0');g=opened['geometry']
+  assert not (opened.get('read_only_view') or {}).get('recorded_parameter_conflicts'),'Recorded boot parameters conflict with this layout; directory completeness is unresolved'
   if (opened.get('read_only_view') or {}).get('kind')=='mixed_boot_prefix' and g.get('offset'):
    from scoped_view import definition_for_view
    definition=definition_for_view(definition,g['tracks'],g['offset'])

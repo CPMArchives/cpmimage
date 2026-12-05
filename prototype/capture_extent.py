@@ -7,6 +7,23 @@ import hashlib
 from address_convention import head_zero_tracks
 
 
+def empty_terminal_region(tracks):
+    """An independently complete region followed only by zero-sector records."""
+    ordered=sorted(tracks,key=lambda t:(t['cylinder'],t['head']))
+    keys=[(t['cylinder'],t['head']) for t in ordered]
+    if len(keys)!=len(set(keys)):return None
+    first=next((i for i,t in enumerate(ordered) if not t['sectors']),len(ordered))
+    prefix,tail=ordered[:first],ordered[first:]
+    if not prefix or not 1<=len(tail)<=2 or any(t['sectors'] for t in tail):return None
+    last=max(t['cylinder'] for t in prefix)
+    if any(not last<t['cylinder']<=last+2 for t in tail):return None
+    region=complete_uniform_region(prefix)
+    if not region:return None
+    region.update(kind='empty_terminal_scan_records',excluded_tracks=[dict(cylinder=t['cylinder'],head=t['head'],records=0,bytes=0,
+        reason='Terminal scan record contains no sectors; all recorded payload bytes are retained') for t in tail])
+    return region
+
+
 def unaddressed_tail(tracks):
     ordered = sorted(tracks, key=lambda t: (t['cylinder'], t['head']))
     if not ordered or len(ordered) > 512:
@@ -117,6 +134,16 @@ def mixed_boot_shape(tracks):
     heads=sorted({h for c,h in addresses});cylinders=sorted({c for c,h in addresses})
     if (heads not in ([0],[0,1]) or cylinders!=list(range(len(cylinders)))
             or len(addresses)!=len(tracks) or addresses!={(c,h) for c in cylinders for h in heads}):return None
+    original=ordered;excluded=[];filtered=[]
+    for t in ordered:
+        unknown=[s for s in t['sectors'] if not s.get('identified',True)]
+        if len(unknown)>2 or any(not s.get('payload_healthy') or len(s['payload'])!=s['size'] for s in unknown):return None
+        filtered.append(dict(t,sectors=[s for s in t['sectors'] if s.get('identified',True)]))
+        excluded.extend(dict(cylinder=t['cylinder'],head=t['head'],recorded_id=s['id'],bytes=s['size'],
+            reason='Recorded without a sector ID; complete identified track payload is checked separately') for s in unknown)
+    ordered=filtered
+    if excluded and any((s.get('recorded_cylinder',t['cylinder']),s.get('recorded_head',t['head']))!=(t['cylinder'],t['head'])
+                        for t in ordered for s in t['sectors']):return None
     shapes=[]
     for t in ordered:
         rows=t['sectors']
@@ -126,9 +153,12 @@ def mixed_boot_shape(tracks):
         shapes.append((sizes.pop(),tuple(ids)))
     tail=shapes[-1];boundary=next((i for i in range(len(shapes)) if all(shape==tail for shape in shapes[i:])),len(shapes))
     if not 1<=boundary<=8 or len(ordered)-boundary<8:return None
-    return dict(shape=(len(ordered),len(tail[1]),tail[0]),prefix_tracks=boundary,
+    result=dict(shape=(len(ordered),len(tail[1]),tail[0]),prefix_tracks=boundary,
                 prefix_bytes=sum(s['size'] for t in ordered[:boundary] for s in t['sectors']),
                 prefix_boundaries=[sum(s['size'] for t in ordered[:i] for s in t['sectors']) for i in range(boundary,min(8,len(ordered)-1)+1)])
+    if excluded:result.update(filtered_tracks=ordered,excluded_observations=excluded,
+        retained_source_bytes=sum(len(s['payload']) for t in original for s in t['sectors']))
+    return result
 
 
 def complete_uniform_region(tracks):

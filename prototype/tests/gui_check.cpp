@@ -2925,7 +2925,7 @@ private slots:
         QVERIFY(source.open(QIODevice::ReadOnly));QCOMPARE(source.readAll(),image);QVERIFY(window.close());
     }
 
-    void formatPickerOffersDraftsForReview() {
+    void formatPickerOffersCheckedGeometryForReadOnlyOpen() {
         QTemporaryDir temp;
         QVERIFY(temp.isValid());
         const auto root = qEnvironmentVariable("CPMIMAGE_ROOT");
@@ -2958,7 +2958,9 @@ private slots:
             QVERIFY(!list->currentItem()->text().contains("candidate-"));
             QVERIFY(review->isEnabled());
             QCOMPARE(review->text(), QString("Review Candidate…"));
-            QVERIFY(!buttons->button(QDialogButtonBox::Open)->isEnabled());
+            // Geometry-search rows now carry a complete extraction proof and
+            // a session-bound token. They can open privately without saving a definition.
+            QVERIFY(buttons->button(QDialogButtonBox::Open)->isEnabled());
             checked = true;
         });
         poll.start(20);

@@ -74,6 +74,13 @@ class ScopedViewCheck(unittest.TestCase):
             self.assertEqual(self.request('save_plan',session=opened['session'],destination=str(self.directory/'bad.raw'))['error'],'read_only')
             metadata=self.result('source_metadata',session=opened['session'],include_raw=True);self.assertEqual(len(metadata['tracks']),78)
             self.assertEqual(source.read_bytes(),data)
+            linked_raw=source.with_suffix('.raw');linked_raw.write_bytes(raw)
+            linked=self.result('open',image=str(linked_raw),format='ibm-3740',container='raw')
+            self.assertEqual(linked['read_only_view']['kind'],'empty_terminal_scan_records')
+            target=self.directory/(ext+'-linked-binary')
+            self.result('export',session=linked['session'],name='00BINARY.BIN',destination=str(target))
+            self.assertEqual(target.read_bytes(),expected.read_bytes());self.assertEqual(linked_raw.read_bytes(),raw)
+            linked_raw.unlink()
             for options in (dict(empty_at=10),dict(extra=3),dict(corrupt=True)):
                 source.write_bytes(capture(ext,**options));inspected=self.result('inspect',image=str(source));self.assertIn(ext+'_inspection',inspected)
                 self.assertFalse(self.request('open',image=str(source),format='ibm-3740',container=ext)['ok'])

@@ -177,6 +177,7 @@ See the [published v1.3 release and downloads](https://github.com/CPMArchives/cp
 - Extend the existing Disk Format Editor to compare observed physical layouts with candidate disk definitions and show geometry, sector-mapping, and filesystem plausibility diagnostics.
 - Improve existing assisted format detection and explain the evidence for candidate rankings, mismatches, and unresolved ambiguities.
 - Prioritize automatic discrimination between candidates that already produce legible directories: recorded parameters and translations, allocation/boot coverage, and positively matched file-content signatures. Keep equivalent layouts tied rather than inventing machine identity.
+- Compare proposed directory size and reserved space with boot-resident parameter tables. Conflicts remain visible as unresolved evidence; a smaller readable directory must not silently establish a format. Offer private read-only recovery where the listed bytes are available, while keeping full-format qualification separate.
 - Manual directory-preview scrolling remains deferred: arrow keys under All formats would preview directory records only, without file extraction or full verification; Open would perform normal checks. It is primarily useful when detection misses a layout, not for narrowing a list already composed of legible directories.
 
 ## v1.6 — Filesystem Structure Inspection
