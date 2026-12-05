@@ -1,0 +1,44 @@
+{
+  "status": "PASS",
+  "version": "2.4.0",
+  "channel": "Release",
+  "application_revision": "f8400bf2479a78e77b32a76e61f24cfabdb0b9ea",
+  "source_companion_revision": "3ca6fb7310962fe1e0edcb0386fcf80f321baa03",
+  "targets": [
+    "macos-arm64",
+    "windows-arm64",
+    "windows-x86-64",
+    "linux-arm64",
+    "linux-x86-64"
+  ],
+  "source_archive_members_verified": 2327,
+  "artifacts": {
+    "cpmwb-v2.4.0-corresponding-source.tar.gz": {
+      "size": 152721421,
+      "sha256": "71f3c4549fe0a36a8c2a3be00f36ef6df03d1b7f0434b2f5ba0ea8d4a534f53e"
+    },
+    "cpmwb-v2.4.0-linux-arm64": {
+      "size": 55080584,
+      "sha256": "bb66b1a4d5d2962fa9142bb4b254a0a3cd5aa74dec0a6782f0c3c56366c81f31"
+    },
+    "cpmwb-v2.4.0-linux-x86-64": {
+      "size": 35896132,
+      "sha256": "6868b47b6079a1c2a3effd97323883f7adbb77ae4b60a50cbe300549b4b7ecf0"
+    },
+    "cpmwb-v2.4.0-macos-arm64.dmg": {
+      "size": 39088914,
+      "sha256": "ed2241425389ab3884ddb34fdd85fccc9b4c8b2577d1c5b4d4313f5bd5cdcddf"
+    },
+    "cpmwb-v2.4.0-windows-arm64.exe": {
+      "size": 27817398,
+      "sha256": "a82a0273724c118f15297ee2dcf4c91638aa53a19ed59b9146a2c19123c14730"
+    },
+    "cpmwb-v2.4.0-windows-x86-64.exe": {
+      "size": 33754141,
+      "sha256": "96d169b453d3e1a6a520d9192677ab67d8845cd47cd785f668fbc679c353ffeb"
+    }
+  },
+  "pull_request": "https://github.com/CPMArchives/cpmimage/pull/116",
+  "public_release_published": false,
+  "tag_created": false
+}
