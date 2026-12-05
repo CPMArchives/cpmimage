@@ -37,3 +37,9 @@ Focused checks: 10 disk-parameter tests, including broker/three-container checks
 also cover 256-byte page fit, visible scrollbar, zoom, and linked byte highlighting.
 Recognition 7 contains the GUI changes and eight promoted master entries;
 Recognition 8 adds the shorter-CKS and allocation checks and two named definitions.
+
+Recognition 8 packaged from code commit 326989c; signature verified and runtime
+diagnostics complete. Packaged GUI opened the moved cpm30-1 TD0 with its new
+identifier, checked the listing, and exported the proof-selected file with its
+expected SHA-256 (3 GUI test stages passed). Preview was launched; collection
+status points to /tmp/CPMWorkbench24Recognition8Preview.app.
