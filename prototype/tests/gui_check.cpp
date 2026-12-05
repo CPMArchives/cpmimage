@@ -529,7 +529,8 @@ private slots:
         pages->setCurrentIndex(3);
         QCOMPARE(dialog->findChild<QWidget *>("physicalLeftPane")->findChild<QDialog *>("physicalDiskInspector"),leftFull);
         QVERIFY(metadata->isChecked());metadata->setChecked(false);
-        pages->setCurrentIndex(2);leftBytes->setFocus();
+        pages->setCurrentIndex(2);dialog->raise();dialog->activateWindow();leftBytes->setFocus();
+        QTRY_VERIFY(dialog->isActiveWindow());
 #ifdef Q_OS_MACOS
         const auto pageModifier=Qt::MetaModifier;
 #else
@@ -763,28 +764,29 @@ private slots:
             for (auto *tool : action->menu()->actions())
                 if (tool->text().contains("Physical Disk Inspector")) tool->trigger();
         }
-        QTRY_VERIFY(side.findChild<QDialog *>("imageDiskInspection"));
-        auto *inspection=side.findChild<QDialog *>("imageDiskInspection");
-        QTRY_VERIFY(inspection->findChild<QTableWidget *>("imageDiskSectors")->isEnabled() &&
-                    !inspection->findChild<QPlainTextEdit *>("imageDiskHex")->toPlainText().isEmpty());
-        QVERIFY(inspection->findChild<QLabel *>("imageDiskOpeningHelp")->text().contains("two sides use different disk layouts"));
-        QCOMPARE(inspection->findChild<QComboBox *>("imageDiskTrack")->count(), 80);
+        QTRY_VERIFY(side.findChild<QDialog *>("physicalDiskInspector"));
+        auto *inspection=side.findChild<QDialog *>("physicalDiskInspector");
+        QTRY_VERIFY(inspection->findChild<QTableWidget *>("physicalDiskSectors")->rowCount()>0);
+        QVERIFY(inspection->findChild<QLabel *>("physicalDiskSource")->text().contains("INTGR.IMD"));
+        QCOMPARE(inspection->findChild<QComboBox *>("physicalDiskTrack")->count(), 80);
         inspection->reject();
         QTimer infoTimer;
-        bool informationChecked=false;
+        bool informationChecked=false;QString informationText;
         connect(&infoTimer, &QTimer::timeout, &workspace, [&] {
             auto *dialog=qobject_cast<QDialog *>(QApplication::activeModalWidget());
             if (!dialog) return;
             auto *text=dialog->findChild<QTextEdit *>("imageInformationText");
             if (!text) return;
             const auto content=text->toPlainText();
+            informationText=content;
             informationChecked=content.contains(path) && content.contains("complete image is read-only") &&
                 content.contains("Original image SHA-256: "+QString::fromLatin1(QCryptographicHash::hash(data,QCryptographicHash::Sha256).toHex())) &&
                 content.contains("File-browsing view SHA-256") && !content.contains("side.raw") && !content.contains("Edits affect");
             dialog->accept();
         });
+        QTRY_VERIFY(side.findChild<QAction *>("imageInformationAction")->isEnabled());
         infoTimer.start(10); side.findChild<QAction *>("imageInformationAction")->trigger(); infoTimer.stop();
-        QVERIFY(informationChecked);
+        QVERIFY2(informationChecked,qPrintable(informationText));
         if (!actual.isEmpty()) {
             const auto output=temp.filePath("INTGR.COM");
             side.selectEntry(0); QSignalSpy completed(&side,&Window::completed); side.exportFile(output);
@@ -1019,6 +1021,7 @@ private slots:
         QCOMPARE(sectors->item(9, 2)->text(), QString("512"));
         QCOMPARE(sectors->item(9, 4)->text(), QString("Recording status not reported"));
         track->setCurrentIndex(39);
+        QTRY_VERIFY(track->isEnabled());
         QVERIFY(track->currentText().contains("Cylinder 39, head 0"));
         QTRY_COMPARE(sectors->rowCount(), 10);
         sectors->selectRow(0);
@@ -1328,6 +1331,7 @@ private slots:
         QVERIFY2(done.takeFirst().first().toBool(), qPrintable(first.findChild<QLabel *>("selectionStatus")->text()));
 
         QVERIFY(viewAction()->isEnabled());
+        first.findChild<QTableWidget *>("fileList")->setCurrentCell(0,0);
         first.findChild<QTableWidget *>("fileList")->selectRow(0);
         auto *workbenchButton = first.findChild<QPushButton *>("workbench-filesystem");
         QVERIFY(workbenchButton && workbenchButton->isEnabled());

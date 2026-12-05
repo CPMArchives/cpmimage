@@ -47,7 +47,11 @@ class InvestigationCheck(unittest.TestCase):
         info=self.result('investigate',image=str(self.image))
         self.assertGreater(info['candidate_count'],0)
         rejected=self.result('investigation_page',token=info['token'],view='rejected')
-        amstrad=next(row for row in rejected['rows'] if row['id']=='amstrad')
+        rows=list(rejected['rows'])
+        while not any(row['id']=='amstrad' for row in rows) and len(rows)<rejected['total']:
+            rejected=self.result('investigation_page',token=info['token'],view='rejected',start=len(rows))
+            rows.extend(rejected['rows'])
+        amstrad=next(row for row in rows if row['id']=='amstrad')
         self.assertEqual(amstrad['stage'],'layout')
         self.assertIn('boot-sector geometry',amstrad['detail'])
 
