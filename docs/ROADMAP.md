@@ -316,6 +316,17 @@ User-approved December 5: keep the v2.4 release bounded. Defer the comprehensive
 
 - [ ] Add **+ / − / Fit** zoom controls to the Physical Disk Inspector's upper track/sector map, independent of the lower hex-pane controls. Zoom in enlarges rows into readable, selectable cells rather than thin lines; provide a right-hand vertical scrollbar when rows exceed the viewport. Fit restores the whole-map overview for the active head filter. Preserve the selected track/sector while zooming and scrolling.
 
+#### File actions and consistent menu access
+
+User-approved December 6: complete and expose the near-term file actions below. View and Export are already supported; Rename, Properties and other editing actions also have existing implementations. Audit and reuse these capabilities, filling access and behavior gaps rather than duplicating them.
+
+- [ ] Provide consistent menu-bar and filename right-click access to **Rename, Properties, View, Export, Copy/Move and Delete**. Retain **F2** for single-file Rename and apply CP/M filename and collision validation.
+- [ ] Expose file attribute editing through Properties: Read-only, System and Archive, plus timestamps where supported. Support batch attribute changes with mixed-value states, changing only explicitly selected flags.
+- [ ] Make Copy/Move available between user areas and open images, with destination selection and collision handling. Confirm Delete; changes remain private until Save and reversible through Discard.
+- [ ] Define sensible multi-selection behavior and action enablement. Keep View and Export available for readable files in read-only images; disable mutations with an accessible explanation of why the image is read-only.
+
+**File-action acceptance:** Verify menu and right-click paths invoke the same existing operations; cover single/multiple selections, mixed attributes, rename and destination collisions, read-only sessions, Save and Discard. Preserve existing View and Export behavior.
+
 ### v2.5 — Reviewed batch recovery and built-in command console
 
 #### Built-in command console
