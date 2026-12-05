@@ -27,7 +27,9 @@ class ParameterEvidenceCheck(unittest.TestCase):
         self.assertEqual(row['logical_tracks'],19)
         self.assertNotIn('physical_tracks',row);self.assertNotIn('grouping',row)
         self.assertIn(' seclen 128\n',row['body'])
-        self.assertFalse(raw_parameter_tables(data[:-128]))
+        short=raw_parameter_tables(data[:-128]);self.assertEqual(len(short),1)
+        self.assertEqual(short[0]['source_extent']['missing_bytes'],128)
+        self.assertFalse(raw_parameter_tables(data[:len(data)//2]))
         for offset,value in ((3,14),(5,32),(9,0),(13,1)):
             bad=bytearray(data);bad[311+offset]=value
             with self.subTest(offset=offset):self.assertFalse(raw_parameter_tables(bad))

@@ -6049,6 +6049,12 @@ end
 
 # -----------------
 diskdef 22disk-hea1
+# Additional independently checked directory dialect: CP/M Plus timestamp records.
+# MMS CP/M 3.101 Z89/Z90 distribution, SEBHC mms_cpm3.zip, disks 1..5.
+# Workbench detects the dialect from fourth-slot timestamp records and valid BCD
+# times, retaining os 2.2 here for existing classic CP/M disks using this geometry.
+# 2026-12-05: 17/10/19/24/17 files and 13824 reserved bytes per disk verified.
+# IMD: 40 cylinders, head 0, IDs 1..9, 512-byte sectors; 184320 payload bytes.
 # -----------------
 # --------
 # 22disk-hea1 | Heath H89, Magnolia CP/M - SSDD 48 tpi 5.25" - 512 x 9
@@ -10473,5 +10479,47 @@ diskdef heath-h37-ssdd-cpm
  boottrk 2
  skew 0
  logicalextents 1
+ os 2.2
+end
+
+# CP/Mish Brother PowerNote PN-8510 / PN-8800 reading layout.
+# Source: https://github.com/davidgiven/cpmish/blob/master/diskdefs
+# DPB: 72 logical 128-byte records/track, 706 x 2048-byte allocation blocks,
+# 128 directory entries, EXM=0, three reserved logical tracks (27648 bytes).
+# Build definition brother-powernote uses 512-byte units and 18 sectors/track.
+# LibDsk: RAW does not establish recorded physical addresses or data rate.
+# 2026-12-05: both images yield 14 files and complete reserved bytes;
+# stock cpmtools and separate allocation walker agree on every file byte.
+# PN-8510 omits 1024 unallocated end bytes; Workbench opens read-only without filling them.
+diskdef cpmish-brother-powernote
+ seclen 512
+ tracks 160
+ sectrk 18
+ blocksize 2048
+ maxdir 128
+ boottrk 3
+ logicalextents 1
+ skew 0
+ os 2.2
+end
+
+# Provisional CP/Mish nano-Z80 DPB-constrained read-only interpretation.
+# Source: https://github.com/davidgiven/cpmish/tree/master/arch/nano-z80
+# Boot DPB: 64 logical 128-byte records/track, 256 x 16384-byte blocks,
+# 512 directory entries, EXM=7, one reserved logical track (8192 bytes).
+# This describes logical addressing, not recorded physical CHS or a LibDsk preset.
+# Declared nominal extent 4202496 bytes; downloaded image 4186112 bytes.
+# 2026-12-05: 20 files and reserved bytes independently checked against actual
+# source bytes. Missing 16384 end bytes are unallocated by the visible directory;
+# they are not filled. Complete nominal-volume/hardware geometry remains unconfirmed.
+diskdef cpmish-nano-z80-readonly
+ seclen 128
+ tracks 513
+ sectrk 64
+ blocksize 16384
+ maxdir 512
+ boottrk 1
+ logicalextents 8
+ skew 0
  os 2.2
 end

@@ -1,12 +1,12 @@
 {
   "date": "2026-12-05",
-  "master_entries": 369,
+  "master_entries": 371,
   "curated_entries": 175,
   "added": [],
   "corrected": [],
   "associated_disks": 174,
   "formats_with_associations": 59,
   "unindexed_association_formats": [],
-  "source_before_sha256": "8f9e3174332f57110c365c376031c0d3ec66338dd63f7cca897bb312fb8d67a5",
-  "master_sha256": "8f9e3174332f57110c365c376031c0d3ec66338dd63f7cca897bb312fb8d67a5"
+  "source_before_sha256": "1b6de182e447342d46f51d7707fa6eba69d30e9e1fbc84c0a2216c299ff05674",
+  "master_sha256": "1b6de182e447342d46f51d7707fa6eba69d30e9e1fbc84c0a2216c299ff05674"
 }

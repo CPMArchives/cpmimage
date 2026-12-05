@@ -4,34 +4,39 @@ import hashlib
 
 
 def raw_parameter_tables(data):
-    """Find exact-volume DPBs using 128-byte filesystem records, not invented CHS.
+    """Find DPBs using logical records, including bounded short RAW volumes.
 
     RAW has no physical sector or head information. A DPB can nevertheless
     constrain logical records per track, reserved bytes and allocation capacity.
     Reuse all the table checks before any directory/extraction trials.
     """
+    if len(data)%128:return []
     shapes=set()
     for start in range(max(0,min(len(data),65536)-14)):
         p=data[start:start+15]
         spt=int.from_bytes(p[:2],'little');bsh=p[2]
         if not 1<=spt<=256 or not 3<=bsh<=7 or p[3]!=(1<<bsh)-1:continue
         track_bytes=spt*128
-        if len(data)%track_bytes:continue
-        tracks=len(data)//track_bytes
-        if 1<=tracks<=512:shapes.add((tracks,spt))
+        block=128<<bsh;dsm=int.from_bytes(p[5:7],'little');reserved=int.from_bytes(p[13:15],'little')
+        volume=(dsm+1)*block+reserved*track_bytes
+        tracks=(volume+track_bytes-1)//track_bytes;nominal=tracks*track_bytes
+        if 1<=tracks<=4096 and 0<=nominal-len(data)<=max(block,2*track_bytes):shapes.add((tracks,spt))
     rows={}
     for tracks,spt in sorted(shapes):
-        for row in parameter_tables(data,tracks,spt,128):
+        for row in parameter_tables(data,tracks,spt,128,logical_records=True):
+            if row['grouping']!=1:continue # These already are logical record tracks.
             key=(row['body'],tuple(sorted(row['parameters'].items())))
             if key in rows:continue
             row['addressing']='logical_128_byte_records'
             row['logical_tracks']=row.pop('physical_tracks')//row.pop('grouping')
+            nominal=row['logical_tracks']*row['parameters']['logical_records_per_track']*128
+            row['source_extent']=dict(nominal_bytes=nominal,available_bytes=len(data),missing_bytes=nominal-len(data))
             rows[key]=row
     return list(rows.values())
 
 
-def parameter_tables(data, track_count, sectors_per_track, sector_size, *, allow_shorter=False):
-    if (not 1<=track_count<=512 or not 1<=sectors_per_track<=256
+def parameter_tables(data, track_count, sectors_per_track, sector_size, *, allow_shorter=False,logical_records=False):
+    if (not 1<=track_count<=(4096 if logical_records else 512) or not 1<=sectors_per_track<=256
             or sector_size not in (128,256,512,1024,2048,4096,8192)):
         return []
     result={}

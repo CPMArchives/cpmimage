@@ -1020,6 +1020,24 @@ def main():
         if stop.is_set() or probe.get('error') == 'cancelled':
             raise backend.Failure('cancelled')
         if not probe['ok']:
+            if geometry.get('os_flags')==1:
+                from extent_evidence import cpm_plus_timestamps
+                payload=raw.read_bytes()
+                if cpm_plus_timestamps(payload,geometry):
+                    lines=[line for line in definition.splitlines() if not line.split('#',1)[0].split(';',1)[0].strip().startswith('os ')]
+                    plus='\n'.join(' os 3\n'+line if line.strip()=='end' else line for line in lines)+'\n'
+                    effective=describe(fmt,plus,directory)
+                    checked,listing,_=evaluate_candidate(source,payload,'raw',fmt,plus,effective,directory,rid,detecting=True,allow_scoped=False)
+                    quality,count=consistency_evidence(raw,fmt,plus,directory)
+                    if quality=='clean' and listing['entries'] and not checked['layout'].get('missing_bytes'):
+                        verified=complete_extraction(raw,fmt,plus,listing['entries'],directory)
+                        checked.update(effective_definition=plus,effective_geometry=effective,
+                            consistency=dict(status='clean',findings=0),file_verification=verified)
+                        checked['layout'].update(kind='read_only_filesystem_view',source_view=dict(kind='cpm_plus_directory',
+                            evidence='Timestamp records occupy the fourth directory slots and contain valid BCD times.',
+                            original_container=container,all_payload_bytes_retained=True))
+                        checked['evidence']='CP/M Plus timestamp directory · all files read; original and catalogue unchanged'
+                        return checked,listing,None
             if allow_scoped and not raw_layout:
                 try:viewed=alternate_view()
                 except MappingError:viewed=None
@@ -1150,7 +1168,12 @@ def main():
                 definition=evaluation.get('effective_definition',definition)
                 geometry=describe(fmt,definition,directory)
                 entries=listing['entries']
-                if not entries or evaluation['layout'].get('missing_bytes') or evaluation['layout'].get('trailing_bytes'):continue
+                short=(candidate.get('table') or {}).get('source_extent',{})
+                missing=evaluation['layout'].get('missing_bytes',0)
+                qualified_short=(container=='raw' and missing and short.get('missing_bytes')==missing
+                    and short.get('available_bytes')==len(data) and short.get('nominal_bytes')==len(data)+missing
+                    and geometry['boot_sectors']*geometry['sector_size']<=len(data))
+                if not entries or (missing and not qualified_short) or evaluation['layout'].get('trailing_bytes'):continue
                 quality,count=consistency_evidence(directory/'candidate.raw',fmt,definition,directory)
                 if quality!='clean':continue
                 total=sum(entry['size'] for entry in entries)
@@ -1162,6 +1185,11 @@ def main():
                     verified=complete_extraction(directory/'candidate.raw',fmt,definition,entries,directory)
                 evaluation['file_verification']=verified
                 evaluation['content_evidence']=verified.get('content_evidence',{})
+                if qualified_short:
+                    evaluation.update(effective_definition=definition,effective_geometry=geometry)
+                    evaluation['layout'].update(kind='read_only_filesystem_view',source_view=dict(kind='short_raw_dpb',
+                        **short,all_directory_file_and_reserved_bytes_present=True,missing_bytes_filled=False,
+                        physical_geometry_confirmed=False))
                 extracted_bytes+=total;extracted_files+=len(entries)
                 comments=layout_comments(tracks=observed,raw_hypothesis=raw_hypothesis,
                     side_order=evaluation['layout'].get('side_order',evaluation['layout'].get('source_view',{}).get('order')),preset=geometry.get('libdsk_format',''),source_sha256=hashlib.sha256(data).hexdigest())
@@ -1192,6 +1220,7 @@ def main():
                 candidate['evidence']=(f'Recorded CP/M parameter table · {"tested recorded translation" if candidate["skew"] is None else "tested skew "+str(candidate["skew"])} · {len(entries)} files fully read; structural checks passed' if candidate.get('table') else f'Based on {candidate["based_on"][0]} · {label} {before} → {after} · {len(entries)} files fully read; structural checks passed')
                 content=evaluation['content_evidence']
                 if content.get('matched_files'):candidate['evidence']+=f" · {content['matched_files']} known file-content matches"
+                if qualified_short:candidate['evidence']+=f' · {missing} unallocated tail bytes absent; read-only, no bytes filled'
                 matches+=1
                 if len(results)<MAX_RESULTS:results.append(candidate)
             except backend.Failure as error:
@@ -2556,13 +2585,21 @@ def main():
                     from raw_layout import checked_layout
                     try: raw_hypothesis=checked_layout(raw_hypothesis,len(data))
                     except ValueError as error: raise backend.Failure('raw_layout',str(error)) from error
-                preflight,_,_=evaluate_candidate(source,data,container,fmt,definition,geometry,directory,rid,raw_layout=raw_hypothesis)
+                preflight,opened_listing,_=evaluate_candidate(source,data,container,fmt,definition,geometry,directory,rid,raw_layout=raw_hypothesis)
                 if reading_selection:
                     # Recheck through the normal open path. The generated definition
                     # stays private to this read-only session, never in the catalogue.
                     effective=preflight.get('effective_definition',definition)
                     quality,_=consistency_evidence(directory/'candidate.raw',fmt,effective,directory)
                     if quality!='clean':raise backend.Failure('incomplete_filesystem','The reading layout no longer passes its checks.')
+                    view=reading_selection['row']['evaluation']['layout'].get('source_view',{})
+                    if view.get('kind')=='short_raw_dpb':
+                        if (container!='raw' or view['available_bytes']!=len(data)
+                                or view['missing_bytes']!=preflight['layout'].get('missing_bytes')):
+                            raise backend.Failure('stale_hypothesis','The short RAW extent no longer matches the checked layout.')
+                        verified=complete_extraction(directory/'candidate.raw',fmt,effective,opened_listing['entries'],directory)
+                        preflight.update(effective_definition=effective,effective_geometry=geometry,file_verification=verified)
+                        preflight['layout'].update(kind='read_only_filesystem_view',source_view=view)
                 scoped=preflight['layout'].get('kind')=='read_only_filesystem_view'
                 observations = SourceTracks()
                 source_mapping = []
@@ -2661,6 +2698,9 @@ def main():
                 if reading_selection:
                     reply['result'].setdefault('read_only_view',dict(kind='generated_reading_layout',physical_geometry_confirmed=False))
                     reply['result']['interpretation_notice']='Generated reading layout: file extraction and consistency checks passed. Historical format identity is unconfirmed. The original and catalogue are unchanged.'
+                    view=reply['result']['read_only_view']
+                    if view.get('kind')=='short_raw_dpb':
+                        reply['result']['interpretation_notice']+=f" {view['missing_bytes']} unused tail bytes are absent; no missing bytes have been filled."
                 reply['result'].update(session=token, source_sha256=fingerprint, unused_tail_filled=trimmed,
                                        definition_sha256=catalogue.digest(definition),
                                        imd_timestamp=imd_header_timestamp(data) if container == 'imd' else '',
