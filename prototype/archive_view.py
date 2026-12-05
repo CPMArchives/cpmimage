@@ -8,7 +8,7 @@ import sys
 
 # The GUI invokes Python with -I, so use only the shipped codec directory.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from archive_codecs import arc, crunch, lbr, squeeze
+from archive_codecs import arc, crunch, crlzh, lbr, squeeze
 
 LIMIT = 1024 * 1024
 MAX_MEMBERS = 4096
@@ -76,6 +76,10 @@ def inspect(data, name, mode='auto', index=None, truncated=False):
     original = data if index is None else None
     decoded = None
     notice = ''
+    if mode not in ('auto', 'raw', 'sq', 'cr', 'lzh'):
+        return {'name': name, 'notice': 'Unknown interpretation. Showing original bytes.'}, original, None
+    if mode == 'raw' and index is None:
+        return {'name': name, 'kind': '', 'members': [], 'notice': ''}, original, None
     if truncated:
         return {'notice': 'Preview is truncated. Open a smaller file to browse or decompress it.'}, original, None
     try:
@@ -108,7 +112,9 @@ def inspect(data, name, mode='auto', index=None, truncated=False):
                 decoded = squeeze.unsqueeze(stream)
             elif mode == 'cr' or mode == 'auto' and stream.startswith(b'\x76\xfe'):
                 decoded = crunch.uncrunch(stream)
-            elif mode == 'auto' and len(name) >= 3 and name[-2:-1].upper() in ('Q', 'Z'):
+            elif mode == 'lzh' or mode == 'auto' and stream.startswith(b'\x76\xfd'):
+                decoded = crlzh.uncrlzh(stream)
+            elif mode == 'auto' and len(name) >= 3 and name[-2:-1].upper() in ('Q', 'Z', 'Y'):
                 extension = name.rpartition('.')[2]
                 if len(extension) == 3:
                     notice = 'Filename suggests compression, but the signature is unrecognized.'
@@ -125,7 +131,7 @@ def inspect(data, name, mode='auto', index=None, truncated=False):
             stored = entry.length * 128 if kind == 'LBR' else entry.compressed_size
             members.append({'name': entry.filename, 'size': size, 'stored': stored})
         return {'name': name, 'kind': kind, 'members': members, 'notice': notice}, original, decoded
-    except (ValueError, IndexError, arc.ArcError, crunch.CrunchError, squeeze.SqueezeError) as error:
+    except (ValueError, IndexError, arc.ArcError, crunch.CrunchError, crlzh.CrLZHError, squeeze.SqueezeError) as error:
         return {'name': name, 'notice': str(error) + '. Showing original bytes.'}, original, None
 
 

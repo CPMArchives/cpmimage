@@ -32,5 +32,18 @@ int main() {
         [late.submenu addItem:child];
         [NSNotificationCenter.defaultCenter postNotificationName:NSMenuDidBeginTrackingNotification object:main];
         assert(main.numberOfItems == 1 && menu.numberOfItems == 1);
+        registerMacMenuCommand("Edit","Rename…",'R');
+        [NSNotificationCenter.defaultCenter postNotificationName:NSMenuDidBeginTrackingNotification object:main];
+        [NSNotificationCenter.defaultCenter postNotificationName:NSMenuDidBeginTrackingNotification object:menu];
+        assert(rename.attributedTitle.length>0);
+        NSEvent *event=[NSEvent keyEventWithType:NSEventTypeKeyDown location:NSZeroPoint modifierFlags:0 timestamp:0 windowNumber:0 context:nil characters:@"r" charactersIgnoringModifiers:@"r" isARepeat:NO keyCode:15];
+        id target=nil;SEL action=nullptr;
+        assert([menu.delegate menuHasKeyEquivalent:menu forEvent:event target:&target action:&action]);
+        assert(target && action);
+        rename.enabled=NO;
+        assert(![menu.delegate menuHasKeyEquivalent:menu forEvent:event target:&target action:&action]);
+        rename.enabled=YES;
+        [NSNotificationCenter.defaultCenter postNotificationName:NSMenuDidEndTrackingNotification object:menu];
+        assert(![menu.delegate menuHasKeyEquivalent:menu forEvent:event target:&target action:&action]);
     }
 }
