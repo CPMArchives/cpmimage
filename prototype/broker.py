@@ -671,10 +671,33 @@ def main():
             return result
         return None
 
+    linked_imd_cache={}
+    def linked_imd_capture(source,data,directory):
+        # A converted IMD loses TD0's missing-ID flag. Reuse that evidence only
+        # after matching every recorded address, byte and payload-health state.
+        from collections import Counter
+        sibling=next((source.with_suffix(ext) for ext in ('.td0','.TD0') if source.with_suffix(ext).is_file()),None)
+        if sibling is None:return None
+        original=read_image(sibling)
+        key=(str(source),hashlib.sha256(data).digest(),hashlib.sha256(original).hexdigest())
+        if key in linked_imd_cache:return linked_imd_cache[key]
+        linked_imd_cache.clear();linked_imd_cache[key]=None
+        try:anchor=recovery_tracks(original,'td0',directory)
+        except (backend.Failure,ValueError) as error:
+            if getattr(error,'code',None)=='cancelled':raise
+            return None
+        actual=recovery_tracks(data,'imd',directory)
+        def signature(values):
+            return Counter((t['cylinder'],t['head'],r['id'],r['size'],r['recorded_cylinder'],r['recorded_head'],r['payload'],r['payload_healthy']) for t in values for r in t['sectors'])
+        if (sorted((t['cylinder'],t['head'],len(t['sectors'])) for t in anchor)!=sorted((t['cylinder'],t['head'],len(t['sectors'])) for t in actual)
+                or signature(anchor)!=signature(actual)):return None
+        result=dict(tracks=anchor,path=str(sibling),container='td0',sha256=hashlib.sha256(original).hexdigest(),imd_sha256=hashlib.sha256(data).hexdigest())
+        linked_imd_cache[key]=result
+        return result
+
     extent_cache={}
     def bounded_capture_extent(source,data,container,directory):
         from capture_extent import unaddressed_tail,parameter_bounded_region,unused_head_region,repeated_terminal_region
-        from collections import Counter
         linked=None
         if container=='raw':
             linked=linked_raw_capture(source,data,directory)
@@ -683,28 +706,9 @@ def main():
         elif container=='td0':
             tracks=recovery_tracks(data,container,directory)
         elif container=='imd':
-            # IMD cannot retain TD0's missing-ID bit. Require a byte- and
-            # address-matched original before using that lost distinction.
-            sibling=next((source.with_suffix(ext) for ext in ('.td0','.TD0') if source.with_suffix(ext).is_file()),None)
-            if sibling is None:return None
-            original=read_image(sibling)
-            key=(str(source),container,hashlib.sha256(data).digest(),hashlib.sha256(original).hexdigest())
-            if key in extent_cache:return extent_cache[key]
-            extent_cache.clear()
-            try:anchor=recovery_tracks(original,'td0',directory)
-            except (backend.Failure,ValueError) as error:
-                if getattr(error,'code',None)=='cancelled':raise
-                extent_cache[key]=None
-                return None
-            actual=recovery_tracks(data,'imd',directory)
-            def signature(values):
-                return Counter((t['cylinder'],t['head'],r['id'],r['size'],r['recorded_cylinder'],r['recorded_head'],r['payload'],r['payload_healthy']) for t in values for r in t['sectors'])
-            if (sorted((t['cylinder'],t['head'],len(t['sectors'])) for t in anchor)!=sorted((t['cylinder'],t['head'],len(t['sectors'])) for t in actual)
-                    or signature(anchor)!=signature(actual)):
-                extent_cache[key]=None
-                return None
-            tracks=anchor
-            linked=dict(path=str(sibling),container='td0',sha256=hashlib.sha256(original).hexdigest(),imd_sha256=hashlib.sha256(data).hexdigest())
+            linked=linked_imd_capture(source,data,directory)
+            if not linked:return None
+            tracks=linked['tracks']
         else:return None
         key=(str(source),container,hashlib.sha256(data).digest(),linked['sha256'] if linked else None)
         if key in extent_cache:return extent_cache[key]
@@ -715,7 +719,8 @@ def main():
 
     def evaluate_recovery(source,data,container,fmt,definition,geometry,directory,rid):
         if container not in ('td0','imd','raw'):return None
-        linked=linked_raw_capture(source,data,directory) if container=='raw' else None
+        linked=(linked_raw_capture(source,data,directory) if container=='raw' else
+                linked_imd_capture(source,data,directory) if container=='imd' else None)
         if container=='raw' and not linked:return None
         from capture_recovery import plan,RecoveryError
         try:recovery=plan(linked['tracks'] if linked else recovery_tracks(data,container,directory),geometry)
@@ -1125,7 +1130,7 @@ def main():
                     comments+='# Recorded CP/M DPB byte offsets in the ascending physical-track view: '+','.join(map(str,candidate['table']['offsets']))+'.\n'
                     comments+='# Parameter bytes constrain allocation and extent packing; sector translation is checked separately.\n'
                     translation_links=candidate['table'].get('translation_evidence',[])
-                    if translation_links:comments+='# DPH pointers link the recorded DPB to XLT bytes; corroborated sector skew: '+','.join(map(str,sorted({row['skew'] for row in translation_links})))+'.\n'
+                    if translation_links:comments+='# DPH pointers link the recorded DPB to XLT bytes; corroborated sector translations: '+'; '.join(','.join(map(str,order)) for order in sorted({tuple(row.get('skew_table',[])) for row in translation_links}))+'.\n'
                 if extent:
                     comments+='# Filesystem search uses a complete recorded region; all original records are retained.\n'
                     if extent['excluded_tracks']:comments+='# Trailing unaddressed scan tracks excluded only from this filesystem view: '+str(len(extent['excluded_tracks']))+'.\n'

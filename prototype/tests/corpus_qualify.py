@@ -38,6 +38,39 @@ with tempfile.TemporaryDirectory(prefix='cpmwb-qualify-') as temp:
   assert order in ('alternating','side_major'),order
   addresses=sorted(original['tracks'],key=(lambda a:(a[1],a[0])) if order=='side_major' else None)
   pieces=[];ranges=[];boundaries=[0];total=0;used_tracks=[];head_labels={};head_zero=True
+  sparse=view.get('kind')=='intact_file_recovery' and job.get('allow_sparse_recovery')
+  if sparse:
+   assert not g.get('offset') and not g.get('boot_geometry')
+   heads=sorted({h for c,h in original['tracks']});assert heads in ([0],[0,1])
+   assert g['tracks']%len(heads)==0
+   cylinders=g['tracks']//len(heads);size=g['sector_size'];spt=g['sectors_per_track']
+   nominal=sorted(((c,h) for c in range(cylinders) for h in heads),key=(lambda a:(a[1],a[0])) if order=='side_major' else None)
+   positions={a:i for i,a in enumerate(nominal)};id_bases={};recorded_heads={};id_ranges={}
+   for head in heads:
+    conventions={tuple(sorted(r['id'] for r in rows)) for a,rows in original['tracks'].items()
+                 if a[1]==head and len(rows)==spt and track_ok[a] and all(not r['flags'] and r['archive_checksum']=='Pass' and r['size']==size for r in rows)}
+    assert len(conventions)==1,('Unproved sector-ID convention',head)
+    ids=next(iter(conventions));assert ids==tuple(range(ids[0],ids[0]+spt));id_bases[head]=ids[0];id_ranges[head]=set(ids)
+    labels={r['id_head'] for a,rows in original['tracks'].items() if a in positions and a[1]==head
+            for r in rows if not r['flags'] and r['archive_checksum']=='Pass' and r['id_cylinder']==a[0]}
+    assert len(labels)==1,('Inconsistent recorded head labels',head);recorded_heads[head]=next(iter(labels))
+   if heads==[0,1] and recorded_heads[0]==recorded_heads[1]:assert not id_ranges[0]&id_ranges[1]
+   staged=bytearray(target)
+   for address,rows in original['tracks'].items():
+    if address not in positions:
+     assert address in {(t['cylinder'],t['head']) for t in view.get('excluded_tracks',[])},('Unproved excluded track',address)
+     assert 1<=len(rows)<=2 and cylinders<=address[0]<cylinders+4
+     assert all(r['flags']==64 and r['archive_checksum']=='Pass' and r['id_cylinder']==cylinders-1
+                and r['id_head'] in recorded_heads.values() and all(r['id'] not in ids for ids in id_ranges.values()) for r in rows)
+     continue
+    assert len({r['id'] for r in rows})==len(rows),('Ambiguous duplicate record',address)
+    for r in rows:
+     slot=r['id']-id_bases[address[1]];assert 0<=slot<spt and r['size']==size
+     start=(positions[address]*spt+slot)*size;payload=original['records'][r['index']][1]
+     assert len(payload)==size
+     healthy=not r['flags'] and r['archive_checksum']=='Pass' and track_ok[address] and (r['id_cylinder'],r['id_head'])==(address[0],recorded_heads[address[1]])
+     staged[start:start+size]=payload;ranges.append((start,start+size,healthy,address,r['id']))
+   pieces=[bytes(staged)];total=target;boundaries=[0,target];addresses=[]
   allowed_head=view.get('kind') in ('recorded_head_zero','recorded_head_labels','recorded_parameter_region') or 'head' in view.get('address_convention','').lower()
   for address in addresses:
    if total==target:break
@@ -69,7 +102,7 @@ with tempfile.TemporaryDirectory(prefix='cpmwb-qualify-') as temp:
   def covered(start,length):
    end=start+length;assert 0<=start<=end<=len(oracle)
    spans=[(a,b,ok,c,s) for a,b,ok,c,s in ranges if a<end and b>start]
-   assert not length or spans
+   assert sum(min(end,b)-max(start,a) for a,b,ok,c,s in spans)==length,('Unavailable bytes used',start,length)
    assert all(ok for a,b,ok,c,s in spans),('Unreliable bytes used',start,length,[(c,s) for a,b,ok,c,s in spans if not ok])
   table=g.get('skew_table') or []
   if not table:
@@ -89,6 +122,7 @@ with tempfile.TemporaryDirectory(prefix='cpmwb-qualify-') as temp:
    if e[0]==229:continue
    if e[0]==0x20 and g['os_flags']&4:continue
    if e[0]==0x21 and g['os_flags']&2:continue
+   if g['os_flags']&4 and 16<=e[0]<=31:continue
    assert e[0]<32,('Unknown directory status',e[0])
    stem=bytes(v&127 for v in e[1:9]).decode('ascii').rstrip();suffix=bytes(v&127 for v in e[9:12]).decode('ascii').rstrip();n=(f'{e[0]:02d}'+stem+('.'+suffix if suffix else '')).upper()
    ex=e[12]+32*e[14];length=((ex%g['extent_factor'])*128+e[15])*128;position=(ex//g['extent_factor'])*g['extent_factor']*16384
@@ -144,6 +178,7 @@ with tempfile.TemporaryDirectory(prefix='cpmwb-qualify-') as temp:
    assert sha(path.read_bytes())==before
    versions.append(dict(container=ext,sha256=before,source_unchanged=True,read_only_view=r.get('read_only_view')))
   chosen=max(stock,key=lambda n:stock[n]['bytes']);proof=dict(name=job['name'],format=fmt,files=len(files),effective_definition=definition,effective_geometry=g,sources=versions,file_hashes=stock,boot=dict(complete=True,bytes=boot_length,sha256=sha(oracle[:boot_length]),exported_in_containers=['td0','imd','raw']),gui_file=chosen,gui_sha256=stock[chosen]['sha256'],gui_bytes=stock[chosen]['bytes'],source=job['source'],candidate_evidence=job.get('evidence'),coverage=dict(unreliable_recorded_sectors=sum(not r[2] for r in ranges),all_file_directory_and_boot_sectors_healthy=True),independent_checks=['Stock cpmtools 2.23 extraction with uppercase-only staging of directory names; original file payloads unchanged','Separate allocation/skew/final-byte reconstruction','Original-sector health coverage for directory, files and reserved bytes'],boot_execution_tested=False,stock_staging_normalized_name_bytes=normalized)
+  if sparse:proof['coverage'].update(sparse_capture=True,nominal_unrecorded_bytes=target-sum(b-a for a,b,ok,c,s in ranges),editable_complete_image=False)
   Path(sys.argv[2]).write_text(json.dumps(proof,indent=2)+'\n');print('PASS',job['name'],fmt,len(files),'files',boot_length,'reserved bytes',flush=True)
  finally:
   p.stdin.close()

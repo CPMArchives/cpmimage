@@ -2782,3 +2782,77 @@ diskdef sdsystems-sbc300-cpm3
  os 2.2
  boottrk 2
 end
+
+diskdef 22disk-sie2
+# Workbench observation 2026-12-05: Molecular Series 9 (Maslin molec-s9).
+# All 14 files and reserved boot bytes verified from TD0/IMD/RAW; eight file
+# hashes also match independently verified CP/M utilities in the collection.
+# Read-only: five missing sectors and four trailing unaddressed scan records
+# remain documented in VERIFICATION.json; originals have not been repaired.
+# LibDsk observed capture: 40 cylinders, 2 heads, 9 sectors/track, 512 bytes/sector.
+# Recorded head labels: 0xf0 and 0xf2; MFM 250 kbps. Physical sides and original
+# labels are preserved; alternating-side logical view uses ascending sector IDs.
+# Machines additionally observed: Molecular Series 9.
+# -----------------
+# --------
+# 22disk-sie2 | Siemens PG-675 DSDD 48 tpi 5.25" - 512 x 9
+# Index 370; source offset 0x12174; source ID SIE2
+# Physical: 40 cylinders; 2 sides; 9 sectors/track; 512 bytes/sector; MFM,LOW; ORDER SIDES
+# DPB: BSH=4 BLM=15 EXM=1 DSM=170 DRM=63 AL0=128 AL1=0
+# Boot: boottrk=4; 22Disk physical formatting interleave SKEW=unspecified
+# SIDE1: {"head": 0, "sectors": [1, 2, 3, 4, 5, 6, 7, 8, 9]}
+# SIDE2: {"head": 1, "sectors": [1, 2, 3, 4, 5, 6, 7, 8, 9]}
+# LibDsk: geometry-only matches: ibm360; not a filesystem or driver validation
+# os 2.2 is a compatibility assumption; catalogue does not encode a definitive OS version.
+# Formatting LABEL=SIE2; external label file not available
+# Machines: Siemens PG-675 DSDD 48 tpi 5.25"
+# Sources: 22Disk 1.44 (converted catalogue)
+# Verification: Not yet tested against historical images.
+# --------
+
+  seclen 512
+  tracks 80
+  sectrk 9
+  blocksize 2048
+  maxdir 64
+  dirblks 1
+  boottrk 4
+  skewtab 0,1,2,3,4,5,6,7,8
+  logicalextents 2
+  os 2.2
+end
+
+diskdef 22disk-oli6
+# Workbench observation 2026-12-05: Maslin Lobo Max-80 lcpm30c.
+# Complete MAKESYS.MAC and reserved bytes agree in TD0/IMD/RAW and independent extraction.
+# Physical capture: 40 cylinders, 2 heads, 9 x 512-byte sectors/track.
+# This definition uses 18 x 256-byte filesystem addressing units for those track bytes.
+# Historical catalogue attribution is retained; this is a compatible byte layout.
+# Machines additionally observed: Lobo Max-80, CP/M 3 utility disk C.
+# -----------------
+# --------
+# 22disk-oli6 | Olivetti ETV 112 -  SSDD 3.5" - 256 x 18
+# Index 302; source offset 0x108C2; source ID OLI6
+# Physical: 80 cylinders; 1 sides; 18 sectors/track; 256 bytes/sector; MFM,LOW; ORDER UNSPECIFIED
+# DPB: BSH=4 BLM=15 EXM=0 DSM=174 DRM=191 AL0=224 AL1=0
+# Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified
+# SIDE1: {"head": 0, "sectors": [1, 3, 5, 7, 9, 11, 13, 15, 17, 2, 4, 6, 8, 10, 12, 14, 16, 18]}
+# LibDsk: no verified built-in mapping
+# os 2.2 is a compatibility assumption; catalogue does not encode a definitive OS version.
+# NOTE: nonstandard EXM preserved with logicalextents
+# Machines: Olivetti ETV 112
+# Sources: 22Disk 1.44 (converted catalogue)
+# Verification: Not yet tested against historical images.
+# --------
+
+  seclen 256
+  tracks 80
+  sectrk 18
+  blocksize 2048
+  maxdir 192
+  dirblks 3
+  boottrk 2
+  skewtab 0,2,4,6,8,10,12,14,16,1,3,5,7,9,11,13,15,17
+  logicalextents 1
+  os 2.2
+end

@@ -10,6 +10,71 @@ from capture_recovery import plan
 from teledisk_check import td0_crc
 
 
+class SparseHeadsCheck(unittest.TestCase):
+    def fixture(self):
+        g=dict(os_flags=1,offset=0,sector_size=512,sectors_per_track=2,tracks=8,
+               block_size=1024,directory_entries=16,boot_sectors=2,extent_factor=1,skew=1)
+        data=bytearray(b'\xe5'*(8*2*512));entry=bytearray(32)
+        entry[1:12]=b'ONE     BIN';entry[15]=4;entry[16]=1
+        data[1024:1056]=entry;data[2048:2560]=b'A'*512
+        tracks=[dict(cylinder=i//2,head=i%2,sectors=[dict(id=s+1,size=512,healthy=True,
+                    payload=bytes(data[(i*2+s)*512:(i*2+s+1)*512])) for s in range(2)]) for i in range(7)]
+        return tracks,g
+
+    def test_missing_track_does_not_prevent_intact_files_and_boot(self):
+        import copy
+        tracks,g=self.fixture();original=copy.deepcopy(tracks);result=plan(tracks,g)
+        self.assertEqual(result['exports'],{'00ONE.BIN':b'A'*512})
+        self.assertTrue(result['report']['boot_complete'])
+        self.assertEqual(result['report']['order'],'alternating')
+        self.assertEqual(result['report']['missing_physical_tracks'],[[3,1]])
+        self.assertEqual(result['report']['missing_sectors'],[[3,1,1],[3,1,2]])
+        self.assertEqual(tracks,original)
+
+    def test_missing_file_or_directory_bytes_are_never_exported(self):
+        from capture_recovery import RecoveryError
+        tracks,g=self.fixture();tracks=[t for t in tracks if (t['cylinder'],t['head'])!=(1,0)]
+        result=plan(tracks,g);self.assertFalse(result['exports'])
+        self.assertEqual(result['report']['blocked_files'][0]['unavailable_sectors'],[[1,0,1]])
+        tracks,g=self.fixture();tracks=[t for t in tracks if (t['cylinder'],t['head'])!=(0,1)]
+        with self.assertRaises(RecoveryError):plan(tracks,g)
+
+    def test_each_heads_recorded_id_range_is_preserved(self):
+        tracks,g=self.fixture()
+        for t in tracks:
+            if t['head']==1:
+                for s in t['sectors']:s['id']+=10
+        result=plan(tracks,g)
+        self.assertEqual(result['exports'],{'00ONE.BIN':b'A'*512})
+        self.assertEqual(result['report']['missing_sectors'],[[3,1,11],[3,1,12]])
+        self.assertEqual(result['report']['sector_ids_by_head'],{'0':[1,2],'1':[11,12]})
+
+    def test_head_zero_labels_and_unaddressed_tail_do_not_hide_real_errors(self):
+        from capture_recovery import RecoveryError
+        tracks,g=self.fixture()
+        for t in tracks:
+            for s in t['sectors']:
+                s.update(recorded_cylinder=t['cylinder'],recorded_head=0,payload_healthy=True,identified=True)
+                if t['head']==1:s.update(id=s['id']+10,healthy=False)
+        sample=dict(id=100,size=512,payload=b'Z'*512,healthy=False,payload_healthy=True,
+                    identified=False,recorded_cylinder=3,recorded_head=0)
+        tracks.append(dict(cylinder=4,head=0,sectors=[sample]))
+        result=plan(tracks,g)
+        self.assertEqual(result['exports'],{'00ONE.BIN':b'A'*512})
+        self.assertEqual(result['report']['head_labels'],{'0':0,'1':0})
+        self.assertEqual(result['report']['excluded_tracks'][0]['cylinder'],4)
+        sample['payload_healthy']=False
+        with self.assertRaises(RecoveryError):plan(tracks,g)
+
+    def test_cpm_plus_metadata_is_not_mistaken_for_file_allocation(self):
+        tracks,g=self.fixture();g['os_flags']=7
+        directory=bytearray(tracks[1]['sectors'][0]['payload'])
+        directory[32:64]=bytes([16])+b'\xff'*31
+        directory[96:128]=bytes([0x21])+b'\xff'*31
+        tracks[1]['sectors'][0]['payload']=bytes(directory)
+        self.assertEqual(plan(tracks,g)['exports'],{'00ONE.BIN':b'A'*512})
+
+
 class CaptureRecoveryCheck(unittest.TestCase):
     setUp=catalogue_check.CatalogueCheck.setUp
     tearDown=catalogue_check.CatalogueCheck.tearDown
@@ -17,6 +82,33 @@ class CaptureRecoveryCheck(unittest.TestCase):
 
     def result(self,op,**kw):
         r=self.request(op,**kw);self.assertTrue(r['ok'],r);return r['result']
+
+    def test_imd_missing_id_evidence_requires_exact_original_and_stays_live(self):
+        tracks,g=SparseHeadsCheck.fixture(self)
+        sample=dict(id=100,size=512,payload=b'Z'*512,identified=False,recorded_cylinder=3)
+        tracks.append(dict(cylinder=4,head=0,sectors=[sample]))
+        header=b'TD'+bytes((0,0,21,0,1,0,0,2));td=bytearray(header+struct.pack('<H',td0_crc(header)))
+        imd=bytearray(b'IMD sparse two-head regression\x1a')
+        for t in tracks:
+            c,h=t['cylinder'],t['head'];rows=t['sectors'];n=len(rows)
+            th=bytes((n,c,h));td.extend(th+bytes((td0_crc(th)&255,)))
+            ids=[s['id']+(10 if h else 0) for s in rows]
+            cylinders=[s.get('recorded_cylinder',c) for s in rows]
+            imd.extend(bytes((5,c,h|0xc0,n,2))+bytes(ids)+bytes(cylinders)+bytes(n))
+            for s,sid,rc in zip(rows,ids,cylinders):
+                payload=s['payload'];flags=0 if s.get('identified',True) else 64
+                td.extend(bytes((rc,0,sid,2,flags,td0_crc(payload)&255))+struct.pack('<H',513)+b'\0'+payload)
+                imd.extend(b'\1'+payload)
+        td.extend(b'\xff');source=self.directory/'two-head.imd';source.write_bytes(imd);anchor=source.with_suffix('.td0');anchor.write_bytes(td)
+        defs=self.directory/'sparse.diskdefs';defs.write_text('diskdef sparse\n seclen 512\n tracks 8\n sectrk 2\n blocksize 1024\n maxdir 16\n boottrk 1\n skew 1\n os 2.2\nend\n')
+        self.result('catalogue',path=str(defs))
+        opened=self.result('open',image=str(source),format='sparse',container='imd')
+        self.assertEqual(opened['read_only_view']['linked_capture']['path'],str(anchor))
+        target=self.directory/'intact.bin';self.result('export',session=opened['session'],name='00ONE.BIN',destination=str(target));self.assertEqual(target.read_bytes(),b'A'*512)
+        anchor.write_bytes(b'changed source')
+        self.assertEqual(self.request('export',session=opened['session'],name='00ONE.BIN',destination=str(self.directory/'refused'))['error'],'source_changed')
+        anchor.write_bytes(td);altered=bytearray(imd);altered[-1]^=1;source.write_bytes(altered)
+        self.assertFalse(self.request('open',image=str(source),format='sparse',container='imd')['ok'])
 
     def prepare(self):
         defs=self.directory/'one.diskdefs';defs.write_text(catalogue_check.CUSTOM.replace('custom-3740','ibm-3740'))

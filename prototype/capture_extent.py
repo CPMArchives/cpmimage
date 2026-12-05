@@ -83,9 +83,11 @@ def views(extent, geometry, definition):
     physical_count=count//grouping
     if (len(tracks)!=grouping*geometry['tracks']
             or grouping==2 and {t['head'] for t in tracks}!={0,1}
-            or any(t['size']!=size or len(t['ids'])!=physical_count
+            or any(t['size']*len(t['ids'])!=size*physical_count
                    or len(t['payload'])!=size*physical_count for t in tracks)):
         return []
+    sector_units=sorted({(t['size'],len(t['ids'])) for t in tracks})
+    reblocked=any(observed_size!=size for observed_size,observed_count in sector_units)
     result, seen = [], set()
     for order, key in (('alternating', lambda t: (t['cylinder'], t['head'])),
                        ('side_major', lambda t: (t['head'], t['cylinder']))):
@@ -94,10 +96,13 @@ def views(extent, geometry, definition):
         if digest in seen:
             continue
         seen.add(digest)
-        result.append(dict(payload=payload, definition=definition, kind=extent.get('kind','unaddressed_capture_tail'),
+        result.append(dict(payload=payload, definition=definition, kind='logical_sector_units' if reblocked else extent.get('kind','unaddressed_capture_tail'),
                            order=order, logical_track_grouping=grouping, excluded_tracks=extent['excluded_tracks'],
                            retained_source_bytes=extent['retained_source_bytes'],
                            address_convention=extent['address_convention']))
+        if reblocked:result[-1].update(recorded_sector_units=[dict(bytes=s,sectors_per_track=n) for s,n in sector_units],
+                                      filesystem_sector_bytes=size,filesystem_sectors_per_track=count,
+                                      unit_notice='Filesystem addressing units differ from recorded sectors; no payload bytes have been added, removed or reordered within a track.')
     return result
 
 

@@ -620,8 +620,6 @@ diskdef kpiv
 # Workbench observation: Workbench qualifies this address convention as a read-only filesystem view.
 # Associated collection disk sets: 12. Disk sets, ROM variants and hardware models are recorded separately.
 # Archive machine/source headings: KAYPRO
-# Disk pro884mx: KAYPRO; CP/M 2.2M system disk (MICRO C PRO-884-MAX)
-# Evidence: _VERIFIED/kpiv/\\\\\\\\\/VERIFICATION.json
 # Disk copwrcpm: KAYPRO; CP/M 2.2F system loader disk for CoPower Bd
 # Evidence: _VERIFIED/kpiv/copwrcpm/VERIFICATION.json
 # Disk k10fload: KAYPRO; CP/M 2.2F system disk (81-302-C)
@@ -644,6 +642,8 @@ diskdef kpiv
 # Evidence: _VERIFIED/kpiv/kp-trom/VERIFICATION.json
 # Disk kpivdsdd: kpiv (catalogue attribution)
 # Evidence: collection _VERIFIED placement; per-disk proof not stored in this folder.
+# Disk pro884mx: KAYPRO; CP/M 2.2M system disk (MICRO C PRO-884-MAX)
+# Evidence: _VERIFIED/kpiv/pro884mx/VERIFICATION.json
 # END WORKBENCH ASSOCIATIONS
 end
 
@@ -1393,8 +1393,10 @@ diskdef heassdd8
 # DENSITY MFM ,LOW 
 # BEGIN WORKBENCH ASSOCIATIONS
 # Maintained by tools/sync_diskdefs_master.py. Source evidence is recorded in diskdefs-associations.json.
-# Associated collection disk sets: 3. Disk sets, ROM variants and hardware models are recorded separately.
+# Associated collection disk sets: 4. Disk sets, ROM variants and hardware models are recorded separately.
 # Archive machine/source headings: 8 IN; ICM/SDCC CPZ4800x
+# Disk dim1010: 8 IN; Dimension 1010 CP/M 2.2
+# Evidence: _VERIFIED/heassdd8/dim1010/VERIFICATION.json
 # Disk heathz89: heassdd8 (catalogue attribution)
 # Evidence: collection _VERIFIED placement; per-disk proof not stored in this folder.
 # Disk icm-sdd: ICM/SDCC CPZ4800x; ICM system disk
@@ -7672,6 +7674,19 @@ diskdef 22disk-oli6
   skewtab 0,2,4,6,8,10,12,14,16,1,3,5,7,9,11,13,15,17
   logicalextents 1
   os 2.2
+# BEGIN WORKBENCH ASSOCIATIONS
+# Maintained by tools/sync_diskdefs_master.py. Source evidence is recorded in diskdefs-associations.json.
+# Workbench observation: Workbench observation 2026-12-05: Maslin Lobo Max-80 lcpm30c.
+# Workbench observation: Complete MAKESYS.MAC and reserved bytes agree in TD0/IMD/RAW and independent extraction.
+# Workbench observation: Physical capture: 40 cylinders, 2 heads, 9 x 512-byte sectors/track.
+# Workbench observation: This definition uses 18 x 256-byte filesystem addressing units for those track bytes.
+# Workbench observation: Historical catalogue attribution is retained; this is a compatible byte layout.
+# Workbench observation: Machines additionally observed: Lobo Max-80, CP/M 3 utility disk C.
+# Associated collection disk sets: 1. Disk sets, ROM variants and hardware models are recorded separately.
+# Archive machine/source headings: Lobo Max 80
+# Disk lcpm30c: Lobo Max 80; /                                  \ - disk C
+# Evidence: _VERIFIED/22disk-oli6/lcpm30c/VERIFICATION.json
+# END WORKBENCH ASSOCIATIONS
 end
 
 # -----------------
@@ -8451,6 +8466,22 @@ diskdef 22disk-sie2
   skewtab 0,1,2,3,4,5,6,7,8
   logicalextents 2
   os 2.2
+# BEGIN WORKBENCH ASSOCIATIONS
+# Maintained by tools/sync_diskdefs_master.py. Source evidence is recorded in diskdefs-associations.json.
+# Workbench observation: Workbench observation 2026-12-05: Molecular Series 9 (Maslin molec-s9).
+# Workbench observation: All 14 files and reserved boot bytes verified from TD0/IMD/RAW; eight file
+# Workbench observation: hashes also match independently verified CP/M utilities in the collection.
+# Workbench observation: Read-only: five missing sectors and four trailing unaddressed scan records
+# Workbench observation: remain documented in VERIFICATION.json; originals have not been repaired.
+# Workbench observation: LibDsk observed capture: 40 cylinders, 2 heads, 9 sectors/track, 512 bytes/sector.
+# Workbench observation: Recorded head labels: 0xf0 and 0xf2; MFM 250 kbps. Physical sides and original
+# Workbench observation: labels are preserved; alternating-side logical view uses ascending sector IDs.
+# Workbench observation: Machines additionally observed: Molecular Series 9.
+# Associated collection disk sets: 1. Disk sets, ROM variants and hardware models are recorded separately.
+# Archive machine/source headings: MICELLANEOUS
+# Disk molec-s9: MICELLANEOUS; Molecular Series 9 CP/M 2.2 (54K)
+# Evidence: _VERIFIED/22disk-sie2/molec-s9/VERIFICATION.json
+# END WORKBENCH ASSOCIATIONS
 end
 
 # -----------------
@@ -8740,8 +8771,10 @@ diskdef 22disk-tec1
 # Workbench observation: qualified in TD0/IMD/RAW for gnat-10q.
 # Workbench observation: Earlier provisional comments describe the catalogue conversion stage.
 # Workbench observation: Machine names remain catalogue attributions; compatible disks may have other origins.
-# Associated collection disk sets: 1. Disk sets, ROM variants and hardware models are recorded separately.
+# Associated collection disk sets: 2. Disk sets, ROM variants and hardware models are recorded separately.
 # Archive machine/source headings: GNAT System 10
+# Disk gnat-10d: GNAT System 10; CP/M 2.2 system disk for Gnat System 10
+# Evidence: _VERIFIED/22disk-tec1/gnat-10d/VERIFICATION.json
 # Disk gnat-10q: GNAT System 10; CP/M 2.2 system disk for Gnat System 10
 # Evidence: _VERIFIED/22disk-tec1/gnat-10q/VERIFICATION.json
 # END WORKBENCH ASSOCIATIONS
@@ -9911,10 +9944,12 @@ diskdef cdc-110
  skew 4
 # BEGIN WORKBENCH ASSOCIATIONS
 # Maintained by tools/sync_diskdefs_master.py. Source evidence is recorded in diskdefs-associations.json.
-# Associated collection disk sets: 1. Disk sets, ROM variants and hardware models are recorded separately.
+# Associated collection disk sets: 2. Disk sets, ROM variants and hardware models are recorded separately.
 # Archive machine/source headings: CDC-110 Viking
 # Disk cd110dia: CDC-110 Viking; CP/M 2.2 diagnostics disk
 # Evidence: _VERIFIED/cdc-110/cd110dia/VERIFICATION.json
+# Disk cd110sys: CDC-110 Viking; CP/M 2.2 system disk
+# Evidence: _VERIFIED/cdc-110/cd110sys/VERIFICATION.json
 # END WORKBENCH ASSOCIATIONS
 end
 

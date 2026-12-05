@@ -55,10 +55,13 @@ def variants(tables):
     for table in tables[:4]:
         sectors=int(next(line.split()[1] for line in table['body'].splitlines() if line.strip().startswith('sectrk ')))
         limited=limited or sectors>64
-        recorded=sorted({row['skew'] for row in table.get('translation_evidence',[])})
-        for skew in (recorded or range(min(sectors,64))):
-            if skew==1:continue # Identical translation to skew zero.
-            body=table['body']+f' skew {skew}\nend\n'
+        linked=table.get('translation_evidence',[])
+        orders={tuple(row['skew_table']):row.get('skew') for row in linked if row.get('skew_table')}
+        recorded=sorted({row['skew'] for row in linked if row.get('skew') is not None})
+        trials=[(scalar,list(order)) for order,scalar in sorted(orders.items())] if orders else [(skew,None) for skew in (recorded or range(min(sectors,64))) if skew!=1]
+        for skew,order in trials:
+            directive=('skewtab '+','.join(map(str,order))) if order else f'skew {skew}'
+            body=table['body']+' '+directive+'\nend\n'
             identifier='dpb-'+hashlib.sha256(body.encode('ascii')).hexdigest()[:12]
             row=rows.setdefault(identifier,dict(id=identifier,definition='diskdef '+identifier+'\n'+body,
                              based_on=['recorded CP/M parameter table'],table=table,table_observations=[],skew=skew,
@@ -68,30 +71,24 @@ def variants(tables):
 
 
 def translation_evidence(data, table, sector_size, scan_limit=65536):
-    """Link an actual DPH's DPB/XLT pointers to recorded translation bytes.
+    """Follow a DPH's DPB/XLT pointers, including non-scalar translations.
 
-    A coincidental permutation alone is insufficient. Zero XLT pointers are not
-    interpreted without a separately established load address.
+    A standalone permutation is not evidence: the DPH pointer relationship must
+    establish the load bias and table location. Grouped 128-byte records must
+    remain contiguous within each recorded physical sector.
     """
     data=data[:min(scan_limit,65536)]
     count=table['parameters']['logical_records_per_track'];factor=sector_size//128
     if not factor or count>255 or count%factor:return []
-    physical=count//factor;arrays={}
+    physical=count//factor;results=[];seen=set()
+    scalar_orders={}
     for skew in range(min(physical,64)):
         if skew==1:continue
         order=[];j=0
         for _ in range(physical):
             while j in order:j=(j+1)%physical
             order.append(j);j=(j+skew)%physical
-        logical=[slot*factor+part for slot in order for part in range(factor)]
-        for base in (0,1):
-            pattern=bytes(v+base for v in logical);start=0
-            for _ in range(16):
-                offset=data.find(pattern,start)
-                if offset<0:break
-                arrays.setdefault(offset,[]).append((skew,base));start=offset+1
-    if not arrays:return []
-    results=[]
+        scalar_orders.setdefault(tuple(order),skew)
     for offset in range(max(0,len(data)-15)):
         dph=data[offset:offset+16]
         if dph[2:8]!=bytes(6):continue
@@ -100,8 +97,19 @@ def translation_evidence(data, table, sector_size, scan_limit=65536):
         if table['parameters']['checksum_entries'] and int.from_bytes(dph[12:14],'little')<256:continue
         for dpb_offset in table['offsets']:
             bias=(dpb-dpb_offset)&65535;xlt_offset=(xlt-bias)&65535
-            for skew,base in arrays.get(xlt_offset,[]):
-                results.append(dict(dph_offset=offset,dpb_offset=dpb_offset,xlt_offset=xlt_offset,
-                                    load_bias=bias,skew=skew,record_base=base))
-                if len(results)>=128:return results
+            values=data[xlt_offset:xlt_offset+count]
+            if len(values)!=count:continue
+            base=min(values)
+            if base not in (0,1) or sorted(values)!=list(range(base,base+count)):continue
+            logical=[v-base for v in values];order=[]
+            for i in range(0,count,factor):
+                group=logical[i:i+factor]
+                if group[0]%factor or group!=list(range(group[0],group[0]+factor)):break
+                order.append(group[0]//factor)
+            if len(order)!=physical:continue
+            key=(offset,dpb_offset,xlt_offset,tuple(order))
+            if key in seen:continue
+            seen.add(key);results.append(dict(dph_offset=offset,dpb_offset=dpb_offset,xlt_offset=xlt_offset,
+                load_bias=bias,skew=scalar_orders.get(tuple(order)),skew_table=order,record_base=base))
+            if len(results)>=128:return results
     return results

@@ -13,6 +13,15 @@ from teledisk_check import td0_crc
 
 
 class ExtentEvidenceCheck(unittest.TestCase):
+    def test_sector_units_change_only_with_equal_track_byte_coverage(self):
+        source=self.records();qualified=unaddressed_tail(source)
+        g=dict(tracks=4,sector_size=256,sectors_per_track=1,offset=0)
+        choices=views(qualified,g,'definition')
+        self.assertTrue(choices);self.assertEqual(choices[0]['kind'],'logical_sector_units')
+        self.assertEqual(choices[0]['recorded_sector_units'],[dict(bytes=128,sectors_per_track=2)])
+        self.assertEqual(len(choices[0]['payload']),1024)
+        self.assertFalse(views(qualified,dict(g,sectors_per_track=2),'definition'))
+
     def records(self):
         tracks=[]
         for c in range(2):
@@ -53,6 +62,26 @@ class ExtentBrokerCheck(unittest.TestCase):
 
     def result(self,op,**kw):
         r=self.request(op,**kw);self.assertTrue(r['ok'],r);return r['result']
+
+    def test_grouped_physical_records_preserve_files_and_boot_bytes(self):
+        definitions=self.directory/'only.diskdefs';definitions.write_text(catalogue_check.CUSTOM.replace('custom-3740','ibm-3740'))
+        self.result('catalogue',path=str(definitions))
+        original=self.image.read_bytes();normal=self.result('open',image=str(self.image),format='ibm-3740',container='raw')
+        expected={}
+        for e in normal['entries']:
+            out=self.directory/('original-'+e['name']);self.result('export',session=normal['session'],name=e['name'],destination=str(out));expected[e['name']]=out.read_bytes()
+        data=bytearray(b'IMD grouped records\x1a')
+        for c in range(77):
+            data.extend(bytes((5,c,0,13,1))+bytes(range(1,14)))
+            for sid in range(13):data.extend(b'\1'+original[c*3328+sid*256:c*3328+(sid+1)*256])
+        source=self.directory/'grouped.imd';source.write_bytes(data)
+        opened=self.result('open',image=str(source),format='ibm-3740',container='imd')
+        self.assertEqual(opened['read_only_view']['kind'],'logical_sector_units')
+        for name,payload in expected.items():
+            out=self.directory/('grouped-'+name);self.result('export',session=opened['session'],name=name,destination=str(out));self.assertEqual(out.read_bytes(),payload)
+        boot=self.directory/'grouped-boot';self.result('systems_export',session=opened['session'],path=str(boot));self.assertEqual(boot.read_bytes(),original[:6656])
+        self.assertEqual(source.read_bytes(),data)
+        self.assertEqual(self.request('save_plan',session=opened['session'],destination=str(self.directory/'unsafe.raw'))['error'],'read_only')
 
     def captures(self):
         raw=self.image.read_bytes();header=b'TD'+bytes((0,0,21,0,1,0,0,1));td=bytearray(header+struct.pack('<H',td0_crc(header)));imd=bytearray(b'IMD tail sample regression\x1a')

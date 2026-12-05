@@ -1,0 +1,768 @@
+[
+  {
+    "name": "lcpm30c",
+    "format": "22disk-oli6",
+    "files": 1,
+    "effective_definition": "diskdef 22disk-oli6\n# Workbench observation 2026-12-05: Maslin Lobo Max-80 lcpm30c.\n# Complete MAKESYS.MAC and reserved bytes agree in TD0/IMD/RAW and independent extraction.\n# Physical capture: 40 cylinders, 2 heads, 9 x 512-byte sectors/track.\n# This definition uses 18 x 256-byte filesystem addressing units for those track bytes.\n# Historical catalogue attribution is retained; this is a compatible byte layout.\n# Machines additionally observed: Lobo Max-80, CP/M 3 utility disk C.\n# -----------------\n# --------\n# 22disk-oli6 | Olivetti ETV 112 -  SSDD 3.5\" - 256 x 18\n# Index 302; source offset 0x108C2; source ID OLI6\n# Physical: 80 cylinders; 1 sides; 18 sectors/track; 256 bytes/sector; MFM,LOW; ORDER UNSPECIFIED\n# DPB: BSH=4 BLM=15 EXM=0 DSM=174 DRM=191 AL0=224 AL1=0\n# Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified\n# SIDE1: {\"head\": 0, \"sectors\": [1, 3, 5, 7, 9, 11, 13, 15, 17, 2, 4, 6, 8, 10, 12, 14, 16, 18]}\n# LibDsk: no verified built-in mapping\n# os 2.2 is a compatibility assumption; catalogue does not encode a definitive OS version.\n# NOTE: nonstandard EXM preserved with logicalextents\n# Machines: Olivetti ETV 112\n# Sources: 22Disk 1.44 (converted catalogue)\n# Verification: Not yet tested against historical images.\n# --------\n\n  seclen 256\n  tracks 80\n  sectrk 18\n  blocksize 2048\n  maxdir 192\n  dirblks 3\n  boottrk 2\n  skewtab 0,2,4,6,8,10,12,14,16,1,3,5,7,9,11,13,15,17\n  logicalextents 1\n  os 2.2\nend\n",
+    "effective_geometry": {
+      "v": 1,
+      "ok": true,
+      "sector_size": 256,
+      "tracks": 80,
+      "sectors_per_track": 18,
+      "offset": 0,
+      "block_size": 2048,
+      "directory_entries": 192,
+      "directory_blocks": 3,
+      "boot_sectors": 36,
+      "extent_factor": 1,
+      "skew": 1,
+      "os_flags": 1,
+      "libdsk_format": "",
+      "cpm_plus": false,
+      "skew_table": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14,
+        16,
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15,
+        17
+      ]
+    },
+    "sources": [
+      {
+        "container": "td0",
+        "sha256": "011f5d80b73213f0b29b5756f616bd96d1982600679e61b265ec996f6532e2bf",
+        "source_unchanged": true,
+        "read_only_view": {
+          "kind": "logical_sector_units",
+          "order": "alternating",
+          "logical_track_grouping": 1,
+          "excluded_tracks": [],
+          "retained_source_bytes": 368640,
+          "address_convention": "Recorded addresses match every physical track; all sector payloads are present.",
+          "recorded_sector_units": [
+            {
+              "bytes": 512,
+              "sectors_per_track": 9
+            }
+          ],
+          "filesystem_sector_bytes": 256,
+          "filesystem_sectors_per_track": 18,
+          "unit_notice": "Filesystem addressing units differ from recorded sectors; no payload bytes have been added, removed or reordered within a track."
+        }
+      },
+      {
+        "container": "imd",
+        "sha256": "751d7486531c49a21e4964567908279f14352a8b143c70929eb91b035a2a1ec7",
+        "source_unchanged": true,
+        "read_only_view": {
+          "kind": "logical_sector_units",
+          "order": "alternating",
+          "logical_track_grouping": 1,
+          "excluded_tracks": [],
+          "retained_source_bytes": 368640,
+          "address_convention": "Recorded addresses match every physical track; all sector payloads are present.",
+          "recorded_sector_units": [
+            {
+              "bytes": 512,
+              "sectors_per_track": 9
+            }
+          ],
+          "filesystem_sector_bytes": 256,
+          "filesystem_sectors_per_track": 18,
+          "unit_notice": "Filesystem addressing units differ from recorded sectors; no payload bytes have been added, removed or reordered within a track."
+        }
+      },
+      {
+        "container": "raw",
+        "sha256": "a4d22bd17d6421425f9000aaaf6910e49c173c68b56bad7daa746feff5253829",
+        "source_unchanged": true,
+        "read_only_view": null
+      }
+    ],
+    "file_hashes": {
+      "00MAKESYS.MAC": {
+        "bytes": 86528,
+        "sha256": "da9cd7a991baf1470c11081a264c781bcd7bca98c4bea3bc095690cdd49bcb5b"
+      }
+    },
+    "boot": {
+      "complete": true,
+      "bytes": 9216,
+      "sha256": "e363b3aaf57933df464c838131306669e59694016693ba8918b0d634ce8ebe7b",
+      "exported_in_containers": [
+        "td0",
+        "imd",
+        "raw"
+      ]
+    },
+    "gui_file": "00MAKESYS.MAC",
+    "gui_sha256": "da9cd7a991baf1470c11081a264c781bcd7bca98c4bea3bc095690cdd49bcb5b",
+    "gui_bytes": 86528,
+    "source": "$COLLECTION/_UNVERIFIED/lcpm30c/lcpm30c.td0",
+    "candidate_evidence": {
+      "id": "22disk-oli6",
+      "manufacturer": "",
+      "model": "",
+      "family": "",
+      "evidence": "Read-only filesystem view \u00b7 1 files fully read \u00b7 original capture unchanged \u00b7 consistency check passed",
+      "definition_sha256": "e39708d33e83dab09ddf9dd8f4e8efcc96c4c22d7f53032c4f5853ee312231a4",
+      "evaluation": {
+        "layout": {
+          "kind": "read_only_filesystem_view",
+          "observed": {
+            "bytes": 368640
+          },
+          "expected": {
+            "bytes": 368640
+          },
+          "status": "passed",
+          "missing_bytes": 0,
+          "source_view": {
+            "kind": "logical_sector_units",
+            "order": "alternating",
+            "logical_track_grouping": 1,
+            "excluded_tracks": [],
+            "retained_source_bytes": 368640,
+            "address_convention": "Recorded addresses match every physical track; all sector payloads are present.",
+            "recorded_sector_units": [
+              {
+                "bytes": 512,
+                "sectors_per_track": 9
+              }
+            ],
+            "filesystem_sector_bytes": 256,
+            "filesystem_sectors_per_track": 18,
+            "unit_notice": "Filesystem addressing units differ from recorded sectors; no payload bytes have been added, removed or reordered within a track."
+          }
+        },
+        "directory": {
+          "status": "passed",
+          "entries": 1
+        },
+        "evidence": "Read-only filesystem view \u00b7 1 files fully read \u00b7 original capture unchanged \u00b7 consistency check passed",
+        "rank": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "consistency": {
+          "status": "clean",
+          "findings": 0
+        },
+        "file_verification": {
+          "status": "complete",
+          "files": 1,
+          "bytes": 86528,
+          "manifest_sha256": "2dcaef3999e985f79e61ef4040d7f46381c899c1eda5123f088ac9e33429708e"
+        },
+        "effective_definition": "diskdef 22disk-oli6\n# -----------------\n# --------\n# 22disk-oli6 | Olivetti ETV 112 -  SSDD 3.5\" - 256 x 18\n# Index 302; source offset 0x108C2; source ID OLI6\n# Physical: 80 cylinders; 1 sides; 18 sectors/track; 256 bytes/sector; MFM,LOW; ORDER UNSPECIFIED\n# DPB: BSH=4 BLM=15 EXM=0 DSM=174 DRM=191 AL0=224 AL1=0\n# Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified\n# SIDE1: {\"head\": 0, \"sectors\": [1, 3, 5, 7, 9, 11, 13, 15, 17, 2, 4, 6, 8, 10, 12, 14, 16, 18]}\n# LibDsk: no verified built-in mapping\n# os 2.2 is a compatibility assumption; catalogue does not encode a definitive OS version.\n# NOTE: nonstandard EXM preserved with logicalextents\n# Machines: Olivetti ETV 112\n# Sources: 22Disk 1.44 (converted catalogue)\n# Verification: Not yet tested against historical images.\n# --------\n\n  seclen 256\n  tracks 80\n  sectrk 18\n  blocksize 2048\n  maxdir 192\n  dirblks 3\n  boottrk 2\n  skewtab 0,2,4,6,8,10,12,14,16,1,3,5,7,9,11,13,15,17\n  logicalextents 1\n  os 2.2\nend\n",
+        "effective_geometry": {
+          "v": 1,
+          "ok": true,
+          "sector_size": 256,
+          "tracks": 80,
+          "sectors_per_track": 18,
+          "offset": 0,
+          "block_size": 2048,
+          "directory_entries": 192,
+          "directory_blocks": 3,
+          "boot_sectors": 36,
+          "extent_factor": 1,
+          "skew": 1,
+          "os_flags": 1,
+          "libdsk_format": "",
+          "cpm_plus": false,
+          "skew_table": [
+            0,
+            2,
+            4,
+            6,
+            8,
+            10,
+            12,
+            14,
+            16,
+            1,
+            3,
+            5,
+            7,
+            9,
+            11,
+            13,
+            15,
+            17
+          ]
+        }
+      },
+      "raw_layout": null
+    },
+    "coverage": {
+      "unreliable_recorded_sectors": 0,
+      "all_file_directory_and_boot_sectors_healthy": true
+    },
+    "independent_checks": [
+      "Stock cpmtools 2.23 extraction with uppercase-only staging of directory names; original file payloads unchanged",
+      "Separate allocation/skew/final-byte reconstruction",
+      "Original-sector health coverage for directory, files and reserved bytes"
+    ],
+    "boot_execution_tested": false,
+    "stock_staging_normalized_name_bytes": 0,
+    "reference_matches": {}
+  },
+  {
+    "name": "dim1010",
+    "format": "heassdd8",
+    "files": 16,
+    "effective_definition": "diskdef heassdd8\n  seclen 512\n  tracks 77\n  sectrk 16\n  blocksize 2048\n  maxdir 128\n  skew 0\n  boottrk 2\n  os 2.2\n# DENSITY MFM ,LOW \nend\n",
+    "effective_geometry": {
+      "v": 1,
+      "ok": true,
+      "sector_size": 512,
+      "tracks": 77,
+      "sectors_per_track": 16,
+      "offset": 0,
+      "block_size": 2048,
+      "directory_entries": 128,
+      "directory_blocks": 2,
+      "boot_sectors": 32,
+      "extent_factor": 1,
+      "skew": 0,
+      "os_flags": 1,
+      "libdsk_format": "",
+      "cpm_plus": false,
+      "skew_table": []
+    },
+    "sources": [
+      {
+        "container": "td0",
+        "sha256": "528c52e1b81a99b33354373f20ae7a8a086351726d2cb05c1229aea5b4137300",
+        "source_unchanged": true,
+        "read_only_view": {
+          "kind": "logical_sector_units",
+          "order": "alternating",
+          "logical_track_grouping": 1,
+          "excluded_tracks": [],
+          "retained_source_bytes": 630784,
+          "address_convention": "Recorded addresses match every physical track; all sector payloads are present.",
+          "recorded_sector_units": [
+            {
+              "bytes": 1024,
+              "sectors_per_track": 8
+            }
+          ],
+          "filesystem_sector_bytes": 512,
+          "filesystem_sectors_per_track": 16,
+          "unit_notice": "Filesystem addressing units differ from recorded sectors; no payload bytes have been added, removed or reordered within a track."
+        }
+      },
+      {
+        "container": "imd",
+        "sha256": "4fd15164da39132ad21a7145bf928f3865c69c8d85a35f3d863e2822674ac1de",
+        "source_unchanged": true,
+        "read_only_view": {
+          "kind": "logical_sector_units",
+          "order": "alternating",
+          "logical_track_grouping": 1,
+          "excluded_tracks": [],
+          "retained_source_bytes": 630784,
+          "address_convention": "Recorded addresses match every physical track; all sector payloads are present.",
+          "recorded_sector_units": [
+            {
+              "bytes": 1024,
+              "sectors_per_track": 8
+            }
+          ],
+          "filesystem_sector_bytes": 512,
+          "filesystem_sectors_per_track": 16,
+          "unit_notice": "Filesystem addressing units differ from recorded sectors; no payload bytes have been added, removed or reordered within a track."
+        }
+      },
+      {
+        "container": "raw",
+        "sha256": "8b87f3c880dcba7fbbd9ecbc2f2e2848d459876b864b049739b9d65d09f7b10b",
+        "source_unchanged": true,
+        "read_only_view": null
+      }
+    ],
+    "file_hashes": {
+      "00PIP.COM": {
+        "bytes": 7424,
+        "sha256": "7f9e12a92e2bcfd814b5b680a2f7d5c2a2c50c9a5ef94a6891dcaa3527f08ec2"
+      },
+      "00XSUB.COM": {
+        "bytes": 768,
+        "sha256": "817a16b595ea6de8df0dd5e808f89a49e85dea546673283d759d01e960598bed"
+      },
+      "00ED.COM": {
+        "bytes": 6656,
+        "sha256": "0397b96b6d48ba92a0b41cdf974bf8ad31e4d49783f1ff7eed9e701b6a8870db"
+      },
+      "00DDT.COM": {
+        "bytes": 4864,
+        "sha256": "d79890f0a637aee317a255bdac6b27215b1ad4452a1b6da822828bcba5a49ecf"
+      },
+      "00LOAD.COM": {
+        "bytes": 1792,
+        "sha256": "c885d061a5dcb3830ab1c29a13e34d3c0560cc3faf569bc55b195c0330a9cbd6"
+      },
+      "00STAT.COM": {
+        "bytes": 5248,
+        "sha256": "614d0b1d66466177e5b2bf585251d53d1e24eda34ada136b4ae178ab5944dc73"
+      },
+      "00SYSGEN.COM": {
+        "bytes": 896,
+        "sha256": "776da31aed2c53af78122e428819ee6bfa839c0eaa980a9fad78cf43efa6ce4a"
+      },
+      "00DUMP.COM": {
+        "bytes": 512,
+        "sha256": "9a99911c0fe0aaec22fdec61b1b2b03dd012ea12d20cc17f21c6f6d9c5399fe3"
+      },
+      "00DUMP.ASM": {
+        "bytes": 4224,
+        "sha256": "0ed417f983049ddc351823ed33bed6477d523331254960db21778fe035bb8495"
+      },
+      "00BIOS.ASM": {
+        "bytes": 12288,
+        "sha256": "8fd60b71623382492ec06e5fd3c7a6ecc00eeb304589780822b9029acffc926d"
+      },
+      "00CBIOS.ASM": {
+        "bytes": 8832,
+        "sha256": "39b9d6742b8e4453cfa79cbb746c2b36f45b79c1e54c9c803637cb7f9bf8243e"
+      },
+      "00FORMAT.COM": {
+        "bytes": 2304,
+        "sha256": "5dc277e4b6d867dec4cae9f502ea7cc4dd3792a9e605d3947eb09adf71bb3058"
+      },
+      "00MOVCPM.COM": {
+        "bytes": 9728,
+        "sha256": "b71946b233b94deeaf673a0b78ffef24254511ad9443bd27579646a4d0473fb3"
+      },
+      "00D.COM": {
+        "bytes": 3072,
+        "sha256": "6ba323d6b9df4ef903cc8916e231f4d554e11cb01a016483969a4dda8e31488b"
+      },
+      "00SUBMIT.COM": {
+        "bytes": 1280,
+        "sha256": "4c3fec22ebca595b03c279eb21b19aa4b2dab139741ed29172ca6fa4c43e7066"
+      },
+      "00COMPUTER.TXT": {
+        "bytes": 512,
+        "sha256": "4a540e57fc61906b40d81b2bcfd75367df0a526c1a3e3876184fc0243e912911"
+      }
+    },
+    "boot": {
+      "complete": true,
+      "bytes": 16384,
+      "sha256": "45b159ace4fdf749fa46d86f75172dac4c520f902269d3ba2e17e3d1243685c1",
+      "exported_in_containers": [
+        "td0",
+        "imd",
+        "raw"
+      ]
+    },
+    "gui_file": "00BIOS.ASM",
+    "gui_sha256": "8fd60b71623382492ec06e5fd3c7a6ecc00eeb304589780822b9029acffc926d",
+    "gui_bytes": 12288,
+    "source": "$COLLECTION/_UNVERIFIED/dim1010/dim1010.td0",
+    "candidate_evidence": {
+      "id": "heassdd8",
+      "manufacturer": "",
+      "model": "",
+      "family": "",
+      "evidence": "Read-only filesystem view \u00b7 16 files fully read \u00b7 original capture unchanged \u00b7 consistency check passed",
+      "definition_sha256": "9cd8c7b258ac635699fc50ecf15a7707489aecf608aa74bb00599798e80df3f9",
+      "evaluation": {
+        "layout": {
+          "kind": "read_only_filesystem_view",
+          "observed": {
+            "bytes": 630784
+          },
+          "expected": {
+            "bytes": 630784
+          },
+          "status": "passed",
+          "missing_bytes": 0,
+          "source_view": {
+            "kind": "logical_sector_units",
+            "order": "alternating",
+            "logical_track_grouping": 1,
+            "excluded_tracks": [],
+            "retained_source_bytes": 630784,
+            "address_convention": "Recorded addresses match every physical track; all sector payloads are present.",
+            "recorded_sector_units": [
+              {
+                "bytes": 1024,
+                "sectors_per_track": 8
+              }
+            ],
+            "filesystem_sector_bytes": 512,
+            "filesystem_sectors_per_track": 16,
+            "unit_notice": "Filesystem addressing units differ from recorded sectors; no payload bytes have been added, removed or reordered within a track."
+          }
+        },
+        "directory": {
+          "status": "passed",
+          "entries": 16
+        },
+        "evidence": "Read-only filesystem view \u00b7 16 files fully read \u00b7 original capture unchanged \u00b7 consistency check passed",
+        "rank": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "consistency": {
+          "status": "clean",
+          "findings": 0
+        },
+        "file_verification": {
+          "status": "complete",
+          "files": 16,
+          "bytes": 70400,
+          "manifest_sha256": "d824d730fa7e680f236873ead37c471555d6f4c224cf43fd8f861b81c9ac0264"
+        },
+        "effective_definition": "diskdef heassdd8\n  seclen 512\n  tracks 77\n  sectrk 16\n  blocksize 2048\n  maxdir 128\n  skew 0\n  boottrk 2\n  os 2.2\n# DENSITY MFM ,LOW \nend\n",
+        "effective_geometry": {
+          "v": 1,
+          "ok": true,
+          "sector_size": 512,
+          "tracks": 77,
+          "sectors_per_track": 16,
+          "offset": 0,
+          "block_size": 2048,
+          "directory_entries": 128,
+          "directory_blocks": 2,
+          "boot_sectors": 32,
+          "extent_factor": 1,
+          "skew": 0,
+          "os_flags": 1,
+          "libdsk_format": "",
+          "cpm_plus": false,
+          "skew_table": []
+        }
+      },
+      "raw_layout": null
+    },
+    "coverage": {
+      "unreliable_recorded_sectors": 0,
+      "all_file_directory_and_boot_sectors_healthy": true
+    },
+    "independent_checks": [
+      "Stock cpmtools 2.23 extraction with uppercase-only staging of directory names; original file payloads unchanged",
+      "Separate allocation/skew/final-byte reconstruction",
+      "Original-sector health coverage for directory, files and reserved bytes"
+    ],
+    "boot_execution_tested": false,
+    "stock_staging_normalized_name_bytes": 0,
+    "reference_matches": {
+      "00PIP.COM": [
+        "televideo-802/802-cpm",
+        "compupro-ssdd-256/sol20-2",
+        "compupro-ssdd-256/sol20-3",
+        "magic-cpm224/magic-b",
+        "sanyo-mbc1200/smbc1200",
+        "xerox820ii-ssdd/5sys-ii",
+        "alspa-acidos/61kcpm3b",
+        "HP25/100-ws",
+        "HP25/100-visi",
+        "HP25/100-sys",
+        "bw14/bondwl02",
+        "heassdd8/icm-sdd",
+        "heassdd8/zobx-ssd",
+        "wavemate-bullet-ssdd/wmbcpm22",
+        "impactech-pt20/imp-pt20",
+        "amp2/beev10",
+        "amp2/beev13",
+        "ibm-3740/60kcpm22",
+        "ibm-3740/x4acpm22",
+        "ibm-3740/a8-2cpm2",
+        "ibm-3740/tarblcpm",
+        "sanyo-mbc1000/smbc1100",
+        "ibm-8ds/seeqcpm",
+        "alpha/fp1000fl",
+        "alpha/8801-ar",
+        "alpha/fp1000hd",
+        "alpha/8800cpm",
+        "morsddd/momd216",
+        "morsddd/momd2r21",
+        "morsddd/momd2r1x",
+        "morsddd/momd2r13"
+      ],
+      "00ED.COM": [
+        "televideo-802/tpc-1",
+        "televideo-802/ts-803",
+        "televideo-802/802-cpm",
+        "magic-cpm224/magic-s",
+        "sanyo-mbc1200/smbc1200",
+        "xerox820ii-ssdd/5sys-ii",
+        "alspa-acidos/61kcpm3b",
+        "ncr-dmv-cpm80/dm5-cpm",
+        "heassdd8/icm-sdd",
+        "wavemate-bullet-ssdd/wmbcpm22",
+        "kpii/kii-ssdd",
+        "kpii/kpii-old",
+        "kpii/kprossdd",
+        "impactech-pt20/imp-pt20",
+        "multitech-mic540/mic504_1",
+        "amp2/beev10",
+        "ibm-3740/a8-2cpmf",
+        "ibm-3740/psy48k20",
+        "ibm-3740/60kcpm22",
+        "ibm-3740/x4acpm22",
+        "ibm-3740/a8-2cpm2",
+        "ibm-3740/dltadcpm",
+        "ibm-3740/tarblcpm",
+        "sanyo-mbc1000/smbc1100",
+        "sanyo-mbc1000/smbc1000",
+        "ibm-8ds/seeqcpm",
+        "zorba-dsdd/zrbacpm2",
+        "alpha/fp1000fl",
+        "alpha/8801-ar",
+        "alpha/fp1000hd",
+        "alpha/8800cpm",
+        "kpiv/k483fdsd",
+        "kpiv/copwrcpm",
+        "kpiv/k4836768",
+        "kpiv/k10urlod",
+        "kpiv/k10u-rld",
+        "kpiv/k10hload",
+        "morsddd/md2prgmr"
+      ],
+      "00DDT.COM": [
+        "televideo-802/tpc-1",
+        "televideo-802/802-cpm",
+        "magic-cpm224/magic-s",
+        "sanyo-mbc1200/smbc1200",
+        "xerox820ii-ssdd/5sys-ii",
+        "alspa-acidos/61kcpm3b",
+        "bw14/bondwl02",
+        "ncr-dmv-cpm80/dm5-cpm",
+        "heassdd8/icm-sdd",
+        "wavemate-bullet-ssdd/wmbcpm22",
+        "kpii/kii-ssdd",
+        "kpii/kpii-old",
+        "kpii/kprossdd",
+        "impactech-pt20/imp-pt20",
+        "multitech-mic540/mic504_1",
+        "amp2/beev10",
+        "ibm-3740/a8-2cpmf",
+        "ibm-3740/60kcpm22",
+        "ibm-3740/x4acpm22",
+        "ibm-3740/a8-2cpm2",
+        "ibm-3740/tarblcpm",
+        "sanyo-mbc1000/smbc1100",
+        "sanyo-mbc1000/smbc1000",
+        "ibm-8ds/seeqcpm",
+        "zorba-dsdd/zrbacpm2",
+        "dec_pro/decrbw96",
+        "dec_pro/decrbw86",
+        "dec_pro/drcpm86",
+        "alpha/fp1000fl",
+        "alpha/8801-ar",
+        "alpha/fp1000hd",
+        "alpha/8800cpm",
+        "kpiv/k483fdsd",
+        "kpiv/kaypro1",
+        "kpiv/copwrcpm",
+        "kpiv/k4836768",
+        "kpiv/k10urlod",
+        "kpiv/k10u-rld",
+        "kpiv/k10frlod",
+        "kpiv/k10hload",
+        "morsddd/md2prgmr"
+      ],
+      "00LOAD.COM": [
+        "televideo-802/tpc-1",
+        "televideo-802/ts-803",
+        "televideo-802/802-cpm",
+        "magic-cpm224/magic-s",
+        "sanyo-mbc1200/smbc1200",
+        "xerox820ii-ssdd/5sys-ii",
+        "alspa-acidos/61kcpm3b",
+        "ncr-dmv-cpm80/dm5-cpm",
+        "heassdd8/icm-sdd",
+        "wavemate-bullet-ssdd/wmbcpm22",
+        "kpii/kii-ssdd",
+        "kpii/kpii-old",
+        "kpii/kprossdd",
+        "impactech-pt20/imp-pt20",
+        "multitech-mic540/mic504_1",
+        "amp2/beev10",
+        "amp2/beev13",
+        "ibm-3740/ccs-cpm",
+        "ibm-3740/a8-2cpm1",
+        "ibm-3740/a8-2cpmf",
+        "ibm-3740/psy48k20",
+        "ibm-3740/60kcpm22",
+        "ibm-3740/x4acpm22",
+        "ibm-3740/a8-2cpm2",
+        "ibm-3740/dltadcpm",
+        "ibm-3740/psy48k14",
+        "ibm-3740/tarblcpm",
+        "sanyo-mbc1000/smbc1100",
+        "sanyo-mbc1000/smbc1000",
+        "ibm-8ds/seeqcpm",
+        "zorba-dsdd/zrbacpm2",
+        "dec_pro/decrbw96",
+        "dec_pro/decrbw86",
+        "dec_pro/drcpm86",
+        "alpha/fp1000fl",
+        "alpha/8801-ar",
+        "alpha/fp1000hd",
+        "alpha/8800cpm",
+        "kpiv/k483fdsd",
+        "kpiv/kaypro1",
+        "kpiv/copwrcpm",
+        "kpiv/k4836768",
+        "kpiv/k10urlod",
+        "kpiv/k10u-rld",
+        "kpiv/k10hload",
+        "morsddd/md2prgmr"
+      ],
+      "00STAT.COM": [
+        "televideo-802/tpc-1",
+        "televideo-802/ts-803",
+        "televideo-802/802-cpm",
+        "magic-cpm224/magic-s",
+        "xerox820ii-ssdd/5sys-ii",
+        "alspa-acidos/61kcpm3b",
+        "HP25/100-ws",
+        "HP25/100-visi",
+        "HP25/100-sys",
+        "bw14/bondwl02",
+        "ncr-dmv-cpm80/dm5-cpm",
+        "heassdd8/icm-sdd",
+        "wavemate-bullet-ssdd/wmbcpm22",
+        "kpii/kii-ssdd",
+        "kpii/kpii-old",
+        "kpii/kprossdd",
+        "amp2/beev10",
+        "amp2/beev13",
+        "ibm-3740/ccs-cpm",
+        "ibm-3740/a8-2cpmf",
+        "ibm-3740/psy48k20",
+        "ibm-3740/60kcpm22",
+        "ibm-3740/x4acpm22",
+        "ibm-3740/a8-2cpm2",
+        "ibm-3740/dltadcpm",
+        "ibm-3740/tarblcpm",
+        "ibm-8ds/seeqcpm",
+        "zorba-dsdd/zrbacpm2",
+        "alpha/fp1000fl",
+        "alpha/8801-ar",
+        "alpha/fp1000hd",
+        "alpha/8800cpm",
+        "kpiv/k483fdsd",
+        "kpiv/kaypro1",
+        "kpiv/copwrcpm",
+        "kpiv/k4836768",
+        "kpiv/k10urlod",
+        "kpiv/k10u-rld",
+        "kpiv/k10frlod",
+        "kpiv/k10hload",
+        "morsddd/momd216",
+        "morsddd/momd2r21",
+        "morsddd/momd2r1x",
+        "morsddd/momd2r13"
+      ],
+      "00DUMP.ASM": [
+        "televideo-802/ts-803",
+        "televideo-802/802-cpm",
+        "magic-cpm224/magic-s",
+        "heassdd8/icm-sdd",
+        "kpii/kii-ssdd",
+        "kpii/kpii-old",
+        "ibm-3740/ccs-cpm",
+        "ibm-3740/a8-2cpmf",
+        "ibm-3740/psy48k20",
+        "ibm-3740/dltadcpm",
+        "ibm-3740/tarblcpm",
+        "ibm-8ds/seeqcpm",
+        "alpha/fp1000fl",
+        "alpha/8801-ar",
+        "alpha/fp1000hd",
+        "alpha/8800cpm",
+        "kpiv/k483fdsd",
+        "kpiv/copwrcpm",
+        "kpiv/k4836768",
+        "kpiv/k10urlod",
+        "kpiv/k10u-rld",
+        "kpiv/k10hload",
+        "morsddd/md2prgmr"
+      ],
+      "00BIOS.ASM": [
+        "televideo-802/802-cpm",
+        "magic-cpm224/magic-s",
+        "impactech-pt20/imp-pt20",
+        "ibm-3740/ccs-cpm",
+        "ibm-8ds/seeqcpm"
+      ],
+      "00CBIOS.ASM": [
+        "televideo-802/802-cpm",
+        "ibm-3740/ccs-cpm",
+        "ibm-3740/psy48k20",
+        "ibm-8ds/seeqcpm"
+      ],
+      "00MOVCPM.COM": [
+        "magic-cpm224/magic-s",
+        "zorba-dsdd/zrbacpm2"
+      ],
+      "00D.COM": [
+        "bw14/bondwl02",
+        "altdsdd/a5-5mpm2",
+        "amp2/beev13",
+        "ibm-3740/unk64k22"
+      ],
+      "00SUBMIT.COM": [
+        "televideo-802/tpc-1",
+        "televideo-802/ts-803",
+        "televideo-802/802-cpm",
+        "compupro-ssdd-256/sol20-3",
+        "magic-cpm224/magic-s",
+        "sanyo-mbc1200/smbc1200",
+        "alspa-acidos/61kcpm3b",
+        "HP25/100-ws",
+        "HP25/100-visi",
+        "HP25/100-sys",
+        "bw14/bondwl02",
+        "wavemate-bullet-ssdd/wmbcpm22",
+        "impactech-pt20/imp-pt20",
+        "multitech-mic540/mic504_1",
+        "amp2/beev10",
+        "ibm-3740/ccs-cpm",
+        "ibm-3740/psy48k20",
+        "ibm-3740/a8-2cpm2",
+        "ibm-3740/dltadcpm",
+        "ibm-3740/tarblcpm",
+        "sanyo-mbc1000/smbc1100",
+        "sanyo-mbc1000/smbc1000",
+        "ibm-8ds/seeqcpm",
+        "alpha/fp1000fl",
+        "alpha/8801-ar",
+        "alpha/fp1000hd",
+        "alpha/8800cpm",
+        "morsddd/momd216",
+        "morsddd/momd2r21",
+        "morsddd/momd2r1x",
+        "morsddd/momd2r13"
+      ]
+    }
+  }
+]

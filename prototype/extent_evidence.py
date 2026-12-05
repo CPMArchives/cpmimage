@@ -4,7 +4,7 @@
 def extent_gaps(data, geometry):
     # Other directory dialects require their own interpretation.
     g=geometry
-    if g.get('os_flags')!=1 or g.get('boot_geometry'):return []
+    if g.get('os_flags') not in (1,7) or g.get('boot_geometry'):return []
     size,spt=g['sector_size'],g['sectors_per_track']
     table=g.get('skew_table') or []
     if not table:
@@ -21,6 +21,7 @@ def extent_gaps(data, geometry):
     files={};factor=g['extent_factor'];findings=[]
     for off in range(0,g['directory_entries']*32,32):
         e=directory[off:off+32]
+        if g['os_flags']==7 and (e[0] in (0x20,0x21) or 16<=e[0]<=31):continue
         if e[0]>31:continue
         name=bytes([e[0]])+bytes(v&127 for v in e[1:12])
         extent=e[12]+32*e[14]

@@ -13,18 +13,18 @@ are unchanged. Result: 367 active standalone definitions. The live file and
 tracked mirror are byte-identical. An original-byte backup is saved beside the
 live file; its name and hashes are in master-sync.json.
 
-The curated Workbench file fixtures/diskdefs remains a smaller catalogue: 173
-standalone definitions plus the application's amstrad built-in give 174 app
-entries. Eight formerly research-only definitions have now qualified historical disks.
+The curated Workbench file fixtures/diskdefs remains a smaller catalogue: 175
+standalone definitions plus the application's amstrad built-in give 176 app
+entries. Ten formerly research-only definitions have now qualified historical disks.
 The remaining additional master entries retain their research status. A merge is not an image-verification test. Consult the master
 before inventing more format definitions and extract relevant candidates for
 qualification; do not discard or replace the master's additional source records.
 
-168 collection disk associations across 57 format folders are recorded with
+173 collection disk associations across 59 format folders are recorded with
 archive headings, descriptions, ROM/board variants, original TD0 hashes, and
 stored verification references when available. This includes 32 older collection
-disks outside the 250-disk batch; it does not change that batch's 136 verified /
-114 unresolved accounting. A missing per-folder proof is explicitly recorded.
+disks outside the 250-disk batch; it does not change that batch's 141 verified /
+109 unresolved accounting. A missing per-folder proof is explicitly recorded.
 kpiv has 12 associated disk sets, including Kaypro model/ROM and expansion-board
 descriptions. These are not claimed to be 12 distinct hardware models.
 

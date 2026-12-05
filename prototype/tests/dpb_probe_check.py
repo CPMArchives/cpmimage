@@ -15,6 +15,22 @@ def table(spt=32,exm=1,dsm=155):
 
 
 class ParameterEvidenceCheck(unittest.TestCase):
+    def test_dph_can_prove_a_non_scalar_translation(self):
+        from dpb_probe import translation_evidence
+        data=bytearray(2048);data[512:527]=table()
+        order=[0,2,1,3,5,4,6,8,7,9,11,10,12,14,13,15]
+        data[400:432]=bytes(slot*2+part+1 for slot in order for part in (0,1))
+        data[256:272]=struct.pack('<8H',0xD000+400,0,0,0,0xF000,0xD000+512,0xF100,0xF200)
+        row=parameter_tables(data,80,16,256)[0]
+        links=translation_evidence(data,row,256)
+        self.assertEqual({tuple(v['skew_table']) for v in links},{tuple(order)})
+        self.assertTrue(all(v['skew'] is None for v in links))
+        choices,_=variants([dict(row,translation_evidence=links)])
+        self.assertEqual(len(choices),1)
+        self.assertIn('skewtab '+','.join(map(str,order)),choices[0]['definition'])
+        data[256:272]=bytes(16)
+        self.assertFalse(translation_evidence(data,row,256))
+
     def test_short_checksum_vector_does_not_hide_matching_disk_parameters(self):
         p=struct.pack('<HBBBHHBBHH',40,4,15,1,191,127,0xC0,0,16,3)
         rows=parameter_tables(p,80,10,512)

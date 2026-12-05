@@ -51,5 +51,7 @@
   "22disk-tec1": ["Techron TEF 10", "", "CP/M-compatible"],
   "22disk-tel5": ["TeleVideo 1603", "", "CP/M-compatible"],
   "avatar-tc1": ["3R Computers", "AVATAR TC1", "CP/M 2.2"],
-  "sdsystems-sbc300-cpm3": ["SD Systems", "SBC-300 / VF-II", "CP/M 3"]
+  "sdsystems-sbc300-cpm3": ["SD Systems", "SBC-300 / VF-II", "CP/M 3"],
+  "22disk-sie2": ["Siemens / Molecular", "PG-675 / Series 9", "CP/M 2.2"],
+  "22disk-oli6": ["Olivetti / Lobo", "ETV 112 / Max-80", "CP/M-compatible"]
 }

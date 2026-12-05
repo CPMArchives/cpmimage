@@ -8,6 +8,78 @@ class RecoveryError(ValueError):
 
 
 def plan(tracks, geometry):
+    """Recover covered bytes; a missing track is never evidence of zeroes."""
+    heads=sorted({t['head'] for t in tracks})
+    if heads==[0]:return _single_head_plan(tracks,geometry)
+    if heads!=[0,1] or geometry['tracks']%2:
+        raise RecoveryError('Recovery requires an established one- or two-head layout.')
+    count=geometry['tracks']//2;spt=geometry['sectors_per_track'];size=geometry['sector_size']
+    by_address={(t['cylinder'],t['head']):t for t in tracks}
+    if len(by_address)!=len(tracks) or any(c<0 for c,h in by_address):
+        raise RecoveryError('Recovery requires unique physical track addresses.')
+    extras=[t for t in tracks if t['cylinder']>=count]
+    nominal=[t for t in tracks if t['cylinder']<count];labels={}
+    for head in heads:
+        observed={s.get('recorded_head',head) for t in nominal if t['head']==head for s in t['sectors']
+                  if s.get('identified',True) and s.get('payload_healthy',s['healthy'])
+                  and s.get('recorded_cylinder',t['cylinder'])==t['cylinder']}
+        if len(observed)!=1:raise RecoveryError('Recorded head labels are inconsistent.')
+        labels[head]=next(iter(observed))
+    by_address={(t['cylinder'],t['head']):dict(t,sectors=[dict(s,healthy=
+        s.get('payload_healthy',s['healthy']) and s.get('identified',True)
+        and s.get('recorded_cylinder',t['cylinder'])==t['cylinder']
+        and s.get('recorded_head',t['head'])==labels[t['head']]) for s in t['sectors']]) for t in nominal}
+    nominal=list(by_address.values())
+    conventions=[]
+    for head in heads:
+        observed={tuple(sorted(s['id'] for s in t['sectors'])) for t in nominal if t['head']==head
+                  and len(t['sectors'])==spt and all(s['healthy'] and s['size']==size for s in t['sectors'])}
+        if len(observed)!=1:raise RecoveryError('Each physical head needs one unambiguous healthy sector-ID convention.')
+        conventions.append(next(iter(observed)))
+    if any(ids!=tuple(range(ids[0],ids[0]+spt)) for ids in conventions):
+        raise RecoveryError('Recovery requires contiguous recorded sector IDs on each head.')
+    if labels[0]==labels[1] and set(conventions[0])&set(conventions[1]):
+        raise RecoveryError('Shared recorded head labels require disjoint sector-ID ranges.')
+    extra_report=[]
+    all_ids=set(conventions[0])|set(conventions[1])
+    for t in extras:
+        rows=t['sectors']
+        if (len(extras)>8 or not count<=t['cylinder']<count+4 or not 1<=len(rows)<=2
+                or any(s.get('identified',True) or not s.get('payload_healthy',False)
+                       or s['id'] in all_ids or s.get('recorded_cylinder')!=count-1
+                       or s.get('recorded_head') not in labels.values() for s in rows)):
+            raise RecoveryError('Trailing observations do not establish an unaddressed scan tail.')
+        extra_report.append(dict(cylinder=t['cylinder'],head=t['head'],records=len(rows),
+                                 reason='Unaddressed terminal scan samples; original records retained'))
+    accepted=[]
+    for order,addresses in (('alternating',[(c,h) for c in range(count) for h in heads]),
+                            ('side_major',[(c,h) for h in heads for c in range(count)])):
+        mapped=[dict(cylinder=i,head=0,sectors=[dict(s,id=s['id']-conventions[a[1]][0])
+                    for s in by_address.get(a,{}).get('sectors',[])])
+                for i,a in enumerate(addresses)]
+        try:recovery=_single_head_plan(mapped,geometry,allow_complete=bool(extra_report))
+        except (RecoveryError,UnicodeError):continue
+        def physical(a):
+            c,h=addresses[a[0]]
+            return [c,h,a[2]+conventions[h][0]]
+        report=recovery['report']
+        for key in ('missing_sectors','identical_duplicates','boot_missing_sectors'):
+            report[key]=[physical(a) for a in report[key]]
+        for item in report['blocked_files']:
+            item['unavailable_sectors']=[physical(a) for a in item['unavailable_sectors']]
+        for item in report['excluded_records']:item['address']=physical(item['address'])
+        report.update(order=order,physical_heads=2,
+                      head_labels={str(h):labels[h] for h in heads},excluded_tracks=extra_report,
+                      address_convention='Physical heads retain their stable recorded head labels and sector-ID ranges.',
+                      sector_ids=list(conventions[0]),sector_ids_by_head={str(h):list(conventions[h]) for h in heads},
+                      missing_physical_tracks=[list(a) for a in addresses if a not in by_address])
+        accepted.append(recovery)
+    if len(accepted)!=1:
+        raise RecoveryError('The damaged capture does not establish one unique logical side order.')
+    return accepted[0]
+
+
+def _single_head_plan(tracks, geometry, *, allow_complete=False):
     """Require one complete, unambiguous single-head sector-ID convention.
 
     Only classic CP/M allocation is covered initially. The private probe uses
@@ -15,8 +87,8 @@ def plan(tracks, geometry):
     bytes. File data and boot exports must pass the independent coverage map.
     """
     g=geometry
-    if g.get('offset') or g.get('boot_geometry') or g.get('os_flags')!=1:
-        raise RecoveryError('Recovery currently requires a CP/M 2.2 single-head layout without an offset.')
+    if g.get('offset') or g.get('boot_geometry') or g.get('os_flags') not in (1,7):
+        raise RecoveryError('Recovery requires a classic CP/M or CP/M Plus layout without an offset.')
     size,spt,count=g['sector_size'],g['sectors_per_track'],g['tracks']
     block,dirs,boot,factor=g['block_size'],g['directory_entries'],g['boot_sectors'],g['extent_factor']
     if not (128<=size<=8192 and size&(size-1)==0 and 1<=spt<=256 and 1<=count<=256 and
@@ -74,7 +146,7 @@ def plan(tracks, geometry):
             else:missing.append(list(address))
     for a,rows in observed.items():
         if a[2] not in ids:excluded.append(dict(address=list(a),records=len(rows)))
-    if not missing and not duplicates and not excluded and not extra_report:
+    if not missing and not duplicates and not excluded and not extra_report and not allow_complete:
         raise RecoveryError('This capture does not require sparse recovery.')
     table=g.get('skew_table')
     if not table:
@@ -97,6 +169,7 @@ def plan(tracks, geometry):
     for off in range(0,len(raw_directory),32):
         e=raw_directory[off:off+32]
         if e[0]==229:continue
+        if g['os_flags']==7 and (e[0] in (0x20,0x21) or 16<=e[0]<=31):continue
         if e[0]>31 or e[15]>128 or e[12]>31 or e[14]>63:
             raise RecoveryError('Unsupported or invalid directory record.')
         stem=bytes(v&127 for v in e[1:9]).decode('ascii').rstrip()

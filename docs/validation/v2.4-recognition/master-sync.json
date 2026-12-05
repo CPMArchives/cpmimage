@@ -1,16 +1,13 @@
 {
   "date": "2026-12-05",
   "master_entries": 367,
-  "curated_entries": 173,
-  "added": [
-    "avatar-tc1",
-    "sdsystems-sbc300-cpm3"
-  ],
+  "curated_entries": 175,
+  "added": [],
   "corrected": [],
-  "associated_disks": 168,
-  "formats_with_associations": 57,
+  "associated_disks": 173,
+  "formats_with_associations": 59,
   "unindexed_association_formats": [],
-  "source_before_sha256": "02e461328cfe0befe23c2ab3cf3471ac71e7b0ae492e0a5d88331f99ecc0479c",
-  "master_sha256": "2110101cfb9e5f470b6a38a0a6e42e02ae0018f1da8dba3206868144d0d98aae",
-  "backup": "/Users/nathanael/Downloads/cpm disks/_SUPPORT/diskdefs-master.backup-20261205-112909-02e46132"
+  "source_before_sha256": "0c69253b02651b7b63a7d0974b98576269e16f57e49e4c6454d10cd3b81e6573",
+  "master_sha256": "845e8f643bc146e7cff2cc2cffa0b12aff851105472059b07ed90a56130f823c",
+  "backup": "/Users/nathanael/Downloads/cpm disks/_SUPPORT/diskdefs-master.backup-20261205-123736-0c69253b"
 }
