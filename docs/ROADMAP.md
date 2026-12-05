@@ -284,10 +284,11 @@ Review every UI for consistent, discoverable keyboard access. Consider single-ke
 
 **Remaining feature/acceptance checklist:**
 - [x] Reviewed complemented-data interpretation: visible explicit editor control, versioned persistence, clear transform ordering, private validation, qualified inverse writes and preservation checks. Reject unsupported output paths rather than silently dropping a transform.
-- [ ] Run regression checks for the implemented comparison, filesystem/physical inspectors, investigation and format-editor interfaces; fix release-blocking defects only. Remaining enhancements move to v2.4.1.
+- [x] Run regression checks for the implemented comparison, filesystem/physical inspectors, investigation and format-editor interfaces; fix release-blocking defects only. Remaining enhancements move to v2.4.1.
 - [x] Defer the comprehensive keyboard/focus/accessibility audit and nonblocking interface enhancements to v2.4.1 (user-approved December 5).
-- [ ] Run the combined feature, Save/Discard/reopen/source-preservation and negative-case qualification on all five release targets; older subset results do not qualify the combined candidate.
-- [ ] Reconcile Help, roadmap and release notes; integrate the reviewed candidate and assemble five packages, corresponding source, notices and checksums. Tagging/publication remains a final explicit action.
+- [x] Run the combined feature, Save/Discard/reopen/source-preservation and negative-case qualification on all five release targets; older subset results do not qualify the combined candidate.
+- [x] Reconcile Help, roadmap and release notes; prepare five qualified packages, matching corresponding source, notices and checksums. See [final qualification](validation/v2.4-release/final/README.md).
+- [ ] Merge the reviewed candidate, tag and publish after final review; these remain separate explicit actions.
 
 
 **General side-order detection and safe format changes (December 4):** Replace the Ampro-specific inference shortcut with complete uniform two-sided IMD/strict TD0 order trials. Test alternating and side-major order using populated directories and clean structural checks; refuse empty-only or ambiguous evidence and retain explicit-profile precedence. Bondwell and Ampro supply opposing real-layout fixtures, file-byte oracles and preservation tests. Existing-document format changes now validate private working bytes first, warn modally on incompatibility and preserve filename, selected format, directory and unsaved edits; cancellation also preserves them. See [qualification](validation/v2.4-side-order/README.md) and [the Maslin recommendations assessment](design/MASLIN_RECOMMENDATIONS_REVIEW.md). Automatic RAW reordering still requires a separate geometry-hypothesis design; this does not adopt the entire proposed feature list as release gates.

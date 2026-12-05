@@ -2,7 +2,7 @@
 
 ## Release status
 
-Feature-frozen candidate; combined five-platform qualification and release-artifact review are in progress. This document does not announce publication.
+Feature-frozen 2.4.0 candidate qualified on all five targets; release files are prepared for final review. No release tag or public release has been created. See [qualification records](validation/v2.4-release/final/README.md).
 
 ## Workbench interfaces
 
@@ -31,4 +31,4 @@ Nonblocking interface refinements and the comprehensive keyboard/accessibility a
 
 ## Qualification and packaging
 
-The release candidate must pass the combined application/backend, Save/Discard/reopen/source-preservation, negative-case and packaged-runtime checks on macOS ARM64, Windows ARM64/x86-64 and Linux ARM64/x86-64. Existing historical-subset results do not establish qualification of the combined candidate. x86-64 guest checks use emulation rather than native x86-64 hardware. Matching corresponding source, third-party notices, portable packages and checksums are required before publication.
+The release candidate passed the combined application/backend, Save/Discard/reopen/source-preservation, negative-case and packaged-runtime checks on macOS ARM64, Windows ARM64/x86-64 and Linux ARM64/x86-64. Existing historical-subset results do not establish qualification of the combined candidate. x86-64 guest checks use emulation rather than native x86-64 hardware. Matching corresponding source, third-party notices, portable packages and verified checksums accompany the prepared downloads. Publication remains a separate action.
