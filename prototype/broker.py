@@ -751,7 +751,7 @@ def main():
 
     def _source_parameter_evidence(source,data,container,directory):
         from capture_extent import complete_uniform_region,empty_terminal_region,mixed_boot_shape
-        from dpb_probe import parameter_tables,raw_parameter_tables
+        from dpb_probe import parameter_tables,raw_parameter_tables,with_offset_views
         linked=linked_raw_capture(source,data,directory) if container=='raw' else linked_imd_capture(source,data,directory) if container=='imd' else None
         if container=='raw' and not linked:return raw_parameter_tables(data)
         if container not in ('raw','td0','imd'):return []
@@ -759,11 +759,13 @@ def main():
         region=bounded_capture_extent(source,data,container,directory) or complete_uniform_region(tracks) or empty_terminal_region(tracks)
         if region:
             rows=region['recorded'];payload=b''.join(t['payload'] for t in sorted(rows,key=lambda t:(t['cylinder'],t['head'])))
-            return parameter_tables(payload,len(rows),len(rows[0]['ids']),rows[0]['size'])
+            return with_offset_views(parameter_tables(payload,len(rows),len(rows[0]['ids']),rows[0]['size']),rows)
         mixed=mixed_boot_shape(tracks)
         if mixed:
-            rows=mixed.get('filtered_tracks',tracks);payload=b''.join(r['payload'] for t in sorted(rows,key=lambda t:(t['cylinder'],t['head'])) for r in sorted(t['sectors'],key=lambda r:r['id']))
-            return parameter_tables(payload,*mixed['shape'])
+            rows=mixed.get('filtered_tracks',tracks)
+            fragments=[dict(cylinder=t['cylinder'],head=t['head'],payload=b''.join(r['payload'] for r in sorted(t['sectors'],key=lambda r:r['id']))) for t in sorted(rows,key=lambda t:(t['cylinder'],t['head']))]
+            payload=b''.join(t['payload'] for t in fragments)
+            return with_offset_views(parameter_tables(payload,*mixed['shape']),fragments)
         return []
 
     parameter_evidence_cache={}
@@ -783,9 +785,18 @@ def main():
         if container not in ('td0','imd','raw'):return None
         linked=(linked_raw_capture(source,data,directory) if container=='raw' else
                 linked_imd_capture(source,data,directory) if container=='imd' else None)
-        if container=='raw' and not linked:return None
+        raw_byte_units=container=='raw' and not linked
         from capture_recovery import plan,RecoveryError
-        tracks=linked['tracks'] if linked else recovery_tracks(data,container,directory)
+        if raw_byte_units:
+            from dpb_probe import agreeing_boot_parameters
+            if geometry.get('offset') or geometry.get('boot_geometry'):return None
+            size,spt,count=(geometry[k] for k in ('sector_size','sectors_per_track','tracks'))
+            if count>256 or len(data)!=count*spt*size or len(data)>16*1024*1024:return None
+            if not agreeing_boot_parameters(geometry,source_parameter_evidence(source,data,container,directory)):return None
+            # These are filesystem byte units, not invented physical observations.
+            tracks=[dict(cylinder=c,head=0,sectors=[dict(id=s,size=size,healthy=True,
+                payload=data[(c*spt+s)*size:(c*spt+s+1)*size]) for s in range(spt)]) for c in range(count)]
+        else:tracks=linked['tracks'] if linked else recovery_tracks(data,container,directory)
         try:recovery=plan(tracks,geometry)
         except (RecoveryError,UnicodeError):
             from dpb_probe import agreeing_boot_parameters
@@ -793,7 +804,13 @@ def main():
             if not agreement:return None
             try:recovery=plan(tracks,geometry,directory_findings=True)
             except (RecoveryError,UnicodeError):return None
+            agreement=agreeing_boot_parameters(geometry,source_parameter_evidence(source,data,container,directory),order=recovery['report'].get('order'))
+            if not agreement:return None
             recovery['report']['recorded_parameter_evidence']=agreement
+        if raw_byte_units:
+            recovery['report'].pop('sector_ids',None)
+            recovery['report'].update(physical_geometry_confirmed=False,
+                byte_unit_notice='RAW byte ranges use the selected filesystem geometry. Physical sector IDs and capture-error status are not available.')
         if not any(recovery['exports'].values()):return None
         raw=directory/'candidate.raw';raw.write_bytes(recovery['probe'])
         checked=adapter().request(dict(v=1,id=rid,op='list',image=str(raw),format=fmt,container='raw'),defs_override=definition)
@@ -810,8 +827,10 @@ def main():
         report=recovery['report']
         if linked:report['linked_capture']={key:value for key,value in linked.items() if key!='tracks'}
         blocked=len(report['blocked_files']);notice=(f"Read-only recovery: {len(recovery['exports'])} intact files; {blocked} files withheld. "
-            +('Boot tracks fully recorded.' if report['boot_complete'] else 'Boot export blocked: reserved bytes unavailable.')
-            +' Unavailable sectors and allocation findings remain reported; original capture unchanged. This is not a complete disk image.')
+            +('Reserved boot bytes are present and exportable.' if report['boot_complete'] else 'Boot export blocked: reserved bytes unavailable.')
+            +(' Unresolved directory records are retained in the original.' if report.get('withheld_directory_records') else ' Unavailable sectors remain unavailable.')
+            +' Original capture unchanged; this file view is read-only.')
+        if raw_byte_units:notice+=' RAW does not record physical sector IDs or capture-error flags.'
         if linked:notice+=' RAW sector mapping verified against '+Path(linked['path']).name+'.'
         listing['entries']=[row for row in listing['entries'] if row['name'] in recovery['exports']]
         hashes={name:hashlib.sha256(payload).hexdigest() for name,payload in recovery['exports'].items()}
@@ -1228,6 +1247,8 @@ def main():
                 tested+=1
                 if extent:
                     viewed=evaluate_scoped_view(source,data,container,fmt,definition,geometry,directory,rid,extent=extent)
+                    if not viewed and candidate.get('table'):
+                        viewed=evaluate_recovery(source,data,container,fmt,definition,geometry,directory,rid)
                     if not viewed:continue
                     evaluation,listing,mapping=viewed
                 elif mixed:
@@ -1242,7 +1263,7 @@ def main():
                 geometry=describe(fmt,definition,directory)
                 entries=listing['entries']
                 recovery=evaluation['layout'].get('source_view',{})
-                if recovery.get('blocked_files') or recovery.get('boot_complete') is False:continue
+                if (recovery.get('blocked_files') and not recovery.get('recorded_parameter_evidence')) or recovery.get('boot_complete') is False:continue
                 short=(candidate.get('table') or {}).get('source_extent',{})
                 missing=evaluation['layout'].get('missing_bytes',0)
                 qualified_short=(container=='raw' and missing and short.get('missing_bytes')==missing
@@ -1275,6 +1296,11 @@ def main():
                     comments+='# Parameter bytes constrain allocation and extent packing; sector translation is checked separately.\n'
                     translation_links=candidate['table'].get('translation_evidence',[])
                     if translation_links:comments+='# DPH pointers link the recorded DPB to XLT bytes; corroborated sector translations: '+'; '.join(','.join(map(str,order)) for order in sorted({tuple(row.get('skew_table',[])) for row in translation_links}))+'.\n'
+                    extensions={tuple(sorted(row['deblocking_extension'].items())) for row in translation_links if row.get('deblocking_extension')}
+                    for values in sorted(extensions)[:4]:
+                        ext=dict(values)
+                        comments+=f"# Recorded deblocking extension: {ext['sector_bytes']} bytes/sector, size code {ext['size_code']}, final sector ID {ext['last_sector_id']}, controller gap 0x{ext['gap']:02X}.\n"
+                    if extensions:comments+='# Controller fields are recorded evidence; no LibDsk preset or format-gap value is inferred.\n'
                 if extent:
                     comments+='# Filesystem search uses a complete recorded region; all original records are retained.\n'
                     if extent['excluded_tracks']:comments+='# Trailing unaddressed scan tracks excluded only from this filesystem view: '+str(len(extent['excluded_tracks']))+'.\n'
@@ -1965,7 +1991,8 @@ def main():
                             consistency, count = consistency_evidence(directory / 'candidate.raw', fmt, evaluation.get('effective_definition',definition), directory)
                         evaluation['consistency'] = dict(status=consistency, findings=count)
                         from dpb_probe import parameter_conflicts
-                        conflicts=parameter_conflicts(geometry,recorded_tables)
+                        order=evaluation['layout'].get('source_view',{}).get('order') or evaluation['layout'].get('side_order')
+                        conflicts=parameter_conflicts(geometry,recorded_tables,order=order)
                         if conflicts:evaluation['recorded_parameter_conflicts']=conflicts
                         quality = {'clean': 0, 'not checked': 1, 'findings': 2}.get(consistency, 3)
                         evaluation['rank'].extend((quality, count))
@@ -1992,6 +2019,7 @@ def main():
                                and not row['evaluation']['layout'].get('missing_bytes')
                                and not row['evaluation']['layout'].get('source_view',{}).get('blocked_files')
                                and row['evaluation']['layout'].get('source_view',{}).get('boot_complete') is not False
+                               and row['evaluation']['layout'].get('source_view',{}).get('directory_completeness_confirmed') is not False
                                and not row['evaluation'].get('recorded_parameter_conflicts') for row in candidates)
                     recorded_recovery=any(row['evaluation']['directory']['entries'] and
                         row['evaluation']['layout'].get('source_view',{}).get('recorded_parameter_evidence') for row in candidates)
@@ -2007,7 +2035,11 @@ def main():
                 from dpb_probe import parameter_conflicts
                 for row in proposed:
                     if not row.get('evaluation'):continue
-                    conflicts=parameter_conflicts(row['geometry'],recorded_tables)
+                    if row['evaluation']['layout'].get('source_view',{}).get('directory_completeness_confirmed') is False:
+                        row['support']='partial_recovery'
+                        row['evidence']+=' · unresolved directory records retained; read-only recovery'
+                    layout=row['evaluation']['layout'];order=layout.get('source_view',{}).get('order') or layout.get('side_order')
+                    conflicts=parameter_conflicts(row['geometry'],recorded_tables,order=order)
                     if conflicts:
                         row['evaluation']['recorded_parameter_conflicts']=conflicts
                         row['support']='conflicting_evidence'
@@ -2713,7 +2745,8 @@ def main():
                     except ValueError as error: raise backend.Failure('raw_layout',str(error)) from error
                 preflight,opened_listing,_=evaluate_candidate(source,data,container,fmt,definition,geometry,directory,rid,raw_layout=raw_hypothesis)
                 from dpb_probe import parameter_conflicts
-                conflicts=parameter_conflicts(geometry,source_parameter_evidence(source,data,container,directory))
+                order=preflight['layout'].get('source_view',{}).get('order') or preflight['layout'].get('side_order')
+                conflicts=parameter_conflicts(geometry,source_parameter_evidence(source,data,container,directory),order=order)
                 if conflicts:
                     effective=preflight.get('effective_definition',definition)
                     effective_geometry=preflight.get('effective_geometry',geometry)

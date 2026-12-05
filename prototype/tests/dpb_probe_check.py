@@ -5,7 +5,7 @@ import sys
 import unittest
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from dpb_probe import parameter_tables,raw_parameter_tables,variants,parameter_conflicts,agreeing_boot_parameters
+from dpb_probe import parameter_tables,raw_parameter_tables,variants,parameter_conflicts,agreeing_boot_parameters,with_offset_views
 from capture_extent_check import ExtentBrokerCheck
 import catalogue_check
 
@@ -15,6 +15,21 @@ def table(spt=32,exm=1,dsm=155):
 
 
 class ParameterEvidenceCheck(unittest.TestCase):
+    def test_boot_table_authority_uses_the_selected_track_order(self):
+        tracks=[dict(cylinder=c,head=h,payload=bytes(4096)) for c in range(2) for h in range(2)]
+        p=dict(reserved_tracks=2,logical_records_per_track=32,max_block=7,block_size=1024,directory_entries=64,extent_mask=0)
+        tables=with_offset_views([dict(parameters=p,offsets=[8292])],tracks)
+        self.assertEqual(tables[0]['offsets_by_order'],dict(alternating=[8292],side_major=[4196]))
+        g=dict(tracks=4,sectors_per_track=32,sector_size=128,block_size=1024,directory_entries=64,boot_sectors=64,extent_factor=1)
+        self.assertFalse(agreeing_boot_parameters(g,tables,order='alternating'))
+        self.assertEqual(agreeing_boot_parameters(g,tables,order='side_major')[0]['offsets'],[4196])
+        changed=dict(g,directory_entries=32)
+        self.assertFalse(parameter_conflicts(changed,tables))
+        self.assertFalse(parameter_conflicts(changed,tables,order='alternating'))
+        self.assertTrue(parameter_conflicts(changed,tables,order='side_major'))
+        crossing=with_offset_views([dict(parameters=p,offsets=[8187])],tracks)
+        self.assertFalse(crossing[0]['offsets_by_order']['side_major'])
+
     def test_boot_parameter_conflicts_are_uncertainty_not_file_data_authority(self):
         g=dict(tracks=77,sectors_per_track=26,sector_size=128,block_size=1024,
                directory_entries=32,boot_sectors=52,extent_factor=1)
@@ -66,6 +81,31 @@ class ParameterEvidenceCheck(unittest.TestCase):
         self.assertIn('skewtab '+','.join(map(str,order)),choices[0]['definition'])
         data[256:272]=bytes(16)
         self.assertFalse(translation_evidence(data,row,256))
+
+    def test_deblocking_extension_links_a_physical_sector_translation(self):
+        from dpb_probe import translation_evidence
+        data=bytearray(b'\xe5'*2048)
+        data[311:326]=struct.pack('<HBBBHHBBHH',32,4,15,1,33,63,0x80,0,16,2)
+        data[326:336]=bytes((3,2,255,1,2,8,42,255,64,0))
+        data[500:508]=bytes((1,3,5,7,2,4,6,8))
+        data[256:272]=struct.pack('<8H',0xd000+500,0,0,0,0xf000,0xd000+311,0xf100,0xf200)
+        table=parameter_tables(data,19,8,512)[0];links=translation_evidence(data,table,512)
+        self.assertEqual({r['skew'] for r in links},{2});self.assertEqual(links[0]['translation_units'],'physical_sectors')
+        self.assertEqual(links[0]['deblocking_extension']['gap'],42)
+        choices,_=variants([dict(table,translation_evidence=links)]);self.assertEqual(len(choices),1)
+        for at in (256,266,326,327,328,330,331,500):
+            bad=bytearray(data);bad[at]^=1
+            with self.subTest(offset=at):self.assertFalse(translation_evidence(bad,table,512))
+
+    def test_competing_logical_and_physical_translation_evidence_stays_ambiguous(self):
+        from dpb_probe import translation_evidence
+        data=bytearray(b'\xe5'*2048);data[311:326]=struct.pack('<HBBBHHBBHH',40,4,15,1,194,191,0xe0,0,48,2)
+        data[326:336]=bytes((7,3,255,3,3,5,53,255,64,0))
+        logical_order=[0,2,1,3,4];data[500:540]=bytes(slot*8+part+1 for slot in logical_order for part in range(8))
+        data[256:272]=struct.pack('<8H',0xd000+500,0,0,0,0xf000,0xd000+311,0xf100,0xf200)
+        table=parameter_tables(data,80,5,1024)[0];links=translation_evidence(data,table,1024)
+        self.assertEqual({tuple(r['skew_table']) for r in links},{tuple(logical_order),(0,1,2,3,4)})
+        choices,_=variants([dict(table,translation_evidence=links)]);self.assertEqual(len(choices),2)
 
     def test_short_checksum_vector_does_not_hide_matching_disk_parameters(self):
         p=struct.pack('<HBBBHHBBHH',40,4,15,1,191,127,0xC0,0,16,3)

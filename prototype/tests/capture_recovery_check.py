@@ -11,6 +11,27 @@ from teledisk_check import td0_crc
 
 
 class DirectoryQuarantineCheck(unittest.TestCase):
+    def test_reference_details_are_bounded_without_losing_any_affected_owner(self):
+        from directory_recovery import quarantine
+        g=dict(tracks=20,sectors_per_track=2,sector_size=512,block_size=1024,directory_entries=32,boot_sectors=2,extent_factor=1,os_flags=1)
+        data=bytearray(b'\xe5'*1024)
+        for slot in range(16):
+            e=bytearray(32);e[1:12]=(f'F{slot:07d}'+'BIN').encode();e[15]=1;e[16]=2 if slot<15 else 3;data[slot*32:(slot+1)*32]=e
+        r=quarantine(data,g);self.assertEqual(len(r['blocked_files']),15)
+        self.assertEqual({f['name'] for f in r['blocked_files']},{'00'+f'F{i:07d}.BIN' for i in range(15)})
+        self.assertTrue(all(f['allocation_findings'][0]['reference_count']==15 and len(f['allocation_findings'][0]['references'])==4 for f in r['blocked_files']))
+
+    def test_unknown_nonallocating_record_is_retained_without_inventing_a_file(self):
+        from directory_recovery import quarantine
+        g=dict(tracks=8,sectors_per_track=2,sector_size=512,block_size=1024,
+               directory_entries=16,boot_sectors=2,extent_factor=1,os_flags=1)
+        data=bytearray(b'\xe5'*512);entry=bytearray(32);entry[1:12]=b'INTACT  BIN';entry[15]=1;entry[16]=2;data[:32]=entry
+        metadata=bytearray(32);metadata[0]=0x92;metadata[1:12]=b'VOLUME X   ';data[32:64]=metadata;before=bytes(data)
+        r=quarantine(data,g);self.assertFalse(r['blocked_files']);self.assertEqual(r['directory'][:32],before[:32])
+        self.assertEqual(r['directory'][32:64],b'\xe5'*32);self.assertEqual(bytes.fromhex(r['withheld_directory_records'][0]['record']),metadata);self.assertEqual(data,before)
+        data[48]=2
+        with self.assertRaises(ValueError):quarantine(data,g)
+
     def test_all_shared_owners_are_withheld_and_original_records_are_retained(self):
         from directory_recovery import quarantine
         g=dict(tracks=8,sectors_per_track=2,sector_size=512,block_size=1024,
@@ -98,6 +119,60 @@ class CaptureRecoveryCheck(unittest.TestCase):
     setUp=catalogue_check.CatalogueCheck.setUp
     tearDown=catalogue_check.CatalogueCheck.tearDown
     request=catalogue_check.CatalogueCheck.request
+
+    def test_unlinked_raw_recovery_reports_byte_units_without_physical_claims(self):
+        defs=self.directory/'raw.defs';defs.write_text(catalogue_check.CUSTOM);self.assertTrue(self.request('catalogue',path=str(defs))['ok'])
+        baseline=self.request('open',image=str(self.image),format='custom-3740',container='raw')['result'];expected=self.directory/'expected'
+        self.assertTrue(self.request('export',session=baseline['session'],name='00BINARY.BIN',destination=str(expected))['ok'])
+        raw=bytearray(self.image.read_bytes());empty=next(i for i in range(6656,6784,32) if raw[i]==229)
+        metadata=bytearray(32);metadata[0]=0x92;metadata[1:12]=b'VOLUME X   ';raw[empty:empty+32]=metadata
+        path=self.directory/'unlinked.raw';path.write_bytes(raw)
+        rejected=self.request('inspect',image=str(path),catalogue_only=True);self.assertTrue(rejected['ok'],rejected);self.assertFalse(rejected['result']['candidates'])
+        raw[100:115]=struct.pack('<HBBBHHBBHH',26,3,7,0,242,63,0xc0,0,16,2);path.write_bytes(raw)
+        reply=self.request('open',image=str(path),format='custom-3740',container='raw');self.assertTrue(reply['ok'],reply);opened=reply['result'];view=opened['read_only_view']
+        self.assertFalse(view['physical_geometry_confirmed']);self.assertNotIn('sector_ids',view);self.assertNotIn('linked_capture',view);self.assertTrue(view['byte_unit_notice'])
+        out=self.directory/'literal';self.assertTrue(self.request('export',session=opened['session'],name='00BINARY.BIN',destination=str(out))['ok'])
+        self.assertEqual(out.read_bytes(),expected.read_bytes());self.assertEqual(path.read_bytes(),raw)
+
+    def test_side_major_boot_table_is_not_mistaken_for_file_data(self):
+        defs=self.directory/'two-head.defs';defs.write_text(catalogue_check.CUSTOM.replace('tracks 77','tracks 78'))
+        self.assertTrue(self.request('catalogue',path=str(defs))['ok'])
+        raw=bytearray(self.image.read_bytes()+b'\xe5'*3328)
+        raw[3428:3443]=struct.pack('<HBBBHHBBHH',26,3,7,0,246,63,0xc0,0,16,2)
+        empty=next(i for i in range(6656,6784,32) if raw[i]==229);metadata=bytearray(32);metadata[0]=0x92;metadata[1:12]=b'VOLUME X   ';raw[empty:empty+32]=metadata
+        header=b'TD'+bytes((0,0,21,0,1,0,0,2));td=bytearray(header+struct.pack('<H',td0_crc(header)))
+        for c in range(39):
+            for h in range(2):
+                head=bytes((26,c,h));td.extend(head+bytes((td0_crc(head)&255,)))
+                logical=h*39+c
+                for sid in range(1,27):
+                    payload=raw[(logical*26+sid-1)*128:(logical*26+sid)*128]
+                    td.extend(bytes((c,h,sid,0,0,td0_crc(payload)&255))+struct.pack('<H',129)+b'\0'+payload)
+        td.extend(b'\xff');path=self.directory/'side-major.td0';path.write_bytes(td)
+        r=self.request('open',image=str(path),format='custom-3740',container='td0');self.assertTrue(r['ok'],r)
+        view=r['result']['read_only_view'];self.assertEqual(view['order'],'side_major');self.assertEqual(len(r['result']['entries']),3)
+        evidence=view['recorded_parameter_evidence'][0];self.assertEqual(evidence['offsets'],[3428]);self.assertEqual(evidence['observed_offsets'],[6756]);self.assertEqual(evidence['coordinate_order'],'side_major')
+        self.assertEqual(path.read_bytes(),td)
+
+    def test_unknown_nonallocating_record_is_discovered_from_dpb_without_a_catalogue_exception(self):
+        defs=self.directory/'unrelated.defs';defs.write_text(catalogue_check.CUSTOM.replace('sectrk 26','sectrk 25'))
+        self.assertTrue(self.request('catalogue',path=str(defs))['ok'])
+        raw=bytearray(self.image.read_bytes());raw[100:115]=struct.pack('<HBBBHHBBHH',26,3,7,0,242,63,0xc0,0,16,2)
+        empty=next(i for i in range(6656,6784,32) if raw[i]==229)
+        metadata=bytearray(32);metadata[0]=0x92;metadata[1:12]=b'VOLUME X   ';raw[empty:empty+32]=metadata
+        header=b'TD'+bytes((0,0,21,0,1,0,0,1));td=bytearray(header+struct.pack('<H',td0_crc(header)))
+        for c in range(77):
+            head=bytes((26,c,0));td.extend(head+bytes((td0_crc(head)&255,)))
+            for sid in range(1,27):
+                payload=raw[(c*26+sid-1)*128:(c*26+sid)*128]
+                td.extend(bytes((c,0,sid,0,0,td0_crc(payload)&255))+struct.pack('<H',129)+b'\0'+payload)
+        td.extend(b'\xff');path=self.directory/'unfamiliar-metadata.td0';path.write_bytes(td)
+        r=self.request('inspect',image=str(path));self.assertTrue(r['ok'],r)
+        row=next(x for x in r['result']['proposed'] if x['geometry']['skew']==6)
+        self.assertEqual(row['support'],'partial_recovery');self.assertTrue(row['reading_hypothesis']);self.assertEqual(row['files'],3)
+        r=self.request('open',image=str(path),format=row['id'],container='td0',reading_hypothesis=row['reading_hypothesis']);self.assertTrue(r['ok'],r)
+        view=r['result']['read_only_view'];self.assertFalse(view['directory_completeness_confirmed']);self.assertFalse(view['blocked_files'])
+        self.assertEqual(bytes.fromhex(view['withheld_directory_records'][0]['record']),metadata);self.assertEqual(path.read_bytes(),td)
 
     def test_shared_allocation_recovery_requires_recorded_parameters_and_withholds_both_owners(self):
         defs=self.directory/'diskdefs';defs.write_text(catalogue_check.CUSTOM)

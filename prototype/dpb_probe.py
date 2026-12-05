@@ -3,7 +3,41 @@
 import hashlib
 
 
-def parameter_conflicts(geometry,tables):
+def with_offset_views(tables,tracks):
+    """Keep boot-table byte offsets tied to physical track ordering.
+
+    A table in the second boot track may lie beyond the boot byte count in an
+    alternating-head capture. Only remap tables wholly inside a recorded track.
+    """
+    if {t['head'] for t in tracks}!={0,1}:return tables
+    canonical=sorted(tracks,key=lambda t:(t['cylinder'],t['head']))
+    side=sorted(tracks,key=lambda t:(t['head'],t['cylinder']))
+    positions={};cursor=0
+    for t in side:positions[t['cylinder'],t['head']]=cursor;cursor+=len(t['payload'])
+    spans=[];cursor=0
+    for t in canonical:
+        spans.append((cursor,cursor+len(t['payload']),positions[t['cylinder'],t['head']]))
+        cursor+=len(t['payload'])
+    result=[]
+    for table in tables:
+        alternate=list(table['offsets']);side_offsets=[]
+        for offset in alternate:
+            for start,end,target in spans:
+                if start<=offset and offset+15<=end:side_offsets.append(target+offset-start);break
+        result.append(dict(table,offsets_by_order=dict(alternating=alternate,side_major=side_offsets)))
+    return result
+
+
+def _boot_offsets(table,boot,order=None):
+    views=table.get('offsets_by_order')
+    if views:
+        if order is None:return [] # A physical order must be selected before asserting a conflict.
+        values=views.get(order,[])
+    else:values=table['offsets']
+    return [o for o in values if o+15<=boot]
+
+
+def parameter_conflicts(geometry,tables,*,order=None):
     """Flag same-volume boot tables that disagree; do not declare damage.
 
     A BIOS may describe other drives. Agreement with any matching boot table is
@@ -17,7 +51,7 @@ def parameter_conflicts(geometry,tables):
         p=table['parameters'];boot=p['reserved_tracks']*p['logical_records_per_track']*128
         minimum=(p['max_block']+1)*p['block_size']+boot
         if not (minimum<=capacity<minimum+p['block_size']):continue
-        offsets=[offset for offset in table['offsets'] if offset+15<=boot]
+        offsets=_boot_offsets(table,boot,order)
         if not offsets:continue
         pairs={'block_bytes':(p['block_size'],g['block_size']),
                'directory_entries':(p['directory_entries'],g['directory_entries']),
@@ -29,7 +63,7 @@ def parameter_conflicts(geometry,tables):
     return conflicts[:4]
 
 
-def agreeing_boot_parameters(g,tables):
+def agreeing_boot_parameters(g,tables,*,order=None):
     """Require positive boot-table agreement before directory quarantine."""
     if g.get('offset') or g.get('boot_geometry'):return []
     capacity=g['tracks']*g['sectors_per_track']*g['sector_size'];matches=[]
@@ -37,10 +71,13 @@ def agreeing_boot_parameters(g,tables):
         p=table['parameters'];boot=p['reserved_tracks']*p['logical_records_per_track']*128
         minimum=(p['max_block']+1)*p['block_size']+boot
         if not minimum<=capacity<minimum+p['block_size']:continue
-        offsets=[o for o in table['offsets'] if o+15<=boot]
+        views=table.get('offsets_by_order')
+        offsets=sorted({o for values in views.values() for o in values if o+15<=boot}) if views and order is None else _boot_offsets(table,boot,order)
         if not offsets:continue
         if (p['block_size'],p['directory_entries'],boot,p['extent_mask']+1)!=(g['block_size'],g['directory_entries'],g['boot_sectors']*g['sector_size'],g['extent_factor']):continue
-        matches.append(dict(offsets=offsets,parameters=p))
+        row=dict(offsets=offsets,parameters=p)
+        if views:row.update(observed_offsets=table['offsets'],coordinate_order=order or 'possible track orders')
+        matches.append(row)
     return matches
 
 
@@ -152,7 +189,7 @@ def translation_evidence(data, table, sector_size, scan_limit=65536):
     """
     data=data[:min(scan_limit,65536)]
     count=table['parameters']['logical_records_per_track'];factor=sector_size//128
-    if not factor or count>255 or count%factor:return []
+    if not factor or factor&(factor-1) or sector_size%128 or not count or count>255 or count%factor:return []
     physical=count//factor;results=[];seen=set()
     scalar_orders={}
     for skew in range(min(physical,64)):
@@ -170,19 +207,37 @@ def translation_evidence(data, table, sector_size, scan_limit=65536):
         if table['parameters']['checksum_entries'] and int.from_bytes(dph[12:14],'little')<256:continue
         for dpb_offset in table['offsets']:
             bias=(dpb-dpb_offset)&65535;xlt_offset=(xlt-bias)&65535
+            readings=[]
             values=data[xlt_offset:xlt_offset+count]
-            if len(values)!=count:continue
-            base=min(values)
-            if base not in (0,1) or sorted(values)!=list(range(base,base+count)):continue
-            logical=[v-base for v in values];order=[]
-            for i in range(0,count,factor):
-                group=logical[i:i+factor]
-                if group[0]%factor or group!=list(range(group[0],group[0]+factor)):break
-                order.append(group[0]//factor)
-            if len(order)!=physical:continue
-            key=(offset,dpb_offset,xlt_offset,tuple(order))
-            if key in seen:continue
-            seen.add(key);results.append(dict(dph_offset=offset,dpb_offset=dpb_offset,xlt_offset=xlt_offset,
-                load_bias=bias,skew=scalar_orders.get(tuple(order)),skew_table=order,record_base=base))
-            if len(results)>=128:return results
+            if len(values)==count:
+                base=min(values)
+                if base in (0,1) and sorted(values)==list(range(base,base+count)):
+                    logical=[v-base for v in values];order=[]
+                    for i in range(0,count,factor):
+                        group=logical[i:i+factor]
+                        if group[0]%factor or group!=list(range(group[0],group[0]+factor)):break
+                        order.append(group[0]//factor)
+                    if len(order)==physical:readings.append((order,base,None))
+            # Some deblocking BIOSes extend the DPB with a record mask/shift,
+            # physical size and controller fields, then use one XLT byte per
+            # physical sector. Require the entire size relationship and DPH
+            # pointer linkage; a short permutation alone is never authority.
+            ext=data[dpb_offset+15:dpb_offset+25];values=data[xlt_offset:xlt_offset+physical]
+            shift=factor.bit_length()-1
+            if (factor>1 and len(ext)==10 and len(values)==physical and
+                    ext[0]==factor-1 and ext[1]==shift and
+                    int.from_bytes(ext[2:4],'little')==sector_size-1 and ext[4]==shift):
+                base=min(values)
+                if (base in (0,1) and sorted(values)==list(range(base,base+physical)) and ext[5]==base+physical-1):
+                    extension=dict(offset=dpb_offset+15,record_mask=ext[0],record_shift=ext[1],sector_bytes=sector_size,
+                        size_code=ext[4],last_sector_id=ext[5],gap=ext[6],data_length=ext[7],density_flags=ext[8],skip_flags=ext[9])
+                    readings.append(([v-base for v in values],base,extension))
+            for order,base,extension in readings:
+                key=(offset,dpb_offset,xlt_offset,tuple(order))
+                if key in seen:continue
+                seen.add(key);row=dict(dph_offset=offset,dpb_offset=dpb_offset,xlt_offset=xlt_offset,
+                    load_bias=bias,skew=scalar_orders.get(tuple(order)),skew_table=order,record_base=base)
+                if extension:row.update(translation_units='physical_sectors',deblocking_extension=extension)
+                results.append(row)
+                if len(results)>=128:return results
     return results

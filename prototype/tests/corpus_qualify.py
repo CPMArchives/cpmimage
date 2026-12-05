@@ -27,6 +27,7 @@ with tempfile.TemporaryDirectory(prefix='cpmwb-qualify-') as temp:
   assert flat==raw_bytes,'RAW conversion does not match complete IMD payload order'
   opened=request('open',image=str(source),format=fmt,container='td0');g=opened['geometry']
   assert not (opened.get('read_only_view') or {}).get('recorded_parameter_conflicts'),'Recorded boot parameters conflict with this layout; directory completeness is unresolved'
+  assert (opened.get('read_only_view') or {}).get('directory_completeness_confirmed') is not False,'Unresolved directory records prevent full qualification'
   if (opened.get('read_only_view') or {}).get('kind')=='mixed_boot_prefix' and g.get('offset'):
    from scoped_view import definition_for_view
    definition=definition_for_view(definition,g['tracks'],g['offset'])
@@ -177,6 +178,7 @@ with tempfile.TemporaryDirectory(prefix='cpmwb-qualify-') as temp:
    path=source.with_suffix('.'+ext);before=sha(path.read_bytes());r=opened if ext=='td0' else request('open',image=str(path),format=fmt,container=ext)
    assert {e['name']:e['size'] for e in r['entries']}=={n:len(data) for n,data in files.items()},('Reader file set differs',ext)
    recovery=r.get('read_only_view') or {};assert not recovery.get('blocked_files'),('Blocked files',ext)
+   assert recovery.get('directory_completeness_confirmed') is not False,('Unresolved directory records',ext)
    if recovery.get('kind')=='intact_file_recovery':assert recovery['boot_complete']
    for n,data in files.items():
     out=d/(ext+'-'+sha(n.encode()));request('export',session=r['session'],name=n,destination=str(out));assert out.read_bytes()==data,(ext,n)

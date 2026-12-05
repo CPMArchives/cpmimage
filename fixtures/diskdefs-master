@@ -2712,6 +2712,8 @@ diskdef amp2
   os 2.2
 # BEGIN WORKBENCH ASSOCIATIONS
 # Maintained by tools/sync_diskdefs_master.py. Source evidence is recorded in diskdefs-associations.json.
+# Workbench observation: LibDsk observed SB180 capture: 40 cylinders, 2 heads, 10 x 512 bytes,
+# Workbench observation: sector IDs 1..10, MFM/250 kbps. No additional preset mapping is asserted.
 # Associated collection disk sets: 12. Disk sets, ROM variants and hardware models are recorded separately.
 # Archive machine/source headings: AMPRO; BEEHIVE; Micromint
 # Disk beev10: BEEHIVE; Beehive Topper II CP/M 2.2 System - BIOS 1.0
@@ -5551,7 +5553,11 @@ diskdef 22disk-eag1
 # os 2.2 is a compatibility assumption; catalogue does not encode a definitive OS version.
 # Machines: Eagle I, II
 # Sources: 22Disk 1.44 (converted catalogue)
-# Verification: Not yet tested against historical images.
+# Original import status was untested; updated reading evidence follows.
+# Read-only eaglii recovery: 20 files and 10240 boot bytes agree across TD0/IMD/RAW and independent extraction.
+# Nine known file-content matches support this translation. GUI export passed in all containers.
+# An inert nonallocating directory record remains uninterpreted; original bytes retained.
+# Image remains _UNVERIFIED/eaglii; see RECOVERY.json. No missing bytes are filled.
 # --------
 
   seclen 1024
@@ -5564,6 +5570,16 @@ diskdef 22disk-eag1
   skewtab 0,2,4,1,3
   logicalextents 2
   os 2.2
+# BEGIN WORKBENCH ASSOCIATIONS
+# Maintained by tools/sync_diskdefs_master.py. Source evidence is recorded in diskdefs-associations.json.
+# Workbench observation: Recovered BIOS source confirms DPBK1A/DPBK1B and XLTB1: 1,3,5,2,4.
+# Workbench observation: LibDsk controller note: BIOS RWGPL gives read/write gap 0x35; format gap is unknown.
+# Workbench observation: No built-in preset mapping is assigned from this field alone.
+# Workbench observation: Reading evidence: 20 files and 10240 boot bytes agree across TD0/IMD/RAW and independent extraction.
+# Workbench observation: A nonallocating directory record remains uninterpreted and retained; open read-only.
+# Workbench observation: The image remains _UNVERIFIED; enabling this layout is not full filesystem qualification.
+# Workbench observation: Nine known file-content matches support the imported sector translation.
+# END WORKBENCH ASSOCIATIONS
 end
 
 # -----------------
@@ -10595,5 +10611,33 @@ os 2.2
 # Disk prtc2000: 8 IN; Pertec PCC-2000 CP/M 2.2
 # Evidence: _VERIFIED/pertec-pcc2000/prtc2000/VERIFICATION.json
 # Disk prtc2000 effective view: offset 16640 bytes; 74 logical tracks. Preserve this per-disk boundary; it is not a global format correction.
+# END WORKBENCH ASSOCIATIONS
+end
+
+# Workbench catalogue additions (per-disk verification evidence is separate).
+
+diskdef eagle-iii-dsqd
+# Eagle III DSQD; Maslin archive attribution: Eagle III system disk.
+# LibDsk observed: 80 cylinders, 2 heads, 5 x 1024 bytes, IDs 1..5, MFM/250 kbps.
+# Capture interpretation: SIDES_OUTOUT (side_major); filesystem skew 2.
+# Boot DPB constrains allocation; nine known file-content matches support translation.
+# All 62 ordinary files and 10240 boot bytes agree across TD0/IMD/RAW and independent extraction.
+# An unrecognized nonallocating directory record is retained; Workbench opens read-only.
+# Reading layout established; the image remains _UNVERIFIED pending directory-record interpretation.
+# No LibDsk preset mapping is asserted; originals are unchanged.
+ seclen 1024
+ tracks 160
+ sectrk 5
+ blocksize 2048
+ maxdir 192
+ boottrk 2
+ logicalextents 1
+ os 2.2
+ skew 2
+# BEGIN WORKBENCH ASSOCIATIONS
+# Maintained by tools/sync_diskdefs_master.py. Source evidence is recorded in diskdefs-associations.json.
+# Workbench observation: Recovered BIOS source confirms DPBK1A/DPBK1B and XLTB1: 1,3,5,2,4.
+# Workbench observation: LibDsk controller note: BIOS RWGPL gives read/write gap 0x35; format gap is unknown.
+# Workbench observation: No built-in preset mapping is assigned from this field alone.
 # END WORKBENCH ASSOCIATIONS
 end

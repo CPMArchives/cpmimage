@@ -1,0 +1,202 @@
+{
+  "date": "2026-12-05",
+  "general_fixes": [
+    "Preserve unknown nonallocating directory records while exposing ordinary files read-only, requiring positive boot-parameter agreement.",
+    "Check boot-table offsets in the selected physical track order, retaining original capture coordinates.",
+    "Recognize DPH-linked physical-sector translations only when the deblocking extension agrees with observed sector size and table range. Competing representations remain ambiguous.",
+    "Allow exact-length unlinked RAW read-only recovery under matching boot parameters, without asserting physical sector IDs or archive-error status."
+  ],
+  "disks": [
+    {
+      "name": "eaglii",
+      "format": "22disk-eag1",
+      "ordinary_files": 20,
+      "boot": {
+        "complete": true,
+        "bytes": 10240,
+        "sha256": "d9abf91a77291d6b8500cf0b56d78433a00b9b9888f39d8b9a7170ec627893c7",
+        "exported_in_containers": [
+          "td0",
+          "imd",
+          "raw"
+        ]
+      },
+      "file_manifest_sha256": "233d64fac86ce5c95d36384316e9bb18e6efaf0b45611b5bb3424f7e0c18c99d",
+      "source_sha256": {
+        "td0": "2c01b05bd0a1a1a1611fb1074179bb609d3a940bb290d7b91eac29ffff5a3fa9",
+        "imd": "418a04fe8713f52771f0e3661908f97280c18a17708a35323dbb42b39c9bc540",
+        "raw": "0d93306902e6c7149d07e8267347ce6f44630169643d81ebc0e738bf41612207"
+      },
+      "unknown_directory_records": [
+        {
+          "slot": 17,
+          "status": 129,
+          "record": "814541474c454949202020200000000000000000000000000000000000000000",
+          "reason": "Unrecognized nonallocating directory record; original bytes retained, interpretation unresolved"
+        }
+      ],
+      "track_order": "single head",
+      "boot_parameter_evidence": [
+        {
+          "offsets": [
+            8338
+          ],
+          "parameters": {
+            "logical_records_per_track": 40,
+            "block_size": 2048,
+            "directory_entries": 192,
+            "max_block": 194,
+            "extent_mask": 1,
+            "directory_allocation": 57344,
+            "checksum_entries": 48,
+            "reserved_tracks": 2
+          }
+        }
+      ],
+      "gui_tests": [
+        {
+          "name": "eaglii",
+          "container": "td0",
+          "returncode": 0
+        },
+        {
+          "name": "eaglii",
+          "container": "imd",
+          "returncode": 0
+        },
+        {
+          "name": "eaglii",
+          "container": "raw",
+          "returncode": 0
+        }
+      ],
+      "classification": "read_only_recovery; remains _UNVERIFIED",
+      "known_file_content_matches": 9
+    },
+    {
+      "name": "eagliii",
+      "format": "eagle-iii-dsqd",
+      "ordinary_files": 62,
+      "boot": {
+        "complete": true,
+        "bytes": 10240,
+        "sha256": "3826cc4d0b93d5d84a0a1923d6ad52ea75aa920417d48dec9cac58cbb7424b27",
+        "exported_in_containers": [
+          "td0",
+          "imd",
+          "raw"
+        ]
+      },
+      "file_manifest_sha256": "e8dcd10c288c866f1ba11d0e0db484ff937e31cc9c27070ed2722a9dfecf0372",
+      "source_sha256": {
+        "td0": "f54bc2e3644a1e703ac7c11b64c54d6ade5c621b21767b45bee596ad1824933d",
+        "imd": "eb5bbdeeed8a51571846d6c371d56caa64326174ebf897c462fdf85f30c6ed02",
+        "raw": "b54d9805caa3ddc1967154ef8038a57d0c9e68814ddc31d9a4e477a9ee233fcb"
+      },
+      "unknown_directory_records": [
+        {
+          "slot": 2,
+          "status": 129,
+          "record": "814541474c494949575331200000000000000000000000000000000000000000",
+          "reason": "Unrecognized nonallocating directory record; original bytes retained, interpretation unresolved"
+        }
+      ],
+      "track_order": "side_major",
+      "boot_parameter_evidence": [
+        {
+          "offsets": [
+            8363
+          ],
+          "parameters": {
+            "logical_records_per_track": 40,
+            "block_size": 2048,
+            "directory_entries": 192,
+            "max_block": 394,
+            "extent_mask": 0,
+            "directory_allocation": 57344,
+            "checksum_entries": 48,
+            "reserved_tracks": 2
+          },
+          "observed_offsets": [
+            13483
+          ],
+          "coordinate_order": "side_major"
+        }
+      ],
+      "gui_tests": [
+        {
+          "name": "eagliii",
+          "container": "td0",
+          "returncode": 0
+        },
+        {
+          "name": "eagliii",
+          "container": "imd",
+          "returncode": 0
+        },
+        {
+          "name": "eagliii",
+          "container": "raw",
+          "returncode": 0
+        }
+      ],
+      "classification": "read_only_recovery; remains _UNVERIFIED",
+      "known_file_content_matches": 9
+    }
+  ],
+  "source_documentary_evidence": {
+    "source_image": "eaglii.td0",
+    "file": "EBIOS.ASM",
+    "sha256": "24212978a0ee661efde509e968de62ade8c537087a76c4e4b64322050fd5ebf1",
+    "parameter_symbols": [
+      "DPBK1A",
+      "DPBK1B"
+    ],
+    "physical_translation_symbol": "XLTB1",
+    "translation": [
+      1,
+      3,
+      5,
+      2,
+      4
+    ],
+    "read_write_gap_symbol": "RWGPL",
+    "read_write_gap": 53,
+    "format_gap": "not established",
+    "named_libdsk_preset": "not assigned"
+  },
+  "cohort_verified": 151,
+  "remaining_unresolved": 99,
+  "master_entries": 373,
+  "curated_standalone_entries": 178,
+  "original_image_bytes_changed": false,
+  "negative_controls": {
+    "metadata_rule": {
+      "tested": 8,
+      "populated_matches": 0,
+      "generated_matches": 0
+    },
+    "additional_bare_raw_rule": {
+      "tested": 3,
+      "populated_matches": 0,
+      "generated_matches": 0
+    }
+  },
+  "isolated_raw_recovery": {
+    "files": 20,
+    "boot_hash_matched": true,
+    "source_sha256": "0d93306902e6c7149d07e8267347ce6f44630169643d81ebc0e738bf41612207",
+    "physical_sector_claims": false,
+    "source_file_unchanged": true
+  },
+  "regressions": {
+    "dpb_evidence_tests": 17,
+    "capture_and_directory_recovery_tests": 19,
+    "unrelated_catalogue_physical_translation": "one proposal; 62 files; parsed deblocking extension",
+    "gui_containers": 6,
+    "isolated_raw_gui_open_export": "passed",
+    "format_picker_diagnostics": "passed"
+  },
+  "recognition_exceptions_by_filename_or_whole_image_hash": false,
+  "common_file_content_hashes_are_corroborating_evidence": true
+}

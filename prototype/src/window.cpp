@@ -1367,7 +1367,8 @@ void Window::chooseFormat(const QJsonObject &inspection, bool switching) {
                 lines << QString("Complete extraction checked: %1 files, %2 bytes. File contents are readable under this interpretation; historical identity is unconfirmed.")
                     .arg(verified["files"].toInt()).arg(verified["bytes"].toInteger());
                 const auto support=selectedRow["support"].toString();
-                lines << (support=="conflicting_evidence" ? "This reading layout conflicts with boot parameter evidence. It may describe a different variant or an incomplete directory; use read-only recovery." :
+                lines << (support=="partial_recovery" ? "Recorded parameters support read-only file recovery. Some directory records remain unresolved and are retained for review." :
+                          support=="conflicting_evidence" ? "This reading layout conflicts with boot parameter evidence. It may describe a different variant or an incomplete directory; use read-only recovery." :
                           support=="ambiguous" ? "Several alternatives passed. Compare their evidence; Workbench has not chosen between them." :
                           support=="strongly_supported" ? "Strongly supported reading layout. Historical identity remains unconfirmed." :
                           "Supported by the completed checks; the bounded investigation is incomplete.");

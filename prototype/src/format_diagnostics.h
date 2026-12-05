@@ -36,6 +36,8 @@ inline QString describe(const QJsonObject &evaluation) {
         if (!detail.isEmpty()) lines << detail;
     } else if (layout["kind"].toString() == "raw_extent") {
         lines << "RAW extent checked.";
+    } else if (layout["source_view"].toObject().contains("byte_unit_notice")) {
+        lines << "Filesystem byte ranges checked.";
     } else {
         const auto mapping = layout["mapping_source"].toString();
         lines << (mapping.isEmpty() ? QString("Physical layout checked.") :
@@ -54,10 +56,11 @@ inline QString describe(const QJsonObject &evaluation) {
             lines << "Read-only recovery. Only fully recorded files without unresolved allocation references can be exported; original unchanged.";
             lines << QString("Unavailable sectors: %1; files withheld: %2.").arg(view["missing_sectors"].toArray().size()).arg(view["blocked_files"].toArray().size());
             if(view.contains("withheld_directory_records"))
-                lines << "Recorded boot parameters support this layout. Shared or invalid allocation references are preserved for review; their intent is unknown. Affected files are withheld, and the full original directory remains unchanged.";
+                lines << "Recorded boot parameters support this layout. Some directory records or allocation references need review; their intent is unknown. Original records are preserved, and affected files are withheld.";
             lines << (view["boot_complete"].toBool() ? "Reserved boot bytes are fully recorded and exportable." : "Boot export blocked: reserved bytes are unavailable.");
         } else lines << "Read-only filesystem view verified. The complete original capture is unchanged.";
         if(view.contains("address_convention")) lines << view["address_convention"].toString();
+        if(view.contains("byte_unit_notice")) lines << view["byte_unit_notice"].toString();
         if(view.contains("prefix_bytes")) lines << QString("Recorded prefix retained: %1 bytes; filesystem addressed after this prefix.").arg(view["prefix_bytes"].toInteger());
         if(view.contains("unmapped_tracks")) lines << "Additional captured tracks remain in the original; they are outside this filesystem view.";
         if(view.contains("unmapped_tail_bytes")) lines << QString("%1 trailing bytes retained in the original, outside this filesystem view.").arg(view["unmapped_tail_bytes"].toInteger());

@@ -226,6 +226,6 @@ def _single_head_plan(tracks, geometry, *, allow_complete=False,directory_findin
                 boot_complete=not boot_missing,boot_missing_sectors=boot_missing,
                 boot_bytes=boot*size,sector_ids=list(ids),read_only=True)
     if quarantined:report.update(directory_completeness_confirmed=False,
-        directory_interpretation='Allocation findings; whole affected files withheld without judging whether the pattern was intentional.',
+        directory_interpretation='Unresolved directory records or allocation references; original entries retained without judging whether the pattern was intentional.',
         withheld_directory_records=quarantined['withheld_directory_records'])
     return dict(probe=bytes(probe),exports=exports,lengths=lengths,report=report)
