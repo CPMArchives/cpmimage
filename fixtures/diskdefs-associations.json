@@ -26735,6 +26735,60 @@
         "verification_path": null
       },
       {
+        "disk": "ddd-disk",
+        "collection_path": "_VERIFIED/ibm-3740/ddd-disk/ddd-disk.td0",
+        "td0_sha256": "82de07722625cd229b6d83190287c888f884925ad4eae1c93d13be582b00628c",
+        "archive_heading": "8 IN",
+        "archive_description": null,
+        "catalogue_machine": "IBM 3740",
+        "stored_verification": true,
+        "verification_path": "_VERIFIED/ibm-3740/ddd-disk/VERIFICATION.json",
+        "verification_sha256": "4f022a37ba1261022dccf73851b0ab940bd0112bc10a1128af4cb699d3806b8c",
+        "effective_geometry": {
+          "v": 1,
+          "ok": true,
+          "sector_size": 128,
+          "tracks": 77,
+          "sectors_per_track": 26,
+          "offset": 0,
+          "block_size": 1024,
+          "directory_entries": 64,
+          "directory_blocks": 2,
+          "boot_sectors": 52,
+          "extent_factor": 1,
+          "skew": 6,
+          "os_flags": 1,
+          "libdsk_format": "",
+          "cpm_plus": false,
+          "skew_table": []
+        },
+        "tested_definition": "diskdef ibm-3740\n  seclen 128\n  tracks 77\n  sectrk 26\n  blocksize 1024\n  maxdir 64\n  skew 6\n  boottrk 2\n  os 2.2\nend\n",
+        "observed_views": [
+          {
+            "container": "td0",
+            "view": {
+              "kind": "recorded_parameter_region",
+              "order": "alternating",
+              "logical_track_grouping": 1,
+              "excluded_tracks": [],
+              "retained_source_bytes": 256256,
+              "address_convention": "Recorded addresses match every physical track; all sector payloads are present."
+            }
+          },
+          {
+            "container": "imd",
+            "view": {
+              "kind": "recorded_parameter_region",
+              "order": "alternating",
+              "logical_track_grouping": 1,
+              "excluded_tracks": [],
+              "retained_source_bytes": 256256,
+              "address_convention": "Recorded addresses match every physical track; all sector payloads are present."
+            }
+          }
+        ]
+      },
+      {
         "disk": "dltadcpm",
         "collection_path": "_VERIFIED/ibm-3740/dltadcpm/dltadcpm.td0",
         "td0_sha256": "be3df4a8726961f38f689edf612a06bb08c63c4d52f9bda2fb0c985153df6b67",

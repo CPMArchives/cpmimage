@@ -128,7 +128,7 @@ class CaptureRecoveryCheck(unittest.TestCase):
         record=next(directory[i:i+32] for i in range(0,2048,32) if directory[i+1:i+9]==b'BINARY  ')
         lba=52+record[16]*8;c,s=divmod(lba,26);self.file_address=(c,self.skew[s]+1)
 
-    def capture(self,ext,missing=None,conflict=None,duplicate=True):
+    def capture(self,ext,missing=None,conflict=None,duplicate=True,deleted=False,read_error=False):
         if ext=='imd':out=bytearray(b'IMD recovery test\x1a')
         else:
             h=b'TD'+bytes((0,0,21,0,1,0,0,1));out=bytearray(h+struct.pack('<H',td0_crc(h)))
@@ -142,10 +142,22 @@ class CaptureRecoveryCheck(unittest.TestCase):
                 h=bytes((len(rows),c,0));out.extend(h+bytes((td0_crc(h)&255,)))
             for s in rows:
                 p=s['payload']
-                if ext=='imd':out.extend(b'\1'+p)
-                else:out.extend(bytes((c,0,s['id'],0,0,td0_crc(p)&255))+struct.pack('<H',129)+b'\0'+p)
+                if ext=='imd':out.extend(bytes((1+(2 if deleted else 0)+(4 if read_error else 0),))+p)
+                else:out.extend(bytes((c,0,s['id'],0,(4 if deleted else 0)|(2 if read_error else 0),td0_crc(p)&255))+struct.pack('<H',129)+b'\0'+p)
         if ext=='td0':out.extend(b'\xff')
         return bytes(out)
+
+    def test_deleted_marks_preserve_readable_payload_but_crc_errors_do_not(self):
+        self.prepare()
+        for ext in ('td0','imd'):
+            source=self.directory/('deleted.'+ext);data=self.capture(ext,duplicate=False,deleted=True);source.write_bytes(data)
+            opened=self.result('open',image=str(source),format='ibm-3740',container=ext)
+            for name,payload in self.expected.items():
+                dest=self.directory/(ext+'-deleted-'+name);self.result('export',session=opened['session'],name=name,destination=str(dest));self.assertEqual(dest.read_bytes(),payload)
+            boot=self.directory/(ext+'-deleted-boot');self.result('systems_export',session=opened['session'],path=str(boot));self.assertEqual(boot.read_bytes(),self.raw[:6656])
+            self.assertEqual(source.read_bytes(),data)
+            source.write_bytes(self.capture(ext,duplicate=False,deleted=True,read_error=True))
+            self.assertFalse(self.request('open',image=str(source),format='ibm-3740',container=ext)['ok'])
 
     def terminal_capture(self,ext,conflict=False,extra=3):
         data=self.capture(ext,missing=(0,2));out=bytearray(data[:-1] if ext=='td0' else data)

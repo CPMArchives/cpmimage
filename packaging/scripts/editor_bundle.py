@@ -13,6 +13,7 @@ EDITOR_FILES = tuple(sorted(str(path.relative_to(ROOT)) for path in (ROOT/'proto
     'prototype/requirements-disk-format.txt',
     'prototype/schemas/disk-format-definition.schema.json',
     'prototype/schemas/mapping-sidecar.schema.json',
+    'fixtures/known-file-signatures.json',
 )
 
 

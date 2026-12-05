@@ -1223,6 +1223,7 @@ void Window::openDefinition(const QJsonObject &definition, bool sidecar, bool sw
     if (!fingerprint.isEmpty()) request["source_sha256"] = fingerprint;
     if (definition.contains("definition_sha256")) request["definition_sha256"] = definition["definition_sha256"];
     if (definition["raw_layout"].isObject()) request["raw_layout"] = definition["raw_layout"];
+    if (definition["reading_hypothesis"].isString()) request["reading_hypothesis"] = definition["reading_hypothesis"];
     begin(request);
 }
 void Window::chooseFormat(const QJsonObject &inspection, bool switching) {
@@ -1253,7 +1254,7 @@ void Window::chooseFormat(const QJsonObject &inspection, bool switching) {
     group->addItems({"Candidate interpretations", "All formats", "Manufacturer and model", "System family", "Favorites"});
     auto proposals = inspection["proposed"].toArray();
     constexpr int proposalsGroup = 5;
-    if (!proposals.isEmpty()) group->addItem("Proposed definitions");
+    if (!proposals.isEmpty()) group->addItem("Generated reading layouts");
     layout->addWidget(group);
     auto *list = new QListWidget;
     list->setObjectName("formatPickerList");
@@ -1327,7 +1328,9 @@ void Window::chooseFormat(const QJsonObject &inspection, bool switching) {
     auto updateButtons = [&] {
         const bool enabled = list->currentItem();
         const bool reviewing = group->currentIndex() == proposalsGroup;
-        buttons->button(QDialogButtonBox::Open)->setEnabled(enabled && !reviewing);
+        const bool readable = enabled && list->currentItem()->data(Qt::UserRole).toJsonObject()["reading_hypothesis"].isString();
+        buttons->button(QDialogButtonBox::Open)->setEnabled(enabled && (!reviewing || readable));
+        buttons->button(QDialogButtonBox::Open)->setText(reviewing && readable ? "Open read-only" : "Open");
         favorite->setVisible(!reviewing);
         favorite->setEnabled(enabled && !reviewing);
         editFormats->setEnabled(!reviewing || enabled);
@@ -1364,9 +1367,10 @@ void Window::chooseFormat(const QJsonObject &inspection, bool switching) {
                 lines << QString("Complete extraction checked: %1 files, %2 bytes. File contents are readable under this interpretation; historical identity is unconfirmed.")
                     .arg(verified["files"].toInt()).arg(verified["bytes"].toInteger());
                 const auto support=selectedRow["support"].toString();
-                lines << (support=="ambiguous" ? "Several alternatives passed. Review their differences; Workbench has not chosen between them." :
-                          support=="strongly_supported" ? "Strongly supported interpretation. Review before saving a format." :
+                lines << (support=="ambiguous" ? "Several alternatives passed. Compare their evidence; Workbench has not chosen between them." :
+                          support=="strongly_supported" ? "Strongly supported reading layout. Historical identity remains unconfirmed." :
                           "Supported by the completed checks; the bounded investigation is incomplete.");
+                if(selectedRow["reading_hypothesis"].isString())lines << "Open read-only to browse and export files without saving a disk definition.";
                 const auto details=FormatDiagnostics::describe(evaluation); if(!details.isEmpty())lines<<details;
             } else if (index >= 0) {
                 const auto candidate = candidates.at(index).toObject();
@@ -1395,6 +1399,9 @@ void Window::chooseFormat(const QJsonObject &inspection, bool switching) {
                                 reason = "full extent ranks ahead of a short extent";
                             else if (rank.at(2) != compared.at(2))
                                 reason = "fewer missing bytes rank higher";
+                            else if (rank.size()>=7 && compared.size()>=7 && rank.at(3)==compared.at(3) && rank.at(4)==compared.at(4)
+                                     && (rank.at(5)!=compared.at(5) || rank.at(6)!=compared.at(6)))
+                                reason = "more file contents match independently verified copies";
                             else if (rank != compared)
                                 reason = "filesystem consistency provides stronger evidence";
                             if (!reason.isEmpty())
@@ -1422,7 +1429,7 @@ void Window::chooseFormat(const QJsonObject &inspection, bool switching) {
         }
         if (!findingsInvalidated && inspection["proposal_tested"].toInt() > 0) {
             if (inspection["near_match"].toObject()["tested"].toInt()>0)
-                lines << "Proposed changes have not been saved or applied. Choose Review Candidate… to inspect the generated definition and its layout notes.";
+                lines << "The catalogue is unchanged. Open a checked reading layout read-only, or choose Review Candidate… to inspect its definition and layout notes.";
             else lines << QString("No catalogue match for %1. %2 layouts passed the directory and consistency checks. Appearance here does not verify file contents. Select a layout and choose Review Candidate…")
                          .arg(QFileInfo(requestedImage.isEmpty() ? image : requestedImage).fileName())
                          .arg(inspection["proposal_matches"].toInt());
@@ -1507,7 +1514,8 @@ void Window::chooseFormat(const QJsonObject &inspection, bool switching) {
         begin({{"op","inspect"},{"image",requestedImage},{"container","raw"},{"raw_layout",rawHypothesis}});
         return;
     }
-    if (outcome == QDialog::Accepted && list->currentItem() && group->currentIndex() != proposalsGroup) {
+    if (outcome == QDialog::Accepted && list->currentItem() &&
+        (group->currentIndex() != proposalsGroup || list->currentItem()->data(Qt::UserRole).toJsonObject()["reading_hypothesis"].isString())) {
         if (creating) {
             newDefinition = list->currentItem()->data(Qt::UserRole).toJsonObject();
             auto options = initializeOptions(newDefinition["geometry"].toObject());

@@ -13,6 +13,25 @@ from teledisk_check import td0_crc
 
 
 class ExtentEvidenceCheck(unittest.TestCase):
+    def test_short_terminal_samples_do_not_hide_normal_extra_tracks(self):
+        from capture_extent import terminal_sample_region
+        source=self.records()[:4];g=dict(tracks=4,sector_size=128,sectors_per_track=2,offset=0)
+        for c in (2,3):
+            for h in (0,1):source.append(dict(cylinder=c,head=h,sectors=[dict(id=100,size=128,payload=b'Z'*128,identified=True,payload_healthy=True,recorded_cylinder=1,recorded_head=0)]))
+        before=copy.deepcopy(source);region=terminal_sample_region(source,g)
+        self.assertIsNotNone(region);self.assertEqual(len(region['excluded_tracks']),4)
+        self.assertEqual(source,before)
+        for edit in ('normal_address','wrong_backpointer','normal_track_with_error','missing_prefix'):
+            bad=copy.deepcopy(source)
+            if edit=='normal_address':bad[-1]['sectors'][0]['recorded_cylinder']=3
+            elif edit=='wrong_backpointer':bad[-1]['sectors'][0]['recorded_cylinder']=0
+            elif edit=='normal_track_with_error':
+                bad[-1]['sectors']=[dict(copy.deepcopy(bad[-1]['sectors'][0]),id=i,payload_healthy=False) for i in (0,1)]
+            else:bad.pop(0)
+            with self.subTest(edit=edit):self.assertIsNone(terminal_sample_region(bad,g))
+        short=copy.deepcopy(source[:4]);short.append(dict(cylinder=2,head=0,sectors=[dict(id=1,size=256,payload=b'Q'*256,identified=True,payload_healthy=True,recorded_cylinder=2,recorded_head=0)]))
+        self.assertIsNotNone(terminal_sample_region(short,g))
+
     def test_sector_units_change_only_with_equal_track_byte_coverage(self):
         source=self.records();qualified=unaddressed_tail(source)
         g=dict(tracks=4,sector_size=256,sectors_per_track=1,offset=0)

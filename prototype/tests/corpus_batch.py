@@ -25,6 +25,7 @@ def digest(path):
 
 def fingerprint(root, helper, store):
     files=list((root/'prototype').glob('*.py'))+[root/'fixtures/diskdefs',root/'fixtures/diskdefs-metadata.json',root/'experiments/process-comparison/adapters.py',helper]
+    if (root/'fixtures/known-file-signatures.json').is_file():files.append(root/'fixtures/known-file-signatures.json')
     if store and store.exists():files+=list(store.glob('*.json'))
     return hashlib.sha256(json.dumps([(str(p),digest(p)) for p in sorted(files) if p.is_file()]).encode()).hexdigest()
 

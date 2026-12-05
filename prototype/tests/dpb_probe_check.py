@@ -5,7 +5,7 @@ import sys
 import unittest
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from dpb_probe import parameter_tables,variants
+from dpb_probe import parameter_tables,raw_parameter_tables,variants
 from capture_extent_check import ExtentBrokerCheck
 import catalogue_check
 
@@ -15,6 +15,24 @@ def table(spt=32,exm=1,dsm=155):
 
 
 class ParameterEvidenceCheck(unittest.TestCase):
+    def test_raw_dpb_constrains_logical_units_without_claiming_physical_geometry(self):
+        # An unrelated synthetic shape: 19 logical tracks, 32 records/track,
+        # two reserved tracks, 2 KiB blocks and 64 directory entries.
+        data=bytearray(b'\xe5'*(19*32*128))
+        p=struct.pack('<HBBBHHBBHH',32,4,15,1,33,63,0x80,0,16,2)
+        data[311:326]=p
+        rows=raw_parameter_tables(data);self.assertEqual(len(rows),1)
+        row=rows[0];self.assertEqual(row['offsets'],[311])
+        self.assertEqual(row['addressing'],'logical_128_byte_records')
+        self.assertEqual(row['logical_tracks'],19)
+        self.assertNotIn('physical_tracks',row);self.assertNotIn('grouping',row)
+        self.assertIn(' seclen 128\n',row['body'])
+        self.assertFalse(raw_parameter_tables(data[:-128]))
+        for offset,value in ((3,14),(5,32),(9,0),(13,1)):
+            bad=bytearray(data);bad[311+offset]=value
+            with self.subTest(offset=offset):self.assertFalse(raw_parameter_tables(bad))
+        self.assertFalse(raw_parameter_tables(b'\xe5'*len(data)))
+
     def test_dph_can_prove_a_non_scalar_translation(self):
         from dpb_probe import translation_evidence
         data=bytearray(2048);data[512:527]=table()
@@ -162,7 +180,8 @@ class ParameterBrokerCheck(unittest.TestCase):
             self.assertTrue(all(row['table']['offsets']==[7] for row in found))
             self.assertTrue(all(row['evaluation']['file_verification']['status']=='complete' for row in found))
             self.assertTrue(all(row['evaluation']['layout']['source_view']['kind']=='unaddressed_capture_tail' for row in found))
-        # A healthy ordinary IMD also supplies observed geometry; bare RAW does not.
+        # A healthy ordinary IMD supplies observed geometry. Bare RAW can instead
+        # supply logical addressing constraints from an exact-volume DPB.
         from imd_inspection import decode_imd
         decoded=decode_imd(source.with_suffix('.imd').read_bytes());normal=bytearray(b'IMD complete ordinary region\x1a')
         for t in decoded['tracks'][:77]:
@@ -173,7 +192,10 @@ class ParameterBrokerCheck(unittest.TestCase):
         self.assertTrue(any(row.get('table') and row['evaluation']['layout']['source_view']['kind']=='recorded_parameter_region' for row in proposed))
         unlinked=self.directory/'unlinked.raw';unlinked.write_bytes(raw)
         proposed=self.result('inspect',image=str(unlinked))['proposed']
-        self.assertFalse(any(row.get('table') for row in proposed))
+        found=[row for row in proposed if row.get('table')]
+        self.assertTrue(found)
+        self.assertTrue(all(row['table']['addressing']=='logical_128_byte_records' for row in found))
+        self.assertTrue(all('physical sector size, cylinders and heads remain unknown' in row['definition'] for row in found))
 
 
 if __name__=='__main__':unittest.main()

@@ -64,6 +64,33 @@ class NearMatchCheck(unittest.TestCase):
         self.assertIn('not run',result['proposal_note'])
         invalid=self.request('inspect',image=str(path),catalogue_only='true');self.assertEqual(invalid['error'],'invalid_request')
 
+    def test_generated_reading_layout_is_private_read_only_and_bound_to_inspection(self):
+        path=self.directory/'unknown.imd';original=capture('side_major');path.write_bytes(original)
+        defs=self.directory/'catalogue';text=DEFINITION.replace('BOOT','3');defs.write_text(text)
+        self.result('catalogue',path=str(defs))
+        inspected=self.result('inspect',image=str(path))
+        row=next(r for r in inspected['proposed'] if r['change']==dict(field='boot_sectors',before=24,after=16))
+        args=dict(image=str(path),format=row['id'],container='imd',reading_hypothesis=row['reading_hypothesis'],definition_sha256=row['definition_sha256'])
+        invalid=self.request('open',**dict(args,reading_hypothesis='not-issued'))
+        self.assertEqual(invalid['error'],'stale_hypothesis')
+        other=self.directory/'same-bytes.imd';other.write_bytes(original)
+        self.assertEqual(self.request('open',**dict(args,image=str(other)))['error'],'stale_hypothesis')
+        opened=self.result('open',**dict(args,read_only=False))
+        self.assertIn('read_only_view',opened)
+        out=self.directory/'export.bin'
+        self.result('export',session=opened['session'],name=opened['entries'][0]['name'],destination=str(out))
+        self.assertEqual(out.read_bytes(),b'X'*128)
+        denied=self.request('systems_import',session=opened['session'])
+        self.assertEqual(denied['error'],'read_only')
+        current=self.result('catalogue')['formats']
+        self.assertNotIn(row['id'],{r['id'] for r in current})
+        self.assertEqual(defs.read_text(),text);self.assertEqual(path.read_bytes(),original)
+        changed=bytearray(original);changed[-1]^=1;path.write_bytes(changed)
+        self.assertEqual(self.request('open',**args)['error'],'stale_hypothesis')
+        path.write_bytes(original)
+        self.result('inspect',image=str(other))
+        self.assertEqual(self.request('open',**args)['error'],'stale_hypothesis')
+
     def test_empty_and_ambiguous_interpretations_are_not_supported_proposals(self):
         definitions=self.directory/'diskdefs';definitions.write_text(DEFINITION.replace('BOOT','3'))
         self.result('catalogue',path=str(definitions))

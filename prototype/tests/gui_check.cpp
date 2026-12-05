@@ -2856,7 +2856,7 @@ private slots:
         QFile source(path);QVERIFY(source.open(QIODevice::ReadOnly));QCOMPARE(source.readAll(),original);
     }
 
-    void nearMatchPickerRequiresReview() {
+    void nearMatchPickerOpensPrivateReadOnlyLayout() {
         QTemporaryDir temp;const auto root=qEnvironmentVariable("CPMIMAGE_ROOT");
         QFile defs(temp.filePath("diskdefs"));QVERIFY(defs.open(QIODevice::WriteOnly));
         defs.write("diskdef unfamiliar-format\n seclen 128\n tracks 8\n sectrk 8\n blocksize 1024\n maxdir 32\n boottrk 3\n skew 1\n os 2.2\nend\n");defs.close();
@@ -2867,10 +2867,13 @@ private slots:
         bool checked=false;QTimer poll;
         connect(&poll,&QTimer::timeout,&window,[&]{
             auto *dialog=qobject_cast<QDialog *>(QApplication::activeModalWidget());if(!dialog || dialog->windowTitle()!="Choose disk format")return;
-            poll.stop();const auto close=qScopeGuard([dialog]{dialog->reject();});
+            poll.stop();const auto close=qScopeGuard([dialog]{dialog->accept();});
             auto *list=dialog->findChild<QListWidget *>("formatPickerList");auto *review=dialog->findChild<QPushButton *>("formatPickerEditor");auto *buttons=dialog->findChild<QDialogButtonBox *>();
-            QVERIFY(list && list->count()>0 && review && buttons);QCOMPARE(review->text(),QString("Review Candidate…"));QVERIFY(review->isEnabled());QVERIFY(!buttons->button(QDialogButtonBox::Open)->isEnabled());checked=true;
-        });poll.start(20);window.inspectImage(source.fileName());QVERIFY(done.wait(60000));QVERIFY(checked);QVERIFY(!done.takeFirst().first().toBool());
+            QVERIFY(list && list->count()>0 && review && buttons);QCOMPARE(review->text(),QString("Review Candidate…"));QVERIFY(review->isEnabled());QVERIFY(buttons->button(QDialogButtonBox::Open)->isEnabled());QCOMPARE(buttons->button(QDialogButtonBox::Open)->text(),QString("Open read-only"));checked=true;
+        });poll.start(20);window.inspectImage(source.fileName());QVERIFY(done.wait(60000));QVERIFY(checked);QVERIFY2(done.takeFirst().first().toBool(),qPrintable(window.lastError()));
+        QCOMPARE(window.entryCount(),1);QVERIFY(window.windowTitle().contains("read-only"));QVERIFY(!window.findChild<QPushButton *>("toolbarSave")->isEnabled());
+        window.selectEntry(0);window.exportFile(temp.filePath("read.bin"));QVERIFY(done.wait(15000));QVERIFY(done.takeFirst().first().toBool());
+        QFile exported(temp.filePath("read.bin"));QVERIFY(exported.open(QIODevice::ReadOnly));QCOMPARE(exported.readAll(),QByteArray(128,'X'));
         QVERIFY(source.open(QIODevice::ReadOnly));QCOMPARE(source.readAll(),raw);
     }
 

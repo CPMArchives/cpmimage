@@ -48,11 +48,11 @@ with tempfile.TemporaryDirectory(prefix='cpmwb-qualify-') as temp:
    positions={a:i for i,a in enumerate(nominal)};id_bases={};recorded_heads={};id_ranges={}
    for head in heads:
     conventions={tuple(sorted(r['id'] for r in rows)) for a,rows in original['tracks'].items()
-                 if a[1]==head and len(rows)==spt and track_ok[a] and all(not r['flags'] and r['archive_checksum']=='Pass' and r['size']==size for r in rows)}
+                 if a[1]==head and len(rows)==spt and track_ok[a] and all(not (r['flags'] & ~4) and r['archive_checksum']=='Pass' and r['size']==size for r in rows)}
     assert len(conventions)==1,('Unproved sector-ID convention',head)
     ids=next(iter(conventions));assert ids==tuple(range(ids[0],ids[0]+spt));id_bases[head]=ids[0];id_ranges[head]=set(ids)
     labels={r['id_head'] for a,rows in original['tracks'].items() if a in positions and a[1]==head
-            for r in rows if not r['flags'] and r['archive_checksum']=='Pass' and r['id_cylinder']==a[0]}
+            for r in rows if not (r['flags'] & ~4) and r['archive_checksum']=='Pass' and r['id_cylinder']==a[0]}
     assert len(labels)==1,('Inconsistent recorded head labels',head);recorded_heads[head]=next(iter(labels))
    if heads==[0,1] and recorded_heads[0]==recorded_heads[1]:assert not id_ranges[0]&id_ranges[1]
    staged=bytearray(target)
@@ -68,7 +68,7 @@ with tempfile.TemporaryDirectory(prefix='cpmwb-qualify-') as temp:
      slot=r['id']-id_bases[address[1]];assert 0<=slot<spt and r['size']==size
      start=(positions[address]*spt+slot)*size;payload=original['records'][r['index']][1]
      assert len(payload)==size
-     healthy=not r['flags'] and r['archive_checksum']=='Pass' and track_ok[address] and (r['id_cylinder'],r['id_head'])==(address[0],recorded_heads[address[1]])
+     healthy=not (r['flags'] & ~4) and r['archive_checksum']=='Pass' and track_ok[address] and (r['id_cylinder'],r['id_head'])==(address[0],recorded_heads[address[1]])
      staged[start:start+size]=payload;ranges.append((start,start+size,healthy,address,r['id']))
    pieces=[bytes(staged)];total=target;boundaries=[0,target];addresses=[]
   allowed_head=view.get('kind') in ('recorded_head_zero','recorded_head_labels','recorded_parameter_region') or 'head' in view.get('address_convention','').lower()
@@ -91,7 +91,7 @@ with tempfile.TemporaryDirectory(prefix='cpmwb-qualify-') as temp:
      assert labels[0]==address[0]
      assert head_labels.setdefault(address[1],labels[1])==labels[1]
     else:assert normal,('unproved recorded address',address,labels)
-    healthy=not r['flags'] and r['archive_checksum']=='Pass' and track_ok[address]
+    healthy=not (r['flags'] & ~4) and r['archive_checksum']=='Pass' and track_ok[address]
     pieces.append(payload);ranges.append((total,total+len(payload),healthy,address,r['id']));total+=len(payload)
    boundaries.append(total)
    assert total<=target,('Filesystem boundary splits recorded track',total,target)

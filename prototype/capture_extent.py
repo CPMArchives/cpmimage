@@ -195,7 +195,7 @@ def parameter_bounded_region(tracks):
 
 
 def terminal_sample_region(tracks, geometry):
-    """Catalogue-sized complete prefix followed by at most three short bad reads."""
+    """Complete catalogue volume plus bounded, distinguishable terminal records."""
     if geometry.get('offset') or geometry.get('boot_geometry'):return None
     active,empty=_split_unused_head(tracks)
     ordered=sorted(active,key=lambda t:(t['cylinder'],t['head']))
@@ -204,17 +204,25 @@ def terminal_sample_region(tracks, geometry):
     choices=[]
     for grouping in (1,2):
         count=geometry['tracks']*grouping
-        if spt%grouping or not 0<len(ordered)-count<=3:continue
+        heads={t['head'] for t in ordered}
+        if spt%grouping or not 0<len(ordered)-count<=max(3,2*len(heads)):continue
         selected,tail=ordered[:count],ordered[count:]
         region=complete_uniform_region(selected)
         if not region or any(t['size']!=size or len(t['ids'])!=spt//grouping for t in region['recorded']):continue
         last=max(t['cylinder'] for t in selected)
+        nominal_ids={r['id'] for t in selected for r in t['sectors']}
+        labels={r['recorded_head'] for t in selected if t['cylinder']==last for r in t['sectors']}
+        def separate(t,r):
+            if not r.get('identified',True) or not r.get('payload_healthy'):return True
+            if (r['size']==size and r['recorded_cylinder']==last and r['recorded_head'] in labels
+                    and r['id'] not in nominal_ids):return True
+            return r['size']!=size and r['recorded_cylinder']==t['cylinder'] and r['recorded_head']==t['head']
         if any(not last<t['cylinder']<=last+2 or not 1<=len(t['sectors'])<=2 or
-               all(r.get('identified',True) and r.get('payload_healthy') for r in t['sectors']) for t in tail):continue
+               not all(separate(t,r) for r in t['sectors']) for t in tail):continue
         # A complete normal track with read errors remains a recovery case.
         if any(len(t['sectors'])==spt//grouping and all(r['size']==size for r in t['sectors']) for t in tail):continue
         region.update(kind='recorded_terminal_samples',retained_source_bytes=sum(len(r['payload']) for t in tracks for r in t['sectors']),
-            excluded_tracks=[dict(cylinder=t['cylinder'],head=t['head'],records=len(t['sectors']),bytes=sum(len(r['payload']) for r in t['sectors']),affected_records=sum(not r.get('identified',True) or not r.get('payload_healthy') for r in t['sectors']),reason='Short erroneous terminal read outside the complete catalogue-sized filesystem; original retained') for t in tail])
+            excluded_tracks=[dict(cylinder=t['cylinder'],head=t['head'],records=len(t['sectors']),bytes=sum(len(r['payload']) for r in t['sectors']),affected_records=sum(not r.get('identified',True) or not r.get('payload_healthy') for r in t['sectors']),reason='Short terminal records have different sizes or non-filesystem addresses outside the complete catalogue volume; original retained') for t in tail])
         region['excluded_tracks']+=_empty_head_report(empty)
         choices.append(region)
     return choices[0] if len(choices)==1 else None

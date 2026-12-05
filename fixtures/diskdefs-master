@@ -53,7 +53,7 @@ diskdef ibm-3740
   os 2.2
 # BEGIN WORKBENCH ASSOCIATIONS
 # Maintained by tools/sync_diskdefs_master.py. Source evidence is recorded in diskdefs-associations.json.
-# Associated collection disk sets: 15. Disk sets, ROM variants and hardware models are recorded separately.
+# Associated collection disk sets: 16. Disk sets, ROM variants and hardware models are recorded separately.
 # Archive machine/source headings: 8 IN; ALTOS; BIGBOARD; MAGNUM
 # Disk 60kcpm22: BIGBOARD; CP/M 60K system disk
 # Evidence: _VERIFIED/ibm-3740/60kcpm22/VERIFICATION.json
@@ -69,6 +69,8 @@ diskdef ibm-3740
 # Evidence: _VERIFIED/ibm-3740/ccs-cpm/VERIFICATION.json
 # Disk cpm22dri: IBM 3740 (catalogue attribution)
 # Evidence: collection _VERIFIED placement; per-disk proof not stored in this folder.
+# Disk ddd-disk: 8 IN
+# Evidence: _VERIFIED/ibm-3740/ddd-disk/VERIFICATION.json
 # Disk dltadcpm: 8 IN; Delta D CP/M v2.0
 # Evidence: _VERIFIED/ibm-3740/dltadcpm/VERIFICATION.json
 # Disk fc100dis: MAGNUM; Micro Design Associates MAGNUM FC-100 dist. disk
@@ -10431,4 +10433,45 @@ diskdef sdsystems-sbc300-cpm3
 # Disk cpm30-1: SDSYSTEMS; SDSystems CP/M+ disk 1 for SBC-300 & VF-II
 # Evidence: _VERIFIED/sdsystems-sbc300-cpm3/cpm30-1/VERIFICATION.json
 # END WORKBENCH ASSOCIATIONS
+end
+
+# Brother WP-1 CP/Mish build layout (RAW physical geometry is not observed).
+# Source: https://github.com/davidgiven/cpmish/blob/master/diskdefs
+# Build entry brother-wp1: 39 logical tracks, 12 x 256 bytes, 3 reserved tracks.
+# Embedded DPB independently constrains 24 x 128-byte records per logical track,
+# 108 allocation blocks of 1024 bytes, 32 directory entries, extent mask 0.
+# LibDsk: no physical preset or recorded CHS established from the RAW file.
+# Verified 2026-12-05: 9 files and 9216 reserved bytes; stock cpmtools and byte walker agree.
+# Recognition works from DPB constraints without this entry in the bundled catalogue.
+diskdef brother-wp1-cpmish
+ seclen 256
+ tracks 39
+ sectrk 12
+ blocksize 1024
+ maxdir 32
+ boottrk 3
+ skew 0
+ logicalextents 1
+ os 2.2
+end
+
+# Heathkit H37 single-sided CP/M distribution layout.
+# Source: https://sebhc.github.io/sebhc/software.html (CP/M 2.2.0X H37 distribution).
+# LibDsk observed IMD geometry: 40 cylinders, 1 head, 5 x 1024-byte sectors,
+# sector IDs 1..5; recorded mode MFM / 300 kbps; alternating track order.
+# Embedded DPB: 40 logical records/track, 190 allocation blocks of 1024 bytes,
+# 128 directory entries, extent mask 0, two reserved tracks.
+# Verified 2026-12-05 on HOS8917A/B/D: 30/27/5 files, 10240 reserved bytes each.
+# All file and reserved bytes agree across Workbench, stock cpmtools and byte walker.
+# Workbench generates this reading layout from recorded parameters; no bundled exception.
+diskdef heath-h37-ssdd-cpm
+ seclen 1024
+ tracks 40
+ sectrk 5
+ blocksize 1024
+ maxdir 128
+ boottrk 2
+ skew 0
+ logicalextents 1
+ os 2.2
 end

@@ -2,6 +2,7 @@
 #pragma once
 
 #include <QJsonObject>
+#include <QJsonArray>
 #include <QStringList>
 
 namespace FormatDiagnostics {
@@ -75,6 +76,13 @@ inline QString describe(const QJsonObject &evaluation) {
         if (!detail.isEmpty()) lines << detail;
     } else {
         lines << "CP/M directory was not checked.";
+    }
+    const auto content=evaluation["content_evidence"].toObject();
+    if(content["matched_files"].toInt()>0) {
+        QStringList names;
+        for(const auto &value:content["matches"].toArray())names<<value.toObject()["name"].toString().mid(2);
+        lines<<QString("%1 file contents match independently verified copies (%2). This supports the interpretation; machine identity remains unconfirmed.")
+                   .arg(content["matched_files"].toInt()).arg(names.join(", "));
     }
     return lines.join('\n');
 }
