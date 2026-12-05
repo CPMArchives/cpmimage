@@ -8,13 +8,13 @@ import catalogue_check
 from imd_inspection import decode_imd,export_mixed_boot_view,ImdError
 
 
-def capture(raw):
+def capture(raw, boot_tracks=2):
     result=b'IMD 1.18: 02/12/2026 00:00:00\r\nMixed boot test derived from independently verified IBM3740 RAW bytes\x1a'
     for track in range(77):
-        size=256 if track<2 else 128;count=3328//size
+        size=256 if track<boot_tracks else 128;count=3328//size
         ids=list(range(1,count+1))
         ids=ids[::2]+ids[1::2]
-        result+=bytes((2 if track<2 else 5,track,0,count,1 if size==256 else 0))+bytes(ids)
+        result+=bytes((2 if track<boot_tracks else 5,track,0,count,1 if size==256 else 0))+bytes(ids)
         payload=raw[track*3328:(track+1)*3328]
         for sid in ids:result+=b'\x01'+payload[(sid-1)*size:sid*size]
     return result

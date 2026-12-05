@@ -15,6 +15,34 @@ def table(spt=32,exm=1,dsm=155):
 
 
 class ParameterEvidenceCheck(unittest.TestCase):
+    def test_external_mixed_boot_parameters_bound_data_without_discarding_tail(self):
+        import copy
+        from dpb_probe import mixed_prefix_tables
+        from scoped_view import candidates
+        prefix=bytearray(b'B'*6656);p=struct.pack('<HBBBHHBBHH',32,4,15,1,23,63,0x80,0,16,0);prefix[311:326]=p
+        rows=[dict(cylinder=c,head=0,size=128,ids=tuple(range(1,27)),payload=bytes(prefix[c*3328:(c+1)*3328])) for c in range(2)]
+        rows += [dict(cylinder=c,head=0,size=512,ids=tuple(range(1,9)),payload=bytes([c])*4096) for c in range(2,16)]
+        tables=mixed_prefix_tables(bytes(prefix),16,8,512,2,len(prefix));self.assertEqual(len(tables),1);self.assertEqual(tables[0]['physical_tracks'],12)
+        g=dict(offset=6656,tracks=12,sector_size=512,sectors_per_track=8,boot_sectors=0,block_size=2048,directory_entries=64,extent_factor=2)
+        before=copy.deepcopy(rows);views=candidates(b'', 'td0',g,'definition',rows);self.assertEqual(len(views),1)
+        view=views[0];self.assertEqual(view['payload'],b''.join(r['payload'] for r in rows[:14]));self.assertEqual(view['retained_source_bytes'],6656+14*4096)
+        self.assertEqual(candidates(b'','raw',g,'definition',rows),views)
+        self.assertEqual(candidates(b'','raw',g,'definition'),[])
+        self.assertEqual([r['cylinder'] for r in view['excluded_tracks']],[14,15]);self.assertEqual(rows,before)
+        reblocked=candidates(b'','td0',dict(g,sector_size=128,sectors_per_track=32),'definition',rows)
+        self.assertEqual(len(reblocked),1);self.assertEqual(reblocked[0]['payload'],view['payload']);self.assertIn('unit_notice',reblocked[0])
+        broken=copy.deepcopy(rows);broken[9]['payload']=broken[9]['payload'][:-128]
+        self.assertEqual(candidates(b'','td0',dict(g,sector_size=128,sectors_per_track=32),'definition',broken),[])
+        logical=mixed_prefix_tables(bytes(prefix),16,32,128,2,len(prefix))[0]
+        trials,limited=variants([dict(logical,recorded_sector_bytes=512)])
+        model=next(r for r in trials if r.get('record_order_hypothesis')==dict(record_bytes=128,recorded_sector_bytes=512,rotation=3,direction=-1))
+        self.assertTrue(model['requires_content_confirmation']);self.assertIn('skewtab 3,2,1,0,7,6,5,4',model['definition'])
+        self.assertLessEqual(len(trials),11);self.assertFalse(limited)
+        for field,value in (('directory_entries',32),('extent_factor',1),('block_size',1024),('tracks',11)):
+            with self.subTest(field=field):self.assertEqual(candidates(b'','td0',dict(g,**{field:value}),'definition',rows),[])
+        wrong=copy.deepcopy(rows);data=bytearray(wrong[0]['payload']);data[311:326]=b'X'*15;wrong[0]['payload']=bytes(data)
+        self.assertEqual(candidates(b'','td0',g,'definition',wrong),[])
+
     def test_parameter_bounded_side_major_extent_can_end_on_the_second_surface(self):
         import copy
         from capture_extent import parameter_bounded_region,views

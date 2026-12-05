@@ -62,6 +62,7 @@ inline QString describe(const QJsonObject &evaluation) {
         if(view.contains("address_convention")) lines << view["address_convention"].toString();
         if(view.contains("byte_unit_notice")) lines << view["byte_unit_notice"].toString();
         if(view.contains("logical_extent_notice")) lines << view["logical_extent_notice"].toString();
+        if(view.contains("unit_notice")) lines << view["unit_notice"].toString();
         if(view.contains("sector_id_units")) lines << view["sector_id_units"].toObject()["notice"].toString();
         if(view.contains("prefix_bytes")) lines << QString("Recorded prefix retained: %1 bytes; filesystem addressed after this prefix.").arg(view["prefix_bytes"].toInteger());
         if(view.contains("unmapped_tracks")) lines << "Additional captured tracks remain in the original; they are outside this filesystem view.";

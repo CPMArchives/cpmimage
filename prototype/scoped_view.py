@@ -19,7 +19,7 @@ def candidates(data,container,geometry,definition,recorded=None,head_zero=False,
     if geometry.get('offset'):
         # A cpmtools RAW definition may locate a fully recorded mixed boot
         # prefix with an exact byte offset rather than nominal boot tracks.
-        if container=='raw' or not recorded or geometry.get('boot_sectors'):return []
+        if not recorded or geometry.get('boot_sectors'):return []
         size,spt=geometry['sector_size'],geometry['sectors_per_track']
         addresses=[(t['cylinder'],t['head']) for t in recorded]
         heads=sorted({h for c,h in addresses});cylinders=sorted({c for c,h in addresses})
@@ -30,10 +30,23 @@ def candidates(data,container,geometry,definition,recorded=None,head_zero=False,
         for order,tracks in orders:
             for index in range(1,min(9,len(tracks))):
                 prefix,tail=tracks[:index],tracks[index:]
-                if sum(len(t['payload']) for t in prefix)!=geometry['offset'] or len(tail)!=geometry['tracks']:continue
+                if sum(len(t['payload']) for t in prefix)!=geometry['offset'] or len(tail)<geometry['tracks']:continue
+                extra=tail[geometry['tracks']:];evidence=[]
+                if extra:
+                    from dpb_probe import mixed_prefix_tables
+                    prefix_payload=b''.join(t['payload'] for t in prefix)
+                    evidence=[r for r in mixed_prefix_tables(prefix_payload,len(tracks),spt,size,index,len(prefix_payload))
+                              if r['physical_tracks']==geometry['tracks'] and r['parameters']['block_size']==geometry['block_size']
+                              and r['parameters']['directory_entries']==geometry['directory_entries'] and r['parameters']['extent_mask']+1==geometry['extent_factor']]
+                    if not evidence:continue
+                selected=tail[:geometry['tracks']]
                 ids=tail[0]['ids']
-                if len(ids)!=spt or any(t['size']!=size or t['ids']!=ids or len(t['payload'])!=size*spt for t in tail):continue
-                views.append(dict(payload=b''.join(t['payload'] for t in tracks),definition=definition,kind='mixed_boot_prefix',prefix_bytes=geometry['offset'],retained_source_bytes=sum(len(t['payload']) for t in tracks),order=order))
+                if any(t['size']!=tail[0]['size'] or t['ids']!=ids or len(t['payload'])!=size*spt for t in tail):continue
+                view=dict(payload=b''.join(t['payload'] for t in prefix+selected),definition=definition,kind='mixed_boot_prefix',prefix_bytes=geometry['offset'],retained_source_bytes=sum(len(t['payload']) for t in tracks),order=order)
+                if tail[0]['size']!=size:view.update(recorded_sector_units=[dict(bytes=tail[0]['size'],sectors_per_track=len(ids))],filesystem_sector_bytes=size,filesystem_sectors_per_track=spt,unit_notice='Filesystem addressing units differ from recorded sectors; all bytes within each physical track are retained in order.')
+                if extra:view.update(recorded_parameter_evidence=[dict(parameters=r['parameters'],offsets=r['offsets']) for r in evidence],
+                    excluded_tracks=[dict(cylinder=t['cylinder'],head=t['head'],records=len(t['ids']),bytes=len(t['payload']),reason='Outside the data volume declared by the DPB in the retained external boot prefix') for t in extra])
+                views.append(view)
         unique={}
         for view in views:unique.setdefault(hashlib.sha256(view['payload']).digest(),view)
         return list(unique.values())

@@ -160,6 +160,23 @@ def parameter_tables(data, track_count, sectors_per_track, sector_size, *, allow
     return list(result.values())
 
 
+def mixed_prefix_tables(data, track_count, sectors_per_track, sector_size, prefix_tracks, prefix_bytes):
+    """DPBs in a fully recorded external boot prefix may declare a smaller data volume.
+
+    OFF=0 belongs to the data volume; the observed boot bytes precede it.
+    Tail observations remain original records, never implied filesystem bytes.
+    """
+    if not 1<=prefix_tracks<=8 or not 0<prefix_bytes<=65536:return []
+    count=track_count-prefix_tracks
+    result=[]
+    for row in parameter_tables(data,count,sectors_per_track,sector_size,allow_shorter=True):
+        if (row['parameters']['reserved_tracks'] or not any(o+15<=prefix_bytes for o in row['offsets'])
+                or not 0<=count-row['physical_tracks']<=min(8,count//4)):continue
+        row=dict(row,body=row['body']+f' offset {prefix_bytes}\n',external_boot_prefix=prefix_bytes)
+        result.append(row)
+    return result
+
+
 def variants(tables):
     rows={};limited=len(tables)>4
     for table in tables[:4]:
@@ -169,6 +186,16 @@ def variants(tables):
         orders={tuple(row['skew_table']):row.get('skew') for row in linked if row.get('skew_table')}
         recorded=sorted({row['skew'] for row in linked if row.get('skew') is not None})
         trials=[(scalar,list(order)) for order,scalar in sorted(orders.items())] if orders else [(skew,None) for skew in (recorded or range(min(sectors,64))) if skew!=1]
+        factor=table.get('recorded_sector_bytes',128)//128
+        suborders={}
+        if not orders and 2<=factor<=16 and sectors%factor==0:
+            # Bounded deblocking models: cyclic or reversed record order inside
+            # each recorded sector. These require independent content matches.
+            for direction in (-1,1):
+                for rotation in range(factor):
+                    order=tuple(group*factor+(rotation+direction*part)%factor for group in range(sectors//factor) for part in range(factor))
+                    if order!=tuple(range(sectors)):suborders[order]=dict(record_bytes=128,recorded_sector_bytes=factor*128,rotation=rotation,direction=direction)
+            trials=[(None,list(order)) for order in suborders]+[(skew,None) for skew in (0,2,6)]
         for skew,order in trials:
             directive=('skewtab '+','.join(map(str,order))) if order else f'skew {skew}'
             body=table['body']+' '+directive+'\nend\n'
@@ -177,6 +204,7 @@ def variants(tables):
                              based_on=['recorded CP/M parameter table'],table=table,table_observations=[],skew=skew,
                              change=dict(field='recorded_dpb',before=None,after=table['parameters'])))
             row['table_observations'].append(table)
+            if order and tuple(order) in suborders:row.update(record_order_hypothesis=suborders[tuple(order)],requires_content_confirmation=True)
     return list(rows.values())[:64],limited or len(rows)>64
 
 

@@ -1,0 +1,255 @@
+{
+  "date": "2026-12-05",
+  "changes": [
+    "Use observed mixed-boot prefix length as a bounded geometry-search option.",
+    "DPBs in recorded external boot prefixes can bound a smaller allocation volume with OFF=0; unused recorded tail tracks stay outside the private read-only view.",
+    "Mixed-density views can use 128-byte filesystem records while preserving original physical sectors.",
+    "Test bounded cyclic/reversed record-order models within a recorded sector; require at least two complete known file matches and 4096 matched bytes. No filename or whole-image-hash detection exceptions.",
+    "Omit remaining same-DPB deblocking trials after whole-file confirmation; retain prior alternatives and report the shortened search.",
+    "Use byte-verified sibling capture metadata to present linked RAWs with external offsets and unused tails as read-only filesystem views."
+  ],
+  "verified": {
+    "name": "flgcpm22",
+    "format": "fflag-cpm22",
+    "files": 40,
+    "boot": {
+      "complete": true,
+      "bytes": 32768,
+      "sha256": "ae84702111e9db3beb8e6dab82ab72cb01651e461d2455fbcf8b2677054b68e4",
+      "exported_in_containers": [
+        "td0",
+        "imd",
+        "raw"
+      ]
+    },
+    "sources": [
+      {
+        "container": "td0",
+        "sha256": "17b73f1fa1d95bfcf67854529c46171dc2db2501a210cf4f7337f8323e27debc",
+        "source_unchanged": true,
+        "view": {
+          "kind": "mixed_boot_prefix",
+          "prefix_bytes": 32768,
+          "retained_source_bytes": 556032,
+          "order": "alternating",
+          "recorded_sector_units": [
+            {
+              "bytes": 1024,
+              "sectors_per_track": 7
+            }
+          ],
+          "filesystem_sector_bytes": 128,
+          "filesystem_sectors_per_track": 56,
+          "unit_notice": "Filesystem addressing units differ from recorded sectors; all bytes within each physical track are retained in order.",
+          "recorded_parameter_evidence": [
+            {
+              "parameters": {
+                "logical_records_per_track": 56,
+                "block_size": 4096,
+                "directory_entries": 256,
+                "max_block": 121,
+                "extent_mask": 1,
+                "directory_allocation": 49152,
+                "checksum_entries": 64,
+                "reserved_tracks": 0
+              },
+              "offsets": [
+                7403
+              ]
+            }
+          ],
+          "excluded_tracks": [
+            {
+              "cylinder": 74,
+              "head": 0,
+              "records": 7,
+              "bytes": 7168,
+              "reason": "Outside the data volume declared by the DPB in the retained external boot prefix"
+            },
+            {
+              "cylinder": 75,
+              "head": 0,
+              "records": 7,
+              "bytes": 7168,
+              "reason": "Outside the data volume declared by the DPB in the retained external boot prefix"
+            },
+            {
+              "cylinder": 76,
+              "head": 0,
+              "records": 7,
+              "bytes": 7168,
+              "reason": "Outside the data volume declared by the DPB in the retained external boot prefix"
+            }
+          ]
+        }
+      },
+      {
+        "container": "imd",
+        "sha256": "a14b4e95025f11c77e4b9ab10202f213065955fcec4a8ce49f20e14ba7e3c7e6",
+        "source_unchanged": true,
+        "view": {
+          "kind": "mixed_boot_prefix",
+          "prefix_bytes": 32768,
+          "retained_source_bytes": 556032,
+          "order": "alternating",
+          "recorded_sector_units": [
+            {
+              "bytes": 1024,
+              "sectors_per_track": 7
+            }
+          ],
+          "filesystem_sector_bytes": 128,
+          "filesystem_sectors_per_track": 56,
+          "unit_notice": "Filesystem addressing units differ from recorded sectors; all bytes within each physical track are retained in order.",
+          "recorded_parameter_evidence": [
+            {
+              "parameters": {
+                "logical_records_per_track": 56,
+                "block_size": 4096,
+                "directory_entries": 256,
+                "max_block": 121,
+                "extent_mask": 1,
+                "directory_allocation": 49152,
+                "checksum_entries": 64,
+                "reserved_tracks": 0
+              },
+              "offsets": [
+                7403
+              ]
+            }
+          ],
+          "excluded_tracks": [
+            {
+              "cylinder": 74,
+              "head": 0,
+              "records": 7,
+              "bytes": 7168,
+              "reason": "Outside the data volume declared by the DPB in the retained external boot prefix"
+            },
+            {
+              "cylinder": 75,
+              "head": 0,
+              "records": 7,
+              "bytes": 7168,
+              "reason": "Outside the data volume declared by the DPB in the retained external boot prefix"
+            },
+            {
+              "cylinder": 76,
+              "head": 0,
+              "records": 7,
+              "bytes": 7168,
+              "reason": "Outside the data volume declared by the DPB in the retained external boot prefix"
+            }
+          ]
+        }
+      },
+      {
+        "container": "raw",
+        "sha256": "e181a1af48a932e799256982eb81ad21f888d8d7342da3e6cdc4b7443f21e728",
+        "source_unchanged": true,
+        "view": {
+          "kind": "mixed_boot_prefix",
+          "prefix_bytes": 32768,
+          "retained_source_bytes": 556032,
+          "order": "alternating",
+          "recorded_sector_units": [
+            {
+              "bytes": 1024,
+              "sectors_per_track": 7
+            }
+          ],
+          "filesystem_sector_bytes": 128,
+          "filesystem_sectors_per_track": 56,
+          "unit_notice": "Filesystem addressing units differ from recorded sectors; all bytes within each physical track are retained in order.",
+          "recorded_parameter_evidence": [
+            {
+              "parameters": {
+                "logical_records_per_track": 56,
+                "block_size": 4096,
+                "directory_entries": 256,
+                "max_block": 121,
+                "extent_mask": 1,
+                "directory_allocation": 49152,
+                "checksum_entries": 64,
+                "reserved_tracks": 0
+              },
+              "offsets": [
+                7403
+              ]
+            }
+          ],
+          "excluded_tracks": [
+            {
+              "cylinder": 74,
+              "head": 0,
+              "records": 7,
+              "bytes": 7168,
+              "reason": "Outside the data volume declared by the DPB in the retained external boot prefix"
+            },
+            {
+              "cylinder": 75,
+              "head": 0,
+              "records": 7,
+              "bytes": 7168,
+              "reason": "Outside the data volume declared by the DPB in the retained external boot prefix"
+            },
+            {
+              "cylinder": 76,
+              "head": 0,
+              "records": 7,
+              "bytes": 7168,
+              "reason": "Outside the data volume declared by the DPB in the retained external boot prefix"
+            }
+          ],
+          "excluded_observations": [],
+          "view_payload_bytes": 556032,
+          "source_archive_unchanged": true,
+          "linked_capture": {
+            "path": "/Users/nathanael/Downloads/cpm disks/_UNVERIFIED/flgcpm22/flgcpm22.td0",
+            "container": "td0",
+            "sha256": "17b73f1fa1d95bfcf67854529c46171dc2db2501a210cf4f7337f8323e27debc",
+            "raw_sha256": "e181a1af48a932e799256982eb81ad21f888d8d7342da3e6cdc4b7443f21e728"
+          }
+        }
+      }
+    ],
+    "gui": {
+      "td0": "passed",
+      "imd": "passed",
+      "raw": "passed"
+    },
+    "directory": "/Users/nathanael/Downloads/cpm disks/_VERIFIED/fflag-cpm22/flgcpm22"
+  },
+  "catalogue_independent_replay": [
+    {
+      "name": "flgcpm22",
+      "seconds": 17.618,
+      "source_changed": false,
+      "catalogue": "Only unrelated ibm-3740 definition; FFlag entry absent",
+      "result": "Bounded definition investigation tested 8 alternatives. 7 alternatives passed structural checks and complete extraction. These are interpretations, not historical machine identifications. 2 recorded CP/M parameter table(s) matched the observed volume; sector translation was tested separately. 16 further trials for the same DPB were omitted after a deblocking model matched multiple complete known files."
+    }
+  ],
+  "cohort": {
+    "verified": 154,
+    "unresolved": 96
+  },
+  "tests": {
+    "parameter_evidence": "19 passed, including linked-RAW metadata and absent-evidence counterexamples",
+    "mixed_boot": "8 passed and one optional historical fixture skipped",
+    "synthetic_model": "512-byte physical sectors / four 128-byte records, including wrong parameter, missing coverage, and absent-table counterexamples",
+    "historical_target": "1024-byte physical sectors / eight records; 40 full files and external boot bytes independently checked in all containers"
+  },
+  "master_sync": {
+    "date": "2026-12-05",
+    "master_entries": 375,
+    "curated_entries": 180,
+    "added": [],
+    "corrected": [],
+    "associated_disks": 186,
+    "formats_with_associations": 62,
+    "unindexed_association_formats": [],
+    "source_before_sha256": "b8cc52ad17b3953ef07e845663e24b72457bcb15f10e61d9598977f14bc98715",
+    "master_sha256": "198cc66546500eec760a6f227fc5e5f641dd61bb10b35d026b45b3cc3fecb52d",
+    "backup": "/Users/nathanael/Downloads/cpm disks/_SUPPORT/diskdefs-master.backup-20261205-183601-b8cc52ad"
+  }
+}

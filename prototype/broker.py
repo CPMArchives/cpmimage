@@ -913,7 +913,7 @@ def main():
             if filtered_mixed:
                 for view in candidate_views:
                     view.update(excluded_observations=observed_mixed['excluded_observations'],
-                        retained_source_bytes=observed_mixed['retained_source_bytes'],view_payload_bytes=len(view_data),source_archive_unchanged=True)
+                        retained_source_bytes=observed_mixed['retained_source_bytes'],view_payload_bytes=len(view['payload']),source_archive_unchanged=True)
                     if observed_mixed.get('linked_capture'):view['linked_capture']=observed_mixed['linked_capture']
                     if observed_mixed.get('sector_id_units'):view['sector_id_units']=observed_mixed['sector_id_units']
         accepted=[]
@@ -992,6 +992,7 @@ def main():
                     if viewed and (directory/'candidate.raw').read_bytes()!=data:return viewed
                 mixed=mixed_boot_shape(tracks)
                 if mixed:
+                    mixed=dict(mixed,filtered_tracks=mixed.get('filtered_tracks',tracks),excluded_observations=mixed.get('excluded_observations',[]),retained_source_bytes=sum(len(r['payload']) for t in tracks for r in t['sectors']))
                     viewed=evaluate_scoped_view(source,data,container,fmt,definition,geometry,directory,rid,observed_mixed=mixed)
                     if viewed:
                         viewed[0]['layout']['source_view']['linked_capture']={k:v for k,v in linked.items() if k!='tracks'}
@@ -1229,7 +1230,9 @@ def main():
         elif mixed:
             from dpb_probe import parameter_tables,translation_evidence
             payload=b''.join(s['payload'] for t in sorted(recorded,key=lambda t:(t['cylinder'],t['head'])) for s in sorted(t['sectors'],key=lambda s:s['id']))
-            tables=parameter_tables(payload,*shape)
+            from dpb_probe import mixed_prefix_tables
+            tables=parameter_tables(payload,*shape)+mixed_prefix_tables(payload,*shape,mixed['prefix_tracks'],mixed['prefix_bytes'])
+            if shape[2]>128:tables += [dict(row,recorded_sector_bytes=shape[2]) for row in mixed_prefix_tables(payload,shape[0],shape[1]*shape[2]//128,128,mixed['prefix_tracks'],mixed['prefix_bytes'])]
             for table in tables:table['translation_evidence']=translation_evidence(payload,table,shape[2])
         elif container=='raw' and not raw_hypothesis:
             from dpb_probe import raw_parameter_tables,translation_evidence
@@ -1239,8 +1242,13 @@ def main():
             from dpb_probe import variants as dpb_variants
             extra,dpb_limited=dpb_variants(tables);candidates=extra+candidates;limited=limited or dpb_limited
         results=[];tested=0;matches=0;verification_limited=0;extracted_bytes=0;extracted_files=0
+        confirmed_record_orders=set();confirmed_skips=0
         for candidate in candidates:
             if stop.is_set():raise backend.Failure('cancelled')
+            table=candidate.get('table') or {}
+            table_key=json.dumps([table.get('parameters'),table.get('external_boot_prefix'),table.get('physical_tracks')],sort_keys=True) if table else None
+            if table_key in confirmed_record_orders:
+                confirmed_skips+=1;continue
             fmt,definition=candidate['id'],candidate['definition']
             try:
                 geometry=describe(fmt,definition,directory)
@@ -1288,8 +1296,13 @@ def main():
                         **short,all_directory_file_and_reserved_bytes_present=True,missing_bytes_filled=False,
                         physical_geometry_confirmed=False))
                 extracted_bytes+=total;extracted_files+=len(entries)
+                if candidate.get('requires_content_confirmation'):
+                    content=verified.get('content_evidence',{})
+                    if content.get('matched_files',0)<2 or content.get('matched_bytes',0)<4096:continue
+                    if table_key:confirmed_record_orders.add(table_key)
                 comments=layout_comments(tracks=observed,raw_hypothesis=raw_hypothesis,
                     side_order=evaluation['layout'].get('side_order',evaluation['layout'].get('source_view',{}).get('order')),preset=geometry.get('libdsk_format',''),source_sha256=hashlib.sha256(data).hexdigest())
+                if candidate.get('record_order_hypothesis'):comments+='# Within-sector record-order hypothesis supported by at least two independently known complete file contents: '+json.dumps(candidate['record_order_hypothesis'],sort_keys=True)+'.\n'
                 if candidate.get('table'):
                     if candidate['table'].get('addressing')=='logical_128_byte_records':
                         comments+='# RAW addressing uses 128-byte CP/M records; physical sector size, cylinders and heads remain unknown.\n'
@@ -1336,6 +1349,7 @@ def main():
               f'{matches} alternatives passed structural checks and complete extraction. '
               'These are interpretations, not historical machine identifications.') if tested else ''
         if tables:note+=f' {len(tables)} recorded CP/M parameter table(s) matched the observed volume; sector translation was tested separately.'
+        if confirmed_skips:note+=f' {confirmed_skips} further trials for the same DPB were omitted after a deblocking model matched multiple complete known files.'
         if incomplete:note+=' The bounded search or extraction limit was reached; investigation is incomplete.'
         if matches>MAX_RESULTS:note+=f' Showing {MAX_RESULTS} of {matches} supported alternatives.'
         return results,tested,matches,note,dict(tested=tested,matches=matches,incomplete=incomplete,
@@ -1376,6 +1390,7 @@ def main():
             else:
                 tracks=len(region['recorded']);sectors=len(region['recorded'][0]['ids']);size=region['recorded'][0]['size']
             reserved,skews,blocks,entries=(0,sectors,2*sectors),(0,2,6),(1024,2048,4096),(16,32,64,128)
+            if mixed:reserved=tuple(dict.fromkeys((*reserved,mixed['prefix_tracks']*sectors)))
 
         proposals, tested, matches = [], 0, 0
         extracted_files=extracted_bytes=0;limited=False
