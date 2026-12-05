@@ -57,6 +57,27 @@ static QFileDialog *fileDialog() {
 class GuiCheck : public QObject {
     Q_OBJECT
 private slots:
+    void readOnlyViewExplainsUnavailableConversion() {
+        const auto path=qEnvironmentVariable("CPMWB_READONLY_VIEW");
+        if(path.isEmpty()) QSKIP("Read-only filesystem fixture not configured");
+        QTemporaryDir temp;
+        Window window(qEnvironmentVariable("CPMIMAGE_ROOT"),qEnvironmentVariable("CPMIMAGE_PYTHON","python3"),qEnvironmentVariable("CPMIMAGE_HELPER"),30000,2000,{},temp.filePath("settings.ini"));
+        window.show();QSignalSpy done(&window,&Window::completed);
+        window.openImage(path,"ibm-3740","raw");
+        QTRY_COMPARE_WITH_TIMEOUT(done.size(),1,30000);
+        QVERIFY2(done.takeFirst()[0].toBool(),qPrintable(window.lastError()));
+        auto *notice=window.findChild<QLabel *>("readOnlyNotice");QVERIFY(notice && notice->isVisible());
+        QVERIFY(notice->text().contains("Read-only"));QVERIFY(notice->text().contains("Convert to Editable Image"));
+        auto *conversion=window.findChild<QAction *>("convertReadOnlyImage");QVERIFY(conversion);
+        auto *menu=qobject_cast<QMenu *>(conversion->parent());QVERIFY(menu);
+        QMetaObject::invokeMethod(menu,"aboutToShow",Qt::DirectConnection);QVERIFY(conversion->isEnabled());
+        bool explained=false;
+        QTimer poll;connect(&poll,&QTimer::timeout,&window,[&]{
+            auto *box=qobject_cast<QMessageBox *>(QApplication::activeModalWidget());if(!box)return;
+            explained=box->text().contains("does not yet provide a verified editable conversion") && box->text().contains("original is unchanged");
+            box->accept();
+        });poll.start(20);conversion->trigger();poll.stop();QVERIFY(explained);
+    }
     void diskFormatEditorShowsUnspecifiedLayout() {
         DiskFormatEditor editor([](QJsonObject, DiskFormatEditor::Reply reply) { reply({}, {}); }, {}, {}, {}, nullptr);
         auto *preview = editor.findChild<QPlainTextEdit *>("diskFormatGeneratedLayout");

@@ -160,7 +160,7 @@ private:
     QString cataloguePath, requestedImage, requestedFormat, requestedContainer;
     QString inspectedHash, inspectedContainer, activeCatalogue;
     bool retainSource = false;
-    QLabel *source, *status, *diskSpace;
+    QLabel *source, *status, *diskSpace, *readOnlyNotice;
     QPushButton *openButton, *exportButton, *cancelButton;
     QTableWidget *table;
     QListWidget *userAreas;
