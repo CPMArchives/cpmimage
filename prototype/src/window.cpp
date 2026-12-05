@@ -320,6 +320,13 @@ Window::Window(QString root, QString python, QString helper, int deadlineMs, int
     source->setMinimumWidth(0);
     source->setTextInteractionFlags(Qt::TextSelectableByMouse);
     layout->addWidget(source);
+    readOnlyNotice = new QLabel;
+    readOnlyNotice->setObjectName("readOnlyNotice");
+    readOnlyNotice->setTextFormat(Qt::PlainText);
+    readOnlyNotice->setWordWrap(true);
+    readOnlyNotice->setTextInteractionFlags(Qt::TextSelectableByMouse);
+    readOnlyNotice->hide();
+    layout->addWidget(readOnlyNotice);
     auto *splitter = new QSplitter;
     splitter->setObjectName("browserSplitter");
     userAreas = new QListWidget;
@@ -433,6 +440,11 @@ Window::Window(QString root, QString python, QString helper, int deadlineMs, int
         action->setEnabled(!table->selectionModel()->selectedRows().isEmpty());
         auto *preview = menu.addAction("View File…");
         preview->setEnabled(viewFileAction->isEnabled());
+        if (auto *attributes = findChild<QAction *>("attrs")) {
+            menu.addSeparator();
+            attributes->setEnabled(sideOriginal.isEmpty() && table->selectionModel()->selectedRows().size() == 1);
+            menu.addAction(attributes);
+        }
         table->setFocus(Qt::MouseFocusReason);
         auto *chosen = menu.exec(table->viewport()->mapToGlobal(point));
         if (chosen == action) exportAction->trigger();
@@ -477,7 +489,8 @@ Window::Window(QString root, QString python, QString helper, int deadlineMs, int
     convertAction->setObjectName("convertReadOnlyImage");
     connect(convertAction, &QAction::triggered, this, &Window::offerReadOnlyConversion);
     connect(fileMenu, &QMenu::aboutToShow, this, [this, convertAction] {
-        convertAction->setEnabled(!busy && !sideOriginal.isEmpty() && !sideInspection.isEmpty());
+        convertAction->setEnabled(!busy && !sideOriginal.isEmpty());
+        convertAction->setToolTip("Check whether this read-only view can be converted, or explain why no editable conversion is available.");
     });
     auto *saveAsAction = fileMenu->addAction("Save As…");
     saveAsAction->setShortcut(QKeySequence::SaveAs);
@@ -521,8 +534,9 @@ Window::Window(QString root, QString python, QString helper, int deadlineMs, int
     table->addAction(rename);
     connect(rename, &QAction::triggered, this, [this] { chooseEdit("rename"); });
     for (const auto &item : QList<QPair<QString,QString>>{{"Import files…","import"},
-            {"Delete…","delete"},{"Move to user area…","move"},{"Properties…","attrs"},
+            {"Delete…","delete"},{"Move to user area…","move"},{"Attributes…","attrs"},
             {"Export system tracks…","systems_export"},{"Replace system tracks…","systems_import"}}) {
+        if (item.second == "systems_export") editMenu->addSeparator();
         auto *action = editMenu->addAction(item.first);
         action->setObjectName(item.second);
         if (item.second == "delete") action->setShortcut(QKeySequence::Delete);
@@ -539,7 +553,7 @@ Window::Window(QString root, QString python, QString helper, int deadlineMs, int
         showDiskHex({}, "Reserved System Tracks", this);
     });
     connect(editMenu, &QMenu::aboutToShow, this, [this, editMenu] {
-        const QSet<QString> mutations{"Cut Files", "Paste Files", "Rename…", "Import files…", "Delete…", "Move to user area…", "Properties…", "Replace system tracks…"};
+        const QSet<QString> mutations{"Cut Files", "Paste Files", "Rename…", "Import files…", "Delete…", "Move to user area…", "Attributes…", "Replace system tracks…"};
         for (auto *action : editMenu->actions())
             if (mutations.contains(action->text())) action->setEnabled(!busy && !session.isEmpty() && sideOriginal.isEmpty());
     });
@@ -739,6 +753,15 @@ void Window::resetImage() {
 }
 void Window::setBusy(bool value) {
     busy = value;
+    const bool readOnly = !session.isEmpty() && !sideOriginal.isEmpty();
+    readOnlyNotice->setVisible(readOnly);
+    if (readOnly) {
+        const auto reason = imageNote.isEmpty() || imageNote == "None."
+            ? QString("This image is open through a private read-only view.") : imageNote;
+        readOnlyNotice->setText("Read-only — " + reason.left(400) +
+            (reason.size()>400 ? QString("…") : QString()) +
+            "\nFiles can be viewed and exported. File → Convert to Editable Image checks supported conversions or explains the limitation. Image information contains the full details.");
+    }
     openButton->setEnabled(!busy);
     openAction->setEnabled(!busy);
     findChild<QPushButton *>("toolbarNew")->setEnabled(!busy);
@@ -911,7 +934,7 @@ void Window::chooseEdit(const QString &action, QStringList paths, const Transfer
             for (const auto &entry : directoryEntries)
                 if (entry.toObject()["name"].toString() == key) attributes = entry.toObject()["attr"].toInt();
             QDialog dialog(this);
-            dialog.setWindowTitle("Properties — " + key.mid(2));
+            dialog.setWindowTitle("Attributes — " + key.mid(2));
             QVBoxLayout layout(&dialog);
             QCheckBox readOnly("Read-only"), system("System"), archive("Archive");
             readOnly.setChecked(attributes & 256);
@@ -2789,7 +2812,11 @@ void Window::offerReadOnlyConversion() {
 
     if (busy) return;
     if (sideInspection.isEmpty()) {
-        QMessageBox::information(this, "Read-only image", "The complete original image is preserved. No verified complete editable conversion is available for this view."); return;
+        QMessageBox::information(this, "Editable conversion unavailable",
+            "Why this image is read-only:\n" +
+            (imageNote.isEmpty() || imageNote == "None." ? QString("Workbench opened a private read-only interpretation of the source.") : imageNote) +
+            "\n\nWorkbench does not yet provide a verified editable conversion for this type of read-only view. The current conversion path handles specific complete IMD inspection layouts; it does not handle every readable interpretation. This limitation alone does not mean the source is damaged."
+            "\n\nThe original is unchanged. You can view and export readable files and inspect the original tracks and sectors."); return;
     }
     const auto token = sideInspection["token"].toString();
     requestBrokerResult({{"op", "imd_conversion_plan"}, {"inspection", token}},
@@ -2828,6 +2855,9 @@ void Window::showImageInformation() {
             .arg(sideOriginal, sideFingerprint, format).arg(directoryEntries.size()).arg(snapshotHash);
     }
     const bool recovery=imageNote.startsWith("Read-only recovery:");
+    if (!sideOriginal.isEmpty() && sideInspection.isEmpty() && !recovery)
+        details=QString("Source image: %1\nContainer: %2\nFormat interpretation: %3\n\nWhy read-only:\n%4\n\nThe original is unchanged. Workbench can view and export files through this private interpretation, but no verified editable conversion is implemented for this view. This does not by itself indicate damage. File → Convert to Editable Image explains the current limitation.\n\nFile-browsing snapshot SHA-256: %5")
+            .arg(sideOriginal,container,format,imageNote,snapshotHash);
     if(recovery)details=QString("Source image: %1\nFormat interpretation: %2\nOriginal SHA-256: %3\n\n%4\n\nOnly files whose recorded bytes are complete are listed. File export preserves CP/M record padding. Export system tracks is available only when every reserved byte is recorded. Editing, disk-image saving and interpretation of the temporary recovery view are blocked. Inspect the original capture for unavailable or conflicting sectors.")
         .arg(sideOriginal,format,snapshotHash,imageNote);
     QDialog dialog(this);dialog.setWindowTitle("Image information");dialog.resize(700,420);

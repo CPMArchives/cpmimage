@@ -3,6 +3,7 @@
 #include "build_info.h"
 #include "dispatch.h"
 #include "runtime_paths.h"
+#include "macos_menu.h"
 #include <QApplication>
 #include <QIcon>
 #include <QTabWidget>
@@ -20,6 +21,7 @@
 
 int main(int argc, char **argv) {
     if (const auto status = dispatchUtility(argc, argv)) return *status;
+    configureMacEditMenu();
     QApplication app(argc, argv);
 #ifdef Q_OS_MACOS
     QApplication::setWindowIcon(QIcon(":/icons/cpmimage-macos.png"));
