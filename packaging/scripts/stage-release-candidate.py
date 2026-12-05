@@ -68,7 +68,12 @@ if __name__=='__main__':
         for binary in (executable,renderer):run('patchelf','--set-rpath','$ORIGIN/../lib',binary)
     else:
         import plistlib
-        from macos_dependencies import relocate_dependencies,audit_dependencies
+        from macos_dependencies import relocate_dependencies,audit_dependencies,dependencies
+        # A refreshed helper must carry its matching LibDsk, not the base
+        # package's older ABI-compatible but feature-incomplete library.
+        for dependency in dependencies(a.helper):
+            if Path(dependency).name == 'libdsk.5.dylib' and Path(dependency).is_absolute():
+                shutil.copy2(dependency,a.output/'Contents/Frameworks/libdsk.5.dylib')
         info=a.output/'Contents/Info.plist';data=plistlib.loads(info.read_bytes());data.update(CFBundleIdentifier='org.cpmarchives.cpmimage',CFBundleShortVersionString=a.version,CFBundleVersion=a.version);info.write_bytes(plistlib.dumps(data))
         run(a.qt/'bin/macdeployqt',a.output,'-executable='+str(renderer),'-no-strip','-no-codesign')
         (helperdir/'qt.conf').write_text('[Paths]\nPrefix=../..\nPlugins=PlugIns\n')
