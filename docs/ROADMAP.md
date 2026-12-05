@@ -309,6 +309,10 @@ Review every UI for consistent, discoverable keyboard access. Consider single-ke
 
 **Acceptance:** For every added layout, independently extracted file bytes match, mapped RAW bytes match an independent oracle, and supported Save/reopen and reverse conversions preserve the required bytes and metadata. Negative and ambiguous fixtures remain read-only or require an explicit profile. Test Save, Discard and original-source preservation on all five targets.
 
+### v2.4.1 — Deferred refinements after the v2.4 feature freeze
+
+User-approved December 5: keep the v2.4 release bounded. Defer the comprehensive keyboard/focus/accessibility audit, nonblocking interface refinements, and broader interpretation/output combinations not independently qualified for v2.4. Complemented-data support in v2.4 is explicit for existing IMD/JV3/DMK layouts, with same-container inverse writes and versioned metadata. New complemented-image creation, RAW/TD0 interpretation authoring and cross-container complemented output need separate qualification before enabling them. Image recognition continues as its own evolving workstream and is not a completion gate for either release.
+
 ### v2.5 — Reviewed batch recovery
 
 - Extend Compare Images recovery from one selected copy to a reviewed batch. Show each source image, user area, readability, size, attributes and content differences before export or transfer.

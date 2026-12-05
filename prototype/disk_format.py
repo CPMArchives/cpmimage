@@ -76,7 +76,7 @@ def render_definition(record):
     if 'layout' in record:
         from container_mapping import PhysicalMapping, MappingError
         profile = record['layout']
-        validate_mapping_sidecar(profile)
+        validate_mapping_sidecar({k:v for k,v in profile.items() if k!='complement_data'})
         if fields.get('libdsk_format'):
             raise DiskFormatError('Choose a LibDsk preset or an explicit layout, not both.')
         if fields['offset']['value']:
@@ -87,6 +87,9 @@ def render_definition(record):
         except MappingError as error:
             raise DiskFormatError(str(error)) from error
     lines = [f'diskdef {identifier}']
+    if record.get('layout',{}).get('complement_data'):
+        lines.append('# Workbench version-3 interpretation: physical slots, payload complement, then filesystem skew.')
+        lines.append('# Interpretation profile SHA-256: '+__import__('hashlib').sha256(json.dumps(record['layout'],sort_keys=True,separators=(',',':')).encode()).hexdigest())
     lines.extend('# '+comment for comment in record.get('comments',[]))
 
     def emit(key, value):

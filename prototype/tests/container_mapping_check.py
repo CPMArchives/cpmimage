@@ -8,6 +8,18 @@ from container_mapping import MappingError, PhysicalMapping, Track, inspect_imd,
 
 
 class ContainerMappingCheck(unittest.TestCase):
+    def test_complement_changes_payload_only_and_preserves_compressed_records(self):
+        from container_mapping import strict_profile
+        g=dict(tracks=1,sectors_per_track=1,sector_size=128,offset=0)
+        p=dict(track_order=[[0,0]],default=dict(mode=5,size=128,sectors=[3]),complement_data=True)
+        m=PhysicalMapping.from_profile(p,g);header=b'IMD explicit complement\r\nsource comment\x1a'
+        original=header+bytes((5,0,0,1,0,3,2,0x5a));logical=bytes([0xa5])*128
+        self.assertEqual(update_imd_payloads(original,m,logical),original)
+        changed=update_imd_payloads(original,m,bytes([0x11])*128)
+        self.assertEqual(changed,header+bytes((5,0,0,1,0,3,2,0xee)))
+        self.assertEqual(m.interpret_payload(m.interpret_payload(bytes(range(256)))),bytes(range(256)))
+        self.assertEqual(strict_profile(m),p)
+        with self.assertRaises(MappingError):PhysicalMapping.from_profile(dict(p,complement_data=1),g)
     def test_qualified_ampro_inference_and_original_imd_structure(self):
         from imd_inspection import decode_imd
         geometry = dict(tracks=80, offset=0, sector_size=512, sectors_per_track=10,

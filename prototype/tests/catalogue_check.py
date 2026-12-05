@@ -52,7 +52,7 @@ class CatalogueCheck(unittest.TestCase):
         bundled = self.request('catalogue')
         self.assertTrue(bundled['ok'], bundled)
         formats = {row['id']: row for row in bundled['result']['formats']}
-        self.assertEqual(len(formats), 179)
+        self.assertEqual(len(formats), 181)
         self.assertEqual(formats['eagle-pc-320']['family'], 'CP/M-86')
         self.assertEqual(formats['eagle-pc-320']['geometry']['boot_sectors'], 8)
         self.assertEqual(formats['ibmpc-514ds']['geometry']['boot_sectors'], 16)
@@ -164,7 +164,7 @@ class CatalogueCheck(unittest.TestCase):
         inspected = self.request('inspect', image=str(self.image))['result']
         self.assertFalse(inspected['candidates'])
         self.assertFalse(inspected['proposed'])
-        self.assertIn('verified', inspected['proposal_note'])
+        self.assertIn('no independently observed track layout', inspected['proposal_note'])
 
     def test_short_raw_prefers_closer_populated_geometry(self):
         catalogue = self.directory / 'short-raw-definitions'

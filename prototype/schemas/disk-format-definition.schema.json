@@ -14,7 +14,8 @@
       "type": "integer",
       "enum": [
         1,
-        2
+        2,
+        3
       ]
     },
     "record_id": {
@@ -110,6 +111,9 @@
           "additionalProperties": {
             "$ref": "#/$defs/layoutTrackFields"
           }
+        },
+        "complement_data": {
+          "const": true
         }
       }
     }
@@ -359,7 +363,10 @@
       "then": {
         "properties": {
           "schema_version": {
-            "const": 2
+            "enum": [
+              2,
+              3
+            ]
           }
         }
       },
@@ -367,6 +374,41 @@
         "properties": {
           "schema_version": {
             "const": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "schema_version": {
+            "const": 3
+          }
+        },
+        "required": [
+          "schema_version"
+        ]
+      },
+      "then": {
+        "required": [
+          "layout"
+        ],
+        "properties": {
+          "layout": {
+            "required": [
+              "complement_data"
+            ]
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "layout": {
+            "not": {
+              "required": [
+                "complement_data"
+              ]
+            }
           }
         }
       }

@@ -3548,7 +3548,7 @@ void Window::readReply() {
             if (replace && QMessageBox::question(this, "Replace image", "Replace the existing destination image?",
                     QMessageBox::Yes | QMessageBox::Cancel, QMessageBox::Cancel) != QMessageBox::Yes) { afterSave = {}; return; }
             if (result["sidecar_changed"].toBool() && settings->value("warnSaveSidecar", true).toBool() && QMessageBox::question(this, "Confirm Disk Definition",
-                    QString("Record %1 in the image's FDF? This records your interpretation and does not verify or convert the filesystem.").arg(format),
+                    QString("Record the selected interpretation for %1 beside the image?\n%2\nThis records your interpretation and does not verify or convert the filesystem.").arg(format,result["sidecar_path"].toString()),
                     QMessageBox::Yes | QMessageBox::Cancel, QMessageBox::Cancel) != QMessageBox::Yes) { afterSave = {}; return; }
             pendingSave["op"] = "save";
             pendingSave["plan"] = result;

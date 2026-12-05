@@ -48,10 +48,15 @@ if __name__=='__main__':
             target=backend/source.relative_to(ROOT);target.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(source,target)
     for folder in ('prototype/archive_codecs','prototype/schemas'):
         shutil.copytree(ROOT/folder,backend/folder,dirs_exist_ok=True,ignore=shutil.ignore_patterns('__pycache__'))
-    for name in ('diskdefs','diskdefs-metadata.json'):shutil.copy2(ROOT/'fixtures'/name,backend/'fixtures'/name)
-    for name in ('HELP.md','ROADMAP.md','RELEASE_NOTES_v2.3.md','LICENSING.md'):
+    for name in ('diskdefs','diskdefs-metadata.json','known-file-signatures.json'):shutil.copy2(ROOT/'fixtures'/name,backend/'fixtures'/name)
+    notes='RELEASE_NOTES_v'+'.'.join(a.version.split('.')[:2])+'.md'
+    for name in ('HELP.md','ROADMAP.md',notes,'LICENSING.md'):
         target=backend/'docs'/name;target.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(ROOT/'docs'/name,target)
     renderer=install_wordstar(helperdir,notices,a.target,a.renderer)
+    shutil.copy2(ROOT/'licenses/third-party/retrocompressor-LICENSE.txt',notices/'retrocompressor-LICENSE.txt')
+    changes=notices/'cpmtools-local-modifications.txt'
+    changes.write_text(changes.read_text()+'\nWorkbench 2.4: dedicated read-only stored-name lookup and diagnostics accept literal square brackets; ordinary CLI import validation is unchanged. Corresponding patch: packaging/source/cpmtools-2.23-readonly-literal-brackets.patch.\n')
+    (notices/'notice-sha256.json').write_text(json.dumps({str(p.relative_to(notices)):sha(p) for p in notices.rglob('*') if p.is_file() and p.name!='notice-sha256.json'},indent=2)+'\n')
     if platform=='windows':
         shutil.copy2(a.qt/'bin/Qt6PrintSupport.dll',a.output/'Qt6PrintSupport.dll')
     elif platform=='linux':

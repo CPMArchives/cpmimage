@@ -60,6 +60,18 @@ class DiskFormatCheck(unittest.TestCase):
             with self.subTest(changed=changed), self.assertRaises(DiskFormatError):
                 render_definition(invalid)
 
+    def test_complement_requires_versioned_interpretation_not_legacy_sidecar(self):
+        import copy
+        r=import_definition(IMD).record;r['schema_version']=3;r['layout']=dict(track_order=[[0,0],[0,1],[1,0],[1,1]],default=dict(mode=5,size=512,sectors=[1,2,3,4]),complement_data=True)
+        rendered=render_definition(r);self.assertIn('payload complement',rendered.text)
+        with self.assertRaises(DiskFormatError):validate_mapping_sidecar(r['layout'])
+        for field,value in (('schema_version',2),('flag',False),('flag',1),('flag','yes')):
+            bad=copy.deepcopy(r)
+            if field=='flag':bad['layout']['complement_data']=value
+            else:bad[field]=value
+            with self.subTest(field=field,value=value),self.assertRaises(DiskFormatError):render_definition(bad)
+        plain=copy.deepcopy(r);plain['schema_version']=2;del plain['layout']['complement_data']
+        self.assertNotEqual(render_definition(plain).revision,rendered.revision)
     def test_definition_structure(self):
         record = import_definition(RAW).record
         for suffix in ('\n', '\r\n'):

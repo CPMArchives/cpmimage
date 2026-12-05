@@ -51,7 +51,7 @@ private:
     QLabel *matchSummary = nullptr;
     QSpinBox *cylinders = nullptr, *heads = nullptr, *firstSector = nullptr;
     QComboBox *sideOrder = nullptr, *recordingMode = nullptr;
-    QCheckBox *customMapping = nullptr;
+    QCheckBox *customMapping = nullptr, *complementData = nullptr;
     QJsonArray matchingRecords;
     bool layoutValid = true, layoutEdited = false;
     Request request;

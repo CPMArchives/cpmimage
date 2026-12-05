@@ -68,6 +68,22 @@ private slots:
         QVERIFY(text.contains("Physical geometry: not yet resolved"));
         QVERIFY(!editor.hasUnsavedWork());
     }
+    void diskFormatEditorReviewsComplementedInterpretation() {
+        const auto record=QJsonDocument::fromJson(R"JSON({"schema_version":3,"record_id":"12345678-1234-4234-8234-123456789012","identifier":"complemented-test","definition":{"seclen":512,"tracks":4,"sectrk":4,"blocksize":1024,"maxdir":32,"dirblks":null,"os":"2.2","boot":{"unit":"sectors","count":4},"skew":{"mode":"default"},"logicalextents":null,"offset":{"unit":"bytes","value":0},"libdsk_format":null},"layout":{"track_order":[[0,0],[0,1],[1,0],[1,1]],"default":{"mode":5,"size":512,"sectors":[1,3,2,4]},"tracks":{"0/1":{"mode":4}},"complement_data":true}})JSON").object();
+        QJsonObject sent;
+        DiskFormatEditor editor([&](QJsonObject message,DiskFormatEditor::Reply reply){
+            if(message["op"]=="definition_import")reply({{"record",record},{"diagnostics",QJsonArray{}}},{});
+            else {if(message["op"]=="definition_validate")sent=message["record"].toObject();reply({},{});}
+        },{},{},{},nullptr);
+        editor.importText(QString::fromUtf8(QJsonDocument(record).toJson()));editor.show();
+        auto *flag=editor.findChild<QCheckBox *>("diskFormatComplementData");auto *layout=editor.findChild<QPlainTextEdit *>("diskFormatGeneratedLayout");
+        QVERIFY(flag && flag->isChecked() && flag->isEnabled());QVERIFY(layout->toPlainText().contains("complement_data"));
+        flag->setChecked(false);editor.findChild<QPushButton *>("diskFormatValidate")->click();
+        QCOMPARE(sent["schema_version"].toInt(),2);QVERIFY(!sent["layout"].toObject().contains("complement_data"));QVERIFY(sent["layout"].toObject()["tracks"].toObject().contains("0/1"));
+        flag->setChecked(true);editor.findChild<QPushButton *>("diskFormatValidate")->click();
+        QCOMPARE(sent["schema_version"].toInt(),3);QVERIFY(sent["layout"].toObject()["complement_data"].toBool());
+        QCOMPARE(editor.findChild<QPushButton *>("diskFormatExport")->text(),QString("Export interpretation…"));
+    }
     void diskFormatEditorProtectsUnsavedClose() {
         DiskFormatEditor::Reply saveReply;
         DiskFormatEditor editor([&](QJsonObject message, DiskFormatEditor::Reply reply) {
@@ -357,7 +373,7 @@ private slots:
                 QCOMPARE(editor->findChild<QSpinBox *>("diskFormat" + field)->value(), value);
             auto *compatibility = editor->findChild<QLabel *>("diskFormatCompatibility");
             editor->findChild<QPushButton *>("diskFormatCheck")->click();
-            QTRY_VERIFY(compatibility->text().contains("directory readable and empty"));
+            QTRY_VERIFY(compatibility->text().contains("Weak match: empty directory"));
             QVERIFY(compatibility->text().contains("4 tracks, 4 sectors per track, 512 bytes per sector"));
             editor->findChild<QSpinBox *>("diskFormatTracks")->setValue(5);
             QVERIFY(!compatibility->text().contains("directory readable"));

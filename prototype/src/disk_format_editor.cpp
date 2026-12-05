@@ -37,7 +37,7 @@
 namespace {
 constexpr int maxInteger = std::numeric_limits<int>::max();
 constexpr qint64 workingLimit = 128 * 1024 * 1024;
-constexpr qint64 importLimit = 256 * 1024;
+constexpr qint64 importLimit = 2 * 1024 * 1024;
 
 QJsonValue automatic(int value) {
     return value ? QJsonValue(value) : QJsonValue(QJsonValue::Null);
@@ -79,8 +79,8 @@ DiskFormatEditor::DiskFormatEditor(Request request, const QJsonArray &catalogue,
     picker->addWidget(selection, 1);
     button(picker, "New", "diskFormatNew", [this] { load({}); });
     button(picker, "Duplicate", "diskFormatDuplicate", [this] { duplicateSelected(); });
-    button(picker, "Import diskdefs…", "diskFormatImport", [this] {
-        auto *dialog = new QFileDialog(this, "Import diskdefs");
+    button(picker, "Import format…", "diskFormatImport", [this] {
+        auto *dialog = new QFileDialog(this, "Import format");
         dialog->setObjectName("diskFormatImportDialog");
         dialog->setFileMode(QFileDialog::ExistingFile);
         dialog->setAttribute(Qt::WA_DeleteOnClose);
@@ -89,7 +89,7 @@ DiskFormatEditor::DiskFormatEditor(Request request, const QJsonArray &catalogue,
             if (!file.open(QIODevice::ReadOnly)) { showError(file.errorString()); return; }
             const auto bytes = file.read(importLimit + 1);
             if (bytes.size() > importLimit || bytes.contains('\0')) {
-                showError("Choose a UTF-8 definition file no larger than 256 KiB."); return;
+                showError("Choose a UTF-8 format file no larger than 2 MiB."); return;
             }
             const auto text = QString::fromUtf8(bytes);
             if (text.toUtf8() != bytes && !(bytes.startsWith("\xef\xbb\xbf") && text.toUtf8() == bytes.mid(3))) {
@@ -302,6 +302,7 @@ void DiskFormatEditor::refreshRecords() {
             if (!preferredSelection.isEmpty()) emit selection->activated(index);
         }
         preferredSelection.clear();
+        if (saved && !hasUnsavedWork()) definitionStatus->setText("Definition saved.");
     });
 }
 
@@ -311,6 +312,7 @@ void DiskFormatEditor::formFieldsEnabled(bool enabled) {
             offset, extents, libdsk})
         control->setEnabled(enabled);
     if(customMapping)customMapping->setEnabled(enabled);
+    if(complementData)complementData->setEnabled(enabled && customMapping->isChecked());
     skewStep->setEnabled(enabled && skewMode->currentIndex() == 1);
     slotOrder->setEnabled(enabled && skewMode->currentIndex() == 2);
     for (const auto *name : {"diskFormatSave", "diskFormatExport", "diskFormatValidate"})
@@ -360,7 +362,7 @@ void DiskFormatEditor::load(const QJsonObject &item) {
         const auto profile=item["layout"].toObject();const auto order=profile["track_order"].toArray();const auto defaults=profile["default"].toObject();
         int maxC=-1,maxH=-1;for(const auto &value:order){const auto address=value.toArray();maxC=qMax(maxC,address[0].toInt());maxH=qMax(maxH,address[1].toInt());}
         cylinders->setValue(maxC+1);heads->setValue(maxH+1);firstSector->setValue(defaults["sectors"].toArray().isEmpty()?1:defaults["sectors"].toArray().first().toInt());recordingMode->setCurrentIndex(defaults["mode"].toInt());
-        sideOrder->setCurrentIndex(order.size()>1&&order[1].toArray()[0].toInt()==0?0:1);customMapping->setChecked(true);
+        sideOrder->setCurrentIndex(order.size()>1&&order[1].toArray()[0].toInt()==0?0:1);customMapping->setChecked(true);if(complementData)complementData->setChecked(profile["complement_data"].toBool());
     }
     loading = false;
     updateDerived();
@@ -393,7 +395,7 @@ QJsonObject DiskFormatEditor::record() const {
         {"offset", QJsonObject{{"unit", offsetUnits.at(offsetUnit->currentIndex())}, {"value", offset->value()}}},
         {"libdsk_format", libdsk->text().isEmpty() ? QJsonValue(QJsonValue::Null) : QJsonValue(libdsk->text())}
     };
-    if(customMapping && customMapping->isChecked()){result["layout"] = layoutProfile();result["schema_version"]=2;}else {result.remove("layout");result["schema_version"]=1;}
+    if(customMapping && customMapping->isChecked()){result["layout"] = layoutProfile();result["schema_version"]=complementData->isChecked()?3:2;}else {result.remove("layout");result["schema_version"]=1;}
     return result;
 }
 
@@ -411,7 +413,7 @@ void DiskFormatEditor::updateDerived() {
     formFieldsEnabled(!bundledSelection);
     if (skewMode->currentIndex() != 2)
         previousSkewStep = skewMode->currentIndex() == 1 ? skewStep->value() : 1;
-    applyMapping->setEnabled(!bundledSelection && !checkedGeometry.isEmpty());
+    applyMapping->setEnabled(!bundledSelection && !checkedGeometry.isEmpty() && !complementData->isChecked());
     imageStatus->setText(image->text().isEmpty() ? "No image selected." : "Image unchecked.");
     definitionStatus->setText("Definition unchecked.");
     operationStatus->setText("Validate the definition to check operation availability.");
@@ -499,6 +501,7 @@ void DiskFormatEditor::runDefinition(const QString &operation) {
         return;
     }
     QJsonObject message{{"op", operation}, {"record", record()}};
+    if(operation=="definition_export" && complementData->isChecked())message["representation"]="record";
     if (checking) message["image"] = image->text();
     if (unresolved && (operation == "definition_save" || operation == "definition_export")) {
         if (QMessageBox::question(this, "Resolve imported directives",
@@ -523,7 +526,7 @@ void DiskFormatEditor::runDefinition(const QString &operation) {
         const auto geometry = result["geometry"].toObject();
         const qint64 bytes = geometry["offset"].toInteger() + geometry["tracks"].toInteger()
             * geometry["sectors_per_track"].toInteger() * geometry["sector_size"].toInteger();
-        operationStatus->setText(bytes <= workingLimit
+        operationStatus->setText(complementData->isChecked()?"Complemented interpretation: existing IMD/JV3/DMK captures only. Save retains the original container type.":bytes <= workingLimit
             ? "RAW initialization available within the working-image limit. Structured writes require a compatible mapping."
             : "Initialization unavailable. The image exceeds the 128 MiB working-image limit.");
         if (operation == "definition_save") {
@@ -538,10 +541,11 @@ void DiskFormatEditor::runDefinition(const QString &operation) {
             }
             refreshRecords();
         } else if (operation == "definition_export") {
-            const auto path = QFileDialog::getSaveFileName(this, "Export diskdefs",
-                                                           identifier->text() + ".FDF", "Disk definitions (*.FDF);;All files (*)");
+            const bool interpreted=result.contains("record_json");
+            const auto path = QFileDialog::getSaveFileName(this, interpreted?"Export interpretation":"Export diskdefs",
+                identifier->text()+(interpreted?".cpmformat.json":".FDF"),interpreted?"Workbench interpretations (*.json);;All files (*)":"Disk definitions (*.FDF);;All files (*)");
             if (path.isEmpty()) return;
-            const auto text = result["diskdefs"].toString().toUtf8();
+            const auto text = result[interpreted?"record_json":"diskdefs"].toString().toUtf8();
             QSaveFile destination(path);
             if (!destination.open(QIODevice::WriteOnly) || destination.write(text) != text.size() || !destination.commit())
                 showError(destination.errorString());
@@ -550,7 +554,7 @@ void DiskFormatEditor::runDefinition(const QString &operation) {
             checkedMapping = result["mapping"].toObject();
             updatePreviews();
             checkedGeometry = checkedMapping.isEmpty() ? QJsonObject{} : geometry;
-            applyMapping->setEnabled(!checkedGeometry.isEmpty() && !bundledSelection);
+            applyMapping->setEnabled(!checkedGeometry.isEmpty() && !bundledSelection && !complementData->isChecked());
             const auto findings = FormatDiagnostics::describe(result["evaluation"].toObject());
             QString report = QString("%1 image readable. Mounted free space %2 bytes.")
                              .arg(result["container"].toString().toUpper()).arg(result["free_bytes"].toInteger());
@@ -595,8 +599,9 @@ void DiskFormatEditor::buildApprovedLayout() {
     sideOrder=new QComboBox;sideOrder->setObjectName("diskFormatSideOrder");sideOrder->addItems({"Alternating heads","Side by side"});recordingMode=new QComboBox;recordingMode->setObjectName("diskFormatRecordingMode");recordingMode->addItems({"FM · 500 kbps","FM · 300 kbps","FM · 250 kbps","MFM · 500 kbps","MFM · 300 kbps","MFM · 250 kbps"});recordingMode->setCurrentIndex(5);
     add(lib,4,"Cylinders",cylinders);add(lib,5,"Heads",heads);add(lib,6,"First sector ID",firstSector);add(lib,7,"Side order",sideOrder);add(lib,8,"Recording mode",recordingMode);
     customMapping=new QCheckBox("Use explicit physical layout");customMapping->setObjectName("diskFormatCustomLayout");lib->addWidget(customMapping,5,0,1,2);
-    auto *note=new QLabel("Explicit profile saved separately from diskdefs.");note->setToolTip("Test against the structured source before use. Mapping-sidecar publication requires confirmation. RAW files do not record density or sector IDs.");note->setWordWrap(true);note->setObjectName("diskFormatLayoutHelp");lib->addWidget(note,6,0,1,2);
-    connect(customMapping,&QCheckBox::toggled,this,[this]{if(!loading){layoutEdited=true;updateDerived();}});
+    complementData=new QCheckBox("Complement data bytes");complementData->setObjectName("diskFormatComplementData");complementData->setToolTip("Explicit IMD/JV3/DMK interpretation: map physical slots, complement payload bytes, then apply filesystem skew. Save reverses the payload transform; source headers remain unchanged.");lib->addWidget(complementData,6,0,1,2);connect(complementData,&QCheckBox::toggled,this,[this]{if(!loading)updateDerived();});
+    auto *note=new QLabel("Explicit profile saved separately from diskdefs.");note->setToolTip("Test against the structured source before use. Mapping-sidecar publication requires confirmation. RAW files do not record density or sector IDs.");note->setWordWrap(true);note->setObjectName("diskFormatLayoutHelp");lib->addWidget(note,7,0,1,2);
+    connect(customMapping,&QCheckBox::toggled,this,[this]{if(!customMapping->isChecked())complementData->setChecked(false);if(!loading){layoutEdited=true;updateDerived();}});
     for(auto *spin:{cylinders,heads,firstSector})connect(spin,&QSpinBox::valueChanged,this,[this]{if(!loading){layoutEdited=true;updateDerived();}});
     for(auto *combo:{sideOrder,recordingMode})connect(combo,&QComboBox::currentIndexChanged,this,[this]{if(!loading){layoutEdited=true;updateDerived();}});
     layoutPreview->setLineWrapMode(QPlainTextEdit::WidgetWidth);
@@ -619,18 +624,20 @@ void DiskFormatEditor::buildApprovedLayout() {
 QJsonObject DiskFormatEditor::layoutProfile() const {
     const auto existing=current["layout"].toObject();
     // Imported nonuniform mappings are retained exactly; editing them uses the mapping workflow.
-    if(!existing.isEmpty()&&!layoutEdited)return existing;
+    if(!existing.isEmpty()&&!layoutEdited){auto kept=existing;kept.remove("complement_data");if(complementData->isChecked())kept["complement_data"]=true;return kept;}
     QJsonArray order,ids;
     const int count=cylinders->value(),sides=heads->value(),width=sectors->value();
     if(!count||!sides||count*sides>512||width>256||firstSector->value()+width>256)return {};
     for(int i=0;i<count*sides;++i)order.append(sideOrder->currentIndex()==0?QJsonArray{i/sides,i%sides}:QJsonArray{i%qMax(1,count),i/qMax(1,count)});
     for(int i=0;i<width;++i)ids.append(firstSector->value()+i);
-    return {{"track_order",order},{"default",QJsonObject{{"mode",recordingMode->currentIndex()},{"size",sectorSize->value()},{"sectors",ids}}}};
+    QJsonObject profile{{"track_order",order},{"default",QJsonObject{{"mode",recordingMode->currentIndex()},{"size",sectorSize->value()},{"sectors",ids}}}};if(complementData->isChecked())profile["complement_data"]=true;return profile;
 }
 
 void DiskFormatEditor::updatePreviews() {
     if(!diskdefsPreview)return;
     const bool explicitLayout=customMapping->isChecked();
+    complementData->setEnabled(explicitLayout&&!bundledSelection);
+    findChild<QPushButton *>("diskFormatExport")->setText(complementData->isChecked()?"Export interpretation…":"Export diskdefs…");
     for(auto *control:QList<QWidget *>{cylinders,heads,firstSector,sideOrder,recordingMode})control->setEnabled(explicitLayout&&!bundledSelection);
     if(explicitLayout&&(current["layout"].toObject().isEmpty()||layoutEdited)){const QSignalBlocker blocker(tracks);tracks->setValue(cylinders->value()*heads->value());}
 

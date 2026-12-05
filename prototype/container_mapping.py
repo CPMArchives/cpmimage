@@ -50,6 +50,11 @@ class PhysicalMapping:
     """Tracks and sector IDs in independently verified RAW slot order."""
 
     tracks: tuple
+    complement_data: bool = False
+
+    def interpret_payload(self, payload):
+        """Complement payload bytes only; ordering is established by the mapping."""
+        return payload.translate(bytes(range(255,-1,-1))) if self.complement_data else payload
 
     @classmethod
     def from_profile(cls, profile, geometry):
@@ -70,7 +75,7 @@ class PhysicalMapping:
                                     fields['size'], tuple(fields['sectors'])))
             if set(overrides) - used:
                 raise MappingError('Profile contains an override for an unmapped track.')
-            mapping = cls(tuple(tracks))
+            mapping = cls(tuple(tracks), profile.get('complement_data',False))
             mapping.verify(geometry)
             return mapping
         except (KeyError, TypeError, ValueError) as error:
@@ -89,6 +94,7 @@ class PhysicalMapping:
                 raise MappingError(f'Container sectors differ on track {track.cylinder}/{track.head}.')
 
     def verify(self, geometry):
+        if type(self.complement_data) is not bool:raise MappingError('Complement-data flag must be boolean.')
         count = geometry['sectors_per_track']
         combined = len(self.tracks) == 2*geometry['tracks'] and count % 2 == 0
         if combined:
@@ -144,6 +150,7 @@ def transfer_dmk(data, mapping, raw=None, *, observe=None):
     """
     from binascii import crc_hqx
 
+    if raw is not None:raw=mapping.interpret_payload(raw)
     if len(data) < 16 or data[0] not in (0, 255):
         raise MappingError('Invalid DMK header.')
     cylinders = data[1]
@@ -206,7 +213,7 @@ def transfer_dmk(data, mapping, raw=None, *, observe=None):
                 cursor += track.size
     if raw is not None and cursor != len(raw):
         raise MappingError('RAW payload is larger than the DMK mapping.')
-    return bytes(output)
+    return mapping.interpret_payload(bytes(output)) if raw is None else bytes(output)
 
 
 def dmk_template(mapping):
@@ -408,6 +415,7 @@ def strict_profile(mapping):
             overrides[f'{address[0]}/{address[1]}'] = changes
     if overrides:
         profile['tracks'] = overrides
+    if mapping.complement_data:profile['complement_data']=True
     return profile
 
 
@@ -418,6 +426,7 @@ def update_imd_payloads(template, mapping, raw):
     expected = sum(track.size * len(track.sectors) for track in mapping.tracks)
     if len(raw) != expected:
         raise MappingError('RAW bytes do not cover the complete IMD mapping.')
+    raw=mapping.interpret_payload(raw)
     chunks = {}
     cursor = 0
     for track in mapping.tracks:

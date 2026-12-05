@@ -145,6 +145,7 @@ public:
                                  provenance["sha256"].toString()));
         }
         if(!embedded && !provenance["path"].toString().isEmpty())origin->setText(origin->text()+"\n"+provenance["path"].toString());
+        if(result.contains("payload_interpretation"))origin->setText(origin->text()+"\n"+result["payload_interpretation"].toString());
         metadataLayout->addWidget(origin);
 
         const auto imd = result["imd_summary"].toObject();

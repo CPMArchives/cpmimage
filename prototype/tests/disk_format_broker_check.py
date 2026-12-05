@@ -20,7 +20,7 @@ FIELDS = dict(mode=5, size=512, sectors=[1, 3, 2, 4])
 MARKER = b'Physical sector ID 2'.ljust(128, b'!')
 
 
-def imd_bytes(mismatch=False):
+def imd_bytes(mismatch=False, file_sector=2):
     image = bytearray(b'IMD 1.18: editor regression\r\n\x1a')
     entry = bytes([0]) + b'PROBE   BIN' + bytes([0, 0, 0, 1, 1]) + bytes(15)
     for cylinder, head in TRACKS:
@@ -31,7 +31,7 @@ def imd_bytes(mismatch=False):
             prefix = b''
             if directory_track and sector == 1:
                 prefix = entry
-            elif directory_track and sector == 2:
+            elif directory_track and sector == file_sector:
                 prefix = MARKER
             image.extend(bytes([1]) + prefix.ljust(512, b'\xe5'))
     return bytes(image)
@@ -89,6 +89,92 @@ class DiskFormatBrokerCheck(unittest.TestCase):
         for path, before in inputs.items():
             self.assertEqual(path.read_bytes(), before, path.name)
 
+    def test_complemented_interpretation_persists_exports_and_round_trips(self):
+        from imd_inspection import decode_imd
+        normal=imd_bytes();physical=bytearray(normal);cursor=normal.index(b'\x1a')+1
+        while cursor<len(physical):
+            count=physical[cursor+3];size=128<<physical[cursor+4];cursor+=5+count
+            for _ in range(count):
+                self.assertEqual(physical[cursor],1);cursor+=1
+                physical[cursor:cursor+size]=bytes(v^255 for v in physical[cursor:cursor+size]);cursor+=size
+        self.image.write_bytes(physical)
+        record=self.success('definition_import',text=IMD.replace('example-imd-8k','complemented-profile'))['record']
+        record['schema_version']=3;record['layout']=dict(track_order=TRACKS,default=FIELDS,complement_data=True)
+        accepted=self.success('definition_validate',record=record)
+        self.assertIn('payload complement',accepted['diskdefs'])
+        self.assertEqual(self.request('definition_export',record=record)['error'],'unsupported_transform')
+        exported=self.success('definition_export',record=record,representation='record')['record_json']
+        imported=self.success('definition_import',text=exported)['record'];self.assertEqual(imported['layout'],record['layout']);self.assertNotEqual(imported['record_id'],record['record_id'])
+        self.success('definition_save',record=record)
+        self.close_broker(self.broker);self.start_broker()
+        self.success('catalogue',path=str(self.defs))
+        opened=self.success('open',image=str(self.image),format='complemented-profile',container='imd');token=opened['session']
+        self.assertEqual(self.request('change_format',session=token,format='example-imd-8k')['error'],'incompatible_format')
+        self.assertEqual(self.request('new_image',format='complemented-profile',confirmed=True)['error'],'unsupported_transform')
+        self.assertIn('unchanged',self.success('source_metadata',session=token)['payload_interpretation'])
+        out=self.directory/'decoded.bin';self.success('export',session=token,name='00PROBE.BIN',destination=str(out));self.assertEqual(out.read_bytes(),MARKER)
+        same=self.directory/'unchanged.imd';plan=self.success('save_plan',session=token,destination=str(same),container='imd')
+        self.assertEqual(Path(plan['sidecar_path']),Path(str(same)+'.cpmformat.json').resolve())
+        self.success('save',session=token,plan=plan,destination=str(same),container='imd',confirm_sidecar=True)
+        self.assertEqual(same.read_bytes(),physical);self.assertFalse(same.with_suffix('.FDF').exists())
+        self.assertEqual(self.request('save_plan',session=token,destination=str(self.directory/'lossy.raw'),container='raw')['error'],'unsupported_transform')
+        payload=self.directory/'added.bin';payload.write_bytes(bytes(range(128)))
+        self.success('edit',action='import',session=token,name='00ADDED.BIN',path=str(payload),confirmed=True)
+        self.success('discard',session=token)
+        self.assertEqual(same.read_bytes(),physical)
+        self.success('edit',action='import',session=token,name='00ADDED.BIN',path=str(payload),confirmed=True)
+        plan=self.success('save_plan',session=token);self.success('save',session=token,plan=plan,confirm_sidecar=True)
+        encoded=decode_imd(same.read_bytes());self.assertEqual(encoded['comment'],decode_imd(normal)['comment'])
+        self.assertNotEqual(same.read_bytes(),physical);self.assertEqual(self.image.read_bytes(),physical)
+        # A fresh broker with no stored definitions opens the published record.
+        self.close_broker(self.broker);self.store=self.directory/'empty-records';self.start_broker()
+        reopened=self.success('open',image=str(same),format='complemented-profile',container='imd',sidecar=True)
+        exported=self.directory/'reopened.bin';self.success('export',session=reopened['session'],name='00ADDED.BIN',destination=str(exported));self.assertEqual(exported.read_bytes(),payload.read_bytes())
+
+    def test_complement_and_filesystem_skew_are_applied_once(self):
+        source=bytearray(imd_bytes(file_sector=3));cursor=source.index(b'\x1a')+1
+        while cursor<len(source):
+            count=source[cursor+3];size=128<<source[cursor+4];cursor+=5+count
+            for _ in range(count):
+                self.assertEqual(source[cursor],1);cursor+=1
+                source[cursor:cursor+size]=bytes(v^255 for v in source[cursor:cursor+size]);cursor+=size
+        self.image.write_bytes(source)
+        text=IMD.replace('example-imd-8k','complement-skew').replace('  os 2.2','  skew 2\n  os 2.2')
+        record=self.success('definition_import',text=text)['record'];record['schema_version']=3;record['layout']=dict(track_order=TRACKS,default=FIELDS,complement_data=True)
+        self.success('definition_save',record=record)
+        opened=self.success('open',image=str(self.image),format='complement-skew',container='imd')
+        out=self.directory/'skewed.bin';self.success('export',session=opened['session'],name='00PROBE.BIN',destination=str(out));self.assertEqual(out.read_bytes(),MARKER)
+        self.assertEqual(self.image.read_bytes(),source)
+
+    def test_complemented_jv3_and_dmk_inverse_writes(self):
+        from imd_inspection import decode_imd
+        tracks={(t['cylinder'],t['head']):{r['id']:r['payload'] for r in t['sectors']} for t in decode_imd(imd_bytes())['tracks']}
+        logical=b''.join(tracks[tuple(address)][sid] for address in TRACKS for sid in FIELDS['sectors'])
+        raw=self.directory/'physical.raw';raw.write_bytes(bytes(v^255 for v in logical))
+        mapping=self.directory/'disk.map';mapping.write_text(''.join(' '.join(map(str,[c,h,5,512,4,*FIELDS['sectors']]))+'\n' for c,h in TRACKS))
+        for ext in ('jv3','dmk'):
+            with self.subTest(container=ext):
+                source=self.directory/('inverse.'+ext)
+                if ext=='dmk':
+                    from container_mapping import PhysicalMapping,dmk_template,transfer_dmk
+                    m=PhysicalMapping.from_profile(dict(track_order=TRACKS,default=FIELDS),dict(tracks=4,sectors_per_track=4,sector_size=512,offset=0))
+                    source.write_bytes(transfer_dmk(dmk_template(m),m,raw.read_bytes()))
+                else:
+                    result=subprocess.run([str(HELPER),'mapped-write',ext,str(mapping),str(raw),str(source)],cwd=self.directory,capture_output=True)
+                    self.assertEqual(result.returncode,0,result.stderr)
+                before=source.read_bytes()
+                record=self.success('definition_import',text=IMD.replace('example-imd-8k','inverse-'+ext))['record'];record['schema_version']=3;record['layout']=dict(track_order=TRACKS,default=FIELDS,complement_data=True)
+                self.success('definition_save',record=record)
+                opened=self.success('open',image=str(source),format='inverse-'+ext,container=ext);token=opened['session']
+                exported=self.directory/(ext+'-normal.bin');self.success('export',session=token,name='00PROBE.BIN',destination=str(exported));self.assertEqual(exported.read_bytes(),MARKER)
+                target=self.directory/('copy.'+ext);plan=self.success('save_plan',session=token,destination=str(target),container=ext)
+                self.success('save',session=token,destination=str(target),container=ext,plan=plan,confirm_sidecar=True);self.assertEqual(target.read_bytes(),before)
+                added=self.directory/(ext+'-add.bin');added.write_bytes(bytes(range(128)))
+                self.success('edit',action='import',session=token,name='00ADDED.BIN',path=str(added),confirmed=True)
+                plan=self.success('save_plan',session=token);self.success('save',session=token,plan=plan,confirm_sidecar=True)
+                reopened=self.success('open',image=str(target),format='inverse-'+ext,container=ext);out=self.directory/(ext+'-roundtrip.bin')
+                self.success('export',session=reopened['session'],name='00ADDED.BIN',destination=str(out));self.assertEqual(out.read_bytes(),added.read_bytes());self.assertEqual(source.read_bytes(),before)
+
     def test_saved_explicit_layout_is_used_after_restart_without_sidecar(self):
         self.success('catalogue', path=str(self.defs))
         record=self.success('definition_import',text=IMD.replace('example-imd-8k','authored-profile'))['record']
@@ -143,7 +229,7 @@ class DiskFormatBrokerCheck(unittest.TestCase):
         checked = self.success('definition_check_image', image=str(raw), record=record)
         self.assertEqual(checked['source_sha256'], inspected['source_sha256'])
         self.assertEqual(checked['evaluation'], candidates[1]['evaluation'])
-        self.assertEqual(checked['evaluation']['rank'], [1, True, 128, 1, 0])
+        self.assertEqual(checked['evaluation']['rank'], [1, True, 128, 1, 0, 0, 0, 0])
         self.assertEqual(checked['evaluation']['directory'], dict(status='passed', entries=0))
         self.assertEqual(checked['evaluation']['layout']['observed'], dict(bytes=len(contents)))
         self.assertFalse(raw.with_suffix('.FDF').exists())
@@ -265,7 +351,7 @@ class DiskFormatBrokerCheck(unittest.TestCase):
         record = self.success('definition_import', text=RAW)['record']
         self.store.mkdir()
         path = self.store / (record['record_id'] + '.json')
-        future = b'{"schema_version": 3, "future": "preserve"}\n'
+        future = b'{"schema_version": 4, "future": "preserve"}\n'
         path.write_bytes(future)
         self.assertEqual(self.success('definition_list')['unsupported'], [path.name])
         self.assertEqual(self.request('definition_save', record=record)['error'], 'definition_store')

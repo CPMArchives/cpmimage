@@ -21,6 +21,7 @@ inline QString describe(const QJsonObject &evaluation) {
     const auto expected = layout["expected"].toObject();
     const auto observed = layout["observed"].toObject();
     QStringList lines;
+    if(layout["interpretation"].toObject()["complement_data"].toBool())lines << "Explicit complemented-data view. Physical slots are mapped before payload complementation and filesystem skew; Save reverses complementation.";
     const auto conflicts=evaluation["recorded_parameter_conflicts"].toArray();
     if(!conflicts.isEmpty()) {
         lines<<"Recorded boot parameters conflict with this reading layout. Directory completeness is unconfirmed; open read-only for recovery.";
