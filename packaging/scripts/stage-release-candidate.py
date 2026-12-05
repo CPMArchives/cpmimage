@@ -22,6 +22,20 @@ def copy_library_family(qt,destination,stem):
         if source.is_symlink():target.symlink_to(os.readlink(source))
         else:shutil.copy2(source,target)
 
+def refresh_release_notices(notices):
+    shutil.copy2(ROOT/'licenses/third-party/retrocompressor-LICENSE.txt',notices/'retrocompressor-LICENSE.txt')
+    changes=notices/'cpmtools-local-modifications.txt'
+    previous=changes.read_text() if changes.exists() else (ROOT/'licenses/third-party/cpmtools-local-modifications.txt').read_text()
+    changes.write_text(previous+'\nWorkbench 2.4: dedicated read-only stored-name lookup and diagnostics accept literal square brackets; ordinary CLI import validation is unchanged. Corresponding patch: packaging/source/cpmtools-2.23-readonly-literal-brackets.patch.\n')
+    patches=notices/'LibDsk-local-patches';patches.mkdir(exist_ok=True)
+    for patch in (ROOT/'packaging/source').glob('libdsk-1.5.22-*.patch'):
+        shutil.copy2(patch,patches/patch.name)
+    changes=notices/'libdsk-version-and-modifications.txt'
+    changes.write_text('LibDsk 1.5.22, Copyright John Elliott and retained contributors. Library: LGPL-2.0-or-later; individual utility source licenses are retained in the header notices.\nWorkbench 2.4 retains TD0 inventory and comment lines, exact IMD recording modes and short terminators, and accepts a legacy 1.4 EOF only after a complete track. It includes the Windows open-callback correction. Recorded-sector completeness is assessed separately. All current LibDsk 1.5.22 patch sources accompany these notices and the corresponding-source archive.\n')
+    for name in ('libdsk-1.5.22-source-header-notices.txt','libdsk-Library-GPL-2.0.txt'):
+        shutil.copy2(ROOT/'licenses/third-party'/name,notices/name)
+    (notices/'notice-sha256.json').write_text(json.dumps({str(p.relative_to(notices)):sha(p) for p in notices.rglob('*') if p.is_file() and p.name!='notice-sha256.json'},indent=2)+'\n')
+
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--target',required=True,choices=['macos-arm64','linux-arm64','linux-x86-64','windows-arm64','windows-x86-64'])
@@ -53,18 +67,7 @@ if __name__=='__main__':
     for name in ('HELP.md','ROADMAP.md',notes,'LICENSING.md'):
         target=backend/'docs'/name;target.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(ROOT/'docs'/name,target)
     renderer=install_wordstar(helperdir,notices,a.target,a.renderer)
-    shutil.copy2(ROOT/'licenses/third-party/retrocompressor-LICENSE.txt',notices/'retrocompressor-LICENSE.txt')
-    changes=notices/'cpmtools-local-modifications.txt'
-    previous=changes.read_text() if changes.exists() else (ROOT/'licenses/third-party/cpmtools-local-modifications.txt').read_text()
-    changes.write_text(previous+'\nWorkbench 2.4: dedicated read-only stored-name lookup and diagnostics accept literal square brackets; ordinary CLI import validation is unchanged. Corresponding patch: packaging/source/cpmtools-2.23-readonly-literal-brackets.patch.\n')
-    patches=notices/'LibDsk-local-patches';patches.mkdir(exist_ok=True)
-    for patch in (ROOT/'packaging/source').glob('libdsk-1.5.22-*.patch'):
-        shutil.copy2(patch,patches/patch.name)
-    changes=notices/'libdsk-version-and-modifications.txt'
-    changes.write_text('LibDsk 1.5.22, Copyright John Elliott and retained contributors. Library: LGPL-2.0-or-later; individual utility source licenses are retained in the header notices.\nWorkbench 2.4 retains TD0 inventory and comment lines, exact IMD recording modes and short terminators, and accepts a legacy 1.4 EOF only after a complete track. It includes the Windows open-callback correction. Recorded-sector completeness is assessed separately. All current LibDsk 1.5.22 patch sources accompany these notices and the corresponding-source archive.\n')
-    for name in ('libdsk-1.5.22-source-header-notices.txt','libdsk-Library-GPL-2.0.txt'):
-        shutil.copy2(ROOT/'licenses/third-party'/name,notices/name)
-    (notices/'notice-sha256.json').write_text(json.dumps({str(p.relative_to(notices)):sha(p) for p in notices.rglob('*') if p.is_file() and p.name!='notice-sha256.json'},indent=2)+'\n')
+    refresh_release_notices(notices)
     if platform=='windows':
         shutil.copy2(a.qt/'bin/Qt6PrintSupport.dll',a.output/'Qt6PrintSupport.dll')
     elif platform=='linux':
