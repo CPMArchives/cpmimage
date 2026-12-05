@@ -1,0 +1,31 @@
+diskdef 22disk-jon1
+# Workbench verification update 2026-12-05: file and boot-byte readability
+# qualified in TD0/IMD/RAW for jonossys, jonoswp.
+# Earlier provisional comments describe the catalogue conversion stage.
+# Machine names remain catalogue attributions; compatible disks may have other origins.
+# -----------------
+# --------
+# 22disk-jon1 | Jonos - SSDD 3.5" - 512 x 9
+# Index 215; source offset 0xE8B7; source ID JON1
+# Physical: 70 cylinders; 1 sides; 9 sectors/track; 512 bytes/sector; MFM,LOW; ORDER UNSPECIFIED
+# DPB: BSH=4 BLM=15 EXM=1 DSM=152 DRM=63 AL0=128 AL1=0
+# Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified
+# SIDE1: {"head": 0, "sectors": [1, 2, 3, 4, 5, 6, 7, 8, 9]}
+# LibDsk: no verified built-in mapping
+# os 2.2 is a compatibility assumption; catalogue does not encode a definitive OS version.
+# Machines: Jonos
+# Sources: 22Disk 1.44 (converted catalogue)
+# Verification: Not yet tested against historical images.
+# --------
+
+  seclen 512
+  tracks 70
+  sectrk 9
+  blocksize 2048
+  maxdir 64
+  dirblks 1
+  boottrk 2
+  skewtab 0,1,2,3,4,5,6,7,8
+  logicalextents 2
+  os 2.2
+end

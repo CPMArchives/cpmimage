@@ -1,0 +1,32 @@
+diskdef 22disk-tec1
+# Workbench verification update 2026-12-05: file and boot-byte readability
+# qualified in TD0/IMD/RAW for gnat-10q.
+# Earlier provisional comments describe the catalogue conversion stage.
+# Machine names remain catalogue attributions; compatible disks may have other origins.
+# -----------------
+# --------
+# 22disk-tec1 | Techron TEF 10 - DSDD 96 tpi 5.25" - 512 x 10
+# Index 394; source offset 0x12AB9; source ID TEC1
+# Physical: 80 cylinders; 2 sides; 10 sectors/track; 512 bytes/sector; MFM,LOW; ORDER SIDES
+# DPB: BSH=4 BLM=15 EXM=0 DSM=394 DRM=319 AL0=248 AL1=0
+# Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified
+# SIDE1: {"head": 0, "sectors": [1, 4, 7, 10, 3, 6, 9, 2, 5, 8]}
+# SIDE2: {"head": 1, "sectors": [1, 4, 7, 10, 3, 6, 9, 2, 5, 8]}
+# LibDsk: geometry-only matches: pcw800; not a filesystem or driver validation
+# os 2.2 is a compatibility assumption; catalogue does not encode a definitive OS version.
+# Machines: Techron TEF 10
+# Sources: 22Disk 1.44 (converted catalogue)
+# Verification: Not yet tested against historical images.
+# --------
+
+  seclen 512
+  tracks 160
+  sectrk 10
+  blocksize 2048
+  maxdir 320
+  dirblks 5
+  boottrk 2
+  skewtab 0,3,6,9,2,5,8,1,4,7
+  logicalextents 1
+  os 2.2
+end

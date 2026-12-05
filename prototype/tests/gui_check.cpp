@@ -1019,6 +1019,17 @@ private slots:
         QCOMPARE(hex->toPlainText().split('\n').size(), 32);
         auto *inlineBytes=dialog->findChild<QPlainTextEdit *>("physicalDiskBytes");QVERIFY(inlineBytes);QVERIFY(inlineBytes->isReadOnly());QVERIFY(inlineBytes->toPlainText().contains('|'));
         auto cursor=inlineBytes->textCursor();cursor.setPosition(10);inlineBytes->setTextCursor(cursor);QCOMPARE(inlineBytes->extraSelections().size(),2);
+        const auto fittedSize=inlineBytes->font().pointSizeF();
+        dialog->findChild<QPushButton *>("physicalDiskZoomIn")->click();
+        QVERIFY(inlineBytes->font().pointSizeF()>fittedSize);
+        dialog->findChild<QPushButton *>("physicalDiskZoomOut")->click();
+        dialog->findChild<QPushButton *>("physicalDiskZoomFit")->click();
+        QTRY_VERIFY(qAbs(inlineBytes->font().pointSizeF()-fittedSize)<0.2);
+        QCOMPARE(inlineBytes->verticalScrollBarPolicy(),Qt::ScrollBarAlwaysOn);
+        QTRY_VERIFY(inlineBytes->verticalScrollBar()->maximum()>0);
+        inlineBytes->verticalScrollBar()->setValue(inlineBytes->verticalScrollBar()->maximum());
+        QVERIFY(inlineBytes->cursorForPosition(QPoint(1,1)).blockNumber()>0);
+        inlineBytes->verticalScrollBar()->setValue(0);
         if(const auto capture=qEnvironmentVariable("CPMIMAGE_PHYSICAL_CAPTURE");!capture.isEmpty())QVERIFY(dialog->grab().save(capture));
         hexDialog->reject();
         auto *mapCanvas=dialog->findChild<QWidget *>("physicalDiskMapCanvas");QVERIFY(mapCanvas);QTest::keyClick(mapCanvas,Qt::Key_Right);

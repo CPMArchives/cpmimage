@@ -2,7 +2,8 @@
 """Resumable read-only detector batch. Detection results are NOT qualification.
 
 Input: JSON list of {name, image}, optionally carrying original sha256/provenance.
-Each source and available IMD/RAW sibling is tested. No source or definition is
+Each source and available IMD/RAW sibling is tested unless containers are specified.
+Items may select a catalogue path and catalogue_only mode. No source or definition is
 written. Qualification and collection moves are deliberately separate operations.
 """
 import argparse
@@ -23,7 +24,7 @@ def digest(path):
 
 
 def fingerprint(root, helper, store):
-    files=list((root/'prototype').glob('*.py'))+[root/'fixtures/diskdefs',root/'fixtures/diskdefs-metadata.json',helper]
+    files=list((root/'prototype').glob('*.py'))+[root/'fixtures/diskdefs',root/'fixtures/diskdefs-metadata.json',root/'experiments/process-comparison/adapters.py',helper]
     if store and store.exists():files+=list(store.glob('*.json'))
     return hashlib.sha256(json.dumps([(str(p),digest(p)) for p in sorted(files) if p.is_file()]).encode()).hexdigest()
 
@@ -36,14 +37,16 @@ def input_hashes(image):
 
 
 class Reader:
-    def __init__(self, args, directory):
+    def __init__(self, args, directory, catalogue=None):
         self.p=subprocess.Popen([args.python,'-I','-B','-u',str(args.root/'prototype/broker.py'),
             '--root',str(args.root),'--helper',str(args.helper),
             '--definition-store',str(args.store or directory/'formats')],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL)
         self.select=selectors.DefaultSelector();self.select.register(self.p.stdout,selectors.EVENT_READ)
         # Bulk native validation primes geometry descriptions in a handful of
         # calls instead of parsing every catalogue definition in its own helper.
-        try:self.request('catalogue',min(args.timeout,20))
+        try:
+            warmed=self.request('catalogue',min(args.timeout,20),**({'path':str(catalogue)} if catalogue else {}))
+            if not warmed.get('ok'):raise RuntimeError(str(warmed))
         except Exception:
             self.close();raise
 
@@ -70,22 +73,25 @@ def inspect(item,args,reader_hash):
     name=item.get('name',item.get('folder'));image=Path(item.get('image',item.get('source',''))).absolute()
     key=hashlib.sha256((name+'\0'+str(image)).encode()).hexdigest()[:16]
     output=args.output/(key+'.json');before=input_hashes(image)
-    cache_key=hashlib.sha256(json.dumps(dict(reader=reader_hash,image=str(image),inputs=before),sort_keys=True).encode()).hexdigest()
+    catalogue=Path(item['catalogue']).absolute() if item.get('catalogue') else None
+    config=dict(harness_revision=2,catalogue_sha256=digest(catalogue) if catalogue else None,containers=item.get('containers',['td0','imd','raw']),catalogue_only=item.get('catalogue_only',False))
+    if not config['containers'] or any(c not in ('td0','imd','raw') for c in config['containers']) or type(config['catalogue_only']) is not bool:raise ValueError('Invalid batch inspection configuration')
+    cache_key=hashlib.sha256(json.dumps(dict(reader=reader_hash,image=str(image),inputs=before,configuration=config),sort_keys=True).encode()).hexdigest()
     if output.exists():
         previous=json.loads(output.read_text())
         if (previous.get('cache_key')==cache_key and not previous.get('source_changed')
                 and all(v['status'] in ('replied','missing') for v in previous.get('versions',[]))):return previous
-    started=time.monotonic();result=dict(name=name,image=str(image),cache_key=cache_key,reader_fingerprint=reader_hash,inputs=before,versions=[])
+    started=time.monotonic();result=dict(name=name,image=str(image),cache_key=cache_key,reader_fingerprint=reader_hash,inputs=before,configuration=config,versions=[])
     reader=None
     with tempfile.TemporaryDirectory(prefix='cpmwb-corpus-') as temp:
         try:
-            for extension in ('td0','imd','raw'):
+            for extension in config['containers']:
                 path=image.with_suffix('.'+extension)
                 if not path.exists():result['versions'].append(dict(container=extension,status='missing'));continue
                 t=time.monotonic()
                 try:
-                    if reader is None:reader=Reader(args,Path(temp))
-                    reply=reader.request('inspect',args.timeout,image=str(path))
+                    if reader is None:reader=Reader(args,Path(temp),catalogue)
+                    reply=reader.request('inspect',args.timeout,image=str(path),catalogue_only=config['catalogue_only'])
                     version=dict(container=extension,status='replied',reply=reply)
                 except TimeoutError as error:
                     version=dict(container=extension,status='timeout',message=str(error))

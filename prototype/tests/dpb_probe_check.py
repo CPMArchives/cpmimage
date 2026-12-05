@@ -15,6 +15,17 @@ def table(spt=32,exm=1,dsm=155):
 
 
 class ParameterEvidenceCheck(unittest.TestCase):
+    def test_short_checksum_vector_does_not_hide_matching_disk_parameters(self):
+        p=struct.pack('<HBBBHHBBHH',40,4,15,1,191,127,0xC0,0,16,3)
+        rows=parameter_tables(p,80,10,512)
+        self.assertEqual(len(rows),1)
+        self.assertEqual(rows[0]['parameters']['checksum_entries'],16)
+        self.assertEqual(rows[0]['parameters']['directory_entries'],128)
+        bad=bytearray(p);bad[11:13]=(33).to_bytes(2,'little')
+        self.assertFalse(parameter_tables(bad,80,10,512))
+        bad=bytearray(p);bad[5:7]=(190).to_bytes(2,'little')
+        self.assertFalse(parameter_tables(bad,80,10,512))
+
     def test_table_matches_volume_and_allocation_and_deduplicates_copies(self):
         data=b'abc'+table()+b'padding'+table()
         rows=parameter_tables(data,80,16,256);self.assertEqual(len(rows),1)

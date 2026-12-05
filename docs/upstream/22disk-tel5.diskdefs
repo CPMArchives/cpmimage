@@ -1,0 +1,32 @@
+diskdef 22disk-tel5
+# Workbench verification update 2026-12-05: file and boot-byte readability
+# qualified in TD0/IMD/RAW for vsx-cpm.
+# Earlier provisional comments describe the catalogue conversion stage.
+# Machine names remain catalogue attributions; compatible disks may have other origins.
+# -----------------
+# --------
+# 22disk-tel5 | TeleVideo 1603 - DSDD 96 tpi 5.25" - 512 x 9
+# Index 401; source offset 0x12E60; source ID TEL5
+# Physical: 80 cylinders; 2 sides; 9 sectors/track; 512 bytes/sector; MFM,LOW; ORDER SIDES
+# DPB: BSH=4 BLM=15 EXM=0 DSM=354 DRM=127 AL0=192 AL1=0
+# Boot: boottrk=2; 22Disk physical formatting interleave SKEW=3
+# SIDE1: {"head": 0, "sectors": [1, 2, 3, 4, 5, 6, 7, 8, 9]}
+# SIDE2: {"head": 1, "sectors": [1, 2, 3, 4, 5, 6, 7, 8, 9]}
+# LibDsk: geometry-only matches: pcw720; not a filesystem or driver validation
+# os 2.2 is a compatibility assumption; catalogue does not encode a definitive OS version.
+# Machines: TeleVideo 1603
+# Sources: 22Disk 1.44 (converted catalogue)
+# Verification: Not yet tested against historical images.
+# --------
+
+  seclen 512
+  tracks 160
+  sectrk 9
+  blocksize 2048
+  maxdir 128
+  dirblks 2
+  boottrk 2
+  skewtab 0,1,2,3,4,5,6,7,8
+  logicalextents 1
+  os 2.2
+end

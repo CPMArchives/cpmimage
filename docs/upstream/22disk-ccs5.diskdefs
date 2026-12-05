@@ -1,0 +1,31 @@
+diskdef 22disk-ccs5
+# Workbench verification update 2026-12-05: file and boot-byte readability
+# qualified in TD0/IMD/RAW for altair1.
+# Earlier provisional comments describe the catalogue conversion stage.
+# Machine names remain catalogue attributions; compatible disks may have other origins.
+# -----------------
+# --------
+# 22disk-ccs5 | CCS 2442 - SSDD 8" - 512 x 15
+# Index 81; source offset 0xB526; source ID CCS5
+# Physical: 77 cylinders; 1 sides; 15 sectors/track; 512 bytes/sector; MFM,HIGH; ORDER UNSPECIFIED
+# DPB: BSH=5 BLM=31 EXM=3 DSM=139 DRM=127 AL0=128 AL1=0
+# Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified
+# SIDE1: {"head": 0, "sectors": [1, 5, 9, 13, 2, 6, 10, 14, 3, 7, 11, 15, 4, 8, 12]}
+# LibDsk: no verified built-in mapping
+# os 2.2 is a compatibility assumption; catalogue does not encode a definitive OS version.
+# Machines: CCS 2442
+# Sources: 22Disk 1.44 (converted catalogue)
+# Verification: Not yet tested against historical images.
+# --------
+
+  seclen 512
+  tracks 77
+  sectrk 15
+  blocksize 4096
+  maxdir 128
+  dirblks 1
+  boottrk 2
+  skewtab 0,4,8,12,1,5,9,13,2,6,10,14,3,7,11
+  logicalextents 4
+  os 2.2
+end

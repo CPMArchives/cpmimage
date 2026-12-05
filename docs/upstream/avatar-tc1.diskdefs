@@ -1,0 +1,21 @@
+diskdef avatar-tc1
+# Machines: 3R Computers AVATAR TC1
+# Source: Maslin avtr-tc1.td0; boot bytes and filesystem verified 2026-12-05.
+# Recorded DPB: DSM=191 DRM=127 EXM=1 CKS=16 OFF=3.
+# CKS is shorter than DRM/4; it does not change file addressing.
+# LibDsk observed capture: 40 cylinders, 2 heads, 10 sectors/track, 512 bytes/sector.
+# Recorded IDs: 1..10; MFM, 250 kbps. No verified LibDsk built-in preset.
+# Logical track order: alternating sides; filesystem skew is separate.
+# Verification: all files and reserved boot bytes agree in TD0/IMD/RAW,
+# stock cpmtools and a separate allocation/skew walker; source images unchanged.
+ seclen 512
+ tracks 80
+ sectrk 10
+ blocksize 2048
+ maxdir 128
+ dirblks 2
+ skewtab 0,4,8,2,6,1,5,9,3,7
+ logicalextents 2
+ os 2.2
+ boottrk 3
+end

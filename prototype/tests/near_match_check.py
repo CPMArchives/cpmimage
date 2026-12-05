@@ -55,6 +55,15 @@ class NearMatchCheck(unittest.TestCase):
         imported=self.result('definition_import',text=raw_row['definition'])
         checked=self.result('definition_check_image',record=imported['record'],image=str(raw),raw_layout=h)
         self.assertEqual(len(checked['entries']),1)
+    def test_catalogue_only_does_not_repeat_hypothesis_search(self):
+        path=self.directory/'unfamiliar.imd';path.write_bytes(capture('side_major'))
+        definitions=self.directory/'only.diskdefs';definitions.write_text(DEFINITION.replace('BOOT','3'))
+        self.result('catalogue',path=str(definitions))
+        result=self.result('inspect',image=str(path),catalogue_only=True)
+        self.assertFalse(result['proposed']);self.assertEqual(result['proposal_tested'],0)
+        self.assertIn('not run',result['proposal_note'])
+        invalid=self.request('inspect',image=str(path),catalogue_only='true');self.assertEqual(invalid['error'],'invalid_request')
+
     def test_empty_and_ambiguous_interpretations_are_not_supported_proposals(self):
         definitions=self.directory/'diskdefs';definitions.write_text(DEFINITION.replace('BOOT','3'))
         self.result('catalogue',path=str(definitions))

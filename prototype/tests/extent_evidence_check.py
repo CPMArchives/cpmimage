@@ -4,6 +4,16 @@ from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from extent_evidence import extent_gaps
 class ExtentEvidenceCheck(unittest.TestCase):
+    def test_declared_file_bytes_require_allocation_pointers(self):
+        g=dict(os_flags=1,sector_size=128,sectors_per_track=8,skew=1,boot_sectors=0,
+               directory_entries=4,extent_factor=1,tracks=40,block_size=1024,directory_blocks=1)
+        data=bytearray(b'\xe5'*40960);entry=bytearray(32);entry[1:12]=b'EXAMPLE COM'
+        entry[15]=9;entry[16]=1;data[:32]=entry
+        self.assertEqual(extent_gaps(data,g)[0]['code'],'incomplete_allocation')
+        data[17]=2;self.assertFalse(extent_gaps(data,g))
+        data[17]=40;self.assertEqual(extent_gaps(data,g)[0]['code'],'incomplete_allocation')
+        data[15]=8;data[17]=0;self.assertFalse(extent_gaps(data,g))
+
     def test_packing_factor_disambiguates_readable_listing(self):
         g=dict(os_flags=1,sector_size=128,sectors_per_track=8,skew=1,boot_sectors=8,directory_entries=4,extent_factor=1)
         data=bytearray(b'\xe5'*2048);entry=bytearray(32);entry[1:12]=b'EXAMPLE COM';entry[12]=1;entry[15]=16

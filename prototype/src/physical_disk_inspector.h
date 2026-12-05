@@ -15,6 +15,8 @@
 #include <functional>
 #include <QFileInfo>
 #include <QFontDatabase>
+#include <QFontMetricsF>
+#include <QResizeEvent>
 #include <QPlainTextEdit>
 #include <QScrollBar>
 #include <QSplitter>
@@ -65,6 +67,40 @@ protected:
 private:
     void activate(QPointF point){auto rows=visibleRows();if(rows.isEmpty()||point.x()<100||point.y()<24)return;const auto first=cell(0,0,rows.size());const int r=int((point.y()-24)/first.height()),c=int((point.x()-100)/first.width());if(r>=0&&r<rows.size()&&c>=0&&c<model->columnCount()&&model->item(rows[r],c)){model->setCurrentCell(rows[r],c);emit model->cellClicked(rows[r],c);update();}}
     QTableWidget *model;
+};
+
+// Keep the familiar 16-byte rows readable as the inspector grows.
+class PhysicalSectorBytes : public QPlainTextEdit {
+public:
+    PhysicalSectorBytes() {
+        fixed = QFontDatabase::systemFont(QFontDatabase::FixedFont);
+        fixed.setStyleHint(QFont::TypeWriter); fixed.setFixedPitch(true);
+        setFont(fixed);
+        setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOn);
+        connect(this, &QPlainTextEdit::textChanged, this, [this]{ fitContents(); });
+    }
+    void zoomBy(qreal factor) { zoom = qBound(0.5, zoom * factor, 4.0); fitContents(); }
+    void resetZoom() { zoom = 1.0; fitContents(); }
+protected:
+    void resizeEvent(QResizeEvent *event) override {
+        QPlainTextEdit::resizeEvent(event);
+        fitContents();
+    }
+private:
+    void fitContents() {
+        auto fitted = fixed; fitted.setPointSizeF(12.0);
+        const QFontMetricsF metrics(fitted);
+        const qreal margin = 2 * document()->documentMargin() + 8.0;
+        const qreal widthScale = qMax(1.0, viewport()->width() - margin) /
+            metrics.horizontalAdvance(QString(77, QLatin1Char('0')));
+        // Fit one 256-byte page (16 rows), even when a sector is larger.
+        const int rows = 16;
+        const qreal heightScale = qMax(1.0, viewport()->height() - margin) / (rows * metrics.lineSpacing());
+        fitted.setPointSizeF(qBound(6.0, 12.0 * qMin(widthScale, heightScale) * zoom, 48.0));
+        if (qAbs(font().pointSizeF() - fitted.pointSizeF()) > 0.1) setFont(fitted);
+    }
+    QFont fixed;
+    qreal zoom = 1.0;
 };
 
 // Shared full source inventory, used by image sessions and capture comparison.
@@ -230,11 +266,19 @@ public:
             layout->addWidget(sectors, 1);
 
             auto *bytesStatus=new QLabel("Select a sector to read its available bytes.");bytesStatus->setObjectName("physicalDiskByteStatus");bytesStatus->setWordWrap(true);
-            auto *bytes=new QPlainTextEdit;bytes->setObjectName("physicalDiskBytes");bytes->setReadOnly(true);bytes->setLineWrapMode(QPlainTextEdit::NoWrap);bytes->setFont(QFontDatabase::systemFont(QFontDatabase::FixedFont));
+            auto *bytes=new PhysicalSectorBytes;bytes->setObjectName("physicalDiskBytes");bytes->setReadOnly(true);bytes->setLineWrapMode(QPlainTextEdit::NoWrap);
             connect(bytes,&QPlainTextEdit::cursorPositionChanged,dialog,[bytes]{const auto cursor=bytes->textCursor();const int column=cursor.positionInBlock();int index=-1;if(column>=10&&column<58)index=(column-10)/3;else if(column>=60&&column<76)index=column-60;
                 QList<QTextEdit::ExtraSelection> selections;const auto text=cursor.block().text();if(index>=0&&text.size()>60+index&&text.mid(10+index*3,2).trimmed().size()==2){for(const auto &span:QList<QPair<int,int>>{{10+index*3,2},{60+index,1}}){QTextEdit::ExtraSelection selection;selection.cursor=QTextCursor(cursor.block());selection.cursor.setPosition(cursor.block().position()+span.first);selection.cursor.setPosition(cursor.block().position()+span.first+span.second,QTextCursor::KeepAnchor);selection.format.setBackground(bytes->palette().highlight());selection.format.setForeground(bytes->palette().highlightedText());selections.append(selection);}}bytes->setExtraSelections(selections);});
             auto *evidenceToggle=new QCheckBox("Technical evidence");auto *evidence=new QPlainTextEdit;evidence->setReadOnly(true);evidence->setMaximumHeight(100);evidence->hide();connect(evidenceToggle,&QCheckBox::toggled,evidence,&QWidget::setVisible);
-            layout->addWidget(bytesStatus);layout->addWidget(bytes,2);layout->addWidget(evidenceToggle);layout->addWidget(evidence);
+            auto *byteControls=new QHBoxLayout;byteControls->addWidget(bytesStatus,1);
+            auto *zoomOut=new QPushButton(QString::fromUtf8("−"));zoomOut->setObjectName("physicalDiskZoomOut");zoomOut->setAccessibleName("Zoom out sector bytes");zoomOut->setMaximumWidth(40);
+            auto *zoomFit=new QPushButton("Fit");zoomFit->setObjectName("physicalDiskZoomFit");zoomFit->setToolTip("Fit 16 rows (256 bytes) to the available width and height");zoomFit->setMaximumWidth(55);
+            auto *zoomIn=new QPushButton("+");zoomIn->setObjectName("physicalDiskZoomIn");zoomIn->setAccessibleName("Zoom in sector bytes");zoomIn->setMaximumWidth(40);
+            byteControls->addWidget(zoomOut);byteControls->addWidget(zoomFit);byteControls->addWidget(zoomIn);
+            connect(zoomOut,&QPushButton::clicked,bytes,[bytes]{bytes->zoomBy(1.0/1.2);});
+            connect(zoomFit,&QPushButton::clicked,bytes,[bytes]{bytes->resetZoom();});
+            connect(zoomIn,&QPushButton::clicked,bytes,[bytes]{bytes->zoomBy(1.2);});
+            layout->addLayout(byteControls);layout->addWidget(bytes,2);layout->addWidget(evidenceToggle);layout->addWidget(evidence);
             if(!embedded){sectors->hide();connect(evidenceToggle,&QCheckBox::toggled,sectors,&QWidget::setVisible);}
             auto loadTrack = [request, dialog, tracks, blockSectors, focus, trackPicker, trackStatus, sectors, embedded, map, bytes,bytesStatus,evidence](int index) {
                 if (index < 0 || index >= tracks.size()) return;

@@ -2451,3 +2451,334 @@ diskdef multitech-mic540
  os 2.2
  skew 0
 end
+
+diskdef 22disk-ccs5
+# Workbench verification update 2026-12-05: file and boot-byte readability
+# qualified in TD0/IMD/RAW for altair1.
+# Earlier provisional comments describe the catalogue conversion stage.
+# Machine names remain catalogue attributions; compatible disks may have other origins.
+# -----------------
+# --------
+# 22disk-ccs5 | CCS 2442 - SSDD 8" - 512 x 15
+# Index 81; source offset 0xB526; source ID CCS5
+# Physical: 77 cylinders; 1 sides; 15 sectors/track; 512 bytes/sector; MFM,HIGH; ORDER UNSPECIFIED
+# DPB: BSH=5 BLM=31 EXM=3 DSM=139 DRM=127 AL0=128 AL1=0
+# Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified
+# SIDE1: {"head": 0, "sectors": [1, 5, 9, 13, 2, 6, 10, 14, 3, 7, 11, 15, 4, 8, 12]}
+# LibDsk: no verified built-in mapping
+# os 2.2 is a compatibility assumption; catalogue does not encode a definitive OS version.
+# Machines: CCS 2442
+# Sources: 22Disk 1.44 (converted catalogue)
+# Verification: Not yet tested against historical images.
+# --------
+
+  seclen 512
+  tracks 77
+  sectrk 15
+  blocksize 4096
+  maxdir 128
+  dirblks 1
+  boottrk 2
+  skewtab 0,4,8,12,1,5,9,13,2,6,10,14,3,7,11
+  logicalextents 4
+  os 2.2
+end
+
+diskdef 22disk-com9
+# Workbench verification update 2026-12-05: file and boot-byte readability
+# qualified in TD0/IMD/RAW for cpm861pa, sb80-dr.
+# Earlier provisional comments describe the catalogue conversion stage.
+# Machine names remain catalogue attributions; compatible disks may have other origins.
+# -----------------
+# --------
+# 22disk-com9 | Compupro (Viasyn) 8/16 - DSDD 8" - 1024 x 8
+# Index 107; source offset 0xBEE8; source ID COM9
+# Physical: 77 cylinders; 2 sides; 8 sectors/track; 1024 bytes/sector; MFM,HIGH; ORDER SIDES
+# DPB: BSH=4 BLM=15 EXM=0 DSM=599 DRM=255 AL0=240 AL1=0
+# Boot: boottrk=4; 22Disk physical formatting interleave SKEW=unspecified
+# SIDE1: {"head": 0, "sectors": [1, 4, 7, 2, 5, 8, 3, 6]}
+# SIDE2: {"head": 1, "sectors": [1, 4, 7, 2, 5, 8, 3, 6]}
+# LibDsk: no verified built-in mapping
+# os 2.2 is a compatibility assumption; catalogue does not encode a definitive OS version.
+# Machines: Compupro (Viasyn) 8/16
+# Sources: 22Disk 1.44 (converted catalogue)
+# Verification: Not yet tested against historical images.
+# Aliases: 22disk-dav2, 22disk-mor5
+# Machines: Davidge DSB 4/6; Morrow 8 (1024 bytes/sector)
+# Sources: 22Disk 1.44 (converted catalogue); associations provisional until image verified.
+# Alternate source record: 22disk-dav2
+# 22disk-dav2 | Davidge DSB 4/6 - DSDD 8" - 1024 x 8
+# Index 125; source offset 0xC714; source ID DAV2
+# SEE COM9 (resolved; metadata inherited)
+# Physical: 77 cylinders; 2 sides; 8 sectors/track; 1024 bytes/sector; MFM,HIGH; ORDER SIDES
+# DPB: BSH=4 BLM=15 EXM=0 DSM=599 DRM=255 AL0=240 AL1=0
+# Boot: boottrk=4; 22Disk physical formatting interleave SKEW=unspecified
+# SIDE1: {"head": 0, "sectors": [1, 4, 7, 2, 5, 8, 3, 6]}
+# SIDE2: {"head": 1, "sectors": [1, 4, 7, 2, 5, 8, 3, 6]}
+# LibDsk: no verified built-in mapping
+# os 2.2 is a compatibility assumption; catalogue does not encode a definitive OS version.
+# Alternate source record: 22disk-mor5
+# 22disk-mor5 | Morrow 8 (1024 bytes/sector) - DSDD 8" - 1024 x 8
+# Index 264; source offset 0xF93B; source ID MOR5
+# SEE COM9 (resolved; metadata inherited)
+# Physical: 77 cylinders; 2 sides; 8 sectors/track; 1024 bytes/sector; MFM,HIGH; ORDER SIDES
+# DPB: BSH=4 BLM=15 EXM=0 DSM=599 DRM=255 AL0=240 AL1=0
+# Boot: boottrk=4; 22Disk physical formatting interleave SKEW=unspecified
+# SIDE1: {"head": 0, "sectors": [1, 4, 7, 2, 5, 8, 3, 6]}
+# SIDE2: {"head": 1, "sectors": [1, 4, 7, 2, 5, 8, 3, 6]}
+# LibDsk: no verified built-in mapping
+# os 2.2 is a compatibility assumption; catalogue does not encode a definitive OS version.
+# --------
+
+  seclen 1024
+  tracks 154
+  sectrk 8
+  blocksize 2048
+  maxdir 256
+  dirblks 4
+  boottrk 4
+  skewtab 0,3,6,1,4,7,2,5
+  logicalextents 1
+  os 2.2
+end
+
+diskdef 22disk-hea1
+# Workbench verification update 2026-12-05: file and boot-byte readability
+# qualified in TD0/IMD/RAW for zmag8990.
+# Earlier provisional comments describe the catalogue conversion stage.
+# Machine names remain catalogue attributions; compatible disks may have other origins.
+# -----------------
+# --------
+# 22disk-hea1 | Heath H89, Magnolia CP/M - SSDD 48 tpi 5.25" - 512 x 9
+# Index 178; source offset 0xD945; source ID HEA1
+# Physical: 40 cylinders; 1 sides; 9 sectors/track; 512 bytes/sector; MFM,LOW; ORDER UNSPECIFIED
+# DPB: BSH=4 BLM=15 EXM=1 DSM=82 DRM=95 AL0=192 AL1=0
+# Boot: boottrk=3; 22Disk physical formatting interleave SKEW=4
+# SIDE1: {"head": 0, "sectors": [1, 2, 3, 4, 5, 6, 7, 8, 9]}
+# LibDsk: geometry-only matches: pcw180; not a filesystem or driver validation
+# os 2.2 is a compatibility assumption; catalogue does not encode a definitive OS version.
+# Machines: Heath H89, Magnolia CP/M
+# Sources: 22Disk 1.44 (converted catalogue)
+# Verification: Not yet tested against historical images.
+# --------
+
+  seclen 512
+  tracks 40
+  sectrk 9
+  blocksize 2048
+  maxdir 96
+  dirblks 2
+  boottrk 3
+  skewtab 0,1,2,3,4,5,6,7,8
+  logicalextents 2
+  os 2.2
+end
+
+diskdef 22disk-ibx2
+# Workbench verification update 2026-12-05: file and boot-byte readability
+# qualified in TD0/IMD/RAW for mbc3000.
+# Earlier provisional comments describe the catalogue conversion stage.
+# Machine names remain catalogue attributions; compatible disks may have other origins.
+# -----------------
+# --------
+# 22disk-ibx2 | IBEX 7301 - DSDD 8" - 256 x 26
+# Index 193; source offset 0xE03E; source ID IBX2
+# Physical: 77 cylinders; 2 sides; 26 sectors/track; 256 bytes/sector; MFM,HIGH; ORDER SIDES
+# DPB: BSH=5 BLM=31 EXM=2 DSM=242 DRM=127 AL0=128 AL1=0
+# Boot: boottrk=4; 22Disk physical formatting interleave SKEW=unspecified
+# SIDE1: {"head": 0, "sectors": [1, 7, 13, 19, 25, 5, 11, 17, 23, 3, 9, 15, 21, 2, 8, 14, 20, 26, 6, 12, 18, 24, 4, 10, 16, 22]}
+# SIDE2: {"head": 1, "sectors": [1, 7, 13, 19, 25, 5, 11, 17, 23, 3, 9, 15, 21, 2, 8, 14, 20, 26, 6, 12, 18, 24, 4, 10, 16, 22]}
+# LibDsk: no verified built-in mapping
+# os 2.2 is a compatibility assumption; catalogue does not encode a definitive OS version.
+# NOTE: nonstandard EXM preserved with logicalextents
+# Machines: IBEX 7301
+# Sources: 22Disk 1.44 (converted catalogue)
+# Verification: Not yet tested against historical images.
+# --------
+
+  seclen 256
+  tracks 154
+  sectrk 26
+  blocksize 4096
+  maxdir 128
+  dirblks 1
+  boottrk 4
+  skewtab 0,6,12,18,24,4,10,16,22,2,8,14,20,1,7,13,19,25,5,11,17,23,3,9,15,21
+  logicalextents 3
+  os 2.2
+end
+
+diskdef 22disk-jon1
+# Workbench verification update 2026-12-05: file and boot-byte readability
+# qualified in TD0/IMD/RAW for jonossys, jonoswp.
+# Earlier provisional comments describe the catalogue conversion stage.
+# Machine names remain catalogue attributions; compatible disks may have other origins.
+# -----------------
+# --------
+# 22disk-jon1 | Jonos - SSDD 3.5" - 512 x 9
+# Index 215; source offset 0xE8B7; source ID JON1
+# Physical: 70 cylinders; 1 sides; 9 sectors/track; 512 bytes/sector; MFM,LOW; ORDER UNSPECIFIED
+# DPB: BSH=4 BLM=15 EXM=1 DSM=152 DRM=63 AL0=128 AL1=0
+# Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified
+# SIDE1: {"head": 0, "sectors": [1, 2, 3, 4, 5, 6, 7, 8, 9]}
+# LibDsk: no verified built-in mapping
+# os 2.2 is a compatibility assumption; catalogue does not encode a definitive OS version.
+# Machines: Jonos
+# Sources: 22Disk 1.44 (converted catalogue)
+# Verification: Not yet tested against historical images.
+# --------
+
+  seclen 512
+  tracks 70
+  sectrk 9
+  blocksize 2048
+  maxdir 64
+  dirblks 1
+  boottrk 2
+  skewtab 0,1,2,3,4,5,6,7,8
+  logicalextents 2
+  os 2.2
+end
+
+diskdef 22disk-mon1
+# Workbench verification update 2026-12-05: file and boot-byte readability
+# qualified in TD0/IMD/RAW for monroe, monroe88.
+# Earlier provisional comments describe the catalogue conversion stage.
+# Machine names remain catalogue attributions; compatible disks may have other origins.
+# -----------------
+# --------
+# 22disk-mon1 | Monroe 8800 Series - SSDD 96 tpi 5.25" - 256 x 16
+# Index 258; source offset 0xF77A; source ID MON1
+# Physical: 80 cylinders; 1 sides; 16 sectors/track; 256 bytes/sector; MFM,LOW; ORDER UNSPECIFIED
+# DPB: BSH=4 BLM=15 EXM=1 DSM=153 DRM=63 AL0=128 AL1=0
+# Boot: boottrk=3; 22Disk physical formatting interleave SKEW=unspecified
+# SIDE1: {"head": 0, "sectors": [1, 5, 9, 13, 2, 6, 10, 14, 3, 7, 11, 15, 4, 8, 12, 16]}
+# LibDsk: no verified built-in mapping
+# os 2.2 is a compatibility assumption; catalogue does not encode a definitive OS version.
+# Machines: Monroe 8800 Series
+# Sources: 22Disk 1.44 (converted catalogue)
+# Verification: Not yet tested against historical images.
+# --------
+
+  seclen 256
+  tracks 80
+  sectrk 16
+  blocksize 2048
+  maxdir 64
+  dirblks 1
+  boottrk 3
+  skewtab 0,4,8,12,1,5,9,13,2,6,10,14,3,7,11,15
+  logicalextents 2
+  os 2.2
+end
+
+diskdef 22disk-tec1
+# Workbench verification update 2026-12-05: file and boot-byte readability
+# qualified in TD0/IMD/RAW for gnat-10q.
+# Earlier provisional comments describe the catalogue conversion stage.
+# Machine names remain catalogue attributions; compatible disks may have other origins.
+# -----------------
+# --------
+# 22disk-tec1 | Techron TEF 10 - DSDD 96 tpi 5.25" - 512 x 10
+# Index 394; source offset 0x12AB9; source ID TEC1
+# Physical: 80 cylinders; 2 sides; 10 sectors/track; 512 bytes/sector; MFM,LOW; ORDER SIDES
+# DPB: BSH=4 BLM=15 EXM=0 DSM=394 DRM=319 AL0=248 AL1=0
+# Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified
+# SIDE1: {"head": 0, "sectors": [1, 4, 7, 10, 3, 6, 9, 2, 5, 8]}
+# SIDE2: {"head": 1, "sectors": [1, 4, 7, 10, 3, 6, 9, 2, 5, 8]}
+# LibDsk: geometry-only matches: pcw800; not a filesystem or driver validation
+# os 2.2 is a compatibility assumption; catalogue does not encode a definitive OS version.
+# Machines: Techron TEF 10
+# Sources: 22Disk 1.44 (converted catalogue)
+# Verification: Not yet tested against historical images.
+# --------
+
+  seclen 512
+  tracks 160
+  sectrk 10
+  blocksize 2048
+  maxdir 320
+  dirblks 5
+  boottrk 2
+  skewtab 0,3,6,9,2,5,8,1,4,7
+  logicalextents 1
+  os 2.2
+end
+
+diskdef 22disk-tel5
+# Workbench verification update 2026-12-05: file and boot-byte readability
+# qualified in TD0/IMD/RAW for vsx-cpm.
+# Earlier provisional comments describe the catalogue conversion stage.
+# Machine names remain catalogue attributions; compatible disks may have other origins.
+# -----------------
+# --------
+# 22disk-tel5 | TeleVideo 1603 - DSDD 96 tpi 5.25" - 512 x 9
+# Index 401; source offset 0x12E60; source ID TEL5
+# Physical: 80 cylinders; 2 sides; 9 sectors/track; 512 bytes/sector; MFM,LOW; ORDER SIDES
+# DPB: BSH=4 BLM=15 EXM=0 DSM=354 DRM=127 AL0=192 AL1=0
+# Boot: boottrk=2; 22Disk physical formatting interleave SKEW=3
+# SIDE1: {"head": 0, "sectors": [1, 2, 3, 4, 5, 6, 7, 8, 9]}
+# SIDE2: {"head": 1, "sectors": [1, 2, 3, 4, 5, 6, 7, 8, 9]}
+# LibDsk: geometry-only matches: pcw720; not a filesystem or driver validation
+# os 2.2 is a compatibility assumption; catalogue does not encode a definitive OS version.
+# Machines: TeleVideo 1603
+# Sources: 22Disk 1.44 (converted catalogue)
+# Verification: Not yet tested against historical images.
+# --------
+
+  seclen 512
+  tracks 160
+  sectrk 9
+  blocksize 2048
+  maxdir 128
+  dirblks 2
+  boottrk 2
+  skewtab 0,1,2,3,4,5,6,7,8
+  logicalextents 1
+  os 2.2
+end
+
+diskdef avatar-tc1
+# Machines: 3R Computers AVATAR TC1
+# Source: Maslin avtr-tc1.td0; boot bytes and filesystem verified 2026-12-05.
+# Recorded DPB: DSM=191 DRM=127 EXM=1 CKS=16 OFF=3.
+# CKS is shorter than DRM/4; it does not change file addressing.
+# LibDsk observed capture: 40 cylinders, 2 heads, 10 sectors/track, 512 bytes/sector.
+# Recorded IDs: 1..10; MFM, 250 kbps. No verified LibDsk built-in preset.
+# Logical track order: alternating sides; filesystem skew is separate.
+# Verification: all files and reserved boot bytes agree in TD0/IMD/RAW,
+# stock cpmtools and a separate allocation/skew walker; source images unchanged.
+ seclen 512
+ tracks 80
+ sectrk 10
+ blocksize 2048
+ maxdir 128
+ dirblks 2
+ skewtab 0,4,8,2,6,1,5,9,3,7
+ logicalextents 2
+ os 2.2
+ boottrk 3
+end
+
+diskdef sdsystems-sbc300-cpm3
+# Machines: SD Systems SBC-300 / VF-II
+# Source: Maslin cpm30-1.td0; boot bytes and filesystem verified 2026-12-05.
+# Recorded DPB: DSM=174 DRM=127 EXM=0 CKS=16 OFF=2.
+# CKS is shorter than DRM/4; it does not change file addressing.
+# LibDsk observed capture: 40 cylinders, 2 heads, 18 sectors/track, 256 bytes/sector.
+# Recorded IDs: 1..18; MFM, 250 kbps. No verified LibDsk built-in preset.
+# Logical track order: alternating sides; filesystem skew is separate.
+# Verification: all files and reserved boot bytes agree in TD0/IMD/RAW,
+# stock cpmtools and a separate allocation/skew walker; source images unchanged.
+# os 2.2 below selects compatible directory parsing; the disk contains CP/M 3.
+ seclen 256
+ tracks 80
+ sectrk 18
+ blocksize 2048
+ maxdir 128
+ dirblks 2
+ skewtab 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17
+ logicalextents 1
+ os 2.2
+ boottrk 2
+end

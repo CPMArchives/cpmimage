@@ -1,41 +1,16 @@
 {
   "date": "2026-12-05",
-  "master_entries": 365,
-  "curated_entries": 163,
+  "master_entries": 367,
+  "curated_entries": 173,
   "added": [
-    "alspa-acidos",
-    "bcm2ss",
-    "bettercpm-ampro-little-board",
-    "bettercpm-ampro-little-board-ds",
-    "bettercpm-ccs-40ds",
-    "bettercpm-default",
-    "bettercpm-mm-80t-ds-data",
-    "bettercpm-mm-standard-system",
-    "cdc-110",
-    "compupro-ssdd-256",
-    "eagle-pc-320",
-    "ibm-3740-alias",
-    "impactech-pt20",
-    "magic-cpm224",
-    "multitech-mic540",
-    "ncr-dmv-cpm80",
-    "nec-apc-turbodos",
-    "sanyo-mbc1000",
-    "sanyo-mbc1200",
-    "teletek-systemaster",
-    "televideo-802",
-    "wavemate-bullet-ssdd",
-    "xerox820ii-ssdd",
-    "zorba-dsdd"
+    "avatar-tc1",
+    "sdsystems-sbc300-cpm3"
   ],
-  "corrected": [
-    "td143ssdd8",
-    "zen8"
-  ],
-  "associated_disks": 155,
-  "formats_with_associations": 47,
+  "corrected": [],
+  "associated_disks": 168,
+  "formats_with_associations": 57,
   "unindexed_association_formats": [],
-  "source_before_sha256": "6e1697d6c178448f903031e97d0a3a808d5a401e0739dfff4751d45e0e6cccee",
-  "master_sha256": "fc0ee6d38e378034516869dd118473086d0cb5f5bbeb0bdbda840a68ade185cf",
-  "backup": "/Users/nathanael/Downloads/cpm disks/_SUPPORT/diskdefs-master.backup-20261205-073233-6e1697d6"
+  "source_before_sha256": "02e461328cfe0befe23c2ab3cf3471ac71e7b0ae492e0a5d88331f99ecc0479c",
+  "master_sha256": "2110101cfb9e5f470b6a38a0a6e42e02ae0018f1da8dba3206868144d0d98aae",
+  "backup": "/Users/nathanael/Downloads/cpm disks/_SUPPORT/diskdefs-master.backup-20261205-112909-02e46132"
 }

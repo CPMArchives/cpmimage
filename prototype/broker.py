@@ -1667,6 +1667,8 @@ def main():
                     result = dict(sector=row, bytes=payload.hex(), read_only=True)
                 reply = dict(v=1, id=rid, ok=True, result=result)
             elif op == 'inspect':
+                catalogue_only=request.get('catalogue_only',False)
+                if type(catalogue_only) is not bool:raise backend.Failure('invalid_request','catalogue_only must be a boolean.')
                 working = 'session' in request
                 if working and (not session or request['session'] != session['token']):
                     raise backend.Failure('stale_session', 'Open the image again.')
@@ -1788,14 +1790,15 @@ def main():
                     near_summary={}
                     strong=any(row['evaluation']['directory']['entries'] and row['evaluation']['consistency']['status']=='clean'
                                and not row['evaluation']['layout'].get('missing_bytes') for row in candidates)
-                    if not strong and not selected and not explicit:
+                    if not strong and not selected and not explicit and not catalogue_only:
                         proposed,tested,matches,proposal_note,near_summary=propose_near_matches(
                             source,data,container,directory,rid,inventory=inventory,raw_hypothesis=raw_hypothesis)
-                    if not proposed and not candidates and not selected and not explicit:
+                    if not proposed and not candidates and not selected and not explicit and not catalogue_only:
                         legacy,old_tested,old_matches,old_note=propose_diskdefs(
                             source,data,container,directory,rid,inventory=inventory,working=working)
                         proposed=legacy;tested+=old_tested;matches+=old_matches
                         proposal_note=' '.join(note for note in (proposal_note,old_note) if note)
+                if catalogue_only:proposal_note='Catalogue-only inspection; additional hypothesis search was not run.'
                 result = dict(container=container, source_sha256=fingerprint, candidates=candidates, raw_layout=raw_hypothesis,
                               rejected=rejected, rejected_count=rejected_count,
                               proposed=proposed, proposal_tested=tested, proposal_matches=matches,

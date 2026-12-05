@@ -15,7 +15,10 @@ def parameter_tables(data, track_count, sectors_per_track, sector_size, *, allow
         if not 3<=bsh<=7 or blm!=(1<<bsh)-1 or exm not in (0,1,3,7,15):continue
         block=128<<bsh;dsm=int.from_bytes(p[5:7],'little');entries=int.from_bytes(p[7:9],'little')+1
         reserved=int.from_bytes(p[13:15],'little');cks=int.from_bytes(p[11:13],'little')
-        if not 16<=entries<=8192 or entries%16 or cks not in (0,entries//4):continue
+        # Recorded BIOSes can use a shorter checksum vector than DRM/4.
+        # CKS does not determine file addressing; keep the strict allocation,
+        # record-size and exact volume-capacity checks below.
+        if not 16<=entries<=8192 or entries%16 or cks>entries//4:continue
         directory_blocks=(entries*32+block-1)//block
         if not 1<=directory_blocks<=16:continue
         if int.from_bytes(p[9:11],'big')!=((1<<directory_blocks)-1)<<(16-directory_blocks):continue

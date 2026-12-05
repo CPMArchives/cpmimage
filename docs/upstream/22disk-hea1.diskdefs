@@ -1,0 +1,31 @@
+diskdef 22disk-hea1
+# Workbench verification update 2026-12-05: file and boot-byte readability
+# qualified in TD0/IMD/RAW for zmag8990.
+# Earlier provisional comments describe the catalogue conversion stage.
+# Machine names remain catalogue attributions; compatible disks may have other origins.
+# -----------------
+# --------
+# 22disk-hea1 | Heath H89, Magnolia CP/M - SSDD 48 tpi 5.25" - 512 x 9
+# Index 178; source offset 0xD945; source ID HEA1
+# Physical: 40 cylinders; 1 sides; 9 sectors/track; 512 bytes/sector; MFM,LOW; ORDER UNSPECIFIED
+# DPB: BSH=4 BLM=15 EXM=1 DSM=82 DRM=95 AL0=192 AL1=0
+# Boot: boottrk=3; 22Disk physical formatting interleave SKEW=4
+# SIDE1: {"head": 0, "sectors": [1, 2, 3, 4, 5, 6, 7, 8, 9]}
+# LibDsk: geometry-only matches: pcw180; not a filesystem or driver validation
+# os 2.2 is a compatibility assumption; catalogue does not encode a definitive OS version.
+# Machines: Heath H89, Magnolia CP/M
+# Sources: 22Disk 1.44 (converted catalogue)
+# Verification: Not yet tested against historical images.
+# --------
+
+  seclen 512
+  tracks 40
+  sectrk 9
+  blocksize 2048
+  maxdir 96
+  dirblks 2
+  boottrk 3
+  skewtab 0,1,2,3,4,5,6,7,8
+  logicalextents 2
+  os 2.2
+end

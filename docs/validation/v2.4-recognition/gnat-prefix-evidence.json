@@ -1,0 +1,10 @@
+{
+  "source": "$COLLECTION/_UNVERIFIED/gnat-10d/gnat-10d.raw",
+  "reference": "$COLLECTION/_VERIFIED/22disk-tec1/gnat-10q/gnat-10q.raw",
+  "source_bytes": 430080,
+  "reference_bytes": 819200,
+  "matching_prefix_bytes": 430080,
+  "source_sha256": "5892d15cc6c024cb7e11acaef86cea6b83d697d038984d22e29428cac493e8d4",
+  "reference_sha256": "55af6d8ea94fa06c190ad477d2b7538eabecfa1044d871cada40dd9c14a35f3b",
+  "interpretation": "Every captured source byte equals the corresponding prefix of the larger verified capture. Do not shrink the filesystem definition to match this shorter capture. No source bytes were changed or supplemented."
+}

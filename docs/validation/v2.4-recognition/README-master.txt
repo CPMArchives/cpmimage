@@ -6,25 +6,25 @@ Structured associations: fixtures/diskdefs-associations.json
 Updater: tools/sync_diskdefs_master.py
 
 The original consolidated catalogue had 341 active entries. Synchronization adds
-24 entries present in Workbench and corrects the active td143ssdd8 and zen8
+26 entries present in Workbench and corrects the active td143ssdd8 and zen8
 fields. Previous values remain as comments. All 341 original entries and every
 original full comment line were checked to remain present. Research-only fields
-are unchanged. Result: 365 active standalone definitions. The live file and
+are unchanged. Result: 367 active standalone definitions. The live file and
 tracked mirror are byte-identical. An original-byte backup is saved beside the
 live file; its name and hashes are in master-sync.json.
 
-The curated Workbench file fixtures/diskdefs remains a smaller catalogue: 163
-standalone definitions plus the application's amstrad built-in give 164 app
-entries. The 202 additional master entries remain research candidates, not newly
-verified formats. A merge is not an image-verification test. Consult the master
+The curated Workbench file fixtures/diskdefs remains a smaller catalogue: 173
+standalone definitions plus the application's amstrad built-in give 174 app
+entries. Eight formerly research-only definitions have now qualified historical disks.
+The remaining additional master entries retain their research status. A merge is not an image-verification test. Consult the master
 before inventing more format definitions and extract relevant candidates for
 qualification; do not discard or replace the master's additional source records.
 
-155 collection disk associations across 47 format folders are recorded with
+168 collection disk associations across 57 format folders are recorded with
 archive headings, descriptions, ROM/board variants, original TD0 hashes, and
 stored verification references when available. This includes 32 older collection
-disks outside the 250-disk batch; it does not change that batch's 123 verified /
-127 unresolved accounting. A missing per-folder proof is explicitly recorded.
+disks outside the 250-disk batch; it does not change that batch's 136 verified /
+114 unresolved accounting. A missing per-folder proof is explicitly recorded.
 kpiv has 12 associated disk sets, including Kaypro model/ROM and expansion-board
 descriptions. These are not claimed to be 12 distinct hardware models.
 

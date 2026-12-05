@@ -62,6 +62,863 @@
         "observed_views": []
       }
     ],
+    "22disk-ccs5": [
+      {
+        "disk": "altair1",
+        "collection_path": "_VERIFIED/22disk-ccs5/altair1/altair1.td0",
+        "td0_sha256": "8991cedb0311c64b74f7947efe200f5dd521790403506a61d1809d5f0398bbb9",
+        "archive_heading": "8 IN",
+        "archive_description": "Bill Bailey's much modified Altair 8800",
+        "catalogue_machine": "CCS 2442 ",
+        "stored_verification": true,
+        "verification_path": "_VERIFIED/22disk-ccs5/altair1/VERIFICATION.json",
+        "verification_sha256": "41a93151f2262f0fff0b0ff78517031ff2dc120923bb92ad4757efa188f3f06e",
+        "effective_geometry": {
+          "v": 1,
+          "ok": true,
+          "sector_size": 512,
+          "tracks": 75,
+          "sectors_per_track": 15,
+          "offset": 11008,
+          "block_size": 4096,
+          "directory_entries": 128,
+          "directory_blocks": 1,
+          "boot_sectors": 0,
+          "extent_factor": 4,
+          "skew": 1,
+          "os_flags": 1,
+          "libdsk_format": "",
+          "cpm_plus": false,
+          "skew_table": [
+            0,
+            4,
+            8,
+            12,
+            1,
+            5,
+            9,
+            13,
+            2,
+            6,
+            10,
+            14,
+            3,
+            7,
+            11
+          ]
+        },
+        "tested_definition": "diskdef 22disk-ccs5\nseclen 512\nsectrk 15\nblocksize 4096\nmaxdir 128\ndirblks 1\nskewtab 0,4,8,12,1,5,9,13,2,6,10,14,3,7,11\nlogicalextents 4\nos 2.2\n tracks 75\n offset 11008\n boottrk 0\nend\n",
+        "observed_views": [
+          {
+            "container": "td0",
+            "view": {
+              "kind": "mixed_boot_prefix",
+              "prefix_bytes": 11008,
+              "retained_source_bytes": 587008,
+              "order": "alternating"
+            }
+          },
+          {
+            "container": "imd",
+            "view": {
+              "kind": "mixed_boot_prefix",
+              "prefix_bytes": 11008,
+              "retained_source_bytes": 587008,
+              "order": "alternating"
+            }
+          },
+          {
+            "container": "raw",
+            "view": {
+              "kind": "mixed_boot_prefix",
+              "prefix_bytes": 11008,
+              "retained_source_bytes": 587008,
+              "order": "as_stored",
+              "linked_capture": {
+                "path": "/Users/nathanael/Downloads/cpm disks/_UNVERIFIED/altair1/altair1.td0",
+                "container": "td0",
+                "sha256": "8991cedb0311c64b74f7947efe200f5dd521790403506a61d1809d5f0398bbb9",
+                "raw_sha256": "26e3fad4ffcfbc221041ff3a07732776f090d4d2923618cde3d2167b56861a51"
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "22disk-com9": [
+      {
+        "disk": "cpm861pa",
+        "collection_path": "_VERIFIED/22disk-com9/cpm861pa/cpm861pa.td0",
+        "td0_sha256": "1630438fb69c6d4360c720bafa65f0eb57c76bd02ecf070d4f1ba47b1e80a559",
+        "archive_heading": "COMPUPRO",
+        "archive_description": "CompuPro CP/M-86 v1.1PAA system disk",
+        "catalogue_machine": "Compupro (Viasyn) 8/16 ",
+        "stored_verification": true,
+        "verification_path": "_VERIFIED/22disk-com9/cpm861pa/VERIFICATION.json",
+        "verification_sha256": "856babd1c0df2d9579c917b251b76638dd14e675284084c541a8fceb68115761",
+        "effective_geometry": {
+          "v": 1,
+          "ok": true,
+          "sector_size": 1024,
+          "tracks": 150,
+          "sectors_per_track": 8,
+          "offset": 23040,
+          "block_size": 2048,
+          "directory_entries": 256,
+          "directory_blocks": 4,
+          "boot_sectors": 0,
+          "extent_factor": 1,
+          "skew": 1,
+          "os_flags": 1,
+          "libdsk_format": "",
+          "cpm_plus": false,
+          "skew_table": [
+            0,
+            3,
+            6,
+            1,
+            4,
+            7,
+            2,
+            5
+          ]
+        },
+        "tested_definition": "diskdef 22disk-com9\nseclen 1024\nsectrk 8\nblocksize 2048\nmaxdir 256\ndirblks 4\nskewtab 0,3,6,1,4,7,2,5\nlogicalextents 1\nos 2.2\n tracks 150\n offset 23040\n boottrk 0\nend\n",
+        "observed_views": [
+          {
+            "container": "td0",
+            "view": {
+              "kind": "mixed_boot_prefix",
+              "prefix_bytes": 23040,
+              "retained_source_bytes": 1251840,
+              "order": "alternating"
+            }
+          },
+          {
+            "container": "imd",
+            "view": {
+              "kind": "mixed_boot_prefix",
+              "prefix_bytes": 23040,
+              "retained_source_bytes": 1251840,
+              "order": "alternating"
+            }
+          },
+          {
+            "container": "raw",
+            "view": {
+              "kind": "mixed_boot_prefix",
+              "prefix_bytes": 23040,
+              "retained_source_bytes": 1251840,
+              "order": "as_stored",
+              "linked_capture": {
+                "path": "/Users/nathanael/Downloads/cpm disks/_UNVERIFIED/cpm861pa/cpm861pa.td0",
+                "container": "td0",
+                "sha256": "1630438fb69c6d4360c720bafa65f0eb57c76bd02ecf070d4f1ba47b1e80a559",
+                "raw_sha256": "f28e5a412ca88e39efaaf3336826b5e7eb86350788448a631e590135b972cc44"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "disk": "sb80-dr",
+        "collection_path": "_VERIFIED/22disk-com9/sb80-dr/sb80-dr.td0",
+        "td0_sha256": "359738768e74721c647916560956af107bd6c56ee280e051dae1b66a04d7035d",
+        "archive_heading": "8 IN",
+        "archive_description": "Colonial Data SB80 CP/M 2.2 - BIOS by Dave Rand",
+        "catalogue_machine": "Compupro (Viasyn) 8/16 ",
+        "stored_verification": true,
+        "verification_path": "_VERIFIED/22disk-com9/sb80-dr/VERIFICATION.json",
+        "verification_sha256": "1b9733ddcfc819530a59654c37b47e0d42328611e2bc1c44fef5dbd9b0faa4ca",
+        "effective_geometry": {
+          "v": 1,
+          "ok": true,
+          "sector_size": 1024,
+          "tracks": 150,
+          "sectors_per_track": 8,
+          "offset": 27776,
+          "block_size": 2048,
+          "directory_entries": 256,
+          "directory_blocks": 4,
+          "boot_sectors": 0,
+          "extent_factor": 1,
+          "skew": 1,
+          "os_flags": 1,
+          "libdsk_format": "",
+          "cpm_plus": false,
+          "skew_table": [
+            0,
+            3,
+            6,
+            1,
+            4,
+            7,
+            2,
+            5
+          ]
+        },
+        "tested_definition": "diskdef 22disk-com9\nseclen 1024\nsectrk 8\nblocksize 2048\nmaxdir 256\ndirblks 4\nskewtab 0,3,6,1,4,7,2,5\nlogicalextents 1\nos 2.2\n tracks 150\n offset 27776\n boottrk 0\nend\n",
+        "observed_views": [
+          {
+            "container": "td0",
+            "view": {
+              "kind": "mixed_boot_prefix",
+              "prefix_bytes": 27776,
+              "retained_source_bytes": 1256576,
+              "order": "alternating"
+            }
+          },
+          {
+            "container": "imd",
+            "view": {
+              "kind": "mixed_boot_prefix",
+              "prefix_bytes": 27776,
+              "retained_source_bytes": 1256576,
+              "order": "alternating"
+            }
+          },
+          {
+            "container": "raw",
+            "view": {
+              "kind": "mixed_boot_prefix",
+              "prefix_bytes": 27776,
+              "retained_source_bytes": 1256576,
+              "order": "as_stored",
+              "linked_capture": {
+                "path": "/Users/nathanael/Downloads/cpm disks/_UNVERIFIED/sb80-dr/sb80-dr.td0",
+                "container": "td0",
+                "sha256": "359738768e74721c647916560956af107bd6c56ee280e051dae1b66a04d7035d",
+                "raw_sha256": "dac525e2b272560d70ed1f749079865207ddf8e521bbb4e55715ebf7968d2e84"
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "22disk-hea1": [
+      {
+        "disk": "zmag8990",
+        "collection_path": "_VERIFIED/22disk-hea1/zmag8990/zmag8990.td0",
+        "td0_sha256": "6a928ac1e26203579b708d6cfffae91261c279fae7c95a4ef6f657793cce3ca0",
+        "archive_heading": "MICELLANEOUS",
+        "archive_description": "Zenith-Magnolia system disk - soft sector",
+        "catalogue_machine": "Heath H89, Magnolia CP/M ",
+        "stored_verification": true,
+        "verification_path": "_VERIFIED/22disk-hea1/zmag8990/VERIFICATION.json",
+        "verification_sha256": "bda52490542cdfd25dde79098c18580fdc4275899229bc6856d766ff0a1a6595",
+        "effective_geometry": {
+          "v": 1,
+          "ok": true,
+          "sector_size": 512,
+          "tracks": 40,
+          "sectors_per_track": 9,
+          "offset": 0,
+          "block_size": 2048,
+          "directory_entries": 96,
+          "directory_blocks": 2,
+          "boot_sectors": 27,
+          "extent_factor": 2,
+          "skew": 1,
+          "os_flags": 1,
+          "libdsk_format": "",
+          "cpm_plus": false,
+          "skew_table": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        },
+        "tested_definition": "diskdef 22disk-hea1\n# -----------------\n# --------\n# 22disk-hea1 | Heath H89, Magnolia CP/M - SSDD 48 tpi 5.25\" - 512 x 9\n# Index 178; source offset 0xD945; source ID HEA1\n# Physical: 40 cylinders; 1 sides; 9 sectors/track; 512 bytes/sector; MFM,LOW; ORDER UNSPECIFIED\n# DPB: BSH=4 BLM=15 EXM=1 DSM=82 DRM=95 AL0=192 AL1=0\n# Boot: boottrk=3; 22Disk physical formatting interleave SKEW=4\n# SIDE1: {\"head\": 0, \"sectors\": [1, 2, 3, 4, 5, 6, 7, 8, 9]}\n# LibDsk: geometry-only matches: pcw180; not a filesystem or driver validation\n# os 2.2 is a compatibility assumption; catalogue does not encode a definitive OS version.\n# Machines: Heath H89, Magnolia CP/M\n# Sources: 22Disk 1.44 (converted catalogue)\n# Verification: Not yet tested against historical images.\n# --------\n\n  seclen 512\n  tracks 40\n  sectrk 9\n  blocksize 2048\n  maxdir 96\n  dirblks 2\n  boottrk 3\n  skewtab 0,1,2,3,4,5,6,7,8\n  logicalextents 2\n  os 2.2\nend\n",
+        "observed_views": []
+      }
+    ],
+    "22disk-ibx2": [
+      {
+        "disk": "mbc3000",
+        "collection_path": "_VERIFIED/22disk-ibx2/mbc3000/mbc3000.td0",
+        "td0_sha256": "de2bcf9e0eba3098414dcb50fb8c3548d427fa212a16201877c448d5f90b0bb9",
+        "archive_heading": "SANYO",
+        "archive_description": "Sanyo MBC-3000 CP/M 2.2 system disk",
+        "catalogue_machine": "IBEX 7301 ",
+        "stored_verification": true,
+        "verification_path": "_VERIFIED/22disk-ibx2/mbc3000/VERIFICATION.json",
+        "verification_sha256": "793df85b9506d3527c48e315b2a91e2fb49e05b812f7286c70cbec89c8cc20c5",
+        "effective_geometry": {
+          "v": 1,
+          "ok": true,
+          "sector_size": 256,
+          "tracks": 150,
+          "sectors_per_track": 26,
+          "offset": 23296,
+          "block_size": 4096,
+          "directory_entries": 128,
+          "directory_blocks": 1,
+          "boot_sectors": 0,
+          "extent_factor": 3,
+          "skew": 1,
+          "os_flags": 1,
+          "libdsk_format": "",
+          "cpm_plus": false,
+          "skew_table": [
+            0,
+            6,
+            12,
+            18,
+            24,
+            4,
+            10,
+            16,
+            22,
+            2,
+            8,
+            14,
+            20,
+            1,
+            7,
+            13,
+            19,
+            25,
+            5,
+            11,
+            17,
+            23,
+            3,
+            9,
+            15,
+            21
+          ]
+        },
+        "tested_definition": "diskdef 22disk-ibx2\nseclen 256\nsectrk 26\nblocksize 4096\nmaxdir 128\ndirblks 1\nskewtab 0,6,12,18,24,4,10,16,22,2,8,14,20,1,7,13,19,25,5,11,17,23,3,9,15,21\nlogicalextents 3\nos 2.2\n tracks 150\n offset 23296\n boottrk 0\nend\n",
+        "observed_views": [
+          {
+            "container": "td0",
+            "view": {
+              "kind": "mixed_boot_prefix",
+              "prefix_bytes": 23296,
+              "retained_source_bytes": 1021696,
+              "order": "alternating"
+            }
+          },
+          {
+            "container": "imd",
+            "view": {
+              "kind": "mixed_boot_prefix",
+              "prefix_bytes": 23296,
+              "retained_source_bytes": 1021696,
+              "order": "alternating"
+            }
+          },
+          {
+            "container": "raw",
+            "view": {
+              "kind": "mixed_boot_prefix",
+              "prefix_bytes": 23296,
+              "retained_source_bytes": 1021696,
+              "order": "as_stored",
+              "linked_capture": {
+                "path": "/Users/nathanael/Downloads/cpm disks/_UNVERIFIED/mbc3000/mbc3000.td0",
+                "container": "td0",
+                "sha256": "de2bcf9e0eba3098414dcb50fb8c3548d427fa212a16201877c448d5f90b0bb9",
+                "raw_sha256": "6cfd860ea3b3bd901ed89f4cfe4f4f06a477cd5fd22b68c589c3088b491909ba"
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "22disk-jon1": [
+      {
+        "disk": "jonossys",
+        "collection_path": "_VERIFIED/22disk-jon1/jonossys/jonossys.td0",
+        "td0_sha256": "0564b3f165fc69c59fbc7cdd754c96c273cd8111435e63dcaa84f1d23348087e",
+        "archive_heading": "Jonos (Escort)",
+        "archive_description": "CP/M 3.0 boot disk for Jonos Escort",
+        "catalogue_machine": "Jonos ",
+        "stored_verification": true,
+        "verification_path": "_VERIFIED/22disk-jon1/jonossys/VERIFICATION.json",
+        "verification_sha256": "ec61944a6fbd9928bbfe187bc7996342412921af509c728cb01285b6fa13de7b",
+        "effective_geometry": {
+          "v": 1,
+          "ok": true,
+          "sector_size": 512,
+          "tracks": 70,
+          "sectors_per_track": 9,
+          "offset": 0,
+          "block_size": 2048,
+          "directory_entries": 64,
+          "directory_blocks": 1,
+          "boot_sectors": 18,
+          "extent_factor": 2,
+          "skew": 1,
+          "os_flags": 1,
+          "libdsk_format": "",
+          "cpm_plus": false,
+          "skew_table": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        },
+        "tested_definition": "diskdef 22disk-jon1\n# -----------------\n# --------\n# 22disk-jon1 | Jonos - SSDD 3.5\" - 512 x 9\n# Index 215; source offset 0xE8B7; source ID JON1\n# Physical: 70 cylinders; 1 sides; 9 sectors/track; 512 bytes/sector; MFM,LOW; ORDER UNSPECIFIED\n# DPB: BSH=4 BLM=15 EXM=1 DSM=152 DRM=63 AL0=128 AL1=0\n# Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified\n# SIDE1: {\"head\": 0, \"sectors\": [1, 2, 3, 4, 5, 6, 7, 8, 9]}\n# LibDsk: no verified built-in mapping\n# os 2.2 is a compatibility assumption; catalogue does not encode a definitive OS version.\n# Machines: Jonos\n# Sources: 22Disk 1.44 (converted catalogue)\n# Verification: Not yet tested against historical images.\n# --------\n\n  seclen 512\n  tracks 70\n  sectrk 9\n  blocksize 2048\n  maxdir 64\n  dirblks 1\n  boottrk 2\n  skewtab 0,1,2,3,4,5,6,7,8\n  logicalextents 2\n  os 2.2\nend\n",
+        "observed_views": [
+          {
+            "container": "td0",
+            "view": {
+              "kind": "recorded_parameter_region",
+              "order": "alternating",
+              "logical_track_grouping": 1,
+              "excluded_tracks": [
+                {
+                  "cylinder": 70,
+                  "head": 0,
+                  "records": 0,
+                  "bytes": 0,
+                  "affected_records": 0,
+                  "reason": "Outside the recorded DPB filesystem extent; original records retained"
+                }
+              ],
+              "retained_source_bytes": 322560,
+              "address_convention": "Recorded addresses match every physical track; all sector payloads are present."
+            }
+          },
+          {
+            "container": "imd",
+            "view": {
+              "kind": "recorded_parameter_region",
+              "order": "alternating",
+              "logical_track_grouping": 1,
+              "excluded_tracks": [
+                {
+                  "cylinder": 70,
+                  "head": 0,
+                  "records": 0,
+                  "bytes": 0,
+                  "affected_records": 0,
+                  "reason": "Outside the recorded DPB filesystem extent; original records retained"
+                }
+              ],
+              "retained_source_bytes": 322560,
+              "address_convention": "Recorded addresses match every physical track; all sector payloads are present.",
+              "linked_capture": {
+                "path": "/Users/nathanael/Downloads/cpm disks/_UNVERIFIED/jonossys/jonossys.td0",
+                "container": "td0",
+                "sha256": "0564b3f165fc69c59fbc7cdd754c96c273cd8111435e63dcaa84f1d23348087e",
+                "imd_sha256": "5de313b9a30cc30b7fb525a60fe35471cd217d5af27c3da730122d349224c90f"
+              }
+            }
+          },
+          {
+            "container": "raw",
+            "view": {
+              "kind": "recorded_parameter_region",
+              "order": "alternating",
+              "logical_track_grouping": 1,
+              "excluded_tracks": [
+                {
+                  "cylinder": 70,
+                  "head": 0,
+                  "records": 0,
+                  "bytes": 0,
+                  "affected_records": 0,
+                  "reason": "Outside the recorded DPB filesystem extent; original records retained"
+                }
+              ],
+              "retained_source_bytes": 322560,
+              "address_convention": "Recorded addresses match every physical track; all sector payloads are present.",
+              "linked_capture": {
+                "path": "/Users/nathanael/Downloads/cpm disks/_UNVERIFIED/jonossys/jonossys.td0",
+                "container": "td0",
+                "sha256": "0564b3f165fc69c59fbc7cdd754c96c273cd8111435e63dcaa84f1d23348087e",
+                "raw_sha256": "6ed1c64315281d72b7e7615c06ae78bf046819e2c4f708850c6b0b91343b4b02"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "disk": "jonoswp",
+        "collection_path": "_VERIFIED/22disk-jon1/jonoswp/jonoswp.td0",
+        "td0_sha256": "c963cdc032b93c18d661cf2c1ce04dae088b412ed0cf76e3d167f364dfec29ef",
+        "archive_heading": "Jonos (Escort)",
+        "archive_description": "Spellbinder 5.12 (bootable) for Jonas",
+        "catalogue_machine": "Jonos ",
+        "stored_verification": true,
+        "verification_path": "_VERIFIED/22disk-jon1/jonoswp/VERIFICATION.json",
+        "verification_sha256": "06f5ec5cb234f9708e727df6e368cedaee0c82f4f95c698dfbda05d967cce852",
+        "effective_geometry": {
+          "v": 1,
+          "ok": true,
+          "sector_size": 512,
+          "tracks": 70,
+          "sectors_per_track": 9,
+          "offset": 0,
+          "block_size": 2048,
+          "directory_entries": 64,
+          "directory_blocks": 1,
+          "boot_sectors": 18,
+          "extent_factor": 2,
+          "skew": 1,
+          "os_flags": 1,
+          "libdsk_format": "",
+          "cpm_plus": false,
+          "skew_table": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        },
+        "tested_definition": "diskdef 22disk-jon1\n# -----------------\n# --------\n# 22disk-jon1 | Jonos - SSDD 3.5\" - 512 x 9\n# Index 215; source offset 0xE8B7; source ID JON1\n# Physical: 70 cylinders; 1 sides; 9 sectors/track; 512 bytes/sector; MFM,LOW; ORDER UNSPECIFIED\n# DPB: BSH=4 BLM=15 EXM=1 DSM=152 DRM=63 AL0=128 AL1=0\n# Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified\n# SIDE1: {\"head\": 0, \"sectors\": [1, 2, 3, 4, 5, 6, 7, 8, 9]}\n# LibDsk: no verified built-in mapping\n# os 2.2 is a compatibility assumption; catalogue does not encode a definitive OS version.\n# Machines: Jonos\n# Sources: 22Disk 1.44 (converted catalogue)\n# Verification: Not yet tested against historical images.\n# --------\n\n  seclen 512\n  tracks 70\n  sectrk 9\n  blocksize 2048\n  maxdir 64\n  dirblks 1\n  boottrk 2\n  skewtab 0,1,2,3,4,5,6,7,8\n  logicalextents 2\n  os 2.2\nend\n",
+        "observed_views": [
+          {
+            "container": "td0",
+            "view": {
+              "kind": "recorded_parameter_region",
+              "order": "alternating",
+              "logical_track_grouping": 1,
+              "excluded_tracks": [
+                {
+                  "cylinder": 70,
+                  "head": 0,
+                  "records": 0,
+                  "bytes": 0,
+                  "affected_records": 0,
+                  "reason": "Outside the recorded DPB filesystem extent; original records retained"
+                }
+              ],
+              "retained_source_bytes": 322560,
+              "address_convention": "Recorded addresses match every physical track; all sector payloads are present."
+            }
+          },
+          {
+            "container": "imd",
+            "view": {
+              "kind": "recorded_parameter_region",
+              "order": "alternating",
+              "logical_track_grouping": 1,
+              "excluded_tracks": [
+                {
+                  "cylinder": 70,
+                  "head": 0,
+                  "records": 0,
+                  "bytes": 0,
+                  "affected_records": 0,
+                  "reason": "Outside the recorded DPB filesystem extent; original records retained"
+                }
+              ],
+              "retained_source_bytes": 322560,
+              "address_convention": "Recorded addresses match every physical track; all sector payloads are present.",
+              "linked_capture": {
+                "path": "/Users/nathanael/Downloads/cpm disks/_UNVERIFIED/jonoswp/jonoswp.td0",
+                "container": "td0",
+                "sha256": "c963cdc032b93c18d661cf2c1ce04dae088b412ed0cf76e3d167f364dfec29ef",
+                "imd_sha256": "42cfb20af0970241c1bcec961dfef8607345fb300664ffcc6e53b88303cf0361"
+              }
+            }
+          },
+          {
+            "container": "raw",
+            "view": {
+              "kind": "recorded_parameter_region",
+              "order": "alternating",
+              "logical_track_grouping": 1,
+              "excluded_tracks": [
+                {
+                  "cylinder": 70,
+                  "head": 0,
+                  "records": 0,
+                  "bytes": 0,
+                  "affected_records": 0,
+                  "reason": "Outside the recorded DPB filesystem extent; original records retained"
+                }
+              ],
+              "retained_source_bytes": 322560,
+              "address_convention": "Recorded addresses match every physical track; all sector payloads are present.",
+              "linked_capture": {
+                "path": "/Users/nathanael/Downloads/cpm disks/_UNVERIFIED/jonoswp/jonoswp.td0",
+                "container": "td0",
+                "sha256": "c963cdc032b93c18d661cf2c1ce04dae088b412ed0cf76e3d167f364dfec29ef",
+                "raw_sha256": "6b9e79afbd55f562d59416056e3e9fba769d005d047f6acf0954944730deaa81"
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "22disk-mon1": [
+      {
+        "disk": "monroe",
+        "collection_path": "_VERIFIED/22disk-mon1/monroe/monroe.td0",
+        "td0_sha256": "cd59410ead2df188fde0674b4c31ed2010dbc1ade0cfe7c1adf5ff95afa7f294",
+        "archive_heading": "MICELLANEOUS",
+        "archive_description": null,
+        "catalogue_machine": "Monroe 8800 Series ",
+        "stored_verification": true,
+        "verification_path": "_VERIFIED/22disk-mon1/monroe/VERIFICATION.json",
+        "verification_sha256": "9b0d602336a2f10bcde39063325a07519e2fce436a222b125c82ca8ce755f26c",
+        "effective_geometry": {
+          "v": 1,
+          "ok": true,
+          "sector_size": 256,
+          "tracks": 80,
+          "sectors_per_track": 16,
+          "offset": 0,
+          "block_size": 2048,
+          "directory_entries": 64,
+          "directory_blocks": 1,
+          "boot_sectors": 48,
+          "extent_factor": 2,
+          "skew": 1,
+          "os_flags": 1,
+          "libdsk_format": "",
+          "cpm_plus": false,
+          "skew_table": [
+            0,
+            4,
+            8,
+            12,
+            1,
+            5,
+            9,
+            13,
+            2,
+            6,
+            10,
+            14,
+            3,
+            7,
+            11,
+            15
+          ]
+        },
+        "tested_definition": "diskdef 22disk-mon1\n# -----------------\n# --------\n# 22disk-mon1 | Monroe 8800 Series - SSDD 96 tpi 5.25\" - 256 x 16\n# Index 258; source offset 0xF77A; source ID MON1\n# Physical: 80 cylinders; 1 sides; 16 sectors/track; 256 bytes/sector; MFM,LOW; ORDER UNSPECIFIED\n# DPB: BSH=4 BLM=15 EXM=1 DSM=153 DRM=63 AL0=128 AL1=0\n# Boot: boottrk=3; 22Disk physical formatting interleave SKEW=unspecified\n# SIDE1: {\"head\": 0, \"sectors\": [1, 5, 9, 13, 2, 6, 10, 14, 3, 7, 11, 15, 4, 8, 12, 16]}\n# LibDsk: no verified built-in mapping\n# os 2.2 is a compatibility assumption; catalogue does not encode a definitive OS version.\n# Machines: Monroe 8800 Series\n# Sources: 22Disk 1.44 (converted catalogue)\n# Verification: Not yet tested against historical images.\n# --------\n\n  seclen 256\n  tracks 80\n  sectrk 16\n  blocksize 2048\n  maxdir 64\n  dirblks 1\n  boottrk 3\n  skewtab 0,4,8,12,1,5,9,13,2,6,10,14,3,7,11,15\n  logicalextents 2\n  os 2.2\nend\n",
+        "observed_views": []
+      },
+      {
+        "disk": "monroe88",
+        "collection_path": "_VERIFIED/22disk-mon1/monroe88/monroe88.td0",
+        "td0_sha256": "34a94351b6f95f0fffa48fbe53ebff2f1fc1ee54482a017abe161e7df9c67951",
+        "archive_heading": "MICELLANEOUS",
+        "archive_description": "Monroe 88 CP/M 2.27 system disk - 96tpi",
+        "catalogue_machine": "Monroe 8800 Series ",
+        "stored_verification": true,
+        "verification_path": "_VERIFIED/22disk-mon1/monroe88/VERIFICATION.json",
+        "verification_sha256": "a06fe6dea41cd2fc6fd9b2e36719fbe54782e69441939a6b43c2afcd30fcb468",
+        "effective_geometry": {
+          "v": 1,
+          "ok": true,
+          "sector_size": 256,
+          "tracks": 80,
+          "sectors_per_track": 16,
+          "offset": 0,
+          "block_size": 2048,
+          "directory_entries": 64,
+          "directory_blocks": 1,
+          "boot_sectors": 48,
+          "extent_factor": 2,
+          "skew": 1,
+          "os_flags": 1,
+          "libdsk_format": "",
+          "cpm_plus": false,
+          "skew_table": [
+            0,
+            4,
+            8,
+            12,
+            1,
+            5,
+            9,
+            13,
+            2,
+            6,
+            10,
+            14,
+            3,
+            7,
+            11,
+            15
+          ]
+        },
+        "tested_definition": "diskdef 22disk-mon1\n# -----------------\n# --------\n# 22disk-mon1 | Monroe 8800 Series - SSDD 96 tpi 5.25\" - 256 x 16\n# Index 258; source offset 0xF77A; source ID MON1\n# Physical: 80 cylinders; 1 sides; 16 sectors/track; 256 bytes/sector; MFM,LOW; ORDER UNSPECIFIED\n# DPB: BSH=4 BLM=15 EXM=1 DSM=153 DRM=63 AL0=128 AL1=0\n# Boot: boottrk=3; 22Disk physical formatting interleave SKEW=unspecified\n# SIDE1: {\"head\": 0, \"sectors\": [1, 5, 9, 13, 2, 6, 10, 14, 3, 7, 11, 15, 4, 8, 12, 16]}\n# LibDsk: no verified built-in mapping\n# os 2.2 is a compatibility assumption; catalogue does not encode a definitive OS version.\n# Machines: Monroe 8800 Series\n# Sources: 22Disk 1.44 (converted catalogue)\n# Verification: Not yet tested against historical images.\n# --------\n\n  seclen 256\n  tracks 80\n  sectrk 16\n  blocksize 2048\n  maxdir 64\n  dirblks 1\n  boottrk 3\n  skewtab 0,4,8,12,1,5,9,13,2,6,10,14,3,7,11,15\n  logicalextents 2\n  os 2.2\nend\n",
+        "observed_views": []
+      }
+    ],
+    "22disk-tec1": [
+      {
+        "disk": "gnat-10q",
+        "collection_path": "_VERIFIED/22disk-tec1/gnat-10q/gnat-10q.td0",
+        "td0_sha256": "c581a8d8f500bd998a179413c66b3e0166c6c7432071572e12b79aaa0fe27bf2",
+        "archive_heading": "GNAT System 10",
+        "archive_description": "CP/M 2.2 system disk for Gnat System 10",
+        "catalogue_machine": "Techron TEF 10 ",
+        "stored_verification": true,
+        "verification_path": "_VERIFIED/22disk-tec1/gnat-10q/VERIFICATION.json",
+        "verification_sha256": "fb71cde755d2f2ead3e2eb39e9e06415c08d946b4ce9a7f26c7b2518eea976f4",
+        "effective_geometry": {
+          "v": 1,
+          "ok": true,
+          "sector_size": 512,
+          "tracks": 160,
+          "sectors_per_track": 10,
+          "offset": 0,
+          "block_size": 2048,
+          "directory_entries": 320,
+          "directory_blocks": 5,
+          "boot_sectors": 20,
+          "extent_factor": 1,
+          "skew": 1,
+          "os_flags": 1,
+          "libdsk_format": "",
+          "cpm_plus": false,
+          "skew_table": [
+            0,
+            3,
+            6,
+            9,
+            2,
+            5,
+            8,
+            1,
+            4,
+            7
+          ]
+        },
+        "tested_definition": "diskdef 22disk-tec1\n# -----------------\n# --------\n# 22disk-tec1 | Techron TEF 10 - DSDD 96 tpi 5.25\" - 512 x 10\n# Index 394; source offset 0x12AB9; source ID TEC1\n# Physical: 80 cylinders; 2 sides; 10 sectors/track; 512 bytes/sector; MFM,LOW; ORDER SIDES\n# DPB: BSH=4 BLM=15 EXM=0 DSM=394 DRM=319 AL0=248 AL1=0\n# Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified\n# SIDE1: {\"head\": 0, \"sectors\": [1, 4, 7, 10, 3, 6, 9, 2, 5, 8]}\n# SIDE2: {\"head\": 1, \"sectors\": [1, 4, 7, 10, 3, 6, 9, 2, 5, 8]}\n# LibDsk: geometry-only matches: pcw800; not a filesystem or driver validation\n# os 2.2 is a compatibility assumption; catalogue does not encode a definitive OS version.\n# Machines: Techron TEF 10\n# Sources: 22Disk 1.44 (converted catalogue)\n# Verification: Not yet tested against historical images.\n# --------\n\n  seclen 512\n  tracks 160\n  sectrk 10\n  blocksize 2048\n  maxdir 320\n  dirblks 5\n  boottrk 2\n  skewtab 0,3,6,9,2,5,8,1,4,7\n  logicalextents 1\n  os 2.2\nend\n",
+        "observed_views": [
+          {
+            "container": "td0",
+            "view": {
+              "kind": "recorded_parameter_region",
+              "order": "alternating",
+              "logical_track_grouping": 1,
+              "excluded_tracks": [],
+              "retained_source_bytes": 819200,
+              "address_convention": "Recorded addresses match every physical track; all sector payloads are present."
+            }
+          },
+          {
+            "container": "imd",
+            "view": {
+              "kind": "recorded_parameter_region",
+              "order": "alternating",
+              "logical_track_grouping": 1,
+              "excluded_tracks": [],
+              "retained_source_bytes": 819200,
+              "address_convention": "Recorded addresses match every physical track; all sector payloads are present."
+            }
+          }
+        ]
+      }
+    ],
+    "22disk-tel5": [
+      {
+        "disk": "vsx-cpm",
+        "collection_path": "_VERIFIED/22disk-tel5/vsx-cpm/vsx-cpm.td0",
+        "td0_sha256": "c0443568a0e7d840bdb1d49955d1bd3a2caacb2a47fc8f8c22820c5c22a56591",
+        "archive_heading": "Vector",
+        "archive_description": "CP/M-86 & CP/M-80 emulator for Vector SX/3000",
+        "catalogue_machine": "TeleVideo 1603 ",
+        "stored_verification": true,
+        "verification_path": "_VERIFIED/22disk-tel5/vsx-cpm/VERIFICATION.json",
+        "verification_sha256": "ed910c5d737f0876ab88f90ad56da678c684c97b0eaec85ddfa80406162407c5",
+        "effective_geometry": {
+          "v": 1,
+          "ok": true,
+          "sector_size": 512,
+          "tracks": 160,
+          "sectors_per_track": 9,
+          "offset": 0,
+          "block_size": 2048,
+          "directory_entries": 128,
+          "directory_blocks": 2,
+          "boot_sectors": 18,
+          "extent_factor": 1,
+          "skew": 1,
+          "os_flags": 1,
+          "libdsk_format": "",
+          "cpm_plus": false,
+          "skew_table": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        },
+        "tested_definition": "diskdef 22disk-tel5\n# -----------------\n# --------\n# 22disk-tel5 | TeleVideo 1603 - DSDD 96 tpi 5.25\" - 512 x 9\n# Index 401; source offset 0x12E60; source ID TEL5\n# Physical: 80 cylinders; 2 sides; 9 sectors/track; 512 bytes/sector; MFM,LOW; ORDER SIDES\n# DPB: BSH=4 BLM=15 EXM=0 DSM=354 DRM=127 AL0=192 AL1=0\n# Boot: boottrk=2; 22Disk physical formatting interleave SKEW=3\n# SIDE1: {\"head\": 0, \"sectors\": [1, 2, 3, 4, 5, 6, 7, 8, 9]}\n# SIDE2: {\"head\": 1, \"sectors\": [1, 2, 3, 4, 5, 6, 7, 8, 9]}\n# LibDsk: geometry-only matches: pcw720; not a filesystem or driver validation\n# os 2.2 is a compatibility assumption; catalogue does not encode a definitive OS version.\n# Machines: TeleVideo 1603\n# Sources: 22Disk 1.44 (converted catalogue)\n# Verification: Not yet tested against historical images.\n# --------\n\n  seclen 512\n  tracks 160\n  sectrk 9\n  blocksize 2048\n  maxdir 128\n  dirblks 2\n  boottrk 2\n  skewtab 0,1,2,3,4,5,6,7,8\n  logicalextents 1\n  os 2.2\nend\n",
+        "observed_views": [
+          {
+            "container": "td0",
+            "view": {
+              "kind": "recorded_head_labels",
+              "retained_source_bytes": 737280,
+              "order": "alternating",
+              "logical_track_grouping": 1,
+              "address_convention": "Physical sides have distinct, consistent recorded head labels.",
+              "head_labels": {
+                "0": 240,
+                "1": 242
+              }
+            }
+          },
+          {
+            "container": "imd",
+            "view": {
+              "kind": "recorded_head_labels",
+              "retained_source_bytes": 737280,
+              "order": "alternating",
+              "logical_track_grouping": 1,
+              "address_convention": "Physical sides have distinct, consistent recorded head labels.",
+              "head_labels": {
+                "0": 240,
+                "1": 242
+              }
+            }
+          },
+          {
+            "container": "raw",
+            "view": {
+              "kind": "recorded_head_labels",
+              "retained_source_bytes": 737280,
+              "order": "alternating",
+              "logical_track_grouping": 1,
+              "address_convention": "Physical sides have distinct, consistent recorded head labels.",
+              "head_labels": {
+                "0": 240,
+                "1": 242
+              },
+              "linked_capture": {
+                "path": "/Users/nathanael/Downloads/cpm disks/_UNVERIFIED/vsx-cpm/vsx-cpm.td0",
+                "container": "td0",
+                "sha256": "c0443568a0e7d840bdb1d49955d1bd3a2caacb2a47fc8f8c22820c5c22a56591",
+                "raw_sha256": "ca741ec46ac899d8ef42655ddbc78b19d87f9cb7f1992241eebb1df33542c2c3"
+              }
+            }
+          }
+        ]
+      }
+    ],
     "HP25": [
       {
         "disk": "100-cond",
@@ -4961,6 +5818,68 @@
         },
         "tested_definition": "diskdef amp3\n  seclen 1024\n  tracks 80\n  sectrk 5\n  blocksize 2048\n  maxdir 128\n  skew 0\n  boottrk 2\n  os 2.2\nend\n",
         "observed_views": []
+      }
+    ],
+    "avatar-tc1": [
+      {
+        "disk": "avtr-tc1",
+        "collection_path": "_VERIFIED/avatar-tc1/avtr-tc1/avtr-tc1.td0",
+        "td0_sha256": "870095db0c7d7e5fa4a3f6fec263c9d6e1f11d538ef0d6cf62316b6026b1aed1",
+        "archive_heading": "MICELLANEOUS",
+        "archive_description": null,
+        "catalogue_machine": "3R Computers AVATAR TC1",
+        "stored_verification": true,
+        "verification_path": "_VERIFIED/avatar-tc1/avtr-tc1/VERIFICATION.json",
+        "verification_sha256": "c5d1c345a59cd3236a53adb4556dabee6c92cb9d26272c8316f02c2b30956444",
+        "effective_geometry": {
+          "v": 1,
+          "ok": true,
+          "sector_size": 512,
+          "tracks": 80,
+          "sectors_per_track": 10,
+          "offset": 0,
+          "block_size": 2048,
+          "directory_entries": 128,
+          "directory_blocks": 2,
+          "boot_sectors": 30,
+          "extent_factor": 2,
+          "skew": 1,
+          "os_flags": 1,
+          "libdsk_format": "",
+          "cpm_plus": false,
+          "skew_table": [
+            0,
+            4,
+            8,
+            2,
+            6,
+            1,
+            5,
+            9,
+            3,
+            7
+          ]
+        },
+        "tested_definition": "diskdef avatar-tc1\n# Machines: 3R Computers AVATAR TC1\n# Source: Maslin avtr-tc1.td0; boot bytes and filesystem verified 2026-12-05.\n# Recorded DPB: DSM=191 DRM=127 EXM=1 CKS=16 OFF=3.\n# CKS is shorter than DRM/4; it does not change file addressing.\n# LibDsk observed capture: 40 cylinders, 2 heads, 10 sectors/track, 512 bytes/sector.\n# Recorded IDs: 1..10; MFM, 250 kbps. No verified LibDsk built-in preset.\n# Logical track order: alternating sides; filesystem skew is separate.\n# Verification: all files and reserved boot bytes agree in TD0/IMD/RAW,\n# stock cpmtools and a separate allocation/skew walker; source images unchanged.\n seclen 512\n tracks 80\n sectrk 10\n blocksize 2048\n maxdir 128\n dirblks 2\n skewtab 0,4,8,2,6,1,5,9,3,7\n logicalextents 2\n os 2.2\n boottrk 3\nend\n",
+        "observed_views": [
+          {
+            "container": "raw",
+            "view": {
+              "kind": "recorded_parameter_region",
+              "order": "side_major",
+              "logical_track_grouping": 1,
+              "excluded_tracks": [],
+              "retained_source_bytes": 409600,
+              "address_convention": "Recorded addresses match every physical track; all sector payloads are present.",
+              "linked_capture": {
+                "path": "/Users/nathanael/Downloads/cpm disks/_UNVERIFIED/avtr-tc1/avtr-tc1.td0",
+                "container": "td0",
+                "sha256": "870095db0c7d7e5fa4a3f6fec263c9d6e1f11d538ef0d6cf62316b6026b1aed1",
+                "raw_sha256": "8d6bcac5eb86ace05f1d1ececf48a185d9fdd3c9e6888e24299ca129a1f9bb8c"
+              }
+            }
+          }
+        ]
       }
     ],
     "bw12": [
@@ -22073,6 +22992,58 @@
           "skew_table": []
         },
         "tested_definition": "diskdef sanyo-mbc1200\n# Qualified capture layout; archive attribution is not a universal machine-format claim.\n# Observed mode: MFM, 250 kbps.\n# No machine-specific LibDsk preset is independently verified.\n# LibDsk observed capture: 80 cylinders, 2 heads, 16 sectors/track, 256 bytes/sector.\n# Recorded sector IDs: 1..16.\n# Tested logical track order: SIDES_ALT (alternating); sector slots use ascending recorded IDs.\n# Filesystem skew is applied separately; these comments do not reorder image bytes.\n# Source SHA-256: fb301ea2d6c6696937460da1011b29c769cde1fb2a1bdb1a9742740248b9f246\n# Recorded CP/M DPB byte offsets in the ascending physical-track view: 6102.\n# Parameter bytes constrain allocation and extent packing; sector translation is checked separately.\n# DPH pointers link the recorded DPB to XLT bytes; corroborated sector skew: 3.\n# Filesystem search uses a complete recorded region; all original records are retained.\n# Open as a read-only interpretation; a candidate does not repair or discard original records.\n seclen 256\n tracks 160\n sectrk 16\n blocksize 4096\n maxdir 128\n boottrk 4\n logicalextents 4\n os 2.2\n skew 3\nend\n",
+        "observed_views": []
+      }
+    ],
+    "sdsystems-sbc300-cpm3": [
+      {
+        "disk": "cpm30-1",
+        "collection_path": "_VERIFIED/sdsystems-sbc300-cpm3/cpm30-1/cpm30-1.td0",
+        "td0_sha256": "f72fa9196866e00402338097008807b40e68d4e12b6ccb6926422d837c20d4bd",
+        "archive_heading": "SDSYSTEMS",
+        "archive_description": "SDSystems CP/M+ disk 1 for SBC-300 & VF-II",
+        "catalogue_machine": "SD Systems SBC-300 / VF-II",
+        "stored_verification": true,
+        "verification_path": "_VERIFIED/sdsystems-sbc300-cpm3/cpm30-1/VERIFICATION.json",
+        "verification_sha256": "7d47855323c3b2e7616e4c89abc98658655bd71dcc3615cde8786a36999a4bee",
+        "effective_geometry": {
+          "v": 1,
+          "ok": true,
+          "sector_size": 256,
+          "tracks": 80,
+          "sectors_per_track": 18,
+          "offset": 0,
+          "block_size": 2048,
+          "directory_entries": 128,
+          "directory_blocks": 2,
+          "boot_sectors": 36,
+          "extent_factor": 1,
+          "skew": 1,
+          "os_flags": 1,
+          "libdsk_format": "",
+          "cpm_plus": false,
+          "skew_table": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17
+          ]
+        },
+        "tested_definition": "diskdef sdsystems-sbc300-cpm3\n# Machines: SD Systems SBC-300 / VF-II\n# Source: Maslin cpm30-1.td0; boot bytes and filesystem verified 2026-12-05.\n# Recorded DPB: DSM=174 DRM=127 EXM=0 CKS=16 OFF=2.\n# CKS is shorter than DRM/4; it does not change file addressing.\n# LibDsk observed capture: 40 cylinders, 2 heads, 18 sectors/track, 256 bytes/sector.\n# Recorded IDs: 1..18; MFM, 250 kbps. No verified LibDsk built-in preset.\n# Logical track order: alternating sides; filesystem skew is separate.\n# Verification: all files and reserved boot bytes agree in TD0/IMD/RAW,\n# stock cpmtools and a separate allocation/skew walker; source images unchanged.\n# os 2.2 below selects compatible directory parsing; the disk contains CP/M 3.\n seclen 256\n tracks 80\n sectrk 18\n blocksize 2048\n maxdir 128\n dirblks 2\n skewtab 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17\n logicalextents 1\n os 2.2\n boottrk 2\nend\n",
         "observed_views": []
       }
     ],

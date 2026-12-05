@@ -41,5 +41,15 @@
   "bettercpm-mm-80t-ds-data": ["Tandy", "TRS-80 Model 4", "BetterCP/M"],
   "bettercpm-ampro-little-board": ["Ampro", "Little Board", "BetterCP/M"],
   "bettercpm-ampro-little-board-ds": ["Ampro", "Little Board", "BetterCP/M"],
-  "bcm2ss": ["Tandy", "TRS-80 Model II", "BetterCP/M"]
+  "bcm2ss": ["Tandy", "TRS-80 Model II", "BetterCP/M"],
+  "22disk-ccs5": ["CCS 2442", "", "CP/M-compatible"],
+  "22disk-com9": ["Compupro (Viasyn) 8/16", "", "CP/M-compatible"],
+  "22disk-hea1": ["Heath H89, Magnolia CP/M", "", "CP/M-compatible"],
+  "22disk-ibx2": ["IBEX 7301", "", "CP/M-compatible"],
+  "22disk-jon1": ["Jonos", "", "CP/M-compatible"],
+  "22disk-mon1": ["Monroe 8800 Series", "", "CP/M-compatible"],
+  "22disk-tec1": ["Techron TEF 10", "", "CP/M-compatible"],
+  "22disk-tel5": ["TeleVideo 1603", "", "CP/M-compatible"],
+  "avatar-tc1": ["3R Computers", "AVATAR TC1", "CP/M 2.2"],
+  "sdsystems-sbc300-cpm3": ["SD Systems", "SBC-300 / VF-II", "CP/M 3"]
 }

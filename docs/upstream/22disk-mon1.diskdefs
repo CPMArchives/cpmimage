@@ -1,0 +1,31 @@
+diskdef 22disk-mon1
+# Workbench verification update 2026-12-05: file and boot-byte readability
+# qualified in TD0/IMD/RAW for monroe, monroe88.
+# Earlier provisional comments describe the catalogue conversion stage.
+# Machine names remain catalogue attributions; compatible disks may have other origins.
+# -----------------
+# --------
+# 22disk-mon1 | Monroe 8800 Series - SSDD 96 tpi 5.25" - 256 x 16
+# Index 258; source offset 0xF77A; source ID MON1
+# Physical: 80 cylinders; 1 sides; 16 sectors/track; 256 bytes/sector; MFM,LOW; ORDER UNSPECIFIED
+# DPB: BSH=4 BLM=15 EXM=1 DSM=153 DRM=63 AL0=128 AL1=0
+# Boot: boottrk=3; 22Disk physical formatting interleave SKEW=unspecified
+# SIDE1: {"head": 0, "sectors": [1, 5, 9, 13, 2, 6, 10, 14, 3, 7, 11, 15, 4, 8, 12, 16]}
+# LibDsk: no verified built-in mapping
+# os 2.2 is a compatibility assumption; catalogue does not encode a definitive OS version.
+# Machines: Monroe 8800 Series
+# Sources: 22Disk 1.44 (converted catalogue)
+# Verification: Not yet tested against historical images.
+# --------
+
+  seclen 256
+  tracks 80
+  sectrk 16
+  blocksize 2048
+  maxdir 64
+  dirblks 1
+  boottrk 3
+  skewtab 0,4,8,12,1,5,9,13,2,6,10,14,3,7,11,15
+  logicalextents 2
+  os 2.2
+end
