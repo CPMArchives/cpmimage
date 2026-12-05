@@ -789,7 +789,10 @@ private slots:
         QVERIFY2(informationChecked,qPrintable(informationText));
         if (!actual.isEmpty()) {
             const auto output=temp.filePath("INTGR.COM");
-            side.selectEntry(0); QSignalSpy completed(&side,&Window::completed); side.exportFile(output);
+            side.selectEntry(0);
+            QTRY_VERIFY(side.findChild<QAction *>("imageInformationAction")->isEnabled());
+            QTRY_COMPARE(side.findChild<QTableWidget *>("fileList")->selectionModel()->selectedRows().size(),1);
+            QSignalSpy completed(&side,&Window::completed); side.exportFile(output);
             QTRY_COMPARE_WITH_TIMEOUT(completed.size(),1,60000); QVERIFY(completed.takeFirst()[0].toBool());
             QFile file(output); QVERIFY(file.open(QIODevice::ReadOnly));
             QCOMPARE(QCryptographicHash::hash(file.readAll(),QCryptographicHash::Sha256).toHex(),
