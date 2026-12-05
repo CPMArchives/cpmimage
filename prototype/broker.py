@@ -907,7 +907,7 @@ def main():
                     sizes={len(p) for p in parts.values()}
                     if len(sizes)!=1:return None
                     recorded.append(dict(cylinder=c,head=h,size=sizes.pop(),ids=tuple(sorted(parts)),payload=b''.join(parts[sid] for sid in sorted(parts))))
-            if recorded and any(list(t['ids'])!=list(range(t['ids'][0],t['ids'][0]+len(t['ids']))) for t in recorded if t['ids']):return None
+            if recorded and not (filtered_mixed and observed_mixed.get('sector_id_units')) and any(list(t['ids'])!=list(range(t['ids'][0],t['ids'][0]+len(t['ids']))) for t in recorded if t['ids']):return None
             view_data=b''.join(t['payload'] for t in sorted(recorded,key=lambda t:(t['cylinder'],t['head']))) if filtered_mixed else data
             candidate_views=candidates(view_data,container,geometry,definition,recorded,head_zero=head_zero,observed_mixed=observed_mixed)
             if filtered_mixed:
@@ -915,6 +915,7 @@ def main():
                     view.update(excluded_observations=observed_mixed['excluded_observations'],
                         retained_source_bytes=observed_mixed['retained_source_bytes'],view_payload_bytes=len(view_data),source_archive_unchanged=True)
                     if observed_mixed.get('linked_capture'):view['linked_capture']=observed_mixed['linked_capture']
+                    if observed_mixed.get('sector_id_units'):view['sector_id_units']=observed_mixed['sector_id_units']
         accepted=[]
         for view in candidate_views:
             try:
@@ -1354,7 +1355,8 @@ def main():
         elif container == 'dsk':
             size, tracks, sectors = 512, 40, 10
             reserved, skews, blocks, entries = (0, 10, 20), (0, 2, 6), (1024, 2048, 4096), (16, 32, 64, 128)
-        elif container == 'td0' and inventory and set(inventory) == {(i, 0) for i in range(len(inventory))}:
+        elif (container == 'td0' and inventory and set(inventory) == {(i, 0) for i in range(len(inventory))}
+              and len({(len(parts),tuple(sorted({len(payload) for payload in parts.values()}))) for parts in inventory.values()})==1):
             tracks = len(inventory)
             first = inventory[0, 0]
             sizes = {len(payload) for payload in first.values()}

@@ -1411,7 +1411,11 @@ diskdef heassdd8
 # DENSITY MFM ,LOW 
 # BEGIN WORKBENCH ASSOCIATIONS
 # Maintained by tools/sync_diskdefs_master.py. Source evidence is recorded in diskdefs-associations.json.
-# Associated collection disk sets: 4. Disk sets, ROM variants and hardware models are recorded separately.
+# Workbench observation: Compatible Jade DD capture (not a universal Heath physical geometry): 77 cylinders, 1 head.
+# Workbench observation: LibDsk observation for Jade: track 0 FM/500 kbps, 26 x 128 bytes, IDs 1..26;
+# Workbench observation: data tracks MFM/500 kbps, 16 x 512 bytes, recorded IDs 0,4,...,60.
+# Workbench observation: Jade uses a private read-only 11520-byte reserved prefix; no LibDsk preset assigned.
+# Associated collection disk sets: 5. Disk sets, ROM variants and hardware models are recorded separately.
 # Archive machine/source headings: 8 IN; ICM/SDCC CPZ4800x
 # Disk dim1010: 8 IN; Dimension 1010 CP/M 2.2
 # Evidence: _VERIFIED/heassdd8/dim1010/VERIFICATION.json
@@ -1420,6 +1424,9 @@ diskdef heassdd8
 # Disk icm-sdd: ICM/SDCC CPZ4800x; ICM system disk
 # Evidence: _VERIFIED/heassdd8/icm-sdd/VERIFICATION.json
 # Disk icm-sdd effective view: offset 11520 bytes; 75 logical tracks. Preserve this per-disk boundary; it is not a global format correction.
+# Disk jade-dd: 8 IN; Jade Double D CP/M
+# Evidence: _VERIFIED/heassdd8/jade-dd/VERIFICATION.json
+# Disk jade-dd effective view: offset 11520 bytes; 75 logical tracks. Preserve this per-disk boundary; it is not a global format correction.
 # Disk zobx-ssd: 8 IN
 # Evidence: _VERIFIED/heassdd8/zobx-ssd/VERIFICATION.json
 # END WORKBENCH ASSOCIATIONS
@@ -10639,5 +10646,35 @@ diskdef eagle-iii-dsqd
 # Workbench observation: Recovered BIOS source confirms DPBK1A/DPBK1B and XLTB1: 1,3,5,2,4.
 # Workbench observation: LibDsk controller note: BIOS RWGPL gives read/write gap 0x35; format gap is unknown.
 # Workbench observation: No built-in preset mapping is assigned from this field alone.
+# END WORKBENCH ASSOCIATIONS
+end
+
+# Workbench catalogue additions (per-disk verification evidence is separate).
+
+diskdef otrona-attache-380
+# Otrona Attache system filesystem; Maslin OATTACHE archive attribution.
+# Recorded boot DPB: SPT=40 BSH=4 DSM=181 DRM=127 EXM=1 OFF=3.
+# Logical volume: 76 tracks of 10 x 512 bytes; side-major, skew 0.
+# Capture has 40 cylinders x 2 heads; head 1 cylinders 36..39 have no sectors.
+# The logical volume ends on head 1 cylinder 35; this is not a 38-cylinder physical geometry.
+# All 34 files and 15360 reserved boot bytes independently checked in TD0/IMD/RAW.
+# Workbench opens a private DPB-bounded read-only view; original observations retained.
+# LibDsk: observed IDs 1..10, MFM/250 kbps (IMD mode 5); physical geometry above.
+# No LibDsk preset assigned.
+ seclen 512
+ tracks 76
+ sectrk 10
+ blocksize 2048
+ maxdir 128
+ boottrk 3
+ logicalextents 2
+ os 2.2
+ skew 0
+# BEGIN WORKBENCH ASSOCIATIONS
+# Maintained by tools/sync_diskdefs_master.py. Source evidence is recorded in diskdefs-associations.json.
+# Associated collection disk sets: 1. Disk sets, ROM variants and hardware models are recorded separately.
+# Archive machine/source headings: OTRONA Attache'
+# Disk oattache: OTRONA Attache'; Otrona Attache' system disk
+# Evidence: _VERIFIED/otrona-attache-380/oattache/VERIFICATION.json
 # END WORKBENCH ASSOCIATIONS
 end

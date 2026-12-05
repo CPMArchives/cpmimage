@@ -108,6 +108,7 @@ def views(extent, geometry, definition):
     result, seen = [], set()
     for order, key in (('alternating', lambda t: (t['cylinder'], t['head'])),
                        ('side_major', lambda t: (t['head'], t['cylinder']))):
+        if extent.get('required_order') and order!=extent['required_order']:continue
         payload = b''.join(t['payload'] for t in sorted(tracks, key=key))
         digest = hashlib.sha256(payload).digest()
         if digest in seen:
@@ -117,6 +118,7 @@ def views(extent, geometry, definition):
                            order=order, logical_track_grouping=grouping, excluded_tracks=extent['excluded_tracks'],
                            retained_source_bytes=extent['retained_source_bytes'],
                            address_convention=extent['address_convention']))
+        if extent.get('logical_extent_notice'):result[-1]['logical_extent_notice']=extent['logical_extent_notice']
         if reblocked:result[-1].update(recorded_sector_units=[dict(bytes=s,sectors_per_track=n) for s,n in sector_units],
                                       filesystem_sector_bytes=size,filesystem_sectors_per_track=count,
                                       unit_notice='Filesystem addressing units differ from recorded sectors; no payload bytes have been added, removed or reordered within a track.')
@@ -144,24 +146,33 @@ def mixed_boot_shape(tracks):
     ordered=filtered
     if excluded and any((s.get('recorded_cylinder',t['cylinder']),s.get('recorded_head',t['head']))!=(t['cylinder'],t['head'])
                         for t in ordered for s in t['sectors']):return None
-    shapes=[]
+    shapes=[];record_units=[]
     for t in ordered:
         rows=t['sectors']
         if not rows or any(not s['healthy'] or len(s['payload'])!=s['size'] for s in rows):return None
         sizes={s['size'] for s in rows};ids=sorted(s['id'] for s in rows)
-        if len(sizes)!=1 or ids!=list(range(ids[0],ids[0]+len(ids))):return None
-        shapes.append((sizes.pop(),tuple(ids)))
+        if len(sizes)!=1:return None
+        size=sizes.pop()
+        if ids!=list(range(ids[0],ids[0]+len(ids))):
+            # Some BIOSes number physical sectors in 128-byte record units.
+            # Retain these IDs verbatim; only a tested read-only byte view may
+            # use the resulting ascending slot order. No IDs are synthesized.
+            step=size//128
+            if step<=1 or size%128 or ids[0] not in (0,1) or ids!=[ids[0]+i*step for i in range(len(ids))]:return None
+            record_units.append(dict(cylinder=t['cylinder'],head=t['head'],recorded_ids=ids,record_bytes=128,sector_bytes=size))
+        shapes.append((size,tuple(ids)))
     tail=shapes[-1];boundary=next((i for i in range(len(shapes)) if all(shape==tail for shape in shapes[i:])),len(shapes))
     if not 1<=boundary<=8 or len(ordered)-boundary<8:return None
     result=dict(shape=(len(ordered),len(tail[1]),tail[0]),prefix_tracks=boundary,
                 prefix_bytes=sum(s['size'] for t in ordered[:boundary] for s in t['sectors']),
                 prefix_boundaries=[sum(s['size'] for t in ordered[:i] for s in t['sectors']) for i in range(boundary,min(8,len(ordered)-1)+1)])
-    if excluded:result.update(filtered_tracks=ordered,excluded_observations=excluded,
+    if record_units:result['sector_id_units']=dict(kind='128_byte_record_spacing_hypothesis',tracks=record_units,notice='Recorded sector IDs are spaced in 128-byte units; the tested read-only view retains every ID and payload unchanged.')
+    if excluded or record_units:result.update(filtered_tracks=ordered,excluded_observations=excluded,
         retained_source_bytes=sum(len(s['payload']) for t in original for s in t['sectors']))
     return result
 
 
-def complete_uniform_region(tracks):
+def complete_uniform_region(tracks, *, require_rectangle=True):
     """Require physical coverage and healthy records before probing DPB bytes."""
     from address_convention import convention_tracks
     if not tracks or len(tracks)>512:return None
@@ -170,7 +181,7 @@ def complete_uniform_region(tracks):
     heads=sorted({h for c,h in addresses});cylinders=sorted({c for c,h in addresses})
     if (heads not in ([0],[0,1]) or len(addresses)!=len(tracks)
             or cylinders!=list(range(len(cylinders)))
-            or addresses!={(c,h) for c in cylinders for h in heads}):return None
+            or require_rectangle and addresses!={(c,h) for c in cylinders for h in heads}):return None
     evidence=[dict(cylinder=t['cylinder'],head=t['head'],sectors=[
         dict(s,cylinder=s['recorded_cylinder'],head=s['recorded_head'],healthy=s['identified'] and s['payload_healthy'])
         for s in t['sectors']]) for t in ordered]
@@ -193,7 +204,7 @@ def complete_uniform_region(tracks):
                 address_convention=convention,retained_source_bytes=sum(len(t['payload']) for t in recorded))
 
 
-def parameter_bounded_region(tracks):
+def _canonical_parameter_region(tracks):
     """Use an on-disk DPB to bound a complete prefix, retaining every tail record."""
     from dpb_probe import parameter_tables
     ordered=sorted(tracks,key=lambda t:(t['cylinder'],t['head']))
@@ -221,6 +232,42 @@ def parameter_bounded_region(tracks):
     region.update(kind='recorded_parameter_region',retained_source_bytes=sum(len(r['payload']) for t in ordered for r in t['sectors']),
         parameter_tables=[t for t in tables if t['physical_tracks']==count],
         excluded_tracks=[dict(cylinder=t['cylinder'],head=t['head'],records=len(t['sectors']),bytes=sum(len(r['payload']) for r in t['sectors']),affected_records=sum(not r.get('identified',True) or not r.get('payload_healthy') for r in t['sectors']),reason='Outside the recorded DPB filesystem extent; original records retained') for t in ordered[count:]])
+    return region
+
+
+def parameter_bounded_region(tracks):
+    """Bound complete data by a recorded DPB in either physical track order.
+
+    A side-major filesystem can end partway through the second surface. Its
+    selected tracks need not form a cylinder rectangle, but the full capture
+    must have unique physical headers and no hole in the selected logical prefix.
+    """
+    region=_canonical_parameter_region(tracks)
+    if region:return region
+    from dpb_probe import parameter_tables
+    if not tracks or len(tracks)>512:return None
+    addresses={(t['cylinder'],t['head']) for t in tracks};cylinders=sorted({c for c,h in addresses})
+    if (len(addresses)!=len(tracks) or cylinders!=list(range(len(cylinders)))
+            or addresses!={(c,h) for c in cylinders for h in (0,1)}):return None
+    ordered=sorted(tracks,key=lambda t:(t['head'],t['cylinder']))
+    first=ordered[0]['sectors']
+    if not first:return None
+    shape=(first[0]['size'],tuple(sorted(r['id'] for r in first)))
+    boundary=next((i for i,t in enumerate(ordered) if (not t['sectors'] or len({r['size'] for r in t['sectors']})!=1 or
+        (t['sectors'][0]['size'],tuple(sorted(r['id'] for r in t['sectors'])))!=shape)),len(ordered))
+    if boundary<8:return None
+    payload=b''.join(r['payload'] for t in ordered[:boundary] for r in sorted(t['sectors'],key=lambda r:r['id']))
+    tables=[row for row in parameter_tables(payload,boundary,len(shape[1]),shape[0],allow_shorter=True)
+            if any(offset+15<=row['parameters']['reserved_tracks']*row['parameters']['logical_records_per_track']*128 for offset in row['offsets'])]
+    counts={row['physical_tracks'] for row in tables if 0<len(ordered)-row['physical_tracks']<=min(16,len(ordered)//4)}
+    if len(counts)!=1:return None
+    count=counts.pop();region=complete_uniform_region(ordered[:count],require_rectangle=False)
+    if not region:return None
+    region.update(kind='recorded_parameter_region',required_order='side_major',
+        logical_extent_notice='Recorded disk parameters bound a complete side-major filesystem prefix; the remaining physical track observations stay in the original capture.',
+        retained_source_bytes=sum(len(r['payload']) for t in tracks for r in t['sectors']),
+        parameter_tables=[row for row in tables if row['physical_tracks']==count],
+        excluded_tracks=[dict(cylinder=t['cylinder'],head=t['head'],records=len(t['sectors']),bytes=sum(len(r['payload']) for r in t['sectors']),affected_records=sum(not r.get('identified',True) or not r.get('payload_healthy') for r in t['sectors']),reason='Outside the DPB-bounded side-major filesystem extent; original records retained') for t in ordered[count:]])
     return region
 
 

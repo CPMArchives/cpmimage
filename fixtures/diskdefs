@@ -824,6 +824,10 @@ end
 # BEGIN headsdd8  Heath H89, Magnolia CP/M - SSDD 8" - 512 x 16
 # Test OK - image size = 630,784, from Don Maslin's archive
 diskdef heassdd8
+# Compatible Jade DD capture (not a universal Heath physical geometry): 77 cylinders, 1 head.
+# LibDsk observation for Jade: track 0 FM/500 kbps, 26 x 128 bytes, IDs 1..26;
+# data tracks MFM/500 kbps, 16 x 512 bytes, recorded IDs 0,4,...,60.
+# Jade uses a private read-only 11520-byte reserved prefix; no LibDsk preset assigned.
   seclen 512
   tracks 77
   sectrk 16
@@ -2934,4 +2938,25 @@ diskdef eagle-iii-dsqd
  logicalextents 1
  os 2.2
  skew 2
+end
+
+diskdef otrona-attache-380
+# Otrona Attache system filesystem; Maslin OATTACHE archive attribution.
+# Recorded boot DPB: SPT=40 BSH=4 DSM=181 DRM=127 EXM=1 OFF=3.
+# Logical volume: 76 tracks of 10 x 512 bytes; side-major, skew 0.
+# Capture has 40 cylinders x 2 heads; head 1 cylinders 36..39 have no sectors.
+# The logical volume ends on head 1 cylinder 35; this is not a 38-cylinder physical geometry.
+# All 34 files and 15360 reserved boot bytes independently checked in TD0/IMD/RAW.
+# Workbench opens a private DPB-bounded read-only view; original observations retained.
+# LibDsk: observed IDs 1..10, MFM/250 kbps (IMD mode 5); physical geometry above.
+# No LibDsk preset assigned.
+ seclen 512
+ tracks 76
+ sectrk 10
+ blocksize 2048
+ maxdir 128
+ boottrk 3
+ logicalextents 2
+ os 2.2
+ skew 0
 end

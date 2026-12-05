@@ -45,6 +45,26 @@ class RecognitionVariationsCheck(unittest.TestCase):
             self.assertEqual(row['evaluation']['file_verification']['status'],'complete');self.assertTrue(row['reading_hypothesis'])
             opened=self.result('open',image=str(source),format=row['id'],container=ext,reading_hypothesis=row['reading_hypothesis'])
             self.assertIn('read_only_view',opened);self.assertEqual(len(opened['entries']),3);self.assertEqual(source.read_bytes(),data)
+    def test_geometry_search_uses_data_tracks_instead_of_mixed_td0_boot_track(self):
+        from mixed_boot_check import capture
+        from imd_inspection import decode_imd
+        from teledisk_check import td0_crc
+        defs=self.directory/'unrelated-mixed.defs';defs.write_text(catalogue_check.CUSTOM.replace('sectrk 26','sectrk 25'))
+        self.result('catalogue',path=str(defs));raw=self.image.read_bytes()
+        header=b'TD'+bytes((0,0,21,0,1,0,0,1));td=bytearray(header+struct.pack('<H',td0_crc(header)))
+        for t in decode_imd(capture(raw))['tracks']:
+            c=t['cylinder'];rows=t['sectors'];head=bytes((len(rows),c,0));td.extend(head+bytes((td0_crc(head)&255,)))
+            for r in rows:
+                payload=r['payload'];code=(len(payload)//128).bit_length()-1
+                td.extend(bytes((c,0,r['id'],code,0,td0_crc(payload)&255))+struct.pack('<H',len(payload)+1)+b'\0'+payload)
+        td.extend(b'\xff');source=self.directory/'different-boot-sectors.td0';source.write_bytes(td)
+        inspected=self.result('inspect',image=str(source));rows=[r for r in inspected['proposed'] if r.get('origin')=='geometry_search']
+        self.assertTrue(rows,inspected)
+        row=next(r for r in rows if r['geometry']['sector_size']==128 and r['geometry']['directory_entries']==64 and r['geometry']['block_size']==1024 and r['geometry']['skew']==6)
+        opened=self.result('open',image=str(source),format=row['id'],container='td0',reading_hypothesis=row['reading_hypothesis'])
+        self.assertEqual(len(opened['entries']),3);self.assertIn('read_only_view',opened)
+        boot=self.directory/'boot';self.result('systems_export',session=opened['session'],path=str(boot));self.assertEqual(boot.read_bytes(),raw[:6656])
+        self.assertEqual(source.read_bytes(),td)
     def test_geometry_search_uses_complete_two_head_recorded_layout(self):
         from teledisk_check import td0_crc
         defs=self.directory/'distant-two-head.defs';defs.write_text(catalogue_check.CUSTOM.replace('tracks 77','tracks 78').replace('blocksize 1024','blocksize 4096').replace('maxdir 64','maxdir 256').replace('bootsec 52','boottrk 4').replace('skew 6','skew 2'))

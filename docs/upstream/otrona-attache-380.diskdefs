@@ -1,0 +1,20 @@
+diskdef otrona-attache-380
+# Otrona Attache system filesystem; Maslin OATTACHE archive attribution.
+# Recorded boot DPB: SPT=40 BSH=4 DSM=181 DRM=127 EXM=1 OFF=3.
+# Logical volume: 76 tracks of 10 x 512 bytes; side-major, skew 0.
+# Capture has 40 cylinders x 2 heads; head 1 cylinders 36..39 have no sectors.
+# The logical volume ends on head 1 cylinder 35; this is not a 38-cylinder physical geometry.
+# All 34 files and 15360 reserved boot bytes independently checked in TD0/IMD/RAW.
+# Workbench opens a private DPB-bounded read-only view; original observations retained.
+# LibDsk: observed IDs 1..10, MFM/250 kbps (IMD mode 5); physical geometry above.
+# No LibDsk preset assigned.
+ seclen 512
+ tracks 76
+ sectrk 10
+ blocksize 2048
+ maxdir 128
+ boottrk 3
+ logicalextents 2
+ os 2.2
+ skew 0
+end

@@ -21,6 +21,36 @@ def capture(raw):
 
 
 class MixedBootCheck(unittest.TestCase):
+    def test_record_spaced_sector_ids_preserve_mixed_track_payloads(self):
+        import copy,struct
+        from teledisk_check import td0_crc
+        from capture_extent import mixed_boot_shape
+        raw=self.image.read_bytes();decoded=decode_imd(capture(raw));imd=bytearray(b'IMD record-spaced IDs\x1a')
+        header=b'TD'+bytes((0,0,21,0,1,0,0,1));td=bytearray(header+struct.pack('<H',td0_crc(header)));records=[]
+        for t in decoded['tracks']:
+            c=t['cylinder'];rows=sorted(t['sectors'],key=lambda r:r['id']);size=rows[0]['size'];code=(size//128).bit_length()-1
+            ids=[i*(size//128) for i in range(len(rows))];head=bytes((len(rows),c,0));td.extend(head+bytes((td0_crc(head)&255,)));imd.extend(bytes((t['mode'],c,0,len(rows),code))+bytes(ids));track=[]
+            for sid,r in zip(ids,rows):
+                payload=r['payload'];imd.extend(b'\1'+payload);td.extend(bytes((c,0,sid,code,0,td0_crc(payload)&255))+struct.pack('<H',len(payload)+1)+b'\0'+payload)
+                track.append(dict(id=sid,size=size,payload=payload,identified=True,payload_healthy=True,healthy=True,recorded_cylinder=c,recorded_head=0))
+            records.append(dict(cylinder=c,head=0,sectors=track))
+        td.extend(b'\xff');before=copy.deepcopy(records);shape=mixed_boot_shape(records)
+        self.assertEqual(len(shape['sector_id_units']['tracks']),2);self.assertEqual(records,before)
+        for fault in ('wrong_stride','missing_slot','bad_payload'):
+            bad=copy.deepcopy(records)
+            if fault=='wrong_stride':bad[0]['sectors'][2]['id']=5
+            elif fault=='missing_slot':bad[10]['sectors'].pop(3)
+            else:bad[2]['sectors'][0]['healthy']=False
+            with self.subTest(fault=fault):self.assertIsNone(mixed_boot_shape(bad))
+        defs=self.directory/'record-units.defs';defs.write_text(catalogue_check.CUSTOM);self.assertTrue(self.request('catalogue',path=str(defs))['ok'])
+        normal=self.request('open',image=str(self.image),format='custom-3740',container='raw')['result']
+        expected=self.directory/'expected';self.assertTrue(self.request('export',session=normal['session'],name='00BINARY.BIN',destination=str(expected))['ok'])
+        for ext,data in (('td0',bytes(td)),('imd',bytes(imd)),('raw',raw)):
+            source=self.directory/('record-units.'+ext);source.write_bytes(data)
+            opened=self.request('open',image=str(source),format='custom-3740',container=ext);self.assertTrue(opened['ok'],opened);opened=opened['result']
+            self.assertIn('sector_id_units',opened['read_only_view']);self.assertEqual(len(opened['entries']),3)
+            out=self.directory/(ext+'-binary');self.assertTrue(self.request('export',session=opened['session'],name='00BINARY.BIN',destination=str(out))['ok']);self.assertEqual(out.read_bytes(),expected.read_bytes())
+            boot=self.directory/(ext+'-boot');self.assertTrue(self.request('systems_export',session=opened['session'],path=str(boot))['ok']);self.assertEqual(boot.read_bytes(),raw[:6656]);self.assertEqual(source.read_bytes(),data)
     def test_mixed_prefix_keeps_all_identified_bytes_and_retains_unaddressed_observations(self):
         import struct,copy
         from teledisk_check import td0_crc

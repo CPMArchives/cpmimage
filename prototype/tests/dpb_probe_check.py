@@ -15,6 +15,36 @@ def table(spt=32,exm=1,dsm=155):
 
 
 class ParameterEvidenceCheck(unittest.TestCase):
+    def test_parameter_bounded_side_major_extent_can_end_on_the_second_surface(self):
+        import copy
+        from capture_extent import parameter_bounded_region,views
+        tracks=[]
+        for c in range(16):
+            for h in (0,1):
+                rows=[] if h==1 and c>=13 else [dict(id=i,size=256,payload=b'\xe5'*256,
+                    recorded_cylinder=c,recorded_head=h,identified=True,payload_healthy=True) for i in range(1,9)]
+                tracks.append(dict(cylinder=c,head=h,sectors=rows))
+        p=struct.pack('<HBBBHHBBHH',16,3,7,0,53,31,0x80,0,8,2)
+        first=bytearray(tracks[0]['sectors'][1]['payload']);first[55:70]=p;tracks[0]['sectors'][1]['payload']=bytes(first)
+        before=copy.deepcopy(tracks);q=parameter_bounded_region(tracks);self.assertIsNotNone(q)
+        self.assertEqual(q['required_order'],'side_major');self.assertEqual(len(q['recorded']),29)
+        self.assertEqual({(r['cylinder'],r['head']) for r in q['excluded_tracks']},{(13,1),(14,1),(15,1)})
+        g=dict(tracks=29,sector_size=256,sectors_per_track=8,offset=0)
+        choices=views(q,g,'definition');self.assertEqual(len(choices),1);self.assertEqual(choices[0]['order'],'side_major');self.assertEqual(len(choices[0]['payload']),29*2048)
+        self.assertEqual(tracks,before)
+        for mutation in ('missing_header','bad_payload','bad_address','missing_sector','file_data_dpb','oversized_dpb'):
+            bad=copy.deepcopy(tracks)
+            if mutation=='missing_header':bad.pop(7)
+            elif mutation=='bad_payload':bad[10]['sectors'][0]['payload_healthy']=False
+            elif mutation=='bad_address':bad[10]['sectors'][0]['recorded_head']=1
+            elif mutation=='missing_sector':bad[10]['sectors'].pop()
+            elif mutation=='file_data_dpb':
+                bad[0]['sectors'][1]['payload']=b'\xe5'*256
+                changed=bytearray(bad[4]['sectors'][1]['payload']);changed[55:70]=p;bad[4]['sectors'][1]['payload']=bytes(changed)
+            else:
+                changed=bytearray(bad[0]['sectors'][1]['payload']);changed[60]=57;bad[0]['sectors'][1]['payload']=bytes(changed)
+            with self.subTest(mutation=mutation):self.assertIsNone(parameter_bounded_region(bad))
+
     def test_boot_table_authority_uses_the_selected_track_order(self):
         tracks=[dict(cylinder=c,head=h,payload=bytes(4096)) for c in range(2) for h in range(2)]
         p=dict(reserved_tracks=2,logical_records_per_track=32,max_block=7,block_size=1024,directory_entries=64,extent_mask=0)
