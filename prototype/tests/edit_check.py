@@ -246,5 +246,8 @@ class EditCheck(unittest.TestCase):
         self.assertEqual(output.read_bytes(), input_path.read_bytes())
 
 
+def load_tests(loader, tests, pattern):
+    return loader.loadTestsFromTestCase(EditCheck)
+
 if __name__ == '__main__':
     unittest.main()

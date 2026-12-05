@@ -137,5 +137,8 @@ class ContainerSaveCheck(unittest.TestCase):
 
 
 
+def load_tests(loader, tests, pattern):
+    return loader.loadTestsFromTestCase(ContainerSaveCheck)
+
 if __name__ == '__main__':
     unittest.main()
