@@ -43,7 +43,7 @@ class DefinitionStore:
                 if not isinstance(record, dict):
                     raise ValueError('Expected a definition record object.')
                 version = record.get('schema_version')
-                if type(version) is int and version != 1:
+                if type(version) is int and version not in (1, 2, 3):
                     unsupported.append(path.name)
                     continue
                 if str(UUID(record['record_id'])) != path.stem:

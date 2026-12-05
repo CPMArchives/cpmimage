@@ -1,0 +1,1912 @@
+{
+  "date": "2026-12-05",
+  "scope": "Seven CP/M misses from the frozen Recognition 10 holdout",
+  "fixes": [
+    "Detect CP/M Plus timestamp directory dialect by fourth-entry placement and BCD time fields, preserving the classic catalogue definition",
+    "Infer bounded short RAW logical extents from complete DPB constraints; require independent file-byte coverage and complete extraction; never fill absent bytes",
+    "Reject allocation references whose required payload bytes are outside the actual source"
+  ],
+  "image_specific_runtime_exceptions_added": false,
+  "bundled_catalogue_changed": false,
+  "summary": {
+    "images": 7,
+    "independently_checked_files": 121,
+    "all_file_and_reserved_bytes_match": true,
+    "gui_passed": 7,
+    "controls": 8,
+    "populated_control_matches": 0
+  },
+  "proofs": [
+    {
+      "name": "cpmish/pn8510.img",
+      "format": "dpb-af910e95a4ca",
+      "files": 14,
+      "effective_definition": "diskdef dpb-af910e95a4ca\n# Catalogue geometry is a filesystem hypothesis; physical geometry is not established from RAW length.\n# Source SHA-256: da7bb773fc6e4406bb4d73b46913178127ecbbc420ed1f59bf41dfcbb3baae04\n# RAW addressing uses 128-byte CP/M records; physical sector size, cylinders and heads remain unknown.\n# Recorded CP/M DPB byte offsets in the ascending physical-track view: 25520.\n# Parameter bytes constrain allocation and extent packing; sector translation is checked separately.\n seclen 128\n tracks 160\n sectrk 72\n blocksize 2048\n maxdir 128\n boottrk 3\n logicalextents 1\n os 2.2\n skew 0\nend\n",
+      "effective_geometry": {
+        "v": 1,
+        "ok": true,
+        "sector_size": 128,
+        "tracks": 160,
+        "sectors_per_track": 72,
+        "offset": 0,
+        "block_size": 2048,
+        "directory_entries": 128,
+        "directory_blocks": 2,
+        "boot_sectors": 216,
+        "extent_factor": 1,
+        "skew": 0,
+        "os_flags": 1,
+        "libdsk_format": "",
+        "cpm_plus": false,
+        "skew_table": []
+      },
+      "sources": [
+        {
+          "container": "raw",
+          "sha256": "da7bb773fc6e4406bb4d73b46913178127ecbbc420ed1f59bf41dfcbb3baae04",
+          "source_unchanged": true,
+          "read_only_view": {
+            "kind": "short_raw_dpb",
+            "nominal_bytes": 1474560,
+            "available_bytes": 1473536,
+            "missing_bytes": 1024,
+            "all_directory_file_and_reserved_bytes_present": true,
+            "missing_bytes_filled": false,
+            "physical_geometry_confirmed": false
+          }
+        }
+      ],
+      "file_hashes": {
+        "00-README.TXT": {
+          "bytes": 8817,
+          "sha256": "ae6e5ec3ee6231112ee7c69197b8cf201ede4799527b8206426995a4829597dd"
+        },
+        "00DUMP.COM": {
+          "bytes": 1509,
+          "sha256": "af7bbe5e5b00588864620b9a24636503d1fffa6cc024012b07ed2e8273684914"
+        },
+        "00STAT.COM": {
+          "bytes": 7098,
+          "sha256": "1bc9a700632a6280a4936ba23487494cb4e56a7a84707590402bfb6f74a3ea73"
+        },
+        "00ASM.COM": {
+          "bytes": 10712,
+          "sha256": "376603ab82737f4aa3c82c29d3880bb7bea77ca611ce763e988b0cf703f498a2"
+        },
+        "00COPY.COM": {
+          "bytes": 5792,
+          "sha256": "b6d366369b05d2f05da70efe11eed1a6e56518ffb9f966d1ca5a878facfd0d2e"
+        },
+        "00SUBMIT.COM": {
+          "bytes": 2512,
+          "sha256": "c47f47884377e2c37b52799260f486075736e641aca25ccba7e413c6dcf9df79"
+        },
+        "00ASM80.COM": {
+          "bytes": 214,
+          "sha256": "7fa2081a4bfa7b2b7f449c5ed69f9a4c9ab3cce4cd094e696b5fc8826fc62e0b"
+        },
+        "00CAMEL80.COM": {
+          "bytes": 5604,
+          "sha256": "f78a1e1e42b2e8762c1ef0a74f6a12d2fc91345689aada2b4018af6531ddb0ac"
+        },
+        "00BBCBASIC.COM": {
+          "bytes": 15616,
+          "sha256": "8f65a0a83d2231384b5a7f79035c2b97d748d238a924a116a84214c004cbe8f6"
+        },
+        "00MKFS.COM": {
+          "bytes": 3193,
+          "sha256": "843d7dcc03a9631c057354ed983b4996186db668c1bb36a25036d78d57e1cc9d"
+        },
+        "00RAWDISK.COM": {
+          "bytes": 5059,
+          "sha256": "3610f0677dc4e1af1faa48287c18f15ff09d01b87338438f41e040e59f32ec4a"
+        },
+        "00QE.COM": {
+          "bytes": 10356,
+          "sha256": "2776260772db044b2c18986f38ce92d84860eeeecf8044e365ea3b8d7ed2fad3"
+        },
+        "00Z8E.COM": {
+          "bytes": 12037,
+          "sha256": "b6895bafe4d542e23f2bd67ce08d9a4cb028900104b76b0e0b7ab6fa1f7c6f67"
+        },
+        "00TED.COM": {
+          "bytes": 11101,
+          "sha256": "34613f4beb6d0ae1f2d50fee6a873d38feca9a02199ad5acb6464b4e1fc3e8ce"
+        }
+      },
+      "boot": {
+        "complete": true,
+        "bytes": 27648,
+        "sha256": "5f111733b141c40469013fe709ba9a9086f68b12e46675db833ac02ee09ca8d6",
+        "exported_in_containers": [
+          "td0",
+          "imd",
+          "raw"
+        ]
+      },
+      "gui_file": "00BBCBASIC.COM",
+      "gui_sha256": "8f65a0a83d2231384b5a7f79035c2b97d748d238a924a116a84214c004cbe8f6",
+      "gui_bytes": 15616,
+      "source": "/tmp/workbench-independent-round2/images/cpmish/pn8510.img",
+      "candidate_evidence": {
+        "id": "dpb-af910e95a4ca",
+        "definition": "diskdef dpb-af910e95a4ca\n# Catalogue geometry is a filesystem hypothesis; physical geometry is not established from RAW length.\n# Source SHA-256: da7bb773fc6e4406bb4d73b46913178127ecbbc420ed1f59bf41dfcbb3baae04\n# RAW addressing uses 128-byte CP/M records; physical sector size, cylinders and heads remain unknown.\n# Recorded CP/M DPB byte offsets in the ascending physical-track view: 25520.\n# Parameter bytes constrain allocation and extent packing; sector translation is checked separately.\n seclen 128\n tracks 160\n sectrk 72\n blocksize 2048\n maxdir 128\n boottrk 3\n logicalextents 1\n os 2.2\n skew 0\nend\n",
+        "based_on": [
+          "recorded CP/M parameter table"
+        ],
+        "table": {
+          "id": "dpb-8644bc233bc3",
+          "body": " seclen 128\n tracks 160\n sectrk 72\n blocksize 2048\n maxdir 128\n boottrk 3\n logicalextents 1\n os 2.2\n",
+          "offsets": [
+            25520
+          ],
+          "parameters": {
+            "logical_records_per_track": 72,
+            "block_size": 2048,
+            "directory_entries": 128,
+            "max_block": 705,
+            "extent_mask": 0,
+            "directory_allocation": 49152,
+            "checksum_entries": 32,
+            "reserved_tracks": 3
+          },
+          "addressing": "logical_128_byte_records",
+          "logical_tracks": 160,
+          "source_extent": {
+            "nominal_bytes": 1474560,
+            "available_bytes": 1473536,
+            "missing_bytes": 1024
+          },
+          "translation_evidence": []
+        },
+        "table_observations": [
+          {
+            "id": "dpb-8644bc233bc3",
+            "body": " seclen 128\n tracks 160\n sectrk 72\n blocksize 2048\n maxdir 128\n boottrk 3\n logicalextents 1\n os 2.2\n",
+            "offsets": [
+              25520
+            ],
+            "parameters": {
+              "logical_records_per_track": 72,
+              "block_size": 2048,
+              "directory_entries": 128,
+              "max_block": 705,
+              "extent_mask": 0,
+              "directory_allocation": 49152,
+              "checksum_entries": 32,
+              "reserved_tracks": 3
+            },
+            "addressing": "logical_128_byte_records",
+            "logical_tracks": 160,
+            "source_extent": {
+              "nominal_bytes": 1474560,
+              "available_bytes": 1473536,
+              "missing_bytes": 1024
+            },
+            "translation_evidence": []
+          }
+        ],
+        "skew": 0,
+        "change": {
+          "field": "recorded_dpb",
+          "before": null,
+          "after": {
+            "logical_records_per_track": 72,
+            "block_size": 2048,
+            "directory_entries": 128,
+            "max_block": 705,
+            "extent_mask": 0,
+            "directory_allocation": 49152,
+            "checksum_entries": 32,
+            "reserved_tracks": 3
+          }
+        },
+        "nominal_definition": "diskdef dpb-af910e95a4ca\n seclen 128\n tracks 160\n sectrk 72\n blocksize 2048\n maxdir 128\n boottrk 3\n logicalextents 1\n os 2.2\n skew 0\nend\n",
+        "definition_sha256": "76915bd372c8f5bf2d0ea148428eab3fdf5146f4c9206e36c2b0e5d3015c978e",
+        "geometry": {
+          "v": 1,
+          "ok": true,
+          "sector_size": 128,
+          "tracks": 160,
+          "sectors_per_track": 72,
+          "offset": 0,
+          "block_size": 2048,
+          "directory_entries": 128,
+          "directory_blocks": 2,
+          "boot_sectors": 216,
+          "extent_factor": 1,
+          "skew": 0,
+          "os_flags": 1,
+          "libdsk_format": "",
+          "cpm_plus": false,
+          "skew_table": []
+        },
+        "evaluation": {
+          "layout": {
+            "kind": "read_only_filesystem_view",
+            "observed": {
+              "bytes": 1473536
+            },
+            "expected": {
+              "bytes": 1474560
+            },
+            "status": "passed",
+            "missing_bytes": 1024,
+            "source_view": {
+              "kind": "short_raw_dpb",
+              "nominal_bytes": 1474560,
+              "available_bytes": 1473536,
+              "missing_bytes": 1024,
+              "all_directory_file_and_reserved_bytes_present": true,
+              "missing_bytes_filled": false,
+              "physical_geometry_confirmed": false
+            }
+          },
+          "directory": {
+            "status": "passed",
+            "entries": 14
+          },
+          "evidence": "Short RAW extent (1,024 bytes short) and populated directory",
+          "rank": [
+            0,
+            1,
+            1024
+          ],
+          "consistency": {
+            "status": "clean",
+            "findings": 0
+          },
+          "file_verification": {
+            "status": "complete",
+            "files": 14,
+            "bytes": 99620,
+            "manifest_sha256": "e82fe35941bfdf49d6f55cccb09afacb4f90c85a9ff89732acdfdec74474f44f",
+            "content_evidence": {
+              "checked_files": 14,
+              "matches": [],
+              "matched_files": 0,
+              "matched_bytes": 0,
+              "positive_evidence_only": true,
+              "historical_identity_confirmed": false
+            }
+          },
+          "content_evidence": {
+            "checked_files": 14,
+            "matches": [],
+            "matched_files": 0,
+            "matched_bytes": 0,
+            "positive_evidence_only": true,
+            "historical_identity_confirmed": false
+          },
+          "effective_definition": "diskdef dpb-af910e95a4ca\n seclen 128\n tracks 160\n sectrk 72\n blocksize 2048\n maxdir 128\n boottrk 3\n logicalextents 1\n os 2.2\n skew 0\nend\n",
+          "effective_geometry": {
+            "v": 1,
+            "ok": true,
+            "sector_size": 128,
+            "tracks": 160,
+            "sectors_per_track": 72,
+            "offset": 0,
+            "block_size": 2048,
+            "directory_entries": 128,
+            "directory_blocks": 2,
+            "boot_sectors": 216,
+            "extent_factor": 1,
+            "skew": 0,
+            "os_flags": 1,
+            "libdsk_format": "",
+            "cpm_plus": false,
+            "skew_table": []
+          }
+        },
+        "files": 14,
+        "origin": "near_match",
+        "status": "hypothesis",
+        "raw_layout": null,
+        "mapping": null,
+        "evidence": "Recorded CP/M parameter table \u00b7 tested skew 0 \u00b7 14 files fully read; structural checks passed \u00b7 1024 unallocated tail bytes absent; read-only, no bytes filled",
+        "support": "plausible",
+        "reading_hypothesis": "e9f0ff2f-e080-435e-b748-6ec99e10b7f9"
+      },
+      "coverage": {
+        "unreliable_recorded_sectors": 0,
+        "all_file_directory_and_boot_sectors_healthy": true
+      },
+      "independent_checks": [
+        "Stock cpmtools 2.23 extraction with uppercase-only staging of directory names; original file payloads unchanged",
+        "Separate allocation/skew/final-byte reconstruction",
+        "Original-sector health coverage for directory, files and reserved bytes"
+      ],
+      "boot_execution_tested": false,
+      "stock_staging_normalized_name_bytes": 0
+    },
+    {
+      "name": "cpmish/nano-z80.img",
+      "format": "dpb-1321726bded3",
+      "files": 20,
+      "effective_definition": "diskdef dpb-1321726bded3\n# Catalogue geometry is a filesystem hypothesis; physical geometry is not established from RAW length.\n# Source SHA-256: 2af6772b613a4de8cbe6637f1f24e61856ca453e0eaed2805f764a12d0f05350\n# RAW addressing uses 128-byte CP/M records; physical sector size, cylinders and heads remain unknown.\n# Recorded CP/M DPB byte offsets in the ascending physical-track view: 7043.\n# Parameter bytes constrain allocation and extent packing; sector translation is checked separately.\n seclen 128\n tracks 513\n sectrk 64\n blocksize 16384\n maxdir 512\n boottrk 1\n logicalextents 8\n os 2.2\n skew 0\nend\n",
+      "effective_geometry": {
+        "v": 1,
+        "ok": true,
+        "sector_size": 128,
+        "tracks": 513,
+        "sectors_per_track": 64,
+        "offset": 0,
+        "block_size": 16384,
+        "directory_entries": 512,
+        "directory_blocks": 1,
+        "boot_sectors": 64,
+        "extent_factor": 8,
+        "skew": 0,
+        "os_flags": 1,
+        "libdsk_format": "",
+        "cpm_plus": false,
+        "skew_table": []
+      },
+      "sources": [
+        {
+          "container": "raw",
+          "sha256": "2af6772b613a4de8cbe6637f1f24e61856ca453e0eaed2805f764a12d0f05350",
+          "source_unchanged": true,
+          "read_only_view": {
+            "kind": "short_raw_dpb",
+            "nominal_bytes": 4202496,
+            "available_bytes": 4186112,
+            "missing_bytes": 16384,
+            "all_directory_file_and_reserved_bytes_present": true,
+            "missing_bytes_filled": false,
+            "physical_geometry_confirmed": false
+          }
+        }
+      ],
+      "file_hashes": {
+        "00-README.TXT": {
+          "bytes": 8817,
+          "sha256": "ae6e5ec3ee6231112ee7c69197b8cf201ede4799527b8206426995a4829597dd"
+        },
+        "00DUMP.COM": {
+          "bytes": 1509,
+          "sha256": "af7bbe5e5b00588864620b9a24636503d1fffa6cc024012b07ed2e8273684914"
+        },
+        "00STAT.COM": {
+          "bytes": 7098,
+          "sha256": "1bc9a700632a6280a4936ba23487494cb4e56a7a84707590402bfb6f74a3ea73"
+        },
+        "00ASM.COM": {
+          "bytes": 10712,
+          "sha256": "376603ab82737f4aa3c82c29d3880bb7bea77ca611ce763e988b0cf703f498a2"
+        },
+        "00COPY.COM": {
+          "bytes": 5792,
+          "sha256": "b6d366369b05d2f05da70efe11eed1a6e56518ffb9f966d1ca5a878facfd0d2e"
+        },
+        "00SUBMIT.COM": {
+          "bytes": 2512,
+          "sha256": "c47f47884377e2c37b52799260f486075736e641aca25ccba7e413c6dcf9df79"
+        },
+        "00BBCBASIC.COM": {
+          "bytes": 15616,
+          "sha256": "8f65a0a83d2231384b5a7f79035c2b97d748d238a924a116a84214c004cbe8f6"
+        },
+        "00CAMEL80.COM": {
+          "bytes": 5604,
+          "sha256": "f78a1e1e42b2e8762c1ef0a74f6a12d2fc91345689aada2b4018af6531ddb0ac"
+        },
+        "00QE.COM": {
+          "bytes": 10356,
+          "sha256": "6fff0a0de94ef8879d5b8ed1d6ce70ad8ec788e05cf65c1de5adc65cea8b3ebb"
+        },
+        "00RAWDISK.COM": {
+          "bytes": 5059,
+          "sha256": "3610f0677dc4e1af1faa48287c18f15ff09d01b87338438f41e040e59f32ec4a"
+        },
+        "00MKFS.COM": {
+          "bytes": 3193,
+          "sha256": "843d7dcc03a9631c057354ed983b4996186db668c1bb36a25036d78d57e1cc9d"
+        },
+        "00BAUDRATE.COM": {
+          "bytes": 324,
+          "sha256": "9e6833720990a4a6e56090b13f23d7b1ebd7571e002dd323caccc8b839465634"
+        },
+        "00NANOTERM.COM": {
+          "bytes": 6255,
+          "sha256": "cf031af78fb6e333171d5752047705b2fc8d30e0c33292812adf742d98f88a32"
+        },
+        "00COLORFG.COM": {
+          "bytes": 225,
+          "sha256": "3f1882e15e433c52a35ebc1995d4cf3a12c3324df36b7f6ee71d9629b26ba22a"
+        },
+        "00COLORBG.COM": {
+          "bytes": 231,
+          "sha256": "5c2b18b27fe661efa1453cd92125d99f0632ae8d788ea0570730fec5874ce40b"
+        },
+        "00CLS.COM": {
+          "bytes": 7,
+          "sha256": "39c0ffce8b322687dea44c7136d09a05c65538392c990b5fa8ba0b147479cb04"
+        },
+        "00ARROWKEY.COM": {
+          "bytes": 321,
+          "sha256": "3cca7d65e23ef67876ffbfbc4b875abef7b3d900edcfb1e58368ce1bf9fa466e"
+        },
+        "00IMGVIEW.COM": {
+          "bytes": 4343,
+          "sha256": "b7107b67e0e152b4df5786827e0936a3e9d9452f4ed527107121bcad117ccafa"
+        },
+        "00IMG320.COM": {
+          "bytes": 223,
+          "sha256": "63b1e571c173ca2d4ef661b234aa3266d566a826f8be00a836a216341e60fc6d"
+        },
+        "00IMG160.COM": {
+          "bytes": 219,
+          "sha256": "fc59b8ee2a9c2fa6e84f4aad80b18da0f3220c07170ea8c05a312b8efb9e7b02"
+        }
+      },
+      "boot": {
+        "complete": true,
+        "bytes": 8192,
+        "sha256": "c0c96b411b3a9b24e9bf224053816f43bcd8a718eeca1459a233d4a0bbaa419e",
+        "exported_in_containers": [
+          "td0",
+          "imd",
+          "raw"
+        ]
+      },
+      "gui_file": "00BBCBASIC.COM",
+      "gui_sha256": "8f65a0a83d2231384b5a7f79035c2b97d748d238a924a116a84214c004cbe8f6",
+      "gui_bytes": 15616,
+      "source": "/tmp/workbench-independent-round2/images/cpmish/nano-z80.img",
+      "candidate_evidence": {
+        "id": "dpb-1321726bded3",
+        "definition": "diskdef dpb-1321726bded3\n# Catalogue geometry is a filesystem hypothesis; physical geometry is not established from RAW length.\n# Source SHA-256: 2af6772b613a4de8cbe6637f1f24e61856ca453e0eaed2805f764a12d0f05350\n# RAW addressing uses 128-byte CP/M records; physical sector size, cylinders and heads remain unknown.\n# Recorded CP/M DPB byte offsets in the ascending physical-track view: 7043.\n# Parameter bytes constrain allocation and extent packing; sector translation is checked separately.\n seclen 128\n tracks 513\n sectrk 64\n blocksize 16384\n maxdir 512\n boottrk 1\n logicalextents 8\n os 2.2\n skew 0\nend\n",
+        "based_on": [
+          "recorded CP/M parameter table"
+        ],
+        "table": {
+          "id": "dpb-8710e5863be4",
+          "body": " seclen 128\n tracks 513\n sectrk 64\n blocksize 16384\n maxdir 512\n boottrk 1\n logicalextents 8\n os 2.2\n",
+          "offsets": [
+            7043
+          ],
+          "parameters": {
+            "logical_records_per_track": 64,
+            "block_size": 16384,
+            "directory_entries": 512,
+            "max_block": 255,
+            "extent_mask": 7,
+            "directory_allocation": 32768,
+            "checksum_entries": 0,
+            "reserved_tracks": 1
+          },
+          "addressing": "logical_128_byte_records",
+          "logical_tracks": 513,
+          "source_extent": {
+            "nominal_bytes": 4202496,
+            "available_bytes": 4186112,
+            "missing_bytes": 16384
+          },
+          "translation_evidence": []
+        },
+        "table_observations": [
+          {
+            "id": "dpb-8710e5863be4",
+            "body": " seclen 128\n tracks 513\n sectrk 64\n blocksize 16384\n maxdir 512\n boottrk 1\n logicalextents 8\n os 2.2\n",
+            "offsets": [
+              7043
+            ],
+            "parameters": {
+              "logical_records_per_track": 64,
+              "block_size": 16384,
+              "directory_entries": 512,
+              "max_block": 255,
+              "extent_mask": 7,
+              "directory_allocation": 32768,
+              "checksum_entries": 0,
+              "reserved_tracks": 1
+            },
+            "addressing": "logical_128_byte_records",
+            "logical_tracks": 513,
+            "source_extent": {
+              "nominal_bytes": 4202496,
+              "available_bytes": 4186112,
+              "missing_bytes": 16384
+            },
+            "translation_evidence": []
+          }
+        ],
+        "skew": 0,
+        "change": {
+          "field": "recorded_dpb",
+          "before": null,
+          "after": {
+            "logical_records_per_track": 64,
+            "block_size": 16384,
+            "directory_entries": 512,
+            "max_block": 255,
+            "extent_mask": 7,
+            "directory_allocation": 32768,
+            "checksum_entries": 0,
+            "reserved_tracks": 1
+          }
+        },
+        "nominal_definition": "diskdef dpb-1321726bded3\n seclen 128\n tracks 513\n sectrk 64\n blocksize 16384\n maxdir 512\n boottrk 1\n logicalextents 8\n os 2.2\n skew 0\nend\n",
+        "definition_sha256": "941e26def0a63dcb7cda4cb955e8ddaf8af38a0c569a57a7c94ef12cf8d7d462",
+        "geometry": {
+          "v": 1,
+          "ok": true,
+          "sector_size": 128,
+          "tracks": 513,
+          "sectors_per_track": 64,
+          "offset": 0,
+          "block_size": 16384,
+          "directory_entries": 512,
+          "directory_blocks": 1,
+          "boot_sectors": 64,
+          "extent_factor": 8,
+          "skew": 0,
+          "os_flags": 1,
+          "libdsk_format": "",
+          "cpm_plus": false,
+          "skew_table": []
+        },
+        "evaluation": {
+          "layout": {
+            "kind": "read_only_filesystem_view",
+            "observed": {
+              "bytes": 4186112
+            },
+            "expected": {
+              "bytes": 4202496
+            },
+            "status": "passed",
+            "missing_bytes": 16384,
+            "source_view": {
+              "kind": "short_raw_dpb",
+              "nominal_bytes": 4202496,
+              "available_bytes": 4186112,
+              "missing_bytes": 16384,
+              "all_directory_file_and_reserved_bytes_present": true,
+              "missing_bytes_filled": false,
+              "physical_geometry_confirmed": false
+            }
+          },
+          "directory": {
+            "status": "passed",
+            "entries": 20
+          },
+          "evidence": "Short RAW extent (16,384 bytes short) and populated directory",
+          "rank": [
+            0,
+            1,
+            16384
+          ],
+          "consistency": {
+            "status": "clean",
+            "findings": 0
+          },
+          "file_verification": {
+            "status": "complete",
+            "files": 20,
+            "bytes": 88416,
+            "manifest_sha256": "8d50e30679b5bf23c9e22ded73901b5ad8c9d7200a9c837c5681fe13bef6896d",
+            "content_evidence": {
+              "checked_files": 20,
+              "matches": [],
+              "matched_files": 0,
+              "matched_bytes": 0,
+              "positive_evidence_only": true,
+              "historical_identity_confirmed": false
+            }
+          },
+          "content_evidence": {
+            "checked_files": 20,
+            "matches": [],
+            "matched_files": 0,
+            "matched_bytes": 0,
+            "positive_evidence_only": true,
+            "historical_identity_confirmed": false
+          },
+          "effective_definition": "diskdef dpb-1321726bded3\n seclen 128\n tracks 513\n sectrk 64\n blocksize 16384\n maxdir 512\n boottrk 1\n logicalextents 8\n os 2.2\n skew 0\nend\n",
+          "effective_geometry": {
+            "v": 1,
+            "ok": true,
+            "sector_size": 128,
+            "tracks": 513,
+            "sectors_per_track": 64,
+            "offset": 0,
+            "block_size": 16384,
+            "directory_entries": 512,
+            "directory_blocks": 1,
+            "boot_sectors": 64,
+            "extent_factor": 8,
+            "skew": 0,
+            "os_flags": 1,
+            "libdsk_format": "",
+            "cpm_plus": false,
+            "skew_table": []
+          }
+        },
+        "files": 20,
+        "origin": "near_match",
+        "status": "hypothesis",
+        "raw_layout": null,
+        "mapping": null,
+        "evidence": "Recorded CP/M parameter table \u00b7 tested skew 0 \u00b7 20 files fully read; structural checks passed \u00b7 16384 unallocated tail bytes absent; read-only, no bytes filled",
+        "support": "plausible",
+        "reading_hypothesis": "64b0b4bb-d571-4035-b2d4-ccb3451f7107"
+      },
+      "coverage": {
+        "unreliable_recorded_sectors": 0,
+        "all_file_directory_and_boot_sectors_healthy": true
+      },
+      "independent_checks": [
+        "Stock cpmtools 2.23 extraction with uppercase-only staging of directory names; original file payloads unchanged",
+        "Separate allocation/skew/final-byte reconstruction",
+        "Original-sector health coverage for directory, files and reserved bytes"
+      ],
+      "boot_execution_tested": false,
+      "stock_staging_normalized_name_bytes": 0
+    },
+    {
+      "name": "sebhc/CPM3_5.IMD",
+      "format": "22disk-hea1",
+      "files": 17,
+      "effective_definition": "diskdef 22disk-hea1\n# Workbench verification update 2026-12-05: file and boot-byte readability\n# qualified in TD0/IMD/RAW for zmag8990.\n# Earlier provisional comments describe the catalogue conversion stage.\n# Machine names remain catalogue attributions; compatible disks may have other origins.\n# -----------------\n# --------\n# 22disk-hea1 | Heath H89, Magnolia CP/M - SSDD 48 tpi 5.25\" - 512 x 9\n# Index 178; source offset 0xD945; source ID HEA1\n# Physical: 40 cylinders; 1 sides; 9 sectors/track; 512 bytes/sector; MFM,LOW; ORDER UNSPECIFIED\n# DPB: BSH=4 BLM=15 EXM=1 DSM=82 DRM=95 AL0=192 AL1=0\n# Boot: boottrk=3; 22Disk physical formatting interleave SKEW=4\n# SIDE1: {\"head\": 0, \"sectors\": [1, 2, 3, 4, 5, 6, 7, 8, 9]}\n# LibDsk: geometry-only matches: pcw180; not a filesystem or driver validation\n# os 2.2 is a compatibility assumption; catalogue does not encode a definitive OS version.\n# Machines: Heath H89, Magnolia CP/M\n# Sources: 22Disk 1.44 (converted catalogue)\n# Verification: Not yet tested against historical images.\n# --------\n\n  seclen 512\n  tracks 40\n  sectrk 9\n  blocksize 2048\n  maxdir 96\n  dirblks 2\n  boottrk 3\n  skewtab 0,1,2,3,4,5,6,7,8\n  logicalextents 2\n os 3\nend\n",
+      "effective_geometry": {
+        "v": 1,
+        "ok": true,
+        "sector_size": 512,
+        "tracks": 40,
+        "sectors_per_track": 9,
+        "offset": 0,
+        "block_size": 2048,
+        "directory_entries": 96,
+        "directory_blocks": 2,
+        "boot_sectors": 27,
+        "extent_factor": 2,
+        "skew": 1,
+        "os_flags": 7,
+        "libdsk_format": "",
+        "cpm_plus": true,
+        "skew_table": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ]
+      },
+      "sources": [
+        {
+          "container": "imd",
+          "sha256": "87cd3e5b8f94a1b3e95b843accbb41a01a1dd6487e16227e6511aa3cf620f05d",
+          "source_unchanged": true,
+          "read_only_view": {
+            "kind": "cpm_plus_directory",
+            "evidence": "Timestamp records occupy the fourth directory slots and contain valid BCD times.",
+            "original_container": "imd",
+            "all_payload_bytes_retained": true
+          }
+        }
+      ],
+      "file_hashes": {
+        "00MAKELDR.SUB": {
+          "bytes": 128,
+          "sha256": "582446ba495e52ef673beef58bff5424c918f612e9301108cef28438dc44fd88"
+        },
+        "00LDRZ17.ASM": {
+          "bytes": 13824,
+          "sha256": "b414b6c604340f8e0b42b912a468c71ceaddb810e7c6aa9127d423768666722b"
+        },
+        "00LDRBZ37.ASM": {
+          "bytes": 4864,
+          "sha256": "7958874523ca1a83573058fa6df3c56d01b86718389e38849c03012933f74cd4"
+        },
+        "00LDRB320.ASM": {
+          "bytes": 3840,
+          "sha256": "eece82a08887920a17d2af1381621b8063d48af526887a0df79f4100dcfdddc5"
+        },
+        "00LDRCVS.ASM": {
+          "bytes": 4480,
+          "sha256": "9878f9797af8c28f999c490ed6ce14626175023809453a4233e36695fee7ad55"
+        },
+        "00LDRBZ17.ASM": {
+          "bytes": 3968,
+          "sha256": "b02cc2b417969f537f471030f290c87a6775ecb3dfe4d42e9a1319fbe6561963"
+        },
+        "00LDRZ37.ASM": {
+          "bytes": 23296,
+          "sha256": "2dfe98ae26bbdf3504ca20d47ecfbc2493937d0f6de81e74e15c3c54f5c37100"
+        },
+        "00LDRBCVS.ASM": {
+          "bytes": 3456,
+          "sha256": "7411f91ae27021f9ffbecb3fb58258efa9542bc189545a5619fb7b35d6ab8126"
+        },
+        "00LDRB5316.ASM": {
+          "bytes": 5248,
+          "sha256": "bdc30ee42d49adf66164f72f7d45b6d09705f59f6d7bcd3c135f7e008cf9041c"
+        },
+        "00LDR316.ASM": {
+          "bytes": 23808,
+          "sha256": "8ba6881b6d2bac146bc307b04922b54d36db345b442cef37b5a7d443214d7a0d"
+        },
+        "00LDR320.ASM": {
+          "bytes": 19456,
+          "sha256": "b822cd13ab59b6a1ab2ce74cf748ad718a5ba7c21b8980ae8e7c2435070a5518"
+        },
+        "00RANDOM.ASM": {
+          "bytes": 11008,
+          "sha256": "e77afd190f96dc3b5c8cdeaf72b3fe7e63cad157abd1428c1036ac2ce21a02dc"
+        },
+        "00CPM3LDR.REL": {
+          "bytes": 2560,
+          "sha256": "7fd261952cf13b50c6c25a3bff60e682f9eb95577278944430d0e223ebced514"
+        },
+        "00NETLST3.ASM": {
+          "bytes": 10368,
+          "sha256": "91d91fe266eeabdd76290caf163bbd42f6b064b99976fa347386fb08908dae42"
+        },
+        "00CPM3.DOC": {
+          "bytes": 11776,
+          "sha256": "cd3c318eee02cc10c09c00674e49bd1dc905664976d1ef132fff384a28799cc2"
+        },
+        "00LDRB8316.ASM": {
+          "bytes": 5248,
+          "sha256": "e407b84470f2000f9517f026200ef30ea5e03a4f2d09c3f9cec755e25b7a0274"
+        },
+        "00CALLVERS.ASM": {
+          "bytes": 640,
+          "sha256": "56a4c07c0683c8344165ffff47db5f168a584fb5a27ffe76d03c58a6d97484f3"
+        }
+      },
+      "boot": {
+        "complete": true,
+        "bytes": 13824,
+        "sha256": "2c846513bb330469351eef68f22564b0b4c739a05401c46c8eef5d6f9e54a8b9",
+        "exported_in_containers": [
+          "td0",
+          "imd",
+          "raw"
+        ]
+      },
+      "gui_file": "00LDR316.ASM",
+      "gui_sha256": "8ba6881b6d2bac146bc307b04922b54d36db345b442cef37b5a7d443214d7a0d",
+      "gui_bytes": 23808,
+      "source": "/tmp/workbench-independent-round2/images/sebhc/mms_cpm3/CPM3_5.IMD",
+      "candidate_evidence": {
+        "id": "22disk-hea1",
+        "manufacturer": "Heath H89, Magnolia CP/M",
+        "model": "",
+        "family": "CP/M-compatible",
+        "evidence": "CP/M Plus timestamp directory \u00b7 all files read; original and catalogue unchanged \u00b7 consistency check passed",
+        "definition_sha256": "9beb3ad5cfdd123d0d569354d26304e7146a5cb29c3ec8271b9e9f828ffae016",
+        "evaluation": {
+          "layout": {
+            "kind": "read_only_filesystem_view",
+            "observed": {
+              "bytes": 184320
+            },
+            "expected": {
+              "bytes": 184320
+            },
+            "status": "passed",
+            "missing_bytes": 0,
+            "source_view": {
+              "kind": "cpm_plus_directory",
+              "evidence": "Timestamp records occupy the fourth directory slots and contain valid BCD times.",
+              "original_container": "imd",
+              "all_payload_bytes_retained": true
+            }
+          },
+          "directory": {
+            "status": "passed",
+            "entries": 17
+          },
+          "evidence": "CP/M Plus timestamp directory \u00b7 all files read; original and catalogue unchanged \u00b7 consistency check passed",
+          "rank": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "effective_definition": "diskdef 22disk-hea1\n# Workbench verification update 2026-12-05: file and boot-byte readability\n# qualified in TD0/IMD/RAW for zmag8990.\n# Earlier provisional comments describe the catalogue conversion stage.\n# Machine names remain catalogue attributions; compatible disks may have other origins.\n# -----------------\n# --------\n# 22disk-hea1 | Heath H89, Magnolia CP/M - SSDD 48 tpi 5.25\" - 512 x 9\n# Index 178; source offset 0xD945; source ID HEA1\n# Physical: 40 cylinders; 1 sides; 9 sectors/track; 512 bytes/sector; MFM,LOW; ORDER UNSPECIFIED\n# DPB: BSH=4 BLM=15 EXM=1 DSM=82 DRM=95 AL0=192 AL1=0\n# Boot: boottrk=3; 22Disk physical formatting interleave SKEW=4\n# SIDE1: {\"head\": 0, \"sectors\": [1, 2, 3, 4, 5, 6, 7, 8, 9]}\n# LibDsk: geometry-only matches: pcw180; not a filesystem or driver validation\n# os 2.2 is a compatibility assumption; catalogue does not encode a definitive OS version.\n# Machines: Heath H89, Magnolia CP/M\n# Sources: 22Disk 1.44 (converted catalogue)\n# Verification: Not yet tested against historical images.\n# --------\n\n  seclen 512\n  tracks 40\n  sectrk 9\n  blocksize 2048\n  maxdir 96\n  dirblks 2\n  boottrk 3\n  skewtab 0,1,2,3,4,5,6,7,8\n  logicalextents 2\n os 3\nend\n",
+          "effective_geometry": {
+            "v": 1,
+            "ok": true,
+            "sector_size": 512,
+            "tracks": 40,
+            "sectors_per_track": 9,
+            "offset": 0,
+            "block_size": 2048,
+            "directory_entries": 96,
+            "directory_blocks": 2,
+            "boot_sectors": 27,
+            "extent_factor": 2,
+            "skew": 1,
+            "os_flags": 7,
+            "libdsk_format": "",
+            "cpm_plus": true,
+            "skew_table": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ]
+          },
+          "consistency": {
+            "status": "clean",
+            "findings": 0
+          },
+          "file_verification": {
+            "status": "complete",
+            "files": 17,
+            "bytes": 147968,
+            "manifest_sha256": "96f2fddfebd76c33eee70b191d770d5491bb9ca1f25b5f4c39e20108062b2530",
+            "content_evidence": {
+              "checked_files": 17,
+              "matches": [],
+              "matched_files": 0,
+              "matched_bytes": 0,
+              "positive_evidence_only": true,
+              "historical_identity_confirmed": false
+            }
+          },
+          "content_evidence": {
+            "checked_files": 17,
+            "matches": [],
+            "matched_files": 0,
+            "matched_bytes": 0,
+            "positive_evidence_only": true,
+            "historical_identity_confirmed": false
+          }
+        },
+        "raw_layout": null
+      },
+      "coverage": {
+        "unreliable_recorded_sectors": 0,
+        "all_file_directory_and_boot_sectors_healthy": true
+      },
+      "independent_checks": [
+        "Stock cpmtools 2.23 extraction with uppercase-only staging of directory names; original file payloads unchanged",
+        "Separate allocation/skew/final-byte reconstruction",
+        "Original-sector health coverage for directory, files and reserved bytes"
+      ],
+      "boot_execution_tested": false,
+      "stock_staging_normalized_name_bytes": 0
+    },
+    {
+      "name": "sebhc/CPM3_4.IMD",
+      "format": "22disk-hea1",
+      "files": 24,
+      "effective_definition": "diskdef 22disk-hea1\n# Workbench verification update 2026-12-05: file and boot-byte readability\n# qualified in TD0/IMD/RAW for zmag8990.\n# Earlier provisional comments describe the catalogue conversion stage.\n# Machine names remain catalogue attributions; compatible disks may have other origins.\n# -----------------\n# --------\n# 22disk-hea1 | Heath H89, Magnolia CP/M - SSDD 48 tpi 5.25\" - 512 x 9\n# Index 178; source offset 0xD945; source ID HEA1\n# Physical: 40 cylinders; 1 sides; 9 sectors/track; 512 bytes/sector; MFM,LOW; ORDER UNSPECIFIED\n# DPB: BSH=4 BLM=15 EXM=1 DSM=82 DRM=95 AL0=192 AL1=0\n# Boot: boottrk=3; 22Disk physical formatting interleave SKEW=4\n# SIDE1: {\"head\": 0, \"sectors\": [1, 2, 3, 4, 5, 6, 7, 8, 9]}\n# LibDsk: geometry-only matches: pcw180; not a filesystem or driver validation\n# os 2.2 is a compatibility assumption; catalogue does not encode a definitive OS version.\n# Machines: Heath H89, Magnolia CP/M\n# Sources: 22Disk 1.44 (converted catalogue)\n# Verification: Not yet tested against historical images.\n# --------\n\n  seclen 512\n  tracks 40\n  sectrk 9\n  blocksize 2048\n  maxdir 96\n  dirblks 2\n  boottrk 3\n  skewtab 0,1,2,3,4,5,6,7,8\n  logicalextents 2\n os 3\nend\n",
+      "effective_geometry": {
+        "v": 1,
+        "ok": true,
+        "sector_size": 512,
+        "tracks": 40,
+        "sectors_per_track": 9,
+        "offset": 0,
+        "block_size": 2048,
+        "directory_entries": 96,
+        "directory_blocks": 2,
+        "boot_sectors": 27,
+        "extent_factor": 2,
+        "skew": 1,
+        "os_flags": 7,
+        "libdsk_format": "",
+        "cpm_plus": true,
+        "skew_table": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ]
+      },
+      "sources": [
+        {
+          "container": "imd",
+          "sha256": "8d6545a49d43864e0b24b77ddb7bddb56bd457f4c8dfae111b8384f7d2b72e17",
+          "source_unchanged": true,
+          "read_only_view": {
+            "kind": "cpm_plus_directory",
+            "evidence": "Timestamp records occupy the fourth directory slots and contain valid BCD times.",
+            "original_container": "imd",
+            "all_payload_bytes_retained": true
+          }
+        }
+      ],
+      "file_hashes": {
+        "00M316'3.ASM": {
+          "bytes": 21248,
+          "sha256": "9ba8b302fdfe2b2532ce30e8ac48028faa81ffdff7768045179e4f145b84b728"
+        },
+        "00Z37'3.ASM": {
+          "bytes": 27648,
+          "sha256": "7532003dacd1e798d7c71cd3a332f118d127bc25d3896110562d98e337de47dd"
+        },
+        "00M320'3.ASM": {
+          "bytes": 16256,
+          "sha256": "706c0a91345728a2d4fe08377635a4e9fe16a719797782b6fdb520cbeeb0e6ee"
+        },
+        "00GETDP.ASM": {
+          "bytes": 9088,
+          "sha256": "c503bc26535272b8b30212daaa1acd377b7521232713ed1dd36afbecb6e18595"
+        },
+        "00CHRIO3.ASM": {
+          "bytes": 5248,
+          "sha256": "52bea6ea1ab52c3efe7b43745f87772ff80e53aef879dc83686ecdf56e8ffab5"
+        },
+        "00CVS'3.ASM": {
+          "bytes": 5376,
+          "sha256": "084983eb3c6b60c0ef9e721d4dc56eae5e8cf999500094d2a8b07dac57ff7e28"
+        },
+        "00CPM3.LIB": {
+          "bytes": 4096,
+          "sha256": "27a8eab9f6cba2e2fdd8ed09c0ca05191de73a44dc85e386c4258bb682c44f33"
+        },
+        "00END.ASM": {
+          "bytes": 128,
+          "sha256": "d888a39a5d06f94cecca17c97d2d4ea648989ec74d2d32f99352b481a1d5a226"
+        },
+        "00LPTBL.ASM": {
+          "bytes": 512,
+          "sha256": "2a90bfdd5e5173b8e45eb8fd10049c0ba5a570d96eab693ecf6bf8c26b96a02e"
+        },
+        "00SCB.ASM": {
+          "bytes": 2432,
+          "sha256": "29128dede7ab84bd0c77b93aa8cf986dc302dd435bf82133604f60d68c8a18e7"
+        },
+        "00CVTBL810.ASM": {
+          "bytes": 2176,
+          "sha256": "2d8acb799496fd087fb0b02423234f3718c4e51f74148c5a3513e7789ea6dc86"
+        },
+        "00CVTBL105.ASM": {
+          "bytes": 1536,
+          "sha256": "726ae5405cca920cf638a27a623bb670c26875ed21412ec1373ffa0c29b6dd65"
+        },
+        "00CVTBL405.ASM": {
+          "bytes": 1792,
+          "sha256": "992db5a04b3c419b88164a61df957e6c8de93f3a0608029afc2f48152a70dc64"
+        },
+        "00CVTBL210.ASM": {
+          "bytes": 1792,
+          "sha256": "5ae15f8276503f925e994b2a4f657f5d93d6684bd3dc5bceacd9fb78ff44418f"
+        },
+        "00CVTBL920.ASM": {
+          "bytes": 1920,
+          "sha256": "081725f2802ddee60d2569b704e9154b945632d39782614afc0b5513edc48105"
+        },
+        "00CVTBL918.ASM": {
+          "bytes": 1920,
+          "sha256": "1ea3519430206350682a0284f22d147a91a933ecd3298c595ddc9b4e2397f11d"
+        },
+        "00CVTBL318.ASM": {
+          "bytes": 1664,
+          "sha256": "ffde40ef3c79aa21320f9717808c1e491b15f882cc305a18531d008c562b7517"
+        },
+        "00CVTBL320.ASM": {
+          "bytes": 1792,
+          "sha256": "f07a592b6a4c8d28c837aeb09221ee0ed89508e9480671e3885bf9193bcda4b4"
+        },
+        "00CVTBLDS1.ASM": {
+          "bytes": 1792,
+          "sha256": "146aa107bdddeef9bfccbb33bd39d32b0401cc643b8e2f4285c760cabca843fc"
+        },
+        "00CVTBLDS2.ASM": {
+          "bytes": 1792,
+          "sha256": "62eae927dcc8e423edb0813783c24b9f3ec9835bb02f2ee63125f3fce8cb4ea1"
+        },
+        "00Z17'3.ASM": {
+          "bytes": 12160,
+          "sha256": "95b5fc92a285738f414606b1bd450da85f09bb4eaf745475841f97073a652c7c"
+        },
+        "00MBIOS3.ASM": {
+          "bytes": 20864,
+          "sha256": "4ca3e0d0d283a701ec30d10e0e24d9b652cf3510127d248d79e28ae9e62a5e30"
+        },
+        "00DUMP.ASM": {
+          "bytes": 4096,
+          "sha256": "c86c735e6465c765b99d6b20707c6d8705e6d5574c7b96c22259afe2508e432c"
+        },
+        "00ECHOVERS.ASM": {
+          "bytes": 896,
+          "sha256": "e98f8a4ddedd887b3c40795638e3938f38340d055e7d77c9a18ac5de5829a1da"
+        }
+      },
+      "boot": {
+        "complete": true,
+        "bytes": 13824,
+        "sha256": "2c846513bb330469351eef68f22564b0b4c739a05401c46c8eef5d6f9e54a8b9",
+        "exported_in_containers": [
+          "td0",
+          "imd",
+          "raw"
+        ]
+      },
+      "gui_file": "00Z37'3.ASM",
+      "gui_sha256": "7532003dacd1e798d7c71cd3a332f118d127bc25d3896110562d98e337de47dd",
+      "gui_bytes": 27648,
+      "source": "/tmp/workbench-independent-round2/images/sebhc/mms_cpm3/CPM3_4.IMD",
+      "candidate_evidence": {
+        "id": "22disk-hea1",
+        "manufacturer": "Heath H89, Magnolia CP/M",
+        "model": "",
+        "family": "CP/M-compatible",
+        "evidence": "CP/M Plus timestamp directory \u00b7 all files read; original and catalogue unchanged \u00b7 consistency check passed",
+        "definition_sha256": "9beb3ad5cfdd123d0d569354d26304e7146a5cb29c3ec8271b9e9f828ffae016",
+        "evaluation": {
+          "layout": {
+            "kind": "read_only_filesystem_view",
+            "observed": {
+              "bytes": 184320
+            },
+            "expected": {
+              "bytes": 184320
+            },
+            "status": "passed",
+            "missing_bytes": 0,
+            "source_view": {
+              "kind": "cpm_plus_directory",
+              "evidence": "Timestamp records occupy the fourth directory slots and contain valid BCD times.",
+              "original_container": "imd",
+              "all_payload_bytes_retained": true
+            }
+          },
+          "directory": {
+            "status": "passed",
+            "entries": 24
+          },
+          "evidence": "CP/M Plus timestamp directory \u00b7 all files read; original and catalogue unchanged \u00b7 consistency check passed",
+          "rank": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "effective_definition": "diskdef 22disk-hea1\n# Workbench verification update 2026-12-05: file and boot-byte readability\n# qualified in TD0/IMD/RAW for zmag8990.\n# Earlier provisional comments describe the catalogue conversion stage.\n# Machine names remain catalogue attributions; compatible disks may have other origins.\n# -----------------\n# --------\n# 22disk-hea1 | Heath H89, Magnolia CP/M - SSDD 48 tpi 5.25\" - 512 x 9\n# Index 178; source offset 0xD945; source ID HEA1\n# Physical: 40 cylinders; 1 sides; 9 sectors/track; 512 bytes/sector; MFM,LOW; ORDER UNSPECIFIED\n# DPB: BSH=4 BLM=15 EXM=1 DSM=82 DRM=95 AL0=192 AL1=0\n# Boot: boottrk=3; 22Disk physical formatting interleave SKEW=4\n# SIDE1: {\"head\": 0, \"sectors\": [1, 2, 3, 4, 5, 6, 7, 8, 9]}\n# LibDsk: geometry-only matches: pcw180; not a filesystem or driver validation\n# os 2.2 is a compatibility assumption; catalogue does not encode a definitive OS version.\n# Machines: Heath H89, Magnolia CP/M\n# Sources: 22Disk 1.44 (converted catalogue)\n# Verification: Not yet tested against historical images.\n# --------\n\n  seclen 512\n  tracks 40\n  sectrk 9\n  blocksize 2048\n  maxdir 96\n  dirblks 2\n  boottrk 3\n  skewtab 0,1,2,3,4,5,6,7,8\n  logicalextents 2\n os 3\nend\n",
+          "effective_geometry": {
+            "v": 1,
+            "ok": true,
+            "sector_size": 512,
+            "tracks": 40,
+            "sectors_per_track": 9,
+            "offset": 0,
+            "block_size": 2048,
+            "directory_entries": 96,
+            "directory_blocks": 2,
+            "boot_sectors": 27,
+            "extent_factor": 2,
+            "skew": 1,
+            "os_flags": 7,
+            "libdsk_format": "",
+            "cpm_plus": true,
+            "skew_table": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ]
+          },
+          "consistency": {
+            "status": "clean",
+            "findings": 0
+          },
+          "file_verification": {
+            "status": "complete",
+            "files": 24,
+            "bytes": 148224,
+            "manifest_sha256": "fe1731d7045efff122f124ba4d3807f41a30548377a0fddd046a29f3133da261",
+            "content_evidence": {
+              "checked_files": 24,
+              "matches": [],
+              "matched_files": 0,
+              "matched_bytes": 0,
+              "positive_evidence_only": true,
+              "historical_identity_confirmed": false
+            }
+          },
+          "content_evidence": {
+            "checked_files": 24,
+            "matches": [],
+            "matched_files": 0,
+            "matched_bytes": 0,
+            "positive_evidence_only": true,
+            "historical_identity_confirmed": false
+          }
+        },
+        "raw_layout": null
+      },
+      "coverage": {
+        "unreliable_recorded_sectors": 0,
+        "all_file_directory_and_boot_sectors_healthy": true
+      },
+      "independent_checks": [
+        "Stock cpmtools 2.23 extraction with uppercase-only staging of directory names; original file payloads unchanged",
+        "Separate allocation/skew/final-byte reconstruction",
+        "Original-sector health coverage for directory, files and reserved bytes"
+      ],
+      "boot_execution_tested": false,
+      "stock_staging_normalized_name_bytes": 0
+    },
+    {
+      "name": "sebhc/CPM3_1.IMD",
+      "format": "22disk-hea1",
+      "files": 17,
+      "effective_definition": "diskdef 22disk-hea1\n# Workbench verification update 2026-12-05: file and boot-byte readability\n# qualified in TD0/IMD/RAW for zmag8990.\n# Earlier provisional comments describe the catalogue conversion stage.\n# Machine names remain catalogue attributions; compatible disks may have other origins.\n# -----------------\n# --------\n# 22disk-hea1 | Heath H89, Magnolia CP/M - SSDD 48 tpi 5.25\" - 512 x 9\n# Index 178; source offset 0xD945; source ID HEA1\n# Physical: 40 cylinders; 1 sides; 9 sectors/track; 512 bytes/sector; MFM,LOW; ORDER UNSPECIFIED\n# DPB: BSH=4 BLM=15 EXM=1 DSM=82 DRM=95 AL0=192 AL1=0\n# Boot: boottrk=3; 22Disk physical formatting interleave SKEW=4\n# SIDE1: {\"head\": 0, \"sectors\": [1, 2, 3, 4, 5, 6, 7, 8, 9]}\n# LibDsk: geometry-only matches: pcw180; not a filesystem or driver validation\n# os 2.2 is a compatibility assumption; catalogue does not encode a definitive OS version.\n# Machines: Heath H89, Magnolia CP/M\n# Sources: 22Disk 1.44 (converted catalogue)\n# Verification: Not yet tested against historical images.\n# --------\n\n  seclen 512\n  tracks 40\n  sectrk 9\n  blocksize 2048\n  maxdir 96\n  dirblks 2\n  boottrk 3\n  skewtab 0,1,2,3,4,5,6,7,8\n  logicalextents 2\n os 3\nend\n",
+      "effective_geometry": {
+        "v": 1,
+        "ok": true,
+        "sector_size": 512,
+        "tracks": 40,
+        "sectors_per_track": 9,
+        "offset": 0,
+        "block_size": 2048,
+        "directory_entries": 96,
+        "directory_blocks": 2,
+        "boot_sectors": 27,
+        "extent_factor": 2,
+        "skew": 1,
+        "os_flags": 7,
+        "libdsk_format": "",
+        "cpm_plus": true,
+        "skew_table": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ]
+      },
+      "sources": [
+        {
+          "container": "imd",
+          "sha256": "1ed020e8c43240cd8ba76f7079eede45160e72cb95623c51feef9042e0263ebd",
+          "source_unchanged": true,
+          "read_only_view": {
+            "kind": "cpm_plus_directory",
+            "evidence": "Timestamp records occupy the fourth directory slots and contain valid BCD times.",
+            "original_container": "imd",
+            "all_payload_bytes_retained": true
+          }
+        }
+      ],
+      "file_hashes": {
+        "00CPM3.SYS": {
+          "bytes": 25856,
+          "sha256": "31db8335e8bb5c5dccfd7ea0d9b46b7eee58973f694030a8289efd583bf23319"
+        },
+        "00SET.COM": {
+          "bytes": 10624,
+          "sha256": "3dd7539f11662007e0c594b98cf30cef7ce8aef8da2d2b59108a3268e9aae8e3"
+        },
+        "00DATE.COM": {
+          "bytes": 2816,
+          "sha256": "a5b937d051b816a631e9584341a76de4d69341d018a379550d27dc70f080620e"
+        },
+        "00DIR.COM": {
+          "bytes": 14592,
+          "sha256": "19adf2b74fc5864919d2a8355bf95f0392a45c8e605f4a4ee0d9af38fec7e49a"
+        },
+        "00PIP.COM": {
+          "bytes": 8704,
+          "sha256": "acce36279b73ffd71b4b056ca3dbcdea39f2748d0f0b1445733b8e44298f767b"
+        },
+        "00HELP.COM": {
+          "bytes": 7168,
+          "sha256": "72ad0bd4330ce2643d8d9f678494233455ad802de5ceae181ae48f712738a06b"
+        },
+        "00FORMAT.COM": {
+          "bytes": 9984,
+          "sha256": "edf3687d93f78992b5d121406a6442aca9565c28ca328b3ab4cbed1b3a42e0d6"
+        },
+        "00MODE.COM": {
+          "bytes": 2944,
+          "sha256": "67990b8287a6a3dde0e2adc3584372c312edd58277398c897eb478ffe4f8cb8c"
+        },
+        "00COPYSYS.COM": {
+          "bytes": 3712,
+          "sha256": "127d04b6759093879cf906727180d87193c32fec9dc0088b0ebd5d357baf8c0f"
+        },
+        "00DRIVES.COM": {
+          "bytes": 512,
+          "sha256": "90e7def1df4c512cae32cfe49d58b9f54ee51efdc623220d8d5860fb8f8fda7d"
+        },
+        "00CCP.COM": {
+          "bytes": 3200,
+          "sha256": "d5f2012fa53409258bc52cad7c81982b8807b4befc66ba846b1581dee826e55e"
+        },
+        "00GENCPM.COM": {
+          "bytes": 21504,
+          "sha256": "6133266690d838e5f865fe1a90bcd5a573f97fc7bd06b2e91ff2914f68eb67b4"
+        },
+        "00RESBDOS3.SPR": {
+          "bytes": 2048,
+          "sha256": "72e93b78d46c70d415f5372649b7f4b6ca1294597f8941f8c5649ebb43692752"
+        },
+        "00SUBMIT.COM": {
+          "bytes": 5376,
+          "sha256": "2e09418547c7176625ce530a56200475eeab5254dad1d4209e4be3e107d9a32c"
+        },
+        "00BNKBIOS3.SPR": {
+          "bytes": 14080,
+          "sha256": "7af4a6e66b36bdea1c0ffe218e6a49a9aa3a4d7ab28a838425a30af42064aba8"
+        },
+        "00GENCPM.DAT": {
+          "bytes": 2432,
+          "sha256": "fcebcb39747c3ae4ed94cf7e7ac1536c1e99d3eac232afead1923c4a0e67810b"
+        },
+        "00BNKBDOS3.SPR": {
+          "bytes": 13568,
+          "sha256": "bc8ac25f060f4c88dcd75eefc0dc87bda9a4e85578514339a594b44856d25535"
+        }
+      },
+      "boot": {
+        "complete": true,
+        "bytes": 13824,
+        "sha256": "1e4b900cefb90494e7369183ae3fa86e6753ed2cd51f1625a792d7b1ad290d3e",
+        "exported_in_containers": [
+          "td0",
+          "imd",
+          "raw"
+        ]
+      },
+      "gui_file": "00CPM3.SYS",
+      "gui_sha256": "31db8335e8bb5c5dccfd7ea0d9b46b7eee58973f694030a8289efd583bf23319",
+      "gui_bytes": 25856,
+      "source": "/tmp/workbench-independent-round2/images/sebhc/mms_cpm3/CPM3_1.IMD",
+      "candidate_evidence": {
+        "id": "22disk-hea1",
+        "manufacturer": "Heath H89, Magnolia CP/M",
+        "model": "",
+        "family": "CP/M-compatible",
+        "evidence": "CP/M Plus timestamp directory \u00b7 all files read; original and catalogue unchanged \u00b7 consistency check passed",
+        "definition_sha256": "9beb3ad5cfdd123d0d569354d26304e7146a5cb29c3ec8271b9e9f828ffae016",
+        "evaluation": {
+          "layout": {
+            "kind": "read_only_filesystem_view",
+            "observed": {
+              "bytes": 184320
+            },
+            "expected": {
+              "bytes": 184320
+            },
+            "status": "passed",
+            "missing_bytes": 0,
+            "source_view": {
+              "kind": "cpm_plus_directory",
+              "evidence": "Timestamp records occupy the fourth directory slots and contain valid BCD times.",
+              "original_container": "imd",
+              "all_payload_bytes_retained": true
+            }
+          },
+          "directory": {
+            "status": "passed",
+            "entries": 17
+          },
+          "evidence": "CP/M Plus timestamp directory \u00b7 all files read; original and catalogue unchanged \u00b7 consistency check passed",
+          "rank": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "effective_definition": "diskdef 22disk-hea1\n# Workbench verification update 2026-12-05: file and boot-byte readability\n# qualified in TD0/IMD/RAW for zmag8990.\n# Earlier provisional comments describe the catalogue conversion stage.\n# Machine names remain catalogue attributions; compatible disks may have other origins.\n# -----------------\n# --------\n# 22disk-hea1 | Heath H89, Magnolia CP/M - SSDD 48 tpi 5.25\" - 512 x 9\n# Index 178; source offset 0xD945; source ID HEA1\n# Physical: 40 cylinders; 1 sides; 9 sectors/track; 512 bytes/sector; MFM,LOW; ORDER UNSPECIFIED\n# DPB: BSH=4 BLM=15 EXM=1 DSM=82 DRM=95 AL0=192 AL1=0\n# Boot: boottrk=3; 22Disk physical formatting interleave SKEW=4\n# SIDE1: {\"head\": 0, \"sectors\": [1, 2, 3, 4, 5, 6, 7, 8, 9]}\n# LibDsk: geometry-only matches: pcw180; not a filesystem or driver validation\n# os 2.2 is a compatibility assumption; catalogue does not encode a definitive OS version.\n# Machines: Heath H89, Magnolia CP/M\n# Sources: 22Disk 1.44 (converted catalogue)\n# Verification: Not yet tested against historical images.\n# --------\n\n  seclen 512\n  tracks 40\n  sectrk 9\n  blocksize 2048\n  maxdir 96\n  dirblks 2\n  boottrk 3\n  skewtab 0,1,2,3,4,5,6,7,8\n  logicalextents 2\n os 3\nend\n",
+          "effective_geometry": {
+            "v": 1,
+            "ok": true,
+            "sector_size": 512,
+            "tracks": 40,
+            "sectors_per_track": 9,
+            "offset": 0,
+            "block_size": 2048,
+            "directory_entries": 96,
+            "directory_blocks": 2,
+            "boot_sectors": 27,
+            "extent_factor": 2,
+            "skew": 1,
+            "os_flags": 7,
+            "libdsk_format": "",
+            "cpm_plus": true,
+            "skew_table": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ]
+          },
+          "consistency": {
+            "status": "clean",
+            "findings": 0
+          },
+          "file_verification": {
+            "status": "complete",
+            "files": 17,
+            "bytes": 149120,
+            "manifest_sha256": "a55e3df23b89ae292c582f0f829535c7bdf8fbad110229e418e223f7d8fb4269",
+            "content_evidence": {
+              "checked_files": 17,
+              "matches": [],
+              "matched_files": 0,
+              "matched_bytes": 0,
+              "positive_evidence_only": true,
+              "historical_identity_confirmed": false
+            }
+          },
+          "content_evidence": {
+            "checked_files": 17,
+            "matches": [],
+            "matched_files": 0,
+            "matched_bytes": 0,
+            "positive_evidence_only": true,
+            "historical_identity_confirmed": false
+          }
+        },
+        "raw_layout": null
+      },
+      "coverage": {
+        "unreliable_recorded_sectors": 0,
+        "all_file_directory_and_boot_sectors_healthy": true
+      },
+      "independent_checks": [
+        "Stock cpmtools 2.23 extraction with uppercase-only staging of directory names; original file payloads unchanged",
+        "Separate allocation/skew/final-byte reconstruction",
+        "Original-sector health coverage for directory, files and reserved bytes"
+      ],
+      "boot_execution_tested": false,
+      "stock_staging_normalized_name_bytes": 0
+    },
+    {
+      "name": "sebhc/CPM3_3.IMD",
+      "format": "22disk-hea1",
+      "files": 19,
+      "effective_definition": "diskdef 22disk-hea1\n# Workbench verification update 2026-12-05: file and boot-byte readability\n# qualified in TD0/IMD/RAW for zmag8990.\n# Earlier provisional comments describe the catalogue conversion stage.\n# Machine names remain catalogue attributions; compatible disks may have other origins.\n# -----------------\n# --------\n# 22disk-hea1 | Heath H89, Magnolia CP/M - SSDD 48 tpi 5.25\" - 512 x 9\n# Index 178; source offset 0xD945; source ID HEA1\n# Physical: 40 cylinders; 1 sides; 9 sectors/track; 512 bytes/sector; MFM,LOW; ORDER UNSPECIFIED\n# DPB: BSH=4 BLM=15 EXM=1 DSM=82 DRM=95 AL0=192 AL1=0\n# Boot: boottrk=3; 22Disk physical formatting interleave SKEW=4\n# SIDE1: {\"head\": 0, \"sectors\": [1, 2, 3, 4, 5, 6, 7, 8, 9]}\n# LibDsk: geometry-only matches: pcw180; not a filesystem or driver validation\n# os 2.2 is a compatibility assumption; catalogue does not encode a definitive OS version.\n# Machines: Heath H89, Magnolia CP/M\n# Sources: 22Disk 1.44 (converted catalogue)\n# Verification: Not yet tested against historical images.\n# --------\n\n  seclen 512\n  tracks 40\n  sectrk 9\n  blocksize 2048\n  maxdir 96\n  dirblks 2\n  boottrk 3\n  skewtab 0,1,2,3,4,5,6,7,8\n  logicalextents 2\n os 3\nend\n",
+      "effective_geometry": {
+        "v": 1,
+        "ok": true,
+        "sector_size": 512,
+        "tracks": 40,
+        "sectors_per_track": 9,
+        "offset": 0,
+        "block_size": 2048,
+        "directory_entries": 96,
+        "directory_blocks": 2,
+        "boot_sectors": 27,
+        "extent_factor": 2,
+        "skew": 1,
+        "os_flags": 7,
+        "libdsk_format": "",
+        "cpm_plus": true,
+        "skew_table": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ]
+      },
+      "sources": [
+        {
+          "container": "imd",
+          "sha256": "bf93ab043adddb300f6f2a58b5c874210fe28144b9dc03ea0c46a03e63751fff",
+          "source_unchanged": true,
+          "read_only_view": {
+            "kind": "cpm_plus_directory",
+            "evidence": "Timestamp records occupy the fourth directory slots and contain valid BCD times.",
+            "original_container": "imd",
+            "all_payload_bytes_retained": true
+          }
+        }
+      ],
+      "file_hashes": {
+        "00INITDIR.COM": {
+          "bytes": 32000,
+          "sha256": "c92bcb1a7237a1313de6b4d0ec2ccfc675a3ea35136e056712e04815ea71df01"
+        },
+        "00ED.COM": {
+          "bytes": 9344,
+          "sha256": "7cce25fd0f396df473155a136bddd859ded77545ee9ed227a1a8eb3e4b31b525"
+        },
+        "00GENCOM.COM": {
+          "bytes": 14848,
+          "sha256": "18959e2aef993055a16c7a922322fb0cbd66c2c9f6b85dacc7bbfe292f237432"
+        },
+        "00LIB.COM": {
+          "bytes": 7168,
+          "sha256": "70da344399e2c836b1a41c5431569c7d94884f05ce958c1f11e280814f60fcf5"
+        },
+        "00LINK.COM": {
+          "bytes": 15744,
+          "sha256": "9e81b15be02a7ef2a88fff009efae502a92257b23da6b0d977331e31943d9346"
+        },
+        "00MAC.COM": {
+          "bytes": 11776,
+          "sha256": "f95d343e01b59e6b2ac8bad27636f6f79808e91b5491409c32bda1b72a91804f"
+        },
+        "00RMAC.COM": {
+          "bytes": 13568,
+          "sha256": "e7eeed7aace246f895f209d859c41977d55d81c23e6e4b8f0fbab015893d8de3"
+        },
+        "00SAVE.COM": {
+          "bytes": 1792,
+          "sha256": "d9ae482b549470c274c9cf1104e1a4222af1025929063a52877e01aaf4af6a96"
+        },
+        "00SID.COM": {
+          "bytes": 7936,
+          "sha256": "0332103c2e1ba25dc34577fedd23303088f8ee9b0aaa86c115dcdd166c81f0cd"
+        },
+        "00XREF.COM": {
+          "bytes": 15488,
+          "sha256": "75bb1b8cb9aa6474583b02befe6d31fb476c11109ee034a34f8eb737e13ced7a"
+        },
+        "00HIST.UTL": {
+          "bytes": 1280,
+          "sha256": "3c473ed76a45604e410d2792b5cef6b522b49137da6f64873df9dcd7a03a35ff"
+        },
+        "00TRACE.UTL": {
+          "bytes": 1280,
+          "sha256": "4fdb7805e7f7ef4eaca84775335e674717f412504b08f08e9cabffa39ba0434b"
+        },
+        "00Z80.LIB": {
+          "bytes": 6016,
+          "sha256": "5ada15ee2a04a3e0749e334a32440af0ec97b3262e252a58ca27a3ad08c78080"
+        },
+        "00HEXCOM.COM": {
+          "bytes": 1152,
+          "sha256": "3feef1b820622cb0b028883f695fe948e498ec04adb1766e41ead75e446a6c3c"
+        },
+        "00DUMP.COM": {
+          "bytes": 1024,
+          "sha256": "6910d5d2e5eb06c0c9364e5664f0407415a53846140b46c25325c306964c1b3d"
+        },
+        "00BUILDSYS.SUB": {
+          "bytes": 128,
+          "sha256": "ea6ec38fe91a69fdc92acb7ec5c6858afa17c416369c0ece1692ffb0577f0704"
+        },
+        "00FIXMSOFT.COM": {
+          "bytes": 1280,
+          "sha256": "bf93b679e245f6019c699f6b4d5d60f002462f4703c0d6af619b5f00e554d481"
+        },
+        "00PATCH.COM": {
+          "bytes": 2432,
+          "sha256": "2eb1cb6a2b785f9ca23d6f421b9afa0e8ec1863bbc1176441c1c6768b084f9c5"
+        },
+        "00DIRLBL.RSX": {
+          "bytes": 1792,
+          "sha256": "f9474baea2363f6fe1672dc500310e6fb4a5208b8bff5dd59f803054da886736"
+        }
+      },
+      "boot": {
+        "complete": true,
+        "bytes": 13824,
+        "sha256": "2c846513bb330469351eef68f22564b0b4c739a05401c46c8eef5d6f9e54a8b9",
+        "exported_in_containers": [
+          "td0",
+          "imd",
+          "raw"
+        ]
+      },
+      "gui_file": "00INITDIR.COM",
+      "gui_sha256": "c92bcb1a7237a1313de6b4d0ec2ccfc675a3ea35136e056712e04815ea71df01",
+      "gui_bytes": 32000,
+      "source": "/tmp/workbench-independent-round2/images/sebhc/mms_cpm3/CPM3_3.IMD",
+      "candidate_evidence": {
+        "id": "22disk-hea1",
+        "manufacturer": "Heath H89, Magnolia CP/M",
+        "model": "",
+        "family": "CP/M-compatible",
+        "evidence": "CP/M Plus timestamp directory \u00b7 all files read; original and catalogue unchanged \u00b7 consistency check passed",
+        "definition_sha256": "9beb3ad5cfdd123d0d569354d26304e7146a5cb29c3ec8271b9e9f828ffae016",
+        "evaluation": {
+          "layout": {
+            "kind": "read_only_filesystem_view",
+            "observed": {
+              "bytes": 184320
+            },
+            "expected": {
+              "bytes": 184320
+            },
+            "status": "passed",
+            "missing_bytes": 0,
+            "source_view": {
+              "kind": "cpm_plus_directory",
+              "evidence": "Timestamp records occupy the fourth directory slots and contain valid BCD times.",
+              "original_container": "imd",
+              "all_payload_bytes_retained": true
+            }
+          },
+          "directory": {
+            "status": "passed",
+            "entries": 19
+          },
+          "evidence": "CP/M Plus timestamp directory \u00b7 all files read; original and catalogue unchanged \u00b7 consistency check passed",
+          "rank": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "effective_definition": "diskdef 22disk-hea1\n# Workbench verification update 2026-12-05: file and boot-byte readability\n# qualified in TD0/IMD/RAW for zmag8990.\n# Earlier provisional comments describe the catalogue conversion stage.\n# Machine names remain catalogue attributions; compatible disks may have other origins.\n# -----------------\n# --------\n# 22disk-hea1 | Heath H89, Magnolia CP/M - SSDD 48 tpi 5.25\" - 512 x 9\n# Index 178; source offset 0xD945; source ID HEA1\n# Physical: 40 cylinders; 1 sides; 9 sectors/track; 512 bytes/sector; MFM,LOW; ORDER UNSPECIFIED\n# DPB: BSH=4 BLM=15 EXM=1 DSM=82 DRM=95 AL0=192 AL1=0\n# Boot: boottrk=3; 22Disk physical formatting interleave SKEW=4\n# SIDE1: {\"head\": 0, \"sectors\": [1, 2, 3, 4, 5, 6, 7, 8, 9]}\n# LibDsk: geometry-only matches: pcw180; not a filesystem or driver validation\n# os 2.2 is a compatibility assumption; catalogue does not encode a definitive OS version.\n# Machines: Heath H89, Magnolia CP/M\n# Sources: 22Disk 1.44 (converted catalogue)\n# Verification: Not yet tested against historical images.\n# --------\n\n  seclen 512\n  tracks 40\n  sectrk 9\n  blocksize 2048\n  maxdir 96\n  dirblks 2\n  boottrk 3\n  skewtab 0,1,2,3,4,5,6,7,8\n  logicalextents 2\n os 3\nend\n",
+          "effective_geometry": {
+            "v": 1,
+            "ok": true,
+            "sector_size": 512,
+            "tracks": 40,
+            "sectors_per_track": 9,
+            "offset": 0,
+            "block_size": 2048,
+            "directory_entries": 96,
+            "directory_blocks": 2,
+            "boot_sectors": 27,
+            "extent_factor": 2,
+            "skew": 1,
+            "os_flags": 7,
+            "libdsk_format": "",
+            "cpm_plus": true,
+            "skew_table": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ]
+          },
+          "consistency": {
+            "status": "clean",
+            "findings": 0
+          },
+          "file_verification": {
+            "status": "complete",
+            "files": 19,
+            "bytes": 146048,
+            "manifest_sha256": "a5b1cc7a5b5ffb6fc131a54b299fe024e9980539d7904952b46691a870242e2d",
+            "content_evidence": {
+              "checked_files": 19,
+              "matches": [],
+              "matched_files": 0,
+              "matched_bytes": 0,
+              "positive_evidence_only": true,
+              "historical_identity_confirmed": false
+            }
+          },
+          "content_evidence": {
+            "checked_files": 19,
+            "matches": [],
+            "matched_files": 0,
+            "matched_bytes": 0,
+            "positive_evidence_only": true,
+            "historical_identity_confirmed": false
+          }
+        },
+        "raw_layout": null
+      },
+      "coverage": {
+        "unreliable_recorded_sectors": 0,
+        "all_file_directory_and_boot_sectors_healthy": true
+      },
+      "independent_checks": [
+        "Stock cpmtools 2.23 extraction with uppercase-only staging of directory names; original file payloads unchanged",
+        "Separate allocation/skew/final-byte reconstruction",
+        "Original-sector health coverage for directory, files and reserved bytes"
+      ],
+      "boot_execution_tested": false,
+      "stock_staging_normalized_name_bytes": 0
+    },
+    {
+      "name": "sebhc/CPM3_2.IMD",
+      "format": "22disk-hea1",
+      "files": 10,
+      "effective_definition": "diskdef 22disk-hea1\n# Workbench verification update 2026-12-05: file and boot-byte readability\n# qualified in TD0/IMD/RAW for zmag8990.\n# Earlier provisional comments describe the catalogue conversion stage.\n# Machine names remain catalogue attributions; compatible disks may have other origins.\n# -----------------\n# --------\n# 22disk-hea1 | Heath H89, Magnolia CP/M - SSDD 48 tpi 5.25\" - 512 x 9\n# Index 178; source offset 0xD945; source ID HEA1\n# Physical: 40 cylinders; 1 sides; 9 sectors/track; 512 bytes/sector; MFM,LOW; ORDER UNSPECIFIED\n# DPB: BSH=4 BLM=15 EXM=1 DSM=82 DRM=95 AL0=192 AL1=0\n# Boot: boottrk=3; 22Disk physical formatting interleave SKEW=4\n# SIDE1: {\"head\": 0, \"sectors\": [1, 2, 3, 4, 5, 6, 7, 8, 9]}\n# LibDsk: geometry-only matches: pcw180; not a filesystem or driver validation\n# os 2.2 is a compatibility assumption; catalogue does not encode a definitive OS version.\n# Machines: Heath H89, Magnolia CP/M\n# Sources: 22Disk 1.44 (converted catalogue)\n# Verification: Not yet tested against historical images.\n# --------\n\n  seclen 512\n  tracks 40\n  sectrk 9\n  blocksize 2048\n  maxdir 96\n  dirblks 2\n  boottrk 3\n  skewtab 0,1,2,3,4,5,6,7,8\n  logicalextents 2\n os 3\nend\n",
+      "effective_geometry": {
+        "v": 1,
+        "ok": true,
+        "sector_size": 512,
+        "tracks": 40,
+        "sectors_per_track": 9,
+        "offset": 0,
+        "block_size": 2048,
+        "directory_entries": 96,
+        "directory_blocks": 2,
+        "boot_sectors": 27,
+        "extent_factor": 2,
+        "skew": 1,
+        "os_flags": 7,
+        "libdsk_format": "",
+        "cpm_plus": true,
+        "skew_table": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ]
+      },
+      "sources": [
+        {
+          "container": "imd",
+          "sha256": "24e424ac1267a37b8732cad6c313aa2a0cfa7f281d9b9eb84a72cd39156bfae7",
+          "source_unchanged": true,
+          "read_only_view": {
+            "kind": "cpm_plus_directory",
+            "evidence": "Timestamp records occupy the fourth directory slots and contain valid BCD times.",
+            "original_container": "imd",
+            "all_payload_bytes_retained": true
+          }
+        }
+      ],
+      "file_hashes": {
+        "00SETUP.COM": {
+          "bytes": 46208,
+          "sha256": "48e24de05d8bc199f4c892b593a629d487254efaef0e1be5966a78618b2a2801"
+        },
+        "00DEVICE.COM": {
+          "bytes": 7424,
+          "sha256": "220e510424c23f7f2af1376dd86f16afe43768a77bfe0eb6125c7bfa493bc96b"
+        },
+        "00ERASE.COM": {
+          "bytes": 3712,
+          "sha256": "2719853461d1797d390d7d8de6cf8488fafe9f09d1b114a539c97e1e4a880b97"
+        },
+        "00GET.COM": {
+          "bytes": 6528,
+          "sha256": "67c005b8392aaa2379de6aef0b7c8b9ac02c7258b5283d4969a98b927c1d9fe6"
+        },
+        "00PUT.COM": {
+          "bytes": 7040,
+          "sha256": "23f7706b5f91521164d84a382c4ef4c7e91dd74bd7be4a82599a953bc988c945"
+        },
+        "00RENAME.COM": {
+          "bytes": 2944,
+          "sha256": "872c4ce227d7d5cfef7029257236f827b21d128666a8366e213ec2b8fe5f63ac"
+        },
+        "00SETDEF.COM": {
+          "bytes": 4096,
+          "sha256": "977891bca4287f3e333eeca0fc40194f25b1a8bf0da5d48f582f505544434d13"
+        },
+        "00SHOW.COM": {
+          "bytes": 8448,
+          "sha256": "b29517dd2adbdf0b44215229a380f21891cafca3c90766431f8c19ac1d34a57d"
+        },
+        "00TYPE.COM": {
+          "bytes": 3072,
+          "sha256": "9d2018e89dfebbc4ac5af323f980e02e8a08f93349ed842919e74e61226060ea"
+        },
+        "00HELP.HLP": {
+          "bytes": 62464,
+          "sha256": "e4d5cf1dde31c10396e55e408e8e8ae151d99bb71fbc31b86920b86e3b8051b9"
+        }
+      },
+      "boot": {
+        "complete": true,
+        "bytes": 13824,
+        "sha256": "2c846513bb330469351eef68f22564b0b4c739a05401c46c8eef5d6f9e54a8b9",
+        "exported_in_containers": [
+          "td0",
+          "imd",
+          "raw"
+        ]
+      },
+      "gui_file": "00HELP.HLP",
+      "gui_sha256": "e4d5cf1dde31c10396e55e408e8e8ae151d99bb71fbc31b86920b86e3b8051b9",
+      "gui_bytes": 62464,
+      "source": "/tmp/workbench-independent-round2/images/sebhc/mms_cpm3/CPM3_2.IMD",
+      "candidate_evidence": {
+        "id": "22disk-hea1",
+        "manufacturer": "Heath H89, Magnolia CP/M",
+        "model": "",
+        "family": "CP/M-compatible",
+        "evidence": "CP/M Plus timestamp directory \u00b7 all files read; original and catalogue unchanged \u00b7 consistency check passed \u00b7 1 known file-content matches",
+        "definition_sha256": "9beb3ad5cfdd123d0d569354d26304e7146a5cb29c3ec8271b9e9f828ffae016",
+        "evaluation": {
+          "layout": {
+            "kind": "read_only_filesystem_view",
+            "observed": {
+              "bytes": 184320
+            },
+            "expected": {
+              "bytes": 184320
+            },
+            "status": "passed",
+            "missing_bytes": 0,
+            "source_view": {
+              "kind": "cpm_plus_directory",
+              "evidence": "Timestamp records occupy the fourth directory slots and contain valid BCD times.",
+              "original_container": "imd",
+              "all_payload_bytes_retained": true
+            }
+          },
+          "directory": {
+            "status": "passed",
+            "entries": 10
+          },
+          "evidence": "CP/M Plus timestamp directory \u00b7 all files read; original and catalogue unchanged \u00b7 consistency check passed \u00b7 1 known file-content matches",
+          "rank": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            -1,
+            -7424
+          ],
+          "effective_definition": "diskdef 22disk-hea1\n# Workbench verification update 2026-12-05: file and boot-byte readability\n# qualified in TD0/IMD/RAW for zmag8990.\n# Earlier provisional comments describe the catalogue conversion stage.\n# Machine names remain catalogue attributions; compatible disks may have other origins.\n# -----------------\n# --------\n# 22disk-hea1 | Heath H89, Magnolia CP/M - SSDD 48 tpi 5.25\" - 512 x 9\n# Index 178; source offset 0xD945; source ID HEA1\n# Physical: 40 cylinders; 1 sides; 9 sectors/track; 512 bytes/sector; MFM,LOW; ORDER UNSPECIFIED\n# DPB: BSH=4 BLM=15 EXM=1 DSM=82 DRM=95 AL0=192 AL1=0\n# Boot: boottrk=3; 22Disk physical formatting interleave SKEW=4\n# SIDE1: {\"head\": 0, \"sectors\": [1, 2, 3, 4, 5, 6, 7, 8, 9]}\n# LibDsk: geometry-only matches: pcw180; not a filesystem or driver validation\n# os 2.2 is a compatibility assumption; catalogue does not encode a definitive OS version.\n# Machines: Heath H89, Magnolia CP/M\n# Sources: 22Disk 1.44 (converted catalogue)\n# Verification: Not yet tested against historical images.\n# --------\n\n  seclen 512\n  tracks 40\n  sectrk 9\n  blocksize 2048\n  maxdir 96\n  dirblks 2\n  boottrk 3\n  skewtab 0,1,2,3,4,5,6,7,8\n  logicalextents 2\n os 3\nend\n",
+          "effective_geometry": {
+            "v": 1,
+            "ok": true,
+            "sector_size": 512,
+            "tracks": 40,
+            "sectors_per_track": 9,
+            "offset": 0,
+            "block_size": 2048,
+            "directory_entries": 96,
+            "directory_blocks": 2,
+            "boot_sectors": 27,
+            "extent_factor": 2,
+            "skew": 1,
+            "os_flags": 7,
+            "libdsk_format": "",
+            "cpm_plus": true,
+            "skew_table": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ]
+          },
+          "consistency": {
+            "status": "clean",
+            "findings": 0
+          },
+          "file_verification": {
+            "status": "complete",
+            "files": 10,
+            "bytes": 151936,
+            "manifest_sha256": "3a1c2df3293966fd940037ae86cc4696b32d82617b9d5bb243fabdff52d36d41",
+            "content_evidence": {
+              "checked_files": 10,
+              "matches": [
+                {
+                  "name": "00DEVICE.COM",
+                  "bytes": 7424,
+                  "sha256": "220e510424c23f7f2af1376dd86f16afe43768a77bfe0eb6125c7bfa493bc96b",
+                  "qualified_source_count": 2,
+                  "reference_sources": [
+                    "22disk-jon1/jonossys",
+                    "sdsystems-sbc300-cpm3/cpm30-1"
+                  ]
+                }
+              ],
+              "matched_files": 1,
+              "matched_bytes": 7424,
+              "positive_evidence_only": true,
+              "historical_identity_confirmed": false
+            }
+          },
+          "content_evidence": {
+            "checked_files": 10,
+            "matches": [
+              {
+                "name": "00DEVICE.COM",
+                "bytes": 7424,
+                "sha256": "220e510424c23f7f2af1376dd86f16afe43768a77bfe0eb6125c7bfa493bc96b",
+                "qualified_source_count": 2,
+                "reference_sources": [
+                  "22disk-jon1/jonossys",
+                  "sdsystems-sbc300-cpm3/cpm30-1"
+                ]
+              }
+            ],
+            "matched_files": 1,
+            "matched_bytes": 7424,
+            "positive_evidence_only": true,
+            "historical_identity_confirmed": false
+          }
+        },
+        "raw_layout": null
+      },
+      "coverage": {
+        "unreliable_recorded_sectors": 0,
+        "all_file_directory_and_boot_sectors_healthy": true
+      },
+      "independent_checks": [
+        "Stock cpmtools 2.23 extraction with uppercase-only staging of directory names; original file payloads unchanged",
+        "Separate allocation/skew/final-byte reconstruction",
+        "Original-sector health coverage for directory, files and reserved bytes"
+      ],
+      "boot_execution_tested": false,
+      "stock_staging_normalized_name_bytes": 0
+    }
+  ],
+  "gui": [
+    {
+      "name": "pn8510",
+      "returncode": 0
+    },
+    {
+      "name": "nano-z80",
+      "returncode": 0
+    },
+    {
+      "name": "CPM3_5",
+      "returncode": 0
+    },
+    {
+      "name": "CPM3_4",
+      "returncode": 0
+    },
+    {
+      "name": "CPM3_1",
+      "returncode": 0
+    },
+    {
+      "name": "CPM3_3",
+      "returncode": 0
+    },
+    {
+      "name": "CPM3_2",
+      "returncode": 0
+    }
+  ],
+  "tests": [
+    "recognition_variations_check: 2 passed",
+    "extent_evidence_check: 5 passed",
+    "dpb_probe_check: 13 passed",
+    "near_match_check: 5 passed"
+  ],
+  "master_entries": 371,
+  "master_source": "Source metadata and provisional logical addressing distinctions retained in diskdefs-master"
+}

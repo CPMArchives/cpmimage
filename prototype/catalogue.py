@@ -209,4 +209,7 @@ def import_definition(text):
 
     record = {'schema_version': 1, 'record_id': str(uuid4()), 'identifier': identifier,
               'definition': fields, 'import_source': {'diskdefs_text': ''.join(lines[begin:end])}}
+    comments=[line.lstrip()[1:].strip() for line in lines[begin+1:end]
+              if line.lstrip().startswith(('#',';'))]
+    if comments:record['comments']=comments
     return DefinitionImport(record, tuple(diagnostics))

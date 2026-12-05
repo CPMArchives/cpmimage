@@ -1,0 +1,569 @@
+{
+  "schema_version": 1,
+  "policy": "Exact file hashes independently qualified in at least two format folders. Positive evidence only; absence does not reject a candidate or establish historical identity.",
+  "signatures": [
+    {
+      "name": "ASM.COM",
+      "bytes": 8192,
+      "sha256": "1ee7db36b127de3182d70b897a568f5dafd461cbd21ef25c48900d8a7b7c011b",
+      "qualified_sources": [
+        "kpii/kprossdd",
+        "kpiv/k4836768",
+        "kpiv/k483fdsd",
+        "ncr-dmv-cpm80/dm5-cpm"
+      ]
+    },
+    {
+      "name": "ASM.COM",
+      "bytes": 8192,
+      "sha256": "ef403388a04f18d735984fe497f9fa5dbb48f114b52dab323e33e82073133c2c",
+      "qualified_sources": [
+        "22disk-ccs5/altair1",
+        "22disk-com9/sb80-dr",
+        "22disk-ibx2/mbc3000",
+        "22disk-mon1/monroe",
+        "22disk-mon1/monroe88",
+        "22disk-sie2/molec-s9",
+        "alpha/8800cpm",
+        "cdc-110/cd110sys",
+        "dec_pro/decrbw86",
+        "dec_pro/decrbw96",
+        "dec_pro/drcpm86",
+        "ibm-3740/a8-2cpm2",
+        "impactech-pt20/imp-pt20",
+        "magic-cpm224/magic-s",
+        "multitech-mic540/mic504_1",
+        "sanyo-mbc1000/smbc1100",
+        "sanyo-mbc1200/smbc1200",
+        "wavemate-bullet-ssdd/wmbcpm22",
+        "zorba-dsdd/zrbacpm2"
+      ]
+    },
+    {
+      "name": "ASM86.CMD",
+      "bytes": 26240,
+      "sha256": "81d433825956d150b6a6bca1b3e2284dde5f81f66c78ad57c942a8920473541c",
+      "qualified_sources": [
+        "22disk-com9/cpm861pa",
+        "dec_pro/decrbw86",
+        "dec_pro/decrbw96",
+        "dec_pro/drcpm86"
+      ]
+    },
+    {
+      "name": "BIOS.ASM",
+      "bytes": 12288,
+      "sha256": "8fd60b71623382492ec06e5fd3c7a6ecc00eeb304589780822b9029acffc926d",
+      "qualified_sources": [
+        "22disk-ibx2/mbc3000",
+        "heassdd8/dim1010",
+        "impactech-pt20/imp-pt20",
+        "magic-cpm224/magic-s"
+      ]
+    },
+    {
+      "name": "CBAS2.COM",
+      "bytes": 21248,
+      "sha256": "734124be6647bf5cc0ac7934fef2fc11631de270dd083926abdcc383468ca149",
+      "qualified_sources": [
+        "magic-cpm224/magic-b",
+        "zorba-dsdd/zrbacpm2"
+      ]
+    },
+    {
+      "name": "CCP.COM",
+      "bytes": 3200,
+      "sha256": "76597c6bb97971fa4dfbb6cfcaef40f17e7e73f79a2ee42cfada96b674e41638",
+      "qualified_sources": [
+        "22disk-jon1/jonossys",
+        "22disk-jon1/jonoswp",
+        "sdsystems-sbc300-cpm3/cpm30-1"
+      ]
+    },
+    {
+      "name": "CRUN2.COM",
+      "bytes": 17920,
+      "sha256": "4a4ff10c8eb3486fa9ea979b14f523dfbf871e83eec5d4b23592b8d13a7c9ad4",
+      "qualified_sources": [
+        "magic-cpm224/magic-b",
+        "zorba-dsdd/zrbacpm2"
+      ]
+    },
+    {
+      "name": "DCOP.COM",
+      "bytes": 2432,
+      "sha256": "51322d214e7b9cc7ede4aa057eef61edbcd7af27cc1d1a20bb326a24b723416c",
+      "qualified_sources": [
+        "22disk-ibx2/mbc3000",
+        "sanyo-mbc1000/smbc1100",
+        "sanyo-mbc1200/smbc1200"
+      ]
+    },
+    {
+      "name": "DDT.COM",
+      "bytes": 4864,
+      "sha256": "d79890f0a637aee317a255bdac6b27215b1ad4452a1b6da822828bcba5a49ecf",
+      "qualified_sources": [
+        "22disk-ccs5/altair1",
+        "22disk-com9/sb80-dr",
+        "22disk-hea1/zmag8990",
+        "22disk-ibx2/mbc3000",
+        "22disk-mon1/monroe",
+        "22disk-mon1/monroe88",
+        "22disk-sie2/molec-s9",
+        "alpha/8800cpm",
+        "cdc-110/cd110sys",
+        "dec_pro/decrbw86",
+        "dec_pro/decrbw96",
+        "dec_pro/drcpm86",
+        "heassdd8/dim1010",
+        "ibm-3740/a8-2cpm2",
+        "impactech-pt20/imp-pt20",
+        "kpii/kprossdd",
+        "kpiv/k4836768",
+        "kpiv/k483fdsd",
+        "magic-cpm224/magic-s",
+        "multitech-mic540/mic504_1",
+        "ncr-dmv-cpm80/dm5-cpm",
+        "sanyo-mbc1000/smbc1100",
+        "sanyo-mbc1200/smbc1200",
+        "wavemate-bullet-ssdd/wmbcpm22",
+        "zorba-dsdd/zrbacpm2"
+      ]
+    },
+    {
+      "name": "DDT86.CMD",
+      "bytes": 13952,
+      "sha256": "e7074a29b98b37349b6e20617682bd5d402ccae641fc1974ff6610f6f35b0e36",
+      "qualified_sources": [
+        "22disk-com9/cpm861pa",
+        "dec_pro/decrbw86",
+        "dec_pro/decrbw96",
+        "dec_pro/drcpm86"
+      ]
+    },
+    {
+      "name": "DDUMP.COM",
+      "bytes": 2176,
+      "sha256": "f058303e31f72b7dd7b269bf6d2c0ce28c58fc3da3bc637559fd8b155e15153d",
+      "qualified_sources": [
+        "22disk-ibx2/mbc3000",
+        "sanyo-mbc1000/smbc1100",
+        "sanyo-mbc1200/smbc1200"
+      ]
+    },
+    {
+      "name": "DEBLOCK.ASM",
+      "bytes": 10240,
+      "sha256": "944a49f754008af7fdad4f0def4245710e0d97671ab3d99d8d07b524d6386d4c",
+      "qualified_sources": [
+        "22disk-ibx2/mbc3000",
+        "alpha/8800cpm",
+        "impactech-pt20/imp-pt20"
+      ]
+    },
+    {
+      "name": "DEVICE.COM",
+      "bytes": 7424,
+      "sha256": "220e510424c23f7f2af1376dd86f16afe43768a77bfe0eb6125c7bfa493bc96b",
+      "qualified_sources": [
+        "22disk-jon1/jonossys",
+        "sdsystems-sbc300-cpm3/cpm30-1"
+      ]
+    },
+    {
+      "name": "DISKDEF.LIB",
+      "bytes": 6272,
+      "sha256": "46450108b144f17d37847e3a1b93c04cecdf89b29651e436a76ad1ec93f61e15",
+      "qualified_sources": [
+        "22disk-com9/sb80-dr",
+        "22disk-mon1/monroe",
+        "22disk-mon1/monroe88",
+        "ibm-3740/a8-2cpm2"
+      ]
+    },
+    {
+      "name": "DUMP.ASM",
+      "bytes": 4224,
+      "sha256": "0ed417f983049ddc351823ed33bed6477d523331254960db21778fe035bb8495",
+      "qualified_sources": [
+        "22disk-mon1/monroe",
+        "22disk-mon1/monroe88",
+        "22disk-sie2/molec-s9",
+        "alpha/8800cpm",
+        "cdc-110/cd110sys",
+        "heassdd8/dim1010",
+        "kpiv/k4836768",
+        "kpiv/k483fdsd",
+        "magic-cpm224/magic-s"
+      ]
+    },
+    {
+      "name": "ED.CMD",
+      "bytes": 9216,
+      "sha256": "b41cc4ad209e9fed33d00fac0d23b3730568e989652d936bd54f7a1978ef16c0",
+      "qualified_sources": [
+        "22disk-com9/cpm861pa",
+        "dec_pro/decrbw86",
+        "dec_pro/decrbw96",
+        "dec_pro/drcpm86"
+      ]
+    },
+    {
+      "name": "ED.COM",
+      "bytes": 6656,
+      "sha256": "0397b96b6d48ba92a0b41cdf974bf8ad31e4d49783f1ff7eed9e701b6a8870db",
+      "qualified_sources": [
+        "22disk-hea1/zmag8990",
+        "22disk-ibx2/mbc3000",
+        "22disk-mon1/monroe",
+        "22disk-mon1/monroe88",
+        "22disk-sie2/molec-s9",
+        "alpha/8800cpm",
+        "cdc-110/cd110sys",
+        "heassdd8/dim1010",
+        "ibm-3740/a8-2cpm2",
+        "impactech-pt20/imp-pt20",
+        "kpii/kprossdd",
+        "kpiv/k4836768",
+        "kpiv/k483fdsd",
+        "magic-cpm224/magic-s",
+        "multitech-mic540/mic504_1",
+        "ncr-dmv-cpm80/dm5-cpm",
+        "sanyo-mbc1000/smbc1100",
+        "sanyo-mbc1200/smbc1200",
+        "wavemate-bullet-ssdd/wmbcpm22",
+        "zorba-dsdd/zrbacpm2"
+      ]
+    },
+    {
+      "name": "FDUMP.COM",
+      "bytes": 3072,
+      "sha256": "e3a36b711ea1a05016a3e8c1416fb0bc38c3c9bcd89d7b60554f3abb8ec52c0f",
+      "qualified_sources": [
+        "22disk-ibx2/mbc3000",
+        "sanyo-mbc1000/smbc1100",
+        "sanyo-mbc1200/smbc1200"
+      ]
+    },
+    {
+      "name": "GENCMD.CMD",
+      "bytes": 5504,
+      "sha256": "91da6821ef3f1b159bb528b894547822be66de0413a62fc1608630dcec7d09ef",
+      "qualified_sources": [
+        "22disk-com9/cpm861pa",
+        "dec_pro/decrbw86",
+        "dec_pro/decrbw96",
+        "dec_pro/drcpm86"
+      ]
+    },
+    {
+      "name": "HELP.CMD",
+      "bytes": 6656,
+      "sha256": "af8452d5a81cacc3779cae77dcc5136bb35721f1f921d21dfad2ad3467e7a0f8",
+      "qualified_sources": [
+        "22disk-com9/cpm861pa",
+        "dec_pro/decrbw86",
+        "dec_pro/decrbw96",
+        "dec_pro/drcpm86"
+      ]
+    },
+    {
+      "name": "HELP.HLP",
+      "bytes": 23424,
+      "sha256": "98e95b2d69d50b76c0f28cec54620bd1b35373601050f2d74958feb223ba4bcc",
+      "qualified_sources": [
+        "22disk-com9/cpm861pa",
+        "dec_pro/decrbw86",
+        "dec_pro/decrbw96",
+        "dec_pro/drcpm86"
+      ]
+    },
+    {
+      "name": "LMCMD.CMD",
+      "bytes": 5120,
+      "sha256": "4c44d17a61272e14014d9a1dead943a070f0378acb1d267721dc59b6ac8c2e19",
+      "qualified_sources": [
+        "22disk-com9/cpm861pa",
+        "dec_pro/decrbw86",
+        "dec_pro/decrbw96",
+        "dec_pro/drcpm86"
+      ]
+    },
+    {
+      "name": "LOAD.COM",
+      "bytes": 1792,
+      "sha256": "c885d061a5dcb3830ab1c29a13e34d3c0560cc3faf569bc55b195c0330a9cbd6",
+      "qualified_sources": [
+        "22disk-com9/sb80-dr",
+        "22disk-hea1/zmag8990",
+        "22disk-ibx2/mbc3000",
+        "22disk-mon1/monroe",
+        "22disk-mon1/monroe88",
+        "22disk-sie2/molec-s9",
+        "alpha/8800cpm",
+        "cdc-110/cd110sys",
+        "dec_pro/decrbw86",
+        "dec_pro/decrbw96",
+        "dec_pro/drcpm86",
+        "heassdd8/dim1010",
+        "ibm-3740/a8-2cpm2",
+        "impactech-pt20/imp-pt20",
+        "kpii/kprossdd",
+        "kpiv/k4836768",
+        "kpiv/k483fdsd",
+        "magic-cpm224/magic-s",
+        "multitech-mic540/mic504_1",
+        "ncr-dmv-cpm80/dm5-cpm",
+        "sanyo-mbc1000/smbc1100",
+        "sanyo-mbc1200/smbc1200",
+        "wavemate-bullet-ssdd/wmbcpm22",
+        "zorba-dsdd/zrbacpm2"
+      ]
+    },
+    {
+      "name": "MERGE.COM",
+      "bytes": 14080,
+      "sha256": "e91e0b5d16160cec39a1bb226fc1800a492cccb7869dea708cb73dfa79ac71fd",
+      "qualified_sources": [
+        "sanyo-mbc1000/smbc1100",
+        "sanyo-mbc1200/smbc1200"
+      ]
+    },
+    {
+      "name": "MOVCPM.COM",
+      "bytes": 9728,
+      "sha256": "b71946b233b94deeaf673a0b78ffef24254511ad9443bd27579646a4d0473fb3",
+      "qualified_sources": [
+        "heassdd8/dim1010",
+        "magic-cpm224/magic-s",
+        "zorba-dsdd/zrbacpm2"
+      ]
+    },
+    {
+      "name": "PIP.COM",
+      "bytes": 7424,
+      "sha256": "168d1f0624c59ce83070dd10e8440cfe85dc62a7c4a6c153824e61ce600dc380",
+      "qualified_sources": [
+        "magic-cpm224/magic-s",
+        "multitech-mic540/mic504_1"
+      ]
+    },
+    {
+      "name": "PIP.COM",
+      "bytes": 7424,
+      "sha256": "7f9e12a92e2bcfd814b5b680a2f7d5c2a2c50c9a5ef94a6891dcaa3527f08ec2",
+      "qualified_sources": [
+        "22disk-ccs5/altair1",
+        "22disk-ibx2/mbc3000",
+        "22disk-mon1/monroe",
+        "22disk-mon1/monroe88",
+        "22disk-sie2/molec-s9",
+        "HP25/100-sys",
+        "HP25/100-visi",
+        "HP25/100-ws",
+        "alpha/8800cpm",
+        "cdc-110/cd110sys",
+        "heassdd8/dim1010",
+        "heassdd8/zobx-ssd",
+        "ibm-3740/a8-2cpm2",
+        "impactech-pt20/imp-pt20",
+        "magic-cpm224/magic-b",
+        "morsddd/momd2r13",
+        "morsddd/momd2r1x",
+        "sanyo-mbc1000/smbc1100",
+        "sanyo-mbc1200/smbc1200",
+        "wavemate-bullet-ssdd/wmbcpm22"
+      ]
+    },
+    {
+      "name": "PIP.COM",
+      "bytes": 7424,
+      "sha256": "f3084c67365b60bb48bb4a2e7f3a5a6067908a48a0c00b5b79b0cc34e2984e66",
+      "qualified_sources": [
+        "22disk-hea1/zmag8990",
+        "kpii/kprossdd",
+        "kpiv/k10fload",
+        "kpiv/k10u-rld",
+        "kpiv/k10urlod",
+        "kpiv/k4836768",
+        "kpiv/k483fdsd"
+      ]
+    },
+    {
+      "name": "SDIR.COM",
+      "bytes": 15488,
+      "sha256": "2af79c61aaf6478be87936f70149cb4d0b0dc038d6e668a585e30db12dfd0cd6",
+      "qualified_sources": [
+        "magic-cpm224/magic-s",
+        "multitech-mic540/mic504_1"
+      ]
+    },
+    {
+      "name": "SORT.COM",
+      "bytes": 20736,
+      "sha256": "9a58175879fba58d295abee9d97533efe6fa02a22c4a933f33d51c6fba95caf9",
+      "qualified_sources": [
+        "22disk-ibx2/mbc3000",
+        "sanyo-mbc1000/smbc1100",
+        "sanyo-mbc1200/smbc1200"
+      ]
+    },
+    {
+      "name": "STAT.CMD",
+      "bytes": 9344,
+      "sha256": "55df679fe5b2ff52b5fba7366f81dc37fa2a11fd6a6bfe1de9afbc02c1b93eb5",
+      "qualified_sources": [
+        "22disk-com9/cpm861pa",
+        "dec_pro/decdstar",
+        "dec_pro/decrbw86",
+        "dec_pro/decrbw96",
+        "dec_pro/decwstar",
+        "dec_pro/drcpm86",
+        "dec_pro/drdatstr",
+        "dec_pro/drwrdstr"
+      ]
+    },
+    {
+      "name": "STAT.COM",
+      "bytes": 5248,
+      "sha256": "614d0b1d66466177e5b2bf585251d53d1e24eda34ada136b4ae178ab5944dc73",
+      "qualified_sources": [
+        "22disk-hea1/zmag8990",
+        "22disk-sie2/molec-s9",
+        "HP25/100-sys",
+        "HP25/100-visi",
+        "HP25/100-ws",
+        "alpha/8800cpm",
+        "cdc-110/cd110sys",
+        "heassdd8/dim1010",
+        "ibm-3740/a8-2cpm2",
+        "kpii/kprossdd",
+        "kpiv/k4836768",
+        "kpiv/k483fdsd",
+        "magic-cpm224/magic-s",
+        "morsddd/momd2r13",
+        "morsddd/momd2r1x",
+        "ncr-dmv-cpm80/dm5-cpm",
+        "wavemate-bullet-ssdd/wmbcpm22",
+        "zorba-dsdd/zrbacpm2"
+      ]
+    },
+    {
+      "name": "STAT.COM",
+      "bytes": 5376,
+      "sha256": "aa865305a69c55bc4387a0bf1a820351e218a4dd539ca433363811b65b23c3c2",
+      "qualified_sources": [
+        "22disk-ibx2/mbc3000",
+        "sanyo-mbc1200/smbc1200"
+      ]
+    },
+    {
+      "name": "SUBMIT.COM",
+      "bytes": 1280,
+      "sha256": "4c3fec22ebca595b03c279eb21b19aa4b2dab139741ed29172ca6fa4c43e7066",
+      "qualified_sources": [
+        "22disk-ccs5/altair1",
+        "22disk-ibx2/mbc3000",
+        "22disk-mon1/monroe",
+        "22disk-mon1/monroe88",
+        "22disk-sie2/molec-s9",
+        "HP25/100-sys",
+        "HP25/100-visi",
+        "HP25/100-ws",
+        "alpha/8800cpm",
+        "heassdd8/dim1010",
+        "ibm-3740/a8-2cpm2",
+        "impactech-pt20/imp-pt20",
+        "magic-cpm224/magic-s",
+        "morsddd/momd2r13",
+        "morsddd/momd2r1x",
+        "multitech-mic540/mic504_1",
+        "sanyo-mbc1000/smbc1100",
+        "sanyo-mbc1200/smbc1200",
+        "wavemate-bullet-ssdd/wmbcpm22"
+      ]
+    },
+    {
+      "name": "SUBMIT.COM",
+      "bytes": 1280,
+      "sha256": "e466b44f7ba5313eabd9b574e647c0fe85e953b0f24aa7214afa494ccea5e618",
+      "qualified_sources": [
+        "kpii/kprossdd",
+        "kpiv/k10fload",
+        "kpiv/k4836768",
+        "kpiv/k483fdsd"
+      ]
+    },
+    {
+      "name": "SYSGEN.COM",
+      "bytes": 1024,
+      "sha256": "7836f71963baab1b5b86063afcbdd5320af5462839ed81aee0d0c23a1e02387a",
+      "qualified_sources": [
+        "kpii/kprossdd",
+        "kpiv/k4836768",
+        "kpiv/k483fdsd"
+      ]
+    },
+    {
+      "name": "VERIFY.COM",
+      "bytes": 1024,
+      "sha256": "1d13c94e360e131e40c76a2b37d626a78e5e8ed289672c51785d8ace618873ba",
+      "qualified_sources": [
+        "22disk-ibx2/mbc3000",
+        "sanyo-mbc1200/smbc1200"
+      ]
+    },
+    {
+      "name": "WSMSGS.OVR",
+      "bytes": 27904,
+      "sha256": "e1792b75e3851e631017b7760c36e457a81627a3723aed341b2e9154a564d63d",
+      "qualified_sources": [
+        "22disk-ccs5/altair1",
+        "HP25/100-ws",
+        "dec_pro/decwstar",
+        "dec_pro/drwrdstr"
+      ]
+    },
+    {
+      "name": "WSOVLY1.OVR",
+      "bytes": 34048,
+      "sha256": "4af3480aa62514e33045b55dacc97051867dc7320f2b4549d4da2a4a74bc6d2a",
+      "qualified_sources": [
+        "22disk-ccs5/altair1",
+        "HP25/100-ws",
+        "dec_pro/decwstar",
+        "dec_pro/drwrdstr"
+      ]
+    },
+    {
+      "name": "XCHG.COM",
+      "bytes": 7424,
+      "sha256": "3eb92ee7cc9bc6b448b2211c85ee655070c970810c59233b2833255413a8a2c6",
+      "qualified_sources": [
+        "22disk-ibx2/mbc3000",
+        "sanyo-mbc1000/smbc1100",
+        "sanyo-mbc1200/smbc1200"
+      ]
+    },
+    {
+      "name": "XREF.COM",
+      "bytes": 7168,
+      "sha256": "236f962248da9a65a6056e2121b922c6012cfcdc41cc8fd6ce0491c234ad8e3b",
+      "qualified_sources": [
+        "magic-cpm224/magic-b",
+        "zorba-dsdd/zrbacpm2"
+      ]
+    },
+    {
+      "name": "XREF.COM",
+      "bytes": 9984,
+      "sha256": "63335c8b070142e3fb9e02bef1d87656c528679441b856a5233a7c1c5ddb7b4d",
+      "qualified_sources": [
+        "22disk-ibx2/mbc3000",
+        "sanyo-mbc1000/smbc1100",
+        "sanyo-mbc1200/smbc1200"
+      ]
+    }
+  ]
+}

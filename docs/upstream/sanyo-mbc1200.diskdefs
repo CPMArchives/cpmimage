@@ -1,0 +1,24 @@
+diskdef sanyo-mbc1200
+# Qualified capture layout; archive attribution is not a universal machine-format claim.
+# Observed mode: MFM, 250 kbps.
+# No machine-specific LibDsk preset is independently verified.
+# LibDsk observed capture: 80 cylinders, 2 heads, 16 sectors/track, 256 bytes/sector.
+# Recorded sector IDs: 1..16.
+# Tested logical track order: SIDES_ALT (alternating); sector slots use ascending recorded IDs.
+# Filesystem skew is applied separately; these comments do not reorder image bytes.
+# Source SHA-256: fb301ea2d6c6696937460da1011b29c769cde1fb2a1bdb1a9742740248b9f246
+# Recorded CP/M DPB byte offsets in the ascending physical-track view: 6102.
+# Parameter bytes constrain allocation and extent packing; sector translation is checked separately.
+# DPH pointers link the recorded DPB to XLT bytes; corroborated sector skew: 3.
+# Filesystem search uses a complete recorded region; all original records are retained.
+# Open as a read-only interpretation; a candidate does not repair or discard original records.
+ seclen 256
+ tracks 160
+ sectrk 16
+ blocksize 4096
+ maxdir 128
+ boottrk 4
+ logicalextents 4
+ os 2.2
+ skew 3
+end

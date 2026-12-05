@@ -1,0 +1,14 @@
+test_bundled_and_reduced_catalogues (catalogue_check.CatalogueCheck.test_bundled_and_reduced_catalogues) ... ok
+test_candidate_ranking_uses_directory_evidence (catalogue_check.CatalogueCheck.test_candidate_ranking_uses_directory_evidence) ... ok
+test_explicit_choice_has_precedence (catalogue_check.CatalogueCheck.test_explicit_choice_has_precedence) ... ok
+test_fdf_is_discovered_and_bound_to_content (catalogue_check.CatalogueCheck.test_fdf_is_discovered_and_bound_to_content) ... ok
+test_no_catalogue_match_produces_reviewable_dsk_drafts (catalogue_check.CatalogueCheck.test_no_catalogue_match_produces_reviewable_dsk_drafts) ... ok
+test_raw_without_known_geometry_does_not_guess (catalogue_check.CatalogueCheck.test_raw_without_known_geometry_does_not_guess) ... ok
+test_save_as_publishes_standalone_sidecar (catalogue_check.CatalogueCheck.test_save_as_publishes_standalone_sidecar) ... ok
+test_short_raw_prefers_closer_populated_geometry (catalogue_check.CatalogueCheck.test_short_raw_prefers_closer_populated_geometry) ... ok
+test_saved_containers (__main__.ContainerSaveCheck.test_saved_containers) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 39.735s
+
+OK

@@ -1,0 +1,80 @@
+{
+  "format": "mordsdd",
+  "sources": [
+    {
+      "container": "td0",
+      "source_sha256": "2626daf0862a343c4458de65f56919c990bc9c46a256808b61c971c58ac2b0ee",
+      "files": 36,
+      "source_unchanged": true
+    },
+    {
+      "container": "imd",
+      "source_sha256": "59e866497d53c9a93941d4183390201ac533e786eeaab41957d2e3762d0df928",
+      "files": 36,
+      "source_unchanged": true
+    },
+    {
+      "container": "raw",
+      "source_sha256": "9872496663ca961c2276b8edeb24cc2a3e77b6cac79debf72834fce6068bcd55",
+      "files": 36,
+      "source_unchanged": true
+    }
+  ],
+  "file_sha256": {
+    "00ASM.COM": "ef403388a04f18d735984fe497f9fa5dbb48f114b52dab323e33e82073133c2c",
+    "00AUTO.COM": "4795fe6f6f9735056460242047f4584621a4702e0e7d3a84a4847198ac975166",
+    "00BACKUP.COM": "668c8c407cdc535f9f9d57f2c144d683e7854f738c7e9156a2bc6f5b45a89204",
+    "00CBIOS.MAC": "5ee62d7e6f6ca8dc2422018e8a2eb3161ca114c119b521f7d620154345d48ae9",
+    "00CBOOT.MAC": "eacf5333812bb5102681ab1e730539a9a2ffc0dcea705b3492f26d4ae5f223bf",
+    "00CPMENU.PIL": "c7870b8e70da092db95c2dc4ec4cc80aaa9ff923f321ef66c54436270b03ea19",
+    "00DDT.COM": "d79890f0a637aee317a255bdac6b27215b1ad4452a1b6da822828bcba5a49ecf",
+    "00DUMP.ASM": "0ed417f983049ddc351823ed33bed6477d523331254960db21778fe035bb8495",
+    "00DUMP.COM": "9a99911c0fe0aaec22fdec61b1b2b03dd012ea12d20cc17f21c6f6d9c5399fe3",
+    "00ED.COM": "0397b96b6d48ba92a0b41cdf974bf8ad31e4d49783f1ff7eed9e701b6a8870db",
+    "00FORMAT.COM": "170b41f9d94ac6ca26c018f2d0e255e8ed71f935da881f038505591ddd09fefc",
+    "00IBM.COM": "7911ccdf3a1337424c27ad957bd227a1e9445e425b75a08f1918fbcba6a0ebf8",
+    "00INIT.001": "012be235640c36df66d763740531c617011e5331543a9f32826ea5ae36713f90",
+    "00INIT.002": "a03b12a1def81557b9211dcd0e33fff2f6087daae061022e3bc110aa6da047b0",
+    "00INIT.003": "248bd3ed794c4bb5f4a5452c893994a1d2bf22854940df984d0a0c18a9d368db",
+    "00INIT.COM": "dd54125a6b533c579774d02b8144ff1f7bd64a0a641f582b2135741f8129c223",
+    "00INIT.PIL": "42010aa14d50a3dd95d8d04436835c4befe007eecf48208a89b712dcd7ec9801",
+    "00INITPIL": "42010aa14d50a3dd95d8d04436835c4befe007eecf48208a89b712dcd7ec9801",
+    "00LOAD.COM": "c885d061a5dcb3830ab1c29a13e34d3c0560cc3faf569bc55b195c0330a9cbd6",
+    "00MDWORK.PIL": "d4cfebb2af4a97903870883e1b291185af32d7d0ae6173bf134a8170789d3293",
+    "00MICRO.PIL": "322d7eea4bbb75b6f0db285deaf6765029401ef27e542458d8d2431229116516",
+    "00MORROW.COM": "3c3d3ee111af095bd2a7c7b9720f46c0cbb5a8ceb4aab5038a4e8165c25fa68f",
+    "00MOVCPM.COM": "b60018611fb544c5f669042a972928f668def9efc086261f8968c4c2bc564998",
+    "00OSB.COM": "34e925b2cb53b3872e17b520ad681d0ee35245bd8e532579c475c27364352bdb",
+    "00PAUSE.COM": "0aaf5e5f8924f553f7bfd5f8e7825463b1bfbac3a3f0b010ca062a1b1340ccac",
+    "00PILOT.COM": "c8284a86c60d0fad9801a7ddea34c794b04a64fa3d77216a9178694a8b257907",
+    "00PIP.COM": "7f9e12a92e2bcfd814b5b680a2f7d5c2a2c50c9a5ef94a6891dcaa3527f08ec2",
+    "00RETURN.COM": "4ba8c2c16f7f3c8c8b239ba18778dea5fa02c46fb9ca5850f32958a7f06db096",
+    "00SETUP.COM": "635f716cda2ba8c15998122c888bacf124baa6648b05f5fd2baeb52ed057c510",
+    "00STAT.COM": "614d0b1d66466177e5b2bf585251d53d1e24eda34ada136b4ae178ab5944dc73",
+    "00SUBMIT.COM": "4c3fec22ebca595b03c279eb21b19aa4b2dab139741ed29172ca6fa4c43e7066",
+    "00SYSGEN.COM": "4429760be4532be7d8d05fbd4c136f4c3f7c84cf2a3a7cfc6217232888193a3f",
+    "00TERMINAL.DAT": "708f7a9d16ff4bb58304d5fa248ccc43cdb150e7eb2c29ea525e16a33afca96f",
+    "00TUTORIAL.PIL": "c7d34b6fad847a41150890f8fe34b88163dcafbb2fea1fda9115cda327a35346",
+    "00XER.COM": "71272772c303472d87cb262db2ac318d52de47e3f4c0288055f40940d6025652",
+    "00XSUB.COM": "817a16b595ea6de8df0dd5e808f89a49e85dea546673283d759d01e960598bed"
+  },
+  "independent_oracle": "Unmodified standalone cpmtools extraction from original converted RAW using kpiv",
+  "full_normalized_payload_sha256": "9872496663ca961c2276b8edeb24cc2a3e77b6cac79debf72834fce6068bcd55",
+  "all_recorded_payloads_equal_across_td0_imd_raw": true,
+  "boot_area": {
+    "bytes": 10240,
+    "sha256": "132491c5ca3db057f776825cf50fac5d03693421f57a23e520a3dc3ed2829fb4",
+    "physical_tracks": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "all_bytes_present": true,
+    "boot_execution_tested": false
+  }
+}

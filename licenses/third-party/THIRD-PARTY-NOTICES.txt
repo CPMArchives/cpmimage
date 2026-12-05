@@ -52,3 +52,10 @@ Operating-system components (Apple frameworks, Windows system DLLs, or the
 Linux glibc/graphics stack) are prerequisites supplied by the operating system,
 not relicensed or copied into the app by this notice. See README for the tested
 platform baseline. This review package is not a signed/notarized public release.
+
+Old-advanced Teledisk 1.x LZW reference/format parameters — MIT License.
+Copyright (c) 2023 Daniel Gordon (retrocompressor). Workbench's bounded Python
+expander is in prototype/td0_legacy.py. See retrocompressor-LICENSE.txt for the
+reference source blob identifiers and complete permission/warranty notice.
+The original compressed archive is preserved; expansion is temporary and the
+native reader still validates all track and sector checksums.

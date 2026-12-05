@@ -1,0 +1,22 @@
+diskdef impactech-pt20
+# Qualified capture layout; archive attribution is not a universal machine-format claim.
+# Observed mode: MFM, 250 kbps.
+# No machine-specific LibDsk preset is independently verified.
+# diskdefs tracks/sectors describe CP/M logical tracks, which can span physical heads.
+# Tested logical track order: SIDES_ALT (alternating); sector slots use ascending recorded IDs.
+# Filesystem skew is applied separately; these comments do not reorder image bytes.
+# Source SHA-256: d49e41bfe8bb92dbeed1637e3e6a5e3c89f968bdce962458f5a032a954b441a2
+# Recorded CP/M DPB byte offsets in the ascending physical-track view: 6818,6891,6964,7037,23330,23403,23476,23549.
+# Parameter bytes constrain allocation and extent packing; sector translation remains a tested hypothesis.
+# Filesystem search uses a complete recorded region; all original records are retained.
+# Open as a read-only interpretation; a candidate does not repair or discard original records.
+ seclen 1024
+ tracks 40
+ sectrk 10
+ blocksize 2048
+ maxdir 128
+ boottrk 1
+ logicalextents 2
+ os 2.2
+ skew 0
+end

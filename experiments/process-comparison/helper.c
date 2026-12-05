@@ -9,6 +9,10 @@
 #include <string.h>
 #include <time.h>
 #include <sys/stat.h>
+#if defined(CPMIMAGE_READ_ONLY) && !defined(CPMIMAGE_READ_ONLY_NAMES)
+/* Directory diagnostics must use the same literal-name policy as lookup. */
+#define CPMIMAGE_READ_ONLY_NAMES
+#endif
 #include "cpmfs.h"
 #include "cpmdir.h"
 const char cmd[]="cpmimage_helper";
@@ -263,6 +267,9 @@ extern dsk_err_t cpmimage_tele_scan(DSK_PDRIVER, FILE *);
 extern dsk_err_t cpmimage_tele_open_checked(DSK_PDRIVER *, const char *);
 extern dsk_err_t cpmimage_tele_inspect(DSK_PDRIVER, FILE *);
 
+extern int cpmimage_tele_legacy_eof(void);
+extern dsk_err_t cpmimage_tele_apply_imd_modes(DSK_PDRIVER, DSK_PDRIVER);
+
 /* Whole-image LDBS copy: do not probe a guessed uniform sector geometry. */
 static int teledisk_convert(const char *source, const char *destination)
 {
@@ -272,10 +279,11 @@ static int teledisk_convert(const char *source, const char *destination)
   dsk_err_t error = cpmimage_tele_open_checked(&input, source);
   if (!error) error = dsk_creat(&output, destination, "imd", NULL);
   if (!error) error = dsk_copy(NULL, input, output);
+  if (!error) error = cpmimage_tele_apply_imd_modes(input, output);
   if (output) { dsk_err_t closed = dsk_close(&output); if (!error) error = closed; }
   if (input) { dsk_err_t closed = dsk_close(&input); if (!error) error = closed; }
   if (error) { remove(destination); return fail("teledisk", dsk_strerror(error)); }
-  puts("{\"v\":1,\"ok\":true}");
+  printf("{\"v\":1,\"ok\":true,\"archive_terminator_missing\":%s}\n", cpmimage_tele_legacy_eof() ? "true" : "false");
   return 0;
 }
 
@@ -298,7 +306,7 @@ static int teledisk_records(const char *source, const char *destination, int ins
     if (out) remove(destination);
     return fail("teledisk", dsk_strerror(error));
   }
-  puts("{\"v\":1,\"ok\":true}");
+  printf("{\"v\":1,\"ok\":true,\"archive_terminator_missing\":%s}\n", cpmimage_tele_legacy_eof() ? "true" : "false");
   return 0;
 }
 #endif
@@ -574,11 +582,15 @@ static int filesystem_check(const char *path, const char *format)
     extent->key[0] = status;
     extent->group = EXTENT(entry->extnol, entry->extnoh) / sb.extents;
     extent->slot = slot;
+    /* Extension-only files are representable by cpmtools (for example .LIB).
+       Require all eight stem bytes to be spaces; ordinary leading spaces remain invalid. */
+    int extensionOnly = ISFILECHAR(0, entry->ext[0] & 0x7f);
+    for (int i = 0; i < 8; ++i) if ((entry->name[i] & 0x7f) != ' ') extensionOnly = 0;
     for (int i = 0; i < 11; ++i)
     {
       const unsigned char value = (i < 8 ? entry->name[i] : entry->ext[i-8]) & 0x7f;
       extent->key[i+1] = (unsigned char)toupper(value);
-      if (!ISFILECHAR(i != 0, value))
+      if (!ISFILECHAR(i != 0 || extensionOnly, value))
         check_field(&total, "invalid_name_character", slot, value, "Valid CP/M filename character");
     }
     const unsigned char low = entry->extnol, high = entry->extnoh;
@@ -700,6 +712,24 @@ int main(int argc,char **argv) {
   {
     Device_close(&sb.dev);
     return fail(boo && !strncmp(boo,"Missing ",8) ? "image_truncated" : "image_incompatible",boo);
+  }
+  /* Never merge two distinct recorded spellings during case-insensitive lookup. */
+  for (int a=0; a<sb.maxdir; ++a) {
+    const struct PhysDirectoryEntry *left=&sb.dir[a];
+    if ((unsigned char)left->status>(sb.type&CPMFS_HI_USER ? 31 : 15)) continue;
+    int lowercase=0;
+    for (int k=0;k<11;++k) {int v=(k<8?left->name[k]:left->ext[k-8])&127;if(v>='a'&&v<='z')lowercase=1;}
+    if (!lowercase) continue;
+    for (int b=0;b<sb.maxdir;++b) {
+      const struct PhysDirectoryEntry *right=&sb.dir[b];
+      if (a==b || left->status!=right->status) continue;
+      int same=1,exact=1;
+      for (int k=0;k<11;++k) {
+        int l=(k<8?left->name[k]:left->ext[k-8])&127,r=(k<8?right->name[k]:right->ext[k-8])&127;
+        if (toupper(l)!=toupper(r))same=0;if(l!=r)exact=0;
+      }
+      if(same&&!exact) {cpmUmount(&sb);return fail("ambiguous_filename","Distinct recorded filenames collide when case is ignored");}
+    }
   }
   if (structures) return filesystem_structure(&sb, argv[5], start, limit, block);
   if(editing) return edit(&sb,&root,op,argv[5],argv[6]);

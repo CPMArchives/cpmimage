@@ -1,0 +1,7 @@
+test_opening_and_investigation_agree_without_writes (__main__.MilestoneBrokerCheck) ... ok
+test_both_heads_and_all_reference_files (__main__.MilestoneCheck) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 15.512s
+
+OK

@@ -1,0 +1,7 @@
+# Bondwell 14 side-major fixture
+
+External capture: `bondw14.imd`, SHA-256 recorded in `qualification.json`. This is the locally supplied TD02IMD conversion of the historical Maslin Bondwell capture, not a bundled redistributable test image. It records 40 cylinders, two heads, mode 4 (MFM, 300 kbps), 18 sectors of 256 bytes per track and IDs 0–17 in scan interleave.
+
+The checked filesystem interpretation is all of head 0 followed by all of head 1, with ascending sector IDs and the pinned `bw14` filesystem definition applying skew once. Independent IMDU output is generated separately for each head, then concatenated in that declared order; its hash and all 23 file hashes are recorded. Standalone cpmtools extraction from that independent RAW is compared to Workbench. Direct cpmtools IMD reading is not used as an oracle here because its default flattening order need not represent the tested interpretation.
+
+Run `prototype/tests/bondwell_side_order_check.py` with `CPMWB_BONDWELL_IMD`, `CPMIMAGE_ROOT`, `CPMIMAGE_HELPER`, `CPMWB_IMDU`, `CPMWB_CPMLS` and `CPMWB_CPMCP`. The test copies only the IMD into private temporary storage and asserts no mapping file exists there. It verifies general side-order inference, original-source sector offsets, all file hashes, unedited Save As, Discard, Save/reopen, retained capture structure and independently extracted saved files. Originals and the user's separately installed 2.3.1 mapping workaround are not modified by these tests. See [general detection qualification](../v2.4-side-order/README.md).

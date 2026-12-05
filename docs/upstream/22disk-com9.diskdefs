@@ -1,0 +1,57 @@
+diskdef 22disk-com9
+# Workbench verification update 2026-12-05: file and boot-byte readability
+# qualified in TD0/IMD/RAW for cpm861pa, sb80-dr.
+# Earlier provisional comments describe the catalogue conversion stage.
+# Machine names remain catalogue attributions; compatible disks may have other origins.
+# -----------------
+# --------
+# 22disk-com9 | Compupro (Viasyn) 8/16 - DSDD 8" - 1024 x 8
+# Index 107; source offset 0xBEE8; source ID COM9
+# Physical: 77 cylinders; 2 sides; 8 sectors/track; 1024 bytes/sector; MFM,HIGH; ORDER SIDES
+# DPB: BSH=4 BLM=15 EXM=0 DSM=599 DRM=255 AL0=240 AL1=0
+# Boot: boottrk=4; 22Disk physical formatting interleave SKEW=unspecified
+# SIDE1: {"head": 0, "sectors": [1, 4, 7, 2, 5, 8, 3, 6]}
+# SIDE2: {"head": 1, "sectors": [1, 4, 7, 2, 5, 8, 3, 6]}
+# LibDsk: no verified built-in mapping
+# os 2.2 is a compatibility assumption; catalogue does not encode a definitive OS version.
+# Machines: Compupro (Viasyn) 8/16
+# Sources: 22Disk 1.44 (converted catalogue)
+# Verification: Not yet tested against historical images.
+# Aliases: 22disk-dav2, 22disk-mor5
+# Machines: Davidge DSB 4/6; Morrow 8 (1024 bytes/sector)
+# Sources: 22Disk 1.44 (converted catalogue); associations provisional until image verified.
+# Alternate source record: 22disk-dav2
+# 22disk-dav2 | Davidge DSB 4/6 - DSDD 8" - 1024 x 8
+# Index 125; source offset 0xC714; source ID DAV2
+# SEE COM9 (resolved; metadata inherited)
+# Physical: 77 cylinders; 2 sides; 8 sectors/track; 1024 bytes/sector; MFM,HIGH; ORDER SIDES
+# DPB: BSH=4 BLM=15 EXM=0 DSM=599 DRM=255 AL0=240 AL1=0
+# Boot: boottrk=4; 22Disk physical formatting interleave SKEW=unspecified
+# SIDE1: {"head": 0, "sectors": [1, 4, 7, 2, 5, 8, 3, 6]}
+# SIDE2: {"head": 1, "sectors": [1, 4, 7, 2, 5, 8, 3, 6]}
+# LibDsk: no verified built-in mapping
+# os 2.2 is a compatibility assumption; catalogue does not encode a definitive OS version.
+# Alternate source record: 22disk-mor5
+# 22disk-mor5 | Morrow 8 (1024 bytes/sector) - DSDD 8" - 1024 x 8
+# Index 264; source offset 0xF93B; source ID MOR5
+# SEE COM9 (resolved; metadata inherited)
+# Physical: 77 cylinders; 2 sides; 8 sectors/track; 1024 bytes/sector; MFM,HIGH; ORDER SIDES
+# DPB: BSH=4 BLM=15 EXM=0 DSM=599 DRM=255 AL0=240 AL1=0
+# Boot: boottrk=4; 22Disk physical formatting interleave SKEW=unspecified
+# SIDE1: {"head": 0, "sectors": [1, 4, 7, 2, 5, 8, 3, 6]}
+# SIDE2: {"head": 1, "sectors": [1, 4, 7, 2, 5, 8, 3, 6]}
+# LibDsk: no verified built-in mapping
+# os 2.2 is a compatibility assumption; catalogue does not encode a definitive OS version.
+# --------
+
+  seclen 1024
+  tracks 154
+  sectrk 8
+  blocksize 2048
+  maxdir 256
+  dirblks 4
+  boottrk 4
+  skewtab 0,3,6,1,4,7,2,5
+  logicalextents 1
+  os 2.2
+end

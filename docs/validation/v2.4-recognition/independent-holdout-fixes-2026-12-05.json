@@ -1,0 +1,1373 @@
+{
+  "date": "2026-12-05",
+  "scope": "General logical-record DPB discovery from unlinked RAW plus private read-only opening of fully checked generated layouts",
+  "before": "9 catalogue matches and 3 generated but editor-gated layouts; Brother WP-1 not found",
+  "after": "All four targeted images generate directly openable read-only layouts; nine prior catalogue matches unchanged by this search/open change",
+  "bundled_diskdefs_changed": false,
+  "filename_or_image_hash_recognition_rules_added": false,
+  "verified_files": 71,
+  "proofs": [
+    {
+      "name": "cpmish/brotherwp1.img",
+      "format": "dpb-1932240ffbbd",
+      "files": 9,
+      "effective_definition": "diskdef dpb-1932240ffbbd\n# Catalogue geometry is a filesystem hypothesis; physical geometry is not established from RAW length.\n# Source SHA-256: 89f338e372660e3a77cc8138711785f637a9fff3d0cbbf3427edfb0f70d13727\n# RAW addressing uses 128-byte CP/M records; physical sector size, cylinders and heads remain unknown.\n# Recorded CP/M DPB byte offsets in the ascending physical-track view: 1608.\n# Parameter bytes constrain allocation and extent packing; sector translation is checked separately.\n seclen 128\n tracks 39\n sectrk 24\n blocksize 1024\n maxdir 32\n boottrk 3\n logicalextents 1\n os 2.2\n skew 0\nend\n",
+      "effective_geometry": {
+        "v": 1,
+        "ok": true,
+        "sector_size": 128,
+        "tracks": 39,
+        "sectors_per_track": 24,
+        "offset": 0,
+        "block_size": 1024,
+        "directory_entries": 32,
+        "directory_blocks": 1,
+        "boot_sectors": 72,
+        "extent_factor": 1,
+        "skew": 0,
+        "os_flags": 1,
+        "libdsk_format": "",
+        "cpm_plus": false,
+        "skew_table": []
+      },
+      "sources": [
+        {
+          "container": "raw",
+          "sha256": "89f338e372660e3a77cc8138711785f637a9fff3d0cbbf3427edfb0f70d13727",
+          "source_unchanged": true,
+          "read_only_view": {
+            "kind": "generated_reading_layout",
+            "physical_geometry_confirmed": false
+          }
+        }
+      ],
+      "file_hashes": {
+        "00-README.TXT": {
+          "bytes": 3700,
+          "sha256": "14289744c0373487389543e57b012d4d23cce15fa75a468f536b02f08a6d0c48"
+        },
+        "00DUMP.COM": {
+          "bytes": 1509,
+          "sha256": "a70a2a06fac7fc5421bc868c793291768df78c417a313751141f754ee8441f24"
+        },
+        "00STAT.COM": {
+          "bytes": 7096,
+          "sha256": "c57f91be957a18eb94caf2bb589c3baf729601abf8ef5b27677a7ac8b1851d17"
+        },
+        "00ASM.COM": {
+          "bytes": 10712,
+          "sha256": "27bc907005f05728a12d4a237404fa968d9332b9334b8e9089e404fdd14de68d"
+        },
+        "00COPY.COM": {
+          "bytes": 5778,
+          "sha256": "708fd66cf390ecea747fe1b96b173472adf50fecd918de29879b6bc9f3c4047d"
+        },
+        "00SUBMIT.COM": {
+          "bytes": 2512,
+          "sha256": "257d029740968a9206792aed3e835dd1313ae553f6a30c22bd9819d69970e3eb"
+        },
+        "00BBCBASIC.COM": {
+          "bytes": 15616,
+          "sha256": "8f65a0a83d2231384b5a7f79035c2b97d748d238a924a116a84214c004cbe8f6"
+        },
+        "00CAMEL80.COM": {
+          "bytes": 5604,
+          "sha256": "f78a1e1e42b2e8762c1ef0a74f6a12d2fc91345689aada2b4018af6531ddb0ac"
+        },
+        "00QE.COM": {
+          "bytes": 10328,
+          "sha256": "6f483796eee04fef6a1fe9e8b3cb7ef75482cdec28e4ce4c7ea6337b49c6a0cb"
+        }
+      },
+      "boot": {
+        "complete": true,
+        "bytes": 9216,
+        "sha256": "998af2ac3691905fcad92a82adc5d418ee804fec270d806797cc1ce6f0137bea",
+        "exported_in_containers": [
+          "td0",
+          "imd",
+          "raw"
+        ]
+      },
+      "gui_file": "00BBCBASIC.COM",
+      "gui_sha256": "8f65a0a83d2231384b5a7f79035c2b97d748d238a924a116a84214c004cbe8f6",
+      "gui_bytes": 15616,
+      "source": "/tmp/workbench-independent-tests/downloads/cpmish/brotherwp1.img",
+      "candidate_evidence": {
+        "id": "dpb-1932240ffbbd",
+        "definition": "diskdef dpb-1932240ffbbd\n# Catalogue geometry is a filesystem hypothesis; physical geometry is not established from RAW length.\n# Source SHA-256: 89f338e372660e3a77cc8138711785f637a9fff3d0cbbf3427edfb0f70d13727\n# RAW addressing uses 128-byte CP/M records; physical sector size, cylinders and heads remain unknown.\n# Recorded CP/M DPB byte offsets in the ascending physical-track view: 1608.\n# Parameter bytes constrain allocation and extent packing; sector translation is checked separately.\n seclen 128\n tracks 39\n sectrk 24\n blocksize 1024\n maxdir 32\n boottrk 3\n logicalextents 1\n os 2.2\n skew 0\nend\n",
+        "based_on": [
+          "recorded CP/M parameter table"
+        ],
+        "table": {
+          "id": "dpb-5fa045e42819",
+          "body": " seclen 128\n tracks 39\n sectrk 24\n blocksize 1024\n maxdir 32\n boottrk 3\n logicalextents 1\n os 2.2\n",
+          "offsets": [
+            1608
+          ],
+          "parameters": {
+            "logical_records_per_track": 24,
+            "block_size": 1024,
+            "directory_entries": 32,
+            "max_block": 107,
+            "extent_mask": 0,
+            "directory_allocation": 32768,
+            "checksum_entries": 8,
+            "reserved_tracks": 3
+          },
+          "grouping": 1,
+          "physical_tracks": 39,
+          "addressing": "logical_128_byte_records",
+          "translation_evidence": []
+        },
+        "table_observations": [
+          {
+            "id": "dpb-5fa045e42819",
+            "body": " seclen 128\n tracks 39\n sectrk 24\n blocksize 1024\n maxdir 32\n boottrk 3\n logicalextents 1\n os 2.2\n",
+            "offsets": [
+              1608
+            ],
+            "parameters": {
+              "logical_records_per_track": 24,
+              "block_size": 1024,
+              "directory_entries": 32,
+              "max_block": 107,
+              "extent_mask": 0,
+              "directory_allocation": 32768,
+              "checksum_entries": 8,
+              "reserved_tracks": 3
+            },
+            "grouping": 1,
+            "physical_tracks": 39,
+            "addressing": "logical_128_byte_records",
+            "translation_evidence": []
+          }
+        ],
+        "skew": 0,
+        "change": {
+          "field": "recorded_dpb",
+          "before": null,
+          "after": {
+            "logical_records_per_track": 24,
+            "block_size": 1024,
+            "directory_entries": 32,
+            "max_block": 107,
+            "extent_mask": 0,
+            "directory_allocation": 32768,
+            "checksum_entries": 8,
+            "reserved_tracks": 3
+          }
+        },
+        "nominal_definition": "diskdef dpb-1932240ffbbd\n seclen 128\n tracks 39\n sectrk 24\n blocksize 1024\n maxdir 32\n boottrk 3\n logicalextents 1\n os 2.2\n skew 0\nend\n",
+        "definition_sha256": "4b4b27b2e43bf96c028d22a70cedd8527e638eb67f9637c9baa8086960d8ff35",
+        "geometry": {
+          "v": 1,
+          "ok": true,
+          "sector_size": 128,
+          "tracks": 39,
+          "sectors_per_track": 24,
+          "offset": 0,
+          "block_size": 1024,
+          "directory_entries": 32,
+          "directory_blocks": 1,
+          "boot_sectors": 72,
+          "extent_factor": 1,
+          "skew": 0,
+          "os_flags": 1,
+          "libdsk_format": "",
+          "cpm_plus": false,
+          "skew_table": []
+        },
+        "evaluation": {
+          "layout": {
+            "kind": "raw_extent",
+            "observed": {
+              "bytes": 119808
+            },
+            "expected": {
+              "bytes": 119808
+            },
+            "status": "passed",
+            "missing_bytes": 0
+          },
+          "directory": {
+            "status": "passed",
+            "entries": 9
+          },
+          "evidence": "Exact RAW extent and readable directory",
+          "rank": [
+            0,
+            0,
+            0
+          ],
+          "consistency": {
+            "status": "clean",
+            "findings": 0
+          },
+          "file_verification": {
+            "status": "complete",
+            "files": 9,
+            "bytes": 62855,
+            "manifest_sha256": "9c72d6f20fc388e8ecf69b2f9c5f51bf58650a5be8221da4da3c000d879eacb9",
+            "content_evidence": {
+              "checked_files": 9,
+              "matches": [],
+              "matched_files": 0,
+              "matched_bytes": 0,
+              "positive_evidence_only": true,
+              "historical_identity_confirmed": false
+            }
+          },
+          "content_evidence": {
+            "checked_files": 9,
+            "matches": [],
+            "matched_files": 0,
+            "matched_bytes": 0,
+            "positive_evidence_only": true,
+            "historical_identity_confirmed": false
+          }
+        },
+        "files": 9,
+        "origin": "near_match",
+        "status": "hypothesis",
+        "raw_layout": null,
+        "mapping": null,
+        "evidence": "Recorded CP/M parameter table \u00b7 tested skew 0 \u00b7 9 files fully read; structural checks passed",
+        "support": "strongly_supported",
+        "reading_hypothesis": "36c535c8-d6ca-469a-8128-cc3f6e64cbe9"
+      },
+      "coverage": {
+        "unreliable_recorded_sectors": 0,
+        "all_file_directory_and_boot_sectors_healthy": true
+      },
+      "independent_checks": [
+        "Stock cpmtools 2.23 extraction with uppercase-only staging of directory names; original file payloads unchanged",
+        "Separate allocation/skew/final-byte reconstruction",
+        "Original-sector health coverage for directory, files and reserved bytes"
+      ],
+      "boot_execution_tested": false,
+      "stock_staging_normalized_name_bytes": 0
+    },
+    {
+      "name": "sebhc/HOS8917A.IMD",
+      "format": "dpb-74ba76e39a60",
+      "files": 30,
+      "effective_definition": "diskdef dpb-74ba76e39a60\n# LibDsk observed capture: 40 cylinders, 1 heads, 5 sectors/track, 1024 bytes/sector.\n# Recorded sector IDs: 1..5.\n# Tested logical track order: SIDES_ALT (alternating); sector slots use ascending recorded IDs.\n# Filesystem skew is applied separately; these comments do not reorder image bytes.\n# Source SHA-256: 94d0e3b11f2d40021b18bad075e417be19cc35803f1f48b422c7039e55236847\n# Recorded CP/M DPB byte offsets in the ascending physical-track view: 13.\n# Parameter bytes constrain allocation and extent packing; sector translation is checked separately.\n# Filesystem search uses a complete recorded region; all original records are retained.\n# Open as a read-only interpretation; a candidate does not repair or discard original records.\n seclen 1024\n tracks 40\n sectrk 5\n blocksize 1024\n maxdir 128\n boottrk 2\n logicalextents 1\n os 2.2\n skew 0\nend\n",
+      "effective_geometry": {
+        "v": 1,
+        "ok": true,
+        "sector_size": 1024,
+        "tracks": 40,
+        "sectors_per_track": 5,
+        "offset": 0,
+        "block_size": 1024,
+        "directory_entries": 128,
+        "directory_blocks": 4,
+        "boot_sectors": 10,
+        "extent_factor": 1,
+        "skew": 0,
+        "os_flags": 1,
+        "libdsk_format": "",
+        "cpm_plus": false,
+        "skew_table": []
+      },
+      "sources": [
+        {
+          "container": "imd",
+          "sha256": "94d0e3b11f2d40021b18bad075e417be19cc35803f1f48b422c7039e55236847",
+          "source_unchanged": true,
+          "read_only_view": {
+            "kind": "generated_reading_layout",
+            "physical_geometry_confirmed": false
+          }
+        }
+      ],
+      "file_hashes": {
+        "00ASM.COM": {
+          "bytes": 8192,
+          "sha256": "ef403388a04f18d735984fe497f9fa5dbb48f114b52dab323e33e82073133c2c"
+        },
+        "00BIOS.SYS": {
+          "bytes": 8320,
+          "sha256": "4f568827ad5b01d0d566e671cd0a49744d2953173773a7b1bee9bccf7882846c"
+        },
+        "00CLS.COM": {
+          "bytes": 128,
+          "sha256": "96210f9b0650f47a37cec6bd1f858b4dfde9b938f7d9f9e0f1c839efd062b2d8"
+        },
+        "00CONFIG80.COM": {
+          "bytes": 2048,
+          "sha256": "03ce0ad87cc25b8571d8a69a1f9c9225cb6b0ac42cf037da208fa3e6d4d2e811"
+        },
+        "00CONFIGUR.COM": {
+          "bytes": 14208,
+          "sha256": "c8f871846b78c44a644258e37852dcc340e23a87e4cb000226057dc4eb7cfb75"
+        },
+        "00COPY.COM": {
+          "bytes": 896,
+          "sha256": "87839161910d54ca80c6a21e6937eb4541be3a5aaa8be72202ba76a69704524c"
+        },
+        "00DD.COM": {
+          "bytes": 1536,
+          "sha256": "f692d9a9ed92c90783c9737365a2627e48d39ececae2f4942ec1f92d76efb328"
+        },
+        "00DDT.COM": {
+          "bytes": 4864,
+          "sha256": "d79890f0a637aee317a255bdac6b27215b1ad4452a1b6da822828bcba5a49ecf"
+        },
+        "00DIR.COM": {
+          "bytes": 1664,
+          "sha256": "8d03bdf978922a8ece52049c5b179dc7b9e88a3e5bfb643266015870b766b3b9"
+        },
+        "00DUP37.COM": {
+          "bytes": 3584,
+          "sha256": "8ebf3c55c3342016d41f4a75a9a1799feb078efc85574f2f44b2ca0b83947c89"
+        },
+        "00DUP37.DOC": {
+          "bytes": 4608,
+          "sha256": "a20039aeaf76ecf1e1ca8cfc6df96f029d2096071838cc8b327cbe4a41de36a3"
+        },
+        "00ERRORS.COM": {
+          "bytes": 384,
+          "sha256": "7400e7079dbfb3b81bbc1c893bc5c77379a060962140e5904ebe65057ea19b07"
+        },
+        "00EX.COM": {
+          "bytes": 2560,
+          "sha256": "4febc1bc32a3a66b4c28cfc31956a5b22236e6195ec0070b9be36c3be2f88060"
+        },
+        "00FBAD.COM": {
+          "bytes": 3840,
+          "sha256": "043a5cb4588d893fc78f9529c43e629753421fe3f1b615e4178fe59b68400bac"
+        },
+        "00FORMAT.COM": {
+          "bytes": 5632,
+          "sha256": "efc812111e4b0e1d5a6f60c23be969c4e851d4077210157da61e932e1cd014c5"
+        },
+        "00IDENT.SYS": {
+          "bytes": 128,
+          "sha256": "23703e0353af4e1474d384100741169f29bc236192df05bbb5fd06aac2e74bb9"
+        },
+        "00LOAD.COM": {
+          "bytes": 1792,
+          "sha256": "c885d061a5dcb3830ab1c29a13e34d3c0560cc3faf569bc55b195c0330a9cbd6"
+        },
+        "00ID.COM": {
+          "bytes": 640,
+          "sha256": "5ab2056f4315af73d85b71220fef08d75a56a427183e78285bf3806f11c5a15a"
+        },
+        "00MOVCPM37.COM": {
+          "bytes": 13056,
+          "sha256": "9d839ff12148174bbfc6adf9b865a43a62aa57bfabe5de82cf920f1b1e79411b"
+        },
+        "00PDIR.COM": {
+          "bytes": 1536,
+          "sha256": "37b8cf87f4aaf24b95274da657848008164cd067c28f67d463d8f66506ad4781"
+        },
+        "00PIP.COM": {
+          "bytes": 7424,
+          "sha256": "7f9e12a92e2bcfd814b5b680a2f7d5c2a2c50c9a5ef94a6891dcaa3527f08ec2"
+        },
+        "00R-O.COM": {
+          "bytes": 640,
+          "sha256": "c91366da80bec75be8318f54854465591e4e901beb94ab8a9cfebb0094c400f5"
+        },
+        "00R-W.COM": {
+          "bytes": 640,
+          "sha256": "df65f987cc571393ccc2d74999d3b55467bdb299720199dd53697a3bd57a03fe"
+        },
+        "00RENAME.COM": {
+          "bytes": 640,
+          "sha256": "6edf5ab3de3cf254dda9dc57597f96351ff0a1911ab81ab1130f34db755551cb"
+        },
+        "00STAT.COM": {
+          "bytes": 5248,
+          "sha256": "614d0b1d66466177e5b2bf585251d53d1e24eda34ada136b4ae178ab5944dc73"
+        },
+        "00SWEEP.COM": {
+          "bytes": 7424,
+          "sha256": "573479f53e76bd56d4b90de316813f6a946ea7c79c8f65a5ac4b741c914c73ba"
+        },
+        "00SYSGEN.COM": {
+          "bytes": 1792,
+          "sha256": "b467e66a83cfbbddd9630ae57775f6fe41946a0cd8b222b0747a4f77a11321f1"
+        },
+        "00TYPEL.COM": {
+          "bytes": 3584,
+          "sha256": "ded33bb2e596c9c89ecbdc6a524415ea6e7357679dd1cb0bf856b1dc647dcc37"
+        },
+        "00XERA.COM": {
+          "bytes": 896,
+          "sha256": "f3c00820c129fee2a2965de81ddbdadeff7b69120de21d8943265a5ca4754ee5"
+        },
+        "00LABEL": {
+          "bytes": 128,
+          "sha256": "b02b8d0e1863deb9bf57b7b012b261ee29e5362a778621dda08f77ddcf3f5882"
+        }
+      },
+      "boot": {
+        "complete": true,
+        "bytes": 10240,
+        "sha256": "f667d6546fd4bfc6d8e35737407dbaf04790b850517ad94941c13174bbc57749",
+        "exported_in_containers": [
+          "td0",
+          "imd",
+          "raw"
+        ]
+      },
+      "gui_file": "00CONFIGUR.COM",
+      "gui_sha256": "c8f871846b78c44a644258e37852dcc340e23a87e4cb000226057dc4eb7cfb75",
+      "gui_bytes": 14208,
+      "source": "/tmp/workbench-independent-tests/images/sebhc/CPM_2_2_0X_Distribution_SS/HOS8917A.IMD",
+      "candidate_evidence": {
+        "id": "dpb-74ba76e39a60",
+        "definition": "diskdef dpb-74ba76e39a60\n# LibDsk observed capture: 40 cylinders, 1 heads, 5 sectors/track, 1024 bytes/sector.\n# Recorded sector IDs: 1..5.\n# Tested logical track order: SIDES_ALT (alternating); sector slots use ascending recorded IDs.\n# Filesystem skew is applied separately; these comments do not reorder image bytes.\n# Source SHA-256: 94d0e3b11f2d40021b18bad075e417be19cc35803f1f48b422c7039e55236847\n# Recorded CP/M DPB byte offsets in the ascending physical-track view: 13.\n# Parameter bytes constrain allocation and extent packing; sector translation is checked separately.\n# Filesystem search uses a complete recorded region; all original records are retained.\n# Open as a read-only interpretation; a candidate does not repair or discard original records.\n seclen 1024\n tracks 40\n sectrk 5\n blocksize 1024\n maxdir 128\n boottrk 2\n logicalextents 1\n os 2.2\n skew 0\nend\n",
+        "based_on": [
+          "recorded CP/M parameter table"
+        ],
+        "table": {
+          "id": "dpb-f732a1e46656",
+          "body": " seclen 1024\n tracks 40\n sectrk 5\n blocksize 1024\n maxdir 128\n boottrk 2\n logicalextents 1\n os 2.2\n",
+          "offsets": [
+            13
+          ],
+          "parameters": {
+            "logical_records_per_track": 40,
+            "block_size": 1024,
+            "directory_entries": 128,
+            "max_block": 189,
+            "extent_mask": 0,
+            "directory_allocation": 61440,
+            "checksum_entries": 32,
+            "reserved_tracks": 2
+          },
+          "grouping": 1,
+          "physical_tracks": 40,
+          "translation_evidence": []
+        },
+        "table_observations": [
+          {
+            "id": "dpb-f732a1e46656",
+            "body": " seclen 1024\n tracks 40\n sectrk 5\n blocksize 1024\n maxdir 128\n boottrk 2\n logicalextents 1\n os 2.2\n",
+            "offsets": [
+              13
+            ],
+            "parameters": {
+              "logical_records_per_track": 40,
+              "block_size": 1024,
+              "directory_entries": 128,
+              "max_block": 189,
+              "extent_mask": 0,
+              "directory_allocation": 61440,
+              "checksum_entries": 32,
+              "reserved_tracks": 2
+            },
+            "grouping": 1,
+            "physical_tracks": 40,
+            "translation_evidence": []
+          }
+        ],
+        "skew": 0,
+        "change": {
+          "field": "recorded_dpb",
+          "before": null,
+          "after": {
+            "logical_records_per_track": 40,
+            "block_size": 1024,
+            "directory_entries": 128,
+            "max_block": 189,
+            "extent_mask": 0,
+            "directory_allocation": 61440,
+            "checksum_entries": 32,
+            "reserved_tracks": 2
+          }
+        },
+        "nominal_definition": "diskdef dpb-74ba76e39a60\n seclen 1024\n tracks 40\n sectrk 5\n blocksize 1024\n maxdir 128\n boottrk 2\n logicalextents 1\n os 2.2\n skew 0\nend\n",
+        "definition_sha256": "d02bf39ade2300039438eda2b10f4c360b9c68c3bfd57291f7e8940db4eada08",
+        "geometry": {
+          "v": 1,
+          "ok": true,
+          "sector_size": 1024,
+          "tracks": 40,
+          "sectors_per_track": 5,
+          "offset": 0,
+          "block_size": 1024,
+          "directory_entries": 128,
+          "directory_blocks": 4,
+          "boot_sectors": 10,
+          "extent_factor": 1,
+          "skew": 0,
+          "os_flags": 1,
+          "libdsk_format": "",
+          "cpm_plus": false,
+          "skew_table": []
+        },
+        "evaluation": {
+          "layout": {
+            "kind": "read_only_filesystem_view",
+            "observed": {
+              "bytes": 204800
+            },
+            "expected": {
+              "bytes": 204800
+            },
+            "status": "passed",
+            "missing_bytes": 0,
+            "source_view": {
+              "kind": "recorded_parameter_region",
+              "order": "alternating",
+              "logical_track_grouping": 1,
+              "excluded_tracks": [],
+              "retained_source_bytes": 204800,
+              "address_convention": "Recorded addresses match every physical track; all sector payloads are present."
+            }
+          },
+          "directory": {
+            "status": "passed",
+            "entries": 30
+          },
+          "evidence": "Read-only filesystem view \u00b7 30 files fully read \u00b7 original capture unchanged",
+          "rank": [
+            0,
+            0,
+            0
+          ],
+          "consistency": {
+            "status": "clean",
+            "findings": 0
+          },
+          "file_verification": {
+            "status": "complete",
+            "files": 30,
+            "bytes": 108032,
+            "manifest_sha256": "050213b62b7f96e93210092ef3ae7c3832b85f3b0282fd26af5790dfcf39d112",
+            "content_evidence": {
+              "checked_files": 30,
+              "matches": [
+                {
+                  "name": "00ASM.COM",
+                  "bytes": 8192,
+                  "sha256": "ef403388a04f18d735984fe497f9fa5dbb48f114b52dab323e33e82073133c2c",
+                  "qualified_source_count": 19,
+                  "reference_sources": [
+                    "22disk-ccs5/altair1",
+                    "22disk-com9/sb80-dr"
+                  ]
+                },
+                {
+                  "name": "00DDT.COM",
+                  "bytes": 4864,
+                  "sha256": "d79890f0a637aee317a255bdac6b27215b1ad4452a1b6da822828bcba5a49ecf",
+                  "qualified_source_count": 25,
+                  "reference_sources": [
+                    "22disk-ccs5/altair1",
+                    "22disk-com9/sb80-dr"
+                  ]
+                },
+                {
+                  "name": "00LOAD.COM",
+                  "bytes": 1792,
+                  "sha256": "c885d061a5dcb3830ab1c29a13e34d3c0560cc3faf569bc55b195c0330a9cbd6",
+                  "qualified_source_count": 24,
+                  "reference_sources": [
+                    "22disk-com9/sb80-dr",
+                    "22disk-hea1/zmag8990"
+                  ]
+                }
+              ],
+              "matched_files": 5,
+              "matched_bytes": 27520,
+              "positive_evidence_only": true,
+              "historical_identity_confirmed": false
+            }
+          },
+          "effective_definition": "diskdef dpb-74ba76e39a60\n seclen 1024\n tracks 40\n sectrk 5\n blocksize 1024\n maxdir 128\n boottrk 2\n logicalextents 1\n os 2.2\n skew 0\nend\n",
+          "effective_geometry": {
+            "v": 1,
+            "ok": true,
+            "sector_size": 1024,
+            "tracks": 40,
+            "sectors_per_track": 5,
+            "offset": 0,
+            "block_size": 1024,
+            "directory_entries": 128,
+            "directory_blocks": 4,
+            "boot_sectors": 10,
+            "extent_factor": 1,
+            "skew": 0,
+            "os_flags": 1,
+            "libdsk_format": "",
+            "cpm_plus": false,
+            "skew_table": []
+          },
+          "content_evidence": {
+            "checked_files": 30,
+            "matches": [
+              {
+                "name": "00ASM.COM",
+                "bytes": 8192,
+                "sha256": "ef403388a04f18d735984fe497f9fa5dbb48f114b52dab323e33e82073133c2c",
+                "qualified_source_count": 19,
+                "reference_sources": [
+                  "22disk-ccs5/altair1",
+                  "22disk-com9/sb80-dr"
+                ]
+              },
+              {
+                "name": "00DDT.COM",
+                "bytes": 4864,
+                "sha256": "d79890f0a637aee317a255bdac6b27215b1ad4452a1b6da822828bcba5a49ecf",
+                "qualified_source_count": 25,
+                "reference_sources": [
+                  "22disk-ccs5/altair1",
+                  "22disk-com9/sb80-dr"
+                ]
+              },
+              {
+                "name": "00LOAD.COM",
+                "bytes": 1792,
+                "sha256": "c885d061a5dcb3830ab1c29a13e34d3c0560cc3faf569bc55b195c0330a9cbd6",
+                "qualified_source_count": 24,
+                "reference_sources": [
+                  "22disk-com9/sb80-dr",
+                  "22disk-hea1/zmag8990"
+                ]
+              }
+            ],
+            "matched_files": 5,
+            "matched_bytes": 27520,
+            "positive_evidence_only": true,
+            "historical_identity_confirmed": false
+          }
+        },
+        "files": 30,
+        "origin": "near_match",
+        "status": "hypothesis",
+        "raw_layout": null,
+        "mapping": null,
+        "evidence": "Recorded CP/M parameter table \u00b7 tested skew 0 \u00b7 30 files fully read; structural checks passed \u00b7 5 known file-content matches",
+        "support": "ambiguous",
+        "reading_hypothesis": "aa8dce2e-7596-4b31-a056-0a2297e6f8e2"
+      },
+      "coverage": {
+        "unreliable_recorded_sectors": 0,
+        "all_file_directory_and_boot_sectors_healthy": true
+      },
+      "independent_checks": [
+        "Stock cpmtools 2.23 extraction with uppercase-only staging of directory names; original file payloads unchanged",
+        "Separate allocation/skew/final-byte reconstruction",
+        "Original-sector health coverage for directory, files and reserved bytes"
+      ],
+      "boot_execution_tested": false,
+      "stock_staging_normalized_name_bytes": 0
+    },
+    {
+      "name": "sebhc/HOS8917B.IMD",
+      "format": "dpb-74ba76e39a60",
+      "files": 27,
+      "effective_definition": "diskdef dpb-74ba76e39a60\n# LibDsk observed capture: 40 cylinders, 1 heads, 5 sectors/track, 1024 bytes/sector.\n# Recorded sector IDs: 1..5.\n# Tested logical track order: SIDES_ALT (alternating); sector slots use ascending recorded IDs.\n# Filesystem skew is applied separately; these comments do not reorder image bytes.\n# Source SHA-256: 71de74d6a45e4fc5a490a52f7fabe549c2201ee532fdb247a5bd0dc81d50be0f\n# Recorded CP/M DPB byte offsets in the ascending physical-track view: 13.\n# Parameter bytes constrain allocation and extent packing; sector translation is checked separately.\n# Filesystem search uses a complete recorded region; all original records are retained.\n# Open as a read-only interpretation; a candidate does not repair or discard original records.\n seclen 1024\n tracks 40\n sectrk 5\n blocksize 1024\n maxdir 128\n boottrk 2\n logicalextents 1\n os 2.2\n skew 0\nend\n",
+      "effective_geometry": {
+        "v": 1,
+        "ok": true,
+        "sector_size": 1024,
+        "tracks": 40,
+        "sectors_per_track": 5,
+        "offset": 0,
+        "block_size": 1024,
+        "directory_entries": 128,
+        "directory_blocks": 4,
+        "boot_sectors": 10,
+        "extent_factor": 1,
+        "skew": 0,
+        "os_flags": 1,
+        "libdsk_format": "",
+        "cpm_plus": false,
+        "skew_table": []
+      },
+      "sources": [
+        {
+          "container": "imd",
+          "sha256": "71de74d6a45e4fc5a490a52f7fabe549c2201ee532fdb247a5bd0dc81d50be0f",
+          "source_unchanged": true,
+          "read_only_view": {
+            "kind": "generated_reading_layout",
+            "physical_geometry_confirmed": false
+          }
+        }
+      ],
+      "file_hashes": {
+        "00BIOS.SYS": {
+          "bytes": 5760,
+          "sha256": "d75b187c543707b6e49f47e5eb6312d976457cd03d24363819e24b243312facb"
+        },
+        "00ASM.COM": {
+          "bytes": 8192,
+          "sha256": "ef403388a04f18d735984fe497f9fa5dbb48f114b52dab323e33e82073133c2c"
+        },
+        "00ASSIGN.COM": {
+          "bytes": 2048,
+          "sha256": "2b13a49503f17547f15c845434a291951ef045f41297dae49b76a93247f971e3"
+        },
+        "00CONFIGUR.COM": {
+          "bytes": 13440,
+          "sha256": "f781e03ae8f447fbc5301fbf99b5932263b5a9648d9b090d6e76ad53467dc7df"
+        },
+        "00DDT.COM": {
+          "bytes": 4864,
+          "sha256": "d79890f0a637aee317a255bdac6b27215b1ad4452a1b6da822828bcba5a49ecf"
+        },
+        "00DUP.COM": {
+          "bytes": 4352,
+          "sha256": "dbfb44fc9580d602194289c8968c5e2636930002b78f4b2550c985ec7f900985"
+        },
+        "00ED.COM": {
+          "bytes": 6656,
+          "sha256": "0397b96b6d48ba92a0b41cdf974bf8ad31e4d49783f1ff7eed9e701b6a8870db"
+        },
+        "00FORMAT.COM": {
+          "bytes": 5760,
+          "sha256": "282ab90d98174d5467da21664bfd7f6f2e3eff0cdc7796b2a5d8397632d7a40b"
+        },
+        "00LOAD.COM": {
+          "bytes": 1792,
+          "sha256": "c885d061a5dcb3830ab1c29a13e34d3c0560cc3faf569bc55b195c0330a9cbd6"
+        },
+        "00MOVCPM17.COM": {
+          "bytes": 10752,
+          "sha256": "3706eb87a84e3c7ea3d49742ed3679614aae32f90688c9db0574dae47218d038"
+        },
+        "00PIP.COM": {
+          "bytes": 7424,
+          "sha256": "7f9e12a92e2bcfd814b5b680a2f7d5c2a2c50c9a5ef94a6891dcaa3527f08ec2"
+        },
+        "00STAT.COM": {
+          "bytes": 5248,
+          "sha256": "614d0b1d66466177e5b2bf585251d53d1e24eda34ada136b4ae178ab5944dc73"
+        },
+        "00SUBMIT.COM": {
+          "bytes": 1280,
+          "sha256": "a5486ba959103511df07c8148ecb6d95d9136ae71455ec61ffd994a80752ea0c"
+        },
+        "00SYSGEN.COM": {
+          "bytes": 1792,
+          "sha256": "9033ff8c979e6767f14d15ee16522d890ac1de53912d91114bf9d7eed15f6a8b"
+        },
+        "00XSUB.COM": {
+          "bytes": 768,
+          "sha256": "817a16b595ea6de8df0dd5e808f89a49e85dea546673283d759d01e960598bed"
+        },
+        "00LABEL": {
+          "bytes": 256,
+          "sha256": "957b23e220fa3c3784af54293c558152c6d461a3314b3474c9ab8cbab22eaf5e"
+        },
+        "00COPY.COM": {
+          "bytes": 896,
+          "sha256": "87839161910d54ca80c6a21e6937eb4541be3a5aaa8be72202ba76a69704524c"
+        },
+        "00MAKEID.COM": {
+          "bytes": 640,
+          "sha256": "5ab2056f4315af73d85b71220fef08d75a56a427183e78285bf3806f11c5a15a"
+        },
+        "00MOVCPM37.COM": {
+          "bytes": 10752,
+          "sha256": "17c6993f63067a70c7231935ff5fc7d83ef402da577e57e68db6201172ee3cfb"
+        },
+        "00R-O.COM": {
+          "bytes": 640,
+          "sha256": "c91366da80bec75be8318f54854465591e4e901beb94ab8a9cfebb0094c400f5"
+        },
+        "00R-W.COM": {
+          "bytes": 640,
+          "sha256": "df65f987cc571393ccc2d74999d3b55467bdb299720199dd53697a3bd57a03fe"
+        },
+        "00SD.COM": {
+          "bytes": 2048,
+          "sha256": "b5c9ceecc22373ae50f2da67fb76ccc6d492dd36ffc3975d9e6ae3856b8e1292"
+        },
+        "00SWEEP.COM": {
+          "bytes": 7424,
+          "sha256": "573479f53e76bd56d4b90de316813f6a946ea7c79c8f65a5ac4b741c914c73ba"
+        },
+        "00XERA.COM": {
+          "bytes": 896,
+          "sha256": "f3c00820c129fee2a2965de81ddbdadeff7b69120de21d8943265a5ca4754ee5"
+        },
+        "00CLS.COM": {
+          "bytes": 128,
+          "sha256": "96210f9b0650f47a37cec6bd1f858b4dfde9b938f7d9f9e0f1c839efd062b2d8"
+        },
+        "00DD.COM": {
+          "bytes": 1536,
+          "sha256": "f692d9a9ed92c90783c9737365a2627e48d39ececae2f4942ec1f92d76efb328"
+        },
+        "00FINDBAD.COM": {
+          "bytes": 2304,
+          "sha256": "e87976a0cd57be5165d65ae897bc36eb9358658255613cf04c961bb25627b9c5"
+        }
+      },
+      "boot": {
+        "complete": true,
+        "bytes": 10240,
+        "sha256": "eb4c153a9a673464d07c8a51721ae11d0085f65c23e4a74c9622b892f928e7fe",
+        "exported_in_containers": [
+          "td0",
+          "imd",
+          "raw"
+        ]
+      },
+      "gui_file": "00CONFIGUR.COM",
+      "gui_sha256": "f781e03ae8f447fbc5301fbf99b5932263b5a9648d9b090d6e76ad53467dc7df",
+      "gui_bytes": 13440,
+      "source": "/tmp/workbench-independent-tests/images/sebhc/CPM_2_2_0X_Distribution_SS/HOS8917B.IMD",
+      "candidate_evidence": {
+        "id": "dpb-74ba76e39a60",
+        "definition": "diskdef dpb-74ba76e39a60\n# LibDsk observed capture: 40 cylinders, 1 heads, 5 sectors/track, 1024 bytes/sector.\n# Recorded sector IDs: 1..5.\n# Tested logical track order: SIDES_ALT (alternating); sector slots use ascending recorded IDs.\n# Filesystem skew is applied separately; these comments do not reorder image bytes.\n# Source SHA-256: 71de74d6a45e4fc5a490a52f7fabe549c2201ee532fdb247a5bd0dc81d50be0f\n# Recorded CP/M DPB byte offsets in the ascending physical-track view: 13.\n# Parameter bytes constrain allocation and extent packing; sector translation is checked separately.\n# Filesystem search uses a complete recorded region; all original records are retained.\n# Open as a read-only interpretation; a candidate does not repair or discard original records.\n seclen 1024\n tracks 40\n sectrk 5\n blocksize 1024\n maxdir 128\n boottrk 2\n logicalextents 1\n os 2.2\n skew 0\nend\n",
+        "based_on": [
+          "recorded CP/M parameter table"
+        ],
+        "table": {
+          "id": "dpb-f732a1e46656",
+          "body": " seclen 1024\n tracks 40\n sectrk 5\n blocksize 1024\n maxdir 128\n boottrk 2\n logicalextents 1\n os 2.2\n",
+          "offsets": [
+            13
+          ],
+          "parameters": {
+            "logical_records_per_track": 40,
+            "block_size": 1024,
+            "directory_entries": 128,
+            "max_block": 189,
+            "extent_mask": 0,
+            "directory_allocation": 61440,
+            "checksum_entries": 32,
+            "reserved_tracks": 2
+          },
+          "grouping": 1,
+          "physical_tracks": 40,
+          "translation_evidence": []
+        },
+        "table_observations": [
+          {
+            "id": "dpb-f732a1e46656",
+            "body": " seclen 1024\n tracks 40\n sectrk 5\n blocksize 1024\n maxdir 128\n boottrk 2\n logicalextents 1\n os 2.2\n",
+            "offsets": [
+              13
+            ],
+            "parameters": {
+              "logical_records_per_track": 40,
+              "block_size": 1024,
+              "directory_entries": 128,
+              "max_block": 189,
+              "extent_mask": 0,
+              "directory_allocation": 61440,
+              "checksum_entries": 32,
+              "reserved_tracks": 2
+            },
+            "grouping": 1,
+            "physical_tracks": 40,
+            "translation_evidence": []
+          }
+        ],
+        "skew": 0,
+        "change": {
+          "field": "recorded_dpb",
+          "before": null,
+          "after": {
+            "logical_records_per_track": 40,
+            "block_size": 1024,
+            "directory_entries": 128,
+            "max_block": 189,
+            "extent_mask": 0,
+            "directory_allocation": 61440,
+            "checksum_entries": 32,
+            "reserved_tracks": 2
+          }
+        },
+        "nominal_definition": "diskdef dpb-74ba76e39a60\n seclen 1024\n tracks 40\n sectrk 5\n blocksize 1024\n maxdir 128\n boottrk 2\n logicalextents 1\n os 2.2\n skew 0\nend\n",
+        "definition_sha256": "0cd36caa3dc137e554834637f9695e90ab14123192ff74435a18a9a992304662",
+        "geometry": {
+          "v": 1,
+          "ok": true,
+          "sector_size": 1024,
+          "tracks": 40,
+          "sectors_per_track": 5,
+          "offset": 0,
+          "block_size": 1024,
+          "directory_entries": 128,
+          "directory_blocks": 4,
+          "boot_sectors": 10,
+          "extent_factor": 1,
+          "skew": 0,
+          "os_flags": 1,
+          "libdsk_format": "",
+          "cpm_plus": false,
+          "skew_table": []
+        },
+        "evaluation": {
+          "layout": {
+            "kind": "read_only_filesystem_view",
+            "observed": {
+              "bytes": 204800
+            },
+            "expected": {
+              "bytes": 204800
+            },
+            "status": "passed",
+            "missing_bytes": 0,
+            "source_view": {
+              "kind": "recorded_parameter_region",
+              "order": "alternating",
+              "logical_track_grouping": 1,
+              "excluded_tracks": [],
+              "retained_source_bytes": 204800,
+              "address_convention": "Recorded addresses match every physical track; all sector payloads are present."
+            }
+          },
+          "directory": {
+            "status": "passed",
+            "entries": 27
+          },
+          "evidence": "Read-only filesystem view \u00b7 27 files fully read \u00b7 original capture unchanged",
+          "rank": [
+            0,
+            0,
+            0
+          ],
+          "consistency": {
+            "status": "clean",
+            "findings": 0
+          },
+          "file_verification": {
+            "status": "complete",
+            "files": 27,
+            "bytes": 108288,
+            "manifest_sha256": "766d19347840710812a76a984ff9f9a4a206a3bb1d51b11d2bc465b11e91e19c",
+            "content_evidence": {
+              "checked_files": 27,
+              "matches": [
+                {
+                  "name": "00ASM.COM",
+                  "bytes": 8192,
+                  "sha256": "ef403388a04f18d735984fe497f9fa5dbb48f114b52dab323e33e82073133c2c",
+                  "qualified_source_count": 19,
+                  "reference_sources": [
+                    "22disk-ccs5/altair1",
+                    "22disk-com9/sb80-dr"
+                  ]
+                },
+                {
+                  "name": "00DDT.COM",
+                  "bytes": 4864,
+                  "sha256": "d79890f0a637aee317a255bdac6b27215b1ad4452a1b6da822828bcba5a49ecf",
+                  "qualified_source_count": 25,
+                  "reference_sources": [
+                    "22disk-ccs5/altair1",
+                    "22disk-com9/sb80-dr"
+                  ]
+                },
+                {
+                  "name": "00ED.COM",
+                  "bytes": 6656,
+                  "sha256": "0397b96b6d48ba92a0b41cdf974bf8ad31e4d49783f1ff7eed9e701b6a8870db",
+                  "qualified_source_count": 20,
+                  "reference_sources": [
+                    "22disk-hea1/zmag8990",
+                    "22disk-ibx2/mbc3000"
+                  ]
+                }
+              ],
+              "matched_files": 6,
+              "matched_bytes": 34176,
+              "positive_evidence_only": true,
+              "historical_identity_confirmed": false
+            }
+          },
+          "effective_definition": "diskdef dpb-74ba76e39a60\n seclen 1024\n tracks 40\n sectrk 5\n blocksize 1024\n maxdir 128\n boottrk 2\n logicalextents 1\n os 2.2\n skew 0\nend\n",
+          "effective_geometry": {
+            "v": 1,
+            "ok": true,
+            "sector_size": 1024,
+            "tracks": 40,
+            "sectors_per_track": 5,
+            "offset": 0,
+            "block_size": 1024,
+            "directory_entries": 128,
+            "directory_blocks": 4,
+            "boot_sectors": 10,
+            "extent_factor": 1,
+            "skew": 0,
+            "os_flags": 1,
+            "libdsk_format": "",
+            "cpm_plus": false,
+            "skew_table": []
+          },
+          "content_evidence": {
+            "checked_files": 27,
+            "matches": [
+              {
+                "name": "00ASM.COM",
+                "bytes": 8192,
+                "sha256": "ef403388a04f18d735984fe497f9fa5dbb48f114b52dab323e33e82073133c2c",
+                "qualified_source_count": 19,
+                "reference_sources": [
+                  "22disk-ccs5/altair1",
+                  "22disk-com9/sb80-dr"
+                ]
+              },
+              {
+                "name": "00DDT.COM",
+                "bytes": 4864,
+                "sha256": "d79890f0a637aee317a255bdac6b27215b1ad4452a1b6da822828bcba5a49ecf",
+                "qualified_source_count": 25,
+                "reference_sources": [
+                  "22disk-ccs5/altair1",
+                  "22disk-com9/sb80-dr"
+                ]
+              },
+              {
+                "name": "00ED.COM",
+                "bytes": 6656,
+                "sha256": "0397b96b6d48ba92a0b41cdf974bf8ad31e4d49783f1ff7eed9e701b6a8870db",
+                "qualified_source_count": 20,
+                "reference_sources": [
+                  "22disk-hea1/zmag8990",
+                  "22disk-ibx2/mbc3000"
+                ]
+              }
+            ],
+            "matched_files": 6,
+            "matched_bytes": 34176,
+            "positive_evidence_only": true,
+            "historical_identity_confirmed": false
+          }
+        },
+        "files": 27,
+        "origin": "near_match",
+        "status": "hypothesis",
+        "raw_layout": null,
+        "mapping": null,
+        "evidence": "Recorded CP/M parameter table \u00b7 tested skew 0 \u00b7 27 files fully read; structural checks passed \u00b7 6 known file-content matches",
+        "support": "ambiguous",
+        "reading_hypothesis": "e2e62b1e-df15-4d5d-8923-391893464043"
+      },
+      "coverage": {
+        "unreliable_recorded_sectors": 0,
+        "all_file_directory_and_boot_sectors_healthy": true
+      },
+      "independent_checks": [
+        "Stock cpmtools 2.23 extraction with uppercase-only staging of directory names; original file payloads unchanged",
+        "Separate allocation/skew/final-byte reconstruction",
+        "Original-sector health coverage for directory, files and reserved bytes"
+      ],
+      "boot_execution_tested": false,
+      "stock_staging_normalized_name_bytes": 0
+    },
+    {
+      "name": "sebhc/HOS8917D.IMD",
+      "format": "dpb-74ba76e39a60",
+      "files": 5,
+      "effective_definition": "diskdef dpb-74ba76e39a60\n# LibDsk observed capture: 40 cylinders, 1 heads, 5 sectors/track, 1024 bytes/sector.\n# Recorded sector IDs: 1..5.\n# Tested logical track order: SIDES_ALT (alternating); sector slots use ascending recorded IDs.\n# Filesystem skew is applied separately; these comments do not reorder image bytes.\n# Source SHA-256: d920cea20cea633168d495950a79351b18d513a26ce74a6b21c61b483854bd29\n# Recorded CP/M DPB byte offsets in the ascending physical-track view: 13.\n# Parameter bytes constrain allocation and extent packing; sector translation is checked separately.\n# Filesystem search uses a complete recorded region; all original records are retained.\n# Open as a read-only interpretation; a candidate does not repair or discard original records.\n seclen 1024\n tracks 40\n sectrk 5\n blocksize 1024\n maxdir 128\n boottrk 2\n logicalextents 1\n os 2.2\n skew 0\nend\n",
+      "effective_geometry": {
+        "v": 1,
+        "ok": true,
+        "sector_size": 1024,
+        "tracks": 40,
+        "sectors_per_track": 5,
+        "offset": 0,
+        "block_size": 1024,
+        "directory_entries": 128,
+        "directory_blocks": 4,
+        "boot_sectors": 10,
+        "extent_factor": 1,
+        "skew": 0,
+        "os_flags": 1,
+        "libdsk_format": "",
+        "cpm_plus": false,
+        "skew_table": []
+      },
+      "sources": [
+        {
+          "container": "imd",
+          "sha256": "d920cea20cea633168d495950a79351b18d513a26ce74a6b21c61b483854bd29",
+          "source_unchanged": true,
+          "read_only_view": {
+            "kind": "generated_reading_layout",
+            "physical_geometry_confirmed": false
+          }
+        }
+      ],
+      "file_hashes": {
+        "00BIOS.ASM": {
+          "bytes": 55808,
+          "sha256": "087259a3a2ea0a48bc42cd494052d5958d46407459e7e53454c428d699358b7b"
+        },
+        "00MAKEBIOS.COM": {
+          "bytes": 1920,
+          "sha256": "e201ca2b55833a49c3c2de12af89617cffb67cf54eeb59197347d7db71e1d07c"
+        },
+        "00MAKEBIOS.SUB": {
+          "bytes": 256,
+          "sha256": "0122387df333dbaa9dc6e80c133c90cabd3cbb95f77c69cfc59b13ca73e7eda9"
+        },
+        "00PREL.COM": {
+          "bytes": 1408,
+          "sha256": "302cf2435f540d2463df533c9303ec28759e763b8ee7cd73b1108233262633a4"
+        },
+        "00LABEL": {
+          "bytes": 256,
+          "sha256": "1dd67c1574d23d5bb59116b00338b7ee3b0c4fa96daf50eb9c91eb6b43cf69d9"
+        }
+      },
+      "boot": {
+        "complete": true,
+        "bytes": 10240,
+        "sha256": "44ed1ffec38137dd51d957f07c305e26870e170863dceadf5a78deba4c180032",
+        "exported_in_containers": [
+          "td0",
+          "imd",
+          "raw"
+        ]
+      },
+      "gui_file": "00BIOS.ASM",
+      "gui_sha256": "087259a3a2ea0a48bc42cd494052d5958d46407459e7e53454c428d699358b7b",
+      "gui_bytes": 55808,
+      "source": "/tmp/workbench-independent-tests/images/sebhc/CPM_2_2_0X_Distribution_SS/HOS8917D.IMD",
+      "candidate_evidence": {
+        "id": "dpb-74ba76e39a60",
+        "definition": "diskdef dpb-74ba76e39a60\n# LibDsk observed capture: 40 cylinders, 1 heads, 5 sectors/track, 1024 bytes/sector.\n# Recorded sector IDs: 1..5.\n# Tested logical track order: SIDES_ALT (alternating); sector slots use ascending recorded IDs.\n# Filesystem skew is applied separately; these comments do not reorder image bytes.\n# Source SHA-256: d920cea20cea633168d495950a79351b18d513a26ce74a6b21c61b483854bd29\n# Recorded CP/M DPB byte offsets in the ascending physical-track view: 13.\n# Parameter bytes constrain allocation and extent packing; sector translation is checked separately.\n# Filesystem search uses a complete recorded region; all original records are retained.\n# Open as a read-only interpretation; a candidate does not repair or discard original records.\n seclen 1024\n tracks 40\n sectrk 5\n blocksize 1024\n maxdir 128\n boottrk 2\n logicalextents 1\n os 2.2\n skew 0\nend\n",
+        "based_on": [
+          "recorded CP/M parameter table"
+        ],
+        "table": {
+          "id": "dpb-f732a1e46656",
+          "body": " seclen 1024\n tracks 40\n sectrk 5\n blocksize 1024\n maxdir 128\n boottrk 2\n logicalextents 1\n os 2.2\n",
+          "offsets": [
+            13
+          ],
+          "parameters": {
+            "logical_records_per_track": 40,
+            "block_size": 1024,
+            "directory_entries": 128,
+            "max_block": 189,
+            "extent_mask": 0,
+            "directory_allocation": 61440,
+            "checksum_entries": 32,
+            "reserved_tracks": 2
+          },
+          "grouping": 1,
+          "physical_tracks": 40,
+          "translation_evidence": []
+        },
+        "table_observations": [
+          {
+            "id": "dpb-f732a1e46656",
+            "body": " seclen 1024\n tracks 40\n sectrk 5\n blocksize 1024\n maxdir 128\n boottrk 2\n logicalextents 1\n os 2.2\n",
+            "offsets": [
+              13
+            ],
+            "parameters": {
+              "logical_records_per_track": 40,
+              "block_size": 1024,
+              "directory_entries": 128,
+              "max_block": 189,
+              "extent_mask": 0,
+              "directory_allocation": 61440,
+              "checksum_entries": 32,
+              "reserved_tracks": 2
+            },
+            "grouping": 1,
+            "physical_tracks": 40,
+            "translation_evidence": []
+          }
+        ],
+        "skew": 0,
+        "change": {
+          "field": "recorded_dpb",
+          "before": null,
+          "after": {
+            "logical_records_per_track": 40,
+            "block_size": 1024,
+            "directory_entries": 128,
+            "max_block": 189,
+            "extent_mask": 0,
+            "directory_allocation": 61440,
+            "checksum_entries": 32,
+            "reserved_tracks": 2
+          }
+        },
+        "nominal_definition": "diskdef dpb-74ba76e39a60\n seclen 1024\n tracks 40\n sectrk 5\n blocksize 1024\n maxdir 128\n boottrk 2\n logicalextents 1\n os 2.2\n skew 0\nend\n",
+        "definition_sha256": "da2c7d4f204c4df0ec87edc662b83ae6e22ac539bb9f3670167b1bb5fd57c4ef",
+        "geometry": {
+          "v": 1,
+          "ok": true,
+          "sector_size": 1024,
+          "tracks": 40,
+          "sectors_per_track": 5,
+          "offset": 0,
+          "block_size": 1024,
+          "directory_entries": 128,
+          "directory_blocks": 4,
+          "boot_sectors": 10,
+          "extent_factor": 1,
+          "skew": 0,
+          "os_flags": 1,
+          "libdsk_format": "",
+          "cpm_plus": false,
+          "skew_table": []
+        },
+        "evaluation": {
+          "layout": {
+            "kind": "read_only_filesystem_view",
+            "observed": {
+              "bytes": 204800
+            },
+            "expected": {
+              "bytes": 204800
+            },
+            "status": "passed",
+            "missing_bytes": 0,
+            "source_view": {
+              "kind": "recorded_parameter_region",
+              "order": "alternating",
+              "logical_track_grouping": 1,
+              "excluded_tracks": [],
+              "retained_source_bytes": 204800,
+              "address_convention": "Recorded addresses match every physical track; all sector payloads are present."
+            }
+          },
+          "directory": {
+            "status": "passed",
+            "entries": 5
+          },
+          "evidence": "Read-only filesystem view \u00b7 5 files fully read \u00b7 original capture unchanged",
+          "rank": [
+            0,
+            0,
+            0
+          ],
+          "consistency": {
+            "status": "clean",
+            "findings": 0
+          },
+          "file_verification": {
+            "status": "complete",
+            "files": 5,
+            "bytes": 59648,
+            "manifest_sha256": "9d05103cf7eec7020c8c3c240fb9dbfbf5a8cf943d3f96e7f34f32a27270b83a",
+            "content_evidence": {
+              "checked_files": 5,
+              "matches": [],
+              "matched_files": 0,
+              "matched_bytes": 0,
+              "positive_evidence_only": true,
+              "historical_identity_confirmed": false
+            }
+          },
+          "effective_definition": "diskdef dpb-74ba76e39a60\n seclen 1024\n tracks 40\n sectrk 5\n blocksize 1024\n maxdir 128\n boottrk 2\n logicalextents 1\n os 2.2\n skew 0\nend\n",
+          "effective_geometry": {
+            "v": 1,
+            "ok": true,
+            "sector_size": 1024,
+            "tracks": 40,
+            "sectors_per_track": 5,
+            "offset": 0,
+            "block_size": 1024,
+            "directory_entries": 128,
+            "directory_blocks": 4,
+            "boot_sectors": 10,
+            "extent_factor": 1,
+            "skew": 0,
+            "os_flags": 1,
+            "libdsk_format": "",
+            "cpm_plus": false,
+            "skew_table": []
+          },
+          "content_evidence": {
+            "checked_files": 5,
+            "matches": [],
+            "matched_files": 0,
+            "matched_bytes": 0,
+            "positive_evidence_only": true,
+            "historical_identity_confirmed": false
+          }
+        },
+        "files": 5,
+        "origin": "near_match",
+        "status": "hypothesis",
+        "raw_layout": null,
+        "mapping": null,
+        "evidence": "Recorded CP/M parameter table \u00b7 tested skew 0 \u00b7 5 files fully read; structural checks passed",
+        "support": "ambiguous",
+        "reading_hypothesis": "23b2c376-50ae-4a91-8de4-b945ec144b80"
+      },
+      "coverage": {
+        "unreliable_recorded_sectors": 0,
+        "all_file_directory_and_boot_sectors_healthy": true
+      },
+      "independent_checks": [
+        "Stock cpmtools 2.23 extraction with uppercase-only staging of directory names; original file payloads unchanged",
+        "Separate allocation/skew/final-byte reconstruction",
+        "Original-sector health coverage for directory, files and reserved bytes"
+      ],
+      "boot_execution_tested": false,
+      "stock_staging_normalized_name_bytes": 0
+    }
+  ],
+  "gui": [
+    {
+      "name": "brotherwp1",
+      "returncode": 0
+    },
+    {
+      "name": "HOS8917A",
+      "returncode": 0
+    },
+    {
+      "name": "HOS8917B",
+      "returncode": 0
+    },
+    {
+      "name": "HOS8917D",
+      "returncode": 0
+    }
+  ],
+  "negative_controls": [
+    {
+      "name": "ucsd-iv-1.dsk",
+      "candidates": 0,
+      "generated": 0,
+      "source_unchanged": true
+    },
+    {
+      "name": "1s40t.h8d",
+      "candidates": 0,
+      "generated": 0,
+      "source_unchanged": true
+    },
+    {
+      "name": "1s80t.h8d",
+      "candidates": 0,
+      "generated": 0,
+      "source_unchanged": true
+    },
+    {
+      "name": "2s40t.h8d",
+      "candidates": 0,
+      "generated": 0,
+      "source_unchanged": true
+    },
+    {
+      "name": "2s80t.h8d",
+      "candidates": 0,
+      "generated": 0,
+      "source_unchanged": true
+    }
+  ],
+  "tests": [
+    "dpb_probe_check: 13 passed",
+    "near_match_check: 5 passed",
+    "content_evidence_check: 4 passed",
+    "capture_extent_check ExtentEvidenceCheck: 4 passed",
+    "capture_recovery_check deleted marks: 1 passed",
+    "GUI generated-layout browsing/export: synthetic case and all four downloaded images passed"
+  ],
+  "master": "Evidence-only entries brother-wp1-cpmish and heath-h37-ssdd-cpm recorded in diskdefs-master; neither added to bundled catalogue. RAW logical geometry remains distinct from physical observations."
+}

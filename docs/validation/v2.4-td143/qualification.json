@@ -1,0 +1,436 @@
+{
+  "format": "td143ssdd8",
+  "sources": [
+    {
+      "container": "td0",
+      "files": 98,
+      "source_sha256": "e997ea91de9c5e277ee68dd5c9e4007667314da272feabe9938d8389ced20b98",
+      "source_unchanged": true
+    },
+    {
+      "container": "imd",
+      "files": 98,
+      "source_sha256": "c68336f4a8f66f01bebb3858a990fa06ddb556d71aa088d027c0f12f1e6ed7c6",
+      "source_unchanged": true
+    },
+    {
+      "container": "raw",
+      "files": 98,
+      "source_sha256": "a41a9db67d89ae8cf20ff82a13a3fe85ec6aa3846761e53ec73c6c81b8aad9e8",
+      "source_unchanged": true
+    }
+  ],
+  "geometry": {
+    "cylinders": 77,
+    "heads": 1,
+    "sectors_per_track": 8,
+    "sector_size": 1024,
+    "block_size": 2048,
+    "directory_entries": 128,
+    "skew": 0,
+    "reserved_tracks": 0,
+    "mode": "MFM",
+    "rate_kbps": 500
+  },
+  "raw_sha256": "a41a9db67d89ae8cf20ff82a13a3fe85ec6aa3846761e53ec73c6c81b8aad9e8",
+  "files": {
+    "00AM80INIT.COM": {
+      "bytes": 512,
+      "sha256": "d671811b4258eb58b0db9e4eb549552cc208cc21fff1635e9a1fc869d0e34109"
+    },
+    "00AUTOLOAD.COM": {
+      "bytes": 640,
+      "sha256": "11b2d5480458573d2853b3cac04fc634f1168112d6aa20431c8523f44ea88bff"
+    },
+    "00BACKUP.COM": {
+      "bytes": 1664,
+      "sha256": "f030d1dbf220cbe34a6cb1e3ccb8d58f14b32cecf46c1c90e8ba6bbc04c046c2"
+    },
+    "00BANK.COM": {
+      "bytes": 512,
+      "sha256": "c64155e6e3db3f45b48e6880caae6b5ffa7a05b76cdcab57def203fb3eb03473"
+    },
+    "00BATCH.COM": {
+      "bytes": 768,
+      "sha256": "b31b1040ccdb0c73bda61b40b1b6e60f7791f6ed1545de613a1d1ed0faa2ae16"
+    },
+    "00BNKMGR.REL": {
+      "bytes": 2944,
+      "sha256": "b50bb11a7da0a11438853fbea801717c193697827df81fb79b7e85e9b37964b4"
+    },
+    "00BNKREQ.REL": {
+      "bytes": 640,
+      "sha256": "eb65cb46b91a58ec481ac94dbfa80f55de952a50a0145463cce87936b6eef4f8"
+    },
+    "00BOOT.COM": {
+      "bytes": 1408,
+      "sha256": "a1feef841c4a985a288cb96ac55752edf2bf27de8386b459b0b4bf2970867c38"
+    },
+    "00BUFFERS.COM": {
+      "bytes": 896,
+      "sha256": "d951fff836f12301a0b67a11c9ecbf2e32bdb5337cf40286defa9b42e88ae912"
+    },
+    "00CHANGE.COM": {
+      "bytes": 896,
+      "sha256": "84bceb53a47119bb09af49c56776a03e13c8fb862bb69787f3f51fecd9501465"
+    },
+    "00CON192.REL": {
+      "bytes": 256,
+      "sha256": "ac47e404dbee2068679778b67902337832c784811c7c2f2654b360eab858630e"
+    },
+    "00CON96.REL": {
+      "bytes": 256,
+      "sha256": "0356c4b043a388c360dba97d52678b1623ad281fd5d6effe8f9d94064b718d4a"
+    },
+    "00CONREM.REL": {
+      "bytes": 768,
+      "sha256": "cc68a141e97201a912c3bc3cabfaed4a7604f72e3b4467310e85f644084513b0"
+    },
+    "00COPY.COM": {
+      "bytes": 4736,
+      "sha256": "190171198174485a1a2983d23b036dfb0fe7bd9ac79ea8b53411870904dddd1b"
+    },
+    "00CPMSUP.REL": {
+      "bytes": 512,
+      "sha256": "c5cb49ef152a30db1b71ed1bbb3733e8906baf31145144b18aceae7d2ffa1697"
+    },
+    "00CPSBMX.REL": {
+      "bytes": 4480,
+      "sha256": "374abc0f49e39ea15234c824d85d8330eb96e3a72c98c8a953900d13bbe86780"
+    },
+    "00CPSMX.REL": {
+      "bytes": 3968,
+      "sha256": "9fd9ae9515e2cab749a68400f407c3fc4cea8e165884f833446883a2dd6aff6b"
+    },
+    "00CPSSLAVE.GEN": {
+      "bytes": 512,
+      "sha256": "6d834f1c706174fe79aa752f4f2fff5714ad8d1fae8edc996aa453a432ab0027"
+    },
+    "00CPSSLAVE.PAR": {
+      "bytes": 1536,
+      "sha256": "c25a9e330eed7f3a2c8b3d6cd0542c60419dd731fb95a3f3db1223e802eb85cb"
+    },
+    "00CPSSLVB.GEN": {
+      "bytes": 640,
+      "sha256": "4f4a0e8f54de3660078b9ad0532a6141ec41fa072d54cf3664b9ac2dd0d1e218"
+    },
+    "00CPSSLVB.PAR": {
+      "bytes": 1536,
+      "sha256": "f35d2591ed2cdb9a53f565347c9023e7a08e5739ea426ffbea4d1b52a11ae1fa"
+    },
+    "00CPZ48X.REL": {
+      "bytes": 3584,
+      "sha256": "7504246b9bbaae7a79ac5f70a3088515e1382478f21c4f408d6190c995a7f44f"
+    },
+    "00CPZ48XB.REL": {
+      "bytes": 2432,
+      "sha256": "a05d31de00f8be417780cd3eee569b1065025f02782aa5219ef13768320c272d"
+    },
+    "00CPZDOS.GEN": {
+      "bytes": 640,
+      "sha256": "ef18da6552a42820620f401890f6fb9bb0e81439a7de89d5b251c66ce0bc45a0"
+    },
+    "00CPZDOS.PAR": {
+      "bytes": 1664,
+      "sha256": "51257fddcc1707ecee08d6104140c19a3a5d3e14e0bb0438a857c054866f62a2"
+    },
+    "00CPZLOAD.GEN": {
+      "bytes": 384,
+      "sha256": "ad74b91f488233a02a67e08c5c3d4985149872d687d9c3d681c085d9ea45dc2d"
+    },
+    "00CPZLOAD.PAR": {
+      "bytes": 768,
+      "sha256": "7b715d6c9260d094791d470f7d3c4a3e3668d0febb5d79a5fba8a4bbe4a14a8b"
+    },
+    "00CPZMASTR.GEN": {
+      "bytes": 768,
+      "sha256": "118618103d712640251dbb41fe932013175f6d64c351da88379f3bae257e1c82"
+    },
+    "00CPZMASTR.PAR": {
+      "bytes": 2048,
+      "sha256": "5b5fc47f9a644941d0433c59e9265fea6b0aa631d08766c13d7d8a0d3c20915a"
+    },
+    "00DATE.COM": {
+      "bytes": 1408,
+      "sha256": "4952f14f9dde78615c777ec6deb4853494ff387732a272c9565b4b0cc98a16e5"
+    },
+    "00DELETE.COM": {
+      "bytes": 1920,
+      "sha256": "bdf1b4eed151c1af91aa1057c191b173691b4c04f4fea9f30ec42813f79cb40c"
+    },
+    "00DIR.COM": {
+      "bytes": 2432,
+      "sha256": "2ab6ea38a7653206ec7079d6644e68f991f608c05c4f97d818fcb362c0cba547"
+    },
+    "00DO.COM": {
+      "bytes": 1408,
+      "sha256": "9f18f5150cf8113ae4d3d6156d3e0ebf8a887e3b0dca3a816349e5f447ca1084"
+    },
+    "00DRIVE.COM": {
+      "bytes": 1280,
+      "sha256": "c443ed4ab194105fac0e643a76d4e5e8fbc91bcb1a097f56d2dc773e0c0bb732"
+    },
+    "00DSKCPZ1.REL": {
+      "bytes": 2176,
+      "sha256": "1a46235900bf9566cc302511d5670ef50f77a37595aa1af77459a8e855b24167"
+    },
+    "00DSPOOL.REL": {
+      "bytes": 1408,
+      "sha256": "2849278cecfc32dde626dbe0f91cabb14610c38ac681ef09d48948ee4f153406"
+    },
+    "00DST58I.REL": {
+      "bytes": 512,
+      "sha256": "99274d845a337ca89325439ba961e088b297f57a4f1639dc6aac227180685a5f"
+    },
+    "00DUMP.COM": {
+      "bytes": 768,
+      "sha256": "64b48c5c344e4cd597e8b3ef32c1a55b9411d4cd3bf9bcebc48f25e67e02135e"
+    },
+    "00ERASEDIR.COM": {
+      "bytes": 896,
+      "sha256": "fb2b04e52b27e1a8863f75f1e78cecb68d4c3d5375b15b11c56b0543baf7dbe6"
+    },
+    "00FASLOD.REL": {
+      "bytes": 640,
+      "sha256": "77dbbd9f1d15a1cee7b813067188a3e4503bdbd8699752b3cf68ea1b4cf70329"
+    },
+    "00FIFO.COM": {
+      "bytes": 1408,
+      "sha256": "ef89e945994d890ac3bdcb26bac8d3b793355d415aad3b5b1db4dd89e53d266c"
+    },
+    "00FIXDIR.COM": {
+      "bytes": 1024,
+      "sha256": "2800b793add084faffd0bcd765f2d7a5ebe0bba275c2f0e941b76d3701e420e4"
+    },
+    "00FIXMAP.COM": {
+      "bytes": 768,
+      "sha256": "88a936d66bdd1e64347749cc014b910d1cc25f6242ab45db551aaff4ad92ace7"
+    },
+    "00FORMAT.COM": {
+      "bytes": 2816,
+      "sha256": "2fdc2fe2979644251f3c0e4124470f9651abbacff1c6577021a47c104585604f"
+    },
+    "00FORMAT5.COM": {
+      "bytes": 2944,
+      "sha256": "6cef32f2fb29b89012932094a7d5726fbb050b5a75124b5a15133d74e3185cfb"
+    },
+    "00GEN.COM": {
+      "bytes": 6528,
+      "sha256": "a3022bb5dde5344d74d66d6a9bdda2aebc5df180057409215f37160449121d5c"
+    },
+    "00LABEL.COM": {
+      "bytes": 512,
+      "sha256": "2b74feca466d25d5096221049913bf45e9939b63dfdfbc691816205b4ffeb16a"
+    },
+    "00LOGOFF.COM": {
+      "bytes": 1536,
+      "sha256": "69adaa8875e1ff1e1eac3b0bd8d8b7133741f7d913451b40a7c51f8876f34f95"
+    },
+    "00LOGON.COM": {
+      "bytes": 2816,
+      "sha256": "c9f94dadb4a88ff6d041be0d4a9bf09e7cfaa4586c2a6f113e53a46acacf0b08"
+    },
+    "00LSTCTS.REL": {
+      "bytes": 384,
+      "sha256": "cdfc4c7cfb5f9b38b970f73509253a3891173aca3806083e49b5f595ea6b3429"
+    },
+    "00LSTETX.REL": {
+      "bytes": 512,
+      "sha256": "ee271ea0681ad2941ec870c27e5e44388b22debaec6b8e1bb73860a99d884f4f"
+    },
+    "00LSTPAR.REL": {
+      "bytes": 256,
+      "sha256": "9dd37d8c10002ff13311079a88382003d525d33c7240fee9dbcaac84a3f4b099"
+    },
+    "00LSTSER.REL": {
+      "bytes": 384,
+      "sha256": "f294f05f4849386adf46e20fdf3aaa3ca487bfceb156f36bba08e4962d80232c"
+    },
+    "00LSTXON.REL": {
+      "bytes": 384,
+      "sha256": "f486cb4dcd4b91da914bc9c7d8a3d7d9910bafd8483d6e013be81bdc60a68336"
+    },
+    "00MASTER.COM": {
+      "bytes": 512,
+      "sha256": "27c3b12f8e151acbb32c6f1911d2b6642ffd79af44d70a16728d4121b4550301"
+    },
+    "00MCDCPS.REL": {
+      "bytes": 2560,
+      "sha256": "83f7965a8c17030eae332c18656c26fc579e7d8aa834bc52be617db9a604a81d"
+    },
+    "00MCNCPS.REL": {
+      "bytes": 1920,
+      "sha256": "6a57e5e1c60efb12d2c83081bf198681ddd9f7afbabc2f5bde673902dd12b298"
+    },
+    "00MD131DRV.REL": {
+      "bytes": 1024,
+      "sha256": "38874af85a36cafb076630e9197fe32fc8af963f99fcd4c6a3c994e3d80d5f47"
+    },
+    "00MD132DRV.REL": {
+      "bytes": 1024,
+      "sha256": "f864cca4a7f50fc0e09c1f0208f664c8fc4c82c2e7eea812c4aa6c9db1cb9529"
+    },
+    "00MONITOR.COM": {
+      "bytes": 4224,
+      "sha256": "4c901d6e4708d75ef232fed89ca579e5d35414eba4affb9639c787cf53dd71f5"
+    },
+    "00MPMSUP.REL": {
+      "bytes": 384,
+      "sha256": "5eac7d8128ef40ebfcc1347acb193a30795bb557cfe9a55d9dfa6f2b59b0263f"
+    },
+    "00MSGFMT.REL": {
+      "bytes": 256,
+      "sha256": "b5f66860e7d6c86ae33a7c66aa1ffb8bc8d502f2b67228450ece15a60d7a73ed"
+    },
+    "00NETFWD.REL": {
+      "bytes": 640,
+      "sha256": "9f276ca7e47c447316edbc5d9b0d45391245bb17c922f75dfebf0fa54825e4d2"
+    },
+    "00NETLOD.REL": {
+      "bytes": 768,
+      "sha256": "059a1f49508861f7071386719634967c5c6270b62540fa988a544fb3971c0edb"
+    },
+    "00NETREQ.REL": {
+      "bytes": 2304,
+      "sha256": "d36b8638ea562a0bf14f53b7406312951be9735190f8c061b18c9c9a289ec684"
+    },
+    "00NETSVC.REL": {
+      "bytes": 2432,
+      "sha256": "743ab1a5eb5060c630089cbce1ba4767112fe95c390734608bac502096a303a0"
+    },
+    "00NORLOD.REL": {
+      "bytes": 384,
+      "sha256": "0d010bf0f67eaecb4594220fb5cb54436f072d1d8f36a268bb7e687e2e92f093"
+    },
+    "00OSBOOT.REL": {
+      "bytes": 640,
+      "sha256": "561859788e0feeb5663378a8321792c7385b0e392fc2688fbd7927a28beb6221"
+    },
+    "00OSLOAD.COM": {
+      "bytes": 13312,
+      "sha256": "0c313125357599816dfff49860c17a362f0da5355260fa5f402fd9b4448df40d"
+    },
+    "00OSMASTER.SYS": {
+      "bytes": 17792,
+      "sha256": "f601368a323fd46fab40e01ebd4149eea63c72195a914c8de635352010f8f4e4"
+    },
+    "00OSSLAVE.SYS": {
+      "bytes": 13440,
+      "sha256": "a67b7bcb2c1b722fe814d6162f26dc91ad57ff39118569df799b2a689b3f854a"
+    },
+    "00PACKAGE.COM": {
+      "bytes": 2176,
+      "sha256": "dab413d1682160eb26aa7e8610ad519ee963f1cc1a16612baec190cbdbdbe12a"
+    },
+    "00PATCH.REL": {
+      "bytes": 256,
+      "sha256": "6a1a36c7fb4db0d779a02bd43c7e1e6923df31dcc1a3a4502ccaf401a4522ffb"
+    },
+    "00PRINT.COM": {
+      "bytes": 768,
+      "sha256": "86844218963f5198bb2600f3c6a0fe358b36fc335d4d767fa96cc418a91bd5af"
+    },
+    "00PRINTER.COM": {
+      "bytes": 640,
+      "sha256": "de18042b047c14ca5fb5d948fc3dcfab824a9c73a0e8fb939aba86121659f114"
+    },
+    "00PRLTOCOM.COM": {
+      "bytes": 768,
+      "sha256": "51ce1e1790638fd64312ede51781e6d1c354f37329de0fe00df782b781365dd7"
+    },
+    "00QUEMGR.REL": {
+      "bytes": 1408,
+      "sha256": "01277b387e6103fcb643f8bdeb374a3634ee340f2f9e9d2ea0c65c7f1657157b"
+    },
+    "00QUEUE.COM": {
+      "bytes": 1920,
+      "sha256": "05ce30d28d329856ae37c08c0630c3f7b4d092cae6772f3edce477dc5008353c"
+    },
+    "00RECEIVE.COM": {
+      "bytes": 640,
+      "sha256": "e37a1a4382673b13609790a3c7b803c383420d653ddb340231513b88725e4f02"
+    },
+    "00RELCVT.COM": {
+      "bytes": 2432,
+      "sha256": "f18311ba3399959691e7c489b9446cdcd684b76705f942e4a95c19f3cd163c3f"
+    },
+    "00RELTOA.COM": {
+      "bytes": 9344,
+      "sha256": "1ad09269074f414130184f81f052fc5ea89d474f8a6e6b3c881afe6a736ce383"
+    },
+    "00RENAME.COM": {
+      "bytes": 2560,
+      "sha256": "9210e0bccdae11a349ff8ad8cb9fc0ded327b7c90a96687433ca435c6998d975"
+    },
+    "00RTCNUL.REL": {
+      "bytes": 256,
+      "sha256": "ae5f82a0df34f92a8fd3cb876213df580e443b814685566a1418927b095eb4e0"
+    },
+    "00SEND.COM": {
+      "bytes": 768,
+      "sha256": "77ad83d4c82501cbb6678a37efc8d956db3987175dc5311176b1fbd871bd2769"
+    },
+    "00SET.COM": {
+      "bytes": 2304,
+      "sha256": "3e0f144dd45a62da322342d1e10aabbb3b11186e9f44cc6afeb805ad3bcdc1e3"
+    },
+    "00SHOW.COM": {
+      "bytes": 2048,
+      "sha256": "09821873185c25943906deb0ccaafbf5851300d3f1c9aced6942e62155df78b9"
+    },
+    "00STDLOADR.REL": {
+      "bytes": 17280,
+      "sha256": "c44755937e1dc17dee1b2ad650368f5d2ca1824b43ca5b3360dbe0ad3d2e6f3b"
+    },
+    "00STDMASTR.REL": {
+      "bytes": 35200,
+      "sha256": "e4a0e776366076c4c1f82b442197b0113d6d8a91316151864996b88a06c6cdbe"
+    },
+    "00STDSINGL.REL": {
+      "bytes": 22912,
+      "sha256": "7a7075d3d52eb090cee0c561017a8a62438a7dd49662788bf0d97518cb4c8d8d"
+    },
+    "00STDSLAVE.REL": {
+      "bytes": 18560,
+      "sha256": "efbf6f87070d2290315dc93c19d19116f4111cb699a03ae1ba66a760b7c406b2"
+    },
+    "00STDSLAVX.REL": {
+      "bytes": 30336,
+      "sha256": "ab4500c3393af404f282707f89d4887261c25889b8206d327c25be6cf37a382b"
+    },
+    "00STDSPOOL.REL": {
+      "bytes": 26112,
+      "sha256": "a4a0a880706c4eb51638dabeeae7e399ce0efe7e1dce677b69f8ce2ed1774819"
+    },
+    "00SUBMIT.REL": {
+      "bytes": 256,
+      "sha256": "5a473d64cc541e5ea79f09b0c3b0600a0a57e5180df03c4563cdd23acb08c410"
+    },
+    "00TESTMD1.COM": {
+      "bytes": 11136,
+      "sha256": "f5273b1b31a5471417b3537e58aa77a4085e06e5ae76c655a09fd10d3121c8be"
+    },
+    "00TPCSUP.REL": {
+      "bytes": 768,
+      "sha256": "efafb865292c2268e392b37577a02522cb2233f6c25d4bc3274b3e770ca238b1"
+    },
+    "00TYPE.COM": {
+      "bytes": 640,
+      "sha256": "0ac66445836749208ee30e2b89a423277ec25ad7cf0b39e3ecd5b3a379710c27"
+    },
+    "00USRSUP.REL": {
+      "bytes": 640,
+      "sha256": "a646f6010f98eb718954f75b614fd42703520959064d262d35b0ce14ee6b4713"
+    },
+    "00VERIFY.COM": {
+      "bytes": 2560,
+      "sha256": "b17bfe5266ac0da9018a150e2cf1aacd943f2457c44242b5e2ee385d3381f467"
+    }
+  },
+  "independent_checks": [
+    "Dunfield TD02IMD.COM sector payloads",
+    "Unmodified standalone cpmtools extraction",
+    "Direct 16-bit directory allocation reconstruction"
+  ],
+  "boot_execution_tested": false
+}

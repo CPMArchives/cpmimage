@@ -1,0 +1,8 @@
+test_capture_inspector_keeps_duplicate_missing_and_error_records (__main__.SourceInspectorCheck.test_capture_inspector_keeps_duplicate_missing_and_error_records) ... ok
+test_imd_original_inventory_and_scan_identity (__main__.SourceInspectorCheck.test_imd_original_inventory_and_scan_identity) ... ok
+test_raw_original_payload_survives_working_edits_and_checks_fingerprint (__main__.SourceInspectorCheck.test_raw_original_payload_survives_working_edits_and_checks_fingerprint) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.672s
+
+OK

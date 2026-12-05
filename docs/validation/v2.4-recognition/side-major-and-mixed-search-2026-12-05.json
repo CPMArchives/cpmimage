@@ -1,0 +1,257 @@
+{
+  "date": "2026-12-05",
+  "changes": [
+    "A recorded boot DPB can bound a healthy side-major prefix ending partway through the second surface. All physical headers must remain present and unique; no interior payload may be missing.",
+    "Single-sided TD0 geometry search uses the uniform data region when the first boot track differs, rather than extending the boot-track shape over the disk.",
+    "Mixed-density captures may retain arithmetic sector-ID spacing equal to payload_bytes/128. Only IDs based at zero or one, exact spacing, healthy payloads and uniform data-track ID sets qualify for the private tested view. No original IDs or payloads are changed."
+  ],
+  "verified": [
+    {
+      "name": "oattache",
+      "format": "otrona-attache-380",
+      "files": 34,
+      "boot": {
+        "complete": true,
+        "bytes": 15360,
+        "sha256": "2576d70e477a18480991888ca486d623a03f1ee26059829bb34ae63250fc2f75",
+        "exported_in_containers": [
+          "td0",
+          "imd",
+          "raw"
+        ]
+      },
+      "sources": [
+        {
+          "container": "td0",
+          "sha256": "6ad050a01297a4cd4081e73fcbbd14605838c718c5f10993adf7d63f3ef7e666",
+          "source_unchanged": true,
+          "read_only_view": {
+            "kind": "recorded_parameter_region",
+            "order": "side_major",
+            "logical_track_grouping": 1,
+            "excluded_tracks": [
+              {
+                "cylinder": 36,
+                "head": 1,
+                "records": 0,
+                "bytes": 0,
+                "affected_records": 0,
+                "reason": "Outside the DPB-bounded side-major filesystem extent; original records retained"
+              },
+              {
+                "cylinder": 37,
+                "head": 1,
+                "records": 0,
+                "bytes": 0,
+                "affected_records": 0,
+                "reason": "Outside the DPB-bounded side-major filesystem extent; original records retained"
+              },
+              {
+                "cylinder": 38,
+                "head": 1,
+                "records": 0,
+                "bytes": 0,
+                "affected_records": 0,
+                "reason": "Outside the DPB-bounded side-major filesystem extent; original records retained"
+              },
+              {
+                "cylinder": 39,
+                "head": 1,
+                "records": 0,
+                "bytes": 0,
+                "affected_records": 0,
+                "reason": "Outside the DPB-bounded side-major filesystem extent; original records retained"
+              }
+            ],
+            "retained_source_bytes": 389120,
+            "address_convention": "Recorded addresses match every physical track; all sector payloads are present.",
+            "logical_extent_notice": "Recorded disk parameters bound a complete side-major filesystem prefix; the remaining physical track observations stay in the original capture."
+          }
+        },
+        {
+          "container": "imd",
+          "sha256": "df4437548c483ec5740e6040b61b4ec24d5459b7b02cf31193b3443514f7f181",
+          "source_unchanged": true,
+          "read_only_view": {
+            "kind": "recorded_parameter_region",
+            "order": "side_major",
+            "logical_track_grouping": 1,
+            "excluded_tracks": [
+              {
+                "cylinder": 36,
+                "head": 1,
+                "records": 0,
+                "bytes": 0,
+                "affected_records": 0,
+                "reason": "Outside the DPB-bounded side-major filesystem extent; original records retained"
+              },
+              {
+                "cylinder": 37,
+                "head": 1,
+                "records": 0,
+                "bytes": 0,
+                "affected_records": 0,
+                "reason": "Outside the DPB-bounded side-major filesystem extent; original records retained"
+              },
+              {
+                "cylinder": 38,
+                "head": 1,
+                "records": 0,
+                "bytes": 0,
+                "affected_records": 0,
+                "reason": "Outside the DPB-bounded side-major filesystem extent; original records retained"
+              },
+              {
+                "cylinder": 39,
+                "head": 1,
+                "records": 0,
+                "bytes": 0,
+                "affected_records": 0,
+                "reason": "Outside the DPB-bounded side-major filesystem extent; original records retained"
+              }
+            ],
+            "retained_source_bytes": 389120,
+            "address_convention": "Recorded addresses match every physical track; all sector payloads are present.",
+            "logical_extent_notice": "Recorded disk parameters bound a complete side-major filesystem prefix; the remaining physical track observations stay in the original capture.",
+            "linked_capture": {
+              "path": "/Users/nathanael/Downloads/cpm disks/_UNVERIFIED/oattache/oattache.td0",
+              "container": "td0",
+              "sha256": "6ad050a01297a4cd4081e73fcbbd14605838c718c5f10993adf7d63f3ef7e666",
+              "imd_sha256": "df4437548c483ec5740e6040b61b4ec24d5459b7b02cf31193b3443514f7f181"
+            }
+          }
+        },
+        {
+          "container": "raw",
+          "sha256": "090d5ba8f4db62212250b3008a20c55ac8d9b60ba0e3024f2a81faa2d91a076d",
+          "source_unchanged": true,
+          "read_only_view": {
+            "kind": "recorded_parameter_region",
+            "order": "side_major",
+            "logical_track_grouping": 1,
+            "excluded_tracks": [
+              {
+                "cylinder": 36,
+                "head": 1,
+                "records": 0,
+                "bytes": 0,
+                "affected_records": 0,
+                "reason": "Outside the DPB-bounded side-major filesystem extent; original records retained"
+              },
+              {
+                "cylinder": 37,
+                "head": 1,
+                "records": 0,
+                "bytes": 0,
+                "affected_records": 0,
+                "reason": "Outside the DPB-bounded side-major filesystem extent; original records retained"
+              },
+              {
+                "cylinder": 38,
+                "head": 1,
+                "records": 0,
+                "bytes": 0,
+                "affected_records": 0,
+                "reason": "Outside the DPB-bounded side-major filesystem extent; original records retained"
+              },
+              {
+                "cylinder": 39,
+                "head": 1,
+                "records": 0,
+                "bytes": 0,
+                "affected_records": 0,
+                "reason": "Outside the DPB-bounded side-major filesystem extent; original records retained"
+              }
+            ],
+            "retained_source_bytes": 389120,
+            "address_convention": "Recorded addresses match every physical track; all sector payloads are present.",
+            "logical_extent_notice": "Recorded disk parameters bound a complete side-major filesystem prefix; the remaining physical track observations stay in the original capture.",
+            "linked_capture": {
+              "path": "/Users/nathanael/Downloads/cpm disks/_UNVERIFIED/oattache/oattache.td0",
+              "container": "td0",
+              "sha256": "6ad050a01297a4cd4081e73fcbbd14605838c718c5f10993adf7d63f3ef7e666",
+              "raw_sha256": "090d5ba8f4db62212250b3008a20c55ac8d9b60ba0e3024f2a81faa2d91a076d"
+            }
+          }
+        }
+      ],
+      "gui": {
+        "td0": "passed",
+        "imd": "passed",
+        "raw": "passed"
+      },
+      "directory": "/Users/nathanael/Downloads/cpm disks/_VERIFIED/otrona-attache-380/oattache"
+    },
+    {
+      "name": "jade-dd",
+      "format": "heassdd8",
+      "files": 24,
+      "boot": {
+        "complete": true,
+        "bytes": 11520,
+        "sha256": "793b9213111b4d59ffce64d67922cf2647b6cc6d34f7e7343574d50633fb8bb5",
+        "exported_in_containers": [
+          "td0",
+          "imd",
+          "raw"
+        ]
+      },
+      "sources": [
+        {
+          "container": "td0",
+          "sha256": "63852083962fd000659e696f63136e1e91cd553ba4a757879cebf87994813b9e",
+          "source_unchanged": true
+        },
+        {
+          "container": "imd",
+          "sha256": "850ba39feebf4c8a153cd96409bf811d6a0eac89f88a01bc1a31a52f960e535b",
+          "source_unchanged": true
+        },
+        {
+          "container": "raw",
+          "sha256": "13844cfc03a3838a360ed2fd8179ee7632476052c03ed305a05110fca6a85009",
+          "source_unchanged": true
+        }
+      ],
+      "gui": {
+        "td0": "passed",
+        "imd": "passed",
+        "raw": "passed"
+      },
+      "directory": "/Users/nathanael/Downloads/cpm disks/_VERIFIED/heassdd8/jade-dd",
+      "physical_observations": "Track 0 FM/500 kbps, 26x128; tracks 1..76 MFM/500 kbps, 16x512, IDs 0,4,...,60. Read-only prefix 11520 bytes."
+    }
+  ],
+  "cohort": {
+    "verified": 153,
+    "unresolved": 97
+  },
+  "targeted_followup": [
+    {
+      "name": "cpm861pd",
+      "status": "unresolved",
+      "finding": "57 readable files under a recorded-DPB layout, but CRCKLIST references blocks 329..331 outside declared allocation range. Full qualification remains blocked; no collection move."
+    }
+  ],
+  "tests": {
+    "parameter_evidence": "18 passed before added authority counterexample; targeted authority check separately recorded",
+    "capture_extent": "7 passed",
+    "gui": "Both newly verified disks: chooser, listing and export passed for TD0, IMD and RAW",
+    "mixed_search": "6 passed",
+    "parameter_authority": "Targeted side-major boundary counterexamples passed, including rejecting a parameter table outside the reserved boot area",
+    "mixed_boot": "8 passed, 1 optional historical fixture skipped"
+  },
+  "master_sync": {
+    "date": "2026-12-05",
+    "master_entries": 374,
+    "curated_entries": 179,
+    "added": [],
+    "corrected": [],
+    "associated_disks": 185,
+    "formats_with_associations": 61,
+    "unindexed_association_formats": [],
+    "source_before_sha256": "9b143b908b074441f17af15d748f35c18cc6eae21d2db70897be6488b60fa394",
+    "master_sha256": "6ec049d366e02a5fb0c2231407e0a7bf5b433ba6ed30ebecf1a3951219e66fbd",
+    "backup": "/Users/nathanael/Downloads/cpm disks/_SUPPORT/diskdefs-master.backup-20261205-181532-9b143b90"
+  }
+}

@@ -1,0 +1,11 @@
+test_clean_archive_retains_the_normal_format_picker (__main__.TeleDiskInspectionCheck.test_clean_archive_retains_the_normal_format_picker) ... ok
+test_empty_track_is_reported_without_inventing_sectors (__main__.TeleDiskInspectionCheck.test_empty_track_is_reported_without_inventing_sectors) ... ok
+test_inspection_does_not_replace_an_open_working_image (__main__.TeleDiskInspectionCheck.test_inspection_does_not_replace_an_open_working_image) ... ok
+test_malformed_archive_is_not_accepted_as_recorded_damage (__main__.TeleDiskInspectionCheck.test_malformed_archive_is_not_accepted_as_recorded_damage) ... ok
+test_recorded_errors_are_visible_without_an_editable_session (__main__.TeleDiskInspectionCheck.test_recorded_errors_are_visible_without_an_editable_session) ... ok
+test_supplied_archives (__main__.TeleDiskInspectionCheck.test_supplied_archives) ... skipped 'Set CPMIMAGE_TD0_INSPECTION_SAMPLES for external archive checks'
+
+----------------------------------------------------------------------
+Ran 6 tests in 1.135s
+
+OK (skipped=1)

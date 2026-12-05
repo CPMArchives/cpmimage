@@ -1,0 +1,12 @@
+--- a/cpmdir.h
++++ b/cpmdir.h
+@@ -15,7 +15,8 @@
+ 
+ /* CPMImage read-only-name qualification, 2026-11-10: colon is opaque data. */
+ #ifdef CPMIMAGE_READ_ONLY_NAMES
+-#define ISFILECHAR(notFirst,c) ((c)==':' || (((notFirst) || (c)!=' ') && (c)>=' ' && !((c)&~0x7f) && (c)!='<' && (c)!='>' && (c)!='.' && (c)!=',' && (c)!=';' && (c)!=':' && (c)!='=' && (c)!='?' && (c)!='*' && (c)!= '[' && (c)!=']'))
++/* Stored square brackets are literal names, not a wildcard expression. */
++#define ISFILECHAR(notFirst,c) ((c)==':' || (c)=='[' || (c)==']' || (((notFirst) || (c)!=' ') && (c)>=' ' && !((c)&~0x7f) && (c)!='<' && (c)!='>' && (c)!='.' && (c)!=',' && (c)!=';' && (c)!=':' && (c)!='=' && (c)!='?' && (c)!='*' && (c)!= '[' && (c)!=']'))
+ #else
+ #define ISFILECHAR(notFirst,c) (((notFirst) || (c)!=' ') && (c)>=' ' && !((c)&~0x7f) && (c)!='<' && (c)!='>' && (c)!='.' && (c)!=',' && (c)!=';' && (c)!=':' && (c)!='=' && (c)!='?' && (c)!='*' && (c)!= '[' && (c)!=']')
+ #endif

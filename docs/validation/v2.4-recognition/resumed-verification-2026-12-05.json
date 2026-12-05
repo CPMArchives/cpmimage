@@ -1,0 +1,2796 @@
+{
+  "date": "2026-12-05",
+  "previous_cohort_verified": 142,
+  "cohort_verified": 151,
+  "remaining_unresolved": 99,
+  "newly_verified_disks": [
+    {
+      "name": "sol20-1",
+      "format": "compupro-ssdd-256",
+      "files": 58,
+      "directory": "/Users/nathanael/Downloads/cpm disks/_VERIFIED/compupro-ssdd-256/sol20-1"
+    },
+    {
+      "name": "dccpmsys",
+      "format": "dec_pro",
+      "files": 33,
+      "directory": "/Users/nathanael/Downloads/cpm disks/_VERIFIED/dec_pro/dccpmsys"
+    },
+    {
+      "name": "cpc-dos1",
+      "format": "bw14",
+      "files": 27,
+      "directory": "/Users/nathanael/Downloads/cpm disks/_VERIFIED/bw14/cpc-dos1"
+    },
+    {
+      "name": "prtc2000",
+      "format": "pertec-pcc2000",
+      "files": 19,
+      "directory": "/Users/nathanael/Downloads/cpm disks/_VERIFIED/pertec-pcc2000/prtc2000"
+    },
+    {
+      "name": "k2x22g",
+      "format": "kpiv",
+      "files": 35,
+      "directory": "/Users/nathanael/Downloads/cpm disks/_VERIFIED/kpiv/k2x22g"
+    },
+    {
+      "name": "dccpmgsx",
+      "format": "dec_pro",
+      "files": 20,
+      "directory": "/Users/nathanael/Downloads/cpm disks/_VERIFIED/dec_pro/dccpmgsx"
+    },
+    {
+      "name": "dccpmutl",
+      "format": "dec_pro",
+      "files": 12,
+      "directory": "/Users/nathanael/Downloads/cpm disks/_VERIFIED/dec_pro/dccpmutl"
+    },
+    {
+      "name": "locscrpt",
+      "format": "pcw",
+      "files": 31,
+      "directory": "/Users/nathanael/Downloads/cpm disks/_VERIFIED/pcw/locscrpt"
+    },
+    {
+      "name": "mmsb180h",
+      "format": "amp2",
+      "files": 54,
+      "directory": "/Users/nathanael/Downloads/cpm disks/_VERIFIED/amp2/mmsb180h"
+    }
+  ],
+  "new_curated_formats": [
+    "pertec-pcc2000"
+  ],
+  "method": "One changed-rule detection pass over 107 folders, followed by independent all-file and reserved-byte checks in all three containers. Failed qualification was corrected only for linked RAW plus zero-sector terminal records, then that disk was rechecked. A subsequent recorded-parameter conflict audit retracted AC-85 and kontrn96 as fully verified; recovery proofs remain preserved.",
+  "partial_recoveries_not_moved": [
+    {
+      "name": "kp22gdsd",
+      "format": "kpiv",
+      "view": {
+        "kind": "intact_file_recovery",
+        "missing_sectors": [
+          [
+            35,
+            1,
+            10
+          ],
+          [
+            35,
+            1,
+            11
+          ],
+          [
+            35,
+            1,
+            12
+          ],
+          [
+            35,
+            1,
+            13
+          ],
+          [
+            35,
+            1,
+            15
+          ],
+          [
+            35,
+            1,
+            16
+          ],
+          [
+            35,
+            1,
+            17
+          ],
+          [
+            35,
+            1,
+            18
+          ],
+          [
+            35,
+            1,
+            19
+          ]
+        ],
+        "identical_duplicates": [],
+        "excluded_tracks": [],
+        "excluded_records": [
+          {
+            "address": [
+              35,
+              1,
+              101
+            ],
+            "records": 1
+          }
+        ],
+        "blocked_files": [
+          {
+            "name": "00COPYSS.COM",
+            "bytes": 7680,
+            "unavailable_sectors": [
+              [
+                35,
+                1,
+                10
+              ],
+              [
+                35,
+                1,
+                11
+              ],
+              [
+                35,
+                1,
+                12
+              ]
+            ]
+          },
+          {
+            "name": "00ACCESS.COM",
+            "bytes": 9216,
+            "unavailable_sectors": [
+              [
+                35,
+                1,
+                15
+              ]
+            ]
+          }
+        ],
+        "files": 43,
+        "boot_complete": true,
+        "boot_missing_sectors": [],
+        "boot_bytes": 5120,
+        "sector_ids": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "read_only": true,
+        "order": "alternating",
+        "physical_heads": 2,
+        "head_labels": {
+          "0": 0,
+          "1": 0
+        },
+        "address_convention": "Physical heads retain their stable recorded head labels and sector-ID ranges.",
+        "sector_ids_by_head": {
+          "0": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9
+          ],
+          "1": [
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19
+          ]
+        },
+        "missing_physical_tracks": []
+      }
+    },
+    {
+      "name": "td-boot",
+      "format": "ibm-3740",
+      "view": {
+        "kind": "intact_file_recovery",
+        "missing_sectors": [
+          [
+            50,
+            0,
+            23
+          ]
+        ],
+        "identical_duplicates": [],
+        "excluded_tracks": [],
+        "excluded_records": [],
+        "blocked_files": [
+          {
+            "name": "00DMPREL.COM",
+            "bytes": 19200,
+            "unavailable_sectors": [
+              [
+                50,
+                0,
+                23
+              ]
+            ]
+          }
+        ],
+        "files": 36,
+        "boot_complete": true,
+        "boot_missing_sectors": [],
+        "boot_bytes": 6656,
+        "sector_ids": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26
+        ],
+        "read_only": true
+      }
+    },
+    {
+      "name": "td-boot",
+      "format": "ibm-3740-alias",
+      "view": {
+        "kind": "intact_file_recovery",
+        "missing_sectors": [
+          [
+            50,
+            0,
+            23
+          ]
+        ],
+        "identical_duplicates": [],
+        "excluded_tracks": [],
+        "excluded_records": [],
+        "blocked_files": [
+          {
+            "name": "00DMPREL.COM",
+            "bytes": 19200,
+            "unavailable_sectors": [
+              [
+                50,
+                0,
+                23
+              ]
+            ]
+          }
+        ],
+        "files": 36,
+        "boot_complete": true,
+        "boot_missing_sectors": [],
+        "boot_bytes": 6656,
+        "sector_ids": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26
+        ],
+        "read_only": true
+      }
+    },
+    {
+      "name": "td-boot",
+      "format": "zen9",
+      "view": {
+        "kind": "intact_file_recovery",
+        "missing_sectors": [
+          [
+            50,
+            0,
+            23
+          ]
+        ],
+        "identical_duplicates": [],
+        "excluded_tracks": [],
+        "excluded_records": [],
+        "blocked_files": [
+          {
+            "name": "00DMPREL.COM",
+            "bytes": 19200,
+            "unavailable_sectors": [
+              [
+                50,
+                0,
+                23
+              ]
+            ]
+          }
+        ],
+        "files": 36,
+        "boot_complete": true,
+        "boot_missing_sectors": [],
+        "boot_bytes": 6656,
+        "sector_ids": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26
+        ],
+        "read_only": true
+      }
+    },
+    {
+      "name": "altair2",
+      "format": "22disk-ccs5",
+      "view": {
+        "kind": "intact_file_recovery",
+        "missing_sectors": [
+          [
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            2
+          ],
+          [
+            0,
+            0,
+            3
+          ],
+          [
+            0,
+            0,
+            4
+          ],
+          [
+            0,
+            0,
+            5
+          ],
+          [
+            0,
+            0,
+            6
+          ],
+          [
+            0,
+            0,
+            7
+          ],
+          [
+            0,
+            0,
+            8
+          ],
+          [
+            0,
+            0,
+            9
+          ],
+          [
+            0,
+            0,
+            10
+          ],
+          [
+            0,
+            0,
+            11
+          ],
+          [
+            0,
+            0,
+            12
+          ],
+          [
+            0,
+            0,
+            13
+          ],
+          [
+            0,
+            0,
+            14
+          ],
+          [
+            0,
+            0,
+            15
+          ],
+          [
+            48,
+            0,
+            13
+          ],
+          [
+            51,
+            0,
+            13
+          ],
+          [
+            52,
+            0,
+            13
+          ],
+          [
+            55,
+            0,
+            13
+          ]
+        ],
+        "identical_duplicates": [],
+        "excluded_tracks": [],
+        "excluded_records": [
+          {
+            "address": [
+              0,
+              0,
+              16
+            ],
+            "records": 1
+          },
+          {
+            "address": [
+              0,
+              0,
+              17
+            ],
+            "records": 1
+          },
+          {
+            "address": [
+              0,
+              0,
+              18
+            ],
+            "records": 1
+          },
+          {
+            "address": [
+              0,
+              0,
+              19
+            ],
+            "records": 1
+          },
+          {
+            "address": [
+              0,
+              0,
+              20
+            ],
+            "records": 1
+          },
+          {
+            "address": [
+              0,
+              0,
+              21
+            ],
+            "records": 1
+          },
+          {
+            "address": [
+              0,
+              0,
+              22
+            ],
+            "records": 1
+          },
+          {
+            "address": [
+              0,
+              0,
+              23
+            ],
+            "records": 1
+          },
+          {
+            "address": [
+              0,
+              0,
+              24
+            ],
+            "records": 1
+          },
+          {
+            "address": [
+              0,
+              0,
+              25
+            ],
+            "records": 1
+          },
+          {
+            "address": [
+              0,
+              0,
+              26
+            ],
+            "records": 1
+          }
+        ],
+        "blocked_files": [
+          {
+            "name": "00ROMBAS10.ASM",
+            "bytes": 55936,
+            "unavailable_sectors": [
+              [
+                51,
+                0,
+                13
+              ]
+            ]
+          },
+          {
+            "name": "00GRFFT.ASC",
+            "bytes": 7936,
+            "unavailable_sectors": [
+              [
+                48,
+                0,
+                13
+              ]
+            ]
+          },
+          {
+            "name": "00WS.COM",
+            "bytes": 15872,
+            "unavailable_sectors": [
+              [
+                55,
+                0,
+                13
+              ]
+            ]
+          }
+        ],
+        "files": 33,
+        "boot_complete": false,
+        "boot_missing_sectors": [
+          [
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            2
+          ],
+          [
+            0,
+            0,
+            3
+          ],
+          [
+            0,
+            0,
+            4
+          ],
+          [
+            0,
+            0,
+            5
+          ],
+          [
+            0,
+            0,
+            6
+          ],
+          [
+            0,
+            0,
+            7
+          ],
+          [
+            0,
+            0,
+            8
+          ],
+          [
+            0,
+            0,
+            9
+          ],
+          [
+            0,
+            0,
+            10
+          ],
+          [
+            0,
+            0,
+            11
+          ],
+          [
+            0,
+            0,
+            12
+          ],
+          [
+            0,
+            0,
+            13
+          ],
+          [
+            0,
+            0,
+            14
+          ],
+          [
+            0,
+            0,
+            15
+          ]
+        ],
+        "boot_bytes": 15360,
+        "sector_ids": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "read_only": true
+      }
+    },
+    {
+      "name": "vdp-80-1",
+      "format": "ibm-3740",
+      "view": {
+        "kind": "intact_file_recovery",
+        "missing_sectors": [
+          [
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            2
+          ],
+          [
+            0,
+            0,
+            3
+          ],
+          [
+            0,
+            0,
+            4
+          ],
+          [
+            0,
+            0,
+            5
+          ],
+          [
+            0,
+            0,
+            6
+          ],
+          [
+            0,
+            0,
+            7
+          ],
+          [
+            0,
+            0,
+            8
+          ],
+          [
+            0,
+            0,
+            9
+          ],
+          [
+            0,
+            0,
+            10
+          ],
+          [
+            0,
+            0,
+            11
+          ],
+          [
+            0,
+            0,
+            12
+          ],
+          [
+            0,
+            0,
+            13
+          ],
+          [
+            0,
+            0,
+            14
+          ],
+          [
+            0,
+            0,
+            15
+          ],
+          [
+            0,
+            0,
+            16
+          ],
+          [
+            0,
+            0,
+            17
+          ],
+          [
+            0,
+            0,
+            18
+          ],
+          [
+            0,
+            0,
+            19
+          ],
+          [
+            0,
+            0,
+            20
+          ],
+          [
+            0,
+            0,
+            21
+          ],
+          [
+            0,
+            0,
+            22
+          ],
+          [
+            0,
+            0,
+            23
+          ],
+          [
+            0,
+            0,
+            24
+          ],
+          [
+            0,
+            0,
+            25
+          ],
+          [
+            0,
+            0,
+            26
+          ],
+          [
+            73,
+            0,
+            16
+          ],
+          [
+            75,
+            0,
+            16
+          ],
+          [
+            76,
+            0,
+            16
+          ]
+        ],
+        "identical_duplicates": [
+          [
+            76,
+            0,
+            1
+          ],
+          [
+            76,
+            0,
+            2
+          ],
+          [
+            76,
+            0,
+            12
+          ],
+          [
+            76,
+            0,
+            13
+          ],
+          [
+            76,
+            0,
+            14
+          ],
+          [
+            76,
+            0,
+            15
+          ],
+          [
+            76,
+            0,
+            17
+          ],
+          [
+            76,
+            0,
+            18
+          ],
+          [
+            76,
+            0,
+            19
+          ],
+          [
+            76,
+            0,
+            20
+          ],
+          [
+            76,
+            0,
+            21
+          ],
+          [
+            76,
+            0,
+            22
+          ],
+          [
+            76,
+            0,
+            23
+          ],
+          [
+            76,
+            0,
+            24
+          ],
+          [
+            76,
+            0,
+            25
+          ],
+          [
+            76,
+            0,
+            26
+          ]
+        ],
+        "excluded_tracks": [],
+        "excluded_records": [
+          {
+            "address": [
+              0,
+              0,
+              101
+            ],
+            "records": 1
+          }
+        ],
+        "blocked_files": [],
+        "files": 17,
+        "boot_complete": false,
+        "boot_missing_sectors": [
+          [
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            2
+          ],
+          [
+            0,
+            0,
+            3
+          ],
+          [
+            0,
+            0,
+            4
+          ],
+          [
+            0,
+            0,
+            5
+          ],
+          [
+            0,
+            0,
+            6
+          ],
+          [
+            0,
+            0,
+            7
+          ],
+          [
+            0,
+            0,
+            8
+          ],
+          [
+            0,
+            0,
+            9
+          ],
+          [
+            0,
+            0,
+            10
+          ],
+          [
+            0,
+            0,
+            11
+          ],
+          [
+            0,
+            0,
+            12
+          ],
+          [
+            0,
+            0,
+            13
+          ],
+          [
+            0,
+            0,
+            14
+          ],
+          [
+            0,
+            0,
+            15
+          ],
+          [
+            0,
+            0,
+            16
+          ],
+          [
+            0,
+            0,
+            17
+          ],
+          [
+            0,
+            0,
+            18
+          ],
+          [
+            0,
+            0,
+            19
+          ],
+          [
+            0,
+            0,
+            20
+          ],
+          [
+            0,
+            0,
+            21
+          ],
+          [
+            0,
+            0,
+            22
+          ],
+          [
+            0,
+            0,
+            23
+          ],
+          [
+            0,
+            0,
+            24
+          ],
+          [
+            0,
+            0,
+            25
+          ],
+          [
+            0,
+            0,
+            26
+          ]
+        ],
+        "boot_bytes": 6656,
+        "sector_ids": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26
+        ],
+        "read_only": true
+      }
+    },
+    {
+      "name": "vdp-80-1",
+      "format": "ibm-3740-alias",
+      "view": {
+        "kind": "intact_file_recovery",
+        "missing_sectors": [
+          [
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            2
+          ],
+          [
+            0,
+            0,
+            3
+          ],
+          [
+            0,
+            0,
+            4
+          ],
+          [
+            0,
+            0,
+            5
+          ],
+          [
+            0,
+            0,
+            6
+          ],
+          [
+            0,
+            0,
+            7
+          ],
+          [
+            0,
+            0,
+            8
+          ],
+          [
+            0,
+            0,
+            9
+          ],
+          [
+            0,
+            0,
+            10
+          ],
+          [
+            0,
+            0,
+            11
+          ],
+          [
+            0,
+            0,
+            12
+          ],
+          [
+            0,
+            0,
+            13
+          ],
+          [
+            0,
+            0,
+            14
+          ],
+          [
+            0,
+            0,
+            15
+          ],
+          [
+            0,
+            0,
+            16
+          ],
+          [
+            0,
+            0,
+            17
+          ],
+          [
+            0,
+            0,
+            18
+          ],
+          [
+            0,
+            0,
+            19
+          ],
+          [
+            0,
+            0,
+            20
+          ],
+          [
+            0,
+            0,
+            21
+          ],
+          [
+            0,
+            0,
+            22
+          ],
+          [
+            0,
+            0,
+            23
+          ],
+          [
+            0,
+            0,
+            24
+          ],
+          [
+            0,
+            0,
+            25
+          ],
+          [
+            0,
+            0,
+            26
+          ],
+          [
+            73,
+            0,
+            16
+          ],
+          [
+            75,
+            0,
+            16
+          ],
+          [
+            76,
+            0,
+            16
+          ]
+        ],
+        "identical_duplicates": [
+          [
+            76,
+            0,
+            1
+          ],
+          [
+            76,
+            0,
+            2
+          ],
+          [
+            76,
+            0,
+            12
+          ],
+          [
+            76,
+            0,
+            13
+          ],
+          [
+            76,
+            0,
+            14
+          ],
+          [
+            76,
+            0,
+            15
+          ],
+          [
+            76,
+            0,
+            17
+          ],
+          [
+            76,
+            0,
+            18
+          ],
+          [
+            76,
+            0,
+            19
+          ],
+          [
+            76,
+            0,
+            20
+          ],
+          [
+            76,
+            0,
+            21
+          ],
+          [
+            76,
+            0,
+            22
+          ],
+          [
+            76,
+            0,
+            23
+          ],
+          [
+            76,
+            0,
+            24
+          ],
+          [
+            76,
+            0,
+            25
+          ],
+          [
+            76,
+            0,
+            26
+          ]
+        ],
+        "excluded_tracks": [],
+        "excluded_records": [
+          {
+            "address": [
+              0,
+              0,
+              101
+            ],
+            "records": 1
+          }
+        ],
+        "blocked_files": [],
+        "files": 17,
+        "boot_complete": false,
+        "boot_missing_sectors": [
+          [
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            2
+          ],
+          [
+            0,
+            0,
+            3
+          ],
+          [
+            0,
+            0,
+            4
+          ],
+          [
+            0,
+            0,
+            5
+          ],
+          [
+            0,
+            0,
+            6
+          ],
+          [
+            0,
+            0,
+            7
+          ],
+          [
+            0,
+            0,
+            8
+          ],
+          [
+            0,
+            0,
+            9
+          ],
+          [
+            0,
+            0,
+            10
+          ],
+          [
+            0,
+            0,
+            11
+          ],
+          [
+            0,
+            0,
+            12
+          ],
+          [
+            0,
+            0,
+            13
+          ],
+          [
+            0,
+            0,
+            14
+          ],
+          [
+            0,
+            0,
+            15
+          ],
+          [
+            0,
+            0,
+            16
+          ],
+          [
+            0,
+            0,
+            17
+          ],
+          [
+            0,
+            0,
+            18
+          ],
+          [
+            0,
+            0,
+            19
+          ],
+          [
+            0,
+            0,
+            20
+          ],
+          [
+            0,
+            0,
+            21
+          ],
+          [
+            0,
+            0,
+            22
+          ],
+          [
+            0,
+            0,
+            23
+          ],
+          [
+            0,
+            0,
+            24
+          ],
+          [
+            0,
+            0,
+            25
+          ],
+          [
+            0,
+            0,
+            26
+          ]
+        ],
+        "boot_bytes": 6656,
+        "sector_ids": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26
+        ],
+        "read_only": true
+      }
+    },
+    {
+      "name": "vdp-80-1",
+      "format": "zen9",
+      "view": {
+        "kind": "intact_file_recovery",
+        "missing_sectors": [
+          [
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            2
+          ],
+          [
+            0,
+            0,
+            3
+          ],
+          [
+            0,
+            0,
+            4
+          ],
+          [
+            0,
+            0,
+            5
+          ],
+          [
+            0,
+            0,
+            6
+          ],
+          [
+            0,
+            0,
+            7
+          ],
+          [
+            0,
+            0,
+            8
+          ],
+          [
+            0,
+            0,
+            9
+          ],
+          [
+            0,
+            0,
+            10
+          ],
+          [
+            0,
+            0,
+            11
+          ],
+          [
+            0,
+            0,
+            12
+          ],
+          [
+            0,
+            0,
+            13
+          ],
+          [
+            0,
+            0,
+            14
+          ],
+          [
+            0,
+            0,
+            15
+          ],
+          [
+            0,
+            0,
+            16
+          ],
+          [
+            0,
+            0,
+            17
+          ],
+          [
+            0,
+            0,
+            18
+          ],
+          [
+            0,
+            0,
+            19
+          ],
+          [
+            0,
+            0,
+            20
+          ],
+          [
+            0,
+            0,
+            21
+          ],
+          [
+            0,
+            0,
+            22
+          ],
+          [
+            0,
+            0,
+            23
+          ],
+          [
+            0,
+            0,
+            24
+          ],
+          [
+            0,
+            0,
+            25
+          ],
+          [
+            0,
+            0,
+            26
+          ],
+          [
+            73,
+            0,
+            16
+          ],
+          [
+            75,
+            0,
+            16
+          ],
+          [
+            76,
+            0,
+            16
+          ]
+        ],
+        "identical_duplicates": [
+          [
+            76,
+            0,
+            1
+          ],
+          [
+            76,
+            0,
+            2
+          ],
+          [
+            76,
+            0,
+            12
+          ],
+          [
+            76,
+            0,
+            13
+          ],
+          [
+            76,
+            0,
+            14
+          ],
+          [
+            76,
+            0,
+            15
+          ],
+          [
+            76,
+            0,
+            17
+          ],
+          [
+            76,
+            0,
+            18
+          ],
+          [
+            76,
+            0,
+            19
+          ],
+          [
+            76,
+            0,
+            20
+          ],
+          [
+            76,
+            0,
+            21
+          ],
+          [
+            76,
+            0,
+            22
+          ],
+          [
+            76,
+            0,
+            23
+          ],
+          [
+            76,
+            0,
+            24
+          ],
+          [
+            76,
+            0,
+            25
+          ],
+          [
+            76,
+            0,
+            26
+          ]
+        ],
+        "excluded_tracks": [],
+        "excluded_records": [
+          {
+            "address": [
+              0,
+              0,
+              101
+            ],
+            "records": 1
+          }
+        ],
+        "blocked_files": [],
+        "files": 17,
+        "boot_complete": false,
+        "boot_missing_sectors": [
+          [
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            2
+          ],
+          [
+            0,
+            0,
+            3
+          ],
+          [
+            0,
+            0,
+            4
+          ],
+          [
+            0,
+            0,
+            5
+          ],
+          [
+            0,
+            0,
+            6
+          ],
+          [
+            0,
+            0,
+            7
+          ],
+          [
+            0,
+            0,
+            8
+          ],
+          [
+            0,
+            0,
+            9
+          ],
+          [
+            0,
+            0,
+            10
+          ],
+          [
+            0,
+            0,
+            11
+          ],
+          [
+            0,
+            0,
+            12
+          ],
+          [
+            0,
+            0,
+            13
+          ],
+          [
+            0,
+            0,
+            14
+          ],
+          [
+            0,
+            0,
+            15
+          ],
+          [
+            0,
+            0,
+            16
+          ],
+          [
+            0,
+            0,
+            17
+          ],
+          [
+            0,
+            0,
+            18
+          ],
+          [
+            0,
+            0,
+            19
+          ],
+          [
+            0,
+            0,
+            20
+          ],
+          [
+            0,
+            0,
+            21
+          ],
+          [
+            0,
+            0,
+            22
+          ],
+          [
+            0,
+            0,
+            23
+          ],
+          [
+            0,
+            0,
+            24
+          ],
+          [
+            0,
+            0,
+            25
+          ],
+          [
+            0,
+            0,
+            26
+          ]
+        ],
+        "boot_bytes": 6656,
+        "sector_ids": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26
+        ],
+        "read_only": true
+      }
+    },
+    {
+      "name": "atr8000",
+      "format": "amp3",
+      "view": {
+        "kind": "intact_file_recovery",
+        "missing_sectors": [
+          [
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            2
+          ],
+          [
+            0,
+            0,
+            3
+          ],
+          [
+            0,
+            0,
+            4
+          ],
+          [
+            0,
+            0,
+            5
+          ],
+          [
+            1,
+            0,
+            1
+          ],
+          [
+            1,
+            0,
+            2
+          ],
+          [
+            1,
+            0,
+            3
+          ],
+          [
+            1,
+            0,
+            4
+          ],
+          [
+            1,
+            0,
+            5
+          ]
+        ],
+        "identical_duplicates": [],
+        "excluded_tracks": [
+          {
+            "cylinder": 40,
+            "head": 0,
+            "records": 1,
+            "reason": "Unaddressed terminal scan samples; original records retained"
+          },
+          {
+            "cylinder": 40,
+            "head": 1,
+            "records": 1,
+            "reason": "Unaddressed terminal scan samples; original records retained"
+          },
+          {
+            "cylinder": 41,
+            "head": 0,
+            "records": 1,
+            "reason": "Unaddressed terminal scan samples; original records retained"
+          },
+          {
+            "cylinder": 41,
+            "head": 1,
+            "records": 1,
+            "reason": "Unaddressed terminal scan samples; original records retained"
+          }
+        ],
+        "excluded_records": [
+          {
+            "address": [
+              0,
+              0,
+              6
+            ],
+            "records": 1
+          },
+          {
+            "address": [
+              0,
+              0,
+              7
+            ],
+            "records": 1
+          },
+          {
+            "address": [
+              0,
+              0,
+              8
+            ],
+            "records": 1
+          },
+          {
+            "address": [
+              0,
+              0,
+              9
+            ],
+            "records": 1
+          },
+          {
+            "address": [
+              0,
+              0,
+              10
+            ],
+            "records": 1
+          },
+          {
+            "address": [
+              1,
+              0,
+              6
+            ],
+            "records": 1
+          },
+          {
+            "address": [
+              1,
+              0,
+              7
+            ],
+            "records": 1
+          },
+          {
+            "address": [
+              1,
+              0,
+              8
+            ],
+            "records": 1
+          },
+          {
+            "address": [
+              1,
+              0,
+              9
+            ],
+            "records": 1
+          },
+          {
+            "address": [
+              1,
+              0,
+              100
+            ],
+            "records": 1
+          }
+        ],
+        "blocked_files": [],
+        "files": 25,
+        "boot_complete": false,
+        "boot_missing_sectors": [
+          [
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            2
+          ],
+          [
+            0,
+            0,
+            3
+          ],
+          [
+            0,
+            0,
+            4
+          ],
+          [
+            0,
+            0,
+            5
+          ],
+          [
+            1,
+            0,
+            1
+          ],
+          [
+            1,
+            0,
+            2
+          ],
+          [
+            1,
+            0,
+            3
+          ],
+          [
+            1,
+            0,
+            4
+          ],
+          [
+            1,
+            0,
+            5
+          ]
+        ],
+        "boot_bytes": 10240,
+        "sector_ids": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "read_only": true,
+        "order": "side_major",
+        "physical_heads": 2,
+        "head_labels": {
+          "0": 0,
+          "1": 1
+        },
+        "address_convention": "Physical heads retain their stable recorded head labels and sector-ID ranges.",
+        "sector_ids_by_head": {
+          "0": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "1": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        "missing_physical_tracks": []
+      }
+    },
+    {
+      "name": "atr8000",
+      "format": "amp5",
+      "view": {
+        "kind": "intact_file_recovery",
+        "missing_sectors": [
+          [
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            2
+          ],
+          [
+            0,
+            0,
+            3
+          ],
+          [
+            0,
+            0,
+            4
+          ],
+          [
+            0,
+            0,
+            5
+          ],
+          [
+            1,
+            0,
+            1
+          ],
+          [
+            1,
+            0,
+            2
+          ],
+          [
+            1,
+            0,
+            3
+          ],
+          [
+            1,
+            0,
+            4
+          ],
+          [
+            1,
+            0,
+            5
+          ]
+        ],
+        "identical_duplicates": [],
+        "excluded_tracks": [
+          {
+            "cylinder": 40,
+            "head": 0,
+            "records": 1,
+            "reason": "Unaddressed terminal scan samples; original records retained"
+          },
+          {
+            "cylinder": 40,
+            "head": 1,
+            "records": 1,
+            "reason": "Unaddressed terminal scan samples; original records retained"
+          },
+          {
+            "cylinder": 41,
+            "head": 0,
+            "records": 1,
+            "reason": "Unaddressed terminal scan samples; original records retained"
+          },
+          {
+            "cylinder": 41,
+            "head": 1,
+            "records": 1,
+            "reason": "Unaddressed terminal scan samples; original records retained"
+          }
+        ],
+        "excluded_records": [
+          {
+            "address": [
+              0,
+              0,
+              6
+            ],
+            "records": 1
+          },
+          {
+            "address": [
+              0,
+              0,
+              7
+            ],
+            "records": 1
+          },
+          {
+            "address": [
+              0,
+              0,
+              8
+            ],
+            "records": 1
+          },
+          {
+            "address": [
+              0,
+              0,
+              9
+            ],
+            "records": 1
+          },
+          {
+            "address": [
+              0,
+              0,
+              10
+            ],
+            "records": 1
+          },
+          {
+            "address": [
+              1,
+              0,
+              6
+            ],
+            "records": 1
+          },
+          {
+            "address": [
+              1,
+              0,
+              7
+            ],
+            "records": 1
+          },
+          {
+            "address": [
+              1,
+              0,
+              8
+            ],
+            "records": 1
+          },
+          {
+            "address": [
+              1,
+              0,
+              9
+            ],
+            "records": 1
+          },
+          {
+            "address": [
+              1,
+              0,
+              100
+            ],
+            "records": 1
+          }
+        ],
+        "blocked_files": [],
+        "files": 25,
+        "boot_complete": false,
+        "boot_missing_sectors": [
+          [
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            2
+          ],
+          [
+            0,
+            0,
+            3
+          ],
+          [
+            0,
+            0,
+            4
+          ],
+          [
+            0,
+            0,
+            5
+          ],
+          [
+            1,
+            0,
+            1
+          ],
+          [
+            1,
+            0,
+            2
+          ],
+          [
+            1,
+            0,
+            3
+          ],
+          [
+            1,
+            0,
+            4
+          ],
+          [
+            1,
+            0,
+            5
+          ]
+        ],
+        "boot_bytes": 10240,
+        "sector_ids": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "read_only": true,
+        "order": "side_major",
+        "physical_heads": 2,
+        "head_labels": {
+          "0": 0,
+          "1": 1
+        },
+        "address_convention": "Physical heads retain their stable recorded head labels and sector-ID ranges.",
+        "sector_ids_by_head": {
+          "0": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "1": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        "missing_physical_tracks": []
+      }
+    },
+    {
+      "name": "atr8000",
+      "format": "pmc101",
+      "view": {
+        "kind": "intact_file_recovery",
+        "missing_sectors": [
+          [
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            2
+          ],
+          [
+            0,
+            0,
+            3
+          ],
+          [
+            0,
+            0,
+            4
+          ],
+          [
+            0,
+            0,
+            5
+          ],
+          [
+            1,
+            0,
+            1
+          ],
+          [
+            1,
+            0,
+            2
+          ],
+          [
+            1,
+            0,
+            3
+          ],
+          [
+            1,
+            0,
+            4
+          ],
+          [
+            1,
+            0,
+            5
+          ]
+        ],
+        "identical_duplicates": [],
+        "excluded_tracks": [
+          {
+            "cylinder": 40,
+            "head": 0,
+            "records": 1,
+            "reason": "Unaddressed terminal scan samples; original records retained"
+          },
+          {
+            "cylinder": 40,
+            "head": 1,
+            "records": 1,
+            "reason": "Unaddressed terminal scan samples; original records retained"
+          },
+          {
+            "cylinder": 41,
+            "head": 0,
+            "records": 1,
+            "reason": "Unaddressed terminal scan samples; original records retained"
+          },
+          {
+            "cylinder": 41,
+            "head": 1,
+            "records": 1,
+            "reason": "Unaddressed terminal scan samples; original records retained"
+          }
+        ],
+        "excluded_records": [
+          {
+            "address": [
+              0,
+              0,
+              6
+            ],
+            "records": 1
+          },
+          {
+            "address": [
+              0,
+              0,
+              7
+            ],
+            "records": 1
+          },
+          {
+            "address": [
+              0,
+              0,
+              8
+            ],
+            "records": 1
+          },
+          {
+            "address": [
+              0,
+              0,
+              9
+            ],
+            "records": 1
+          },
+          {
+            "address": [
+              0,
+              0,
+              10
+            ],
+            "records": 1
+          },
+          {
+            "address": [
+              1,
+              0,
+              6
+            ],
+            "records": 1
+          },
+          {
+            "address": [
+              1,
+              0,
+              7
+            ],
+            "records": 1
+          },
+          {
+            "address": [
+              1,
+              0,
+              8
+            ],
+            "records": 1
+          },
+          {
+            "address": [
+              1,
+              0,
+              9
+            ],
+            "records": 1
+          },
+          {
+            "address": [
+              1,
+              0,
+              100
+            ],
+            "records": 1
+          }
+        ],
+        "blocked_files": [],
+        "files": 25,
+        "boot_complete": false,
+        "boot_missing_sectors": [
+          [
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            2
+          ],
+          [
+            0,
+            0,
+            3
+          ],
+          [
+            0,
+            0,
+            4
+          ],
+          [
+            0,
+            0,
+            5
+          ],
+          [
+            1,
+            0,
+            1
+          ],
+          [
+            1,
+            0,
+            2
+          ],
+          [
+            1,
+            0,
+            3
+          ],
+          [
+            1,
+            0,
+            4
+          ],
+          [
+            1,
+            0,
+            5
+          ]
+        ],
+        "boot_bytes": 10240,
+        "sector_ids": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "read_only": true,
+        "order": "side_major",
+        "physical_heads": 2,
+        "head_labels": {
+          "0": 0,
+          "1": 1
+        },
+        "address_convention": "Physical heads retain their stable recorded head labels and sector-ID ranges.",
+        "sector_ids_by_head": {
+          "0": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "1": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        "missing_physical_tracks": []
+      }
+    }
+  ],
+  "master_entries": 373,
+  "bundled_standalone_entries": 178,
+  "original_image_bytes_changed": false,
+  "reclassified_readable_recoveries": [
+    {
+      "name": "ac-85",
+      "directory": "/Users/nathanael/Downloads/cpm disks/_UNVERIFIED/ac-85",
+      "reason": "32-entry reading interpretation conflicts with a boot-resident parameter table declaring 64 entries; file recovery retained, complete directory and format not established."
+    },
+    {
+      "name": "kontrn96",
+      "directory": "/Users/nathanael/Downloads/cpm disks/_UNVERIFIED/kontrn96",
+      "reason": "Boot DPB declares 256 directory entries and 16384 reserved bytes, while bcm2ss uses 128 entries and 32768 reserved bytes. DPB-consistent alternatives yield the same filenames but different file-data manifests. Track order/translation unresolved."
+    }
+  ],
+  "checks": {
+    "parameter_conflict_unit": "passed",
+    "read_only_conflict_open_and_export": "passed",
+    "non_cpm_controls": {
+      "tested": 8,
+      "populated_matches": 0,
+      "generated_matches": 0
+    },
+    "targeted_new_geometry_search": {
+      "disks": 8,
+      "fully_established": 0,
+      "new_readable_recoveries": [
+        "filby64k",
+        "eaglii"
+      ]
+    },
+    "dpb_probe_tests": 14,
+    "scoped_view_tests": 7,
+    "mixed_boot_tests": {
+      "passed": 7,
+      "skipped": 1
+    },
+    "recognition_variation_tests": 5,
+    "gui_unseen_images": 7,
+    "gui_pertec_and_empty_tail_containers": 6,
+    "gui_checked_geometry_open": "passed"
+  },
+  "subsequent_general_fix": "Literal stored square brackets and consistent name validation in native lookup, diagnostics, reader protocol and GUI. AC-85 standard-layout read-only recovery uses positive boot DPB evidence and withholds both owners of shared allocation.",
+  "enabled_reading_formats": [
+    {
+      "format": "22disk-eag1",
+      "source": "existing master",
+      "classification": "read-only recovery with unresolved directory metadata"
+    },
+    {
+      "format": "eagle-iii-dsqd",
+      "source": "recorded DPB plus independently checked files and recovered BIOS source",
+      "classification": "read-only recovery with unresolved directory metadata"
+    }
+  ]
+}

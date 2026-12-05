@@ -6,6 +6,8 @@
 #include <QFormLayout>
 #include <QGridLayout>
 #include <QIntValidator>
+#include <QTabBar>
+#include <QFileInfo>
 
 class InvestigationDialog : public QDialog {
   public:
@@ -15,13 +17,11 @@ class InvestigationDialog : public QDialog {
         : QDialog(parent), request(std::move(request)), review(std::move(review)) {
         setAttribute(Qt::WA_DeleteOnClose);
         setObjectName("formatInvestigation");
-        setWindowTitle("Investigate Unknown Format");
-        resize(1000, 820);
+        setWindowTitle("Format Investigation");
+        resize(1000, 720);
         auto *layout = new QVBoxLayout(this);
         auto *intro =
-            new QLabel("Use this when a disk image will not open because its format is unknown. "
-                       "Choose the image, then look for a format that can read its files. "
-                       "If the image already opens normally, you usually do not need this tool.");
+            new QLabel("Find a format that can read this image, or create a custom definition. The source stays unchanged.");
         intro->setWordWrap(true);
         layout->addWidget(intro);
         auto *fileRow = new QHBoxLayout;
@@ -29,7 +29,8 @@ class InvestigationDialog : public QDialog {
         path->setObjectName("investigationSource");
         auto *choose = new QPushButton("Choose image…");
         fileRow->addWidget(choose);
-        fileRow->addWidget(path);
+        auto *sourceName=new QLabel;sourceName->setObjectName("investigationFilename");sourceName->setTextFormat(Qt::PlainText);auto sourceFont=sourceName->font();sourceFont.setBold(true);sourceName->setFont(sourceFont);
+        auto updateSource=[path=path,sourceName]{const QFileInfo info(path->text());sourceName->setText(path->text().isEmpty()?"No image selected":info.fileName());sourceName->setToolTip(path->text());};updateSource();connect(path,&QLineEdit::textChanged,this,updateSource);path->setParent(this);path->hide();fileRow->addWidget(sourceName,1);
         layout->addLayout(fileRow);
         connect(choose, &QPushButton::clicked, this, [this] {
             if (busy)
@@ -86,12 +87,15 @@ class InvestigationDialog : public QDialog {
         next = new QPushButton("Next");
         exportButton = new QPushButton("Export investigation…");
         bar->addWidget(analyze);
-        bar->addWidget(view);
+        view->setParent(this);view->hide();
+        auto *pages=new QTabBar;pages->setObjectName("investigationPages");pages->setExpanding(false);pages->addTab("Possible formats");pages->addTab("Formats that did not work");pages->addTab("Recorded tracks");
+        connect(pages,&QTabBar::currentChanged,view,&QComboBox::setCurrentIndex);
         bar->addStretch();
         bar->addWidget(previous);
         bar->addWidget(next);
         bar->addWidget(exportButton);
         layout->addLayout(bar);
+        layout->addWidget(pages);
         summary = new QLabel("Choose an image and click Look for a disk format. Your original "
                              "image stays unchanged.");
         summary->setWordWrap(true);
@@ -124,6 +128,7 @@ class InvestigationDialog : public QDialog {
         reviewButton->setObjectName("reviewInvestigationHypothesis");
         auto *close = new QPushButton("Close");
         footer->addWidget(reviewButton);
+        customButton=new QPushButton("Create custom format…");customButton->setObjectName("createCustomInvestigationFormat");footer->addWidget(customButton);connect(customButton,&QPushButton::clicked,this,[this]{if(!busy)this->review({},path->text());});
         footer->addStretch();
         footer->addWidget(close);
         layout->addLayout(footer);
@@ -150,6 +155,16 @@ class InvestigationDialog : public QDialog {
                                 "If the image already opens, no change is needed.")
                             .arg(item["id"].toString())
                             .arg(item["files"].toInt()));
+                    const auto mapping = item["mapping"].toObject();
+                    if (mapping["mode"].toString().startsWith("read_only_")) {
+                        QStringList otherHeads;
+                        for (const auto &head : mapping["unselected_heads"].toArray())
+                            otherHeads << QString::number(head.toInt());
+                        explanation->setText(explanation->text() +
+                            QString(" Read-only filesystem view of recorded side %1. The original capture retains every side; this view does not establish a complete editable disk mapping.")
+                                .arg(mapping["head"].toInt()) +
+                            (otherHeads.isEmpty() ? QString() : QString(" Other recorded sides: %1.").arg(otherHeads.join(", "))));
+                    }
                 } else if (view->currentData() == "rejected") {
                     explanation->setText("This format did not pass the checks: " +
                                          item["detail"].toString());
@@ -199,6 +214,7 @@ class InvestigationDialog : public QDialog {
     }
     void enable() {
         analyze->setEnabled(!busy);
+        customButton->setEnabled(!busy);
         view->setEnabled(!busy);
         for (auto *field : fields)
             field->setEnabled(!busy);
@@ -288,6 +304,10 @@ class InvestigationDialog : public QDialog {
                              evaluation["consistency"].toObject()["status"].toString() == "clean"
                                  ? "No filesystem inconsistencies found"
                                  : "Needs further review";
+                         if(row["origin"]=="near_match") {
+                             name += " (proposed)"; evidence=row["evidence"].toString();
+                             status=row["support"]=="ambiguous" ? "Alternative interpretation — review required" : "Files fully read — review required";
+                         }
                      }
                      if (view->currentData() == "tracks") {
                          auto address = row["address"].toArray();
@@ -311,6 +331,7 @@ class InvestigationDialog : public QDialog {
     }
     PhysicalComparison::Request request;
     Review review;
+    QPushButton *customButton;
     QLineEdit *path;
     QList<QLineEdit *> fields;
     QStringList keys;

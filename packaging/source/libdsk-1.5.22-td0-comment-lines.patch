@@ -1,0 +1,25 @@
+--- a/lib/drvtele.c
++++ b/lib/drvtele.c
+@@ -413,14 +413,17 @@
+ 				comment_len, "Comment");	
+ 		/* 0-terminate the loaded comment */
+ 		comment_data[comment_len] = 0;
+-		/* Replace double-zeroes with CR/LF pairs */
++		/* Workbench: preserve single-NUL and double-NUL comment line breaks. */
+ 		for (n = 0; n < comment_len; n++)
+ 		{
+-			if (comment_data[n] == 0 &&
+-			    comment_data[n+1] == 0)
++			if (comment_data[n] == 0)
+ 			{
+-				comment_data[n] = '\r';
+-				comment_data[n+1] = '\n';
++				if (n + 1 < comment_len && comment_data[n+1] == 0)
++				{
++					comment_data[n++] = '\r';
++					comment_data[n] = '\n';
++				}
++				else comment_data[n] = '\n';
+ 			}
+ 		}
+ 		/* Convert from codepage 437 to UTF8 */

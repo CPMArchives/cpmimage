@@ -1,0 +1,9 @@
+test_declared_prefix_retains_bytes_and_rejects_wrong_offsets (__main__.MixedBootCheck.test_declared_prefix_retains_bytes_and_rejects_wrong_offsets) ... ok
+test_no_padding_no_partial_boot_no_uncertain_bytes (__main__.MixedBootCheck.test_no_padding_no_partial_boot_no_uncertain_bytes) ... ok
+test_qualified_mixed_boot_preserves_all_payload_bytes_and_files (__main__.MixedBootCheck.test_qualified_mixed_boot_preserves_all_payload_bytes_and_files) ... ok
+test_uniform_head_view_rejects_incomplete_or_uncertain_mapping (__main__.MixedBootCheck.test_uniform_head_view_rejects_incomplete_or_uncertain_mapping) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 3.219s
+
+OK

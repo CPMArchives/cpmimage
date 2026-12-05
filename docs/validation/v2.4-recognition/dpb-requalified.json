@@ -1,0 +1,1304 @@
+[
+  {
+    "name": "smbc1000",
+    "format": "sanyo-mbc1000",
+    "saved_definition_used": false,
+    "effective_definition": "diskdef sanyo-mbc1000\n# Sanyo MBC-1000: archive attribution corroborated by recorded parameter tables.\n# Recorded mode: MFM, 250 kbps.\n# Filesystem extent excludes trailing scan samples; all samples remain in originals.\n# No LibDsk preset has been independently verified for this layout.\n# LibDsk observed capture: 40 cylinders, 2 heads, 16 sectors/track, 256 bytes/sector.\n# Recorded sector IDs: 1..16.\n# Tested logical track order: SIDES_ALT (alternating); sector slots use ascending recorded IDs.\n# Filesystem skew is applied separately; these comments do not reorder image bytes.\n# Source SHA-256: a52b78f1a42b7a1d65f5805d70247e9b886fffa33cd1496aa331919a260538a0\n# Recorded CP/M DPB byte offsets in the ascending physical-track view: 6221.\n# Parameter bytes constrain allocation and extent packing; sector translation remains a tested hypothesis.\n# Filesystem search uses a complete recorded region; 4 trailing unaddressed scan tracks are retained in the original capture.\n# Open as a read-only interpretation; a candidate does not repair or discard original records.\n seclen 256\n tracks 80\n sectrk 16\n blocksize 2048\n maxdir 64\n boottrk 2\n logicalextents 2\n os 2.2\n skew 3\nend\n",
+    "effective_geometry": {
+      "v": 1,
+      "ok": true,
+      "sector_size": 256,
+      "tracks": 80,
+      "sectors_per_track": 16,
+      "offset": 0,
+      "block_size": 2048,
+      "directory_entries": 64,
+      "directory_blocks": 1,
+      "boot_sectors": 32,
+      "extent_factor": 2,
+      "skew": 3,
+      "os_flags": 1,
+      "libdsk_format": "",
+      "cpm_plus": false,
+      "skew_table": []
+    },
+    "files": 32,
+    "sources": [
+      {
+        "container": "td0",
+        "sha256": "a52b78f1a42b7a1d65f5805d70247e9b886fffa33cd1496aa331919a260538a0",
+        "source_unchanged": true,
+        "candidate_ids": [
+          "sanyo-mbc1000"
+        ],
+        "read_only_view": {
+          "kind": "unaddressed_capture_tail",
+          "order": "alternating",
+          "logical_track_grouping": 1,
+          "excluded_tracks": [
+            {
+              "cylinder": 40,
+              "head": 0,
+              "records": 1,
+              "bytes": 256,
+              "reason": "Unaddressed scan sample referring to the final recorded cylinder"
+            },
+            {
+              "cylinder": 40,
+              "head": 1,
+              "records": 1,
+              "bytes": 256,
+              "reason": "Unaddressed scan sample referring to the final recorded cylinder"
+            },
+            {
+              "cylinder": 41,
+              "head": 0,
+              "records": 1,
+              "bytes": 256,
+              "reason": "Unaddressed scan sample referring to the final recorded cylinder"
+            },
+            {
+              "cylinder": 41,
+              "head": 1,
+              "records": 1,
+              "bytes": 256,
+              "reason": "Unaddressed scan sample referring to the final recorded cylinder"
+            }
+          ],
+          "retained_source_bytes": 328704,
+          "address_convention": "Recorded addresses match the complete physical track region."
+        }
+      },
+      {
+        "container": "imd",
+        "sha256": "afed15ad0ec3772815e8188b4eac8c0413a1f397283ca26a97c787aad65d50f2",
+        "source_unchanged": true,
+        "candidate_ids": [
+          "sanyo-mbc1000"
+        ],
+        "read_only_view": {
+          "kind": "unaddressed_capture_tail",
+          "order": "alternating",
+          "logical_track_grouping": 1,
+          "excluded_tracks": [
+            {
+              "cylinder": 40,
+              "head": 0,
+              "records": 1,
+              "bytes": 256,
+              "reason": "Unaddressed scan sample referring to the final recorded cylinder"
+            },
+            {
+              "cylinder": 40,
+              "head": 1,
+              "records": 1,
+              "bytes": 256,
+              "reason": "Unaddressed scan sample referring to the final recorded cylinder"
+            },
+            {
+              "cylinder": 41,
+              "head": 0,
+              "records": 1,
+              "bytes": 256,
+              "reason": "Unaddressed scan sample referring to the final recorded cylinder"
+            },
+            {
+              "cylinder": 41,
+              "head": 1,
+              "records": 1,
+              "bytes": 256,
+              "reason": "Unaddressed scan sample referring to the final recorded cylinder"
+            }
+          ],
+          "retained_source_bytes": 328704,
+          "address_convention": "Recorded addresses match the complete physical track region.",
+          "linked_capture": {
+            "path": "/Users/nathanael/Downloads/cpm disks/_UNVERIFIED/smbc1000/smbc1000.td0",
+            "container": "td0",
+            "sha256": "a52b78f1a42b7a1d65f5805d70247e9b886fffa33cd1496aa331919a260538a0",
+            "imd_sha256": "afed15ad0ec3772815e8188b4eac8c0413a1f397283ca26a97c787aad65d50f2"
+          }
+        }
+      },
+      {
+        "container": "raw",
+        "sha256": "df700746df41ef5ec7221a44835f8c50e1949cf390899a82bc70a3eeabc65d29",
+        "source_unchanged": true,
+        "candidate_ids": [
+          "sanyo-mbc1000"
+        ],
+        "read_only_view": {
+          "kind": "unaddressed_capture_tail",
+          "order": "alternating",
+          "logical_track_grouping": 1,
+          "excluded_tracks": [
+            {
+              "cylinder": 40,
+              "head": 0,
+              "records": 1,
+              "bytes": 256,
+              "reason": "Unaddressed scan sample referring to the final recorded cylinder"
+            },
+            {
+              "cylinder": 40,
+              "head": 1,
+              "records": 1,
+              "bytes": 256,
+              "reason": "Unaddressed scan sample referring to the final recorded cylinder"
+            },
+            {
+              "cylinder": 41,
+              "head": 0,
+              "records": 1,
+              "bytes": 256,
+              "reason": "Unaddressed scan sample referring to the final recorded cylinder"
+            },
+            {
+              "cylinder": 41,
+              "head": 1,
+              "records": 1,
+              "bytes": 256,
+              "reason": "Unaddressed scan sample referring to the final recorded cylinder"
+            }
+          ],
+          "retained_source_bytes": 328704,
+          "address_convention": "Recorded addresses match the complete physical track region.",
+          "linked_capture": {
+            "path": "/Users/nathanael/Downloads/cpm disks/_UNVERIFIED/smbc1000/smbc1000.td0",
+            "container": "td0",
+            "sha256": "a52b78f1a42b7a1d65f5805d70247e9b886fffa33cd1496aa331919a260538a0",
+            "raw_sha256": "df700746df41ef5ec7221a44835f8c50e1949cf390899a82bc70a3eeabc65d29"
+          }
+        }
+      }
+    ],
+    "file_hashes": {
+      "00ASM.COM": {
+        "bytes": 8192,
+        "sha256": "ef403388a04f18d735984fe497f9fa5dbb48f114b52dab323e33e82073133c2c"
+      },
+      "00CPM61.COM": {
+        "bytes": 8704,
+        "sha256": "84eb60f800ec1449b484f404ba69af64e2d08c02e45a8de2de5568c6ba69c81b"
+      },
+      "00CRCK.COM": {
+        "bytes": 1536,
+        "sha256": "ccd3da31f864024e05c104949191b9d57dc23220e7aa785be033dc95be589e14"
+      },
+      "00DDT.COM": {
+        "bytes": 4864,
+        "sha256": "d79890f0a637aee317a255bdac6b27215b1ad4452a1b6da822828bcba5a49ecf"
+      },
+      "00DU.COM": {
+        "bytes": 6144,
+        "sha256": "fbcc86c392cbd4307351c158c9383f341926f0a0a24b8253fd1ab9923d304db6"
+      },
+      "00DUMP.COM": {
+        "bytes": 512,
+        "sha256": "9a99911c0fe0aaec22fdec61b1b2b03dd012ea12d20cc17f21c6f6d9c5399fe3"
+      },
+      "00ED.COM": {
+        "bytes": 6656,
+        "sha256": "0397b96b6d48ba92a0b41cdf974bf8ad31e4d49783f1ff7eed9e701b6a8870db"
+      },
+      "00FORM1.COM": {
+        "bytes": 8192,
+        "sha256": "42a9ef09012b89ff9c65dc2c01d453b2920a47553339550e2ecedea1ea09c335"
+      },
+      "00FORMAT.COM": {
+        "bytes": 768,
+        "sha256": "d7c9ea3f4d8bd979f960d92d753fb08dd37665b33f9b7a025dd432d045d500a6"
+      },
+      "00HOST.COM": {
+        "bytes": 512,
+        "sha256": "44cb3dd5cd06fad8885c6dd111de33a50d06d6df993ea022af75b06911140f28"
+      },
+      "00I/O.COM": {
+        "bytes": 128,
+        "sha256": "b125a75008df7a825a8dbdbfe5d1701c5a684176b852e3b521e9fe15779ce826"
+      },
+      "00INZ81.COM": {
+        "bytes": 1152,
+        "sha256": "c5747bca89d394c5069ebcdac6ffa937098136859081da0b45afddf0aecee5c8"
+      },
+      "00INZ81.DOC": {
+        "bytes": 128,
+        "sha256": "7497826e61893ff956c49aeb6ed520bae343990df538e31822fe9734b14d0d9c"
+      },
+      "00INZ8N.COM": {
+        "bytes": 1024,
+        "sha256": "c0facb80f021744d04efc3da2736008d106c1750ee21a101c8a24189a2a117fb"
+      },
+      "00INZ8N.DOC": {
+        "bytes": 128,
+        "sha256": "e70e7b8cedadbd1b181ba6fba6e14edfbb88c2b226dd3edcb12b9d54fde0a5d4"
+      },
+      "00LOAD.COM": {
+        "bytes": 1792,
+        "sha256": "c885d061a5dcb3830ab1c29a13e34d3c0560cc3faf569bc55b195c0330a9cbd6"
+      },
+      "00LOAD61.HEX": {
+        "bytes": 512,
+        "sha256": "39d3b5d7d6dcd702c9cb2268bf6d31a8dbe9355af0342647098849735fe80b8a"
+      },
+      "00MAC.COM": {
+        "bytes": 11776,
+        "sha256": "c4717d00fa7704a6845f723e6524d9e5334bf9f808fb2877094c29e5c74bfd6b"
+      },
+      "00MOVCPM.COM": {
+        "bytes": 9728,
+        "sha256": "dac414989e3397f0c6aff1b043c37fb2f63a517f486beebd1d51a5e8d24eb3c0"
+      },
+      "00NOHOST.COM": {
+        "bytes": 512,
+        "sha256": "917126c6333f30c33163e664b6d6e3d5595f6d36bee27556737de9b38059d396"
+      },
+      "00PIP.COM": {
+        "bytes": 7424,
+        "sha256": "ca156e5d26f176549118bbdaa8aaea32978066e1767cccd3730fd4798772268c"
+      },
+      "00R.COM": {
+        "bytes": 2176,
+        "sha256": "e97558bcac8651ba41fa030836111e07bbabff59f88818ae0c96d2a59c66c4b8"
+      },
+      "00SBASIC.COM": {
+        "bytes": 28544,
+        "sha256": "efa369ae308cf999b7935a46832f785e9a20dfdd6ed3c289288c111ccf54a2c3"
+      },
+      "00SID.COM": {
+        "bytes": 7680,
+        "sha256": "9679da8de2d9a3e267739c0c2d703733129703036a7d9f04c6dbfefdb78d58ae"
+      },
+      "00STAT.COM": {
+        "bytes": 5376,
+        "sha256": "13a4af84b56fc1b17221d9f636ae89a164d5270f705a954c0ccefa51a7892086"
+      },
+      "00SUBMIT.COM": {
+        "bytes": 1280,
+        "sha256": "4c3fec22ebca595b03c279eb21b19aa4b2dab139741ed29172ca6fa4c43e7066"
+      },
+      "00SYSGEN.COM": {
+        "bytes": 768,
+        "sha256": "591f0682a5a2e1ade1aa20fd878bf89c7f68360abc4c5abf0bba59a6127885b5"
+      },
+      "00SYSTEM.DOC": {
+        "bytes": 384,
+        "sha256": "a0b24dc36515c3d45fda1067f824644db31e164a29714caae1aed483858006d1"
+      },
+      "00WM.COM": {
+        "bytes": 9728,
+        "sha256": "6de57ca65f4530b6502d16b9734dfef9ea1f592b3e8c79e9e88f7cebb50c90e6"
+      },
+      "00XDIR.COM": {
+        "bytes": 1536,
+        "sha256": "d95a97375522ec2101d14ea3e602197c1aa99beef3508436f1f4977f89730ede"
+      },
+      "00XSUB.COM": {
+        "bytes": 768,
+        "sha256": "817a16b595ea6de8df0dd5e808f89a49e85dea546673283d759d01e960598bed"
+      },
+      "00Z8BIOS.HEX": {
+        "bytes": 5376,
+        "sha256": "523faa0da6bb2997893284336efb874efc2945fb88b667e22caf419b30637444"
+      }
+    },
+    "boot": {
+      "complete": true,
+      "bytes": 8192,
+      "sha256": "7534cb942b3999eaf109fda0372e0bcefa0c2055aabf052b4133a2166efb09de",
+      "exported_in_containers": [
+        "td0",
+        "imd",
+        "raw"
+      ]
+    },
+    "gui_file": "00SBASIC.COM",
+    "gui_sha256": "efa369ae308cf999b7935a46832f785e9a20dfdd6ed3c289288c111ccf54a2c3",
+    "gui_bytes": 28544,
+    "independent_checks": [
+      "Unmodified cpmtools extraction",
+      "Direct allocation/skew reconstruction with directory final-record byte count",
+      "Private complete-prefix oracle reconstructed from original TD0 addresses; all excluded observations retained in originals"
+    ],
+    "boot_execution_tested": false,
+    "recorded_parameter_table": {
+      "id": "dpb-834c9cf486ab",
+      "body": " seclen 256\n tracks 80\n sectrk 16\n blocksize 2048\n maxdir 64\n boottrk 2\n logicalextents 2\n os 2.2\n",
+      "offsets": [
+        6221
+      ],
+      "parameters": {
+        "logical_records_per_track": 32,
+        "block_size": 2048,
+        "directory_entries": 64,
+        "max_block": 155,
+        "extent_mask": 1,
+        "directory_allocation": 32768,
+        "checksum_entries": 16,
+        "reserved_tracks": 2
+      },
+      "grouping": 1
+    }
+  },
+  {
+    "name": "802-cpm",
+    "format": "televideo-802",
+    "saved_definition_used": false,
+    "effective_definition": "diskdef televideo-802\n# Televideo TS-802 / TPC-1 / TS-803: archive attribution corroborated by recorded parameter tables.\n# Recorded mode: MFM, 250 kbps.\n# Filesystem extent excludes trailing scan samples; all samples remain in originals.\n# No LibDsk preset has been independently verified for this layout.\n# LibDsk observed capture: 40 cylinders, 2 heads, 18 sectors/track, 256 bytes/sector.\n# Recorded sector IDs: 1..18.\n# Tested logical track order: SIDES_ALT (alternating); sector slots use ascending recorded IDs.\n# Filesystem skew is applied separately; these comments do not reorder image bytes.\n# Source SHA-256: 451e194e43b468462d699dda3fd667e5e5d66e0e331b4d27b1687cf2e13eb1a9\n# Recorded CP/M DPB byte offsets in the ascending physical-track view: 7577,14957,29685.\n# Parameter bytes constrain allocation and extent packing; sector translation remains a tested hypothesis.\n# Filesystem search uses a complete recorded region; 4 trailing unaddressed scan tracks are retained in the original capture.\n# Open as a read-only interpretation; a candidate does not repair or discard original records.\n seclen 256\n tracks 40\n sectrk 36\n blocksize 2048\n maxdir 64\n boottrk 2\n logicalextents 1\n os 2.2\n skew 0\nend\n",
+    "effective_geometry": {
+      "v": 1,
+      "ok": true,
+      "sector_size": 256,
+      "tracks": 40,
+      "sectors_per_track": 36,
+      "offset": 0,
+      "block_size": 2048,
+      "directory_entries": 64,
+      "directory_blocks": 1,
+      "boot_sectors": 72,
+      "extent_factor": 1,
+      "skew": 0,
+      "os_flags": 1,
+      "libdsk_format": "",
+      "cpm_plus": false,
+      "skew_table": []
+    },
+    "files": 17,
+    "sources": [
+      {
+        "container": "td0",
+        "sha256": "451e194e43b468462d699dda3fd667e5e5d66e0e331b4d27b1687cf2e13eb1a9",
+        "source_unchanged": true,
+        "candidate_ids": [
+          "televideo-802"
+        ],
+        "read_only_view": {
+          "kind": "unaddressed_capture_tail",
+          "order": "alternating",
+          "logical_track_grouping": 2,
+          "excluded_tracks": [
+            {
+              "cylinder": 40,
+              "head": 0,
+              "records": 1,
+              "bytes": 256,
+              "reason": "Unaddressed scan sample referring to the final recorded cylinder"
+            },
+            {
+              "cylinder": 40,
+              "head": 1,
+              "records": 1,
+              "bytes": 256,
+              "reason": "Unaddressed scan sample referring to the final recorded cylinder"
+            },
+            {
+              "cylinder": 41,
+              "head": 0,
+              "records": 1,
+              "bytes": 256,
+              "reason": "Unaddressed scan sample referring to the final recorded cylinder"
+            },
+            {
+              "cylinder": 41,
+              "head": 1,
+              "records": 1,
+              "bytes": 256,
+              "reason": "Unaddressed scan sample referring to the final recorded cylinder"
+            }
+          ],
+          "retained_source_bytes": 369664,
+          "address_convention": "Recorded addresses match the complete physical track region."
+        }
+      },
+      {
+        "container": "imd",
+        "sha256": "5a723329fa5b552da5ccce8bdcd1e65caf45de23d580f149a87053861b2c33e7",
+        "source_unchanged": true,
+        "candidate_ids": [
+          "televideo-802"
+        ],
+        "read_only_view": {
+          "kind": "unaddressed_capture_tail",
+          "order": "alternating",
+          "logical_track_grouping": 2,
+          "excluded_tracks": [
+            {
+              "cylinder": 40,
+              "head": 0,
+              "records": 1,
+              "bytes": 256,
+              "reason": "Unaddressed scan sample referring to the final recorded cylinder"
+            },
+            {
+              "cylinder": 40,
+              "head": 1,
+              "records": 1,
+              "bytes": 256,
+              "reason": "Unaddressed scan sample referring to the final recorded cylinder"
+            },
+            {
+              "cylinder": 41,
+              "head": 0,
+              "records": 1,
+              "bytes": 256,
+              "reason": "Unaddressed scan sample referring to the final recorded cylinder"
+            },
+            {
+              "cylinder": 41,
+              "head": 1,
+              "records": 1,
+              "bytes": 256,
+              "reason": "Unaddressed scan sample referring to the final recorded cylinder"
+            }
+          ],
+          "retained_source_bytes": 369664,
+          "address_convention": "Recorded addresses match the complete physical track region.",
+          "linked_capture": {
+            "path": "/Users/nathanael/Downloads/cpm disks/_UNVERIFIED/802-cpm/802-cpm.td0",
+            "container": "td0",
+            "sha256": "451e194e43b468462d699dda3fd667e5e5d66e0e331b4d27b1687cf2e13eb1a9",
+            "imd_sha256": "5a723329fa5b552da5ccce8bdcd1e65caf45de23d580f149a87053861b2c33e7"
+          }
+        }
+      },
+      {
+        "container": "raw",
+        "sha256": "8ff174081cda2463308aea9d923121a8a9701d0c6da5e119bd5e5e3e7c4ed5e8",
+        "source_unchanged": true,
+        "candidate_ids": [
+          "televideo-802"
+        ],
+        "read_only_view": {
+          "kind": "unaddressed_capture_tail",
+          "order": "alternating",
+          "logical_track_grouping": 2,
+          "excluded_tracks": [
+            {
+              "cylinder": 40,
+              "head": 0,
+              "records": 1,
+              "bytes": 256,
+              "reason": "Unaddressed scan sample referring to the final recorded cylinder"
+            },
+            {
+              "cylinder": 40,
+              "head": 1,
+              "records": 1,
+              "bytes": 256,
+              "reason": "Unaddressed scan sample referring to the final recorded cylinder"
+            },
+            {
+              "cylinder": 41,
+              "head": 0,
+              "records": 1,
+              "bytes": 256,
+              "reason": "Unaddressed scan sample referring to the final recorded cylinder"
+            },
+            {
+              "cylinder": 41,
+              "head": 1,
+              "records": 1,
+              "bytes": 256,
+              "reason": "Unaddressed scan sample referring to the final recorded cylinder"
+            }
+          ],
+          "retained_source_bytes": 369664,
+          "address_convention": "Recorded addresses match the complete physical track region.",
+          "linked_capture": {
+            "path": "/Users/nathanael/Downloads/cpm disks/_UNVERIFIED/802-cpm/802-cpm.td0",
+            "container": "td0",
+            "sha256": "451e194e43b468462d699dda3fd667e5e5d66e0e331b4d27b1687cf2e13eb1a9",
+            "raw_sha256": "8ff174081cda2463308aea9d923121a8a9701d0c6da5e119bd5e5e3e7c4ed5e8"
+          }
+        }
+      }
+    ],
+    "file_hashes": {
+      "00ASM.COM": {
+        "bytes": 8192,
+        "sha256": "ef403388a04f18d735984fe497f9fa5dbb48f114b52dab323e33e82073133c2c"
+      },
+      "00BIOS.ASM": {
+        "bytes": 12288,
+        "sha256": "8fd60b71623382492ec06e5fd3c7a6ecc00eeb304589780822b9029acffc926d"
+      },
+      "00CBIOS.ASM": {
+        "bytes": 8832,
+        "sha256": "39b9d6742b8e4453cfa79cbb746c2b36f45b79c1e54c9c803637cb7f9bf8243e"
+      },
+      "00COPYDISK.COM": {
+        "bytes": 19968,
+        "sha256": "7e741daed6afb04d3ce7b4962ecfbb8ff19c4afc775610c3bef3b90ed25d43bf"
+      },
+      "00DDT.COM": {
+        "bytes": 4864,
+        "sha256": "d79890f0a637aee317a255bdac6b27215b1ad4452a1b6da822828bcba5a49ecf"
+      },
+      "00DEBLOCK.ASM": {
+        "bytes": 10240,
+        "sha256": "944a49f754008af7fdad4f0def4245710e0d97671ab3d99d8d07b524d6386d4c"
+      },
+      "00DUMP.ASM": {
+        "bytes": 4224,
+        "sha256": "0ed417f983049ddc351823ed33bed6477d523331254960db21778fe035bb8495"
+      },
+      "00DUMP.COM": {
+        "bytes": 512,
+        "sha256": "9a99911c0fe0aaec22fdec61b1b2b03dd012ea12d20cc17f21c6f6d9c5399fe3"
+      },
+      "00ED.COM": {
+        "bytes": 6656,
+        "sha256": "0397b96b6d48ba92a0b41cdf974bf8ad31e4d49783f1ff7eed9e701b6a8870db"
+      },
+      "00FORMAT.COM": {
+        "bytes": 17280,
+        "sha256": "1f7699691570c8320bf7b43905910d6798fd9c86574c187c55bc627c00d1a808"
+      },
+      "00LOAD.COM": {
+        "bytes": 1792,
+        "sha256": "c885d061a5dcb3830ab1c29a13e34d3c0560cc3faf569bc55b195c0330a9cbd6"
+      },
+      "00MOVCPM.COM": {
+        "bytes": 10496,
+        "sha256": "b84f8808c35a886e78ade32cedc0a9d568e2e4341bee320db5235619276dc61f"
+      },
+      "00PIP.COM": {
+        "bytes": 7424,
+        "sha256": "7f9e12a92e2bcfd814b5b680a2f7d5c2a2c50c9a5ef94a6891dcaa3527f08ec2"
+      },
+      "00STAT.COM": {
+        "bytes": 5248,
+        "sha256": "614d0b1d66466177e5b2bf585251d53d1e24eda34ada136b4ae178ab5944dc73"
+      },
+      "00SUBMIT.COM": {
+        "bytes": 1280,
+        "sha256": "4c3fec22ebca595b03c279eb21b19aa4b2dab139741ed29172ca6fa4c43e7066"
+      },
+      "00SYSGEN.COM": {
+        "bytes": 1152,
+        "sha256": "7406aba24ff634e384aaf11f8e814f981c1602c58b1af226aec1f6a9bbcf71c9"
+      },
+      "00XSUB.COM": {
+        "bytes": 768,
+        "sha256": "817a16b595ea6de8df0dd5e808f89a49e85dea546673283d759d01e960598bed"
+      }
+    },
+    "boot": {
+      "complete": true,
+      "bytes": 18432,
+      "sha256": "cd4bcf7670eb8058008d1cbe0359e2a12c3a730e2500123df98c26fd2cdc1705",
+      "exported_in_containers": [
+        "td0",
+        "imd",
+        "raw"
+      ]
+    },
+    "gui_file": "00COPYDISK.COM",
+    "gui_sha256": "7e741daed6afb04d3ce7b4962ecfbb8ff19c4afc775610c3bef3b90ed25d43bf",
+    "gui_bytes": 19968,
+    "independent_checks": [
+      "Unmodified cpmtools extraction",
+      "Direct allocation/skew reconstruction with directory final-record byte count",
+      "Private complete-prefix oracle reconstructed from original TD0 addresses; all excluded observations retained in originals"
+    ],
+    "boot_execution_tested": false,
+    "recorded_parameter_table": {
+      "id": "dpb-a22436723995",
+      "body": " seclen 256\n tracks 40\n sectrk 36\n blocksize 2048\n maxdir 64\n boottrk 2\n logicalextents 1\n os 2.2\n",
+      "offsets": [
+        7577,
+        14957,
+        29685
+      ],
+      "parameters": {
+        "logical_records_per_track": 72,
+        "block_size": 2048,
+        "directory_entries": 64,
+        "max_block": 170,
+        "extent_mask": 0,
+        "directory_allocation": 32768,
+        "checksum_entries": 16,
+        "reserved_tracks": 2
+      },
+      "grouping": 2
+    }
+  },
+  {
+    "name": "tpc-1",
+    "format": "televideo-802",
+    "saved_definition_used": false,
+    "effective_definition": "diskdef televideo-802\n# Televideo TS-802 / TPC-1 / TS-803: archive attribution corroborated by recorded parameter tables.\n# Recorded mode: MFM, 250 kbps.\n# Filesystem extent excludes trailing scan samples; all samples remain in originals.\n# No LibDsk preset has been independently verified for this layout.\n# LibDsk observed capture: 40 cylinders, 2 heads, 18 sectors/track, 256 bytes/sector.\n# Recorded sector IDs: 1..18.\n# Tested logical track order: SIDES_ALT (alternating); sector slots use ascending recorded IDs.\n# Filesystem skew is applied separately; these comments do not reorder image bytes.\n# Source SHA-256: 451e194e43b468462d699dda3fd667e5e5d66e0e331b4d27b1687cf2e13eb1a9\n# Recorded CP/M DPB byte offsets in the ascending physical-track view: 7577,14957,29685.\n# Parameter bytes constrain allocation and extent packing; sector translation remains a tested hypothesis.\n# Filesystem search uses a complete recorded region; 4 trailing unaddressed scan tracks are retained in the original capture.\n# Open as a read-only interpretation; a candidate does not repair or discard original records.\n seclen 256\n tracks 40\n sectrk 36\n blocksize 2048\n maxdir 64\n boottrk 2\n logicalextents 1\n os 2.2\n skew 0\nend\n",
+    "effective_geometry": {
+      "v": 1,
+      "ok": true,
+      "sector_size": 256,
+      "tracks": 40,
+      "sectors_per_track": 36,
+      "offset": 0,
+      "block_size": 2048,
+      "directory_entries": 64,
+      "directory_blocks": 1,
+      "boot_sectors": 72,
+      "extent_factor": 1,
+      "skew": 0,
+      "os_flags": 1,
+      "libdsk_format": "",
+      "cpm_plus": false,
+      "skew_table": []
+    },
+    "files": 33,
+    "sources": [
+      {
+        "container": "td0",
+        "sha256": "d2ce8af4e3bc4c29e682f48c50c78404e3c6c69364068f9d1c6de5c1ced0b9a9",
+        "source_unchanged": true,
+        "candidate_ids": [
+          "televideo-802"
+        ],
+        "read_only_view": {
+          "kind": "unaddressed_capture_tail",
+          "order": "alternating",
+          "logical_track_grouping": 2,
+          "excluded_tracks": [
+            {
+              "cylinder": 40,
+              "head": 0,
+              "records": 1,
+              "bytes": 256,
+              "reason": "Unaddressed scan sample referring to the final recorded cylinder"
+            },
+            {
+              "cylinder": 40,
+              "head": 1,
+              "records": 1,
+              "bytes": 256,
+              "reason": "Unaddressed scan sample referring to the final recorded cylinder"
+            },
+            {
+              "cylinder": 41,
+              "head": 0,
+              "records": 1,
+              "bytes": 256,
+              "reason": "Unaddressed scan sample referring to the final recorded cylinder"
+            },
+            {
+              "cylinder": 41,
+              "head": 1,
+              "records": 1,
+              "bytes": 256,
+              "reason": "Unaddressed scan sample referring to the final recorded cylinder"
+            }
+          ],
+          "retained_source_bytes": 369664,
+          "address_convention": "Recorded addresses match the complete physical track region."
+        }
+      },
+      {
+        "container": "imd",
+        "sha256": "4fb3ee868f06248645d29ec43ed1d0190842fcabc944757974e60aca9377c6a1",
+        "source_unchanged": true,
+        "candidate_ids": [
+          "televideo-802"
+        ],
+        "read_only_view": {
+          "kind": "unaddressed_capture_tail",
+          "order": "alternating",
+          "logical_track_grouping": 2,
+          "excluded_tracks": [
+            {
+              "cylinder": 40,
+              "head": 0,
+              "records": 1,
+              "bytes": 256,
+              "reason": "Unaddressed scan sample referring to the final recorded cylinder"
+            },
+            {
+              "cylinder": 40,
+              "head": 1,
+              "records": 1,
+              "bytes": 256,
+              "reason": "Unaddressed scan sample referring to the final recorded cylinder"
+            },
+            {
+              "cylinder": 41,
+              "head": 0,
+              "records": 1,
+              "bytes": 256,
+              "reason": "Unaddressed scan sample referring to the final recorded cylinder"
+            },
+            {
+              "cylinder": 41,
+              "head": 1,
+              "records": 1,
+              "bytes": 256,
+              "reason": "Unaddressed scan sample referring to the final recorded cylinder"
+            }
+          ],
+          "retained_source_bytes": 369664,
+          "address_convention": "Recorded addresses match the complete physical track region.",
+          "linked_capture": {
+            "path": "/Users/nathanael/Downloads/cpm disks/_UNVERIFIED/tpc-1/tpc-1.td0",
+            "container": "td0",
+            "sha256": "d2ce8af4e3bc4c29e682f48c50c78404e3c6c69364068f9d1c6de5c1ced0b9a9",
+            "imd_sha256": "4fb3ee868f06248645d29ec43ed1d0190842fcabc944757974e60aca9377c6a1"
+          }
+        }
+      },
+      {
+        "container": "raw",
+        "sha256": "d95c4f3954cf433401c1f08c54e54c96acb313f1ad0b9897ca974220da347181",
+        "source_unchanged": true,
+        "candidate_ids": [
+          "televideo-802"
+        ],
+        "read_only_view": {
+          "kind": "unaddressed_capture_tail",
+          "order": "alternating",
+          "logical_track_grouping": 2,
+          "excluded_tracks": [
+            {
+              "cylinder": 40,
+              "head": 0,
+              "records": 1,
+              "bytes": 256,
+              "reason": "Unaddressed scan sample referring to the final recorded cylinder"
+            },
+            {
+              "cylinder": 40,
+              "head": 1,
+              "records": 1,
+              "bytes": 256,
+              "reason": "Unaddressed scan sample referring to the final recorded cylinder"
+            },
+            {
+              "cylinder": 41,
+              "head": 0,
+              "records": 1,
+              "bytes": 256,
+              "reason": "Unaddressed scan sample referring to the final recorded cylinder"
+            },
+            {
+              "cylinder": 41,
+              "head": 1,
+              "records": 1,
+              "bytes": 256,
+              "reason": "Unaddressed scan sample referring to the final recorded cylinder"
+            }
+          ],
+          "retained_source_bytes": 369664,
+          "address_convention": "Recorded addresses match the complete physical track region.",
+          "linked_capture": {
+            "path": "/Users/nathanael/Downloads/cpm disks/_UNVERIFIED/tpc-1/tpc-1.td0",
+            "container": "td0",
+            "sha256": "d2ce8af4e3bc4c29e682f48c50c78404e3c6c69364068f9d1c6de5c1ced0b9a9",
+            "raw_sha256": "d95c4f3954cf433401c1f08c54e54c96acb313f1ad0b9897ca974220da347181"
+          }
+        }
+      }
+    ],
+    "file_hashes": {
+      "00ASM.COM": {
+        "bytes": 8192,
+        "sha256": "ef403388a04f18d735984fe497f9fa5dbb48f114b52dab323e33e82073133c2c"
+      },
+      "00ASSIGN.SYS": {
+        "bytes": 128,
+        "sha256": "aec96c4d55191735fa16998d814d6e281b4c2ead0443b7c380e02cfb24654594"
+      },
+      "00COPYDISK.COM": {
+        "bytes": 20864,
+        "sha256": "106469f23f61b32757801d12804c4d8d555cf4fc6d229456eaf372c16bca1fe4"
+      },
+      "00CPM.SYS": {
+        "bytes": 11264,
+        "sha256": "3a42111a8f5f366df4ced9aad835846fbe89cca5bfccb5da23ddd6d1d8f6fc12"
+      },
+      "00D.COM": {
+        "bytes": 3072,
+        "sha256": "cefd77dc29007296bc099cb01658ff264203a7276e674e740be84506332a8a81"
+      },
+      "00DD7220.PRL": {
+        "bytes": 10240,
+        "sha256": "1793d0c8ef2e89c5735f8ac448a5db25b3130dadc50e6e85f6ab775590b4ca13"
+      },
+      "00DD7470.PRL": {
+        "bytes": 11008,
+        "sha256": "54930d5c54bd80d4798b86990f5bced3c27da594eeb010a5b93baddb4696322c"
+      },
+      "00DDHI3M.PRL": {
+        "bytes": 8832,
+        "sha256": "2a4b10d72e9484d496d83e559f0e62283d90057603149b70ca0ec99051041f9f"
+      },
+      "00DDHI7M.PRL": {
+        "bytes": 10240,
+        "sha256": "01896de8546a07ac5ec15d23d59483a68a41218d75504964e00a9a8813801c5b"
+      },
+      "00DDMX80.PRL": {
+        "bytes": 11776,
+        "sha256": "563a1f49ffb1e9678d58a09b0c003cfb537e8a9637d855087a51a47e38d5fda8"
+      },
+      "00DDT.COM": {
+        "bytes": 4864,
+        "sha256": "d79890f0a637aee317a255bdac6b27215b1ad4452a1b6da822828bcba5a49ecf"
+      },
+      "00DDTS803.PRL": {
+        "bytes": 6528,
+        "sha256": "80a69992e22c09e06a8d23e1243522c1e00daa37701f0c5ffb1c1cd0da2f1d86"
+      },
+      "00DEMOSCRN": {
+        "bytes": 640,
+        "sha256": "7a4842e6df8326f69c9fd805b03bb3a3f8f6aa133fb3992138187ef7a98e8190"
+      },
+      "00DEMOTXT2.BIN": {
+        "bytes": 8320,
+        "sha256": "6f62214ef83bb8f35c0cfbef77b8d76ef9ad88f9014ac1f97bbd954a13c8fe93"
+      },
+      "00DUMP.COM": {
+        "bytes": 512,
+        "sha256": "71744c22d130d9e4a07368fb104b376d61affbed86b0d76288e29f9b836d95fa"
+      },
+      "00ED.COM": {
+        "bytes": 6656,
+        "sha256": "0397b96b6d48ba92a0b41cdf974bf8ad31e4d49783f1ff7eed9e701b6a8870db"
+      },
+      "00FORMAT.COM": {
+        "bytes": 28032,
+        "sha256": "1006b6ac7c061fd1f129459e9ef40578817adcaeda74d7646ff3c56130b8ba62"
+      },
+      "00GENGRAF.COM": {
+        "bytes": 1536,
+        "sha256": "c97f66b0864714d757a0cbb6a81ca5762914e0a931606bb1f9967af1b7b607a8"
+      },
+      "00GSX.SYS": {
+        "bytes": 1408,
+        "sha256": "2fea80299f970aa204455fe8cf52d6170b490e9db2d5fe0f7a60100b3ba168f9"
+      },
+      "00GSXREAD.ME": {
+        "bytes": 5376,
+        "sha256": "7f3ad6e9f311630f2e6da313ed41dab76ce37b5f32cb85476b76b5bc04064f10"
+      },
+      "00LOAD.COM": {
+        "bytes": 1792,
+        "sha256": "c885d061a5dcb3830ab1c29a13e34d3c0560cc3faf569bc55b195c0330a9cbd6"
+      },
+      "00MOVCPM.COM": {
+        "bytes": 10240,
+        "sha256": "e414e974bdcc0e584cae1ba8f0be9c7306fa1d29015741243b2bf1f8e1f3522f"
+      },
+      "00PIP.COM": {
+        "bytes": 7424,
+        "sha256": "cf7287545127dcdd2eff3946b548605a6157a48c7953e41ce854c897620d214c"
+      },
+      "00SETUPTPC.COM": {
+        "bytes": 6400,
+        "sha256": "75a39a7c4d923581497e28ae4ac4e756d7b0ce4135f392544884676e93ba9730"
+      },
+      "00STAT.COM": {
+        "bytes": 5248,
+        "sha256": "614d0b1d66466177e5b2bf585251d53d1e24eda34ada136b4ae178ab5944dc73"
+      },
+      "00SUBMIT.COM": {
+        "bytes": 1280,
+        "sha256": "4c3fec22ebca595b03c279eb21b19aa4b2dab139741ed29172ca6fa4c43e7066"
+      },
+      "00SURF1": {
+        "bytes": 19200,
+        "sha256": "6985cd4476ae2be83a6ef6d7f4ccf21182d56b27b6d9524b59f52f6ea6c3b2d5"
+      },
+      "00SWEEP.COM": {
+        "bytes": 11776,
+        "sha256": "da8a02fc65fae27fe5f615e4e9fa4049f5681ffed7592abe09e641df5222204a"
+      },
+      "00SYSGEN.COM": {
+        "bytes": 1152,
+        "sha256": "51d65e536d63a965e52ce781d67a8b8751b06318c658cd083a3c7e93a313bf78"
+      },
+      "00TOD.COM": {
+        "bytes": 1408,
+        "sha256": "fa10c463bd68bf331eb810068fb3e3b117056a29d8194cb545cf80ac1e09935d"
+      },
+      "00TPCIDEMO.COM": {
+        "bytes": 29056,
+        "sha256": "6d2be49f528cb1544a95147ba0e4b67398777d3ad74e41d6ee931823ba48268a"
+      },
+      "00TVINSTAL.COM": {
+        "bytes": 28416,
+        "sha256": "0c84471d13afaeae6cdf51ccf1f92985fd085a7862b5e80a08953e37823764ae"
+      },
+      "00XSUB.COM": {
+        "bytes": 768,
+        "sha256": "817a16b595ea6de8df0dd5e808f89a49e85dea546673283d759d01e960598bed"
+      }
+    },
+    "boot": {
+      "complete": true,
+      "bytes": 18432,
+      "sha256": "7101bf9cebce14ac71d077b46e215030c12e739b6eb01f970bcdae0563f9d83f",
+      "exported_in_containers": [
+        "td0",
+        "imd",
+        "raw"
+      ]
+    },
+    "gui_file": "00TPCIDEMO.COM",
+    "gui_sha256": "6d2be49f528cb1544a95147ba0e4b67398777d3ad74e41d6ee931823ba48268a",
+    "gui_bytes": 29056,
+    "independent_checks": [
+      "Unmodified cpmtools extraction",
+      "Direct allocation/skew reconstruction with directory final-record byte count",
+      "Private complete-prefix oracle reconstructed from original TD0 addresses; all excluded observations retained in originals"
+    ],
+    "boot_execution_tested": false,
+    "recorded_parameter_table": {
+      "id": "dpb-a22436723995",
+      "body": " seclen 256\n tracks 40\n sectrk 36\n blocksize 2048\n maxdir 64\n boottrk 2\n logicalextents 1\n os 2.2\n",
+      "offsets": [
+        9816
+      ],
+      "parameters": {
+        "logical_records_per_track": 72,
+        "block_size": 2048,
+        "directory_entries": 64,
+        "max_block": 170,
+        "extent_mask": 0,
+        "directory_allocation": 32768,
+        "checksum_entries": 16,
+        "reserved_tracks": 2
+      },
+      "grouping": 2
+    }
+  },
+  {
+    "name": "ts-803",
+    "format": "televideo-802",
+    "saved_definition_used": false,
+    "effective_definition": "diskdef televideo-802\n# Televideo TS-802 / TPC-1 / TS-803: archive attribution corroborated by recorded parameter tables.\n# Recorded mode: MFM, 250 kbps.\n# Filesystem extent excludes trailing scan samples; all samples remain in originals.\n# No LibDsk preset has been independently verified for this layout.\n# LibDsk observed capture: 40 cylinders, 2 heads, 18 sectors/track, 256 bytes/sector.\n# Recorded sector IDs: 1..18.\n# Tested logical track order: SIDES_ALT (alternating); sector slots use ascending recorded IDs.\n# Filesystem skew is applied separately; these comments do not reorder image bytes.\n# Source SHA-256: 451e194e43b468462d699dda3fd667e5e5d66e0e331b4d27b1687cf2e13eb1a9\n# Recorded CP/M DPB byte offsets in the ascending physical-track view: 7577,14957,29685.\n# Parameter bytes constrain allocation and extent packing; sector translation remains a tested hypothesis.\n# Filesystem search uses a complete recorded region; 4 trailing unaddressed scan tracks are retained in the original capture.\n# Open as a read-only interpretation; a candidate does not repair or discard original records.\n seclen 256\n tracks 40\n sectrk 36\n blocksize 2048\n maxdir 64\n boottrk 2\n logicalextents 1\n os 2.2\n skew 0\nend\n",
+    "effective_geometry": {
+      "v": 1,
+      "ok": true,
+      "sector_size": 256,
+      "tracks": 40,
+      "sectors_per_track": 36,
+      "offset": 0,
+      "block_size": 2048,
+      "directory_entries": 64,
+      "directory_blocks": 1,
+      "boot_sectors": 72,
+      "extent_factor": 1,
+      "skew": 0,
+      "os_flags": 1,
+      "libdsk_format": "",
+      "cpm_plus": false,
+      "skew_table": []
+    },
+    "files": 30,
+    "sources": [
+      {
+        "container": "td0",
+        "sha256": "3d288e6a2697c6e2468202f107e98381e2c4dbecdb248d5b64eeaf9578f46352",
+        "source_unchanged": true,
+        "candidate_ids": [
+          "televideo-802"
+        ],
+        "read_only_view": {
+          "kind": "unaddressed_capture_tail",
+          "order": "alternating",
+          "logical_track_grouping": 2,
+          "excluded_tracks": [
+            {
+              "cylinder": 40,
+              "head": 0,
+              "records": 1,
+              "bytes": 256,
+              "reason": "Unaddressed scan sample referring to the final recorded cylinder"
+            },
+            {
+              "cylinder": 40,
+              "head": 1,
+              "records": 1,
+              "bytes": 256,
+              "reason": "Unaddressed scan sample referring to the final recorded cylinder"
+            },
+            {
+              "cylinder": 41,
+              "head": 0,
+              "records": 1,
+              "bytes": 256,
+              "reason": "Unaddressed scan sample referring to the final recorded cylinder"
+            },
+            {
+              "cylinder": 41,
+              "head": 1,
+              "records": 1,
+              "bytes": 256,
+              "reason": "Unaddressed scan sample referring to the final recorded cylinder"
+            }
+          ],
+          "retained_source_bytes": 369664,
+          "address_convention": "Recorded addresses match the complete physical track region."
+        }
+      },
+      {
+        "container": "imd",
+        "sha256": "1470731d5dc47b6f614a5842fc0f41f19da208a4501e4620e64a7215750fc049",
+        "source_unchanged": true,
+        "candidate_ids": [
+          "televideo-802"
+        ],
+        "read_only_view": {
+          "kind": "unaddressed_capture_tail",
+          "order": "alternating",
+          "logical_track_grouping": 2,
+          "excluded_tracks": [
+            {
+              "cylinder": 40,
+              "head": 0,
+              "records": 1,
+              "bytes": 256,
+              "reason": "Unaddressed scan sample referring to the final recorded cylinder"
+            },
+            {
+              "cylinder": 40,
+              "head": 1,
+              "records": 1,
+              "bytes": 256,
+              "reason": "Unaddressed scan sample referring to the final recorded cylinder"
+            },
+            {
+              "cylinder": 41,
+              "head": 0,
+              "records": 1,
+              "bytes": 256,
+              "reason": "Unaddressed scan sample referring to the final recorded cylinder"
+            },
+            {
+              "cylinder": 41,
+              "head": 1,
+              "records": 1,
+              "bytes": 256,
+              "reason": "Unaddressed scan sample referring to the final recorded cylinder"
+            }
+          ],
+          "retained_source_bytes": 369664,
+          "address_convention": "Recorded addresses match the complete physical track region.",
+          "linked_capture": {
+            "path": "/Users/nathanael/Downloads/cpm disks/_UNVERIFIED/ts-803/ts-803.td0",
+            "container": "td0",
+            "sha256": "3d288e6a2697c6e2468202f107e98381e2c4dbecdb248d5b64eeaf9578f46352",
+            "imd_sha256": "1470731d5dc47b6f614a5842fc0f41f19da208a4501e4620e64a7215750fc049"
+          }
+        }
+      },
+      {
+        "container": "raw",
+        "sha256": "6ec90e4a48ce8dc1c754bbbc4e62feee65835dd19d287004fa4c7f312f725047",
+        "source_unchanged": true,
+        "candidate_ids": [
+          "televideo-802"
+        ],
+        "read_only_view": {
+          "kind": "unaddressed_capture_tail",
+          "order": "alternating",
+          "logical_track_grouping": 2,
+          "excluded_tracks": [
+            {
+              "cylinder": 40,
+              "head": 0,
+              "records": 1,
+              "bytes": 256,
+              "reason": "Unaddressed scan sample referring to the final recorded cylinder"
+            },
+            {
+              "cylinder": 40,
+              "head": 1,
+              "records": 1,
+              "bytes": 256,
+              "reason": "Unaddressed scan sample referring to the final recorded cylinder"
+            },
+            {
+              "cylinder": 41,
+              "head": 0,
+              "records": 1,
+              "bytes": 256,
+              "reason": "Unaddressed scan sample referring to the final recorded cylinder"
+            },
+            {
+              "cylinder": 41,
+              "head": 1,
+              "records": 1,
+              "bytes": 256,
+              "reason": "Unaddressed scan sample referring to the final recorded cylinder"
+            }
+          ],
+          "retained_source_bytes": 369664,
+          "address_convention": "Recorded addresses match the complete physical track region.",
+          "linked_capture": {
+            "path": "/Users/nathanael/Downloads/cpm disks/_UNVERIFIED/ts-803/ts-803.td0",
+            "container": "td0",
+            "sha256": "3d288e6a2697c6e2468202f107e98381e2c4dbecdb248d5b64eeaf9578f46352",
+            "raw_sha256": "6ec90e4a48ce8dc1c754bbbc4e62feee65835dd19d287004fa4c7f312f725047"
+          }
+        }
+      }
+    ],
+    "file_hashes": {
+      "00803DEMO.COM": {
+        "bytes": 31616,
+        "sha256": "c7e3c838f042abba0cef0ed51d72cda336ae9ff9f69057ec27e56a926ecf4ac8"
+      },
+      "00ASM.COM": {
+        "bytes": 8192,
+        "sha256": "ef403388a04f18d735984fe497f9fa5dbb48f114b52dab323e33e82073133c2c"
+      },
+      "00ASSIGN.SYS": {
+        "bytes": 128,
+        "sha256": "eaa7c56fedc1014576b853e893abb5c7771e4601edf7d993e0edaab7aec4895e"
+      },
+      "00COPYDISK.COM": {
+        "bytes": 19968,
+        "sha256": "89e7848a9a5dfa9e6f62db7c327feb6c63659c202dbc1cc1f47602eebc4d1290"
+      },
+      "00CPM60.SYS": {
+        "bytes": 11264,
+        "sha256": "3a9b81527465a313d3e28b6a09f24824f1000dfd96f26227e0bc8a4808fc5c29"
+      },
+      "00DD7220.PRL": {
+        "bytes": 10240,
+        "sha256": "1793d0c8ef2e89c5735f8ac448a5db25b3130dadc50e6e85f6ab775590b4ca13"
+      },
+      "00DD7470.PRL": {
+        "bytes": 11008,
+        "sha256": "54930d5c54bd80d4798b86990f5bced3c27da594eeb010a5b93baddb4696322c"
+      },
+      "00DDHI3M.PRL": {
+        "bytes": 8832,
+        "sha256": "2a4b10d72e9484d496d83e559f0e62283d90057603149b70ca0ec99051041f9f"
+      },
+      "00DDHI7M.PRL": {
+        "bytes": 10240,
+        "sha256": "01896de8546a07ac5ec15d23d59483a68a41218d75504964e00a9a8813801c5b"
+      },
+      "00DDMX80.PRL": {
+        "bytes": 11776,
+        "sha256": "563a1f49ffb1e9678d58a09b0c003cfb537e8a9637d855087a51a47e38d5fda8"
+      },
+      "00DDT.COM": {
+        "bytes": 4864,
+        "sha256": "707ad0d2c4e4a02962a84ef6c98d70144472d750bc63157538e2f6f14aff6680"
+      },
+      "00DDTS803.PRL": {
+        "bytes": 6528,
+        "sha256": "80a69992e22c09e06a8d23e1243522c1e00daa37701f0c5ffb1c1cd0da2f1d86"
+      },
+      "00DEMOTXT2.BIN": {
+        "bytes": 8320,
+        "sha256": "6f62214ef83bb8f35c0cfbef77b8d76ef9ad88f9014ac1f97bbd954a13c8fe93"
+      },
+      "00DUMP.ASM": {
+        "bytes": 4224,
+        "sha256": "0ed417f983049ddc351823ed33bed6477d523331254960db21778fe035bb8495"
+      },
+      "00DUMP.COM": {
+        "bytes": 512,
+        "sha256": "9a99911c0fe0aaec22fdec61b1b2b03dd012ea12d20cc17f21c6f6d9c5399fe3"
+      },
+      "00ED.COM": {
+        "bytes": 6656,
+        "sha256": "0397b96b6d48ba92a0b41cdf974bf8ad31e4d49783f1ff7eed9e701b6a8870db"
+      },
+      "00FORMAT.COM": {
+        "bytes": 26752,
+        "sha256": "6d909f5b825a20fec7d2c7265f581a898dffbf7d277e9152e4cc29087668a9bc"
+      },
+      "00GENGRAF.COM": {
+        "bytes": 1536,
+        "sha256": "c97f66b0864714d757a0cbb6a81ca5762914e0a931606bb1f9967af1b7b607a8"
+      },
+      "00GSX.SYS": {
+        "bytes": 1408,
+        "sha256": "2fea80299f970aa204455fe8cf52d6170b490e9db2d5fe0f7a60100b3ba168f9"
+      },
+      "00GSXREAD.ME": {
+        "bytes": 5504,
+        "sha256": "9d9e35948f01122a060653a8ad9e818b0763476e1f8eb15e83a99cdc0a7ae4f9"
+      },
+      "00LOAD.COM": {
+        "bytes": 1792,
+        "sha256": "c885d061a5dcb3830ab1c29a13e34d3c0560cc3faf569bc55b195c0330a9cbd6"
+      },
+      "00MOVCPM.COM": {
+        "bytes": 10240,
+        "sha256": "3804cd6d18881412d86ea03cd7c664375b8f27100f546c13fe626a3bb0b28d71"
+      },
+      "00PIP.COM": {
+        "bytes": 7424,
+        "sha256": "cf7287545127dcdd2eff3946b548605a6157a48c7953e41ce854c897620d214c"
+      },
+      "00SETUP.COM": {
+        "bytes": 6656,
+        "sha256": "fe572bdea79d7e3035efa747f1708e28a13e03f4dad62c53cb16df05ed63a4b8"
+      },
+      "00STAT.COM": {
+        "bytes": 5248,
+        "sha256": "614d0b1d66466177e5b2bf585251d53d1e24eda34ada136b4ae178ab5944dc73"
+      },
+      "00SUBMIT.COM": {
+        "bytes": 1280,
+        "sha256": "4c3fec22ebca595b03c279eb21b19aa4b2dab139741ed29172ca6fa4c43e7066"
+      },
+      "00SURF1": {
+        "bytes": 19200,
+        "sha256": "6985cd4476ae2be83a6ef6d7f4ccf21182d56b27b6d9524b59f52f6ea6c3b2d5"
+      },
+      "00SYSGEN.COM": {
+        "bytes": 1152,
+        "sha256": "51d65e536d63a965e52ce781d67a8b8751b06318c658cd083a3c7e93a313bf78"
+      },
+      "00TOD.COM": {
+        "bytes": 1408,
+        "sha256": "fa10c463bd68bf331eb810068fb3e3b117056a29d8194cb545cf80ac1e09935d"
+      },
+      "00XSUB.COM": {
+        "bytes": 768,
+        "sha256": "817a16b595ea6de8df0dd5e808f89a49e85dea546673283d759d01e960598bed"
+      }
+    },
+    "boot": {
+      "complete": true,
+      "bytes": 18432,
+      "sha256": "721f119deba73a26f07d6a8e7132aa4bf8142adefc9e5ec6533a825842a3ec9e",
+      "exported_in_containers": [
+        "td0",
+        "imd",
+        "raw"
+      ]
+    },
+    "gui_file": "00803DEMO.COM",
+    "gui_sha256": "c7e3c838f042abba0cef0ed51d72cda336ae9ff9f69057ec27e56a926ecf4ac8",
+    "gui_bytes": 31616,
+    "independent_checks": [
+      "Unmodified cpmtools extraction",
+      "Direct allocation/skew reconstruction with directory final-record byte count",
+      "Private complete-prefix oracle reconstructed from original TD0 addresses; all excluded observations retained in originals"
+    ],
+    "boot_execution_tested": false,
+    "recorded_parameter_table": {
+      "id": "dpb-a22436723995",
+      "body": " seclen 256\n tracks 40\n sectrk 36\n blocksize 2048\n maxdir 64\n boottrk 2\n logicalextents 1\n os 2.2\n",
+      "offsets": [
+        9475
+      ],
+      "parameters": {
+        "logical_records_per_track": 72,
+        "block_size": 2048,
+        "directory_entries": 64,
+        "max_block": 170,
+        "extent_mask": 0,
+        "directory_allocation": 32768,
+        "checksum_entries": 16,
+        "reserved_tracks": 2
+      },
+      "grouping": 2
+    }
+  }
+]

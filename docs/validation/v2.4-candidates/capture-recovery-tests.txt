@@ -1,0 +1,10 @@
+test_files_with_gaps_or_conflicting_copies_are_withheld (__main__.CaptureRecoveryCheck.test_files_with_gaps_or_conflicting_copies_are_withheld) ... ok
+test_intact_exports_boot_export_and_original_metadata (__main__.CaptureRecoveryCheck.test_intact_exports_boot_export_and_original_metadata) ... ok
+test_missing_boot_is_blocked_and_missing_directory_remains_inspection (__main__.CaptureRecoveryCheck.test_missing_boot_is_blocked_and_missing_directory_remains_inspection) ... ok
+test_raw_recovery_requires_exact_sibling_payload_match (__main__.CaptureRecoveryCheck.test_raw_recovery_requires_exact_sibling_payload_match) ... ok
+test_terminal_read_repeats_are_bounded_and_preserve_missing_boot (__main__.CaptureRecoveryCheck.test_terminal_read_repeats_are_bounded_and_preserve_missing_boot) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 10.879s
+
+OK

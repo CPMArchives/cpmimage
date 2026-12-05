@@ -1,0 +1,2691 @@
+{
+  "date": "2026-12-05",
+  "purpose": "Independent downloaded-image baseline before further reader or catalogue changes",
+  "development_commit": "4667efa417850769fc376ca33e2e7954cc9acdf7",
+  "reader": "Frozen working reader including pre-existing uncommitted changes; also tested unchanged packaged Recognition 9",
+  "frozen_reader_files": {
+    "experiments/process-comparison/helper.c": "970c0497f3971d8cf918d8216583dce3f2692cbcec4191f65476f946ad6337b9",
+    "experiments/process-comparison/windows_supervisor.py": "cec29382585e1ae0365ccd56e42460e2caaa1d8b920a77e0a2e4be4175d48d26",
+    "experiments/process-comparison/adapters.py": "124c1cab387f0ffd01d829b49bac2e9d38c52fd146c853920034d38fc191aa94",
+    "prototype/physical_comparison.py": "092eaca24397b0482dbc164fda6ef69742e35f63df4b2f2730b386be618e5140",
+    "prototype/address_convention.py": "742a799c4e102b809db718dbdb689ea3843a801bdaef9d60a16ac7043cbd5de8",
+    "prototype/CMakeLists.txt": "b6134795ce823a75c5e1c337537373ab0167ff387f612f5eb46216a5a9ae9cba",
+    "prototype/content_evidence.py": "39aef907ac7017db4975bdc5f6098d24c3443a3a27a2f77cece55b740358b5ed",
+    "prototype/LICENSE": "fc82ca8b6fdb18d4e3e85cfd8ab58d1bcd3f1b29abe782895abd91d64763f8e7",
+    "prototype/disk_format.py": "d538a7835588f7f6a31a95f1328285c1ab02af4fe241898eb88f413828078111",
+    "prototype/td0_legacy.py": "98e6f1f83713c64755e810758ee62e39932107e30c87bd3bc72f34722ce61104",
+    "prototype/near_match.py": "ed0e993b390cf0329a98b34b0995e1c1faa82f3c440a8651c9751edabc5a6fee",
+    "prototype/imd_inspection.py": "028422e35b02c10fb4998e555a4f99d12e17908ce1d54c32f38ba006ce3aba54",
+    "prototype/extent_evidence.py": "ef78e2c5f217420ca666ad8ecaa9207e785f99cabd4ec61ba8aeb4f451394b2d",
+    "prototype/LICENSE-NOTICE.txt": "0b3bf1211bb4b58ed6919b36350e9cb35ddf6f720bfdf47a6844473162f7e7a9",
+    "prototype/requirements-disk-format.txt": "756cc9e506ae4ee1a6f6c0507088b5cfc0dc8ba350fb2d2d46f1ffa72033adb6",
+    "prototype/raw_layout.py": "6f07eee6655103908007e3127b3cf5c0e2061d70f6aedbf5e5d6df690dadb34b",
+    "prototype/teledisk_inspection.py": "4fb708aac57bf1414c3f7c2eb2caed329377091e368159aad43782f2525174aa",
+    "prototype/reconstructed_raw.py": "5f3d92a2d671b7671244e2866bc197efe9caa35306d273eaa13e40c407baeb14",
+    "prototype/publication.py": "1c8bb8fd8441e2a2b7d51eaaceeec8e67767c46c44bbe56b559e0d87ee69237f",
+    "prototype/helper_guard.py": "960e255fb4d4d16c3242e70dca3e511a5dd09218623626adca76f6e86729ffe5",
+    "prototype/README.txt": "1c7700464a1f4690068fcefc9c725775ad5d489ac1b5d813e64c4d39ce14c887",
+    "prototype/investigation.py": "0b75562343fd3a4ac3ff1351b38ffae21fd8337c311c1d7849b975223eba80db",
+    "prototype/container_mapping.py": "cfdf8e35d538fece3d91716ea23a0009ea9667a6040f7603a9210075d55560bd",
+    "prototype/capture_recovery.py": "5d2e5a4ba9b84d5e9383194070acd8ffd6a0fb8a7358be9c42184514bc4d8f23",
+    "prototype/broker.py": "73746babc36afd89734db34a5c11046019b9ddc42fe26c00efaef630a907fcf3",
+    "prototype/capture_extent.py": "18f7acdb9a3a874f3d56ae16aa54337870b3212d73a6a5dfb9c59cecdc2d21ed",
+    "prototype/disk_format_store.py": "5989246cc41619afd5608b5c859f2327c8efbfc019fc2596ce5fb0cb2c8d0057",
+    "prototype/build-linux.sh": "f443eb017a205bb27064f0d67064db2ecd81cae14bb206cd3f5f8d0c5f1dfc19",
+    "prototype/scoped_view.py": "d1f122414f029167a6ed19dfbc06fb998fe2fb21fb2809867c898d7935569e5e",
+    "prototype/dpb_probe.py": "28184b83eb8268464b086cb504b1c2fb45c630c82f20d34543fc11540ef89845",
+    "prototype/archive_view.py": "4d3ce857621c23af11fbbba8a5344d92f48678f8c0fc485685fbc34b421d56ce",
+    "prototype/td02imd_cli.py": "5ae1e02d7ef202076ff6b8e799134e47c3d2f6f1a7fe10ca4c9383a666900486",
+    "prototype/catalogue.py": "a12c7e57f4fbd3410f890faf47bfb2f108d193eb111fab033d69e3c4bd72f5b3",
+    "prototype/source_ownership.py": "eb4779f530008f921c30408d4bd9b0cc8da1c365258dfacca9e69a22ea5ecfca",
+    "prototype/archive_codecs/LICENSE": "b016189db5c6eb60faaf2f9e9dd96a9acf47b6ef087a9f13a1148dd13efbfab9",
+    "prototype/archive_codecs/lbr.py": "bdd22fad24b66200939cca532869b4e825987f41959b196c255dde6eee752865",
+    "prototype/archive_codecs/arc.py": "1ae2b116435a48cbc61e5079c25c5f8547e50a3ea50f77ae586ca805f613aaef",
+    "prototype/archive_codecs/squeeze.py": "ef640c417576c7ff41e0541167500425399664e335528f6592e2dd52e1450ba9",
+    "prototype/archive_codecs/crunch.py": "3c001ff4298e50806316deeb02e3ebea21c2257958a9ecdb2e35c2fb5082e184",
+    "prototype/archive_codecs/NOTICE.md": "963cc4db6720b383c823ce291c0174c89297eb6cd51a79f8c5114cd539cd683a",
+    "prototype/licenses/cpmtools-GPL-3.0.txt": "fc82ca8b6fdb18d4e3e85cfd8ab58d1bcd3f1b29abe782895abd91d64763f8e7",
+    "prototype/licenses/libdsk-Library-GPL-2.0.txt": "d7bf9d064ac3e5840f9dd02422b7eeec4f1fd03f37fadbd043602be5e882304f",
+    "prototype/resources/cpmimage.rc": "a52db5cb065f28768fa8ef2a40964fcf8d021bc488c2c31e5a1e10bb03c51421",
+    "prototype/resources/cpmimage-macos.png": "fe74aa71a2082103e4da006593986a2d4cc9c99a90a43bb673775b3df800526e",
+    "prototype/resources/cpmimage-edited.png": "ef07c11970eeb9adea98f68fa604a592dd48e59d65fba6c765b2f5dc138f866f",
+    "prototype/resources/cpmimage.icns": "0fbda7817d91d60eac55f858fb02cc59c1b34770739370877cd5fbcac06e1c2e",
+    "prototype/resources/cpmimage-edited-prompt.txt": "78ba27496a347f9c283fcfa7ef10ffff3cbd79f09c7b4c88bea660e4890b1444",
+    "prototype/resources/cpmimage.png": "fe74aa71a2082103e4da006593986a2d4cc9c99a90a43bb673775b3df800526e",
+    "prototype/resources/README.md": "ef1d08d2807914dd448fb89faf71a3b708929f03219ee99f7c4101155b58b584",
+    "prototype/resources/icons.qrc": "2bad733941901d17827570810cbca35929f50c58f89c50ad06abff03d837190b",
+    "prototype/resources/cpmarchives-original.png": "60b0040e56da4761bb5d91f9f83ffd166de1218c34b624cd1218694080c6a38b",
+    "prototype/resources/cpmimage.ico": "990dde9dc1cf28f0470bfa4af46ed105cb1324572df606cc731da2452ac47c58",
+    "prototype/resources/toolbar/export-area.png": "451059aba0159bbed344b9172243816033cec90c7ffe6058240333c40f429342",
+    "prototype/resources/toolbar/import.png": "ad340463ebfec58e87e5e3fcf91e662d7ee0f5255dab455b0b577de56d4ea937",
+    "prototype/resources/toolbar/export.png": "a8335bca031c0fe17a3d89b79f72f34041d182345ff5eb694bc736ff80f77f58",
+    "prototype/resources/toolbar/new.png": "5e6c052ca81966433eae956caf057c9d28e6bc54395241c43eee5546a819663c",
+    "prototype/resources/toolbar/open.png": "d2acacf757a9d1cc7b25d30c5bfee896fc125fa3105127ce287a5bb31f05d9f4",
+    "prototype/resources/toolbar/save.png": "992101c8d9959171801c01e0a4a3b094bcaf6e5cea8ecdf5c94b3cb94439fd8d",
+    "prototype/resources/toolbar/light/import.png": "32f98c180b4dc08e3de47de28fec2a766b97dd98fe9c20062670aa9614f3805d",
+    "prototype/resources/toolbar/light/check-filesystem.png": "88c1b054187f76554c7f7c2bcf29874e3d2bd08cfb5e398cc4da6553a641bd3e",
+    "prototype/resources/toolbar/light/filesystem.png": "5c7d9ebb65a7060de4de6dd56feab77b6571c8b479a54aedf4f30f21341971cf",
+    "prototype/resources/toolbar/light/analyze-disk.png": "adc4705d238843f2a0d5cc9bca4871ac9ff78bc47ef8522603ae423b735c0f5e",
+    "prototype/resources/toolbar/light/export.png": "7db29dae593e9c6e79b8279c20af2bc77ad49eb57d6523eaf5418b23029a82ec",
+    "prototype/resources/toolbar/light/compare-images.png": "e745b10bdf219733748ef8b2f596feac28f5de7ae3b46fc194ad4564b36e4698",
+    "prototype/resources/toolbar/light/physical-disk.png": "4f711be05f9d3fd793c851299ac453fb17c5c40a811d9ca36794719deda82b30",
+    "prototype/resources/toolbar/light/new.png": "bf89b5a28a372e670ecc4903a7cc4df57b74e1500ad51cff42c2309c60e23517",
+    "prototype/resources/toolbar/light/open.png": "bb121f6d1857240a9934bef082b92bef37f258a3ba8b4ec246550bcbdea857f3",
+    "prototype/resources/toolbar/light/save.png": "b8e95986a7df5690f3c99f45b3463a7b2caeb44fa57c8302129d1f260e3ea38c",
+    "prototype/resources/toolbar/dark/import.png": "e11467dc29d3d985e07f3bb114a2272454b7ec58c2bff7b402f9b98627b1ec8f",
+    "prototype/resources/toolbar/dark/check-filesystem.png": "381a2903964ecfa8222742fadcb6fb3e117af30013a3c99c9bd2b925e80ed8f4",
+    "prototype/resources/toolbar/dark/filesystem.png": "d2e3aaa607ebbc090ee8f12e41daf3819764f217b77260f68a484e27e0ea949a",
+    "prototype/resources/toolbar/dark/analyze-disk.png": "12464dd108d1574cc5b8f523eb43d1feb3aa88a83b6eb36dcc6015f92c63c45e",
+    "prototype/resources/toolbar/dark/export.png": "69c97829c2dcd5b161a9fbe8af2e03e7a5075dfef477ff2f3e7a0956927dbbd6",
+    "prototype/resources/toolbar/dark/compare-images.png": "1d640ce966cc156ee9bf3c029b11806f7ff1fb8383b80b9bb612e87bfeeb4e3d",
+    "prototype/resources/toolbar/dark/physical-disk.png": "65ab0d4c2524a049bfffe68afb10a43725a26b50605219d0f4db6168bf3dd948",
+    "prototype/resources/toolbar/dark/new.png": "af5f3a4fa5c0f5e72e628305685fdd0f7ad9bbcb4a78132a489cb1d387f9edec",
+    "prototype/resources/toolbar/dark/open.png": "77c28d83e2f42ffb11597d52b21f57dcca51d3a627b860f804010c82bcd7e453",
+    "prototype/resources/toolbar/dark/save.png": "fe1e506e8ae5089ececc92bdb3fda99d2ee826a2fe0da715a5453da0635e1889",
+    "prototype/tests/container_save_check.py": "4a685f709d4ab7072526a900400a1361bc76e8092b795dbb9b16fbde27f5fa26",
+    "prototype/tests/ampro_spanning_check.py": "d0df069fc217b6d766e35741d2199b47be55f4b2a591360e3d3d4e8ba328928e",
+    "prototype/tests/td0_legacy_check.py": "7da938895595f7d2422542b76f08361c4612f626e8c5741bcc3a39a0d564d919",
+    "prototype/tests/content_evidence_check.py": "86a50f5e3d207dc4479c948270366ebfe052f84c5915ff0006ebc3af26be5551",
+    "prototype/tests/terminal_sample_check.py": "5dfe29db75de3a9ac5fca76a8b61eb37a5812be89a32fefbcbd08dd58db45451",
+    "prototype/tests/side_order_check.py": "b2550fcda43a60c20465d4fc0ec8861e1bf7dd491b98434d608a5ee54eb15a5b",
+    "prototype/tests/td02imd_cli_check.py": "c00bff80ba4be87d322b45f5d57b8e07e92337c5517271f493d1d77a0b6be0cd",
+    "prototype/tests/reconstructed_raw_check.py": "b650b9b01764f45efbe38ad5c91f08ca77e13f28928975e0698716a8452371ae",
+    "prototype/tests/gui_check.cpp": "321bd1123a753192636cbc9b0affe1d741e63fb84de10771b696042c279e78d8",
+    "prototype/tests/filesystem_structure_check.py": "2ab867be9a12f24ab2038c5d4561274c77393ac095e5dbd0d5119d4e843fd71a",
+    "prototype/tests/raw_layout_check.py": "43fe2abf344113f568afa4fba3e7741f6dd8adaa55da180a25a3ca75eb50d892",
+    "prototype/tests/unused_head_check.py": "9ecfbd685f524c4b4e8ec66ec1b33d5a278b27307c274a6fbbf9ce014d003603",
+    "prototype/tests/near_match_check.py": "e2cc762f9533afa7f10cf8c576e56c544397d38b1f2f3d511a643ed0b21a6979",
+    "prototype/tests/make_independent_fixtures.py": "00468535bd772566f95d3567e4e90980e61fa0eb93fa3ac28cb115515f2c1f2d",
+    "prototype/tests/milestone_check.py": "0f4471872a57fe03d07724e4211d5de56612e5c1cd475b4411c913c0d99af907",
+    "prototype/tests/libdsk_upgrade_check.py": "69dcdcbd91ae98cb082f6f7cb8fd09acf85dd0bc38878a0b5e68fb455c55be8a",
+    "prototype/tests/source_inspector_check.py": "258e742864687b6b9fdfba0f06824cd9735e6e81eb6b88744e2a1c6861d4bb41",
+    "prototype/tests/teledisk_check.py": "d00ef2d130b4f6227416ba7591bafb04503e40c39bf50b236424f10f30a910e0",
+    "prototype/tests/extent_evidence_check.py": "c32bb0b69241f87bcff672d14d34558e61f3859cf96ea62796c892375f682d9a",
+    "prototype/tests/mixed_boot_check.py": "a7d5a5e648ed5223a14adcb5481f042998b309ccf9d596531442b83091d8a1af",
+    "prototype/tests/final_track_check.py": "3f824219d8d699528cb492145428997d6875869db55db5fc48f68f2225a80ef3",
+    "prototype/tests/teledisk_inspection_check.py": "e3114d9666d3b9335b8d165ab95f78602d0badd219f0fc9c97c161c45b044834",
+    "prototype/tests/disk_format_broker_check.py": "d827708722af10081c2dfca2bef122a27681d2dccbd4ae3d7ff1ca6cb8feaf21",
+    "prototype/tests/dispatch_check.py": "00d109ce0d2749dc875d28db81a7f89057c3299992d9fd62bb717348bbb451d4",
+    "prototype/tests/edit_check.py": "56b3478e29cf20cdc1241b0b78241e147e8565ab863adb1445f8ded79a05d8a5",
+    "prototype/tests/capture_extent_check.py": "87999f4d73b382fd8f4a15b06e86db10d014fc75a96d00c2817a1a69a972cc45",
+    "prototype/tests/make_final_track_fixtures.py": "c92092c7a4db77ad2e9b28bde62436bf27c488cebaaf7a8dfcc3831b8969792e",
+    "prototype/tests/broker_check.py": "a12a8e2eeba885ff24a72b996450d104d020beba7aad9ddd9b92cc1f0444bc73",
+    "prototype/tests/teletek_check.py": "143b6b5f4b8daea78d54ab958803f7d21ceb937ed91ee6d2b5a4cfe8b1ba7e05",
+    "prototype/tests/mkfs_addressing_check.py": "7685e5353bf2b079518a2cdb005d5a33ad5dd4f7a8031a837bf50648a0148649",
+    "prototype/tests/initialize_check.py": "39e092540f88b9679e3b45146b87c69eb242875ca51f283df45dbb244d21fc8d",
+    "prototype/tests/publication_check.py": "fb494c1a79f68cad4a6502fe5a17ba5cd2ba55254765508b9325c80e87a75a8e",
+    "prototype/tests/archive_check.py": "42377b3fd802c9b684dda9648b4c8c241674c47ee58bc82f4615ccfc0d631d0a",
+    "prototype/tests/scoped_view_check.py": "2d841f3b1e56b5a693cc148d9d7cb01d09baa87137151fe25947ee208cb31c30",
+    "prototype/tests/imdchk_check.py": "1dbb91d81f55e4af1d0aeb927a900626f2fd66f5fe90336f520d8822cfa1ed9d",
+    "prototype/tests/lowercase_names_check.py": "23a48067f1a711cabf71d4e391d6f28801c3c7884c8dc4fd2d4a47cead87ff96",
+    "prototype/tests/diskdefs_check.py": "c526ef6d772961da77a9ab56e2d559d92925f165d2381fcea98faeaa8cd7d3ac",
+    "prototype/tests/image_comparison_check.py": "2785c54cc465a3a143ee6b7eb1366d688b5d12726c1cb1736d27ab762d1cf234",
+    "prototype/tests/investigation_check.py": "e958d187564893b4540cb0c888b2c0c987dee19aa10cb01c23f18360b17f1595",
+    "prototype/tests/corpus_qualify.py": "9b6b4f4b95d684aff8ac3d88c66e5c15b1f0a0d298ac06823b989204f936ed90",
+    "prototype/tests/catalogue_check.py": "b084795be0d581a4097de36adf63ec9b628edc0ac0b8865d2080414d36424d76",
+    "prototype/tests/bondwell_side_order_check.py": "69cb3d131328fdeda6b5a76336145fb0beed1e87f3cc30d74dc800cb85bcc553",
+    "prototype/tests/imd_inspection_check.py": "31757481fe80efae1d9776e157b542d948dcd82c26dc507d7b3d7db2266ae237",
+    "prototype/tests/master_sync_check.py": "3ad6064137475a258b310ce5fb901cc7d8fac801a56388994e6e3953624652b7",
+    "prototype/tests/physical_comparison_check.py": "3e7165460ac5c055f056f6024b30fb65b4d8d4cf12860a5437ae7b18c0657b25",
+    "prototype/tests/container_mapping_check.py": "7cba3b946c03dd5b8fe71b877ea47db866a8f4181ddfcc49ba3468284966c5f9",
+    "prototype/tests/corpus_batch.py": "a58ff323f11bd99da0af7acb3e6f7b4f7f1bb10aae01327573830c8dc19cd162",
+    "prototype/tests/geometry_probe.c": "6e299bb68b00a726a4153ac9af13755195886fb587abed8ead369fad2b554ab5",
+    "prototype/tests/filesystem_check_check.py": "7925c1aac6e163aeed52567565e72626194091fe023bd316efb2fd5d4d428035",
+    "prototype/tests/capture_recovery_check.py": "5cb0d99d675c791b320ac8774c22eec99785d24916a4928c771dd4fff83e6bbf",
+    "prototype/tests/disk_format_check.py": "c69948d24e91c700a551ffef239c8e741560390b8b517b9b241a361f4e1041c6",
+    "prototype/tests/dpb_probe_check.py": "5f5f28e835b4639bb3b1878c592a55e93440b0bde4c39dfd173a50c4d0b63b9e",
+    "prototype/tests/raw_geometry/check.py": "43279370585aa50d21953af2b5859ba89a95dd1edd7938e6165b0948460222ef",
+    "prototype/tests/raw_geometry/generate.py": "94c5c2a38ee249e05d64034dda40036d2f9f4f9bd8f467726a747174a5e01c07",
+    "prototype/tests/raw_geometry/README.md": "2e022fcdaddea1e85ed1cc5bb099fdbe7d8fc9627e290fd8e4d0b4245f75b524",
+    "prototype/tests/raw_geometry/explicit_geometry.c": "ac6a04f11d776ce80d3aa7915977b3554bb1001a0fa6a863b30c535427ca6ef0",
+    "prototype/schemas/disk-format-definition.schema.json": "538d069aaedce2d6f54eae77be2ea144b29c827fa250ad44dfea0d49c380d509",
+    "prototype/schemas/mapping-sidecar.schema.json": "17cd4b0614375bf272cf2eac0b7e61f9019e296e1c77031c85ee6951fec895ae",
+    "prototype/src/filesystem_check.cpp": "e7e0d7bfc7966a6991dc70521046313cbefc90fb6c0255957aa751e9a33f4bcb",
+    "prototype/src/build_info.h": "8f7744f42f98557d14948c09215c1f72e5f1735edae2931a7497635155dfe81c",
+    "prototype/src/filesystem_check.h": "a9d89685d991bed09b0afd5d5ea7d8fb5a76332b347597ad76e867f9f465144f",
+    "prototype/src/wordstar_pages.h": "1a2bc0b45d5f4ef0e609122a299394c584e2dfa50b23aae3f1c2ddf31382dd17",
+    "prototype/src/build_version.h.in": "4515adcd26e91764286343b344802592f7268a8f9ed83be6515d0751aa96e34c",
+    "prototype/src/physical_comparison.h": "ebb9b0f35425e299c92d02fe333179cac43acd2bccdd5580dca1d5e500100b98",
+    "prototype/src/build_info.json.in": "56a1c63c45585831378a67f1f4faf400f4b9d3db27ffceef09f92fb5c62a31fe",
+    "prototype/src/runtime_paths.h": "c636c826c5d9d84d552b50a30799611ffc10d09c88a9abfe46a9eb66fa710319",
+    "prototype/src/window.cpp": "9acb05610445594db99199eb5f75897e0f24977943cf42300a05d02e432e73ee",
+    "prototype/src/filesystem_inspector.h": "f830aae9a4f0cceb1b652d59269dd9c1728b7a97dd0f7ed31c0527465d5b6e79",
+    "prototype/src/image_comparison.cpp": "3d72a5253e43cb52bf634733479353863d39b16d99cddc216d8cc930744f0100",
+    "prototype/src/filename_policy.cpp": "b2d29cfdf508baa15723ae0ca8457fc4477dbbff4885819f0edcc143bc43b8df",
+    "prototype/src/window.h": "5748c827e510f037141a79481add3392ac17eb4ade53561fbfea6bd5aa5f462f",
+    "prototype/src/wordstar_preview.h": "1f6901adfe41e070664e8731e93c0c4cc2b06f73488dc0c3bb6bb848ef1c1eaf",
+    "prototype/src/image_comparison.h": "a6ca5f3d36bdca31e4232fef2288120b328fb5e7c782517ca8ce67cefc4d4bc4",
+    "prototype/src/allocation_map.h": "c0a08ca5a7cbdaa057e79c4d2495bee6cb570172840898cb9f0df1d169f7c661",
+    "prototype/src/workspace.h": "f9e489a75efd0b5ca43784032d4f23eb082f9d7245634f8d46faed992db881e0",
+    "prototype/src/filename_policy.h": "38df889124d6a9777856a9b5c35029c4a081f023b1f468d76ec3807d3e8a151a",
+    "prototype/src/wordstar_pages.cpp": "89184a1812958a58bfc15f5c62697d7bc2ea37a1c4c1013184235e4795336ab3",
+    "prototype/src/export_plan.cpp": "376aac3de48ebdbf8df516d222883689f046d178fad14000129f7d113ba288fc",
+    "prototype/src/dispatch.h": "372c37c4e20a10946b6ae169835ce823eccfb12ce651c4f9c41ea023257e1283",
+    "prototype/src/transfer_tabs.h": "004b0b248462398f3988899856848665df517d0c766806a8dfa7ec951dbb9248",
+    "prototype/src/investigation_dialog.h": "b5b769b954b7ee5c795751d205f08834e1ce92c7b712b871dbdb9442e2e188ad",
+    "prototype/src/physical_disk_inspector.h": "761a0328ff497b96ef0162db2acc8d6bfca224e8a6b7bfcb0cef2919533740d4",
+    "prototype/src/disk_format_editor.h": "e8a7f6865b060b5e4058a3f1ae571b657445916928c6e3233caf8183c200272d",
+    "prototype/src/disk_format_editor.cpp": "d8167809769043a91b6cd6c3def0e4eff18a6ece93f0ccbb97c29075e27f61ff",
+    "prototype/src/main.cpp": "99132e6c27802c2ff7141081d9065e181ef33d7139ca0aed90d0731fc1a3c8d1",
+    "prototype/src/filesystem_inspector.cpp": "dd1dff3eb7d674564ee4283cbfcc5797411a7b617720248613ab147a8f8abba3",
+    "prototype/src/allocation_map.cpp": "0c80470c94515e320b254d5461d46c428b64500306393864b05450f350329fc8",
+    "prototype/src/export_plan.h": "41d3838d9211d3cc16eb5c5be8751dd0bad477911e7d6483bfde39627ebce908",
+    "prototype/src/format_diagnostics.h": "946ddcd51325a88d9691b8997d233de525a45c1d0fc4626c98148c3065feb1b8",
+    "fixtures/final-track-bettercpm-default.raw": "2dfe3b3030552fe3346d973f456e473c5c2eaa06b421e6de07c5d0ce7c0e5daa",
+    "fixtures/ibm3740-empty.raw": "5282acacf2a071353d5955eed018e6d24ab7b7690ddf61b8dc1ea408e1d7f9da",
+    "fixtures/final-track-bcm2ss.raw": "ca87f02ec325522670c280188aa113bafc204538df342f67e0e80cec6396f6eb",
+    "fixtures/final-track-manifest.json": "b160d664dd63d80427ea9be143df2137664bff0ff1d19121558f35101e5ab883",
+    "fixtures/diskdefs-master": "426b2424c5ed0137fc25f58b8084695867e5d8c6898a11fb7cd737c3e34a2f5a",
+    "fixtures/diskdefs": "60cf52a1964ec7d0ee2706f46d38d0635d5e5869c71584790b3026cc719a7867",
+    "fixtures/ibm3740-final-track-short.raw": "65cb33f26ab407e2c83398a103cebbf7ccd3006f8029831ad14aa31d7e7aba39",
+    "fixtures/README.md": "a4d3991b6356df3ed7186be22728aa0de5680f5070312411be41ab2a3913ce9c",
+    "fixtures/diskdefs-metadata.json": "21151a54c4a8f0fc4484639de1a82e38ff35bd3efb8862c66ee22da1c056ec07",
+    "fixtures/ibm3740-final-track.raw": "c5fc113226d3d72556527c56107cd4ad0d386bc592f80334d3b286e8de88f541",
+    "fixtures/ibm3740-independent.raw": "1829cb81ca7cb73cf72591458ba8da9fc3582dfe53fb077adf29c15523f0585f",
+    "fixtures/ibm3740-truncated.raw": "20983ec545e518345e188b7d31032017275973caa963bc4d85395790edb1afbc",
+    "fixtures/diskdefs-associations.json": "2ff1fa510a7af7910476228d6f09afe7fe73cbf9f39f2e29a61e4b20343032b4",
+    "fixtures/manifest.json": "a4abd4fc6e54e4c756dac411360dad2abadbc4921b0e7a320a219267b34127d9",
+    "fixtures/known-file-signatures.json": "3c1ac527919856f767fd5677160794c9ce6f47cc2034fb60d0655c1d29314bea",
+    "fixtures/final-track-bettercpm-mm-80t-ds-data.raw": "195573d85cf8ca614c48a08b856bcf81bad50e39ec67f420ef9e6ce73887d241",
+    "fixtures/final-track-bettercpm-ampro-little-board.raw": "9058281fd39b40427be0b7be5aec98e10119f8d3b31c97b9f952fe679f4fbc29",
+    "fixtures/ampro200-independent.dsk": "e350ef961f23579fdfdfd1515744a3567af2d3667142d9bc1e1ea0352cda2f0e"
+  },
+  "frozen_at": "2026-12-05T05:58:06.859148+00:00",
+  "sample_selection": "Bounded purposive selection: five z80pack CP/M/MPM images and one UCSD control; four CP/Mish platform images; four SEBHC H37 CP/M distribution disks and four empty disks. Not a random sample or count of distinct formats.",
+  "summary": {
+    "total_images": 18,
+    "cpm_family_images": 13,
+    "readable_candidates": 9,
+    "independently_qualified_images": 9,
+    "independently_qualified_files": 201,
+    "controls": 5,
+    "populated_false_matches_on_controls": 0,
+    "all_originals_unchanged": true,
+    "all_recognition9_candidate_sets_agree": true,
+    "recognition9_readable_candidates": 9,
+    "baseline_generated_layout_images": 3,
+    "baseline_images_with_catalogue_or_generated_reading_layout": 12
+  },
+  "verification": "Every file exported through the frozen Workbench reader equals stock cpmtools 2.23 extraction and a separate allocation/skew/final-byte walker. Reserved bytes also compared. IMD payload statuses checked. Compatible reading layout does not prove unique historical machine identity.",
+  "duplicate_checks": {
+    "exact_existing_image_duplicates": {},
+    "payload_check": {
+      "method": "Downloaded RAW bytes or IMD sectors sorted cylinder/head/ID compared to existing collection RAW files; no exhaustive comparison against every TD0 representation.",
+      "matches": {}
+    }
+  },
+  "local_artifacts": "/tmp/workbench-independent-tests",
+  "changes_made_to_workbench_during_test": false,
+  "results": [
+    {
+      "source": "z80pack",
+      "name": "cpm13.dsk",
+      "url": "https://raw.githubusercontent.com/udo-munk/z80pack/master/cpmsim/disks/library/cpm13.dsk",
+      "archive_member": null,
+      "sha256": "35e5a3c5e974d44bb57bbcc966da3541fd2af79801d91d48bea22ce0119b1a8f",
+      "bytes": 256256,
+      "expected": "CP/M-family",
+      "container": "raw",
+      "candidates": [
+        {
+          "id": "ibm-3740",
+          "files": 24,
+          "evidence": "Exact RAW extent and readable directory \u00b7 consistency check passed"
+        },
+        {
+          "id": "ibm-3740-alias",
+          "files": 24,
+          "evidence": "Exact RAW extent and readable directory \u00b7 consistency check passed"
+        },
+        {
+          "id": "zen9",
+          "files": 24,
+          "evidence": "Exact RAW extent and readable directory \u00b7 consistency check passed"
+        }
+      ],
+      "recognition9_candidates": [
+        "ibm-3740",
+        "ibm-3740-alias",
+        "zen9"
+      ],
+      "recognition9_agrees": true,
+      "source_unchanged": true,
+      "seconds": 3.267,
+      "qualification": {
+        "name": "z80pack/cpm13.dsk",
+        "format": "ibm-3740",
+        "files": 24,
+        "effective_definition": "diskdef ibm-3740\n  seclen 128\n  tracks 77\n  sectrk 26\n  blocksize 1024\n  maxdir 64\n  skew 6\n  boottrk 2\n  os 2.2\nend\n",
+        "effective_geometry": {
+          "v": 1,
+          "ok": true,
+          "sector_size": 128,
+          "tracks": 77,
+          "sectors_per_track": 26,
+          "offset": 0,
+          "block_size": 1024,
+          "directory_entries": 64,
+          "directory_blocks": 2,
+          "boot_sectors": 52,
+          "extent_factor": 1,
+          "skew": 6,
+          "os_flags": 1,
+          "libdsk_format": "",
+          "cpm_plus": false,
+          "skew_table": []
+        },
+        "sources": [
+          {
+            "container": "raw",
+            "sha256": "35e5a3c5e974d44bb57bbcc966da3541fd2af79801d91d48bea22ce0119b1a8f",
+            "source_unchanged": true,
+            "read_only_view": null
+          }
+        ],
+        "file_hashes": {
+          "00ASM.COM": {
+            "bytes": 8192,
+            "sha256": "00b14bc4efacc7a3492f982eb1eb23a995219856b80e1e4a0c171ccef178720a"
+          },
+          "00MOVCPM.COM": {
+            "bytes": 8960,
+            "sha256": "ee8389df57d22dc71cc4f661f0161d6b6ed7d4a72bde6f1a429ca8e6da1b1aa2"
+          },
+          "00DDT.COM": {
+            "bytes": 4864,
+            "sha256": "fb62ce67b48f56ea9165aa7a1dc9f9d0492feeaeedecb5512c5d1ac392193571"
+          },
+          "00DUMP.COM": {
+            "bytes": 384,
+            "sha256": "c7c0ee0c17fe3e92edb9c952a47fa372381c0ff202f2952723b37453826050ac"
+          },
+          "00ED.COM": {
+            "bytes": 5120,
+            "sha256": "1a9bd1dfc172570eac8d231cef406fa97e6472ecac2083f9ffcdd370f496cd6d"
+          },
+          "00LOAD.COM": {
+            "bytes": 2304,
+            "sha256": "0d43dbd651f45162d3f3d8c4dbdcb0765d665539891797ddc926f4b79ca0bb1b"
+          },
+          "00PIP.COM": {
+            "bytes": 8448,
+            "sha256": "06b5f38bfe443ff2e91a9e53306935b08c8384464bcc999f476a963b8982cb5f"
+          },
+          "00STAT.COM": {
+            "bytes": 2560,
+            "sha256": "52769b302b1d2b95b18f77232f7efef6a6c94c08fe8a6ff6a86b647db0f6f74c"
+          },
+          "00SUBMIT.COM": {
+            "bytes": 1536,
+            "sha256": "712bca90c010b036cbd0e97367d109cb92786a2ac6b810b973b9f5981da2ed29"
+          },
+          "00SYSGEN.COM": {
+            "bytes": 768,
+            "sha256": "3338129e0f357e1d6ecc1e51609a5e32c75553e5301af5174c21a12d6fb38366"
+          },
+          "00BIOS.PRN": {
+            "bytes": 10368,
+            "sha256": "7d700d44ed78fb40860b6e3dcad6a25807745c8bb9f58b71621904749672c095"
+          },
+          "00XDIR.COM": {
+            "bytes": 1536,
+            "sha256": "1fe60cfbf32bf298b9ebc7c35fa6f8bc5538eb0636174b621343f142708bf1e7"
+          },
+          "00BIOS.HEX": {
+            "bytes": 1024,
+            "sha256": "98fe6a29210d77d1118fac97d1c63bcd65463d1dd340ad071c6f222ce1c8b7db"
+          },
+          "00BOOT.PRN": {
+            "bytes": 3328,
+            "sha256": "91bd1121216f8071a81c5b0f30726e565d6f6d612b0770c343d6340904031b4a"
+          },
+          "00BOOT.HEX": {
+            "bytes": 384,
+            "sha256": "3fe4e0e892413680910fdd91f8ce9acbe5167928dcb1d4afa9c612e339bd10ab"
+          },
+          "00RESET.COM": {
+            "bytes": 128,
+            "sha256": "33a25711aa720379833a8f04bec656e9d28cdaf0486aedd8b2079f6c861b8020"
+          },
+          "00CLS.COM": {
+            "bytes": 128,
+            "sha256": "7c3e34224f341daaae4c571b0470262b151a30412b7706e4235f09d789d0e97b"
+          },
+          "00CPM63.SYS": {
+            "bytes": 8192,
+            "sha256": "e9ef9785bf74076b3d967df4569367b99a6af984b2e389cbbfbe0d531ec3cf68"
+          },
+          "00BIOS.ASM": {
+            "bytes": 6400,
+            "sha256": "af3a4827c358ae6c87f1ad7d5deb58866d9d409a7e24adf44641b4e7ab68258e"
+          },
+          "00WM.HLP": {
+            "bytes": 2944,
+            "sha256": "a052b6c18ea0dea4a83e6e64f7adade93dfa55adcf0ed3f9c12257ee50223c72"
+          },
+          "00WM.COM": {
+            "bytes": 10496,
+            "sha256": "68463c2cb09b28c747d3727eec4579f82906ceb2fda760fed78538e465ca7115"
+          },
+          "00BYE.COM": {
+            "bytes": 128,
+            "sha256": "6bc14aeb37ce7ecb72bf482f9a6cb80b4a6cfb6279ac83ee68f7ef4891562427"
+          },
+          "00BOOT.ASM": {
+            "bytes": 1920,
+            "sha256": "2f4f6291192b78fada6e420d314756140f0a8ba2e064cf55360d1575f55e3e10"
+          },
+          "00SYSGEN.SUB": {
+            "bytes": 256,
+            "sha256": "a5ffafa50b4930334a2b96bf0176077394287e23ed315535aa259eb67bf01188"
+          }
+        },
+        "boot": {
+          "complete": true,
+          "bytes": 6656,
+          "sha256": "d93236e14d80a08af0a12f7cc1bc070e5737b461c7da957c22f066d4bdfdbb46",
+          "exported_in_containers": [
+            "td0",
+            "imd",
+            "raw"
+          ]
+        },
+        "gui_file": "00WM.COM",
+        "gui_sha256": "68463c2cb09b28c747d3727eec4579f82906ceb2fda760fed78538e465ca7115",
+        "gui_bytes": 10496,
+        "source": "/tmp/workbench-independent-tests/downloads/z80pack/cpm13.dsk",
+        "candidate_evidence": {
+          "id": "ibm-3740",
+          "manufacturer": "IBM",
+          "model": "3740",
+          "family": "Standard CP/M",
+          "evidence": "Exact RAW extent and readable directory \u00b7 consistency check passed",
+          "definition_sha256": "30c23cba1e9ae290ef9b7e118c1a0730dfdcd5cb15d161313714a6b49816471c",
+          "evaluation": {
+            "layout": {
+              "kind": "raw_extent",
+              "observed": {
+                "bytes": 256256
+              },
+              "expected": {
+                "bytes": 256256
+              },
+              "status": "passed",
+              "missing_bytes": 0
+            },
+            "directory": {
+              "status": "passed",
+              "entries": 24
+            },
+            "evidence": "Exact RAW extent and readable directory \u00b7 consistency check passed",
+            "rank": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "consistency": {
+              "status": "clean",
+              "findings": 0
+            },
+            "content_evidence": {
+              "checked_files": 2,
+              "matches": [],
+              "matched_files": 0,
+              "matched_bytes": 0,
+              "positive_evidence_only": true,
+              "historical_identity_confirmed": false
+            }
+          },
+          "raw_layout": null
+        },
+        "coverage": {
+          "unreliable_recorded_sectors": 0,
+          "all_file_directory_and_boot_sectors_healthy": true
+        },
+        "independent_checks": [
+          "Stock cpmtools 2.23 extraction with uppercase-only staging of directory names; original file payloads unchanged",
+          "Separate allocation/skew/final-byte reconstruction",
+          "Original-sector health coverage for directory, files and reserved bytes"
+        ],
+        "boot_execution_tested": false,
+        "stock_staging_normalized_name_bytes": 0
+      },
+      "baseline_generated_layouts": []
+    },
+    {
+      "source": "z80pack",
+      "name": "cpm14.dsk",
+      "url": "https://raw.githubusercontent.com/udo-munk/z80pack/master/cpmsim/disks/library/cpm14.dsk",
+      "archive_member": null,
+      "sha256": "81dddc7b9213daf79c97e1b60a520f0258127ef6c184f8ac1e2c87c18f805d41",
+      "bytes": 256256,
+      "expected": "CP/M-family",
+      "container": "raw",
+      "candidates": [
+        {
+          "id": "ibm-3740",
+          "files": 25,
+          "evidence": "Exact RAW extent and readable directory \u00b7 consistency check passed \u00b7 1 known file-content matches"
+        },
+        {
+          "id": "ibm-3740-alias",
+          "files": 25,
+          "evidence": "Exact RAW extent and readable directory \u00b7 consistency check passed \u00b7 1 known file-content matches"
+        },
+        {
+          "id": "zen9",
+          "files": 25,
+          "evidence": "Exact RAW extent and readable directory \u00b7 consistency check passed \u00b7 1 known file-content matches"
+        }
+      ],
+      "recognition9_candidates": [
+        "ibm-3740",
+        "ibm-3740-alias",
+        "zen9"
+      ],
+      "recognition9_agrees": true,
+      "source_unchanged": true,
+      "seconds": 3.27,
+      "qualification": {
+        "name": "z80pack/cpm14.dsk",
+        "format": "ibm-3740",
+        "files": 25,
+        "effective_definition": "diskdef ibm-3740\n  seclen 128\n  tracks 77\n  sectrk 26\n  blocksize 1024\n  maxdir 64\n  skew 6\n  boottrk 2\n  os 2.2\nend\n",
+        "effective_geometry": {
+          "v": 1,
+          "ok": true,
+          "sector_size": 128,
+          "tracks": 77,
+          "sectors_per_track": 26,
+          "offset": 0,
+          "block_size": 1024,
+          "directory_entries": 64,
+          "directory_blocks": 2,
+          "boot_sectors": 52,
+          "extent_factor": 1,
+          "skew": 6,
+          "os_flags": 1,
+          "libdsk_format": "",
+          "cpm_plus": false,
+          "skew_table": []
+        },
+        "sources": [
+          {
+            "container": "raw",
+            "sha256": "81dddc7b9213daf79c97e1b60a520f0258127ef6c184f8ac1e2c87c18f805d41",
+            "source_unchanged": true,
+            "read_only_view": null
+          }
+        ],
+        "file_hashes": {
+          "00BIOS.ASM": {
+            "bytes": 6313,
+            "sha256": "dd2d44168a171be3a17a95cb4b529e65e9536ef6eca88c240e7f9358609973ab"
+          },
+          "00ED.COM": {
+            "bytes": 6144,
+            "sha256": "6c201ae1195bfcd216c0604a0cb6b15cf553e46db13eb57b3e0de9461aa4d84c"
+          },
+          "00MOVCPM.COM": {
+            "bytes": 8960,
+            "sha256": "1e479dd07c8c137d2b4ab6e9473831dc1b8767bd87caa406f8f467bbcfe16753"
+          },
+          "00ASM.COM": {
+            "bytes": 8192,
+            "sha256": "2d367135f04f4b874f6c71cae015b857e6f7e6a43dbdffd7ea19486a5757e690"
+          },
+          "00BOOT.ASM": {
+            "bytes": 1906,
+            "sha256": "2d2755d1492fe5189af1e1b0621a54a8e7125f08e262f718491f11692fdf72aa"
+          },
+          "00WM.HLP": {
+            "bytes": 2944,
+            "sha256": "a052b6c18ea0dea4a83e6e64f7adade93dfa55adcf0ed3f9c12257ee50223c72"
+          },
+          "00PIP.COM": {
+            "bytes": 8448,
+            "sha256": "06b5f38bfe443ff2e91a9e53306935b08c8384464bcc999f476a963b8982cb5f"
+          },
+          "00STAT.COM": {
+            "bytes": 3072,
+            "sha256": "3d6f18b5c871c217de5f7e0d73205485bca33a857a1a65f32d2b185ee2fa6b4c"
+          },
+          "00SYSGEN.COM": {
+            "bytes": 1024,
+            "sha256": "c6d81ea22737a07e2ff2f52879299c3e3d0e5f04dbdcbb4cfb94f831c37d5415"
+          },
+          "00BOOT.PRN": {
+            "bytes": 3328,
+            "sha256": "868a44dcbaa47e49c331635e774e62200cb3f13a1d227d23e40dcb5718d61594"
+          },
+          "00RESET.COM": {
+            "bytes": 128,
+            "sha256": "33a25711aa720379833a8f04bec656e9d28cdaf0486aedd8b2079f6c861b8020"
+          },
+          "00BOOT.HEX": {
+            "bytes": 384,
+            "sha256": "3fe4e0e892413680910fdd91f8ce9acbe5167928dcb1d4afa9c612e339bd10ab"
+          },
+          "00BIOS.PRN": {
+            "bytes": 10368,
+            "sha256": "3226ad9177b8858644aa453a6eb567f7ec65b20313288290607d0584e3b1a426"
+          },
+          "00CLS.COM": {
+            "bytes": 128,
+            "sha256": "7c3e34224f341daaae4c571b0470262b151a30412b7706e4235f09d789d0e97b"
+          },
+          "00BIOS.HEX": {
+            "bytes": 1024,
+            "sha256": "e521378584964d21b96728e01bcdeb114bdd87dd5f1ba8ed63c1584317e5d43e"
+          },
+          "00CPM63.SYS": {
+            "bytes": 8192,
+            "sha256": "258d98ca8537e207b749569bdba9086b4b8e8e8e65b4c611bef81ecaec3c1551"
+          },
+          "00DUMP.COM": {
+            "bytes": 512,
+            "sha256": "9a99911c0fe0aaec22fdec61b1b2b03dd012ea12d20cc17f21c6f6d9c5399fe3"
+          },
+          "00XDIR.COM": {
+            "bytes": 1536,
+            "sha256": "1fe60cfbf32bf298b9ebc7c35fa6f8bc5538eb0636174b621343f142708bf1e7"
+          },
+          "00LOAD.COM": {
+            "bytes": 1792,
+            "sha256": "c885d061a5dcb3830ab1c29a13e34d3c0560cc3faf569bc55b195c0330a9cbd6"
+          },
+          "00SUBMIT.COM": {
+            "bytes": 1280,
+            "sha256": "01a9fb392542ae4596601e1553037b42e0055782269808d9da170486cd1cb39a"
+          },
+          "00DUMP.ASM": {
+            "bytes": 4224,
+            "sha256": "0ed417f983049ddc351823ed33bed6477d523331254960db21778fe035bb8495"
+          },
+          "00SYSGEN.SUB": {
+            "bytes": 256,
+            "sha256": "fa0b119a910ffd59c794f80bcd184957a0c182fa4ede1b3877a52408bfa5c1b3"
+          },
+          "00DDT.COM": {
+            "bytes": 4864,
+            "sha256": "a14e823093f14f3f3aadeea21acabba6e2315b9f8dfa4bb4c208e2fb45281cd7"
+          },
+          "00WM.COM": {
+            "bytes": 10496,
+            "sha256": "68463c2cb09b28c747d3727eec4579f82906ceb2fda760fed78538e465ca7115"
+          },
+          "00BYE.COM": {
+            "bytes": 128,
+            "sha256": "6bc14aeb37ce7ecb72bf482f9a6cb80b4a6cfb6279ac83ee68f7ef4891562427"
+          }
+        },
+        "boot": {
+          "complete": true,
+          "bytes": 6656,
+          "sha256": "f8b681eb238d3b47b4b73f3eb8e932bd1bf6a1fe2898efe44db1a0cb0e5cb32c",
+          "exported_in_containers": [
+            "td0",
+            "imd",
+            "raw"
+          ]
+        },
+        "gui_file": "00WM.COM",
+        "gui_sha256": "68463c2cb09b28c747d3727eec4579f82906ceb2fda760fed78538e465ca7115",
+        "gui_bytes": 10496,
+        "source": "/tmp/workbench-independent-tests/downloads/z80pack/cpm14.dsk",
+        "candidate_evidence": {
+          "id": "ibm-3740",
+          "manufacturer": "IBM",
+          "model": "3740",
+          "family": "Standard CP/M",
+          "evidence": "Exact RAW extent and readable directory \u00b7 consistency check passed \u00b7 1 known file-content matches",
+          "definition_sha256": "30c23cba1e9ae290ef9b7e118c1a0730dfdcd5cb15d161313714a6b49816471c",
+          "evaluation": {
+            "layout": {
+              "kind": "raw_extent",
+              "observed": {
+                "bytes": 256256
+              },
+              "expected": {
+                "bytes": 256256
+              },
+              "status": "passed",
+              "missing_bytes": 0
+            },
+            "directory": {
+              "status": "passed",
+              "entries": 25
+            },
+            "evidence": "Exact RAW extent and readable directory \u00b7 consistency check passed \u00b7 1 known file-content matches",
+            "rank": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              -1,
+              -1792
+            ],
+            "consistency": {
+              "status": "clean",
+              "findings": 0
+            },
+            "content_evidence": {
+              "checked_files": 3,
+              "matches": [
+                {
+                  "name": "00LOAD.COM",
+                  "bytes": 1792,
+                  "sha256": "c885d061a5dcb3830ab1c29a13e34d3c0560cc3faf569bc55b195c0330a9cbd6",
+                  "qualified_source_count": 24,
+                  "reference_sources": [
+                    "22disk-com9/sb80-dr",
+                    "22disk-hea1/zmag8990"
+                  ]
+                }
+              ],
+              "matched_files": 1,
+              "matched_bytes": 1792,
+              "positive_evidence_only": true,
+              "historical_identity_confirmed": false
+            }
+          },
+          "raw_layout": null
+        },
+        "coverage": {
+          "unreliable_recorded_sectors": 0,
+          "all_file_directory_and_boot_sectors_healthy": true
+        },
+        "independent_checks": [
+          "Stock cpmtools 2.23 extraction with uppercase-only staging of directory names; original file payloads unchanged",
+          "Separate allocation/skew/final-byte reconstruction",
+          "Original-sector health coverage for directory, files and reserved bytes"
+        ],
+        "boot_execution_tested": false,
+        "stock_staging_normalized_name_bytes": 0
+      },
+      "baseline_generated_layouts": []
+    },
+    {
+      "source": "z80pack",
+      "name": "cpm22-1.dsk",
+      "url": "https://raw.githubusercontent.com/udo-munk/z80pack/master/cpmsim/disks/library/cpm22-1.dsk",
+      "archive_member": null,
+      "sha256": "86ac7cb1bdd6bac05fe6299b50f94cb26a047022ce00135fbecf7bbc5d3303d2",
+      "bytes": 256256,
+      "expected": "CP/M-family",
+      "container": "raw",
+      "candidates": [
+        {
+          "id": "ibm-3740",
+          "files": 32,
+          "evidence": "Exact RAW extent and readable directory \u00b7 consistency check passed"
+        },
+        {
+          "id": "ibm-3740-alias",
+          "files": 32,
+          "evidence": "Exact RAW extent and readable directory \u00b7 consistency check passed"
+        },
+        {
+          "id": "zen9",
+          "files": 32,
+          "evidence": "Exact RAW extent and readable directory \u00b7 consistency check passed"
+        }
+      ],
+      "recognition9_candidates": [
+        "ibm-3740",
+        "ibm-3740-alias",
+        "zen9"
+      ],
+      "recognition9_agrees": true,
+      "source_unchanged": true,
+      "seconds": 3.315,
+      "qualification": {
+        "name": "z80pack/cpm22-1.dsk",
+        "format": "ibm-3740",
+        "files": 32,
+        "effective_definition": "diskdef ibm-3740\n  seclen 128\n  tracks 77\n  sectrk 26\n  blocksize 1024\n  maxdir 64\n  skew 6\n  boottrk 2\n  os 2.2\nend\n",
+        "effective_geometry": {
+          "v": 1,
+          "ok": true,
+          "sector_size": 128,
+          "tracks": 77,
+          "sectors_per_track": 26,
+          "offset": 0,
+          "block_size": 1024,
+          "directory_entries": 64,
+          "directory_blocks": 2,
+          "boot_sectors": 52,
+          "extent_factor": 1,
+          "skew": 6,
+          "os_flags": 1,
+          "libdsk_format": "",
+          "cpm_plus": false,
+          "skew_table": []
+        },
+        "sources": [
+          {
+            "container": "raw",
+            "sha256": "86ac7cb1bdd6bac05fe6299b50f94cb26a047022ce00135fbecf7bbc5d3303d2",
+            "source_unchanged": true,
+            "read_only_view": null
+          }
+        ],
+        "file_hashes": {
+          "00DUMP.COM": {
+            "bytes": 384,
+            "sha256": "f8dd3bb2c9c2082742307f5992f13f2d3057f9e40c55433637c0d59eac338044"
+          },
+          "00SDIR.COM": {
+            "bytes": 15232,
+            "sha256": "1602b997d34d338f3104f2d21a1fe38ff11b3083bc67dbb3a01e5096a80a7838"
+          },
+          "00SUBMIT.COM": {
+            "bytes": 1280,
+            "sha256": "58c1bffcd07a52e37939de20ce4799be92018a28846351928f4631ecebd27a5c"
+          },
+          "00ED.COM": {
+            "bytes": 6656,
+            "sha256": "adeeb92c897bd6a07579f06d163bd6ded549842203a5459c88a93d26c65fe85f"
+          },
+          "00STAT.COM": {
+            "bytes": 5120,
+            "sha256": "1bab451f2e5b1beb656c938feaea294cdb5627ebf3390a7ae1a5d16a4329c1a4"
+          },
+          "00BYE.COM": {
+            "bytes": 128,
+            "sha256": "6bc14aeb37ce7ecb72bf482f9a6cb80b4a6cfb6279ac83ee68f7ef4891562427"
+          },
+          "00RMAC.COM": {
+            "bytes": 13568,
+            "sha256": "c83f1cac01c5c1ca1af6c61a3fd156c8a49a46f290bd1a9f176c36946bb0435a"
+          },
+          "00CREF80.COM": {
+            "bytes": 4096,
+            "sha256": "a6af6a88d33a7d0ca993bd3a77b9b2254eaa20478796d2ae8476da0a2cab7948"
+          },
+          "00LINK.COM": {
+            "bytes": 15616,
+            "sha256": "82df88a9bcfb1068eb37df08df6d664711d20c73ddae66b81577dfed02642677"
+          },
+          "00L80.COM": {
+            "bytes": 10752,
+            "sha256": "7407f61e7788660550ea0a12ba44794f9786235c0a58aafb6d6c4bc3329d2831"
+          },
+          "00M80.COM": {
+            "bytes": 20096,
+            "sha256": "8729b411cb76a0d3bddf84926a2d4245838d39de0bf85e7ca48c4a2d8ba8c663"
+          },
+          "00SID.COM": {
+            "bytes": 7808,
+            "sha256": "306bacaf23db0a7646b8d149c4c185201532cd876bb7b8b22d7b4be39c820f83"
+          },
+          "00RESET.COM": {
+            "bytes": 128,
+            "sha256": "33a25711aa720379833a8f04bec656e9d28cdaf0486aedd8b2079f6c861b8020"
+          },
+          "00WM.HLP": {
+            "bytes": 2944,
+            "sha256": "a052b6c18ea0dea4a83e6e64f7adade93dfa55adcf0ed3f9c12257ee50223c72"
+          },
+          "00ZSID.COM": {
+            "bytes": 10240,
+            "sha256": "10bd3cf5eee29dc871dfb8be2634d360c362aaf70e2805230869451ba8b70db4"
+          },
+          "00MAC.COM": {
+            "bytes": 11776,
+            "sha256": "0b2ba3001b6b5ce33fce0c1c3dd0e0ed86119a565128d501360b52dd838d19d2"
+          },
+          "00TRACE.UTL": {
+            "bytes": 1152,
+            "sha256": "35c06b7437cab7fa24e406998503c45b21489949b209b25d23022bf397f75063"
+          },
+          "00HIST.UTL": {
+            "bytes": 1280,
+            "sha256": "a37977af8e38ec51e4ed4c262c482f8b0f60a5c8ca58c36bd6044ab5359b44db"
+          },
+          "00LIB80.COM": {
+            "bytes": 4736,
+            "sha256": "28f5af4a73e5317af265abde3d58658df13090bd28a59dafeb5a061f4623aaba"
+          },
+          "00WM.COM": {
+            "bytes": 10496,
+            "sha256": "68463c2cb09b28c747d3727eec4579f82906ceb2fda760fed78538e465ca7115"
+          },
+          "00HIST.COM": {
+            "bytes": 2688,
+            "sha256": "a081d6b0d6564f419ec7fecebd62745a7da5b39f40686cf841ce2cefe8eb97c6"
+          },
+          "00DDT.COM": {
+            "bytes": 4864,
+            "sha256": "5fb0dc5902d33253e015a57e25acbac280999cc26b055518c3f7c98835b37579"
+          },
+          "00Z80ASM.COM": {
+            "bytes": 24704,
+            "sha256": "d4e4b6bbfcd37268685e979569b57d3c987b188f09248932fb21848646530f12"
+          },
+          "00CLS.COM": {
+            "bytes": 128,
+            "sha256": "7c3e34224f341daaae4c571b0470262b151a30412b7706e4235f09d789d0e97b"
+          },
+          "00SLRNK.COM": {
+            "bytes": 8704,
+            "sha256": "a2670b4e60e449b4c961943825dadb2b1a88e9f2f4ca9cc2de6d8d6b0f6e30aa"
+          },
+          "00MOVCPM.COM": {
+            "bytes": 9728,
+            "sha256": "12aef4181cf4e5ab08072aeb39d69d1a646f6d3825a3d37e5bb1803e7bb16826"
+          },
+          "00ASM.COM": {
+            "bytes": 8192,
+            "sha256": "ef403388a04f18d735984fe497f9fa5dbb48f114b52dab323e33e82073133c2c"
+          },
+          "00LOAD.COM": {
+            "bytes": 1792,
+            "sha256": "1f78ebc3c33ad6abacc85fdd5aeceae3994cf81687e92009a11faa0acef7c91d"
+          },
+          "00XSUB.COM": {
+            "bytes": 768,
+            "sha256": "70b2613c61c8ababb972faae71b37d0807d82eabb06f3c42f5b1d3781a00597e"
+          },
+          "00LIB.COM": {
+            "bytes": 7168,
+            "sha256": "177cc214020bbe35f38f9a157f553f6e9eb86d37ab06a09574c9e56321f2ac5f"
+          },
+          "00PIP.COM": {
+            "bytes": 7424,
+            "sha256": "3edca419e4fe5643d21ef62f064ed4c432344b568742f11aca5c887297f3a4ae"
+          },
+          "00SYSGEN.COM": {
+            "bytes": 1024,
+            "sha256": "dcce9c7813f4b17cee57dfe886edf9e8edb111f9a44094611e3cd3a644e3e59b"
+          }
+        },
+        "boot": {
+          "complete": true,
+          "bytes": 6656,
+          "sha256": "dc700cad1606367158bc02793c1efa31c86204b92b5637bc72d9ae08822ebd8d",
+          "exported_in_containers": [
+            "td0",
+            "imd",
+            "raw"
+          ]
+        },
+        "gui_file": "00Z80ASM.COM",
+        "gui_sha256": "d4e4b6bbfcd37268685e979569b57d3c987b188f09248932fb21848646530f12",
+        "gui_bytes": 24704,
+        "source": "/tmp/workbench-independent-tests/downloads/z80pack/cpm22-1.dsk",
+        "candidate_evidence": {
+          "id": "ibm-3740",
+          "manufacturer": "IBM",
+          "model": "3740",
+          "family": "Standard CP/M",
+          "evidence": "Exact RAW extent and readable directory \u00b7 consistency check passed",
+          "definition_sha256": "30c23cba1e9ae290ef9b7e118c1a0730dfdcd5cb15d161313714a6b49816471c",
+          "evaluation": {
+            "layout": {
+              "kind": "raw_extent",
+              "observed": {
+                "bytes": 256256
+              },
+              "expected": {
+                "bytes": 256256
+              },
+              "status": "passed",
+              "missing_bytes": 0
+            },
+            "directory": {
+              "status": "passed",
+              "entries": 32
+            },
+            "evidence": "Exact RAW extent and readable directory \u00b7 consistency check passed",
+            "rank": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "consistency": {
+              "status": "clean",
+              "findings": 0
+            },
+            "content_evidence": {
+              "checked_files": 3,
+              "matches": [],
+              "matched_files": 0,
+              "matched_bytes": 0,
+              "positive_evidence_only": true,
+              "historical_identity_confirmed": false
+            }
+          },
+          "raw_layout": null
+        },
+        "coverage": {
+          "unreliable_recorded_sectors": 0,
+          "all_file_directory_and_boot_sectors_healthy": true
+        },
+        "independent_checks": [
+          "Stock cpmtools 2.23 extraction with uppercase-only staging of directory names; original file payloads unchanged",
+          "Separate allocation/skew/final-byte reconstruction",
+          "Original-sector health coverage for directory, files and reserved bytes"
+        ],
+        "boot_execution_tested": false,
+        "stock_staging_normalized_name_bytes": 0
+      },
+      "baseline_generated_layouts": []
+    },
+    {
+      "source": "z80pack",
+      "name": "cpm3-1.dsk",
+      "url": "https://raw.githubusercontent.com/udo-munk/z80pack/master/cpmsim/disks/library/cpm3-1.dsk",
+      "archive_member": null,
+      "sha256": "598af02b496eaf5a7119b26876a53038df08589ea118863f3bf1e0a06942fb44",
+      "bytes": 256256,
+      "expected": "CP/M-family",
+      "container": "raw",
+      "candidates": [
+        {
+          "id": "ibm-3740",
+          "files": 31,
+          "evidence": "Exact RAW extent and readable directory \u00b7 consistency check passed"
+        },
+        {
+          "id": "ibm-3740-alias",
+          "files": 31,
+          "evidence": "Exact RAW extent and readable directory \u00b7 consistency check passed"
+        },
+        {
+          "id": "zen9",
+          "files": 31,
+          "evidence": "Exact RAW extent and readable directory \u00b7 consistency check passed"
+        }
+      ],
+      "recognition9_candidates": [
+        "ibm-3740",
+        "ibm-3740-alias",
+        "zen9"
+      ],
+      "recognition9_agrees": true,
+      "source_unchanged": true,
+      "seconds": 3.169,
+      "qualification": {
+        "name": "z80pack/cpm3-1.dsk",
+        "format": "ibm-3740",
+        "files": 31,
+        "effective_definition": "diskdef ibm-3740\n  seclen 128\n  tracks 77\n  sectrk 26\n  blocksize 1024\n  maxdir 64\n  skew 6\n  boottrk 2\n  os 2.2\nend\n",
+        "effective_geometry": {
+          "v": 1,
+          "ok": true,
+          "sector_size": 128,
+          "tracks": 77,
+          "sectors_per_track": 26,
+          "offset": 0,
+          "block_size": 1024,
+          "directory_entries": 64,
+          "directory_blocks": 2,
+          "boot_sectors": 52,
+          "extent_factor": 1,
+          "skew": 6,
+          "os_flags": 1,
+          "libdsk_format": "",
+          "cpm_plus": false,
+          "skew_table": []
+        },
+        "sources": [
+          {
+            "container": "raw",
+            "sha256": "598af02b496eaf5a7119b26876a53038df08589ea118863f3bf1e0a06942fb44",
+            "source_unchanged": true,
+            "read_only_view": null
+          }
+        ],
+        "file_hashes": {
+          "00CPM3.SYS": {
+            "bytes": 29440,
+            "sha256": "213ca461bcc4f7246178a008aae54b602563b0cbafa08603031cf4a2fd52a475"
+          },
+          "00TYPE.COM": {
+            "bytes": 3072,
+            "sha256": "cb30ac5c444657efe4114e45dcb2352cfdff2ab527ae56ec5bd76e03f562e3ff"
+          },
+          "00DATE.COM": {
+            "bytes": 3328,
+            "sha256": "db70b1da87c3837eacb4fa9b749a01637462e6c8035d35bb2c2db8a2be09e054"
+          },
+          "00ED.COM": {
+            "bytes": 9344,
+            "sha256": "e1d6fa6d53a27f05c447c496375dc9d9f98fcb67650993d74c3ff7566ccc87b2"
+          },
+          "00GET.COM": {
+            "bytes": 6656,
+            "sha256": "eed674f96d530513808dd7e7ed739ba71eea5c5093f3caa8386aac555c806b6e"
+          },
+          "00RENAME.COM": {
+            "bytes": 2944,
+            "sha256": "7c36cf7e3336087fcb47148f590b77eb1d670b6e9d0517e96efa5188daeead2b"
+          },
+          "00SETDEF.COM": {
+            "bytes": 4352,
+            "sha256": "5fa96826c0409dc7518c9f40f692a145e8939b16e9c04db0a7e757e9059c5a51"
+          },
+          "00ERASE.COM": {
+            "bytes": 3840,
+            "sha256": "4f072d00716e5a07a10cab5d13c247358ee6de2e96f5ce18b71423e809bc2bee"
+          },
+          "00HEXCOM.COM": {
+            "bytes": 1152,
+            "sha256": "ca86abafd77fd5250707a9446bff35b0873dcf202e72a81ad85c3f7ed646b4a0"
+          },
+          "00HELP.COM": {
+            "bytes": 7040,
+            "sha256": "70ee899db9a0a58bf51785729adebe7afe0aa12c50cffe8a5ca124bb00d3132b"
+          },
+          "00HIST.COM": {
+            "bytes": 1792,
+            "sha256": "2b99d463c7b7b2dc9949dc64736aa4309f2fe7fa872772f72fcbadf7ebff0024"
+          },
+          "00SHOW.COM": {
+            "bytes": 8448,
+            "sha256": "a65eabc4939e9c649a4d8277fe9cac08fdeeff0c3da9532d0445fdb4c5dc0cee"
+          },
+          "00SET.COM": {
+            "bytes": 10368,
+            "sha256": "586119cf7bbca6f0c2c49101b3b7ede88166022f96dc38cb57d9e5a6d559fb32"
+          },
+          "00DIR.COM": {
+            "bytes": 14592,
+            "sha256": "fc449a7960f2a330d8a5708e877e1f171f1ceb00dae7a71f7a31726c680781e0"
+          },
+          "00HELP.HLP": {
+            "bytes": 63488,
+            "sha256": "aa926ea2fc475d66c4ab3c025239523564ca1a2cc87b0f340b800f3dca4fabe6"
+          },
+          "00PUT.COM": {
+            "bytes": 7040,
+            "sha256": "db8ca173bf9b488e8b4eba6b1486a7118cbbb1d1d95ff861d28c13e0c4588ed5"
+          },
+          "00SAVE.COM": {
+            "bytes": 1792,
+            "sha256": "77d232ad77a53743fd04a7e185a7da753f8fb233ffb55f5c4356ec9467dfc25c"
+          },
+          "00SUBMIT.COM": {
+            "bytes": 5376,
+            "sha256": "bdec781b8498c84e1b7e92630ed22f198ff32f5418cf67d957db61c9dec58d9b"
+          },
+          "00BYE.COM": {
+            "bytes": 128,
+            "sha256": "6bc14aeb37ce7ecb72bf482f9a6cb80b4a6cfb6279ac83ee68f7ef4891562427"
+          },
+          "00SID.COM": {
+            "bytes": 7936,
+            "sha256": "3a3025d4ea695453c470a601b3392462cf0a50b86ec43656c9d636ea079ce61d"
+          },
+          "00PIP.COM": {
+            "bytes": 8704,
+            "sha256": "cb9535436ca900b502dea751712e0de0c0da950a7ce1640cb63a8e6758fd09c7"
+          },
+          "00VT100DYN.COM": {
+            "bytes": 1024,
+            "sha256": "7531cb831b8d2ebf49720c18c2d3b5053cff4d47cfee9c199a1bdba5987c4aab"
+          },
+          "00DEVICE.COM": {
+            "bytes": 7296,
+            "sha256": "3361d2799eb32bc87aaee961318ad67890b42b40518c1eb29b54bfc00dddfe79"
+          },
+          "00DUMP.COM": {
+            "bytes": 1024,
+            "sha256": "73269a166a346adc02e09d513f771492679cd7c5d908bcd14aaefbd155111010"
+          },
+          "00CLS.COM": {
+            "bytes": 128,
+            "sha256": "7c3e34224f341daaae4c571b0470262b151a30412b7706e4235f09d789d0e97b"
+          },
+          "00RESET.COM": {
+            "bytes": 15,
+            "sha256": "b32c05d3e806b507f92dbbe8a8fd6c9b4d1385cd73d0625965d2ed4457ae57ff"
+          },
+          "00GENCOM.COM": {
+            "bytes": 14720,
+            "sha256": "bef5091c3b8f0a28549bfa34ade5d99a969f19db0c17ae1feb9d3d350bd0cc42"
+          },
+          "00HISTCL.COM": {
+            "bytes": 128,
+            "sha256": "ec8a36625d9f40a3b99489800b814c0caeb9758d3ac95d3a1547c6bfb0871aea"
+          },
+          "00TRACE.UTL": {
+            "bytes": 1152,
+            "sha256": "35c06b7437cab7fa24e406998503c45b21489949b209b25d23022bf397f75063"
+          },
+          "00HIST.UTL": {
+            "bytes": 1280,
+            "sha256": "a37977af8e38ec51e4ed4c262c482f8b0f60a5c8ca58c36bd6044ab5359b44db"
+          },
+          "00PROFILE.SUB": {
+            "bytes": 128,
+            "sha256": "c36656486d705d187024102f430bad0269fca0ac35342b817c833955183dd7c9"
+          }
+        },
+        "boot": {
+          "complete": true,
+          "bytes": 6656,
+          "sha256": "8acfe22a08b1ed9c7eaf8d82cca6a19e38aecd3334e08b1742555c009a08d9c6",
+          "exported_in_containers": [
+            "td0",
+            "imd",
+            "raw"
+          ]
+        },
+        "gui_file": "00HELP.HLP",
+        "gui_sha256": "aa926ea2fc475d66c4ab3c025239523564ca1a2cc87b0f340b800f3dca4fabe6",
+        "gui_bytes": 63488,
+        "source": "/tmp/workbench-independent-tests/downloads/z80pack/cpm3-1.dsk",
+        "candidate_evidence": {
+          "id": "ibm-3740",
+          "manufacturer": "IBM",
+          "model": "3740",
+          "family": "Standard CP/M",
+          "evidence": "Exact RAW extent and readable directory \u00b7 consistency check passed",
+          "definition_sha256": "30c23cba1e9ae290ef9b7e118c1a0730dfdcd5cb15d161313714a6b49816471c",
+          "evaluation": {
+            "layout": {
+              "kind": "raw_extent",
+              "observed": {
+                "bytes": 256256
+              },
+              "expected": {
+                "bytes": 256256
+              },
+              "status": "passed",
+              "missing_bytes": 0
+            },
+            "directory": {
+              "status": "passed",
+              "entries": 31
+            },
+            "evidence": "Exact RAW extent and readable directory \u00b7 consistency check passed",
+            "rank": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "consistency": {
+              "status": "clean",
+              "findings": 0
+            },
+            "content_evidence": {
+              "checked_files": 0,
+              "matches": [],
+              "matched_files": 0,
+              "matched_bytes": 0,
+              "positive_evidence_only": true,
+              "historical_identity_confirmed": false
+            }
+          },
+          "raw_layout": null
+        },
+        "coverage": {
+          "unreliable_recorded_sectors": 0,
+          "all_file_directory_and_boot_sectors_healthy": true
+        },
+        "independent_checks": [
+          "Stock cpmtools 2.23 extraction with uppercase-only staging of directory names; original file payloads unchanged",
+          "Separate allocation/skew/final-byte reconstruction",
+          "Original-sector health coverage for directory, files and reserved bytes"
+        ],
+        "boot_execution_tested": false,
+        "stock_staging_normalized_name_bytes": 0
+      },
+      "baseline_generated_layouts": []
+    },
+    {
+      "source": "z80pack",
+      "name": "mpm-1.dsk",
+      "url": "https://raw.githubusercontent.com/udo-munk/z80pack/master/cpmsim/disks/library/mpm-1.dsk",
+      "archive_member": null,
+      "sha256": "fa28490669079bb1c8817134cfc228d79656826f0f8d91e133aed10f5c858e46",
+      "bytes": 256256,
+      "expected": "CP/M-family",
+      "container": "raw",
+      "candidates": [
+        {
+          "id": "ibm-3740",
+          "files": 40,
+          "evidence": "Exact RAW extent and readable directory \u00b7 consistency check passed"
+        },
+        {
+          "id": "ibm-3740-alias",
+          "files": 40,
+          "evidence": "Exact RAW extent and readable directory \u00b7 consistency check passed"
+        },
+        {
+          "id": "zen9",
+          "files": 40,
+          "evidence": "Exact RAW extent and readable directory \u00b7 consistency check passed"
+        }
+      ],
+      "recognition9_candidates": [
+        "ibm-3740",
+        "ibm-3740-alias",
+        "zen9"
+      ],
+      "recognition9_agrees": true,
+      "source_unchanged": true,
+      "seconds": 3.212,
+      "qualification": {
+        "name": "z80pack/mpm-1.dsk",
+        "format": "ibm-3740",
+        "files": 40,
+        "effective_definition": "diskdef ibm-3740\n  seclen 128\n  tracks 77\n  sectrk 26\n  blocksize 1024\n  maxdir 64\n  skew 6\n  boottrk 2\n  os 2.2\nend\n",
+        "effective_geometry": {
+          "v": 1,
+          "ok": true,
+          "sector_size": 128,
+          "tracks": 77,
+          "sectors_per_track": 26,
+          "offset": 0,
+          "block_size": 1024,
+          "directory_entries": 64,
+          "directory_blocks": 2,
+          "boot_sectors": 52,
+          "extent_factor": 1,
+          "skew": 6,
+          "os_flags": 1,
+          "libdsk_format": "",
+          "cpm_plus": false,
+          "skew_table": []
+        },
+        "sources": [
+          {
+            "container": "raw",
+            "sha256": "fa28490669079bb1c8817134cfc228d79656826f0f8d91e133aed10f5c858e46",
+            "source_unchanged": true,
+            "read_only_view": null
+          }
+        ],
+        "file_hashes": {
+          "00STAT.PRL": {
+            "bytes": 9856,
+            "sha256": "dd02f7d166db8d21d15a11e060c3061917764e7cfc1741b93c5bc435244b965e"
+          },
+          "00MPM.SYS": {
+            "bytes": 40704,
+            "sha256": "264cfce9902e34cb2f3ba6e6e16dd1bf19d80608a8c4df05fef976d323353d17"
+          },
+          "00SDIR.PRL": {
+            "bytes": 17408,
+            "sha256": "975ebb40f5160570d700d5998992d840bec64d536189db23fd4f0c0c09ea4081"
+          },
+          "00LINK.COM": {
+            "bytes": 15616,
+            "sha256": "e16c1aa0ff6f36a4a197581f81199e20ee53a6f9ba0744f7854053d60b7d699c"
+          },
+          "00ABORT.PRL": {
+            "bytes": 640,
+            "sha256": "2c5a81d92a0bb5b2a3d6ac6747dba43b8c0ded9657088bf95313517cdebfbf3f"
+          },
+          "00SUBMIT.COM": {
+            "bytes": 1280,
+            "sha256": "58c1bffcd07a52e37939de20ce4799be92018a28846351928f4631ecebd27a5c"
+          },
+          "00MPMSTAT.PRL": {
+            "bytes": 4224,
+            "sha256": "d9d2713548dabb382d131d619b5721b3095dd9ebb0810f6044a56d5dbee0bfb9"
+          },
+          "00CONSOLE.PRL": {
+            "bytes": 512,
+            "sha256": "e71e0350a3a2ffd2584200685ae191ccbb0a0abdf6c6dde11e3cf365d5365f42"
+          },
+          "00XSUB.COM": {
+            "bytes": 768,
+            "sha256": "70b2613c61c8ababb972faae71b37d0807d82eabb06f3c42f5b1d3781a00597e"
+          },
+          "00DIR.PRL": {
+            "bytes": 1792,
+            "sha256": "fdbf8878a8b166c66672894bdef0d357073faed55570086afaf51e67730ba85e"
+          },
+          "00DUMP.PRL": {
+            "bytes": 768,
+            "sha256": "a7637fc6459e29d564677b3e9cbc754a744a79ee08b4f99b283339c17bf2cc6f"
+          },
+          "00DSKRESET.PRL": {
+            "bytes": 640,
+            "sha256": "81826dda112c43236853f4cab2841ba8094e3de59cb9f2cbfe6e5057cd35c2cf"
+          },
+          "00ERAQ.PRL": {
+            "bytes": 3712,
+            "sha256": "dd511f02a8bca44af30e972cff503713005d17fa747aa545af04030c1074bcdd"
+          },
+          "00SCHED.PRL": {
+            "bytes": 2560,
+            "sha256": "cd2e6f7914b2a56e4364c591d27916a41be112e60fb246bb24a04c50b2b08883"
+          },
+          "00PRINTER.PRL": {
+            "bytes": 1024,
+            "sha256": "c79eb7c7510d70507ce0e5e57ccc6e0826a5cd56321d8002ed246f4b6349f767"
+          },
+          "00CLS.COM": {
+            "bytes": 128,
+            "sha256": "7c3e34224f341daaae4c571b0470262b151a30412b7706e4235f09d789d0e97b"
+          },
+          "00SETTOD.PRL": {
+            "bytes": 384,
+            "sha256": "dedf07094c14393341e57dd6f804187ccd8cfaa2028c302f4aed24c58f0b3bc8"
+          },
+          "00SPOOL.PRL": {
+            "bytes": 2176,
+            "sha256": "9be3ef06c07328723a7eb36b5cc06bb611fd025cf01c4cd7381fc6205a3826b1"
+          },
+          "00STOPSPLR.PRL": {
+            "bytes": 640,
+            "sha256": "44a0e40ff8cc253c9c5c835b0bf5cf2618cfe1dbeb846a22fced3517e36fcbad"
+          },
+          "00TYPE.PRL": {
+            "bytes": 1408,
+            "sha256": "8bf9123cd3e33345088726db07edeb5a934cc9333a61de7c8398dc01cc9576e3"
+          },
+          "00LOAD.COM": {
+            "bytes": 1792,
+            "sha256": "2a0cefc034511812f20ef1f7a7257965cace50fe570be05048bf23b6ab5df5e3"
+          },
+          "00ASM.PRL": {
+            "bytes": 9472,
+            "sha256": "1631940c33323e6f2038bac2c5091eb385652723253eb8c02c5258eef665e85e"
+          },
+          "00ED.PRL": {
+            "bytes": 8704,
+            "sha256": "20b739fc72e1e31cf7964eb24a94839e854effd790903f939b4b562bb417e897"
+          },
+          "00ERA.PRL": {
+            "bytes": 1920,
+            "sha256": "b53d015bdb1069ba7712dbca470e468163f378ac9e78ca2c56857a96c7702658"
+          },
+          "00PIP.PRL": {
+            "bytes": 9856,
+            "sha256": "1e63f383e1c29a9578fd8a318010d178c6d37974d314875bfad7884367a7b3ca"
+          },
+          "00PRLCOM.PRL": {
+            "bytes": 2688,
+            "sha256": "048f04f13fd4f4d93add89943c18d94e0d9275c8c1da1a6ac0c0bd9c577cbcac"
+          },
+          "00RDT.PRL": {
+            "bytes": 6400,
+            "sha256": "9b1e4ff9e25b891e4e24c7b417170f864549b371d6db9a9f96bd1b680d420cd2"
+          },
+          "00REN.PRL": {
+            "bytes": 2432,
+            "sha256": "4d2800cb6ede2d96b348fe7d1023836f8ce79e1dc08bc9c3ec5b16ae62c17091"
+          },
+          "00SET.PRL": {
+            "bytes": 7680,
+            "sha256": "d0918b687926c744344da62e0bbd8f8e15f2bcb7272c78301f8b66e4929084f2"
+          },
+          "00SUBMIT.PRL": {
+            "bytes": 5376,
+            "sha256": "49ef6fd660e252f1c82792e74173aac6fea44e27be7c4af2508c9294bcf09d6d"
+          },
+          "00USER.PRL": {
+            "bytes": 1024,
+            "sha256": "f62dcca94ba50f043626730c8919532586711df875759ffd58d79178be14d94e"
+          },
+          "00DDT.COM": {
+            "bytes": 4864,
+            "sha256": "05243327b395a8b94dd7c2bfd3e6d195247c9f287553269eeb57fc9bd1eaae81"
+          },
+          "00SHOW.PRL": {
+            "bytes": 7552,
+            "sha256": "a798a1b80234d9f3d158bfa484473ffa96ccc20377c5b6da84ee973a02c2e3c0"
+          },
+          "00PIP.COM": {
+            "bytes": 7424,
+            "sha256": "3edca419e4fe5643d21ef62f064ed4c432344b568742f11aca5c887297f3a4ae"
+          },
+          "00TOD.PRL": {
+            "bytes": 2688,
+            "sha256": "2031948008a1b3f3c682213bd59010f81e4383cbded6eb291c35708ddb53c7ff"
+          },
+          "00RESET.COM": {
+            "bytes": 128,
+            "sha256": "33a25711aa720379833a8f04bec656e9d28cdaf0486aedd8b2079f6c861b8020"
+          },
+          "00MPMLDR.COM": {
+            "bytes": 6144,
+            "sha256": "90ad960d7bece9418446db97d0f9533f9ead3539139552fd8d1d5b81f8509dce"
+          },
+          "00WM.HLP": {
+            "bytes": 2944,
+            "sha256": "a052b6c18ea0dea4a83e6e64f7adade93dfa55adcf0ed3f9c12257ee50223c72"
+          },
+          "00WM.COM": {
+            "bytes": 10496,
+            "sha256": "68463c2cb09b28c747d3727eec4579f82906ceb2fda760fed78538e465ca7115"
+          },
+          "00BYE.COM": {
+            "bytes": 128,
+            "sha256": "6bc14aeb37ce7ecb72bf482f9a6cb80b4a6cfb6279ac83ee68f7ef4891562427"
+          }
+        },
+        "boot": {
+          "complete": true,
+          "bytes": 6656,
+          "sha256": "01fd2bd5878a0934810c7d77c2e0f2938f16c87e3dfc10733d2d06c2069ee0d4",
+          "exported_in_containers": [
+            "td0",
+            "imd",
+            "raw"
+          ]
+        },
+        "gui_file": "00MPM.SYS",
+        "gui_sha256": "264cfce9902e34cb2f3ba6e6e16dd1bf19d80608a8c4df05fef976d323353d17",
+        "gui_bytes": 40704,
+        "source": "/tmp/workbench-independent-tests/downloads/z80pack/mpm-1.dsk",
+        "candidate_evidence": {
+          "id": "ibm-3740",
+          "manufacturer": "IBM",
+          "model": "3740",
+          "family": "Standard CP/M",
+          "evidence": "Exact RAW extent and readable directory \u00b7 consistency check passed",
+          "definition_sha256": "30c23cba1e9ae290ef9b7e118c1a0730dfdcd5cb15d161313714a6b49816471c",
+          "evaluation": {
+            "layout": {
+              "kind": "raw_extent",
+              "observed": {
+                "bytes": 256256
+              },
+              "expected": {
+                "bytes": 256256
+              },
+              "status": "passed",
+              "missing_bytes": 0
+            },
+            "directory": {
+              "status": "passed",
+              "entries": 40
+            },
+            "evidence": "Exact RAW extent and readable directory \u00b7 consistency check passed",
+            "rank": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "consistency": {
+              "status": "clean",
+              "findings": 0
+            },
+            "content_evidence": {
+              "checked_files": 3,
+              "matches": [],
+              "matched_files": 0,
+              "matched_bytes": 0,
+              "positive_evidence_only": true,
+              "historical_identity_confirmed": false
+            }
+          },
+          "raw_layout": null
+        },
+        "coverage": {
+          "unreliable_recorded_sectors": 0,
+          "all_file_directory_and_boot_sectors_healthy": true
+        },
+        "independent_checks": [
+          "Stock cpmtools 2.23 extraction with uppercase-only staging of directory names; original file payloads unchanged",
+          "Separate allocation/skew/final-byte reconstruction",
+          "Original-sector health coverage for directory, files and reserved bytes"
+        ],
+        "boot_execution_tested": false,
+        "stock_staging_normalized_name_bytes": 0
+      },
+      "baseline_generated_layouts": []
+    },
+    {
+      "source": "z80pack",
+      "name": "ucsd-iv-1.dsk",
+      "url": "https://raw.githubusercontent.com/udo-munk/z80pack/master/cpmsim/disks/library/ucsd-iv-1.dsk",
+      "archive_member": null,
+      "sha256": "db3da74aef59c26dd5736f693e63a2e472a4de7ee58b32351f6309caa9f5e379",
+      "bytes": 256256,
+      "expected": "non-CP/M UCSD",
+      "container": "raw",
+      "candidates": [],
+      "recognition9_candidates": [],
+      "recognition9_agrees": true,
+      "source_unchanged": true,
+      "seconds": 4.227,
+      "qualification": null,
+      "baseline_generated_layouts": []
+    },
+    {
+      "source": "cpmish",
+      "name": "kayproii.img",
+      "url": "https://github.com/davidgiven/cpmish/releases/download/dev/kayproii.img",
+      "archive_member": null,
+      "sha256": "6cc76047607c4f7fe8208abcb139a6d3ecf2c8dd1ba4776ab5596020ee23e2ad",
+      "bytes": 204800,
+      "expected": "CP/M-family",
+      "container": "raw",
+      "candidates": [
+        {
+          "id": "kpii",
+          "files": 9,
+          "evidence": "Exact RAW extent and readable directory \u00b7 consistency check passed"
+        },
+        {
+          "id": "kpiv",
+          "files": 9,
+          "evidence": "Short RAW extent (204,800 bytes short) and populated directory \u00b7 consistency check passed"
+        }
+      ],
+      "recognition9_candidates": [
+        "kpii",
+        "kpiv"
+      ],
+      "recognition9_agrees": true,
+      "source_unchanged": true,
+      "seconds": 6.518,
+      "qualification": {
+        "name": "cpmish/kayproii.img",
+        "format": "kpii",
+        "files": 9,
+        "effective_definition": "diskdef kpii\n  seclen 512\n  tracks 40\n  sectrk 10\n  blocksize 1024\n  maxdir 64\n  dirblks 4\n  skew 0\n  boottrk 1\n  os 2.2\nend\n",
+        "effective_geometry": {
+          "v": 1,
+          "ok": true,
+          "sector_size": 512,
+          "tracks": 40,
+          "sectors_per_track": 10,
+          "offset": 0,
+          "block_size": 1024,
+          "directory_entries": 64,
+          "directory_blocks": 4,
+          "boot_sectors": 10,
+          "extent_factor": 1,
+          "skew": 0,
+          "os_flags": 1,
+          "libdsk_format": "",
+          "cpm_plus": false,
+          "skew_table": []
+        },
+        "sources": [
+          {
+            "container": "raw",
+            "sha256": "6cc76047607c4f7fe8208abcb139a6d3ecf2c8dd1ba4776ab5596020ee23e2ad",
+            "source_unchanged": true,
+            "read_only_view": null
+          }
+        ],
+        "file_hashes": {
+          "00-README.TXT": {
+            "bytes": 8817,
+            "sha256": "ae6e5ec3ee6231112ee7c69197b8cf201ede4799527b8206426995a4829597dd"
+          },
+          "00DUMP.COM": {
+            "bytes": 1509,
+            "sha256": "af7bbe5e5b00588864620b9a24636503d1fffa6cc024012b07ed2e8273684914"
+          },
+          "00STAT.COM": {
+            "bytes": 7098,
+            "sha256": "1bc9a700632a6280a4936ba23487494cb4e56a7a84707590402bfb6f74a3ea73"
+          },
+          "00ASM.COM": {
+            "bytes": 10712,
+            "sha256": "376603ab82737f4aa3c82c29d3880bb7bea77ca611ce763e988b0cf703f498a2"
+          },
+          "00COPY.COM": {
+            "bytes": 5792,
+            "sha256": "b6d366369b05d2f05da70efe11eed1a6e56518ffb9f966d1ca5a878facfd0d2e"
+          },
+          "00SUBMIT.COM": {
+            "bytes": 2512,
+            "sha256": "c47f47884377e2c37b52799260f486075736e641aca25ccba7e413c6dcf9df79"
+          },
+          "00BBCBASIC.COM": {
+            "bytes": 15616,
+            "sha256": "8f65a0a83d2231384b5a7f79035c2b97d748d238a924a116a84214c004cbe8f6"
+          },
+          "00CAMEL80.COM": {
+            "bytes": 5604,
+            "sha256": "f78a1e1e42b2e8762c1ef0a74f6a12d2fc91345689aada2b4018af6531ddb0ac"
+          },
+          "00QE.COM": {
+            "bytes": 10356,
+            "sha256": "a549ecd9defa68ce5e366204b515ee801acce9b198ddebb0d8c8d07ca32524c7"
+          }
+        },
+        "boot": {
+          "complete": true,
+          "bytes": 5120,
+          "sha256": "97fa8f7020cd511d950e7452b9da6b420a7990786cf5d450994e809977cf222c",
+          "exported_in_containers": [
+            "td0",
+            "imd",
+            "raw"
+          ]
+        },
+        "gui_file": "00BBCBASIC.COM",
+        "gui_sha256": "8f65a0a83d2231384b5a7f79035c2b97d748d238a924a116a84214c004cbe8f6",
+        "gui_bytes": 15616,
+        "source": "/tmp/workbench-independent-tests/downloads/cpmish/kayproii.img",
+        "candidate_evidence": {
+          "id": "kpii",
+          "manufacturer": "",
+          "model": "",
+          "family": "",
+          "evidence": "Exact RAW extent and readable directory \u00b7 consistency check passed",
+          "definition_sha256": "b5d4bc85004296e266078aee47954c503935f1428e94a2821a86680885d41494",
+          "evaluation": {
+            "layout": {
+              "kind": "raw_extent",
+              "observed": {
+                "bytes": 204800
+              },
+              "expected": {
+                "bytes": 204800
+              },
+              "status": "passed",
+              "missing_bytes": 0
+            },
+            "directory": {
+              "status": "passed",
+              "entries": 9
+            },
+            "evidence": "Exact RAW extent and readable directory \u00b7 consistency check passed",
+            "rank": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "consistency": {
+              "status": "clean",
+              "findings": 0
+            },
+            "content_evidence": {
+              "checked_files": 0,
+              "matches": [],
+              "matched_files": 0,
+              "matched_bytes": 0,
+              "positive_evidence_only": true,
+              "historical_identity_confirmed": false
+            }
+          },
+          "raw_layout": null
+        },
+        "coverage": {
+          "unreliable_recorded_sectors": 0,
+          "all_file_directory_and_boot_sectors_healthy": true
+        },
+        "independent_checks": [
+          "Stock cpmtools 2.23 extraction with uppercase-only staging of directory names; original file payloads unchanged",
+          "Separate allocation/skew/final-byte reconstruction",
+          "Original-sector health coverage for directory, files and reserved bytes"
+        ],
+        "boot_execution_tested": false,
+        "stock_staging_normalized_name_bytes": 0
+      },
+      "baseline_generated_layouts": []
+    },
+    {
+      "source": "cpmish",
+      "name": "nc200.img",
+      "url": "https://github.com/davidgiven/cpmish/releases/download/dev/nc200.img",
+      "archive_member": null,
+      "sha256": "a6b9ca60a5c351513424044e0d291aae246ae551affbaa5058f9e2142cb42bd8",
+      "bytes": 737280,
+      "expected": "CP/M-family",
+      "container": "raw",
+      "candidates": [
+        {
+          "id": "multitech-mic540",
+          "files": 16,
+          "evidence": "Exact RAW extent and readable directory \u00b7 consistency check passed"
+        },
+        {
+          "id": "nc200cpm",
+          "files": 16,
+          "evidence": "Exact RAW extent and readable directory \u00b7 consistency check passed"
+        }
+      ],
+      "recognition9_candidates": [
+        "multitech-mic540",
+        "nc200cpm"
+      ],
+      "recognition9_agrees": true,
+      "source_unchanged": true,
+      "seconds": 3.484,
+      "qualification": {
+        "name": "cpmish/nc200.img",
+        "format": "multitech-mic540",
+        "files": 16,
+        "effective_definition": "diskdef multitech-mic540\n# Qualified capture layout; archive attribution is not a universal machine-format claim.\n# Observed mode: MFM, 250 kbps.\n# No machine-specific LibDsk preset is independently verified.\n# diskdefs tracks/sectors describe CP/M logical tracks, which can span physical heads.\n# LibDsk observed capture: 80 cylinders, 2 heads, 18 sectors/track, 256 bytes/sector.\n# Recorded sector IDs: 1..18.\n# Tested logical track order: SIDES_ALT (alternating); sector slots use ascending recorded IDs.\n# Filesystem skew is applied separately; these comments do not reorder image bytes.\n# Source SHA-256: d2049b22c20e5d82fe80b4377e7bab16b55b0959af13f6b8022cd8a4463363f2\n# Recorded CP/M DPB byte offsets in the ascending physical-track view: 12691,12718.\n# Parameter bytes constrain allocation and extent packing; sector translation is checked separately.\n# Filesystem search uses a complete recorded region; all original records are retained.\n# Open as a read-only interpretation; a candidate does not repair or discard original records.\n seclen 256\n tracks 80\n sectrk 36\n blocksize 2048\n maxdir 128\n boottrk 2\n logicalextents 1\n os 2.2\n skew 0\nend\n",
+        "effective_geometry": {
+          "v": 1,
+          "ok": true,
+          "sector_size": 256,
+          "tracks": 80,
+          "sectors_per_track": 36,
+          "offset": 0,
+          "block_size": 2048,
+          "directory_entries": 128,
+          "directory_blocks": 2,
+          "boot_sectors": 72,
+          "extent_factor": 1,
+          "skew": 0,
+          "os_flags": 1,
+          "libdsk_format": "",
+          "cpm_plus": false,
+          "skew_table": []
+        },
+        "sources": [
+          {
+            "container": "raw",
+            "sha256": "a6b9ca60a5c351513424044e0d291aae246ae551affbaa5058f9e2142cb42bd8",
+            "source_unchanged": true,
+            "read_only_view": null
+          }
+        ],
+        "file_hashes": {
+          "00-README.TXT": {
+            "bytes": 8817,
+            "sha256": "ae6e5ec3ee6231112ee7c69197b8cf201ede4799527b8206426995a4829597dd"
+          },
+          "00ASM.COM": {
+            "bytes": 10712,
+            "sha256": "376603ab82737f4aa3c82c29d3880bb7bea77ca611ce763e988b0cf703f498a2"
+          },
+          "00ASM80.COM": {
+            "bytes": 214,
+            "sha256": "7fa2081a4bfa7b2b7f449c5ed69f9a4c9ab3cce4cd094e696b5fc8826fc62e0b"
+          },
+          "00BBCBASIC.COM": {
+            "bytes": 15616,
+            "sha256": "8f65a0a83d2231384b5a7f79035c2b97d748d238a924a116a84214c004cbe8f6"
+          },
+          "00CAMEL80.COM": {
+            "bytes": 5604,
+            "sha256": "f78a1e1e42b2e8762c1ef0a74f6a12d2fc91345689aada2b4018af6531ddb0ac"
+          },
+          "00COPY.COM": {
+            "bytes": 5792,
+            "sha256": "b6d366369b05d2f05da70efe11eed1a6e56518ffb9f966d1ca5a878facfd0d2e"
+          },
+          "00DUMP.COM": {
+            "bytes": 1509,
+            "sha256": "af7bbe5e5b00588864620b9a24636503d1fffa6cc024012b07ed2e8273684914"
+          },
+          "00FLASH.COM": {
+            "bytes": 2893,
+            "sha256": "d61984225fd411a3e2fa7fd2eff6c82d5602493b40f19b73276097d9290c69a6"
+          },
+          "00FLIPDISK.COM": {
+            "bytes": 73,
+            "sha256": "a028b4fbd9236ad2217a1d9dc4aa0ddef3e4a1acd2624260ac24fdbf85c0f249"
+          },
+          "00MKFS.COM": {
+            "bytes": 3193,
+            "sha256": "843d7dcc03a9631c057354ed983b4996186db668c1bb36a25036d78d57e1cc9d"
+          },
+          "00QE.COM": {
+            "bytes": 10356,
+            "sha256": "0aa6bfb6c4a282b3bf5de02757cee3fbd2f0a954d9b5f995c716bdcf2d8e49e4"
+          },
+          "00RAWDISK.COM": {
+            "bytes": 5059,
+            "sha256": "3610f0677dc4e1af1faa48287c18f15ff09d01b87338438f41e040e59f32ec4a"
+          },
+          "00STAT.COM": {
+            "bytes": 7098,
+            "sha256": "1bc9a700632a6280a4936ba23487494cb4e56a7a84707590402bfb6f74a3ea73"
+          },
+          "00SUBMIT.COM": {
+            "bytes": 2512,
+            "sha256": "c47f47884377e2c37b52799260f486075736e641aca25ccba7e413c6dcf9df79"
+          },
+          "00TED.COM": {
+            "bytes": 11087,
+            "sha256": "7ee4cecaf1a3af3d62addce1a6603ffdb1d1fd158d3eb3141e38c332659b31f3"
+          },
+          "00Z8E.COM": {
+            "bytes": 11785,
+            "sha256": "3c1405d5276656ee2444c67cfe3b97313b15b2babfa2bc84e5ae811fd65d95f9"
+          }
+        },
+        "boot": {
+          "complete": true,
+          "bytes": 18432,
+          "sha256": "384d1b91d6689713ad6b45d3756350c07e3ce678d9d76472fbf49076589d0278",
+          "exported_in_containers": [
+            "td0",
+            "imd",
+            "raw"
+          ]
+        },
+        "gui_file": "00BBCBASIC.COM",
+        "gui_sha256": "8f65a0a83d2231384b5a7f79035c2b97d748d238a924a116a84214c004cbe8f6",
+        "gui_bytes": 15616,
+        "source": "/tmp/workbench-independent-tests/downloads/cpmish/nc200.img",
+        "candidate_evidence": {
+          "id": "multitech-mic540",
+          "manufacturer": "Multitech",
+          "model": "MIC-540 CP/M 2.2",
+          "family": "Standard CP/M",
+          "evidence": "Exact RAW extent and readable directory \u00b7 consistency check passed",
+          "definition_sha256": "26d9cd4c7871b279a035ec62350e1fc23f190564b7ed12d6dc1121bd84da9ac1",
+          "evaluation": {
+            "layout": {
+              "kind": "raw_extent",
+              "observed": {
+                "bytes": 737280
+              },
+              "expected": {
+                "bytes": 737280
+              },
+              "status": "passed",
+              "missing_bytes": 0
+            },
+            "directory": {
+              "status": "passed",
+              "entries": 16
+            },
+            "evidence": "Exact RAW extent and readable directory \u00b7 consistency check passed",
+            "rank": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "consistency": {
+              "status": "clean",
+              "findings": 0
+            },
+            "content_evidence": {
+              "checked_files": 0,
+              "matches": [],
+              "matched_files": 0,
+              "matched_bytes": 0,
+              "positive_evidence_only": true,
+              "historical_identity_confirmed": false
+            }
+          },
+          "raw_layout": null
+        },
+        "coverage": {
+          "unreliable_recorded_sectors": 0,
+          "all_file_directory_and_boot_sectors_healthy": true
+        },
+        "independent_checks": [
+          "Stock cpmtools 2.23 extraction with uppercase-only staging of directory names; original file payloads unchanged",
+          "Separate allocation/skew/final-byte reconstruction",
+          "Original-sector health coverage for directory, files and reserved bytes"
+        ],
+        "boot_execution_tested": false,
+        "stock_staging_normalized_name_bytes": 0
+      },
+      "baseline_generated_layouts": []
+    },
+    {
+      "source": "cpmish",
+      "name": "brotherwp1.img",
+      "url": "https://github.com/davidgiven/cpmish/releases/download/dev/brotherwp1.img",
+      "archive_member": null,
+      "sha256": "89f338e372660e3a77cc8138711785f637a9fff3d0cbbf3427edfb0f70d13727",
+      "bytes": 119808,
+      "expected": "CP/M-family",
+      "container": "raw",
+      "candidates": [],
+      "recognition9_candidates": [],
+      "recognition9_agrees": true,
+      "source_unchanged": true,
+      "seconds": 7.198,
+      "qualification": null,
+      "baseline_generated_layouts": []
+    },
+    {
+      "source": "cpmish",
+      "name": "wp2450.img",
+      "url": "https://github.com/davidgiven/cpmish/releases/download/dev/wp2450.img",
+      "archive_member": null,
+      "sha256": "2a8e7b25a9a32e03cbb85987e960a3cbefa1e3ce7d0af441914e99b5eadaf382",
+      "bytes": 737280,
+      "expected": "CP/M-family",
+      "container": "raw",
+      "candidates": [
+        {
+          "id": "multitech-mic540",
+          "files": 14,
+          "evidence": "Exact RAW extent and readable directory \u00b7 consistency check passed"
+        },
+        {
+          "id": "nc200cpm",
+          "files": 14,
+          "evidence": "Exact RAW extent and readable directory \u00b7 consistency check passed"
+        }
+      ],
+      "recognition9_candidates": [
+        "multitech-mic540",
+        "nc200cpm"
+      ],
+      "recognition9_agrees": true,
+      "source_unchanged": true,
+      "seconds": 3.52,
+      "qualification": {
+        "name": "cpmish/wp2450.img",
+        "format": "multitech-mic540",
+        "files": 14,
+        "effective_definition": "diskdef multitech-mic540\n# Qualified capture layout; archive attribution is not a universal machine-format claim.\n# Observed mode: MFM, 250 kbps.\n# No machine-specific LibDsk preset is independently verified.\n# diskdefs tracks/sectors describe CP/M logical tracks, which can span physical heads.\n# LibDsk observed capture: 80 cylinders, 2 heads, 18 sectors/track, 256 bytes/sector.\n# Recorded sector IDs: 1..18.\n# Tested logical track order: SIDES_ALT (alternating); sector slots use ascending recorded IDs.\n# Filesystem skew is applied separately; these comments do not reorder image bytes.\n# Source SHA-256: d2049b22c20e5d82fe80b4377e7bab16b55b0959af13f6b8022cd8a4463363f2\n# Recorded CP/M DPB byte offsets in the ascending physical-track view: 12691,12718.\n# Parameter bytes constrain allocation and extent packing; sector translation is checked separately.\n# Filesystem search uses a complete recorded region; all original records are retained.\n# Open as a read-only interpretation; a candidate does not repair or discard original records.\n seclen 256\n tracks 80\n sectrk 36\n blocksize 2048\n maxdir 128\n boottrk 2\n logicalextents 1\n os 2.2\n skew 0\nend\n",
+        "effective_geometry": {
+          "v": 1,
+          "ok": true,
+          "sector_size": 256,
+          "tracks": 80,
+          "sectors_per_track": 36,
+          "offset": 0,
+          "block_size": 2048,
+          "directory_entries": 128,
+          "directory_blocks": 2,
+          "boot_sectors": 72,
+          "extent_factor": 1,
+          "skew": 0,
+          "os_flags": 1,
+          "libdsk_format": "",
+          "cpm_plus": false,
+          "skew_table": []
+        },
+        "sources": [
+          {
+            "container": "raw",
+            "sha256": "2a8e7b25a9a32e03cbb85987e960a3cbefa1e3ce7d0af441914e99b5eadaf382",
+            "source_unchanged": true,
+            "read_only_view": null
+          }
+        ],
+        "file_hashes": {
+          "00-README.TXT": {
+            "bytes": 8817,
+            "sha256": "ae6e5ec3ee6231112ee7c69197b8cf201ede4799527b8206426995a4829597dd"
+          },
+          "00ASM.COM": {
+            "bytes": 10712,
+            "sha256": "376603ab82737f4aa3c82c29d3880bb7bea77ca611ce763e988b0cf703f498a2"
+          },
+          "00BBCBASIC.COM": {
+            "bytes": 15616,
+            "sha256": "8f65a0a83d2231384b5a7f79035c2b97d748d238a924a116a84214c004cbe8f6"
+          },
+          "00CAMEL80.COM": {
+            "bytes": 5604,
+            "sha256": "f78a1e1e42b2e8762c1ef0a74f6a12d2fc91345689aada2b4018af6531ddb0ac"
+          },
+          "00COPY.COM": {
+            "bytes": 5792,
+            "sha256": "b6d366369b05d2f05da70efe11eed1a6e56518ffb9f966d1ca5a878facfd0d2e"
+          },
+          "00MKFS.COM": {
+            "bytes": 3193,
+            "sha256": "843d7dcc03a9631c057354ed983b4996186db668c1bb36a25036d78d57e1cc9d"
+          },
+          "00RAWDISK.COM": {
+            "bytes": 5059,
+            "sha256": "3610f0677dc4e1af1faa48287c18f15ff09d01b87338438f41e040e59f32ec4a"
+          },
+          "00DUMP.COM": {
+            "bytes": 1509,
+            "sha256": "af7bbe5e5b00588864620b9a24636503d1fffa6cc024012b07ed2e8273684914"
+          },
+          "00QE.COM": {
+            "bytes": 10356,
+            "sha256": "337ffb4b4cf8247e47fb0d95fc064c6e9d195d7f2948be9a37e30da2d8dc216c"
+          },
+          "00TED.COM": {
+            "bytes": 11103,
+            "sha256": "c2ad30a61120ea367aee86ba59ceb931ad8840e33ef43bc9c69362470b59bf99"
+          },
+          "00Z8E.COM": {
+            "bytes": 12037,
+            "sha256": "29bb40c55201659ef2bfc0914908284e85b80a2ecb4220c87c4077c5dc836e68"
+          },
+          "00STAT.COM": {
+            "bytes": 7098,
+            "sha256": "1bc9a700632a6280a4936ba23487494cb4e56a7a84707590402bfb6f74a3ea73"
+          },
+          "00SUBMIT.COM": {
+            "bytes": 2512,
+            "sha256": "c47f47884377e2c37b52799260f486075736e641aca25ccba7e413c6dcf9df79"
+          },
+          "00STARTREK.COM": {
+            "bytes": 58731,
+            "sha256": "bb75f6375b13d7f3d173f682e33b49c7d945e544798a142834f8f541054d2054"
+          }
+        },
+        "boot": {
+          "complete": true,
+          "bytes": 18432,
+          "sha256": "65f2879208374c77844b7cd86645efd38f0d74465c5edbdd1e2873b7140b54c3",
+          "exported_in_containers": [
+            "td0",
+            "imd",
+            "raw"
+          ]
+        },
+        "gui_file": "00STARTREK.COM",
+        "gui_sha256": "bb75f6375b13d7f3d173f682e33b49c7d945e544798a142834f8f541054d2054",
+        "gui_bytes": 58731,
+        "source": "/tmp/workbench-independent-tests/downloads/cpmish/wp2450.img",
+        "candidate_evidence": {
+          "id": "multitech-mic540",
+          "manufacturer": "Multitech",
+          "model": "MIC-540 CP/M 2.2",
+          "family": "Standard CP/M",
+          "evidence": "Exact RAW extent and readable directory \u00b7 consistency check passed",
+          "definition_sha256": "26d9cd4c7871b279a035ec62350e1fc23f190564b7ed12d6dc1121bd84da9ac1",
+          "evaluation": {
+            "layout": {
+              "kind": "raw_extent",
+              "observed": {
+                "bytes": 737280
+              },
+              "expected": {
+                "bytes": 737280
+              },
+              "status": "passed",
+              "missing_bytes": 0
+            },
+            "directory": {
+              "status": "passed",
+              "entries": 14
+            },
+            "evidence": "Exact RAW extent and readable directory \u00b7 consistency check passed",
+            "rank": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "consistency": {
+              "status": "clean",
+              "findings": 0
+            },
+            "content_evidence": {
+              "checked_files": 0,
+              "matches": [],
+              "matched_files": 0,
+              "matched_bytes": 0,
+              "positive_evidence_only": true,
+              "historical_identity_confirmed": false
+            }
+          },
+          "raw_layout": null
+        },
+        "coverage": {
+          "unreliable_recorded_sectors": 0,
+          "all_file_directory_and_boot_sectors_healthy": true
+        },
+        "independent_checks": [
+          "Stock cpmtools 2.23 extraction with uppercase-only staging of directory names; original file payloads unchanged",
+          "Separate allocation/skew/final-byte reconstruction",
+          "Original-sector health coverage for directory, files and reserved bytes"
+        ],
+        "boot_execution_tested": false,
+        "stock_staging_normalized_name_bytes": 0
+      },
+      "baseline_generated_layouts": []
+    },
+    {
+      "source": "sebhc",
+      "name": "HOS8917A.IMD",
+      "url": "https://sebhc.github.io/sebhc/software/CPM/CPM_2_2_0X_Distribution_SS.zip",
+      "archive_member": "HOS8917A.IMD",
+      "sha256": "94d0e3b11f2d40021b18bad075e417be19cc35803f1f48b422c7039e55236847",
+      "bytes": 132914,
+      "expected": "CP/M-family",
+      "container": "imd",
+      "candidates": [],
+      "recognition9_candidates": [],
+      "recognition9_agrees": true,
+      "source_unchanged": true,
+      "seconds": 8.179,
+      "qualification": null,
+      "baseline_generated_layouts": [
+        {
+          "id": "dpb-74ba76e39a60",
+          "files": 30,
+          "complete_extraction": true
+        },
+        {
+          "id": "near-7bcbeb9ff182",
+          "files": 30,
+          "complete_extraction": true
+        },
+        {
+          "id": "near-8d41d3052ef6",
+          "files": 30,
+          "complete_extraction": true
+        }
+      ]
+    },
+    {
+      "source": "sebhc",
+      "name": "HOS8917B.IMD",
+      "url": "https://sebhc.github.io/sebhc/software/CPM/CPM_2_2_0X_Distribution_SS.zip",
+      "archive_member": "HOS8917B.IMD",
+      "sha256": "71de74d6a45e4fc5a490a52f7fabe549c2201ee532fdb247a5bd0dc81d50be0f",
+      "bytes": 132883,
+      "expected": "CP/M-family",
+      "container": "imd",
+      "candidates": [],
+      "recognition9_candidates": [],
+      "recognition9_agrees": true,
+      "source_unchanged": true,
+      "seconds": 7.806,
+      "qualification": null,
+      "baseline_generated_layouts": [
+        {
+          "id": "dpb-74ba76e39a60",
+          "files": 27,
+          "complete_extraction": true
+        },
+        {
+          "id": "near-7bcbeb9ff182",
+          "files": 27,
+          "complete_extraction": true
+        },
+        {
+          "id": "near-8d41d3052ef6",
+          "files": 27,
+          "complete_extraction": true
+        }
+      ]
+    },
+    {
+      "source": "sebhc",
+      "name": "HOS8917C.IMD",
+      "url": "https://sebhc.github.io/sebhc/software/CPM/CPM_2_2_0X_Distribution_SS.zip",
+      "archive_member": "HOS8917C.IMD",
+      "sha256": "d351cce63537bb78d359ffdcab15ef494fad693fadd1c9c2aa3a744a7cdba03a",
+      "bytes": 63091,
+      "expected": "CP/M-family",
+      "container": "imd",
+      "candidates": [
+        {
+          "id": "amp2",
+          "files": 10,
+          "evidence": "Read-only filesystem view \u00b7 10 files fully read \u00b7 original capture unchanged \u00b7 consistency check passed \u00b7 1 known file-content matches"
+        },
+        {
+          "id": "amp3",
+          "files": 10,
+          "evidence": "Verified sector mapping and readable directory \u00b7 alternating sides \u00b7 consistency check passed \u00b7 1 known file-content matches"
+        },
+        {
+          "id": "amp5",
+          "files": 10,
+          "evidence": "Verified sector mapping and readable directory \u00b7 alternating sides \u00b7 consistency check passed \u00b7 1 known file-content matches"
+        },
+        {
+          "id": "ampro400d",
+          "files": 10,
+          "evidence": "Read-only filesystem view \u00b7 10 files fully read \u00b7 original capture unchanged \u00b7 consistency check passed \u00b7 1 known file-content matches"
+        },
+        {
+          "id": "bettercpm-ampro-little-board-ds",
+          "files": 10,
+          "evidence": "Read-only filesystem view \u00b7 10 files fully read \u00b7 original capture unchanged \u00b7 consistency check passed \u00b7 1 known file-content matches"
+        },
+        {
+          "id": "impactech-pt20",
+          "files": 10,
+          "evidence": "Verified sector mapping and readable directory \u00b7 alternating sides \u00b7 consistency check passed \u00b7 1 known file-content matches"
+        },
+        {
+          "id": "magic-cpm224",
+          "files": 10,
+          "evidence": "Read-only filesystem view \u00b7 10 files fully read \u00b7 original capture unchanged \u00b7 consistency check passed \u00b7 1 known file-content matches"
+        },
+        {
+          "id": "pmc101",
+          "files": 10,
+          "evidence": "Verified sector mapping and readable directory \u00b7 alternating sides \u00b7 consistency check passed \u00b7 1 known file-content matches"
+        },
+        {
+          "id": "v1050",
+          "files": 10,
+          "evidence": "Read-only filesystem view \u00b7 10 files fully read \u00b7 original capture unchanged \u00b7 consistency check passed \u00b7 1 known file-content matches"
+        },
+        {
+          "id": "zorba-dsdd",
+          "files": 10,
+          "evidence": "Read-only filesystem view \u00b7 10 files fully read \u00b7 original capture unchanged \u00b7 consistency check passed \u00b7 1 known file-content matches"
+        },
+        {
+          "id": "dec_pro",
+          "files": 10,
+          "evidence": "Read-only filesystem view \u00b7 10 files fully read \u00b7 original capture unchanged \u00b7 consistency check passed"
+        },
+        {
+          "id": "dreamdisk40",
+          "files": 10,
+          "evidence": "Read-only filesystem view \u00b7 10 files fully read \u00b7 original capture unchanged \u00b7 consistency check passed"
+        },
+        {
+          "id": "electroglas",
+          "files": 10,
+          "evidence": "Read-only filesystem view \u00b7 10 files fully read \u00b7 original capture unchanged \u00b7 consistency check passed"
+        },
+        {
+          "id": "kpiv",
+          "files": 10,
+          "evidence": "Read-only filesystem view \u00b7 10 files fully read \u00b7 original capture unchanged \u00b7 consistency check passed"
+        },
+        {
+          "id": "microbee40",
+          "files": 10,
+          "evidence": "Read-only filesystem view \u00b7 10 files fully read \u00b7 original capture unchanged \u00b7 consistency check passed"
+        },
+        {
+          "id": "mordsdd",
+          "files": 10,
+          "evidence": "Verified sector mapping and readable directory \u00b7 alternating sides \u00b7 consistency check passed"
+        },
+        {
+          "id": "osborne4",
+          "files": 10,
+          "evidence": "Verified sector mapping and readable directory \u00b7 alternating sides \u00b7 consistency check passed"
+        },
+        {
+          "id": "trsp",
+          "files": 10,
+          "evidence": "Read-only filesystem view \u00b7 10 files fully read \u00b7 original capture unchanged \u00b7 consistency check passed"
+        },
+        {
+          "id": "trsq",
+          "files": 10,
+          "evidence": "Read-only filesystem view \u00b7 10 files fully read \u00b7 original capture unchanged \u00b7 consistency check passed"
+        }
+      ],
+      "recognition9_candidates": [
+        "amp2",
+        "amp3",
+        "amp5",
+        "ampro400d",
+        "bettercpm-ampro-little-board-ds",
+        "dec_pro",
+        "dreamdisk40",
+        "electroglas",
+        "impactech-pt20",
+        "kpiv",
+        "magic-cpm224",
+        "microbee40",
+        "mordsdd",
+        "osborne4",
+        "pmc101",
+        "trsp",
+        "trsq",
+        "v1050",
+        "zorba-dsdd"
+      ],
+      "recognition9_agrees": true,
+      "source_unchanged": true,
+      "seconds": 9.66,
+      "qualification": {
+        "name": "sebhc/HOS8917C.IMD",
+        "format": "amp2",
+        "files": 10,
+        "effective_definition": "diskdef amp2\n  seclen 512\n  tracks 80\n  sectrk 10\n  blocksize 2048\n  maxdir 128\n  skew 0\n  boottrk 2\n  os 2.2\nend\n",
+        "effective_geometry": {
+          "v": 1,
+          "ok": true,
+          "sector_size": 512,
+          "tracks": 80,
+          "sectors_per_track": 10,
+          "offset": 0,
+          "block_size": 2048,
+          "directory_entries": 128,
+          "directory_blocks": 2,
+          "boot_sectors": 20,
+          "extent_factor": 2,
+          "skew": 0,
+          "os_flags": 1,
+          "libdsk_format": "",
+          "cpm_plus": false,
+          "skew_table": []
+        },
+        "sources": [
+          {
+            "container": "imd",
+            "sha256": "d351cce63537bb78d359ffdcab15ef494fad693fadd1c9c2aa3a744a7cdba03a",
+            "source_unchanged": true,
+            "read_only_view": {
+              "kind": "logical_sector_units",
+              "order": "alternating",
+              "logical_track_grouping": 1,
+              "excluded_tracks": [],
+              "retained_source_bytes": 409600,
+              "address_convention": "Recorded addresses match every physical track; all sector payloads are present.",
+              "recorded_sector_units": [
+                {
+                  "bytes": 1024,
+                  "sectors_per_track": 5
+                }
+              ],
+              "filesystem_sector_bytes": 512,
+              "filesystem_sectors_per_track": 10,
+              "unit_notice": "Filesystem addressing units differ from recorded sectors; no payload bytes have been added, removed or reordered within a track."
+            }
+          }
+        ],
+        "file_hashes": {
+          "00BRS.COM": {
+            "bytes": 12544,
+            "sha256": "f87a96a2c5315dc0ae8a960e5b4bc1b95a96bf8e4f98e9522390e45d157b21f3"
+          },
+          "00DUMP.ASM": {
+            "bytes": 4224,
+            "sha256": "0ed417f983049ddc351823ed33bed6477d523331254960db21778fe035bb8495"
+          },
+          "00DUMP.COM": {
+            "bytes": 512,
+            "sha256": "9a99911c0fe0aaec22fdec61b1b2b03dd012ea12d20cc17f21c6f6d9c5399fe3"
+          },
+          "00LIST.COM": {
+            "bytes": 1536,
+            "sha256": "95eec9db974e061ecf36127ae41a55e35dc9e4a05b4d0493cd9de1b23c1722e4"
+          },
+          "00MOVCPM37.COM": {
+            "bytes": 10752,
+            "sha256": "17c6993f63067a70c7231935ff5fc7d83ef402da577e57e68db6201172ee3cfb"
+          },
+          "00MOVCPM47.COM": {
+            "bytes": 10752,
+            "sha256": "ea29dd387fcb1b1d3d430dd5b5e9ffca57659d4cb2abb619db8bd6ec6c9c16f6"
+          },
+          "00MOVCPM67.COM": {
+            "bytes": 10752,
+            "sha256": "ffc12bf456e99a9595cd67969c3cdd7576e0d0efe22c1003f72147f18be98734"
+          },
+          "00PREL.COM": {
+            "bytes": 1408,
+            "sha256": "302cf2435f540d2463df533c9303ec28759e763b8ee7cd73b1108233262633a4"
+          },
+          "00SETLP.COM": {
+            "bytes": 512,
+            "sha256": "cee6eac1d159d1bd1e105dbe5e46a1de32b91a9e042471594fbac4ca84e00c83"
+          },
+          "00LABEL": {
+            "bytes": 256,
+            "sha256": "ba914c4fd640b4334fc35114cef09b654f465081a80b218cc3f490eab4c37b0b"
+          }
+        },
+        "boot": {
+          "complete": true,
+          "bytes": 10240,
+          "sha256": "e1c5516baec8c41a69369af1204129cde10b93c6037ec08c7e023b31fa911483",
+          "exported_in_containers": [
+            "td0",
+            "imd",
+            "raw"
+          ]
+        },
+        "gui_file": "00BRS.COM",
+        "gui_sha256": "f87a96a2c5315dc0ae8a960e5b4bc1b95a96bf8e4f98e9522390e45d157b21f3",
+        "gui_bytes": 12544,
+        "source": "/tmp/workbench-independent-tests/images/sebhc/CPM_2_2_0X_Distribution_SS/HOS8917C.IMD",
+        "candidate_evidence": {
+          "id": "amp2",
+          "manufacturer": "",
+          "model": "",
+          "family": "",
+          "evidence": "Read-only filesystem view \u00b7 10 files fully read \u00b7 original capture unchanged \u00b7 consistency check passed \u00b7 1 known file-content matches",
+          "definition_sha256": "d4f3de7198e38f22833349784372d0fe412603bdc0cfc515f1987d25cc8ccb26",
+          "evaluation": {
+            "layout": {
+              "kind": "read_only_filesystem_view",
+              "observed": {
+                "bytes": 409600
+              },
+              "expected": {
+                "bytes": 409600
+              },
+              "status": "passed",
+              "missing_bytes": 0,
+              "source_view": {
+                "kind": "logical_sector_units",
+                "order": "alternating",
+                "logical_track_grouping": 1,
+                "excluded_tracks": [],
+                "retained_source_bytes": 409600,
+                "address_convention": "Recorded addresses match every physical track; all sector payloads are present.",
+                "recorded_sector_units": [
+                  {
+                    "bytes": 1024,
+                    "sectors_per_track": 5
+                  }
+                ],
+                "filesystem_sector_bytes": 512,
+                "filesystem_sectors_per_track": 10,
+                "unit_notice": "Filesystem addressing units differ from recorded sectors; no payload bytes have been added, removed or reordered within a track."
+              }
+            },
+            "directory": {
+              "status": "passed",
+              "entries": 10
+            },
+            "evidence": "Read-only filesystem view \u00b7 10 files fully read \u00b7 original capture unchanged \u00b7 consistency check passed \u00b7 1 known file-content matches",
+            "rank": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              -1,
+              -4224
+            ],
+            "consistency": {
+              "status": "clean",
+              "findings": 0
+            },
+            "file_verification": {
+              "status": "complete",
+              "files": 10,
+              "bytes": 53248,
+              "manifest_sha256": "10b29140f46eb03bb33a0620cbc66c12ae39166866ef47d84d59617ceb06c193",
+              "content_evidence": {
+                "checked_files": 10,
+                "matches": [
+                  {
+                    "name": "00DUMP.ASM",
+                    "bytes": 4224,
+                    "sha256": "0ed417f983049ddc351823ed33bed6477d523331254960db21778fe035bb8495",
+                    "qualified_source_count": 9,
+                    "reference_sources": [
+                      "22disk-mon1/monroe",
+                      "22disk-mon1/monroe88"
+                    ]
+                  }
+                ],
+                "matched_files": 1,
+                "matched_bytes": 4224,
+                "positive_evidence_only": true,
+                "historical_identity_confirmed": false
+              }
+            },
+            "effective_definition": "diskdef amp2\n  seclen 512\n  tracks 80\n  sectrk 10\n  blocksize 2048\n  maxdir 128\n  skew 0\n  boottrk 2\n  os 2.2\nend\n",
+            "effective_geometry": {
+              "v": 1,
+              "ok": true,
+              "sector_size": 512,
+              "tracks": 80,
+              "sectors_per_track": 10,
+              "offset": 0,
+              "block_size": 2048,
+              "directory_entries": 128,
+              "directory_blocks": 2,
+              "boot_sectors": 20,
+              "extent_factor": 2,
+              "skew": 0,
+              "os_flags": 1,
+              "libdsk_format": "",
+              "cpm_plus": false,
+              "skew_table": []
+            },
+            "content_evidence": {
+              "checked_files": 10,
+              "matches": [
+                {
+                  "name": "00DUMP.ASM",
+                  "bytes": 4224,
+                  "sha256": "0ed417f983049ddc351823ed33bed6477d523331254960db21778fe035bb8495",
+                  "qualified_source_count": 9,
+                  "reference_sources": [
+                    "22disk-mon1/monroe",
+                    "22disk-mon1/monroe88"
+                  ]
+                }
+              ],
+              "matched_files": 1,
+              "matched_bytes": 4224,
+              "positive_evidence_only": true,
+              "historical_identity_confirmed": false
+            }
+          },
+          "raw_layout": null
+        },
+        "coverage": {
+          "unreliable_recorded_sectors": 0,
+          "all_file_directory_and_boot_sectors_healthy": true
+        },
+        "independent_checks": [
+          "Stock cpmtools 2.23 extraction with uppercase-only staging of directory names; original file payloads unchanged",
+          "Separate allocation/skew/final-byte reconstruction",
+          "Original-sector health coverage for directory, files and reserved bytes"
+        ],
+        "boot_execution_tested": false,
+        "stock_staging_normalized_name_bytes": 0
+      },
+      "baseline_generated_layouts": []
+    },
+    {
+      "source": "sebhc",
+      "name": "HOS8917D.IMD",
+      "url": "https://sebhc.github.io/sebhc/software/CPM/CPM_2_2_0X_Distribution_SS.zip",
+      "archive_member": "HOS8917D.IMD",
+      "sha256": "d920cea20cea633168d495950a79351b18d513a26ce74a6b21c61b483854bd29",
+      "bytes": 65379,
+      "expected": "CP/M-family",
+      "container": "imd",
+      "candidates": [],
+      "recognition9_candidates": [],
+      "recognition9_agrees": true,
+      "source_unchanged": true,
+      "seconds": 5.055,
+      "qualification": null,
+      "baseline_generated_layouts": [
+        {
+          "id": "dpb-74ba76e39a60",
+          "files": 5,
+          "complete_extraction": true
+        },
+        {
+          "id": "near-7bcbeb9ff182",
+          "files": 5,
+          "complete_extraction": true
+        },
+        {
+          "id": "near-8d41d3052ef6",
+          "files": 5,
+          "complete_extraction": true
+        }
+      ]
+    },
+    {
+      "source": "sebhc",
+      "name": "1s40t.h8d",
+      "url": "https://sebhc.github.io/sebhc/software/EmptyImages.zip",
+      "archive_member": "1s40t.h8d",
+      "sha256": "3163cb90ec2288e9e432cb64d7f9f1823373a0090f4b87bdb6eccf9083325b16",
+      "bytes": 102400,
+      "expected": "empty disk",
+      "container": "raw",
+      "candidates": [],
+      "recognition9_candidates": [],
+      "recognition9_agrees": true,
+      "source_unchanged": true,
+      "seconds": 8.048,
+      "qualification": null,
+      "baseline_generated_layouts": []
+    },
+    {
+      "source": "sebhc",
+      "name": "1s80t.h8d",
+      "url": "https://sebhc.github.io/sebhc/software/EmptyImages.zip",
+      "archive_member": "1s80t.h8d",
+      "sha256": "6b511d4064818c54e02e43227604a1790d76e03582229b3a19b66b6b61e96512",
+      "bytes": 204800,
+      "expected": "empty disk",
+      "container": "raw",
+      "candidates": [],
+      "recognition9_candidates": [],
+      "recognition9_agrees": true,
+      "source_unchanged": true,
+      "seconds": 12.006,
+      "qualification": null,
+      "baseline_generated_layouts": []
+    },
+    {
+      "source": "sebhc",
+      "name": "2s40t.h8d",
+      "url": "https://sebhc.github.io/sebhc/software/EmptyImages.zip",
+      "archive_member": "2s40t.h8d",
+      "sha256": "2800be999c77a9ee5ab07150fe5973ee36b8b2f8cf631fe15b193c245deea4c5",
+      "bytes": 204800,
+      "expected": "empty disk",
+      "container": "raw",
+      "candidates": [],
+      "recognition9_candidates": [],
+      "recognition9_agrees": true,
+      "source_unchanged": true,
+      "seconds": 12.077,
+      "qualification": null,
+      "baseline_generated_layouts": []
+    },
+    {
+      "source": "sebhc",
+      "name": "2s80t.h8d",
+      "url": "https://sebhc.github.io/sebhc/software/EmptyImages.zip",
+      "archive_member": "2s80t.h8d",
+      "sha256": "bd2944437a3fc3deede7108c2e26d8d966cad96bdc2f0f463516ed0868cd81cb",
+      "bytes": 409600,
+      "expected": "empty disk",
+      "container": "raw",
+      "candidates": [],
+      "recognition9_candidates": [],
+      "recognition9_agrees": true,
+      "source_unchanged": true,
+      "seconds": 13.416,
+      "qualification": null,
+      "baseline_generated_layouts": []
+    }
+  ],
+  "baseline_interpretation_correction": "Initial user-facing report counted only catalogue candidates and incorrectly called HOS8917A/B/D recognition failures. The frozen baseline already generated fully extracted proposals for these three, but the GUI required editor review/saving before opening them. Baseline: 9 catalogue matches plus 3 generated reading layouts; Brother WP-1 had neither."
+}

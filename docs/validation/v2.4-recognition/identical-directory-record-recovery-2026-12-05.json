@@ -1,0 +1,46 @@
+{
+  "date": "2026-12-05",
+  "change": "Quarantine the entire file group when identical normal directory records recur, including empty marker files. Require recorded boot-parameter agreement; retain both source records and leave their historical intent unresolved.",
+  "source": "/Users/nathanael/Downloads/cpm disks/_UNVERIFIED/filby64k/filby64k.td0",
+  "format": "ibm-3740",
+  "files": 16,
+  "boot": {
+    "complete": true,
+    "bytes": 6656,
+    "sha256": "63c8c37662d7f8dc908b84c2153fd56e9907030e042351a77e241bf8dabf9611",
+    "exported_in_containers": [
+      "td0",
+      "imd",
+      "raw"
+    ]
+  },
+  "full_qualification": false,
+  "originals_unchanged": true,
+  "withheld_directory_records": [
+    {
+      "slot": 1,
+      "name": "00-890220.NEF",
+      "record": "002d38393032323020eee5660000000000000000000000000000000000000000"
+    },
+    {
+      "slot": 18,
+      "name": "00-890220.NEF",
+      "record": "002d38393032323020eee5660000000000000000000000000000000000000000"
+    }
+  ],
+  "gui": {
+    "td0": "passed",
+    "imd": "passed",
+    "raw": "passed"
+  },
+  "tests": {
+    "capture_recovery": "20 passed",
+    "independent_recovery": "16 files plus all reserved boot bytes agree in three containers",
+    "strict_full_qualification": "Rejected as required; no full proof written"
+  },
+  "collection_action": "Remains _UNVERIFIED/filby64k; RECOVERY.json and README-RECOVERY.txt added",
+  "cohort": {
+    "verified": 154,
+    "unresolved": 96
+  }
+}

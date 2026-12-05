@@ -1,0 +1,13 @@
+test_definition_structure (__main__.DiskFormatCheck.test_definition_structure) ... ok
+test_examples_round_trip (__main__.DiskFormatCheck.test_examples_round_trip) ... ok
+test_explicit_layout_round_trip_and_geometry_conflicts (__main__.DiskFormatCheck.test_explicit_layout_round_trip_and_geometry_conflicts) ... ok
+test_import_errors_and_legacy_numeric_spellings (__main__.DiskFormatCheck.test_import_errors_and_legacy_numeric_spellings) ... ok
+test_import_preserves_source_and_precedence (__main__.DiskFormatCheck.test_import_preserves_source_and_precedence) ... ok
+test_native_description_and_divisibility (__main__.DiskFormatCheck.test_native_description_and_divisibility) ... ok
+test_render_offset_and_line_limits (__main__.DiskFormatCheck.test_render_offset_and_line_limits) ... ok
+test_strict_sidecar (__main__.DiskFormatCheck.test_strict_sidecar) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.029s
+
+OK

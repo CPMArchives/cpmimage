@@ -1,0 +1,10 @@
+test_empty_tail_tracks_are_read_only_and_internal_gaps_stay_inspection (__main__.ScopedViewCheck.test_empty_tail_tracks_are_read_only_and_internal_gaps_stay_inspection) ... ok
+test_head_zero_id_convention_is_read_only_and_keeps_original_addresses (__main__.ScopedViewCheck.test_head_zero_id_convention_is_read_only_and_keeps_original_addresses) ... ok
+test_large_excluded_capture_is_not_promoted_to_a_format_match (__main__.ScopedViewCheck.test_large_excluded_capture_is_not_promoted_to_a_format_match) ... ok
+test_mixed_prefix_and_extra_capture_allow_verified_read_only_files (__main__.ScopedViewCheck.test_mixed_prefix_and_extra_capture_allow_verified_read_only_files) ... ok
+test_unknown_raw_boundaries_are_labelled_hypotheses_not_physical_tracks (__main__.ScopedViewCheck.test_unknown_raw_boundaries_are_labelled_hypotheses_not_physical_tracks) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 6.715s
+
+OK

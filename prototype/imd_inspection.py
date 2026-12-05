@@ -127,6 +127,17 @@ def export_complete_double_sided(inventory):
             output.append(sector['payload'])
     return b''.join(output), dict(tracks=len(expected), sector_size=first['size'], sectors_per_track=len(ids))
 
+def export_filesystem_head_view(inventory, head, geometry):
+    """Read-only view of one complete head; never infer an editable whole disk."""
+    selected = [track for track in inventory['tracks'] if track['head'] == head]
+    if (not geometry.get('offset') and not geometry.get('boot_geometry')
+            and len(selected) == geometry['tracks'] and selected
+            and all(track['size'] == geometry['sector_size']
+                    and len(track['sectors']) == geometry['sectors_per_track'] for track in selected)):
+        return export_head(inventory, head), 'read_only_head_view'
+    return export_mixed_boot_view(inventory, head, geometry), 'read_only_mixed_boot_view'
+
+
 def export_mixed_boot_view(inventory, head, geometry):
     """Qualified read-only layouts; retain every source byte without padding.
 

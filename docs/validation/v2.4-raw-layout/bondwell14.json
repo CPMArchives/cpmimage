@@ -1,0 +1,38 @@
+{
+  "status": "PASS",
+  "hypothesis": {
+    "cylinders": 40,
+    "heads": 2,
+    "sectors_per_track": 18,
+    "sector_size": 256,
+    "source_order": "alternating"
+  },
+  "files": [
+    "00ASM.COM",
+    "00AUTORUN.COM",
+    "00BACKUP.COM",
+    "00BIOS.ASM",
+    "00CBIOS.ASM",
+    "00COPYPC.COM",
+    "00DDT.COM",
+    "00DUMP.ASM",
+    "00DUMP.COM",
+    "00ED.COM",
+    "00FORMAT.COM",
+    "00LOAD.COM",
+    "00MOVCPM.COM",
+    "00PIP.COM",
+    "00RS232R.COM",
+    "00RS232T.COM",
+    "00SAMPLE.SPH",
+    "00SETUP.COM",
+    "00SPEECH.COM",
+    "00STAT.COM",
+    "00SUBMIT.COM",
+    "00SYSGEN.COM",
+    "00XSUB.COM"
+  ],
+  "normalized_sha256": "ad16c77648dbeb1dca4b113f4cdac62ed86c2df9b822e575a534206bc4de1d02",
+  "source_unchanged": true,
+  "source_overwrite_rejected": true
+}

@@ -1,0 +1,11 @@
+test_corruption_truncation_and_report_collision_publish_nothing (__main__.Td02ImdCheck.test_corruption_truncation_and_report_collision_publish_nothing) ... ok
+test_default_imd_and_txt_and_no_overwrite (__main__.Td02ImdCheck.test_default_imd_and_txt_and_no_overwrite) ... ok
+test_larry_outputs_are_independent_sector_oracles (__main__.Td02ImdCheck.test_larry_outputs_are_independent_sector_oracles) ... skipped 'Larry fixtures are external; set CPMWB_OSMO_DIR'
+test_recorded_errors_missing_and_deleted_data_survive (__main__.Td02ImdCheck.test_recorded_errors_missing_and_deleted_data_survive) ... ok
+test_redirection_and_stdout_only (__main__.Td02ImdCheck.test_redirection_and_stdout_only) ... ok
+test_relative_paths_and_unusable_external_scratch_directory (__main__.Td02ImdCheck.test_relative_paths_and_unusable_external_scratch_directory) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 1.204s
+
+OK (skipped=1)

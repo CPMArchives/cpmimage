@@ -176,6 +176,9 @@ See the [published v1.3 release and downloads](https://github.com/CPMArchives/cp
 
 - Extend the existing Disk Format Editor to compare observed physical layouts with candidate disk definitions and show geometry, sector-mapping, and filesystem plausibility diagnostics.
 - Improve existing assisted format detection and explain the evidence for candidate rankings, mismatches, and unresolved ambiguities.
+- Prioritize automatic discrimination between candidates that already produce legible directories: recorded parameters and translations, allocation/boot coverage, and positively matched file-content signatures. Keep equivalent layouts tied rather than inventing machine identity.
+- Compare proposed directory size and reserved space with boot-resident parameter tables. Conflicts remain visible as unresolved evidence; a smaller readable directory must not silently establish a format. Offer private read-only recovery where the listed bytes are available, while keeping full-format qualification separate.
+- Manual directory-preview scrolling remains deferred: arrow keys under All formats would preview directory records only, without file extraction or full verification; Open would perform normal checks. It is primarily useful when detection misses a layout, not for narrowing a list already composed of legible directories.
 
 ## v1.6 — Filesystem Structure Inspection
 
@@ -275,6 +278,29 @@ Review every UI for consistent, discoverable keyboard access. Consider single-ke
 
 ### v2.4 — Broader verified mapping and reversible interpretations
 
+**Release scope frozen by the user, December 5:** Pause the image-recognition campaign. Its unresolved-image count and further detector improvements are not release gates. Finish the original Workbench features first, then qualify the combined candidate on macOS ARM64, Linux ARM64/x86-64 and Windows ARM64/x86-64, and prepare matching release packages, source and checksums. Recognition 16 is the frozen recognition baseline (154/250 original-cohort disks verified, 96 unresolved); preserve that work without further corpus collection or recognition-rule development. The recognition handoff is recorded in [HANDOFF-2026-12-05.txt](validation/v2.4-recognition/HANDOFF-2026-12-05.txt).
+
+**Final scope decision, December 5:** Complemented-data support is the only remaining feature addition before v2.4. Finish it, freeze the feature set, and make only release-blocking fixes during qualification and release preparation. Feasible unfinished enhancements move to v2.4.1.
+
+**Remaining feature/acceptance checklist:**
+- [x] Reviewed complemented-data interpretation: visible explicit editor control, versioned persistence, clear transform ordering, private validation, qualified inverse writes and preservation checks. Reject unsupported output paths rather than silently dropping a transform.
+- [x] Run regression checks for the implemented comparison, filesystem/physical inspectors, investigation and format-editor interfaces; fix release-blocking defects only. Remaining enhancements move to v2.4.1.
+- [x] Defer the comprehensive keyboard/focus/accessibility audit and nonblocking interface enhancements to v2.4.1 (user-approved December 5).
+- [x] Run the combined feature, Save/Discard/reopen/source-preservation and negative-case qualification on all five release targets; older subset results do not qualify the combined candidate.
+- [x] Reconcile Help, roadmap and release notes; prepare five qualified packages, matching corresponding source, notices and checksums. See [final qualification](validation/v2.4-release/final/README.md).
+- [ ] Merge the reviewed candidate, tag and publish after final review; these remain separate explicit actions.
+
+
+**General side-order detection and safe format changes (December 4):** Replace the Ampro-specific inference shortcut with complete uniform two-sided IMD/strict TD0 order trials. Test alternating and side-major order using populated directories and clean structural checks; refuse empty-only or ambiguous evidence and retain explicit-profile precedence. Bondwell and Ampro supply opposing real-layout fixtures, file-byte oracles and preservation tests. Existing-document format changes now validate private working bytes first, warn modally on incompatibility and preserve filename, selected format, directory and unsaved edits; cancellation also preserves them. See [qualification](validation/v2.4-side-order/README.md) and [the Maslin recommendations assessment](design/MASLIN_RECOMMENDATIONS_REVIEW.md). Automatic RAW reordering still requires a separate geometry-hypothesis design; this does not adopt the entire proposed feature list as release gates.
+
+**First spanning-filesystem fixture:** The external Ampro Little Board `lb-cpm-g.td0` capture now has repeatable macOS qualification through a verified IMD conversion and an explicit mapping. All 63 files match standalone cpmtools reading both IMD and independent IMDU RAW output; 39 files reference both recorded heads. The narrowly qualified `ampro400d` IMD layout now maps automatically. macOS checks cover independent extraction, unchanged byte-for-byte Save As, edit/Discard, edit/Save/reopen, original track/sector/header/comment preservation and standalone extraction of all 64 saved files (63 originals plus one test file). Negative fixtures reject near-matches. See [Ampro qualification](validation/v2.4-ampro/README.md). The final backend group passes on all five targets (34 passes and three unrelated optional external-fixture skips per target; Ampro runs without skips), with source/runtime hashes in the [qualification record](validation/v2.4-ampro/five-target/README.md). Qualification also fixed private scratch storage for compressed TD0 inspection/conversion on Windows. The subsequent generalization is described above; arbitrary mixed/ambiguous layouts, UI redesign qualification and release packaging remain pending.
+
+**First external fixture:** Milestone program/sample captures now have repeatable macOS qualification: both recorded heads match independent IMDU RAW output, and all 14 head-0 files match Larry’s supplied reference extractions through standalone cpmtools. These are mixed-side captures, not a filesystem spanning both sides; head 1 is retained evidence. See [qualification and remaining gates](validation/v2.4-milestone/README.md). Ordinary opening already recognizes head 0; Format Investigation now reports the same read-only interpretation, including retained head-1 evidence. Real-capture backend checks and native macOS UI checks pass. Reverse-write qualification remains pending.
+
+**Implementation audit (December 3, after v2.3.0):** v2.3.0 is released. The approved UI redesign is implemented in the local preview branch: comparison pages, linked filesystem records/map, physical inventory with hex/ASCII, and guided investigation with the compact cpmtools/LibDsk editor. Explicit saved physical profiles and live definition matching provide foundations for this milestone; these UI changes do not establish broader automatic mapping or reversible interpretation support. The format editor now requires Save, Discard or Cancel before closing a changed draft; native macOS close-path checks pass.
+
+**Feature freeze, December 5:** Explicit complemented IMD/JV3/DMK interpretations, version-3 persistence and same-container inverse writes are complete. The broader transform/output combinations and comprehensive keyboard/accessibility audit are deferred to v2.4.1. Remaining v2.4 work is combined five-target qualification and package/source preparation; recognition research remains paused.
+
 - Complete and broaden the layout work begun in v2.3, prioritizing independently verified file extraction over additional repair classes. Extend guided definition investigation and reports as new evidence becomes available.
 - Add reviewed reversible interpretation transforms, including complemented data and track/side ordering where qualified. Preview and validate private views; record transform order and parameters. Never publish fabricated padding or an extraction-only view as a recovered original. Permit editing/conversion only when the required complete mapping and preservation checks succeed.
 - Extend automatic mapping to explicitly qualified multi-sided and noncanonical layouts, starting with IMD and TD0. Add other existing containers only when covered by equivalent evidence and fixtures.
@@ -283,6 +309,10 @@ Review every UI for consistent, discoverable keyboard access. Consider single-ke
 - Permit editing and container output only for layouts whose complete mapping and reverse mapping have been verified.
 
 **Acceptance:** For every added layout, independently extracted file bytes match, mapped RAW bytes match an independent oracle, and supported Save/reopen and reverse conversions preserve the required bytes and metadata. Negative and ambiguous fixtures remain read-only or require an explicit profile. Test Save, Discard and original-source preservation on all five targets.
+
+### v2.4.1 — Deferred refinements after the v2.4 feature freeze
+
+User-approved December 5: keep the v2.4 release bounded. Defer the comprehensive keyboard/focus/accessibility audit, nonblocking interface refinements, and broader interpretation/output combinations not independently qualified for v2.4. Complemented-data support in v2.4 is explicit for existing IMD/JV3/DMK layouts, with same-container inverse writes and versioned metadata. New complemented-image creation, RAW/TD0 interpretation authoring and cross-container complemented output need separate qualification before enabling them. Image recognition continues as its own evolving workstream and is not a completion gate for either release.
 
 ### v2.5 — Reviewed batch recovery
 
@@ -311,11 +341,37 @@ Review every UI for consistent, discoverable keyboard access. Consider single-ke
 
 **Acceptance:** Independent, unmodified cpmtools can parse the exported definition and extract the same file bytes without relying on Workbench's bundled catalogue or implicit boot probing. Conflicting and insufficient boot metadata are diagnosed rather than silently guessed. Verify source preservation and sidecar publication/cancellation behavior on all five targets.
 
+## Intelligent format investigation — approved direction, December 4, 2026
+
+**Goal:** Bring Workbench's local image-based investigation as close as practical to the manual workflow demonstrated on the Maslin captures: inspect the evidence, test bounded explanations, verify extraction, explain differences and propose a reusable interpretation. This is deterministic offline analysis. Historical research through the internet and AI interpretation of external historical documents are outside this goal. A tested filesystem interpretation does not establish original machine identity or historical authenticity.
+
+The first increment is near-match investigation, implemented in the current macOS 2.4 development preview. It tests bounded one-field neighbours, verifies complete extraction, and requires editor review. Mixed-layout investigation has an initial read-only increment for completely observed boot prefixes and extra captured tracks; editable reverse mapping and broader discovery remain planned. The remaining increments are approved roadmap work, sequenced below; they are not all automatic 2.4 release gates or authorization to deliver every increment in one change.
+
+| Sequence | Increment | Required outcome |
+| --- | --- | --- |
+| 1 — current | Near-match investigation | Compare structurally compatible catalogue definitions, test bounded changes to reserved space, allocation/directory settings and supported sector translation, reuse general side-order/logical-track trials, and present the exact differences for review. Eagle-like one-reserved-track variants must be proposed without knowing their machine name. RAW reordering retains an explicit geometry/source-order hypothesis. |
+| 2 — planned | Parameter-block discovery | Locate candidate DPBs and related on-image settings, report byte offsets and decoded fields, and test them against actual directory/allocation and extraction evidence. Reject accidental byte-pattern matches, invalid ranges, inconsistent copies and unsupported variants. Repeated patterns support a hypothesis; they do not prove it. |
+| 3 — planned | Mixed-layout investigation | Relate differing boot/data track sizes, densities, sector numbering, logical-versus-physical track grouping and additional captured tracks to candidate filesystem space. Explain retained/excluded regions and unavailable records. Preserve the complete source; require a verified reverse mapping for editable structured views. Never fabricate missing data or silently discard extra tracks. |
+| 4 — planned, strengthened incrementally | Complete file verification | Attempt complete extraction of every listed file through the authoritative engine, verify allocated sectors and byte counts, and record per-user filename, size, attributes and content hashes. Explain incomplete/unavailable reads. Runtime extraction establishes readability under the interpretation; independent fixture oracles establish correctness during qualification. Both are distinct from historical authenticity. |
+| 5 — planned | Reusable confirmed definitions and provenance | Save user-reviewed definitions and layout profiles with source hashes, proposed/confirmed status, changed fields, algorithm/tool versions and validation results. Reuse relevant evidence without treating a previous click or empty directory as truth. Preserve catalogue aliases; group equivalent semantics without merging distinct physical profiles. Track locally qualified additions in the upstream contribution index, with external submission as a separate authorized action. |
+
+**Documented RAW reconstruction:** The RM example has a verified 81920-byte reconstructed RAW with one explicitly reported zero-filled slot, separate from the original capture. The exclusive publisher writes JSON/text reports before publishing RAW and rolls back failures. A user-facing export action and automatic recognition of reconstruction reports remain follow-up work; ordinary recovery browsing still never silently fills or saves a disk image.
+
+**Tool coverage and tutorial:** Larry’s workflow is a required baseline, not an exclusive toolset. Audit his tools plus additional investigation capabilities; begin with a worked tutorial and optional checks. Automate repeated validated patterns later, and present tested alternatives for user choice without hiding uncertainty. The macOS 2.4 recovery preview now covers single-head CP/M 2.2 captures whose complete directory is recorded: it traces per-file coverage, withholds incomplete files, and exports boot bytes only when the entire reserved region is recorded. Temporary probe slots are never accepted as recovered evidence or exposed as disk-image output. Recovery of unavailable directory slots, multiple-head mappings and other filesystem variants remains planned. See [the tool-first delivery agreement](design/DISK_INVESTIGATION_WORKFLOW.md).
+
+**Definition comments:** Retain supported LibDsk preset, recording mode/rate, physical geometry, sector IDs and tested side order as comments where observed or independently qualified. Label RAW geometry and source order as hypotheses. Preserve these notes through editor import, review and export; comments do not change image interpretation.
+
+**Evidence presentation:** Distinguish strongly supported, plausible, ambiguous and insufficient-evidence results. Strong support requires a populated directory, clean supported structural checks and successful complete extraction. Empty-directory/size-only matches never identify a format. Multiple distinct successful interpretations remain explicit alternatives; file count or familiar machine names do not settle ambiguity. A work limit or cancellation means incomplete investigation, not proof of no matching format. Show assumptions, changed parameters and remaining limitations beside the proposed format, with Review proposed format… and exportable evidence.
+
+**Controls and acceptance:** Keep originals and active unsaved sessions unchanged during all trials. Validate definitions through cpmtools; reuse container readers, the existing private-view model and editor instead of adding a parallel filesystem parser. Bound candidate generation, extraction and response size; support cancellation. Require user review before persisting a proposed definition/profile, and ordinary Save/Save As before publishing image changes. Retain regression coverage for positive, empty, malformed, ambiguous, mixed-layout and partially captured cases, with historical provenance and independent byte oracles. Cross-platform qualification remains a release gate for each delivered increment.
+
 ## Priority order — unfamiliar images to trustworthy extraction
 
 Approved following review of Larry Kraemer’s workflow: prioritize broader verified layouts; linked allocation and sector maps; guided definition investigation; portable investigation reports; reversible interpretation transforms; then persistent Recovery Projects. Deliver useful visual views before v3.0 as their evidence is qualified. Reviewed batch recovery and additional repairs retain their milestones but depend on trustworthy interpretation; physical-media write-back stays longer-term. Browser-style tab movement remains in v2.3.
 
 ## Linked visual investigation — target v3.0, earlier delivery encouraged
+
+**Agreed workflow coverage (December 3):** Use Larry Kraemer’s image-based workflow as the design and long-term acceptance model, including independently implemented ANADISK-style analysis. Workbench should cover every applicable image-based step; examining a live CP/M system remains external. Build a worked-example coverage ledger and keep observations, hypotheses and verification distinct. See [the agreed workflow](design/DISK_INVESTIGATION_WORKFLOW.md). This direction does not expand 2.4 release gates or adopt the supplied proposal’s later version assignments.
 
 **Status:** Agreed December 2, 2026. Make visual disk investigation a central part of v3.0 alongside Recovery Projects. Ship independently useful views in earlier v2.x releases when their evidence, UI and platform tests are ready; the v3.0 target is not a reason to hold a completed view. These are planned features, not claims about the current release.
 
@@ -345,6 +401,8 @@ A future design review must specify project storage/versioning, source identity 
 
 ## Longer-term backlog — no assigned release
 
+- CFI image support: investigate the PcW16 rescue-disk kit (`pcw16_os/BOOT112.CFI`, `FDCOPY.COM`, `README.TXT`). Identify the CFI container structure and any existing LibDsk reader; qualify read-only inspection and lossless conversion before considering writing. The supplied README describes recreating a 1.44 MB rescue floppy using FDCOPY, but does not document the container. Preserve this as a future format sample; do not assume a CP/M filesystem or change the original kit. Requested December 4, 2026.
+
 - Graphical filesystem/sector editing beyond the approved evidence-based repairs. Existing read-only hex views remain available.
 - Physical image merging and speculative reconstruction of incomplete data.
 - Physical floppy-drive access, low-level track editing and flux editing.
@@ -367,3 +425,75 @@ These items need separate scope and safety/design review before milestone assign
 - Treat the approved 1.0 product/UI design as feature-frozen; **Show All User Areas is required** for 1.0, while the future file viewer is not a release blocker.
 
 **2.3 final packaging (December 3):** Both feature and packaging PRs are merged. All five 2.3.0 Release builds and their portable downloads pass final checks; see `docs/validation/v2.3-release/final`. Matching source and checksum assembly is the final local preparation step. Tagging/publication remains separate.
+
+## Upstream contribution tracking
+
+Locally qualified format additions intended for eventual contribution are indexed in [docs/upstream](upstream/README.md). The Eagle PC 320 KiB definition is recorded with its exact entry, provenance, ordering requirements and 23-file extraction evidence; it is not yet submitted or accepted upstream. This tracking does not add public submission as an automatic release action.
+
+## Candidate capture qualification — December 4, 2026
+
+Delivered bounded single-head terminal-repeat handling and byte-proven RAW/sibling capture linkage for conservative intact-file recovery. Original observations and source hashes remain available. See validation/v2.4-candidates. This does not establish missing boot bytes. Multihead sparse recovery and incomplete-directory reconstruction remain future work; neither is inferred from this qualification.
+
+## Recognition corpus audit — December 4, 2026
+
+Use the 195-image unresolved cohort as a measured recognition regression corpus.
+The first general fix supports bounded unaddressed scan tails as read-only
+filesystem views; ten images pass full independent extraction in all three
+containers. See validation/v2.4-recognition. Continue with address conventions,
+mixed boot/data geometry, catalogue/skew coverage, per-file and boot-region
+error coverage, and parser/converter failures. Separate verification-harness
+limitations and non-CP/M archives from actual reader defects. Preserve baseline
+results so improvements are measured rather than inferred from batch totals.
+
+Recognition follow-up: complete captures with consistent recorded head labels
+can be interpreted read-only, including RAW linked by full payload equality.
+Use that evidence for bounded neighbouring-definition searches. Preserve
+competing file manifests when clean candidates disagree; do not promote them
+to new named formats automatically. Report newly readable disks separately
+from new definitions and verification-procedure corrections.
+
+Mixed boot/data recognition follow-up: feed a fully recorded, bounded
+nonuniform boot prefix into neighbouring-definition search; carry the effective
+byte offset and filesystem extent through extraction and review. RAW may use
+sibling evidence only after complete payload matching and exact physical-track
+boundary checks. Keep generated zero-boot definitions portable to stock
+cpmtools by emitting boottrk 0. The ALSPA and Xerox capture additions are
+tracked for eventual upstream review; no submission is automatic.
+
+Recorded-parameter recognition: use validated DPB bytes to constrain geometry,
+allocation and extent packing, then test sector translation separately. Support
+logical tracks spanning physical sides, retain competing results and report
+bounded-search limits. Current little-endian CP/M 2 scanning is conservative;
+broader DPB variants, explicit BIOS translation-table evidence and other
+architectures remain future coverage. The Sanyo and shared Televideo entries
+are tracked locally for upstream review, with no automatic submission.
+
+
+Recognition batch follow-up (December 5): ordinary complete captures can supply
+validated DPB evidence, with linked DPH/XLT pointers constraining sector skew.
+Parameter-backed complete prefixes may exclude bounded terminal records from a
+private filesystem view while preserving every original record. Check extent
+continuity independently of readable listings; distinct extent factors can list
+the same names while losing leading bytes. Support historical lowercase names
+with explicit case-collision refusal. Reuse cached inventories and completed
+verification stages; invalidate only relevant dependencies, test affected groups,
+and reserve whole-corpus reruns for release checkpoints. See
+validation/v2.4-recognition/batch-176/README.txt. Persistent recovery projects and
+broader non-CP/M coverage remain follow-up work.
+
+Terminal-error coverage: keep archive findings separate from filesystem-byte
+coverage. A complete parameter-backed region may be usable despite unrelated
+errors beyond its extent. A catalogue-sized complete prefix may retain bounded
+short erroneous terminal observations without inventing records. Interior errors
+and normal track-sized failures still require sparse recovery. Nine more disks
+qualified under these shared rules; no whole-corpus rerun was performed.
+
+Unused recorded heads and old TD0 compression (December 5): complete single-sided
+views may retain a wholly empty physical head, or a head containing only proven
+unaddressed observations, without inventing sectors. Exact terminal rereads must
+match original bytes; missing nominal boot tracks remain unavailable. Bounded
+old-advanced TD0 1.x LZW expansion now feeds existing native checksum validation
+and the converter in private scratch storage. Six DEC captures qualify with
+existing dec_pro geometry. Keep packaging runtime-module coverage synchronized
+with recognition dependencies; all top-level reader modules are now staged.
+See validation/v2.4-recognition/batch-176/README-unused-head-and-legacy.txt.

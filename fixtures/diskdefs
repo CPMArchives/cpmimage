@@ -97,6 +97,9 @@ end
 # Royal alphatronic
 # setfdprm /dev/fd1 dd ssize=256 cyl=40 sect=16 head=2
 diskdef alpha
+# Qualified alphacpm capture: 40 cylinders, 2 heads, 16 sectors/track, 256 bytes/sector; IDs 1..16.
+# LibDsk recording: MFM, 300 kbps. Tested RAW order: SIDES_ALT.
+# This definition counts both physical heads together as one logical track of 32 sectors.
   seclen 256
   tracks 40
   sectrk 32
@@ -257,6 +260,23 @@ diskdef ibmpc-514ds
    libdsk:format ibm320
 end
 
+# Qualified against the Maslin eagle-pc capture. One reserved logical track;
+# structured-image side order is selected by filesystem evidence, not this name.
+diskdef eagle-pc-320
+# LibDsk observed Maslin capture: 40 cylinders, 2 heads, 8 sectors/track, 512 bytes/sector; IDs 1..8.
+# Recording: MFM, 250 kbps. Tested RAW order: SIDES_OUTOUT (all head 0, then all head 1).
+# Base preset ibm320 has SIDES_ALT defaults; these comments do not change or convert byte order.
+   seclen 512
+   tracks 80
+   sectrk 8
+   blocksize 2048
+   maxdir 64
+   skew 0
+   boottrk 1
+   os 2.2
+   libdsk:format ibm320
+end
+
 diskdef p112
   seclen 512
   tracks 160
@@ -333,6 +353,10 @@ end
 # setfdprm /dev/fd0 zerobased DS DD ssize=512 cyl=40 sect=10 head=2
 # Kayro IV
 diskdef kpiv
+# Qualified kpivdsdd capture: 40 cylinders, 2 heads, 10 x 512-byte sectors/track.
+# Recorded IDs: head 0 uses 0..9, head 1 uses 10..19; both record ID head 0.
+# Observed IMD mode: MFM, 250 kbps. Tested logical order: SIDES_ALT.
+# Workbench qualifies this address convention as a read-only filesystem view.
   seclen 512
   tracks 80
   sectrk 10
@@ -554,6 +578,8 @@ end
 
 # Bondwell 12 and 14 disk images in IMD raw binary format
 diskdef bw12
+# Qualified bondwl12 capture: 40 cylinders, 1 head, 18 sectors/track, 256 bytes/sector; IDs 0..17.
+# LibDsk recording: MFM, 300 kbps; cylinder order ascending, sector slots by ID.
   seclen 256
   tracks 40
   sectrk 18
@@ -565,6 +591,8 @@ diskdef bw12
 end
 
 diskdef bw14
+# Qualified bondw14 capture: 40 cylinders, 2 heads, 18 sectors/track, 256 bytes/sector; IDs 0..17.
+# LibDsk recording: MFM, 300 kbps. Tested RAW order: SIDES_OUTOUT (head 0, then head 1).
   seclen 256
   tracks 80
   sectrk 18
@@ -703,6 +731,11 @@ end
 
 # PRO CP/M RZ50 DZ format (Perhaps only 79 tracks should be used?)
 diskdef dec_pro
+# Also byte-qualified on Maslin DEC Rainbow captures. Observed LibDsk inventory:
+# 80 cylinders recorded on head 0, 10 sectors/track, 512 bytes/sector, IDs 1..10.
+# The v1.1 old-advanced TD0 samples record MFM, 300 kbps. Other samples include
+# empty records for head 1; these contribute no sectors to the read-only view.
+# This is capture/layout evidence, not a newly verified LibDsk machine preset.
   seclen 512
   tracks 80
   sectrk 10
@@ -710,6 +743,25 @@ diskdef dec_pro
   maxdir 128
   skew 2
   boottrk 2
+  os 2.2
+end
+
+# TurboDOS NEC APC capture tdos-cmd.td0. LibDsk observations:
+# 77 cylinders, 2 heads, IDs 1..26. Track 0/0: FM 500 kbps, 26 x 128;
+# remaining tracks: MFM 500 kbps, 26 x 256. Alternating physical heads.
+# The two recorded boot tracks total 9984 bytes, addressed as an exact offset.
+# 152 uniform filesystem tracks follow. Full recorded RAW size: 1021696 bytes.
+# Directory 256 entries; allocation blocks 2048 bytes; skew 3.
+# No built-in LibDsk preset has been qualified. Distinct from tdos-ds below.
+diskdef nec-apc-turbodos
+  seclen 256
+  tracks 152
+  sectrk 26
+  blocksize 2048
+  maxdir 256
+  skew 3
+  offset 9984
+  boottrk 0
   os 2.2
 end
 
@@ -752,23 +804,30 @@ diskdef pmc101
   os 3
 end
   
-# BEGIN td143ssdd8  Turbo Dos 1.43 - SSDD 8" - 512 x 16
-# Test OK - image size = 630,784, from Don Maslin's archive
+# BEGIN td143ssdd8  TurboDOS 1.43 - SSDD 8" - 1024 x 8
+# Qualified Maslin td143-1.td0; full image size 630,784 bytes.
+# LibDsk geometry: 77 cylinders, 1 head, 8 x 1024 bytes, IDs 1..8.
+# Recording: MFM, 500 kbps. No built-in LibDsk preset has been qualified.
+# Directory occupies 4096 bytes (128 entries); allocation blocks are 2048 bytes.
+# No separate reserved-track region is defined; this does not establish bootability.
 diskdef td143ssdd8
-  seclen 512
+  seclen 1024
   tracks 77
-  sectrk 9
-  blocksize 1024
-  maxdir 64
+  sectrk 8
+  blocksize 2048
+  maxdir 128
   skew 0
   boottrk 0
   os 2.2
-# DENSITY MFM ,LOW 
 end
 
 # BEGIN headsdd8  Heath H89, Magnolia CP/M - SSDD 8" - 512 x 16
 # Test OK - image size = 630,784, from Don Maslin's archive
 diskdef heassdd8
+# Compatible Jade DD capture (not a universal Heath physical geometry): 77 cylinders, 1 head.
+# LibDsk observation for Jade: track 0 FM/500 kbps, 26 x 128 bytes, IDs 1..26;
+# data tracks MFM/500 kbps, 16 x 512 bytes, recorded IDs 0,4,...,60.
+# Jade uses a private read-only 11520-byte reserved prefix; no LibDsk preset assigned.
   seclen 512
   tracks 77
   sectrk 16
@@ -793,6 +852,10 @@ diskdef zen7
 end
 
 # ZEN8  Zenith Z-100 - DSDD 48 tpi 5.25" - 512 x 8
+# LibDsk observations from z100cpm: 40 cylinders, 2 heads, alternating;
+# 8 x 512-byte sectors, IDs 1..8, MFM 250 kbps. Boot prefix 8192 bytes.
+# Boot DPB: BSH 4, BLM 15, EXM 0, DSM 155, DRM 255, AL0 F0, OFF 2.
+# Logical 16-KiB extent records require logicalextents 1. No preset inferred.
 diskdef zen8
   seclen 512
   tracks 80
@@ -802,6 +865,7 @@ diskdef zen8
   skew 1
   boottrk 2
   os 2.2
+  logicalextents 1
 end
 
 # ZEN9  Zenith Z-100 - SSSD 8" - 128 x 26
@@ -839,6 +903,11 @@ end
 # Entry derived from above data
 # Test OK - image siae = 409600, from Dave Dunfield
 diskdef mordsdd
+# Qualified momd3r23 capture: 40 cylinders, 2 heads, 5 x 1024-byte sectors/track.
+# LibDsk observed sector IDs: 1..5; MFM, 250 kbps. Logical order: SIDES_ALT.
+# Filesystem skew 3 is required after ascending recorded-ID normalization.
+# Same RAW extent and readable directory under other definitions do not verify file data.
+# No standard LibDsk preset assigned: Ampro presets with this capacity differ physically.
   seclen 1024
   tracks 80
   sectrk 5
@@ -853,6 +922,10 @@ end
 # BEGIN morsddd Morrow MD2 - SSDD 48 tpi 5.25" - 1024 x 5
 # Test OK - image size = 204,800, from Don Maslin's archive
 # Also tested with image from Dave Dunfield
+# LibDsk geometry verified from Maslin momd2r16.td0 (2026-12-04):
+# 40 cylinders, 1 head, 5 x 1024-byte sectors, IDs 1..5, MFM 250 kbps.
+# Full 204800-byte payload and two reserved tracks match Dunfield conversion.
+# No equivalent built-in LibDsk format preset has been qualified.
 diskdef morsddd
   seclen 1024
   tracks 40
@@ -1199,6 +1272,11 @@ end
 
 # TRS5  TRS-80, Lifeboat CP/M (1024 bytes/sector) - SSDD 8"
 # The first track is 26 sectors with 128 bytes, the rest are 1024 x 8
+# LibDsk observations from lifeboat/trsiilbt: 77 cylinders, 1 head;
+# track 0 FM 500 kbps 26 x 128, tracks 1..76 MFM 500 kbps 8 x 1024.
+# IDs start at 1. Offset 11520 retains the two fully recorded boot tracks.
+# Boot banner: CP/M2 on TRS-80 Model II, 64K Version 2.25-d.
+# No built-in LibDsk preset is assigned.
 diskdef trs5
   seclen 1024
   tracks 75
@@ -1553,6 +1631,10 @@ end
 
 # Research Machines 380Z/480Z 5.25" "Single Density" or "MDS" format.
 # All tracks are formatted FM 16x128.
+# LibDsk capture geometry checked against Maslin rml22c56.td0 (2026-12-04):
+# 40 cylinders, 1 head, 16 x 128-byte filesystem sectors, IDs 1..16, FM 250 kbps.
+# Capture additionally records ID 0 on tracks 2..39; track 19 lacks ID 11
+# and repeats ID 1 identically. Preserve these findings; no preset qualified.
 diskdef rm-sd
   seclen 128
   tracks 40
@@ -1600,6 +1682,9 @@ end
 # BSH 4 BLM 15 EXM 1 DSM 94 DRM 63 AL0 080H AL1 0 OFS 2
 # END
 
+# LibDsk observations from lbsys-b/lbsys-e: 40 cylinders, 1 head,
+# 10 x 512-byte sectors, IDs 1..10, MFM 250 kbps; 10240 boot bytes.
+# Embedded banners identify AMPRO CP/M 2.2. No preset inferred.
 diskdef amp1
   seclen 512       #= Sectors xx,512
   tracks 40         #= (Cylinders * Sides) = 40*1 = 40
@@ -1624,6 +1709,8 @@ end
 
 # setfdprm /dev/fd0 DS DD ssize=512 cyl=40 sect=10 head=2
 diskdef amp2
+# LibDsk observed SB180 capture: 40 cylinders, 2 heads, 10 x 512 bytes,
+# sector IDs 1..10, MFM/250 kbps. No additional preset mapping is asserted.
   seclen 512
   tracks 80
   sectrk 10
@@ -1796,6 +1883,24 @@ diskdef all1         #= Allen-Bradley Advisor+ - DSDD 3.5"
   os 2.2
 end
 
+# CompuPro CP/M-80, UniForm 11-B, SSDD 8-inch.
+# Observed: 77 nominal cylinders, one head, 26 x 256 bytes, IDs 1..26,
+# MFM 500 kbps. BIOS sources/DPBs agree on BSH 4, BLM 15, EXM 0,
+# DSM 242, DRM 127, AL0 C0, OFF 2. No LibDsk preset is inferred.
+# Qualified files only: these three captures lack a usable boot track 0
+# and retain additional terminal read observations in the original archive.
+diskdef compupro-ssdd-256
+  seclen 256
+  tracks 77
+  sectrk 26
+  blocksize 2048
+  maxdir 128
+  skew 9
+  boottrk 2
+  logicalextents 1
+  os 2.2
+end
+
 # COM8  Compupro (Viasyn) 8/16 - SSDD 8" - 1024 x 8
 # IMD RAW format
 diskdef com8
@@ -1934,6 +2039,12 @@ end
 # Hewlett-Packard HP9000-200 - 70-track SS drive that emulates a
 # 35 track DSDD 48 tpi 5.25"
 diskdef HP25
+# Also byte-qualified on Maslin HP 100-series (120/125) captures, December 2026.
+# Observed capture: 40 cylinders, 2 heads; C0..34 use 16 x 256-byte sectors,
+# C35..39 use 9 x 512-byte sectors. Recorded DPB bounds the filesystem to
+# 66 physical tracks (C0..32), alternating heads, ascending IDs 0..15.
+# All extra records are retained; Workbench uses a private read-only region.
+# No machine-specific LibDsk preset independently verified for these captures.
   seclen 256
   tracks 66
   sectrk 16
@@ -2055,4 +2166,822 @@ diskdef teletek-systemaster
   boottrk 1
   offset 3328
   os 2.2
+end
+
+diskdef alspa-acidos
+# ALSPA ACIDOS 8-inch system capture; archive attribution, not a universal machine-format claim.
+# LibDsk observed physical layout: 77 tracks, one head.
+# 1 tracks: 26 sectors x 128 bytes; FM, 500 kbps.
+# 76 tracks: 8 sectors x 1024 bytes; MFM, 500 kbps.
+# No single fixed-geometry LibDsk preset verified for the mixed boot/data layout.
+# tracks describes the filesystem extent; offset retains the complete boot prefix.
+# Tested logical track order: SIDES_ALT (alternating); sector slots use ascending recorded IDs.
+# Filesystem skew is applied separately; these comments do not reorder image bytes.
+# Source SHA-256: 42c63adb9980bb42744348d62586c95abc49966a844944b84caae5bff0598464
+# Observed nonuniform boot prefix: 1 physical tracks, 3328 bytes.
+# Uniform data-track search constraint: 8 sectors/track, 1024 bytes/sector; original boot bytes retained.
+seclen 1024
+sectrk 8
+blocksize 2048
+maxdir 128
+skew 0
+os 2.2
+ tracks 75
+ offset 11520
+ boottrk 0
+end
+
+diskdef xerox820ii-ssdd
+# Xerox 820-II 5.25-inch single-sided system capture; archive attribution, not a universal machine-format claim.
+# LibDsk observed physical layout: 40 tracks, one head.
+# 1 tracks: 18 sectors x 128 bytes; FM, 250 kbps.
+# 39 tracks: 17 sectors x 256 bytes; MFM, 250 kbps.
+# No single fixed-geometry LibDsk preset verified for the mixed boot/data layout.
+# tracks describes the filesystem extent; offset retains the complete boot prefix.
+# Tested logical track order: SIDES_ALT (alternating); sector slots use ascending recorded IDs.
+# Filesystem skew is applied separately; these comments do not reorder image bytes.
+# Source SHA-256: 40d2788291b0af17bdd6cbf95abf5b678fad4a1868e08004d97ffeb22f4e68d9
+# Observed nonuniform boot prefix: 1 physical tracks, 2304 bytes.
+# Uniform data-track search constraint: 17 sectors/track, 256 bytes/sector; original boot bytes retained.
+seclen 256
+sectrk 17
+maxdir 64
+skew 0
+os 2.2
+blocksize 1024
+ tracks 37
+ offset 11008
+ boottrk 0
+end
+
+diskdef sanyo-mbc1000
+# Sanyo MBC-1000: archive attribution corroborated by recorded parameter tables.
+# Recorded mode: MFM, 250 kbps.
+# Filesystem extent excludes trailing scan samples; all samples remain in originals.
+# No LibDsk preset has been independently verified for this layout.
+# LibDsk observed capture: 40 cylinders, 2 heads, 16 sectors/track, 256 bytes/sector.
+# Recorded sector IDs: 1..16.
+# Tested logical track order: SIDES_ALT (alternating); sector slots use ascending recorded IDs.
+# Filesystem skew is applied separately; these comments do not reorder image bytes.
+# Source SHA-256: a52b78f1a42b7a1d65f5805d70247e9b886fffa33cd1496aa331919a260538a0
+# Recorded CP/M DPB byte offsets in the ascending physical-track view: 6221.
+# Parameter bytes constrain allocation and extent packing; sector translation remains a tested hypothesis.
+# Filesystem search uses a complete recorded region; 4 trailing unaddressed scan tracks are retained in the original capture.
+# Open as a read-only interpretation; a candidate does not repair or discard original records.
+ seclen 256
+ tracks 80
+ sectrk 16
+ blocksize 2048
+ maxdir 64
+ boottrk 2
+ logicalextents 2
+ os 2.2
+ skew 3
+end
+
+diskdef televideo-802
+# Televideo TS-802 / TPC-1 / TS-803: archive attribution corroborated by recorded parameter tables.
+# Recorded mode: MFM, 250 kbps.
+# Filesystem extent excludes trailing scan samples; all samples remain in originals.
+# No LibDsk preset has been independently verified for this layout.
+# LibDsk observed capture: 40 cylinders, 2 heads, 18 sectors/track, 256 bytes/sector.
+# Recorded sector IDs: 1..18.
+# Tested logical track order: SIDES_ALT (alternating); sector slots use ascending recorded IDs.
+# Filesystem skew is applied separately; these comments do not reorder image bytes.
+# Source SHA-256: 451e194e43b468462d699dda3fd667e5e5d66e0e331b4d27b1687cf2e13eb1a9
+# Recorded CP/M DPB byte offsets in the ascending physical-track view: 7577,14957,29685.
+# Parameter bytes constrain allocation and extent packing; sector translation remains a tested hypothesis.
+# Filesystem search uses a complete recorded region; 4 trailing unaddressed scan tracks are retained in the original capture.
+# Open as a read-only interpretation; a candidate does not repair or discard original records.
+ seclen 256
+ tracks 40
+ sectrk 36
+ blocksize 2048
+ maxdir 64
+ boottrk 2
+ logicalextents 1
+ os 2.2
+ skew 0
+end
+
+diskdef ncr-dmv-cpm80
+# Qualified capture layout; archive attribution is not a universal machine-format claim.
+# Observed mode: MFM, 250 kbps.
+# No machine-specific LibDsk preset is independently verified.
+# Independent cpmtools testing uses a side-major logical RAW view.
+# Original alternating-order RAW bytes are preserved; Workbench reorders only a private read-only view.
+# LibDsk observed capture: 40 cylinders, 2 heads, 8 sectors/track, 512 bytes/sector.
+# Recorded sector IDs: 1..8.
+# Tested logical track order: SIDES_OUTOUT (side_major); sector slots use ascending recorded IDs.
+# Filesystem skew is applied separately; these comments do not reorder image bytes.
+# Search used ibm320 as a geometric base, not a verified NCR preset.
+# Recorded evidence and the tested order take precedence over preset defaults.
+# Source SHA-256: f3f71d9b5e4f145cc5571804703a333aaf3b34317e64055c9669dc468c88ab2c
+# Filesystem search uses a complete recorded region; all original records are retained.
+# Open as a read-only interpretation; a candidate does not repair or discard original records.
+ seclen 512
+ tracks 80
+ sectrk 8
+ blocksize 2048
+ maxdir 64
+ skew 0
+ os 2.2
+ boottrk 3
+end
+
+diskdef wavemate-bullet-ssdd
+# Qualified capture layout; archive attribution is not a universal machine-format claim.
+# Observed mode: MFM, 250 kbps.
+# No machine-specific LibDsk preset is independently verified.
+# LibDsk observed capture: 40 cylinders, 1 heads, 16 sectors/track, 256 bytes/sector.
+# Recorded sector IDs: 1..16.
+# Tested logical track order: SIDES_ALT (alternating); sector slots use ascending recorded IDs.
+# Filesystem skew is applied separately; these comments do not reorder image bytes.
+# Source SHA-256: 61a411e5c009c1c86ffe3dbe40333857463f504406088067eb4c60807cb70749
+# Recorded CP/M DPB byte offsets in the ascending physical-track view: 7919,7934,7949,7964.
+# Parameter bytes constrain allocation and extent packing; sector translation remains a tested hypothesis.
+# Filesystem search uses a complete recorded region; all original records are retained.
+# Open as a read-only interpretation; a candidate does not repair or discard original records.
+ seclen 256
+ tracks 40
+ sectrk 16
+ blocksize 1024
+ maxdir 64
+ boottrk 2
+ logicalextents 1
+ os 2.2
+ skew 0
+end
+
+diskdef zorba-dsdd
+# Qualified capture layout; archive attribution is not a universal machine-format claim.
+# Observed mode: MFM, 250 kbps.
+# No machine-specific LibDsk preset is independently verified.
+# diskdefs tracks/sectors describe CP/M logical tracks, which can span physical heads.
+# Tested logical track order: SIDES_ALT (alternating); sector slots use ascending recorded IDs.
+# Filesystem skew is applied separately; these comments do not reorder image bytes.
+# Source SHA-256: e3d0c21a0ac0fe2f4d213c413c9123cf7ce251352475444d8d5dece7b141c6da
+# Recorded CP/M DPB byte offsets in the ascending physical-track view: 5918,20254.
+# Parameter bytes constrain allocation and extent packing; sector translation remains a tested hypothesis.
+# Filesystem search uses a complete recorded region; all original records are retained.
+# Open as a read-only interpretation; a candidate does not repair or discard original records.
+ seclen 512
+ tracks 40
+ sectrk 20
+ blocksize 2048
+ maxdir 64
+ boottrk 1
+ logicalextents 2
+ os 2.2
+ skew 0
+end
+
+diskdef magic-cpm224
+# Qualified capture layout; archive attribution is not a universal machine-format claim.
+# Observed mode: MFM, 250 kbps.
+# No machine-specific LibDsk preset is independently verified.
+# LibDsk observed capture: 40 cylinders, 2 heads, 10 sectors/track, 512 bytes/sector.
+# Recorded sector IDs: 1..10.
+# Tested logical track order: SIDES_ALT (alternating); sector slots use ascending recorded IDs.
+# Filesystem skew is applied separately; these comments do not reorder image bytes.
+# Source SHA-256: a772083478e7cbe0b346d9987e80a7d0db0b7fdb304219c47e763ca8a03d6923
+# Recorded CP/M DPB byte offsets in the ascending physical-track view: 5863,5878,15947.
+# Parameter bytes constrain allocation and extent packing; sector translation remains a tested hypothesis.
+# Filesystem search uses a complete recorded region; all original records are retained.
+# Open as a read-only interpretation; a candidate does not repair or discard original records.
+ seclen 512
+ tracks 80
+ sectrk 10
+ blocksize 2048
+ maxdir 64
+ boottrk 2
+ logicalextents 1
+ os 2.2
+ skew 0
+end
+
+diskdef impactech-pt20
+# Qualified capture layout; archive attribution is not a universal machine-format claim.
+# Observed mode: MFM, 250 kbps.
+# No machine-specific LibDsk preset is independently verified.
+# diskdefs tracks/sectors describe CP/M logical tracks, which can span physical heads.
+# Tested logical track order: SIDES_ALT (alternating); sector slots use ascending recorded IDs.
+# Filesystem skew is applied separately; these comments do not reorder image bytes.
+# Source SHA-256: d49e41bfe8bb92dbeed1637e3e6a5e3c89f968bdce962458f5a032a954b441a2
+# Recorded CP/M DPB byte offsets in the ascending physical-track view: 6818,6891,6964,7037,23330,23403,23476,23549.
+# Parameter bytes constrain allocation and extent packing; sector translation remains a tested hypothesis.
+# Filesystem search uses a complete recorded region; all original records are retained.
+# Open as a read-only interpretation; a candidate does not repair or discard original records.
+ seclen 1024
+ tracks 40
+ sectrk 10
+ blocksize 2048
+ maxdir 128
+ boottrk 1
+ logicalextents 2
+ os 2.2
+ skew 0
+end
+
+diskdef sanyo-mbc1200
+# Qualified capture layout; archive attribution is not a universal machine-format claim.
+# Observed mode: MFM, 250 kbps.
+# No machine-specific LibDsk preset is independently verified.
+# LibDsk observed capture: 80 cylinders, 2 heads, 16 sectors/track, 256 bytes/sector.
+# Recorded sector IDs: 1..16.
+# Tested logical track order: SIDES_ALT (alternating); sector slots use ascending recorded IDs.
+# Filesystem skew is applied separately; these comments do not reorder image bytes.
+# Source SHA-256: fb301ea2d6c6696937460da1011b29c769cde1fb2a1bdb1a9742740248b9f246
+# Recorded CP/M DPB byte offsets in the ascending physical-track view: 6102.
+# Parameter bytes constrain allocation and extent packing; sector translation is checked separately.
+# DPH pointers link the recorded DPB to XLT bytes; corroborated sector skew: 3.
+# Filesystem search uses a complete recorded region; all original records are retained.
+# Open as a read-only interpretation; a candidate does not repair or discard original records.
+ seclen 256
+ tracks 160
+ sectrk 16
+ blocksize 4096
+ maxdir 128
+ boottrk 4
+ logicalextents 4
+ os 2.2
+ skew 3
+end
+
+diskdef cdc-110
+# Qualified capture layout; archive attribution is not a universal machine-format claim.
+# Observed mode: MFM, 500 kbps.
+# No machine-specific LibDsk preset is independently verified.
+# LibDsk observed capture: 77 cylinders, 2 heads, 16 sectors/track, 512 bytes/sector.
+# Recorded sector IDs: 0..15.
+# Tested logical track order: SIDES_ALT (alternating); sector slots use ascending recorded IDs.
+# Filesystem skew is applied separately; these comments do not reorder image bytes.
+# Source SHA-256: 1d7131f988f2cbb9cc1a1ce2c7c59a7f54e33a8f893f4cbe5beaccc658679155
+# Recorded CP/M DPB byte offsets in the ascending physical-track view: 5505.
+# Parameter bytes constrain allocation and extent packing; sector translation is checked separately.
+# DPH pointers link the recorded DPB to XLT bytes; corroborated sector skew: 4.
+# Filesystem search uses a complete recorded region; all original records are retained.
+# Open as a read-only interpretation; a candidate does not repair or discard original records.
+ seclen 512
+ tracks 154
+ sectrk 16
+ blocksize 2048
+ maxdir 256
+ boottrk 2
+ logicalextents 1
+ os 2.2
+ skew 4
+end
+
+diskdef multitech-mic540
+# Qualified capture layout; archive attribution is not a universal machine-format claim.
+# Observed mode: MFM, 250 kbps.
+# No machine-specific LibDsk preset is independently verified.
+# diskdefs tracks/sectors describe CP/M logical tracks, which can span physical heads.
+# LibDsk observed capture: 80 cylinders, 2 heads, 18 sectors/track, 256 bytes/sector.
+# Recorded sector IDs: 1..18.
+# Tested logical track order: SIDES_ALT (alternating); sector slots use ascending recorded IDs.
+# Filesystem skew is applied separately; these comments do not reorder image bytes.
+# Source SHA-256: d2049b22c20e5d82fe80b4377e7bab16b55b0959af13f6b8022cd8a4463363f2
+# Recorded CP/M DPB byte offsets in the ascending physical-track view: 12691,12718.
+# Parameter bytes constrain allocation and extent packing; sector translation is checked separately.
+# Filesystem search uses a complete recorded region; all original records are retained.
+# Open as a read-only interpretation; a candidate does not repair or discard original records.
+ seclen 256
+ tracks 80
+ sectrk 36
+ blocksize 2048
+ maxdir 128
+ boottrk 2
+ logicalextents 1
+ os 2.2
+ skew 0
+end
+
+diskdef 22disk-ccs5
+# Workbench verification update 2026-12-05: file and boot-byte readability
+# qualified in TD0/IMD/RAW for altair1.
+# Earlier provisional comments describe the catalogue conversion stage.
+# Machine names remain catalogue attributions; compatible disks may have other origins.
+# -----------------
+# --------
+# 22disk-ccs5 | CCS 2442 - SSDD 8" - 512 x 15
+# Index 81; source offset 0xB526; source ID CCS5
+# Physical: 77 cylinders; 1 sides; 15 sectors/track; 512 bytes/sector; MFM,HIGH; ORDER UNSPECIFIED
+# DPB: BSH=5 BLM=31 EXM=3 DSM=139 DRM=127 AL0=128 AL1=0
+# Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified
+# SIDE1: {"head": 0, "sectors": [1, 5, 9, 13, 2, 6, 10, 14, 3, 7, 11, 15, 4, 8, 12]}
+# LibDsk: no verified built-in mapping
+# os 2.2 is a compatibility assumption; catalogue does not encode a definitive OS version.
+# Machines: CCS 2442
+# Sources: 22Disk 1.44 (converted catalogue)
+# Verification: Not yet tested against historical images.
+# --------
+
+  seclen 512
+  tracks 77
+  sectrk 15
+  blocksize 4096
+  maxdir 128
+  dirblks 1
+  boottrk 2
+  skewtab 0,4,8,12,1,5,9,13,2,6,10,14,3,7,11
+  logicalextents 4
+  os 2.2
+end
+
+diskdef 22disk-com9
+# Workbench verification update 2026-12-05: file and boot-byte readability
+# qualified in TD0/IMD/RAW for cpm861pa, sb80-dr.
+# Earlier provisional comments describe the catalogue conversion stage.
+# Machine names remain catalogue attributions; compatible disks may have other origins.
+# -----------------
+# --------
+# 22disk-com9 | Compupro (Viasyn) 8/16 - DSDD 8" - 1024 x 8
+# Index 107; source offset 0xBEE8; source ID COM9
+# Physical: 77 cylinders; 2 sides; 8 sectors/track; 1024 bytes/sector; MFM,HIGH; ORDER SIDES
+# DPB: BSH=4 BLM=15 EXM=0 DSM=599 DRM=255 AL0=240 AL1=0
+# Boot: boottrk=4; 22Disk physical formatting interleave SKEW=unspecified
+# SIDE1: {"head": 0, "sectors": [1, 4, 7, 2, 5, 8, 3, 6]}
+# SIDE2: {"head": 1, "sectors": [1, 4, 7, 2, 5, 8, 3, 6]}
+# LibDsk: no verified built-in mapping
+# os 2.2 is a compatibility assumption; catalogue does not encode a definitive OS version.
+# Machines: Compupro (Viasyn) 8/16
+# Sources: 22Disk 1.44 (converted catalogue)
+# Verification: Not yet tested against historical images.
+# Aliases: 22disk-dav2, 22disk-mor5
+# Machines: Davidge DSB 4/6; Morrow 8 (1024 bytes/sector)
+# Sources: 22Disk 1.44 (converted catalogue); associations provisional until image verified.
+# Alternate source record: 22disk-dav2
+# 22disk-dav2 | Davidge DSB 4/6 - DSDD 8" - 1024 x 8
+# Index 125; source offset 0xC714; source ID DAV2
+# SEE COM9 (resolved; metadata inherited)
+# Physical: 77 cylinders; 2 sides; 8 sectors/track; 1024 bytes/sector; MFM,HIGH; ORDER SIDES
+# DPB: BSH=4 BLM=15 EXM=0 DSM=599 DRM=255 AL0=240 AL1=0
+# Boot: boottrk=4; 22Disk physical formatting interleave SKEW=unspecified
+# SIDE1: {"head": 0, "sectors": [1, 4, 7, 2, 5, 8, 3, 6]}
+# SIDE2: {"head": 1, "sectors": [1, 4, 7, 2, 5, 8, 3, 6]}
+# LibDsk: no verified built-in mapping
+# os 2.2 is a compatibility assumption; catalogue does not encode a definitive OS version.
+# Alternate source record: 22disk-mor5
+# 22disk-mor5 | Morrow 8 (1024 bytes/sector) - DSDD 8" - 1024 x 8
+# Index 264; source offset 0xF93B; source ID MOR5
+# SEE COM9 (resolved; metadata inherited)
+# Physical: 77 cylinders; 2 sides; 8 sectors/track; 1024 bytes/sector; MFM,HIGH; ORDER SIDES
+# DPB: BSH=4 BLM=15 EXM=0 DSM=599 DRM=255 AL0=240 AL1=0
+# Boot: boottrk=4; 22Disk physical formatting interleave SKEW=unspecified
+# SIDE1: {"head": 0, "sectors": [1, 4, 7, 2, 5, 8, 3, 6]}
+# SIDE2: {"head": 1, "sectors": [1, 4, 7, 2, 5, 8, 3, 6]}
+# LibDsk: no verified built-in mapping
+# os 2.2 is a compatibility assumption; catalogue does not encode a definitive OS version.
+# --------
+
+  seclen 1024
+  tracks 154
+  sectrk 8
+  blocksize 2048
+  maxdir 256
+  dirblks 4
+  boottrk 4
+  skewtab 0,3,6,1,4,7,2,5
+  logicalextents 1
+  os 2.2
+end
+
+diskdef 22disk-hea1
+# Workbench verification update 2026-12-05: file and boot-byte readability
+# qualified in TD0/IMD/RAW for zmag8990.
+# Earlier provisional comments describe the catalogue conversion stage.
+# Machine names remain catalogue attributions; compatible disks may have other origins.
+# -----------------
+# --------
+# 22disk-hea1 | Heath H89, Magnolia CP/M - SSDD 48 tpi 5.25" - 512 x 9
+# Index 178; source offset 0xD945; source ID HEA1
+# Physical: 40 cylinders; 1 sides; 9 sectors/track; 512 bytes/sector; MFM,LOW; ORDER UNSPECIFIED
+# DPB: BSH=4 BLM=15 EXM=1 DSM=82 DRM=95 AL0=192 AL1=0
+# Boot: boottrk=3; 22Disk physical formatting interleave SKEW=4
+# SIDE1: {"head": 0, "sectors": [1, 2, 3, 4, 5, 6, 7, 8, 9]}
+# LibDsk: geometry-only matches: pcw180; not a filesystem or driver validation
+# os 2.2 is a compatibility assumption; catalogue does not encode a definitive OS version.
+# Machines: Heath H89, Magnolia CP/M
+# Sources: 22Disk 1.44 (converted catalogue)
+# Verification: Not yet tested against historical images.
+# --------
+
+  seclen 512
+  tracks 40
+  sectrk 9
+  blocksize 2048
+  maxdir 96
+  dirblks 2
+  boottrk 3
+  skewtab 0,1,2,3,4,5,6,7,8
+  logicalextents 2
+  os 2.2
+end
+
+diskdef 22disk-ibx2
+# Workbench verification update 2026-12-05: file and boot-byte readability
+# qualified in TD0/IMD/RAW for mbc3000.
+# Earlier provisional comments describe the catalogue conversion stage.
+# Machine names remain catalogue attributions; compatible disks may have other origins.
+# -----------------
+# --------
+# 22disk-ibx2 | IBEX 7301 - DSDD 8" - 256 x 26
+# Index 193; source offset 0xE03E; source ID IBX2
+# Physical: 77 cylinders; 2 sides; 26 sectors/track; 256 bytes/sector; MFM,HIGH; ORDER SIDES
+# DPB: BSH=5 BLM=31 EXM=2 DSM=242 DRM=127 AL0=128 AL1=0
+# Boot: boottrk=4; 22Disk physical formatting interleave SKEW=unspecified
+# SIDE1: {"head": 0, "sectors": [1, 7, 13, 19, 25, 5, 11, 17, 23, 3, 9, 15, 21, 2, 8, 14, 20, 26, 6, 12, 18, 24, 4, 10, 16, 22]}
+# SIDE2: {"head": 1, "sectors": [1, 7, 13, 19, 25, 5, 11, 17, 23, 3, 9, 15, 21, 2, 8, 14, 20, 26, 6, 12, 18, 24, 4, 10, 16, 22]}
+# LibDsk: no verified built-in mapping
+# os 2.2 is a compatibility assumption; catalogue does not encode a definitive OS version.
+# NOTE: nonstandard EXM preserved with logicalextents
+# Machines: IBEX 7301
+# Sources: 22Disk 1.44 (converted catalogue)
+# Verification: Not yet tested against historical images.
+# --------
+
+  seclen 256
+  tracks 154
+  sectrk 26
+  blocksize 4096
+  maxdir 128
+  dirblks 1
+  boottrk 4
+  skewtab 0,6,12,18,24,4,10,16,22,2,8,14,20,1,7,13,19,25,5,11,17,23,3,9,15,21
+  logicalextents 3
+  os 2.2
+end
+
+diskdef 22disk-jon1
+# Workbench verification update 2026-12-05: file and boot-byte readability
+# qualified in TD0/IMD/RAW for jonossys, jonoswp.
+# Earlier provisional comments describe the catalogue conversion stage.
+# Machine names remain catalogue attributions; compatible disks may have other origins.
+# -----------------
+# --------
+# 22disk-jon1 | Jonos - SSDD 3.5" - 512 x 9
+# Index 215; source offset 0xE8B7; source ID JON1
+# Physical: 70 cylinders; 1 sides; 9 sectors/track; 512 bytes/sector; MFM,LOW; ORDER UNSPECIFIED
+# DPB: BSH=4 BLM=15 EXM=1 DSM=152 DRM=63 AL0=128 AL1=0
+# Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified
+# SIDE1: {"head": 0, "sectors": [1, 2, 3, 4, 5, 6, 7, 8, 9]}
+# LibDsk: no verified built-in mapping
+# os 2.2 is a compatibility assumption; catalogue does not encode a definitive OS version.
+# Machines: Jonos
+# Sources: 22Disk 1.44 (converted catalogue)
+# Verification: Not yet tested against historical images.
+# --------
+
+  seclen 512
+  tracks 70
+  sectrk 9
+  blocksize 2048
+  maxdir 64
+  dirblks 1
+  boottrk 2
+  skewtab 0,1,2,3,4,5,6,7,8
+  logicalextents 2
+  os 2.2
+end
+
+diskdef 22disk-mon1
+# Workbench verification update 2026-12-05: file and boot-byte readability
+# qualified in TD0/IMD/RAW for monroe, monroe88.
+# Earlier provisional comments describe the catalogue conversion stage.
+# Machine names remain catalogue attributions; compatible disks may have other origins.
+# -----------------
+# --------
+# 22disk-mon1 | Monroe 8800 Series - SSDD 96 tpi 5.25" - 256 x 16
+# Index 258; source offset 0xF77A; source ID MON1
+# Physical: 80 cylinders; 1 sides; 16 sectors/track; 256 bytes/sector; MFM,LOW; ORDER UNSPECIFIED
+# DPB: BSH=4 BLM=15 EXM=1 DSM=153 DRM=63 AL0=128 AL1=0
+# Boot: boottrk=3; 22Disk physical formatting interleave SKEW=unspecified
+# SIDE1: {"head": 0, "sectors": [1, 5, 9, 13, 2, 6, 10, 14, 3, 7, 11, 15, 4, 8, 12, 16]}
+# LibDsk: no verified built-in mapping
+# os 2.2 is a compatibility assumption; catalogue does not encode a definitive OS version.
+# Machines: Monroe 8800 Series
+# Sources: 22Disk 1.44 (converted catalogue)
+# Verification: Not yet tested against historical images.
+# --------
+
+  seclen 256
+  tracks 80
+  sectrk 16
+  blocksize 2048
+  maxdir 64
+  dirblks 1
+  boottrk 3
+  skewtab 0,4,8,12,1,5,9,13,2,6,10,14,3,7,11,15
+  logicalextents 2
+  os 2.2
+end
+
+diskdef 22disk-tec1
+# Workbench verification update 2026-12-05: file and boot-byte readability
+# qualified in TD0/IMD/RAW for gnat-10q.
+# Earlier provisional comments describe the catalogue conversion stage.
+# Machine names remain catalogue attributions; compatible disks may have other origins.
+# -----------------
+# --------
+# 22disk-tec1 | Techron TEF 10 - DSDD 96 tpi 5.25" - 512 x 10
+# Index 394; source offset 0x12AB9; source ID TEC1
+# Physical: 80 cylinders; 2 sides; 10 sectors/track; 512 bytes/sector; MFM,LOW; ORDER SIDES
+# DPB: BSH=4 BLM=15 EXM=0 DSM=394 DRM=319 AL0=248 AL1=0
+# Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified
+# SIDE1: {"head": 0, "sectors": [1, 4, 7, 10, 3, 6, 9, 2, 5, 8]}
+# SIDE2: {"head": 1, "sectors": [1, 4, 7, 10, 3, 6, 9, 2, 5, 8]}
+# LibDsk: geometry-only matches: pcw800; not a filesystem or driver validation
+# os 2.2 is a compatibility assumption; catalogue does not encode a definitive OS version.
+# Machines: Techron TEF 10
+# Sources: 22Disk 1.44 (converted catalogue)
+# Verification: Not yet tested against historical images.
+# --------
+
+  seclen 512
+  tracks 160
+  sectrk 10
+  blocksize 2048
+  maxdir 320
+  dirblks 5
+  boottrk 2
+  skewtab 0,3,6,9,2,5,8,1,4,7
+  logicalextents 1
+  os 2.2
+end
+
+diskdef 22disk-tel5
+# Workbench verification update 2026-12-05: file and boot-byte readability
+# qualified in TD0/IMD/RAW for vsx-cpm.
+# Earlier provisional comments describe the catalogue conversion stage.
+# Machine names remain catalogue attributions; compatible disks may have other origins.
+# -----------------
+# --------
+# 22disk-tel5 | TeleVideo 1603 - DSDD 96 tpi 5.25" - 512 x 9
+# Index 401; source offset 0x12E60; source ID TEL5
+# Physical: 80 cylinders; 2 sides; 9 sectors/track; 512 bytes/sector; MFM,LOW; ORDER SIDES
+# DPB: BSH=4 BLM=15 EXM=0 DSM=354 DRM=127 AL0=192 AL1=0
+# Boot: boottrk=2; 22Disk physical formatting interleave SKEW=3
+# SIDE1: {"head": 0, "sectors": [1, 2, 3, 4, 5, 6, 7, 8, 9]}
+# SIDE2: {"head": 1, "sectors": [1, 2, 3, 4, 5, 6, 7, 8, 9]}
+# LibDsk: geometry-only matches: pcw720; not a filesystem or driver validation
+# os 2.2 is a compatibility assumption; catalogue does not encode a definitive OS version.
+# Machines: TeleVideo 1603
+# Sources: 22Disk 1.44 (converted catalogue)
+# Verification: Not yet tested against historical images.
+# --------
+
+  seclen 512
+  tracks 160
+  sectrk 9
+  blocksize 2048
+  maxdir 128
+  dirblks 2
+  boottrk 2
+  skewtab 0,1,2,3,4,5,6,7,8
+  logicalextents 1
+  os 2.2
+end
+
+diskdef avatar-tc1
+# Machines: 3R Computers AVATAR TC1
+# Source: Maslin avtr-tc1.td0; boot bytes and filesystem verified 2026-12-05.
+# Recorded DPB: DSM=191 DRM=127 EXM=1 CKS=16 OFF=3.
+# CKS is shorter than DRM/4; it does not change file addressing.
+# LibDsk observed capture: 40 cylinders, 2 heads, 10 sectors/track, 512 bytes/sector.
+# Recorded IDs: 1..10; MFM, 250 kbps. No verified LibDsk built-in preset.
+# Logical track order: alternating sides; filesystem skew is separate.
+# Verification: all files and reserved boot bytes agree in TD0/IMD/RAW,
+# stock cpmtools and a separate allocation/skew walker; source images unchanged.
+ seclen 512
+ tracks 80
+ sectrk 10
+ blocksize 2048
+ maxdir 128
+ dirblks 2
+ skewtab 0,4,8,2,6,1,5,9,3,7
+ logicalextents 2
+ os 2.2
+ boottrk 3
+end
+
+diskdef sdsystems-sbc300-cpm3
+# Machines: SD Systems SBC-300 / VF-II
+# Source: Maslin cpm30-1.td0; boot bytes and filesystem verified 2026-12-05.
+# Recorded DPB: DSM=174 DRM=127 EXM=0 CKS=16 OFF=2.
+# CKS is shorter than DRM/4; it does not change file addressing.
+# LibDsk observed capture: 40 cylinders, 2 heads, 18 sectors/track, 256 bytes/sector.
+# Recorded IDs: 1..18; MFM, 250 kbps. No verified LibDsk built-in preset.
+# Logical track order: alternating sides; filesystem skew is separate.
+# Verification: all files and reserved boot bytes agree in TD0/IMD/RAW,
+# stock cpmtools and a separate allocation/skew walker; source images unchanged.
+# os 2.2 below selects compatible directory parsing; the disk contains CP/M 3.
+ seclen 256
+ tracks 80
+ sectrk 18
+ blocksize 2048
+ maxdir 128
+ dirblks 2
+ skewtab 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17
+ logicalextents 1
+ os 2.2
+ boottrk 2
+end
+
+diskdef 22disk-sie2
+# Workbench observation 2026-12-05: Molecular Series 9 (Maslin molec-s9).
+# All 14 files and reserved boot bytes verified from TD0/IMD/RAW; eight file
+# hashes also match independently verified CP/M utilities in the collection.
+# Read-only: five missing sectors and four trailing unaddressed scan records
+# remain documented in VERIFICATION.json; originals have not been repaired.
+# LibDsk observed capture: 40 cylinders, 2 heads, 9 sectors/track, 512 bytes/sector.
+# Recorded head labels: 0xf0 and 0xf2; MFM 250 kbps. Physical sides and original
+# labels are preserved; alternating-side logical view uses ascending sector IDs.
+# Machines additionally observed: Molecular Series 9.
+# -----------------
+# --------
+# 22disk-sie2 | Siemens PG-675 DSDD 48 tpi 5.25" - 512 x 9
+# Index 370; source offset 0x12174; source ID SIE2
+# Physical: 40 cylinders; 2 sides; 9 sectors/track; 512 bytes/sector; MFM,LOW; ORDER SIDES
+# DPB: BSH=4 BLM=15 EXM=1 DSM=170 DRM=63 AL0=128 AL1=0
+# Boot: boottrk=4; 22Disk physical formatting interleave SKEW=unspecified
+# SIDE1: {"head": 0, "sectors": [1, 2, 3, 4, 5, 6, 7, 8, 9]}
+# SIDE2: {"head": 1, "sectors": [1, 2, 3, 4, 5, 6, 7, 8, 9]}
+# LibDsk: geometry-only matches: ibm360; not a filesystem or driver validation
+# os 2.2 is a compatibility assumption; catalogue does not encode a definitive OS version.
+# Formatting LABEL=SIE2; external label file not available
+# Machines: Siemens PG-675 DSDD 48 tpi 5.25"
+# Sources: 22Disk 1.44 (converted catalogue)
+# Verification: Not yet tested against historical images.
+# --------
+
+  seclen 512
+  tracks 80
+  sectrk 9
+  blocksize 2048
+  maxdir 64
+  dirblks 1
+  boottrk 4
+  skewtab 0,1,2,3,4,5,6,7,8
+  logicalextents 2
+  os 2.2
+end
+
+diskdef 22disk-oli6
+# Workbench observation 2026-12-05: Maslin Lobo Max-80 lcpm30c.
+# Complete MAKESYS.MAC and reserved bytes agree in TD0/IMD/RAW and independent extraction.
+# Physical capture: 40 cylinders, 2 heads, 9 x 512-byte sectors/track.
+# This definition uses 18 x 256-byte filesystem addressing units for those track bytes.
+# Historical catalogue attribution is retained; this is a compatible byte layout.
+# Machines additionally observed: Lobo Max-80, CP/M 3 utility disk C.
+# -----------------
+# --------
+# 22disk-oli6 | Olivetti ETV 112 -  SSDD 3.5" - 256 x 18
+# Index 302; source offset 0x108C2; source ID OLI6
+# Physical: 80 cylinders; 1 sides; 18 sectors/track; 256 bytes/sector; MFM,LOW; ORDER UNSPECIFIED
+# DPB: BSH=4 BLM=15 EXM=0 DSM=174 DRM=191 AL0=224 AL1=0
+# Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified
+# SIDE1: {"head": 0, "sectors": [1, 3, 5, 7, 9, 11, 13, 15, 17, 2, 4, 6, 8, 10, 12, 14, 16, 18]}
+# LibDsk: no verified built-in mapping
+# os 2.2 is a compatibility assumption; catalogue does not encode a definitive OS version.
+# NOTE: nonstandard EXM preserved with logicalextents
+# Machines: Olivetti ETV 112
+# Sources: 22Disk 1.44 (converted catalogue)
+# Verification: Not yet tested against historical images.
+# --------
+
+  seclen 256
+  tracks 80
+  sectrk 18
+  blocksize 2048
+  maxdir 192
+  dirblks 3
+  boottrk 2
+  skewtab 0,2,4,6,8,10,12,14,16,1,3,5,7,9,11,13,15,17
+  logicalextents 1
+  os 2.2
+end
+
+diskdef pertec-pcc2000
+# Pertec PCC-2000; Maslin archive attribution: SSDD8 CP/M 2.2.
+# Recorded mixed-density prefix: first track 26 x 128 bytes, then 26 x 256.
+# Three reserved physical tracks retain 16640 bytes; 74 data tracks follow.
+# LibDsk observed capture: 77 cylinders, 1 head, IDs 1..26; first mode FM/500,
+# subsequent tracks MFM/500. No machine-specific LibDsk preset was established.
+# Offset explicitly describes the checked physical prefix; no source padding.
+# Verified 2026-12-05: 19 files and complete reserved bytes agree in TD0/IMD/RAW, stock cpmtools and independent byte walker.
+seclen 256
+sectrk 26
+blocksize 2048
+maxdir 128
+skew 9
+logicalextents 1
+os 2.2
+ tracks 74
+ offset 16640
+ boottrk 0
+end
+
+diskdef 22disk-eag1
+# Recovered BIOS source confirms DPBK1A/DPBK1B and XLTB1: 1,3,5,2,4.
+# LibDsk controller note: BIOS RWGPL gives read/write gap 0x35; format gap is unknown.
+# No built-in preset mapping is assigned from this field alone.
+# -----------------
+# --------
+# 22disk-eag1 | Eagle I, II - SSDD 96 tpi 5.25" - 1024 x 5
+# Index 142; source offset 0xCBE4; source ID EAG1
+# Physical: 80 cylinders; 1 sides; 5 sectors/track; 1024 bytes/sector; MFM,LOW; ORDER UNSPECIFIED
+# DPB: BSH=4 BLM=15 EXM=1 DSM=194 DRM=191 AL0=224 AL1=0
+# Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified
+# SIDE1: {"head": 0, "sectors": [1, 3, 5, 2, 4]}
+# LibDsk: geometry-only matches: ampro400s; not a filesystem or driver validation
+# os 2.2 is a compatibility assumption; catalogue does not encode a definitive OS version.
+# Machines: Eagle I, II
+# Sources: 22Disk 1.44 (converted catalogue)
+# Reading evidence: 20 files and 10240 boot bytes agree across TD0/IMD/RAW and independent extraction.
+# A nonallocating directory record remains uninterpreted and retained; open read-only.
+# The image remains _UNVERIFIED; enabling this layout is not full filesystem qualification.
+# Nine known file-content matches support the imported sector translation.
+# --------
+
+  seclen 1024
+  tracks 80
+  sectrk 5
+  blocksize 2048
+  maxdir 192
+  dirblks 3
+  boottrk 2
+  skewtab 0,2,4,1,3
+  logicalextents 2
+  os 2.2
+end
+
+diskdef eagle-iii-dsqd
+# Recovered BIOS source confirms DPBK1A/DPBK1B and XLTB1: 1,3,5,2,4.
+# LibDsk controller note: BIOS RWGPL gives read/write gap 0x35; format gap is unknown.
+# No built-in preset mapping is assigned from this field alone.
+# Eagle III DSQD; Maslin archive attribution: Eagle III system disk.
+# LibDsk observed: 80 cylinders, 2 heads, 5 x 1024 bytes, IDs 1..5, MFM/250 kbps.
+# Capture interpretation: SIDES_OUTOUT (side_major); filesystem skew 2.
+# Boot DPB constrains allocation; nine known file-content matches support translation.
+# All 62 ordinary files and 10240 boot bytes agree across TD0/IMD/RAW and independent extraction.
+# An unrecognized nonallocating directory record is retained; Workbench opens read-only.
+# Reading layout established; the image remains _UNVERIFIED pending directory-record interpretation.
+# No LibDsk preset mapping is asserted; originals are unchanged.
+ seclen 1024
+ tracks 160
+ sectrk 5
+ blocksize 2048
+ maxdir 192
+ boottrk 2
+ logicalextents 1
+ os 2.2
+ skew 2
+end
+
+diskdef otrona-attache-380
+# Otrona Attache system filesystem; Maslin OATTACHE archive attribution.
+# Recorded boot DPB: SPT=40 BSH=4 DSM=181 DRM=127 EXM=1 OFF=3.
+# Logical volume: 76 tracks of 10 x 512 bytes; side-major, skew 0.
+# Capture has 40 cylinders x 2 heads; head 1 cylinders 36..39 have no sectors.
+# The logical volume ends on head 1 cylinder 35; this is not a 38-cylinder physical geometry.
+# All 34 files and 15360 reserved boot bytes independently checked in TD0/IMD/RAW.
+# Workbench opens a private DPB-bounded read-only view; original observations retained.
+# LibDsk: observed IDs 1..10, MFM/250 kbps (IMD mode 5); physical geometry above.
+# No LibDsk preset assigned.
+ seclen 512
+ tracks 76
+ sectrk 10
+ blocksize 2048
+ maxdir 128
+ boottrk 3
+ logicalextents 2
+ os 2.2
+ skew 0
+end
+
+diskdef fflag-cpm22
+# FFlag Computer CP/M 2.2 v1.31 system reading layout (Maslin FLGCPM22).
+# Recorded boot DPB: SPT=56 BSH=5 DSM=121 DRM=255 EXM=1 OFF=0.
+# A fully recorded 32768-byte external boot prefix precedes the filesystem.
+# Allocation occupies 70 logical tracks; original tracks 74..76 remain outside it.
+# Filesystem uses 128-byte records; recorded data sectors contain eight records
+# in cyclic reverse order (rotation 1). Three complete known utility matches
+# corroborate this general deblocking interpretation; original bytes unchanged.
+# All 40 files and 32768 boot bytes independently checked in TD0/IMD/RAW.
+# LibDsk observed physical capture: 77 cylinders, 1 head, MFM/500 kbps; no preset assigned.
+# Tracks 0..3: 16 x 512 bytes, IDs 1..16. Tracks 4..76: 7 x 1024, IDs 61..67.
+# The explicit offset and allocation bound describe this documented system layout;
+# they are not a global geometry correction for other FFlag disk variants.
+seclen 128
+sectrk 56
+blocksize 4096
+maxdir 256
+logicalextents 2
+os 2.2
+skewtab 1,0,7,6,5,4,3,2,9,8,15,14,13,12,11,10,17,16,23,22,21,20,19,18,25,24,31,30,29,28,27,26,33,32,39,38,37,36,35,34,41,40,47,46,45,44,43,42,49,48,55,54,53,52,51,50
+ tracks 70
+ offset 32768
+ boottrk 0
 end

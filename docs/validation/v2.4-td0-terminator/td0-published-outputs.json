@@ -1,0 +1,22 @@
+[
+  {
+    "source": "/Users/nathanael/Downloads/cpm disks/epsqx10/epsnqx10.td0",
+    "imd": "/Users/nathanael/Downloads/cpm disks/epsqx10/epsnqx10.imd",
+    "raw": "/Users/nathanael/Downloads/cpm disks/epsqx10/epsnqx10.raw",
+    "report": "/Users/nathanael/Downloads/cpm disks/epsqx10/epsnqx10.TXT",
+    "source_unchanged": true,
+    "imd_sha256": "14ba3ef63370c5e5b462264907eea10b496c9d54f9f6d52be3651e53956430a5",
+    "raw_sha256": "a01db476b2be73accd0f7e511090c15ebc277c7aba4c2ca125b77a74f0052a76",
+    "raw_bytes": 405504
+  },
+  {
+    "source": "/Users/nathanael/Downloads/cpm disks/kpii/kii-6085.td0",
+    "imd": "/Users/nathanael/Downloads/cpm disks/kpii/kii-6085.imd",
+    "raw": "/Users/nathanael/Downloads/cpm disks/kpii/kii-6085.raw",
+    "report": "/Users/nathanael/Downloads/cpm disks/kpii/kii-6085.TXT",
+    "source_unchanged": true,
+    "imd_sha256": "afac8f682a04b6696ce55647ec54750aeb79fa0f6a59bbe8fd221e9c6e59c2dd",
+    "raw_sha256": "2589c8b2bccafc745952a283d5ff88e89d4e61ec065e9861d7028e5666bdd4f2",
+    "raw_bytes": 204928
+  }
+]

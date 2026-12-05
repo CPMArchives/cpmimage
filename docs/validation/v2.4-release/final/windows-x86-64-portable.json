@@ -1,0 +1,19 @@
+{
+  "status": "PASS",
+  "sha256": "96d169b453d3e1a6a520d9192677ab67d8845cd47cd785f668fbc679c353ffeb",
+  "diagnostics": {
+    "architecture": "x86_64",
+    "build_date_utc": "2026-12-05T12:19:11Z",
+    "channel": "Release",
+    "commit": "f8400bf2479a78e77b32a76e61f24cfabdb0b9ea",
+    "compiler": "MSVC 194435230",
+    "complete": true,
+    "helper": "C:/WINDOWS/system32/config/systemprofile/AppData/Local/CPMImage/packages/a1536d184788f2b09fdfdd382434088f69046d5e62592934ed126d503cafcb50/helpers/cpmimage-helper.exe",
+    "notices": "C:/WINDOWS/system32/config/systemprofile/AppData/Local/CPMImage/packages/a1536d184788f2b09fdfdd382434088f69046d5e62592934ed126d503cafcb50/notices",
+    "python": "C:/WINDOWS/system32/config/systemprofile/AppData/Local/CPMImage/packages/a1536d184788f2b09fdfdd382434088f69046d5e62592934ed126d503cafcb50/runtime/python.exe",
+    "qt": "6.12.0",
+    "root": "C:/WINDOWS/system32/config/systemprofile/AppData/Local/CPMImage/packages/a1536d184788f2b09fdfdd382434088f69046d5e62592934ed126d503cafcb50/resources/cpmimage",
+    "version": "2.4.0"
+  },
+  "renderer": "C:\\WINDOWS\\system32\\config\\systemprofile\\AppData\\Local\\CPMImage\\packages\\a1536d184788f2b09fdfdd382434088f69046d5e62592934ed126d503cafcb50\\cpmimage-wordstar-pages.exe"
+}

@@ -1,0 +1,462 @@
+[
+  {
+    "name": "avtr-tc1",
+    "format": "avatar-tc1",
+    "files": 1,
+    "effective_definition": "diskdef avatar-tc1\n# Machines: 3R Computers AVATAR TC1\n# Source: Maslin avtr-tc1.td0; boot bytes and filesystem verified 2026-12-05.\n# Recorded DPB: DSM=191 DRM=127 EXM=1 CKS=16 OFF=3.\n# CKS is shorter than DRM/4; it does not change file addressing.\n# LibDsk observed capture: 40 cylinders, 2 heads, 10 sectors/track, 512 bytes/sector.\n# Recorded IDs: 1..10; MFM, 250 kbps. No verified LibDsk built-in preset.\n# Logical track order: alternating sides; filesystem skew is separate.\n# Verification: all files and reserved boot bytes agree in TD0/IMD/RAW,\n# stock cpmtools and a separate allocation/skew walker; source images unchanged.\n seclen 512\n tracks 80\n sectrk 10\n blocksize 2048\n maxdir 128\n dirblks 2\n skewtab 0,4,8,2,6,1,5,9,3,7\n logicalextents 2\n os 2.2\n boottrk 3\nend\n",
+    "effective_geometry": {
+      "v": 1,
+      "ok": true,
+      "sector_size": 512,
+      "tracks": 80,
+      "sectors_per_track": 10,
+      "offset": 0,
+      "block_size": 2048,
+      "directory_entries": 128,
+      "directory_blocks": 2,
+      "boot_sectors": 30,
+      "extent_factor": 2,
+      "skew": 1,
+      "os_flags": 1,
+      "libdsk_format": "",
+      "cpm_plus": false,
+      "skew_table": [
+        0,
+        4,
+        8,
+        2,
+        6,
+        1,
+        5,
+        9,
+        3,
+        7
+      ]
+    },
+    "sources": [
+      {
+        "container": "td0",
+        "sha256": "870095db0c7d7e5fa4a3f6fec263c9d6e1f11d538ef0d6cf62316b6026b1aed1",
+        "source_unchanged": true,
+        "read_only_view": null
+      },
+      {
+        "container": "imd",
+        "sha256": "4c7e8ca621b4fd7d0a272c52791139d987468f6e7b659de19a50de1a3d07636e",
+        "source_unchanged": true,
+        "read_only_view": null
+      },
+      {
+        "container": "raw",
+        "sha256": "8d6bcac5eb86ace05f1d1ececf48a185d9fdd3c9e6888e24299ca129a1f9bb8c",
+        "source_unchanged": true,
+        "read_only_view": {
+          "kind": "recorded_parameter_region",
+          "order": "side_major",
+          "logical_track_grouping": 1,
+          "excluded_tracks": [],
+          "retained_source_bytes": 409600,
+          "address_convention": "Recorded addresses match every physical track; all sector payloads are present.",
+          "linked_capture": {
+            "path": "$COLLECTION/_UNVERIFIED/avtr-tc1/avtr-tc1.td0",
+            "container": "td0",
+            "sha256": "870095db0c7d7e5fa4a3f6fec263c9d6e1f11d538ef0d6cf62316b6026b1aed1",
+            "raw_sha256": "8d6bcac5eb86ace05f1d1ececf48a185d9fdd3c9e6888e24299ca129a1f9bb8c"
+          }
+        }
+      }
+    ],
+    "file_hashes": {
+      "00AVATAR.SYS": {
+        "bytes": 15360,
+        "sha256": "6153898f884303bfcf5a0e3ab5457af4d4c239dd930a427c0e2b77e371fb3b7e"
+      }
+    },
+    "boot": {
+      "complete": true,
+      "bytes": 15360,
+      "sha256": "2fb78c96a026301d070e6cc65a18ab8277076929c273c6f88172f8d70eeb327e",
+      "exported_in_containers": [
+        "td0",
+        "imd",
+        "raw"
+      ]
+    },
+    "gui_file": "00AVATAR.SYS",
+    "gui_sha256": "6153898f884303bfcf5a0e3ab5457af4d4c239dd930a427c0e2b77e371fb3b7e",
+    "gui_bytes": 15360,
+    "source": "$COLLECTION/_UNVERIFIED/avtr-tc1/avtr-tc1.td0",
+    "candidate_evidence": {
+      "id": "near-3f1424f2874f",
+      "manufacturer": "",
+      "model": "",
+      "family": "",
+      "evidence": "Verified TeleDisk sector mapping and readable directory \u00b7 consistency check passed",
+      "definition_sha256": "503381039c4cfd7301e98f796d32d9a361df7cc27d82ead3bc8437486e510bb6",
+      "evaluation": {
+        "layout": {
+          "kind": "physical_mapping",
+          "expected": {
+            "tracks": 80,
+            "sectors_per_track": 10,
+            "sector_size": 512,
+            "offset": 0
+          },
+          "observed": {
+            "tracks": 80
+          },
+          "side_order_trials": [
+            {
+              "order": "alternating",
+              "files": 0,
+              "directory": "empty",
+              "consistency": "not checked",
+              "findings": 0,
+              "accepted": false,
+              "error": null
+            },
+            {
+              "order": "side_major",
+              "files": 1,
+              "directory": "populated",
+              "consistency": "clean",
+              "findings": 0,
+              "accepted": true,
+              "error": null
+            }
+          ],
+          "mapping_rule": "general_side_order",
+          "side_order": "side_major",
+          "mapping_basis": {
+            "track_order": "side_major",
+            "sector_order": "ascending_id",
+            "first_sector_id": 1,
+            "filesystem_skew": 1
+          },
+          "mapping_source": "inferred",
+          "interpretation_notice": "Private RAW view; all original TD0 records are retained in the unchanged archive.",
+          "status": "passed"
+        },
+        "directory": {
+          "status": "passed",
+          "entries": 1
+        },
+        "evidence": "Verified TeleDisk sector mapping and readable directory \u00b7 consistency check passed",
+        "rank": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "consistency": {
+          "status": "clean",
+          "findings": 0
+        }
+      },
+      "raw_layout": null
+    },
+    "coverage": {
+      "unreliable_recorded_sectors": 0,
+      "all_file_directory_and_boot_sectors_healthy": true
+    },
+    "independent_checks": [
+      "Stock cpmtools 2.23 extraction with uppercase-only staging of directory names; original file payloads unchanged",
+      "Separate allocation/skew/final-byte reconstruction",
+      "Original-sector health coverage for directory, files and reserved bytes"
+    ],
+    "boot_execution_tested": false,
+    "stock_staging_normalized_name_bytes": 0,
+    "recorded_parameter_evidence": {
+      "id": "dpb-246e2e4d6b30",
+      "body": " seclen 512\n tracks 80\n sectrk 10\n blocksize 2048\n maxdir 128\n boottrk 3\n logicalextents 2\n os 2.2\n",
+      "offsets": [
+        12444,
+        12461
+      ],
+      "parameters": {
+        "logical_records_per_track": 40,
+        "block_size": 2048,
+        "directory_entries": 128,
+        "max_block": 191,
+        "extent_mask": 1,
+        "directory_allocation": 49152,
+        "checksum_entries": 16,
+        "reserved_tracks": 3
+      },
+      "grouping": 1,
+      "physical_tracks": 80,
+      "translation_evidence": []
+    },
+    "qualification_cause": "short_checksum_vector_in_recorded_dpb"
+  },
+  {
+    "name": "cpm30-1",
+    "format": "sdsystems-sbc300-cpm3",
+    "files": 29,
+    "effective_definition": "diskdef sdsystems-sbc300-cpm3\n# Machines: SD Systems SBC-300 / VF-II\n# Source: Maslin cpm30-1.td0; boot bytes and filesystem verified 2026-12-05.\n# Recorded DPB: DSM=174 DRM=127 EXM=0 CKS=16 OFF=2.\n# CKS is shorter than DRM/4; it does not change file addressing.\n# LibDsk observed capture: 40 cylinders, 2 heads, 18 sectors/track, 256 bytes/sector.\n# Recorded IDs: 1..18; MFM, 250 kbps. No verified LibDsk built-in preset.\n# Logical track order: alternating sides; filesystem skew is separate.\n# Verification: all files and reserved boot bytes agree in TD0/IMD/RAW,\n# stock cpmtools and a separate allocation/skew walker; source images unchanged.\n# os 2.2 below selects compatible directory parsing; the disk contains CP/M 3.\n seclen 256\n tracks 80\n sectrk 18\n blocksize 2048\n maxdir 128\n dirblks 2\n skewtab 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17\n logicalextents 1\n os 2.2\n boottrk 2\nend\n",
+    "effective_geometry": {
+      "v": 1,
+      "ok": true,
+      "sector_size": 256,
+      "tracks": 80,
+      "sectors_per_track": 18,
+      "offset": 0,
+      "block_size": 2048,
+      "directory_entries": 128,
+      "directory_blocks": 2,
+      "boot_sectors": 36,
+      "extent_factor": 1,
+      "skew": 1,
+      "os_flags": 1,
+      "libdsk_format": "",
+      "cpm_plus": false,
+      "skew_table": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17
+      ]
+    },
+    "sources": [
+      {
+        "container": "td0",
+        "sha256": "f72fa9196866e00402338097008807b40e68d4e12b6ccb6926422d837c20d4bd",
+        "source_unchanged": true,
+        "read_only_view": null
+      },
+      {
+        "container": "imd",
+        "sha256": "8eb8e2755dc467cd895a3bfa2a16bddde11cdbffedb4a3577c1c370fb702505d",
+        "source_unchanged": true,
+        "read_only_view": null
+      },
+      {
+        "container": "raw",
+        "sha256": "04727dab62b01bafab8cb1dd053ac09510187a25aec02ec461af480bb708436e",
+        "source_unchanged": true,
+        "read_only_view": null
+      }
+    ],
+    "file_hashes": {
+      "00CPM3.SYS": {
+        "bytes": 32000,
+        "sha256": "d7f37b27dbca655958e02ce8d8bb7e1e2b94774c36dbedfc6845edf11203ef9e"
+      },
+      "00CCP.COM": {
+        "bytes": 3200,
+        "sha256": "76597c6bb97971fa4dfbb6cfcaef40f17e7e73f79a2ee42cfada96b674e41638"
+      },
+      "00SIGNON.DAT": {
+        "bytes": 640,
+        "sha256": "10fc2807dfa1e33aee9f3bc442d7b3a526a07d1150a42a6a93dfb65e3444deec"
+      },
+      "00BNKBDOS3.SPR": {
+        "bytes": 13568,
+        "sha256": "b4db81148e562d89e51d9ec9d6e1fb106ea4cd319ff741c276f15b85524c6113"
+      },
+      "00RESBDOS3.SPR": {
+        "bytes": 2048,
+        "sha256": "fa88b15cb152ac36b5b9b5a56a0bced2c93d8b14d4e9c5ce53004635f374dd8f"
+      },
+      "00BNKBIOS3.SPR": {
+        "bytes": 6144,
+        "sha256": "6c918928a306a2d6fb5db457bb2415d88a4b5721af612fed50ad55212aa66caf"
+      },
+      "00LIB.COM": {
+        "bytes": 7168,
+        "sha256": "fe9222f8e247e927a327c2aaf6391ca67b08d4df86a6302d2d39b52eb63cc7e6"
+      },
+      "00LINK.COM": {
+        "bytes": 15744,
+        "sha256": "c124cbc5e3d4f1adb42853fad2b11974631e99ca452c478a28ea34c1cbf522db"
+      },
+      "00MAC.COM": {
+        "bytes": 11776,
+        "sha256": "301f17b530ff10e2193ada770440358881e386a1c34cc8038d0891c096795c11"
+      },
+      "00RMAC.COM": {
+        "bytes": 13568,
+        "sha256": "761c84ca0850fdb5463bb040f775ee2517b20fa1064b9705f9544c7b7354e825"
+      },
+      "00SID.COM": {
+        "bytes": 7936,
+        "sha256": "44bfb56e42964e6f21b9d9fba101ab586e83fdaa8036c7f0794443bfacfdb17b"
+      },
+      "00COLD.COM": {
+        "bytes": 6272,
+        "sha256": "427b701521b6d7e1dccc276d4c9529c9eb14e0088636983670598ab059d38faf"
+      },
+      "00COPYSYS.COM": {
+        "bytes": 2560,
+        "sha256": "49b4b3507d5c9a9669dd339066086d5d1dca5c95d8a6dda465544c1d54ec6fa4"
+      },
+      "00GENCPM.DAT": {
+        "bytes": 2432,
+        "sha256": "a2fbdc4434abe403e0c4a120986780a05beba70591783dc7bcb200d297070a8c"
+      },
+      "00DEVICE.COM": {
+        "bytes": 7424,
+        "sha256": "220e510424c23f7f2af1376dd86f16afe43768a77bfe0eb6125c7bfa493bc96b"
+      },
+      "00DIR.COM": {
+        "bytes": 14592,
+        "sha256": "19adf2b74fc5864919d2a8355bf95f0392a45c8e605f4a4ee0d9af38fec7e49a"
+      },
+      "00ED.COM": {
+        "bytes": 9344,
+        "sha256": "7cce25fd0f396df473155a136bddd859ded77545ee9ed227a1a8eb3e4b31b525"
+      },
+      "00ERASE.COM": {
+        "bytes": 3712,
+        "sha256": "2719853461d1797d390d7d8de6cf8488fafe9f09d1b114a539c97e1e4a880b97"
+      },
+      "00FLOPSET.COM": {
+        "bytes": 1792,
+        "sha256": "21a6e0fe5bbaf5b2b6d61cf83842dc99fabd856710e06beca90317a1eb633887"
+      },
+      "00FORMAT.COM": {
+        "bytes": 3456,
+        "sha256": "6b8cf014921aa66c04057f919d606849d870df02340b31c54b78f29c2c4880dd"
+      },
+      "00GENCPM.COM": {
+        "bytes": 21504,
+        "sha256": "6133266690d838e5f865fe1a90bcd5a573f97fc7bd06b2e91ff2914f68eb67b4"
+      },
+      "00MCOPY.COM": {
+        "bytes": 4480,
+        "sha256": "26986d234f2bb2feba7d5fba81c9818b41fe6ce7e2bad994a7ce22822ff0a0de"
+      },
+      "00PIP.COM": {
+        "bytes": 8704,
+        "sha256": "acce36279b73ffd71b4b056ca3dbcdea39f2748d0f0b1445733b8e44298f767b"
+      },
+      "00RENAME.COM": {
+        "bytes": 2944,
+        "sha256": "872c4ce227d7d5cfef7029257236f827b21d128666a8366e213ec2b8fe5f63ac"
+      },
+      "00SAVE.COM": {
+        "bytes": 1792,
+        "sha256": "d9ae482b549470c274c9cf1104e1a4222af1025929063a52877e01aaf4af6a96"
+      },
+      "00SUBMIT.COM": {
+        "bytes": 5376,
+        "sha256": "2e09418547c7176625ce530a56200475eeab5254dad1d4209e4be3e107d9a32c"
+      },
+      "00SYSGEN.COM": {
+        "bytes": 640,
+        "sha256": "0396f009597651be6778016e5685d9a5a8fce09e1954286a6abeed360f57623e"
+      },
+      "00XREF.COM": {
+        "bytes": 15488,
+        "sha256": "75bb1b8cb9aa6474583b02befe6d31fb476c11109ee034a34f8eb737e13ced7a"
+      },
+      "00DIR.DOC": {
+        "bytes": 512,
+        "sha256": "09d55bfe063e1fde03e796f74b65908da9d96a9aeb52e2f4b64387e6378eabd3"
+      }
+    },
+    "boot": {
+      "complete": true,
+      "bytes": 9216,
+      "sha256": "f609bc094d36d2dc732443ca06eed4e5fd0144a3612221f59bb817c814eda779",
+      "exported_in_containers": [
+        "td0",
+        "imd",
+        "raw"
+      ]
+    },
+    "gui_file": "00CPM3.SYS",
+    "gui_sha256": "d7f37b27dbca655958e02ce8d8bb7e1e2b94774c36dbedfc6845edf11203ef9e",
+    "gui_bytes": 32000,
+    "source": "$COLLECTION/_UNVERIFIED/cpm30-1/cpm30-1.td0",
+    "candidate_evidence": {
+      "id": "near-be7b81d4bc84",
+      "manufacturer": "",
+      "model": "",
+      "family": "",
+      "evidence": "Verified TeleDisk sector mapping and readable directory \u00b7 consistency check passed",
+      "definition_sha256": "0fc5f6742633063c0a2627805be3769a98d6fd6db5d59c377f70e78856054337",
+      "evaluation": {
+        "layout": {
+          "kind": "physical_mapping",
+          "expected": {
+            "tracks": 80,
+            "sectors_per_track": 18,
+            "sector_size": 256,
+            "offset": 0
+          },
+          "observed": {
+            "tracks": 80
+          },
+          "mapping_source": "inferred",
+          "status": "passed"
+        },
+        "directory": {
+          "status": "passed",
+          "entries": 29
+        },
+        "evidence": "Verified TeleDisk sector mapping and readable directory \u00b7 consistency check passed",
+        "rank": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "consistency": {
+          "status": "clean",
+          "findings": 0
+        }
+      },
+      "raw_layout": null
+    },
+    "coverage": {
+      "unreliable_recorded_sectors": 0,
+      "all_file_directory_and_boot_sectors_healthy": true
+    },
+    "independent_checks": [
+      "Stock cpmtools 2.23 extraction with uppercase-only staging of directory names; original file payloads unchanged",
+      "Separate allocation/skew/final-byte reconstruction",
+      "Original-sector health coverage for directory, files and reserved bytes"
+    ],
+    "boot_execution_tested": false,
+    "stock_staging_normalized_name_bytes": 0,
+    "recorded_parameter_evidence": {
+      "id": "dpb-c874c58bd0ac",
+      "body": " seclen 256\n tracks 80\n sectrk 18\n blocksize 2048\n maxdir 128\n boottrk 2\n logicalextents 1\n os 2.2\n",
+      "offsets": [
+        3884,
+        13902
+      ],
+      "parameters": {
+        "logical_records_per_track": 36,
+        "block_size": 2048,
+        "directory_entries": 128,
+        "max_block": 174,
+        "extent_mask": 0,
+        "directory_allocation": 49152,
+        "checksum_entries": 16,
+        "reserved_tracks": 2
+      },
+      "grouping": 1,
+      "physical_tracks": 80,
+      "translation_evidence": []
+    },
+    "qualification_cause": "short_checksum_vector_in_recorded_dpb"
+  }
+]

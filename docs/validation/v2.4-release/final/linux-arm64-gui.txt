@@ -1,0 +1,43 @@
+********* Start testing of GuiCheck *********
+Config: Using QtTest library 6.12.0, Qt 6.12.0 (arm64-little_endian-lp64 shared (dynamic) release build; by GCC 14.2.0), debian 13
+PASS   : GuiCheck::initTestCase()
+PASS   : GuiCheck::diskFormatEditorReviewsComplementedInterpretation()
+PASS   : GuiCheck::diskFormatEditorRefreshesPickerAndPinsOpenImage()
+PASS   : GuiCheck::diskFormatEditorChecksMappingAndCancelsConversion()
+PASS   : GuiCheck::filesystemCombinedLayoutLinksFilesAndFindings()
+PASS   : GuiCheck::physicalComparisonPagesPreserveIndependentObservations()
+FAIL!  : GuiCheck::physicalComparisonReadsOriginalCaptureEvidence() Compared values are not the same
+   Actual   (pages->currentIndex()): 2
+   Expected (3)                    : 3
+   Loc: [/var/tmp/cpmwb-v24-release/source/prototype/tests/gui_check.cpp(538)]
+PASS   : GuiCheck::guidedInvestigationKeepsCandidatesAsHypotheses()
+FAIL!  : GuiCheck::physicalDiskInspectorUsesActiveTab() 'viewSector->isEnabled()' returned FALSE. ()
+   Loc: [/var/tmp/cpmwb-v24-release/source/prototype/tests/gui_check.cpp(1026)]
+FAIL!  : GuiCheck::filesystemStructureInspectorLinksWorkingImage() Compared values are not the same
+   Actual   (table->rowCount()): 0
+   Expected (2)                : 2
+   Loc: [/var/tmp/cpmwb-v24-release/source/prototype/tests/gui_check.cpp(1343)]
+PASS   : GuiCheck::allocationMapWholeDiskZoomAndMultipleExtents()
+PASS   : GuiCheck::allocationMapUnknownStatesAndFailedReload()
+PASS   : GuiCheck::allocationMapLargeDiskFitsAndResizes()
+PASS   : GuiCheck::workspaceFileDropTargetsTabForImport()
+PASS   : GuiCheck::externalDiskImageDropsOpenInsteadOfImporting()
+PASS   : GuiCheck::tabTransferWhileOpeningRebindsMenus()
+PASS   : GuiCheck::tabDetachLastTabKeepsEditorDraft()
+PASS   : GuiCheck::tabTransferPreservesUnsavedImageAndInspector()
+PASS   : GuiCheck::tabDragBetweenWindowsAndEscape()
+PASS   : GuiCheck::tabReorderAndForeignDragAreSafe()
+FAIL!  : GuiCheck::imageDiskSideBrowsesWithoutSaving() 'side.findChild<QDialog *>("imageDiskInspection")' returned FALSE. ()
+   Loc: [/var/tmp/cpmwb-v24-release/source/prototype/tests/gui_check.cpp(766)]
+PASS   : GuiCheck::multipleReadableSidesOpenFilesAutomatically(MILST-1)
+PASS   : GuiCheck::multipleReadableSidesOpenFilesAutomatically(MICROLNK)
+PASS   : GuiCheck::saveWorkflow()
+PASS   : GuiCheck::wordStarParser()
+PASS   : GuiCheck::wordStarViewer()
+PASS   : GuiCheck::fileViewer()
+PASS   : GuiCheck::wordStarPagesPreview()
+PASS   : GuiCheck::wordStarPageSettings()
+PASS   : GuiCheck::wordStarPagesCancel()
+PASS   : GuiCheck::cleanupTestCase()
+Totals: 27 passed, 4 failed, 0 skipped, 0 blacklisted, 82341ms
+********* Finished testing of GuiCheck *********

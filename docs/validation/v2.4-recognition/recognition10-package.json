@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-05",
+  "version": "2.4.0-recognition-10",
+  "source_commit": "a964282727ca396b1424b3cf7583ee7d63bac78d",
+  "application": "/tmp/CPMWorkbench24Recognition10Preview.app",
+  "binary_sha256": "4a20a805262f394bf8ac88e3a33d8b5b58746f53560ff5249d3195f0e306da6a",
+  "codesign_verified": true,
+  "diagnostics_complete": true,
+  "packaged_gui_checks": {
+    "brother": {
+      "passed": true,
+      "log_sha256": "a99201f05d053c5904ea7f0354915b4d14a5609c94932ee32396ec5ce5706706"
+    },
+    "heath": {
+      "passed": true,
+      "log_sha256": "75071dfd08580691d11fb256a733b47821d0aa07f3311d19fbc31b4468f4f1fb"
+    }
+  },
+  "recognition_fixture": "Bundled catalogue unchanged; known-file-signatures.json included",
+  "launched": true
+}

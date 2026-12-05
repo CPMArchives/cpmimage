@@ -67,7 +67,7 @@ private:
     std::function<QList<ImageComparison::Source>()> repairReferences;
     void begin(QJsonObject request);
     void requestBrokerResult(QJsonObject request, std::function<void(QJsonObject, QString)> reply);
-    bool showDiskFormatEditor(const QString &selectedFormat = {}, const QString &draft = {}, bool modeless = false, const QString &sourceOverride = {});
+    bool showDiskFormatEditor(const QString &selectedFormat = {}, const QString &draft = {}, bool modeless = false, const QString &sourceOverride = {}, const QJsonObject &rawHypothesis = {});
     void registerWorkbenchDialog(QDialog *dialog);
     bool workspaceManaged = false;
     std::function<bool()> canCloseWorkbench;

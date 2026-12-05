@@ -23,14 +23,21 @@ def digest(data):
 
 
 def native(helper, operation, source, destination):
-    result = subprocess.run([str(helper), operation, str(source), str(destination)],
-                            capture_output=True, timeout=120)
+    # LibDsk's mkstemp fallback uses /tmp even on some Windows builds.
+    # Keep decompression scratch files inside this conversion's private folder.
+    source, destination = Path(source).resolve(), Path(destination).resolve()
+    from td0_legacy import source_view
+    with source_view(source,destination.parent) as staged:
+        result = subprocess.run([str(Path(helper).resolve()), operation, str(staged), str(destination)],
+                                cwd=destination.parent, env=dict(os.environ, TMPDIR='.'),
+                                capture_output=True, timeout=120)
     try:
         reply = json.loads(result.stdout)
     except (ValueError, UnicodeError):
         raise ValueError('The native reader did not return a valid result.')
     if result.returncode or not reply.get('ok'):
         raise ValueError(reply.get('message', 'Native image conversion failed.'))
+    return reply
 
 
 def validate(source, output):
@@ -123,7 +130,7 @@ def convert(helper, source, destination, report):
         directory = Path(directory)
         snapshot, inventory, image = directory/'source.td0', directory/'inventory', directory/'converted.imd'
         snapshot.write_bytes(original)
-        native(helper, 'teledisk-inspect', snapshot, inventory)
+        inspection_metadata = native(helper, 'teledisk-inspect', snapshot, inventory)
         observation = decode_inventory(inventory.read_bytes())
         for row, _ in observation['records']:
             if row['archive_checksum'] == 'Mismatch' or any('Archive track-header checksum mismatch' in reason for reason in row['reasons']):
@@ -135,7 +142,15 @@ def convert(helper, source, destination, report):
             raise ValueError('Converted IMD exceeds the output limit.')
         converted, corrected = preserve_missing_payloads(observation, image.read_bytes())
         image.write_bytes(converted)
-        warnings = validate(observation, decode_imd(converted))
+        decoded = decode_imd(converted)
+        warnings = validate(observation, decoded)
+        if inspection_metadata.get('archive_terminator_missing'):
+            warnings.append('Legacy TD0 1.4 ends after a complete track without its final marker. All recorded sectors were retained; whole-disk completeness requires a matching layout.')
+        rate = original[5] & 0x7f
+        if rate > 2 or any(t['mode'] % 3 != (2, 1, 0)[rate] for t in decoded['tracks']):
+            raise ValueError('Conversion changed the recorded TD0 data rate.')
+        if original[5] & 0x80 and any(t['mode'] >= 3 for t in decoded['tracks']):
+            raise ValueError('Conversion changed the recorded global FM mode.')
         lines = ['TD02IMD — Workbench converter (LibDsk backend)',
                  "Independent implementation; not Dave Dunfield's TD02IMD.",
                  'Source: ' + str(source), 'Source SHA-256: ' + digest(original),
@@ -146,7 +161,7 @@ def convert(helper, source, destination, report):
                  (sum(bool(row['flags'] & 2) for row, _ in observation['records']),
                   sum(bool(row['flags'] & 0x40) for row, _ in observation['records']),
                   sum(not payload for _, payload in observation['records'])),
-                 'Verified: sector addresses, sizes, available payload bytes, missing data, CRC-error and deleted-data states.',
+                 'Verified: recorded data rate; sector addresses, sizes, available payload bytes, missing data, CRC-error and deleted-data states.',
                  'Conversion does not repair recorded errors or establish a complete filesystem.']
         for track in observation['summary']:
             lines.append('Track %d/%d: %d sectors; %d affected.' %
@@ -158,6 +173,10 @@ def convert(helper, source, destination, report):
                               '; '.join(row['reasons']), row['archive_checksum']))
         if any(row['flags'] & (1 | 0x30 | 0x40 | 0x80) for row, _ in observation['records']):
             warnings.append('IMD cannot retain every TD0-specific flag (including missing-ID and skipped-data distinctions). Those findings remain in this report; retain the original TD0.')
+        if decoded['comment']:
+            comment = decoded['comment'].decode('utf-8', errors='replace')
+            comment = ''.join(c if c.isprintable() or c in '\r\n\t' else '\ufffd' for c in comment)
+            lines += ['Recorded comment:'] + comment.splitlines()
         if corrected:
             warnings.append('%d skipped-sector filler representation(s) replaced with IMD missing-data markers, based on the TD0 inventory.' % corrected)
         lines += ['Warning: ' + warning for warning in warnings]

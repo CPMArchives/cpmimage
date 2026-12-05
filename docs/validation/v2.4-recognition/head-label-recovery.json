@@ -1,0 +1,960 @@
+[
+  {
+    "name": "molec-s9",
+    "format": "22disk-sie2",
+    "files": 14,
+    "effective_definition": "diskdef 22disk-sie2\n# Workbench observation 2026-12-05: Molecular Series 9 (Maslin molec-s9).\n# All 14 files and reserved boot bytes verified from TD0/IMD/RAW; eight file\n# hashes also match independently verified CP/M utilities in the collection.\n# Read-only: five missing sectors and four trailing unaddressed scan records\n# remain documented in VERIFICATION.json; originals have not been repaired.\n# LibDsk observed capture: 40 cylinders, 2 heads, 9 sectors/track, 512 bytes/sector.\n# Recorded head labels: 0xf0 and 0xf2; MFM 250 kbps. Physical sides and original\n# labels are preserved; alternating-side logical view uses ascending sector IDs.\n# Machines additionally observed: Molecular Series 9.\n# -----------------\n# --------\n# 22disk-sie2 | Siemens PG-675 DSDD 48 tpi 5.25\" - 512 x 9\n# Index 370; source offset 0x12174; source ID SIE2\n# Physical: 40 cylinders; 2 sides; 9 sectors/track; 512 bytes/sector; MFM,LOW; ORDER SIDES\n# DPB: BSH=4 BLM=15 EXM=1 DSM=170 DRM=63 AL0=128 AL1=0\n# Boot: boottrk=4; 22Disk physical formatting interleave SKEW=unspecified\n# SIDE1: {\"head\": 0, \"sectors\": [1, 2, 3, 4, 5, 6, 7, 8, 9]}\n# SIDE2: {\"head\": 1, \"sectors\": [1, 2, 3, 4, 5, 6, 7, 8, 9]}\n# LibDsk: geometry-only matches: ibm360; not a filesystem or driver validation\n# os 2.2 is a compatibility assumption; catalogue does not encode a definitive OS version.\n# Formatting LABEL=SIE2; external label file not available\n# Machines: Siemens PG-675 DSDD 48 tpi 5.25\"\n# Sources: 22Disk 1.44 (converted catalogue)\n# Verification: Not yet tested against historical images.\n# --------\n\n  seclen 512\n  tracks 80\n  sectrk 9\n  blocksize 2048\n  maxdir 64\n  dirblks 1\n  boottrk 4\n  skewtab 0,1,2,3,4,5,6,7,8\n  logicalextents 2\n  os 2.2\nend\n",
+    "effective_geometry": {
+      "v": 1,
+      "ok": true,
+      "sector_size": 512,
+      "tracks": 80,
+      "sectors_per_track": 9,
+      "offset": 0,
+      "block_size": 2048,
+      "directory_entries": 64,
+      "directory_blocks": 1,
+      "boot_sectors": 36,
+      "extent_factor": 2,
+      "skew": 1,
+      "os_flags": 1,
+      "libdsk_format": "",
+      "cpm_plus": false,
+      "skew_table": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ]
+    },
+    "sources": [
+      {
+        "container": "td0",
+        "sha256": "a47103372a08d57cc1c1185ad24d4011e796dbadfdf5f07371282eded1c049e6",
+        "source_unchanged": true,
+        "read_only_view": {
+          "kind": "intact_file_recovery",
+          "missing_sectors": [
+            [
+              28,
+              1,
+              2
+            ],
+            [
+              28,
+              1,
+              3
+            ],
+            [
+              28,
+              1,
+              6
+            ],
+            [
+              28,
+              1,
+              7
+            ],
+            [
+              28,
+              1,
+              8
+            ]
+          ],
+          "identical_duplicates": [],
+          "excluded_tracks": [
+            {
+              "cylinder": 40,
+              "head": 0,
+              "records": 1,
+              "reason": "Unaddressed terminal scan samples; original records retained"
+            },
+            {
+              "cylinder": 40,
+              "head": 1,
+              "records": 1,
+              "reason": "Unaddressed terminal scan samples; original records retained"
+            },
+            {
+              "cylinder": 41,
+              "head": 0,
+              "records": 1,
+              "reason": "Unaddressed terminal scan samples; original records retained"
+            },
+            {
+              "cylinder": 41,
+              "head": 1,
+              "records": 1,
+              "reason": "Unaddressed terminal scan samples; original records retained"
+            }
+          ],
+          "excluded_records": [],
+          "blocked_files": [],
+          "files": 14,
+          "boot_complete": true,
+          "boot_missing_sectors": [],
+          "boot_bytes": 18432,
+          "sector_ids": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9
+          ],
+          "read_only": true,
+          "order": "alternating",
+          "physical_heads": 2,
+          "head_labels": {
+            "0": 240,
+            "1": 242
+          },
+          "address_convention": "Physical heads retain their stable recorded head labels and sector-ID ranges.",
+          "sector_ids_by_head": {
+            "0": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9
+            ],
+            "1": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9
+            ]
+          },
+          "missing_physical_tracks": []
+        }
+      },
+      {
+        "container": "imd",
+        "sha256": "70398828ae2e33c249d2ef526a59e32a92a5f5debb170cbc45e20f4953873b33",
+        "source_unchanged": true,
+        "read_only_view": {
+          "kind": "intact_file_recovery",
+          "missing_sectors": [
+            [
+              28,
+              1,
+              2
+            ],
+            [
+              28,
+              1,
+              3
+            ],
+            [
+              28,
+              1,
+              6
+            ],
+            [
+              28,
+              1,
+              7
+            ],
+            [
+              28,
+              1,
+              8
+            ]
+          ],
+          "identical_duplicates": [],
+          "excluded_tracks": [
+            {
+              "cylinder": 40,
+              "head": 0,
+              "records": 1,
+              "reason": "Unaddressed terminal scan samples; original records retained"
+            },
+            {
+              "cylinder": 40,
+              "head": 1,
+              "records": 1,
+              "reason": "Unaddressed terminal scan samples; original records retained"
+            },
+            {
+              "cylinder": 41,
+              "head": 0,
+              "records": 1,
+              "reason": "Unaddressed terminal scan samples; original records retained"
+            },
+            {
+              "cylinder": 41,
+              "head": 1,
+              "records": 1,
+              "reason": "Unaddressed terminal scan samples; original records retained"
+            }
+          ],
+          "excluded_records": [],
+          "blocked_files": [],
+          "files": 14,
+          "boot_complete": true,
+          "boot_missing_sectors": [],
+          "boot_bytes": 18432,
+          "sector_ids": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9
+          ],
+          "read_only": true,
+          "order": "alternating",
+          "physical_heads": 2,
+          "head_labels": {
+            "0": 240,
+            "1": 242
+          },
+          "address_convention": "Physical heads retain their stable recorded head labels and sector-ID ranges.",
+          "sector_ids_by_head": {
+            "0": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9
+            ],
+            "1": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9
+            ]
+          },
+          "missing_physical_tracks": [],
+          "linked_capture": {
+            "path": "$COLLECTION/_UNVERIFIED/molec-s9/molec-s9.td0",
+            "container": "td0",
+            "sha256": "a47103372a08d57cc1c1185ad24d4011e796dbadfdf5f07371282eded1c049e6",
+            "imd_sha256": "70398828ae2e33c249d2ef526a59e32a92a5f5debb170cbc45e20f4953873b33"
+          }
+        }
+      },
+      {
+        "container": "raw",
+        "sha256": "be94787234c14af95f13dd69306e0c64f6bfeaa874c53c1068861cef7ca590b4",
+        "source_unchanged": true,
+        "read_only_view": {
+          "kind": "intact_file_recovery",
+          "missing_sectors": [
+            [
+              28,
+              1,
+              2
+            ],
+            [
+              28,
+              1,
+              3
+            ],
+            [
+              28,
+              1,
+              6
+            ],
+            [
+              28,
+              1,
+              7
+            ],
+            [
+              28,
+              1,
+              8
+            ]
+          ],
+          "identical_duplicates": [],
+          "excluded_tracks": [
+            {
+              "cylinder": 40,
+              "head": 0,
+              "records": 1,
+              "reason": "Unaddressed terminal scan samples; original records retained"
+            },
+            {
+              "cylinder": 40,
+              "head": 1,
+              "records": 1,
+              "reason": "Unaddressed terminal scan samples; original records retained"
+            },
+            {
+              "cylinder": 41,
+              "head": 0,
+              "records": 1,
+              "reason": "Unaddressed terminal scan samples; original records retained"
+            },
+            {
+              "cylinder": 41,
+              "head": 1,
+              "records": 1,
+              "reason": "Unaddressed terminal scan samples; original records retained"
+            }
+          ],
+          "excluded_records": [],
+          "blocked_files": [],
+          "files": 14,
+          "boot_complete": true,
+          "boot_missing_sectors": [],
+          "boot_bytes": 18432,
+          "sector_ids": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9
+          ],
+          "read_only": true,
+          "order": "alternating",
+          "physical_heads": 2,
+          "head_labels": {
+            "0": 240,
+            "1": 242
+          },
+          "address_convention": "Physical heads retain their stable recorded head labels and sector-ID ranges.",
+          "sector_ids_by_head": {
+            "0": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9
+            ],
+            "1": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9
+            ]
+          },
+          "missing_physical_tracks": [],
+          "linked_capture": {
+            "path": "$COLLECTION/_UNVERIFIED/molec-s9/molec-s9.td0",
+            "container": "td0",
+            "sha256": "a47103372a08d57cc1c1185ad24d4011e796dbadfdf5f07371282eded1c049e6",
+            "raw_sha256": "be94787234c14af95f13dd69306e0c64f6bfeaa874c53c1068861cef7ca590b4"
+          }
+        }
+      }
+    ],
+    "file_hashes": {
+      "00MOVCPM.COM": {
+        "bytes": 9728,
+        "sha256": "2869115737feb7a800e558db8c723cfc2b5c3faab958815d8255aef25bb95d92"
+      },
+      "00SYSGEN5.COM": {
+        "bytes": 8704,
+        "sha256": "334e5f2020807438ede96401fb56c39a3561673745cf0ae31d4c1a9457aed419"
+      },
+      "00ASM.COM": {
+        "bytes": 8192,
+        "sha256": "ef403388a04f18d735984fe497f9fa5dbb48f114b52dab323e33e82073133c2c"
+      },
+      "00DDT.COM": {
+        "bytes": 4864,
+        "sha256": "d79890f0a637aee317a255bdac6b27215b1ad4452a1b6da822828bcba5a49ecf"
+      },
+      "00DUMP.ASM": {
+        "bytes": 4224,
+        "sha256": "0ed417f983049ddc351823ed33bed6477d523331254960db21778fe035bb8495"
+      },
+      "00DUMP.COM": {
+        "bytes": 512,
+        "sha256": "9a99911c0fe0aaec22fdec61b1b2b03dd012ea12d20cc17f21c6f6d9c5399fe3"
+      },
+      "00ED.COM": {
+        "bytes": 6656,
+        "sha256": "0397b96b6d48ba92a0b41cdf974bf8ad31e4d49783f1ff7eed9e701b6a8870db"
+      },
+      "00LOAD.COM": {
+        "bytes": 1792,
+        "sha256": "c885d061a5dcb3830ab1c29a13e34d3c0560cc3faf569bc55b195c0330a9cbd6"
+      },
+      "00PIP.COM": {
+        "bytes": 7424,
+        "sha256": "7f9e12a92e2bcfd814b5b680a2f7d5c2a2c50c9a5ef94a6891dcaa3527f08ec2"
+      },
+      "00POSTBOOT.COM": {
+        "bytes": 6144,
+        "sha256": "86d74aa158dc3e3e1434a632b02b0689a30e5d913e019dc614792bb2a596b6b8"
+      },
+      "00STAT.COM": {
+        "bytes": 5248,
+        "sha256": "614d0b1d66466177e5b2bf585251d53d1e24eda34ada136b4ae178ab5944dc73"
+      },
+      "00SUBMIT.COM": {
+        "bytes": 1280,
+        "sha256": "4c3fec22ebca595b03c279eb21b19aa4b2dab139741ed29172ca6fa4c43e7066"
+      },
+      "00SYSGEN.COM": {
+        "bytes": 1024,
+        "sha256": "fc6de35d75d2a0da412caa3dcf211facb06659785d8e7a767e7b9e10edffd7df"
+      },
+      "00XSUB.COM": {
+        "bytes": 768,
+        "sha256": "817a16b595ea6de8df0dd5e808f89a49e85dea546673283d759d01e960598bed"
+      }
+    },
+    "boot": {
+      "complete": true,
+      "bytes": 18432,
+      "sha256": "75563ab9b8d9c66cdb2a286eb92c40f1a0b538505dfa2d1b41d24db35bc6706f",
+      "exported_in_containers": [
+        "td0",
+        "imd",
+        "raw"
+      ]
+    },
+    "gui_file": "00MOVCPM.COM",
+    "gui_sha256": "2869115737feb7a800e558db8c723cfc2b5c3faab958815d8255aef25bb95d92",
+    "gui_bytes": 9728,
+    "source": "$COLLECTION/_UNVERIFIED/molec-s9/molec-s9.td0",
+    "candidate_evidence": {
+      "id": "22disk-sie2",
+      "manufacturer": "",
+      "model": "",
+      "family": "",
+      "evidence": "Read-only recovery: 14 intact files; 0 files withheld. Boot tracks fully recorded. Missing/conflicting sectors remain unavailable; original capture unchanged. This is not a complete disk image. \u00b7 consistency check passed",
+      "definition_sha256": "0cbf86e45fb033ae1136c65fb0932c96b23b1cd3ba152df74c1dbd4418526335",
+      "evaluation": {
+        "layout": {
+          "kind": "read_only_filesystem_view",
+          "status": "passed",
+          "missing_bytes": 0,
+          "source_view": {
+            "kind": "intact_file_recovery",
+            "missing_sectors": [
+              [
+                28,
+                1,
+                2
+              ],
+              [
+                28,
+                1,
+                3
+              ],
+              [
+                28,
+                1,
+                6
+              ],
+              [
+                28,
+                1,
+                7
+              ],
+              [
+                28,
+                1,
+                8
+              ]
+            ],
+            "identical_duplicates": [],
+            "excluded_tracks": [
+              {
+                "cylinder": 40,
+                "head": 0,
+                "records": 1,
+                "reason": "Unaddressed terminal scan samples; original records retained"
+              },
+              {
+                "cylinder": 40,
+                "head": 1,
+                "records": 1,
+                "reason": "Unaddressed terminal scan samples; original records retained"
+              },
+              {
+                "cylinder": 41,
+                "head": 0,
+                "records": 1,
+                "reason": "Unaddressed terminal scan samples; original records retained"
+              },
+              {
+                "cylinder": 41,
+                "head": 1,
+                "records": 1,
+                "reason": "Unaddressed terminal scan samples; original records retained"
+              }
+            ],
+            "excluded_records": [],
+            "blocked_files": [],
+            "files": 14,
+            "boot_complete": true,
+            "boot_missing_sectors": [],
+            "boot_bytes": 18432,
+            "sector_ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9
+            ],
+            "read_only": true,
+            "order": "alternating",
+            "physical_heads": 2,
+            "head_labels": {
+              "0": 240,
+              "1": 242
+            },
+            "address_convention": "Physical heads retain their stable recorded head labels and sector-ID ranges.",
+            "sector_ids_by_head": {
+              "0": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9
+              ],
+              "1": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9
+              ]
+            },
+            "missing_physical_tracks": []
+          }
+        },
+        "directory": {
+          "status": "passed",
+          "entries": 14
+        },
+        "rank": [
+          0,
+          1,
+          5,
+          0,
+          0
+        ],
+        "consistency": {
+          "status": "clean",
+          "findings": 0
+        },
+        "effective_definition": "diskdef 22disk-sie2\n# -----------------\n# --------\n# 22disk-sie2 | Siemens PG-675 DSDD 48 tpi 5.25\" - 512 x 9\n# Index 370; source offset 0x12174; source ID SIE2\n# Physical: 40 cylinders; 2 sides; 9 sectors/track; 512 bytes/sector; MFM,LOW; ORDER SIDES\n# DPB: BSH=4 BLM=15 EXM=1 DSM=170 DRM=63 AL0=128 AL1=0\n# Boot: boottrk=4; 22Disk physical formatting interleave SKEW=unspecified\n# SIDE1: {\"head\": 0, \"sectors\": [1, 2, 3, 4, 5, 6, 7, 8, 9]}\n# SIDE2: {\"head\": 1, \"sectors\": [1, 2, 3, 4, 5, 6, 7, 8, 9]}\n# LibDsk: geometry-only matches: ibm360; not a filesystem or driver validation\n# os 2.2 is a compatibility assumption; catalogue does not encode a definitive OS version.\n# Formatting LABEL=SIE2; external label file not available\n# Machines: Siemens PG-675 DSDD 48 tpi 5.25\"\n# Sources: 22Disk 1.44 (converted catalogue)\n# Verification: Not yet tested against historical images.\n# --------\n\n  seclen 512\n  tracks 80\n  sectrk 9\n  blocksize 2048\n  maxdir 64\n  dirblks 1\n  boottrk 4\n  skewtab 0,1,2,3,4,5,6,7,8\n  logicalextents 2\n  os 2.2\nend\n",
+        "effective_geometry": {
+          "v": 1,
+          "ok": true,
+          "sector_size": 512,
+          "tracks": 80,
+          "sectors_per_track": 9,
+          "offset": 0,
+          "block_size": 2048,
+          "directory_entries": 64,
+          "directory_blocks": 1,
+          "boot_sectors": 36,
+          "extent_factor": 2,
+          "skew": 1,
+          "os_flags": 1,
+          "libdsk_format": "",
+          "cpm_plus": false,
+          "skew_table": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        },
+        "evidence": "Read-only recovery: 14 intact files; 0 files withheld. Boot tracks fully recorded. Missing/conflicting sectors remain unavailable; original capture unchanged. This is not a complete disk image. \u00b7 consistency check passed",
+        "recovery_exports": {
+          "00MOVCPM.COM": "2869115737feb7a800e558db8c723cfc2b5c3faab958815d8255aef25bb95d92",
+          "00SYSGEN5.COM": "334e5f2020807438ede96401fb56c39a3561673745cf0ae31d4c1a9457aed419",
+          "00ASM.COM": "ef403388a04f18d735984fe497f9fa5dbb48f114b52dab323e33e82073133c2c",
+          "00DDT.COM": "d79890f0a637aee317a255bdac6b27215b1ad4452a1b6da822828bcba5a49ecf",
+          "00DUMP.ASM": "0ed417f983049ddc351823ed33bed6477d523331254960db21778fe035bb8495",
+          "00DUMP.COM": "9a99911c0fe0aaec22fdec61b1b2b03dd012ea12d20cc17f21c6f6d9c5399fe3",
+          "00ED.COM": "0397b96b6d48ba92a0b41cdf974bf8ad31e4d49783f1ff7eed9e701b6a8870db",
+          "00LOAD.COM": "c885d061a5dcb3830ab1c29a13e34d3c0560cc3faf569bc55b195c0330a9cbd6",
+          "00PIP.COM": "7f9e12a92e2bcfd814b5b680a2f7d5c2a2c50c9a5ef94a6891dcaa3527f08ec2",
+          "00POSTBOOT.COM": "86d74aa158dc3e3e1434a632b02b0689a30e5d913e019dc614792bb2a596b6b8",
+          "00STAT.COM": "614d0b1d66466177e5b2bf585251d53d1e24eda34ada136b4ae178ab5944dc73",
+          "00SUBMIT.COM": "4c3fec22ebca595b03c279eb21b19aa4b2dab139741ed29172ca6fa4c43e7066",
+          "00SYSGEN.COM": "fc6de35d75d2a0da412caa3dcf211facb06659785d8e7a767e7b9e10edffd7df",
+          "00XSUB.COM": "817a16b595ea6de8df0dd5e808f89a49e85dea546673283d759d01e960598bed"
+        }
+      },
+      "raw_layout": null
+    },
+    "coverage": {
+      "unreliable_recorded_sectors": 0,
+      "all_file_directory_and_boot_sectors_healthy": true,
+      "sparse_capture": true,
+      "nominal_unrecorded_bytes": 2560,
+      "editable_complete_image": false
+    },
+    "independent_checks": [
+      "Stock cpmtools 2.23 extraction with uppercase-only staging of directory names; original file payloads unchanged",
+      "Separate allocation/skew/final-byte reconstruction",
+      "Original-sector health coverage for directory, files and reserved bytes"
+    ],
+    "boot_execution_tested": false,
+    "stock_staging_normalized_name_bytes": 0,
+    "reference_matches": {
+      "00ASM.COM": [
+        "televideo-802/tpc-1",
+        "televideo-802/ts-803",
+        "televideo-802/802-cpm",
+        "compupro-ssdd-256/sol20-2",
+        "magic-cpm224/magic-s",
+        "sanyo-mbc1200/smbc1200",
+        "xerox820ii-ssdd/5sys-ii",
+        "alspa-acidos/61kcpm3b",
+        "bw14/bondwl02",
+        "heassdd8/icm-sdd",
+        "wavemate-bullet-ssdd/wmbcpm22",
+        "impactech-pt20/imp-pt20",
+        "multitech-mic540/mic504_1",
+        "amp2/beev10",
+        "ibm-3740/psy48k20",
+        "ibm-3740/60kcpm22",
+        "ibm-3740/x4acpm22",
+        "ibm-3740/a8-2cpm2",
+        "ibm-3740/dltadcpm",
+        "ibm-3740/tarblcpm",
+        "sanyo-mbc1000/smbc1100",
+        "sanyo-mbc1000/smbc1000",
+        "ibm-8ds/seeqcpm",
+        "zorba-dsdd/zrbacpm2",
+        "dec_pro/decrbw96",
+        "dec_pro/decrbw86",
+        "dec_pro/drcpm86",
+        "alpha/fp1000fl",
+        "alpha/8801-ar",
+        "alpha/fp1000hd",
+        "alpha/8800cpm",
+        "morsddd/md2prgmr"
+      ],
+      "00DDT.COM": [
+        "televideo-802/tpc-1",
+        "televideo-802/802-cpm",
+        "magic-cpm224/magic-s",
+        "sanyo-mbc1200/smbc1200",
+        "xerox820ii-ssdd/5sys-ii",
+        "alspa-acidos/61kcpm3b",
+        "bw14/bondwl02",
+        "ncr-dmv-cpm80/dm5-cpm",
+        "heassdd8/icm-sdd",
+        "wavemate-bullet-ssdd/wmbcpm22",
+        "kpii/kii-ssdd",
+        "kpii/kpii-old",
+        "kpii/kprossdd",
+        "impactech-pt20/imp-pt20",
+        "multitech-mic540/mic504_1",
+        "amp2/beev10",
+        "ibm-3740/a8-2cpmf",
+        "ibm-3740/60kcpm22",
+        "ibm-3740/x4acpm22",
+        "ibm-3740/a8-2cpm2",
+        "ibm-3740/tarblcpm",
+        "sanyo-mbc1000/smbc1100",
+        "sanyo-mbc1000/smbc1000",
+        "ibm-8ds/seeqcpm",
+        "zorba-dsdd/zrbacpm2",
+        "dec_pro/decrbw96",
+        "dec_pro/decrbw86",
+        "dec_pro/drcpm86",
+        "alpha/fp1000fl",
+        "alpha/8801-ar",
+        "alpha/fp1000hd",
+        "alpha/8800cpm",
+        "kpiv/k483fdsd",
+        "kpiv/kaypro1",
+        "kpiv/copwrcpm",
+        "kpiv/k4836768",
+        "kpiv/k10urlod",
+        "kpiv/k10u-rld",
+        "kpiv/k10frlod",
+        "kpiv/k10hload",
+        "morsddd/md2prgmr"
+      ],
+      "00DUMP.ASM": [
+        "televideo-802/ts-803",
+        "televideo-802/802-cpm",
+        "magic-cpm224/magic-s",
+        "heassdd8/icm-sdd",
+        "kpii/kii-ssdd",
+        "kpii/kpii-old",
+        "ibm-3740/ccs-cpm",
+        "ibm-3740/a8-2cpmf",
+        "ibm-3740/psy48k20",
+        "ibm-3740/dltadcpm",
+        "ibm-3740/tarblcpm",
+        "ibm-8ds/seeqcpm",
+        "alpha/fp1000fl",
+        "alpha/8801-ar",
+        "alpha/fp1000hd",
+        "alpha/8800cpm",
+        "kpiv/k483fdsd",
+        "kpiv/copwrcpm",
+        "kpiv/k4836768",
+        "kpiv/k10urlod",
+        "kpiv/k10u-rld",
+        "kpiv/k10hload",
+        "morsddd/md2prgmr"
+      ],
+      "00ED.COM": [
+        "televideo-802/tpc-1",
+        "televideo-802/ts-803",
+        "televideo-802/802-cpm",
+        "magic-cpm224/magic-s",
+        "sanyo-mbc1200/smbc1200",
+        "xerox820ii-ssdd/5sys-ii",
+        "alspa-acidos/61kcpm3b",
+        "ncr-dmv-cpm80/dm5-cpm",
+        "heassdd8/icm-sdd",
+        "wavemate-bullet-ssdd/wmbcpm22",
+        "kpii/kii-ssdd",
+        "kpii/kpii-old",
+        "kpii/kprossdd",
+        "impactech-pt20/imp-pt20",
+        "multitech-mic540/mic504_1",
+        "amp2/beev10",
+        "ibm-3740/a8-2cpmf",
+        "ibm-3740/psy48k20",
+        "ibm-3740/60kcpm22",
+        "ibm-3740/x4acpm22",
+        "ibm-3740/a8-2cpm2",
+        "ibm-3740/dltadcpm",
+        "ibm-3740/tarblcpm",
+        "sanyo-mbc1000/smbc1100",
+        "sanyo-mbc1000/smbc1000",
+        "ibm-8ds/seeqcpm",
+        "zorba-dsdd/zrbacpm2",
+        "alpha/fp1000fl",
+        "alpha/8801-ar",
+        "alpha/fp1000hd",
+        "alpha/8800cpm",
+        "kpiv/k483fdsd",
+        "kpiv/copwrcpm",
+        "kpiv/k4836768",
+        "kpiv/k10urlod",
+        "kpiv/k10u-rld",
+        "kpiv/k10hload",
+        "morsddd/md2prgmr"
+      ],
+      "00LOAD.COM": [
+        "televideo-802/tpc-1",
+        "televideo-802/ts-803",
+        "televideo-802/802-cpm",
+        "magic-cpm224/magic-s",
+        "sanyo-mbc1200/smbc1200",
+        "xerox820ii-ssdd/5sys-ii",
+        "alspa-acidos/61kcpm3b",
+        "ncr-dmv-cpm80/dm5-cpm",
+        "heassdd8/icm-sdd",
+        "wavemate-bullet-ssdd/wmbcpm22",
+        "kpii/kii-ssdd",
+        "kpii/kpii-old",
+        "kpii/kprossdd",
+        "impactech-pt20/imp-pt20",
+        "multitech-mic540/mic504_1",
+        "amp2/beev10",
+        "amp2/beev13",
+        "ibm-3740/ccs-cpm",
+        "ibm-3740/a8-2cpm1",
+        "ibm-3740/a8-2cpmf",
+        "ibm-3740/psy48k20",
+        "ibm-3740/60kcpm22",
+        "ibm-3740/x4acpm22",
+        "ibm-3740/a8-2cpm2",
+        "ibm-3740/dltadcpm",
+        "ibm-3740/psy48k14",
+        "ibm-3740/tarblcpm",
+        "sanyo-mbc1000/smbc1100",
+        "sanyo-mbc1000/smbc1000",
+        "ibm-8ds/seeqcpm",
+        "zorba-dsdd/zrbacpm2",
+        "dec_pro/decrbw96",
+        "dec_pro/decrbw86",
+        "dec_pro/drcpm86",
+        "alpha/fp1000fl",
+        "alpha/8801-ar",
+        "alpha/fp1000hd",
+        "alpha/8800cpm",
+        "kpiv/k483fdsd",
+        "kpiv/kaypro1",
+        "kpiv/copwrcpm",
+        "kpiv/k4836768",
+        "kpiv/k10urlod",
+        "kpiv/k10u-rld",
+        "kpiv/k10hload",
+        "morsddd/md2prgmr"
+      ],
+      "00PIP.COM": [
+        "televideo-802/802-cpm",
+        "compupro-ssdd-256/sol20-2",
+        "compupro-ssdd-256/sol20-3",
+        "magic-cpm224/magic-b",
+        "sanyo-mbc1200/smbc1200",
+        "xerox820ii-ssdd/5sys-ii",
+        "alspa-acidos/61kcpm3b",
+        "HP25/100-ws",
+        "HP25/100-visi",
+        "HP25/100-sys",
+        "bw14/bondwl02",
+        "heassdd8/icm-sdd",
+        "heassdd8/zobx-ssd",
+        "wavemate-bullet-ssdd/wmbcpm22",
+        "impactech-pt20/imp-pt20",
+        "amp2/beev10",
+        "amp2/beev13",
+        "ibm-3740/60kcpm22",
+        "ibm-3740/x4acpm22",
+        "ibm-3740/a8-2cpm2",
+        "ibm-3740/tarblcpm",
+        "sanyo-mbc1000/smbc1100",
+        "ibm-8ds/seeqcpm",
+        "alpha/fp1000fl",
+        "alpha/8801-ar",
+        "alpha/fp1000hd",
+        "alpha/8800cpm",
+        "morsddd/momd216",
+        "morsddd/momd2r21",
+        "morsddd/momd2r1x",
+        "morsddd/momd2r13"
+      ],
+      "00STAT.COM": [
+        "televideo-802/tpc-1",
+        "televideo-802/ts-803",
+        "televideo-802/802-cpm",
+        "magic-cpm224/magic-s",
+        "xerox820ii-ssdd/5sys-ii",
+        "alspa-acidos/61kcpm3b",
+        "HP25/100-ws",
+        "HP25/100-visi",
+        "HP25/100-sys",
+        "bw14/bondwl02",
+        "ncr-dmv-cpm80/dm5-cpm",
+        "heassdd8/icm-sdd",
+        "wavemate-bullet-ssdd/wmbcpm22",
+        "kpii/kii-ssdd",
+        "kpii/kpii-old",
+        "kpii/kprossdd",
+        "amp2/beev10",
+        "amp2/beev13",
+        "ibm-3740/ccs-cpm",
+        "ibm-3740/a8-2cpmf",
+        "ibm-3740/psy48k20",
+        "ibm-3740/60kcpm22",
+        "ibm-3740/x4acpm22",
+        "ibm-3740/a8-2cpm2",
+        "ibm-3740/dltadcpm",
+        "ibm-3740/tarblcpm",
+        "ibm-8ds/seeqcpm",
+        "zorba-dsdd/zrbacpm2",
+        "alpha/fp1000fl",
+        "alpha/8801-ar",
+        "alpha/fp1000hd",
+        "alpha/8800cpm",
+        "kpiv/k483fdsd",
+        "kpiv/kaypro1",
+        "kpiv/copwrcpm",
+        "kpiv/k4836768",
+        "kpiv/k10urlod",
+        "kpiv/k10u-rld",
+        "kpiv/k10frlod",
+        "kpiv/k10hload",
+        "morsddd/momd216",
+        "morsddd/momd2r21",
+        "morsddd/momd2r1x",
+        "morsddd/momd2r13"
+      ],
+      "00SUBMIT.COM": [
+        "televideo-802/tpc-1",
+        "televideo-802/ts-803",
+        "televideo-802/802-cpm",
+        "compupro-ssdd-256/sol20-3",
+        "magic-cpm224/magic-s",
+        "sanyo-mbc1200/smbc1200",
+        "alspa-acidos/61kcpm3b",
+        "HP25/100-ws",
+        "HP25/100-visi",
+        "HP25/100-sys",
+        "bw14/bondwl02",
+        "wavemate-bullet-ssdd/wmbcpm22",
+        "impactech-pt20/imp-pt20",
+        "multitech-mic540/mic504_1",
+        "amp2/beev10",
+        "ibm-3740/ccs-cpm",
+        "ibm-3740/psy48k20",
+        "ibm-3740/a8-2cpm2",
+        "ibm-3740/dltadcpm",
+        "ibm-3740/tarblcpm",
+        "sanyo-mbc1000/smbc1100",
+        "sanyo-mbc1000/smbc1000",
+        "ibm-8ds/seeqcpm",
+        "alpha/fp1000fl",
+        "alpha/8801-ar",
+        "alpha/fp1000hd",
+        "alpha/8800cpm",
+        "morsddd/momd216",
+        "morsddd/momd2r21",
+        "morsddd/momd2r1x",
+        "morsddd/momd2r13"
+      ]
+    }
+  }
+]

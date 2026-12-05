@@ -1,0 +1,4 @@
+TD 1.5 5.25-96 LD MFM S-step, 1 sides ADV 17/01/1995 22:09:13
+CP/M-2.2 system disk for Lobo Max 80
+SSQD 256 byte sector, 1-17, 2:1
+80 tracks, 1360 sectors converted.

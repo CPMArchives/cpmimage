@@ -1,0 +1,63 @@
+{
+  "revision": "781e8eb535c4",
+  "date": "2026-12-04",
+  "scope": "Backend Ampro IMD mapping and preservation with qualified 2.3.0 native runtimes",
+  "source_files": 54,
+  "targets": [
+    {
+      "target": "macos-arm64",
+      "status": "PASS",
+      "tests": 37,
+      "passed": 34,
+      "skipped": 3,
+      "fixture_skipped": false,
+      "source_hashes_match": true,
+      "helper_sha256": "1ed73db7b0aa57b14f0bebc08909dffb90dea25ff940f7b0d7d91f720d1de8eb",
+      "independent_cli": "IMD + IMDU RAW + cpmtools"
+    },
+    {
+      "target": "linux-arm64",
+      "status": "PASS",
+      "tests": 37,
+      "passed": 34,
+      "skipped": 3,
+      "fixture_skipped": false,
+      "source_hashes_match": true,
+      "helper_sha256": "5510cb9b376ca8e11ec927f0a840b698f33edc7ec7642e77be7174c6116e5265",
+      "independent_cli": "IMD + IMDU RAW + cpmtools"
+    },
+    {
+      "target": "linux-x86-64",
+      "status": "PASS",
+      "tests": 37,
+      "passed": 34,
+      "skipped": 3,
+      "fixture_skipped": false,
+      "source_hashes_match": true,
+      "helper_sha256": "0f1bf7c9d9cbb84407029b09614e4186d6e32bfe233e9351989cc1f30e3fab3a",
+      "independent_cli": "IMD + IMDU RAW + cpmtools"
+    },
+    {
+      "target": "windows-arm64",
+      "status": "PASS",
+      "tests": 37,
+      "passed": 34,
+      "skipped": 3,
+      "fixture_skipped": false,
+      "source_hashes_match": true,
+      "helper_sha256": "ed0df4e0b3e1aa92f45075e90e052f01a5dc04df8d0caaccc3e2a759c083820d",
+      "independent_cli": "IMDU RAW + cpmtools (no standalone LibDsk)"
+    },
+    {
+      "target": "windows-x86-64",
+      "status": "PASS",
+      "tests": 37,
+      "passed": 34,
+      "skipped": 3,
+      "fixture_skipped": false,
+      "source_hashes_match": true,
+      "helper_sha256": "3d8342490daef961fbe4e0bdef9e3eae689b819069853a6d493fb584c2116c74",
+      "independent_cli": "IMDU RAW + cpmtools (no standalone LibDsk)"
+    }
+  ]
+}

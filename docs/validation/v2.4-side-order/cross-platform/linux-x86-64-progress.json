@@ -1,0 +1,18 @@
+[
+  {
+    "test": "container_mapping_check.py",
+    "returncode": 0
+  },
+  {
+    "test": "side_order_check.py",
+    "returncode": 0
+  },
+  {
+    "test": "ampro_spanning_check.py",
+    "returncode": 0
+  },
+  {
+    "test": "bondwell_side_order_check.py",
+    "returncode": 0
+  }
+]

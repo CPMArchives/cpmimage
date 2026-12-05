@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "workspace.h"
+#include "physical_disk_inspector.h"
+#include "disk_format_editor.h"
 #include <QCheckBox>
+#include <QGroupBox>
 #include "filesystem_check.h"
 #include "filesystem_inspector.h"
 #include "allocation_map.h"
@@ -54,6 +57,79 @@ static QFileDialog *fileDialog() {
 class GuiCheck : public QObject {
     Q_OBJECT
 private slots:
+    void diskFormatEditorShowsUnspecifiedLayout() {
+        DiskFormatEditor editor([](QJsonObject, DiskFormatEditor::Reply reply) { reply({}, {}); }, {}, {}, {}, nullptr);
+        auto *preview = editor.findChild<QPlainTextEdit *>("diskFormatGeneratedLayout");
+        QVERIFY(preview);
+        const auto text = preview->toPlainText();
+        QVERIFY(text.contains("preset: unspecified"));
+        QVERIFY(text.contains("logical_tracks:"));
+        QVERIFY(text.contains("sector_bytes:"));
+        QVERIFY(text.contains("Physical geometry: not yet resolved"));
+        QVERIFY(!editor.hasUnsavedWork());
+    }
+    void diskFormatEditorReviewsComplementedInterpretation() {
+        const auto record=QJsonDocument::fromJson(R"JSON({"schema_version":3,"record_id":"12345678-1234-4234-8234-123456789012","identifier":"complemented-test","definition":{"seclen":512,"tracks":4,"sectrk":4,"blocksize":1024,"maxdir":32,"dirblks":null,"os":"2.2","boot":{"unit":"sectors","count":4},"skew":{"mode":"default"},"logicalextents":null,"offset":{"unit":"bytes","value":0},"libdsk_format":null},"layout":{"track_order":[[0,0],[0,1],[1,0],[1,1]],"default":{"mode":5,"size":512,"sectors":[1,3,2,4]},"tracks":{"0/1":{"mode":4}},"complement_data":true}})JSON").object();
+        QJsonObject sent;
+        DiskFormatEditor editor([&](QJsonObject message,DiskFormatEditor::Reply reply){
+            if(message["op"]=="definition_import")reply({{"record",record},{"diagnostics",QJsonArray{}}},{});
+            else {if(message["op"]=="definition_validate")sent=message["record"].toObject();reply({},{});}
+        },{},{},{},nullptr);
+        editor.importText(QString::fromUtf8(QJsonDocument(record).toJson()));editor.show();
+        auto *flag=editor.findChild<QCheckBox *>("diskFormatComplementData");auto *layout=editor.findChild<QPlainTextEdit *>("diskFormatGeneratedLayout");
+        QVERIFY(flag && flag->isChecked() && flag->isEnabled());QVERIFY(layout->toPlainText().contains("complement_data"));
+        flag->setChecked(false);editor.findChild<QPushButton *>("diskFormatValidate")->click();
+        QCOMPARE(sent["schema_version"].toInt(),2);QVERIFY(!sent["layout"].toObject().contains("complement_data"));QVERIFY(sent["layout"].toObject()["tracks"].toObject().contains("0/1"));
+        flag->setChecked(true);editor.findChild<QPushButton *>("diskFormatValidate")->click();
+        QCOMPARE(sent["schema_version"].toInt(),3);QVERIFY(sent["layout"].toObject()["complement_data"].toBool());
+        QCOMPARE(editor.findChild<QPushButton *>("diskFormatExport")->text(),QString("Export interpretation…"));
+    }
+    void diskFormatEditorProtectsUnsavedClose() {
+        DiskFormatEditor::Reply saveReply;
+        DiskFormatEditor editor([&](QJsonObject message, DiskFormatEditor::Reply reply) {
+            if (message["op"] == "definition_save") saveReply = reply;
+            else reply({}, {});
+        }, {}, {}, {}, nullptr);
+        editor.show();
+        auto *name = editor.findChild<QLineEdit *>("diskFormatIdentifier");
+        QVERIFY(name);
+        name->setText("unsaved-test");
+        QVERIFY(editor.hasUnsavedWork());
+        auto choose = [&](QMessageBox::StandardButton choice) {
+            QTimer::singleShot(0, &editor, [&, choice] {
+                auto *prompt = editor.findChild<QMessageBox *>("diskFormatUnsavedPrompt");
+                QVERIFY(prompt);
+                prompt->button(choice)->click();
+            });
+        };
+        choose(QMessageBox::Cancel);
+        editor.close();
+        QVERIFY(editor.isVisible());
+        QCOMPARE(name->text(), QString("unsaved-test"));
+        choose(QMessageBox::Cancel);
+        QTest::keyClick(&editor, Qt::Key_Escape);
+        QVERIFY(editor.isVisible());
+        choose(QMessageBox::Save);
+        editor.reject();
+        QVERIFY(saveReply);
+        QVERIFY(editor.isVisible());
+        editor.close(); // Pending save cannot discard the draft.
+        QVERIFY(editor.isVisible());
+        saveReply({}, "Save failed");
+        QVERIFY(editor.isVisible());
+        QVERIFY(editor.hasUnsavedWork());
+        choose(QMessageBox::Save);
+        editor.reject();
+        saveReply({}, {});
+        QVERIFY(!editor.isVisible());
+        QVERIFY(!editor.hasUnsavedWork());
+        QVERIFY(editor.savedDefinition());
+        editor.show();
+        name->setText("another-draft");
+        choose(QMessageBox::Discard);
+        editor.close();
+        QVERIFY(!editor.isVisible());
+    }
     void previewLabelStaysOutOfImageTabs() {
         QTemporaryDir temp;
         RuntimePaths paths;
@@ -153,6 +229,12 @@ private slots:
             QVERIFY(editor->findChild<QLabel *>("diskFormatDerived")->text().contains("256256 bytes"));
             identifier->setText("gui-editor-3740");
             editor->findChild<QLineEdit *>("diskFormatDisplayName")->setText("GUI editor test format");
+            auto *preview=editor->findChild<QPlainTextEdit *>("diskFormatGeneratedDiskdefs");QVERIFY(preview);QVERIFY(preview->toPlainText().contains("seclen 128"));
+            QVERIFY(editor->findChild<QLabel *>("diskFormatMatchesSummary"));
+            auto *matches=editor->findChild<QTableWidget *>("diskFormatMatches");QVERIFY(matches);bool exactMatch=false;
+            for(int i=0;i<matches->rowCount();++i)if(matches->item(i,0)->text()=="ibm-3740"){QVERIFY2(matches->item(i,1)->text()=="Exact settings",qPrintable(matches->item(i,2)->text()));exactMatch=true;}QVERIFY(exactMatch);
+            if(const auto capture=qEnvironmentVariable("CPMIMAGE_FORMAT_CAPTURE");!capture.isEmpty())QVERIFY(editor->grab().save(capture));
+            auto *group=editor->findChild<QGroupBox *>("diskFormatFilesystemGroup");QVERIFY(group);group->setChecked(false);QVERIFY(!preview->isVisible());QVERIFY(!identifier->isVisible());group->setChecked(true);QVERIFY(preview->isVisible());
             save->click();
             QTRY_VERIFY(records->findData("gui-editor-3740") >= 0);
             QTRY_VERIFY(save->isEnabled());
@@ -291,7 +373,7 @@ private slots:
                 QCOMPARE(editor->findChild<QSpinBox *>("diskFormat" + field)->value(), value);
             auto *compatibility = editor->findChild<QLabel *>("diskFormatCompatibility");
             editor->findChild<QPushButton *>("diskFormatCheck")->click();
-            QTRY_VERIFY(compatibility->text().contains("directory readable and empty"));
+            QTRY_VERIFY(compatibility->text().contains("Weak match: empty directory"));
             QVERIFY(compatibility->text().contains("4 tracks, 4 sectors per track, 512 bytes per sector"));
             editor->findChild<QSpinBox *>("diskFormatTracks")->setValue(5);
             QVERIFY(!compatibility->text().contains("directory readable"));
@@ -385,15 +467,17 @@ private slots:
         auto *action=window.findChild<QAction *>("physicalCompareAction");QVERIFY(action);action->trigger();
         auto *dialog=window.findChild<QDialog *>("physicalComparison");QVERIFY(dialog);
         dialog->findChild<QLineEdit *>("physicalLeft")->setText(a);dialog->findChild<QLineEdit *>("physicalRight")->setText(b);
-        dialog->findChild<QComboBox *>("physicalEvidenceFilter")->setCurrentIndex(1);
+        auto *pages=dialog->findChild<QTabBar *>("physicalComparisonPages");QVERIFY(pages);QCOMPARE(pages->count(),4);
+        pages->setCurrentIndex(1);
         dialog->findChild<QPushButton *>("physicalCompareRun")->click();auto *rows=dialog->findChild<QTableWidget *>("physicalComparisonRows");
-        QTRY_COMPARE_WITH_TIMEOUT(rows->rowCount(),4,15000);QCOMPARE(rows->item(3,3)->text(),QString("Different evidence"));rows->selectRow(3);
+        QTRY_COMPARE_WITH_TIMEOUT(rows->rowCount(),4,15000);QCOMPARE(rows->item(3,5)->text(),QString("Different evidence"));rows->selectRow(3);
         QVERIFY(dialog->findChild<QLineEdit *>("physicalLeft")->isHidden());
         QCOMPARE(dialog->findChild<QLabel *>("physicalCaptureAFilename")->text(),QString("left.IMD"));
         QVERIFY(dialog->findChild<QLabel *>("physicalCaptureAFilename")->font().bold());
         QVERIFY(!dialog->findChild<QLabel *>("physicalCaptureAHeading")->font().bold());
         QVERIFY(dialog->findChild<QPlainTextEdit *>("physicalComparisonDetails")->isHidden());
         QVERIFY(dialog->findChild<QLabel *>("physicalComparisonExplanation")->toolTip().contains("which copy is correct"));
+        pages->setCurrentIndex(2);
         auto *leftBytes=dialog->findChild<QPlainTextEdit *>("physicalLeftBytes");
         auto *rightBytes=dialog->findChild<QPlainTextEdit *>("physicalRightBytes");QVERIFY(leftBytes && rightBytes);
         QTRY_VERIFY_WITH_TIMEOUT(leftBytes->toPlainText().contains("42"),15000);
@@ -415,32 +499,125 @@ private slots:
         QVERIFY(dialog->findChildren<QDialog *>("physicalObservationInspector").isEmpty());
         QVERIFY(leftBytes->mapToGlobal(QPoint()).x()<rightBytes->mapToGlobal(QPoint()).x());
         dialog->resize(1100,700);
-        dialog->findChild<QPushButton *>("physicalCompareDisks")->click();
+        pages->setCurrentIndex(3);
+        pages->setCurrentIndex(2); // Inventories can finish loading while their page is hidden.
         QTRY_COMPARE_WITH_TIMEOUT(dialog->findChildren<QDialog *>("physicalDiskInspector").size(),2,15000);
         auto *leftFull=dialog->findChild<QWidget *>("physicalLeftPane")->findChild<QDialog *>("physicalDiskInspector");
         auto *rightFull=dialog->findChild<QWidget *>("physicalRightPane")->findChild<QDialog *>("physicalDiskInspector");QVERIFY(leftFull && rightFull);
         QVERIFY(!leftFull->isWindow());QVERIFY(!rightFull->isWindow());
         for(auto *full:{leftFull,rightFull}){
             QVERIFY(full->findChild<QWidget *>("physicalDiskMetadata")->isHidden());
-            QVERIFY(full->findChild<QTableWidget *>("physicalDiskSectors")->height()>=150);
+            QVERIFY(full->findChild<QTableWidget *>("physicalDiskSectors")->height()>=75);
         }
         for(auto *full:{leftFull,rightFull}){
             QTRY_COMPARE_WITH_TIMEOUT(full->findChild<QTableWidget *>("physicalDiskSectors")->rowCount(),1,15000);
             QCOMPARE(full->findChild<QComboBox *>("physicalDiskTrack")->currentIndex(),1);
             QCOMPARE(full->findChild<QTableWidget *>("physicalDiskSectors")->selectionModel()->selectedRows().size(),1);
         }
+        pages->setCurrentIndex(3);
         QVERIFY(leftFull->findChild<QLabel *>("physicalDiskSource")->text().contains("left.IMD"));
         QVERIFY(rightFull->findChild<QLabel *>("physicalDiskSource")->text().contains("right.IMD"));
         if(!qEnvironmentVariable("CPMWB_COMPARISON_CAPTURE").isEmpty())QVERIFY(dialog->grab().save(qEnvironmentVariable("CPMWB_COMPARISON_CAPTURE")+"-disk.png"));
         leftFull->findChild<QPushButton *>("viewSectorHex")->click();
         QTRY_VERIFY_WITH_TIMEOUT(dialog->findChild<QWidget *>("physicalLeftPane")->findChild<QPlainTextEdit *>(),15000);
         QTRY_VERIFY_WITH_TIMEOUT(dialog->findChild<QWidget *>("physicalLeftPane")->findChild<QPlainTextEdit *>()->toPlainText().contains("42"),15000);
-        dialog->findChild<QPushButton *>("physicalCompareBytes")->click();
-        rows->selectRow(1);
+        // Switching pages preserves the existing byte panes and browsed source inventory.
+        auto *metadata=leftFull->findChild<QCheckBox *>("physicalDiskMetadataToggle");metadata->setChecked(true);
+        pages->setCurrentIndex(2);
+        QCOMPARE(dialog->findChild<QPlainTextEdit *>("physicalLeftBytes"),leftBytes);
+        QCOMPARE(leftBytes->toPlainText(),originalBytes);
+        pages->setCurrentIndex(3);
+        QCOMPARE(dialog->findChild<QWidget *>("physicalLeftPane")->findChild<QDialog *>("physicalDiskInspector"),leftFull);
+        QVERIFY(metadata->isChecked());metadata->setChecked(false);
+        pages->setCurrentIndex(2);dialog->raise();dialog->activateWindow();leftBytes->setFocus();
+        QTRY_VERIFY(dialog->isActiveWindow());
+#ifdef Q_OS_MACOS
+        const auto pageModifier=Qt::MetaModifier;
+#else
+        const auto pageModifier=Qt::ControlModifier;
+#endif
+        QTest::keyClick(leftBytes,Qt::Key_Right,pageModifier);QTRY_COMPARE(pages->currentIndex(),3);
+        QTest::keyClick(dialog,Qt::Key_Left,pageModifier);QTRY_COMPARE(pages->currentIndex(),2);
+        pages->setCurrentIndex(0);QTRY_COMPARE_WITH_TIMEOUT(rows->rowCount(),1,15000);
+        QCOMPARE(rows->item(0,5)->text(),QString("Different evidence"));QVERIFY(rows->isColumnHidden(3));
+        if(!qEnvironmentVariable("CPMWB_COMPARISON_CAPTURE").isEmpty())QVERIFY(dialog->grab().save(qEnvironmentVariable("CPMWB_COMPARISON_CAPTURE")+"-differences.png"));
+        pages->setCurrentIndex(1);QTRY_COMPARE_WITH_TIMEOUT(rows->rowCount(),4,15000);
+        QVERIFY(!rows->isColumnHidden(3));QCOMPARE(rows->currentRow(),3);
+        if(!qEnvironmentVariable("CPMWB_COMPARISON_CAPTURE").isEmpty())QVERIFY(dialog->grab().save(qEnvironmentVariable("CPMWB_COMPARISON_CAPTURE")+"-evidence.png"));
+        rows->selectRow(1);pages->setCurrentIndex(2);
         QTRY_VERIFY_WITH_TIMEOUT(dialog->findChild<QPlainTextEdit *>("physicalRightBytes")->toPlainText().contains("41"),15000);
         QCOMPARE(dialog->findChild<QPlainTextEdit *>("physicalLeftBytes")->extraSelections().size(),0);
+        // Table arrow navigation changes the row without changing pages.
+        pages->setCurrentIndex(1);rows->setFocus();QTest::keyClick(rows,Qt::Key_Down);
+        QCOMPARE(pages->currentIndex(),1);
+        pages->setCurrentIndex(3);dialog->findChild<QPushButton *>("physicalNextPage")->click();QTRY_COMPARE(pages->currentIndex(),0);
+        QTRY_VERIFY(pages->isEnabled());dialog->findChild<QPushButton *>("physicalPreviousPage")->click();QTRY_COMPARE(pages->currentIndex(),3);
         QFile unchanged(a);QVERIFY(unchanged.open(QIODevice::ReadOnly));QCOMPARE(unchanged.readAll(),left);QCOMPARE(window.entryCount(),1);
         QFile unchangedRight(b);QVERIFY(unchangedRight.open(QIODevice::ReadOnly));QCOMPARE(unchangedRight.readAll(),right);QVERIFY(!window.windowTitle().endsWith('*'));
+    }
+
+    void physicalComparisonPagesPreserveIndependentObservations() {
+        QTemporaryDir temp;const auto root=qEnvironmentVariable("CPMIMAGE_ROOT");
+        Window window(root,qEnvironmentVariable("CPMIMAGE_PYTHON","python3"),qEnvironmentVariable("CPMIMAGE_HELPER"),30000,2000,{},temp.filePath("settings.ini"));window.show();
+        // Two duplicate observations with large payloads: selecting one must never pair the other side implicitly.
+        QByteArray bytes("IMD 1.18: page-state fixture\x1a");bytes+=QByteArray::fromHex("0500000205010102410242");
+        const auto a=temp.filePath("A.IMD"),b=temp.filePath("B.IMD");
+        for(const auto &name:{a,b}){QFile file(name);QVERIFY(file.open(QIODevice::WriteOnly));file.write(bytes);}
+        window.findChild<QAction *>("physicalCompareAction")->trigger();
+        auto *dialog=window.findChild<QDialog *>("physicalComparison");QVERIFY(dialog);
+        dialog->findChild<QLineEdit *>("physicalLeft")->setText(a);dialog->findChild<QLineEdit *>("physicalRight")->setText(b);
+        auto *pages=dialog->findChild<QTabBar *>("physicalComparisonPages");
+        dialog->findChild<QPushButton *>("physicalCompareRun")->click();
+        auto *rows=dialog->findChild<QTableWidget *>("physicalComparisonRows");QTRY_COMPARE_WITH_TIMEOUT(rows->rowCount(),1,15000);
+        pages->setCurrentIndex(2);
+        auto *aPicker=dialog->findChild<QComboBox *>("physicalLeftObservation");auto *bPicker=dialog->findChild<QComboBox *>("physicalRightObservation");
+        QCOMPARE(aPicker->count(),2);QCOMPARE(bPicker->count(),2);
+        auto *aBytes=dialog->findChild<QPlainTextEdit *>("physicalLeftBytes");auto *bBytes=dialog->findChild<QPlainTextEdit *>("physicalRightBytes");
+        QTRY_VERIFY_WITH_TIMEOUT(aBytes->toPlainText().contains("41 41"),15000);QTRY_VERIFY_WITH_TIMEOUT(bBytes->toPlainText().contains("41 41"),15000);
+        aPicker->setCurrentIndex(1);QTRY_VERIFY_WITH_TIMEOUT(aBytes->toPlainText().contains("42 42"),15000);
+        QCOMPARE(bPicker->currentIndex(),0);QVERIFY(bBytes->toPlainText().contains("41 41"));
+        QCOMPARE(aBytes->extraSelections().size(),4096);QCOMPARE(bBytes->extraSelections().size(),4096);
+        auto *fit=dialog->findChild<QCheckBox *>("physicalFitBytes");fit->setChecked(false);
+        QTRY_VERIFY(aBytes->verticalScrollBar()->maximum()>20);
+        aBytes->verticalScrollBar()->setValue(10);QTRY_COMPARE(bBytes->verticalScrollBar()->value(),10);
+        auto *link=dialog->findChild<QCheckBox *>("physicalLinkScrolling");link->setChecked(false);
+        bBytes->verticalScrollBar()->setValue(0);aBytes->verticalScrollBar()->setValue(15);QCOMPARE(bBytes->verticalScrollBar()->value(),0);
+        pages->setCurrentIndex(0);pages->setCurrentIndex(2);
+        QCOMPARE(dialog->findChild<QPlainTextEdit *>("physicalLeftBytes"),aBytes);
+        QCOMPARE(aPicker->currentIndex(),1);QVERIFY(!fit->isChecked());QVERIFY(!link->isChecked());
+        QCOMPARE(aBytes->verticalScrollBar()->value(),15);QCOMPARE(bBytes->verticalScrollBar()->value(),0);
+        // A new source invalidates both cached pages and does not retain stale bytes or export state.
+        QPointer<QPlainTextEdit> oldBytes=aBytes;
+        dialog->findChild<QLineEdit *>("physicalRight")->setText(a);
+        QVERIFY(oldBytes.isNull());QCOMPARE(rows->rowCount(),0);QVERIFY(!dialog->findChild<QPushButton *>("physicalCompareBytes")->isEnabled());
+        for(const auto &name:{a,b}){QFile file(name);QVERIFY(file.open(QIODevice::ReadOnly));QCOMPARE(file.readAll(),bytes);}
+    }
+
+    void milestoneInvestigationExplainsReadOnlyHead() {
+        const auto directory = qEnvironmentVariable("CPMWB_MILESTONE_DIR");
+        if (directory.isEmpty()) QSKIP("External Milestone fixture not configured");
+        QTemporaryDir temporary;
+        Window window(qEnvironmentVariable("CPMIMAGE_ROOT"), qEnvironmentVariable("CPMIMAGE_PYTHON", "python3"),
+                      qEnvironmentVariable("CPMIMAGE_HELPER"), 30000, 2000, {}, temporary.filePath("settings.ini"));
+        window.show();
+        window.inspectImage(directory + "/MILST-1.IMD");
+        QTRY_COMPARE_WITH_TIMEOUT(window.entryCount(), 2, 20000);
+        QVERIFY(window.windowTitle().contains("read-only"));
+        window.findChild<QAction *>("investigateFormatAction")->trigger();
+        auto *dialog = window.findChild<QDialog *>("formatInvestigation");
+        QVERIFY(dialog);
+        dialog->findChild<QPushButton *>("investigateRun")->click();
+        auto *rows = dialog->findChild<QTableWidget *>("investigationRows");
+        QTRY_VERIFY_WITH_TIMEOUT(rows->rowCount() > 0, 30000);
+        int found = -1;
+        for (int row = 0; row < rows->rowCount(); ++row)
+            if (rows->item(row, 0)->text() == "osb1sssd") found = row;
+        QVERIFY(found >= 0);
+        rows->selectRow(found);
+        const auto text = dialog->findChild<QLabel *>("investigationExplanation")->text();
+        QVERIFY(text.contains("Read-only filesystem view of recorded side 0"));
+        QVERIFY(text.contains("Other recorded sides: 1"));
+        dialog->reject();
     }
 
     void guidedInvestigationKeepsCandidatesAsHypotheses() {
@@ -457,7 +634,16 @@ private slots:
         for(auto it=known.begin();it!=known.end();++it)dialog->findChild<QLineEdit *>("known-"+it.key())->setText(QString::number(it.value()));
         dialog->findChild<QPushButton *>("investigateRun")->click();auto *rows=dialog->findChild<QTableWidget *>("investigationRows");QTRY_VERIFY_WITH_TIMEOUT(rows->rowCount()>0,15000);
         QVERIFY(rows->item(0,2)->text().contains("No filesystem inconsistencies"));QVERIFY(dialog->findChild<QLabel *>("investigationExplanation")->text().contains("not proof"));QVERIFY(dialog->findChild<QPushButton *>("reviewInvestigationHypothesis")->isEnabled());
+        auto *create=dialog->findChild<QPushButton *>("createCustomInvestigationFormat");QVERIFY(create&&create->isEnabled());
+        if(const auto capture=qEnvironmentVariable("CPMIMAGE_INVESTIGATION_CAPTURE");!capture.isEmpty())QVERIFY(dialog->grab().save(capture));
         QCOMPARE(window.entryCount(),1);QVERIFY(!QFileInfo::exists(temp.filePath("ibm3740-independent.FDF")));
+        const int resultCount=rows->rowCount();create->click();
+        QPointer<QDialog> custom=window.findChild<QDialog *>("diskFormatEditor");QVERIFY(custom);QCOMPARE(custom->windowTitle(),QString("Format Editor"));
+        QTRY_VERIFY(custom->findChild<QComboBox *>("diskFormatRecords")->count()>1);
+        QCOMPARE(custom->findChild<QLineEdit *>("diskFormatIdentifier")->text(),QString());
+        QVERIFY(custom->findChild<QPlainTextEdit *>("diskFormatGeneratedDiskdefs"));
+        QVERIFY(!custom->findChild<QPushButton *>("diskFormatSave")->isEnabled());custom->reject();QTRY_VERIFY(!custom);
+        QVERIFY(dialog->isVisible());QCOMPARE(rows->rowCount(),resultCount);
         dialog->findChild<QLineEdit *>("known-tracks")->setText("40");QCOMPARE(rows->rowCount(),0);
     }
 
@@ -578,32 +764,36 @@ private slots:
             for (auto *tool : action->menu()->actions())
                 if (tool->text().contains("Physical Disk Inspector")) tool->trigger();
         }
-        QTRY_VERIFY(side.findChild<QDialog *>("imageDiskInspection"));
-        auto *inspection=side.findChild<QDialog *>("imageDiskInspection");
-        QTRY_VERIFY(inspection->findChild<QTableWidget *>("imageDiskSectors")->isEnabled() &&
-                    !inspection->findChild<QPlainTextEdit *>("imageDiskHex")->toPlainText().isEmpty());
-        QVERIFY(inspection->findChild<QLabel *>("imageDiskOpeningHelp")->text().contains("two sides use different disk layouts"));
-        QCOMPARE(inspection->findChild<QComboBox *>("imageDiskTrack")->count(), 80);
+        QTRY_VERIFY(side.findChild<QDialog *>("physicalDiskInspector"));
+        auto *inspection=side.findChild<QDialog *>("physicalDiskInspector");
+        QTRY_VERIFY(inspection->findChild<QTableWidget *>("physicalDiskSectors")->rowCount()>0);
+        QVERIFY(inspection->findChild<QLabel *>("physicalDiskSource")->text().contains("INTGR.IMD"));
+        QCOMPARE(inspection->findChild<QComboBox *>("physicalDiskTrack")->count(), 80);
         inspection->reject();
         QTimer infoTimer;
-        bool informationChecked=false;
+        bool informationChecked=false;QString informationText;
         connect(&infoTimer, &QTimer::timeout, &workspace, [&] {
             auto *dialog=qobject_cast<QDialog *>(QApplication::activeModalWidget());
             if (!dialog) return;
             auto *text=dialog->findChild<QTextEdit *>("imageInformationText");
             if (!text) return;
             const auto content=text->toPlainText();
+            informationText=content;
             informationChecked=content.contains(path) && content.contains("complete image is read-only") &&
                 content.contains("Original image SHA-256: "+QString::fromLatin1(QCryptographicHash::hash(data,QCryptographicHash::Sha256).toHex())) &&
                 content.contains("File-browsing view SHA-256") && !content.contains("side.raw") && !content.contains("Edits affect");
             dialog->accept();
         });
+        QTRY_VERIFY(side.findChild<QAction *>("imageInformationAction")->isEnabled());
         infoTimer.start(10); side.findChild<QAction *>("imageInformationAction")->trigger(); infoTimer.stop();
-        QVERIFY(informationChecked);
+        QVERIFY2(informationChecked,qPrintable(informationText));
         if (!actual.isEmpty()) {
             const auto output=temp.filePath("INTGR.COM");
-            side.selectEntry(0); QSignalSpy completed(&side,&Window::completed); side.exportFile(output);
-            QVERIFY(completed.wait(15000)); QVERIFY(completed.takeFirst()[0].toBool());
+            side.selectEntry(0);
+            QTRY_VERIFY(side.findChild<QAction *>("imageInformationAction")->isEnabled());
+            QTRY_COMPARE(side.findChild<QTableWidget *>("fileList")->selectionModel()->selectedRows().size(),1);
+            QSignalSpy completed(&side,&Window::completed); side.exportFile(output);
+            QTRY_COMPARE_WITH_TIMEOUT(completed.size(),1,60000); QVERIFY(completed.takeFirst()[0].toBool());
             QFile file(output); QVERIFY(file.open(QIODevice::ReadOnly));
             QCOMPARE(QCryptographicHash::hash(file.readAll(),QCryptographicHash::Sha256).toHex(),
                 QByteArray("0523d26dc64aa443354111af301d3c7ccd7043d5c9d109e19c56cc47675faabc"));
@@ -732,8 +922,52 @@ private slots:
         QTRY_COMPARE(done.size(), 1);
         QVERIFY(done.first().first().toBool());
         QVERIFY(status->text().contains("Read-only TD0 inspection"));
+        auto *fullAction=window.findChild<QAction *>("physicalDiskInspectorAction");QVERIFY(fullAction&&fullAction->isEnabled());fullAction->trigger();
+        QTRY_VERIFY(window.findChild<QDialog *>("physicalDiskInspector"));auto *full=window.findChild<QDialog *>("physicalDiskInspector");
+        QTRY_VERIFY(full->findChild<QPlainTextEdit *>("physicalDiskBytes")->toPlainText().contains("58 58"));
+        QVERIFY(full->findChild<QLabel *>("physicalDiskByteStatus")->text().contains("CRC error"));full->reject();
         QVERIFY(source.open(QIODevice::ReadOnly));
         QCOMPARE(source.readAll(), archive);
+    }
+
+    void physicalMapAxisLabelsDoNotOverlapSelectedTrack() {
+        for(int count:{77,512}) {
+            QTableWidget model(count,1);
+            for(int row=0;row<count;++row){model.setVerticalHeaderItem(row,new QTableWidgetItem(QString("%1/0 [%2]").arg(row).arg(row+1)));model.setItem(row,0,new QTableWidgetItem);}
+            PhysicalInventoryMap map(&model,nullptr);map.resize(620,180);map.show();
+            for(int selected:{0,39,48,51,count-1}){
+                model.setCurrentCell(selected,0);const auto labels=map.axisLabels();bool found=false;
+                for(int i=0;i<labels.size();++i){found|=labels[i].first==selected;QVERIFY(labels[i].second.top()>=24);QVERIFY(labels[i].second.bottom()<=map.height());for(int j=i+1;j<labels.size();++j)QVERIFY(!labels[i].second.intersects(labels[j].second));}QVERIFY(found);
+            }
+            QSignalSpy clicked(&model,&QTableWidget::cellClicked);
+            const qreal rowHeight=(map.height()-24.0-map.fontMetrics().height())/count;
+            QMouseEvent click(QEvent::MouseButtonPress,QPointF(150,24+(count-.5)*rowHeight),QPointF(150,24+(count-.5)*rowHeight),Qt::LeftButton,Qt::LeftButton,Qt::NoModifier);QApplication::sendEvent(&map,&click);
+            QVERIFY(!clicked.isEmpty());QCOMPARE(clicked.last()[0].toInt(),count-1);
+        }
+    }
+
+    void inspectorWindowsCloseIndependentlyWithUnsavedFormatDraft() {
+        QTemporaryDir temp;const auto root=qEnvironmentVariable("CPMIMAGE_ROOT");
+        Workspace workspace({root,qEnvironmentVariable("CPMIMAGE_PYTHON","python3"),qEnvironmentVariable("CPMIMAGE_HELPER"),{}},temp.filePath("workspace.ini"));workspace.show();auto &page=workspace.addSession();
+        QSignalSpy done(&page,&Window::completed);page.openImage(root+"/fixtures/ibm3740-independent.raw","ibm-3740","raw");QTRY_VERIFY_WITH_TIMEOUT(!done.isEmpty(),15000);QVERIFY(done.first()[0].toBool());
+        page.findChild<QAction *>("diskFormatEditorAction")->trigger();
+        QPointer<DiskFormatEditor> editor=dynamic_cast<DiskFormatEditor *>(page.findChild<QDialog *>("diskFormatEditor"));QVERIFY(editor);
+        QTRY_VERIFY(editor->findChild<QComboBox *>("diskFormatRecords")->count()>1);
+        auto *name=editor->findChild<QLineEdit *>("diskFormatIdentifier");name->setText("retained-unsaved-draft");QVERIFY(editor->hasUnsavedWork());
+        page.findChild<QAction *>("filesystemStructureInspectorAction")->trigger();
+        QPointer<QDialog> filesystem=page.findChild<QDialog *>("filesystemStructureInspector");QVERIFY(filesystem);QTRY_COMPARE(filesystem->findChild<AllocationMap *>("filesystemAllocationMap")->count(),243);
+        page.findChild<QAction *>("physicalDiskInspectorAction")->trigger();
+        QPointer<QDialog> physical=page.findChild<QDialog *>("physicalDiskInspector");QTRY_VERIFY(physical=page.findChild<QDialog *>("physicalDiskInspector"));
+        QTRY_VERIFY(!physical->findChild<QPlainTextEdit *>("physicalDiskBytes")->toPlainText().isEmpty());
+        QCOMPARE(filesystem->windowModality(),Qt::NonModal);QCOMPARE(physical->windowModality(),Qt::NonModal);QCOMPARE(editor->windowModality(),Qt::NonModal);
+        QVERIFY(!QApplication::activeModalWidget());QVERIFY(!QGuiApplication::modalWindow());
+        auto *close=filesystem->findChild<QDialogButtonBox *>()->button(QDialogButtonBox::Close);QVERIFY(close&&close->isEnabled());QTest::mouseClick(close,Qt::LeftButton);QTRY_VERIFY(!filesystem);
+        QCOMPARE(name->text(),QString("retained-unsaved-draft"));QVERIFY(editor->hasUnsavedWork());
+        QVERIFY(physical->close());QTRY_VERIFY(!physical);QVERIFY(editor&&editor->hasUnsavedWork());
+        page.findChild<QAction *>("filesystemStructureInspectorAction")->trigger();filesystem=page.findChild<QDialog *>("filesystemStructureInspector");QVERIFY(filesystem);QVERIFY(filesystem->close());QTRY_VERIFY(!filesystem);
+        bool warned=false;QTimer::singleShot(0,&workspace,[&]{auto *warning=qobject_cast<QMessageBox *>(QApplication::activeModalWidget());QVERIFY(warning);warned=true;warning->reject();});
+        QVERIFY(!workspace.close());QVERIFY(warned);QVERIFY(editor&&editor->hasUnsavedWork());
+        name->clear();editor->reject();QTRY_VERIFY(!editor);
     }
 
     void physicalDiskInspectorUsesActiveTab() {
@@ -788,13 +1022,15 @@ private slots:
         QCOMPARE(sectors->item(0, 1)->text(), QString("1"));
         QCOMPARE(sectors->item(9, 1)->text(), QString("10"));
         QCOMPARE(sectors->item(9, 2)->text(), QString("512"));
-        QCOMPARE(sectors->item(9, 4)->text(), QString("Unavailable"));
+        QCOMPARE(sectors->item(9, 4)->text(), QString("Recording status not reported"));
         track->setCurrentIndex(39);
+        QTRY_VERIFY(track->isEnabled());
         QVERIFY(track->currentText().contains("Cylinder 39, head 0"));
         QTRY_COMPARE(sectors->rowCount(), 10);
         sectors->selectRow(0);
         auto *viewSector = dialog->findChild<QPushButton *>("viewSectorHex");
-        QVERIFY(viewSector && viewSector->isEnabled());
+        QVERIFY(viewSector);QTRY_VERIFY(viewSector->isEnabled());
+        QTRY_VERIFY(!dialog->findChild<QPlainTextEdit *>("physicalDiskBytes")->toPlainText().isEmpty());
         viewSector->click();
         auto *hexDialog = dialog->findChild<QDialog *>("diskHexViewer");
         QVERIFY(hexDialog);
@@ -803,7 +1039,24 @@ private slots:
         QTRY_VERIFY(!hex->toPlainText().isEmpty());
         QVERIFY(hexDialog->windowTitle().contains("Cylinder 39"));
         QCOMPARE(hex->toPlainText().split('\n').size(), 32);
+        auto *inlineBytes=dialog->findChild<QPlainTextEdit *>("physicalDiskBytes");QVERIFY(inlineBytes);QVERIFY(inlineBytes->isReadOnly());QVERIFY(inlineBytes->toPlainText().contains('|'));
+        auto cursor=inlineBytes->textCursor();cursor.setPosition(10);inlineBytes->setTextCursor(cursor);QCOMPARE(inlineBytes->extraSelections().size(),2);
+        const auto fittedSize=inlineBytes->font().pointSizeF();
+        dialog->findChild<QPushButton *>("physicalDiskZoomIn")->click();
+        QVERIFY(inlineBytes->font().pointSizeF()>fittedSize);
+        dialog->findChild<QPushButton *>("physicalDiskZoomOut")->click();
+        dialog->findChild<QPushButton *>("physicalDiskZoomFit")->click();
+        QTRY_VERIFY(qAbs(inlineBytes->font().pointSizeF()-fittedSize)<0.2);
+        QCOMPARE(inlineBytes->verticalScrollBarPolicy(),Qt::ScrollBarAlwaysOn);
+        QTRY_VERIFY(inlineBytes->verticalScrollBar()->maximum()>0);
+        inlineBytes->verticalScrollBar()->setValue(inlineBytes->verticalScrollBar()->maximum());
+        QVERIFY(inlineBytes->cursorForPosition(QPoint(1,1)).blockNumber()>0);
+        inlineBytes->verticalScrollBar()->setValue(0);
+        if(const auto capture=qEnvironmentVariable("CPMIMAGE_PHYSICAL_CAPTURE");!capture.isEmpty())QVERIFY(dialog->grab().save(capture));
         hexDialog->reject();
+        auto *mapCanvas=dialog->findChild<QWidget *>("physicalDiskMapCanvas");QVERIFY(mapCanvas);QTest::keyClick(mapCanvas,Qt::Key_Right);
+        QTRY_VERIFY(dialog->findChild<QLabel *>("physicalDiskByteStatus")->text().contains("sector ID 2"));
+        QTRY_VERIFY(!inlineBytes->toPlainText().isEmpty());
         QVERIFY(!first.windowTitle().endsWith(" *"));
         dialog->reject();
         QTRY_VERIFY(!first.findChild<QDialog *>("physicalDiskInspector"));
@@ -813,10 +1066,10 @@ private slots:
         QVERIFY(filesystem);
         auto *allocation = filesystem->findChild<QTableWidget *>("filesystemStructureRows");
         QTRY_VERIFY(allocation->rowCount() > 0);
-        QTRY_VERIFY(filesystem->findChild<QPushButton *>("filesystemBlocks")->isEnabled());
-        filesystem->findChild<QPushButton *>("filesystemBlocks")->click();
-        QTRY_COMPARE(allocation->horizontalHeaderItem(0)->text(), QString("Block"));
-        allocation->selectRow(2);
+        auto *allocationMap=filesystem->findChild<AllocationMap *>("filesystemAllocationMap");
+        QTRY_VERIFY(allocationMap->count()>2);
+        QTest::mouseClick(allocationMap->viewport(),Qt::LeftButton,Qt::NoModifier,allocationMap->blockRect(2).center().toPoint());
+        QCOMPARE(allocationMap->selectedBlock(),2);
         auto *physical = filesystem->findChild<QPushButton *>("filesystemGoToPhysicalSectors");
         QVERIFY(physical && physical->isVisible());
         physical->click();
@@ -879,8 +1132,9 @@ private slots:
         QVERIFY(map->description(1).contains("Unallocated"));
         QVERIFY(map->description(2).contains("Unknown"));
         QTest::keyClick(map, Qt::Key_End);
-        QCOMPARE(table->currentRow(), 2);
         QCOMPARE(map->selectedBlock(), 2);
+        auto *inspect=inspector->findChild<QPushButton *>("filesystemGoToPhysicalSectors");
+        QVERIFY(inspect->isVisible());QVERIFY(!inspect->isEnabled());QVERIFY(inspect->toolTip().contains("not available"));
         fail = true;
         inspector->findChild<QPushButton *>("filesystemReload")->click();
         QCOMPARE(table->rowCount(), 0);
@@ -934,13 +1188,58 @@ private slots:
         QTest::keyClick(map, Qt::Key_End);
         QTRY_COMPARE(map->selectedBlock(), 299);
         auto *table = inspector->findChild<QTableWidget *>("filesystemStructureRows");
-        QTRY_COMPARE(table->item(table->currentRow(), 0)->text(), QString("299"));
+        QVERIFY(table->horizontalHeaderItem(7)->text()=="Referenced blocks");
         inspector->findChild<QPushButton *>("filesystemMapFit")->click();
         QVERIFY(map->fitsDisk());
         QCOMPARE(map->verticalScrollBar()->maximum(), 0);
         QTest::mouseClick(map->viewport(), Qt::LeftButton, Qt::NoModifier, map->blockRect(150).center().toPoint());
-        QTRY_COMPARE(table->item(table->currentRow(), 0)->text(), QString("150"));
+        QTRY_COMPARE(map->selectedBlock(),150);
+        QVERIFY(inspector->findChild<QLabel *>("filesystemBlockDetails")->text().contains("150"));
         QCOMPARE(map->highlightedBlocks(), (QSet<int>{3, 150}));
+        inspector->reject();
+    }
+
+    void filesystemCombinedLayoutLinksFilesAndFindings() {
+        QWidget parent; int checks=0;
+        auto *inspector=new FilesystemInspector([&](QJsonObject fields,FilesystemInspector::Reply reply) {
+            if(fields["op"]=="filesystem_check") {
+                ++checks;reply({{"revision","combined"},{"status","findings"},{"finding_count",1},{"findings",QJsonArray{QJsonObject{{"code","shared_block"},{"slot",0},{"related_slot",2},{"block",3}}}}},{});return;
+            }
+            const auto kind=fields["view"].toString();const int start=fields["start"].toInt(),limit=fields["limit"].toInt();
+            QJsonArray rows;const int total=kind=="blocks"?100:3;const int end=std::min(total,start+limit);
+            for(int i=start;i<end;++i) {
+                if(kind=="blocks")rows.append(QJsonObject{{"block",i},{"state",i==0?"directory":"allocated"}});
+                else rows.append(QJsonObject{{"slot",i},{"kind","file"},{"user",i==2?1:0},{"name","REPORT"},{"extension","DOC"},{"record_count",16},{"extent",i},{"pointers",i==0?QJsonArray{2,3}:i==1?QJsonArray{99}:QJsonArray{3,70}}});
+            }
+            reply({{"revision","combined"},{"format","test"},{"block_count",100},{"block_size",1024},{"directory_blocks",1},{"extent_factor",1},{"total",total},{"rows",rows},{"next_start",end<total?QJsonValue(end):QJsonValue::Null}},{});
+        },"combined.raw",&parent);
+        inspector->show();
+        auto *map=inspector->findChild<AllocationMap *>("filesystemAllocationMap");QTRY_COMPARE(map->count(),100);
+        auto *files=inspector->findChild<QTableWidget *>("filesystemFiles");auto *details=inspector->findChild<QTableWidget *>("filesystemStructureRows");
+        QCOMPARE(files->rowCount(),2);QVERIFY(files->isVisible());QVERIFY(details->isVisible());
+        QTest::mouseClick(files->viewport(),Qt::LeftButton,Qt::NoModifier,files->visualItemRect(files->item(0,0)).center());QCOMPARE(map->highlightedBlocks(),(QSet<int>{2,3,99}));QCOMPARE(details->rowCount(),2);
+        QCOMPARE(details->item(0,3)->text(),QString("REPORT.DOC"));
+        QVERIFY(!inspector->findChild<QPushButton *>("filesystemExtents"));
+        QVERIFY(!inspector->findChild<QPushButton *>("filesystemBlocks"));
+        QCOMPARE(details->horizontalHeaderItem(7)->text(),QString("Referenced blocks"));
+        QCOMPARE(details->item(0,7)->text(),QString("2, 3"));QVERIFY(map->isVisible()&&files->isVisible());
+        files->selectRow(1);QCOMPARE(map->highlightedBlocks(),(QSet<int>{3,70}));QCOMPARE(details->rowCount(),1);QCOMPARE(details->item(0,2)->text(),QString("1"));
+        const auto selectedRecords=details->rowCount();
+        QTest::mouseClick(map->viewport(),Qt::LeftButton,Qt::NoModifier,map->blockRect(70).center().toPoint());
+        QCOMPARE(map->selectedBlock(),70);QCOMPARE(details->rowCount(),selectedRecords);
+        QCOMPARE(details->item(0,7)->text(),QString("3, 70"));
+        auto *sectorButton=inspector->findChild<QPushButton *>("filesystemGoToPhysicalSectors");
+        QCOMPARE(sectorButton->text(),QString("Inspect sectors…"));QVERIFY(sectorButton->isVisible());QVERIFY(!sectorButton->isEnabled());
+        QVERIFY(inspector->findChild<QLabel *>("filesystemBlockDetails")->text().contains("Block 70"));
+        QVERIFY(!inspector->findChild<QPushButton *>("filesystemShowReferences")->isVisible());
+        inspector->findChild<QCheckBox *>("filesystemAllDirectorySlots")->setChecked(true);QCOMPARE(details->rowCount(),3);
+        auto *vertical=inspector->findChild<QSplitter *>("filesystemVerticalSplit");auto *horizontal=inspector->findChild<QSplitter *>("filesystemHorizontalSplit");QVERIFY(vertical&&horizontal);
+        vertical->setSizes({300,400});horizontal->setSizes({350,650});
+        auto *pages=inspector->findChild<QTabBar *>("filesystemMainPages");pages->setCurrentIndex(1);QCOMPARE(checks,1);
+        auto *findings=inspector->findChild<QTableWidget *>("filesystemInlineFindings");QCOMPARE(findings->rowCount(),1);
+        inspector->findChild<QPushButton *>("filesystemFindingBlock")->click();QCOMPARE(pages->currentIndex(),0);QCOMPARE(map->selectedBlock(),3);QVERIFY(files->isVisible());
+        pages->setCurrentIndex(1);QCOMPARE(checks,1);pages->setCurrentIndex(0);QCOMPARE(map->highlightedBlocks(),(QSet<int>{3,70}));
+        auto *filter=inspector->findChild<QLineEdit *>("filesystemFileFilter");filter->setText("NO MATCH");QVERIFY(files->isRowHidden(0)&&files->isRowHidden(1));filter->clear();QVERIFY(!files->isRowHidden(0));
         inspector->reject();
     }
 
@@ -1035,6 +1334,7 @@ private slots:
         QVERIFY2(done.takeFirst().first().toBool(), qPrintable(first.findChild<QLabel *>("selectionStatus")->text()));
 
         QVERIFY(viewAction()->isEnabled());
+        first.findChild<QTableWidget *>("fileList")->setCurrentCell(0,0);
         first.findChild<QTableWidget *>("fileList")->selectRow(0);
         auto *workbenchButton = first.findChild<QPushButton *>("workbench-filesystem");
         QVERIFY(workbenchButton && workbenchButton->isEnabled());
@@ -1045,59 +1345,37 @@ private slots:
         auto *table = inspector->findChild<QTableWidget *>("filesystemStructureRows");
         auto *page = inspector->findChild<QLabel *>("filesystemStructurePage");
         auto *summary = inspector->findChild<QLabel *>("filesystemStructureSummary");
-        auto *pointers = inspector->findChild<QComboBox *>("filesystemExtentPointers");
-        QVERIFY(table && page && summary && pointers);
-        QTRY_COMPARE(table->rowCount(), 64);
-        QTRY_VERIFY(button("filesystemBlocks")->isEnabled());
-        QVERIFY(summary->text().contains("ibm-3740"));
-        QVERIFY(summary->text().contains("includes unsaved changes"));
-        QCOMPARE(table->editTriggers(), QAbstractItemView::NoEditTriggers);
-        QVERIFY(table->item(1, 3));
-        QCOMPARE(table->item(1, 3)->text(), QString("PROBE.BIN"));
-        table->setCurrentCell(1, 0);
-        const auto slot = table->item(1, 0)->text();
-        button("filesystemGoToExtent")->click();
-        QTRY_VERIFY(page->text().startsWith("File extents"));
-        QCOMPARE(table->rowCount(), 2);
-        QCOMPARE(table->item(table->currentRow(), 0)->text(), slot);
-        QCOMPARE(table->item(table->currentRow(), 4)->text(), QString("1"));
-        const int block = pointers->currentData().toInt();
-        QVERIFY(block > 0);
-        button("filesystemGoToBlock")->click();
-        QTRY_VERIFY(page->text().startsWith("Allocation blocks"));
-        QCOMPARE(table->item(table->currentRow(), 0)->text(), QString::number(block));
-        QCOMPARE(table->item(table->currentRow(), 1)->text(), QString("Allocated"));
-        QCOMPARE(table->item(0, 1)->text(), QString("Reserved for directory"));
+        QVERIFY(table && page && summary);
         auto *map = inspector->findChild<AllocationMap *>("filesystemAllocationMap");
-        QTRY_COMPARE(map->count(), 243);
-        QVERIFY(map->isVisible() && map->fitsDisk());
-        QCOMPARE(map->selectedBlock(), block);
-        QVERIFY(map->description(0).contains("Reserved for directory"));
-        auto *files = inspector->findChild<QComboBox *>("filesystemMapFiles");
-        files->setCurrentIndex(files->findData("00PROBE.BIN"));
-        QCOMPARE(map->highlightedBlocks().size(), 20);
-        QVERIFY(map->highlightedBlocks().contains(block));
-        if (const auto capture = qEnvironmentVariable("CPMIMAGE_ALLOCATION_CAPTURE"); !capture.isEmpty())
-            QVERIFY(inspector->grab().save(capture));
-
-        button("filesystemNext")->click();
-        QTRY_VERIFY(page->text().contains("65–128"));
-        QCOMPARE(table->item(0, 0)->text(), QString("64"));
-        QCOMPARE(map->count(), 243);
-        QVERIFY(map->highlightedBlocks().contains(block));
-        button("filesystemPrevious")->click();
-        QTRY_VERIFY(page->text().contains("1–64"));
-        QCOMPARE(table->item(0, 0)->text(), QString("0"));
-        table->setCurrentCell(block, 0);
+        QTRY_COMPARE(map->count(),243);QTRY_COMPARE(table->rowCount(),2);
+        QVERIFY(summary->text().contains("ibm-3740"));QVERIFY(summary->text().contains("includes unsaved changes"));
+        QCOMPARE(table->editTriggers(),QAbstractItemView::NoEditTriggers);
+        QCOMPARE(table->item(1,3)->text(),QString("PROBE.BIN"));
+        table->selectRow(1);const auto slot=table->item(1,0)->text();
+        QCOMPARE(table->item(1,4)->text(),QString("1"));QVERIFY(!table->item(1,7)->text().isEmpty());
+        QCOMPARE(map->highlightedBlocks().size(),20);
+        const auto selectedRecords=table->rowCount();
+        const int block=18;
+        QTest::mouseClick(map->viewport(),Qt::LeftButton,Qt::NoModifier,map->blockRect(block).center().toPoint());
+        QCOMPARE(map->selectedBlock(),block);QCOMPARE(table->rowCount(),selectedRecords);
+        QVERIFY(inspector->findChild<QLabel *>("filesystemBlockDetails")->text().contains("Block 18"));
+        if (const auto capture=qEnvironmentVariable("CPMIMAGE_ALLOCATION_CAPTURE");!capture.isEmpty())QVERIFY(inspector->grab().save(capture));
+        auto *all=inspector->findChild<QCheckBox *>("filesystemAllDirectorySlots");all->setChecked(true);
+        QTRY_COMPARE(table->rowCount(),64);QVERIFY(table->isColumnHidden(1)==false);
+        QVERIFY(page->text().contains("1–64 of 64"));
+        QVERIFY(!button("filesystemNext")->isEnabled());
+        QCOMPARE(map->count(),243);QVERIFY(map->highlightedBlocks().contains(block));
+        auto *technical=inspector->findChild<QCheckBox *>("filesystemTechnicalToggle");technical->setChecked(true);
         button("filesystemShowReferences")->click();
-        QTRY_VERIFY(page->text().startsWith("References to block " + QString::number(block)));
-        QVERIFY(map->isVisible());
-        QCOMPARE(table->rowCount(), 1);
-        QCOMPARE(table->item(0, 0)->text(), slot);
-        button("filesystemGoToSlot")->click();
-        QTRY_VERIFY(page->text().startsWith("Directory entries"));
-        QCOMPARE(table->item(table->currentRow(), 0)->text(), slot);
-        QCOMPARE(table->item(table->currentRow(), 3)->text(), QString("PROBE.BIN"));
+        auto *refs=inspector->findChild<QTableWidget *>("filesystemBlockReferences");QTRY_COMPARE(refs->rowCount(),1);
+        QCOMPARE(refs->item(0,0)->text(),slot);QCOMPARE(table->rowCount(),64);
+        refs->selectRow(0);button("filesystemGoToSlot")->click();
+        QTRY_COMPARE(table->item(table->currentRow(),0)->text(),slot);QCOMPARE(table->item(table->currentRow(),3)->text(),QString("PROBE.BIN"));
+        auto *inspectionPages=inspector->findChild<QTabBar *>("filesystemMainPages");inspectionPages->setCurrentIndex(1);
+        auto *findingStatus=inspector->findChild<QLabel *>("filesystemFindingsStatus");
+        QTRY_VERIFY_WITH_TIMEOUT(!findingStatus->text().startsWith("Checking"),15000);
+        QVERIFY(!findingStatus->text().contains("stale evidence"));QVERIFY(!findingStatus->text().contains("session changed"));
+        inspectionPages->setCurrentIndex(0);QCOMPARE(table->item(table->currentRow(),3)->text(),QString("PROBE.BIN"));
         inspector->reject();
         QTRY_VERIFY(!first.findChild<QDialog *>("filesystemStructureInspector"));
 
@@ -1110,6 +1388,8 @@ private slots:
         auto *other = second.findChild<QDialog *>("filesystemStructureInspector");
         QVERIFY(other);
         auto *otherTable = other->findChild<QTableWidget *>("filesystemStructureRows");
+        QTRY_COMPARE(other->findChild<AllocationMap *>("filesystemAllocationMap")->count(),243);
+        other->findChild<QCheckBox *>("filesystemAllDirectorySlots")->setChecked(true);
         QTRY_COMPARE(otherTable->rowCount(), 64);
         QCOMPARE(otherTable->item(0, 1)->text(), QString("Unused slot"));
         QVERIFY(other->findChild<QLabel *>("filesystemStructureSummary")->text().contains("no unsaved changes"));
@@ -1447,7 +1727,7 @@ private slots:
         QVERIFY(directory);
         QTRY_COMPARE(directory->rowCount(), 64);
         QCOMPARE(directory->item(directory->currentRow(), 0)->text(), QString("2"));
-        QTRY_VERIFY(inspector->findChild<QPushButton *>("filesystemBlocks")->isEnabled());
+        QTRY_VERIFY(inspector->findChild<AllocationMap *>("filesystemAllocationMap")->count()>0);
         inspector->reject();
         auto *review = dialog->findChild<QPushButton *>("filesystemCheckReviewPlan");
         bool confirmed = false;
@@ -2297,6 +2577,56 @@ private slots:
         QCOMPARE(saved.readAll(), original.readAll());
     }
 
+    void rawLayoutHypothesisAndWeakEvidence() {
+        QTemporaryDir temp;
+        const auto root=qEnvironmentVariable("CPMIMAGE_ROOT");
+        QFile defs(temp.filePath("diskdefs")); QVERIFY(defs.open(QIODevice::WriteOnly));
+        defs.write("diskdef unfamiliar\n seclen 128\n tracks 8\n sectrk 8\n blocksize 1024\n maxdir 32\n boottrk 2\n skew 1\n os 2.2\nend\n"); defs.close();
+        const auto path=temp.filePath("unknown.raw");
+        QFile file(path); QVERIFY(file.open(QIODevice::WriteOnly)); file.write(QByteArray(8192,char(0xe5))); file.close();
+        Window window(root,qEnvironmentVariable("CPMIMAGE_PYTHON","python3"),qEnvironmentVariable("CPMIMAGE_HELPER"),30000,2000,{},temp.filePath("settings.ini"));
+        window.show(); QSignalSpy done(&window,&Window::completed);
+        window.loadCatalogue(defs.fileName()); QVERIFY(done.wait(30000)); done.clear();
+        QTimer poll; int stage=0; bool weak=false,invalidDisabled=false,selected=false;
+        connect(&poll,&QTimer::timeout,&window,[&] {
+            auto *dialog=qobject_cast<QDialog *>(QApplication::activeModalWidget()); if(!dialog)return;
+            if(stage==0 && dialog->windowTitle()=="Choose disk format") {
+                auto *list=dialog->findChild<QListWidget *>("formatPickerList");
+                auto *findings=dialog->findChild<QPlainTextEdit *>("formatPickerDiagnostics");
+                weak=list && list->count()==1 && list->item(0)->text().contains("Weak match") && findings->toPlainText().contains("does not identify");
+                stage=1; dialog->accept();
+            } else if(stage==1 && dialog->windowTitle()=="Choose disk format") {
+                stage=6; dialog->reject();
+            } else if(stage==2 && dialog->windowTitle()=="Choose disk format") {
+                stage=3; auto *button=dialog->findChild<QPushButton *>("formatPickerRawLayouts"); QTimer::singleShot(0,button,&QPushButton::click);
+            } else if(stage==3 && dialog->objectName()=="rawLayoutHypothesis") {
+                auto *buttons=dialog->findChild<QDialogButtonBox *>();
+                invalidDisabled=!buttons->button(QDialogButtonBox::Ok)->isEnabled();
+                dialog->findChild<QSpinBox *>("rawCylinders")->setValue(4);
+                dialog->findChild<QSpinBox *>("rawSectors")->setValue(8);
+                dialog->findChild<QSpinBox *>("rawSectorBytes")->setValue(128);
+                stage=4; buttons->button(QDialogButtonBox::Ok)->click();
+            } else if(stage==4 && dialog->windowTitle()=="Choose disk format") {
+                auto *list=dialog->findChild<QListWidget *>("formatPickerList");
+                auto *findings=dialog->findChild<QPlainTextEdit *>("formatPickerDiagnostics");
+                selected=list && list->count()==1 && findings->toPlainText().contains("RAW hypothesis") && findings->toPlainText().contains("side_major");
+                stage=5; poll.stop(); dialog->accept();
+            }
+        }); poll.start(20);
+        window.inspectImage(path); QVERIFY(done.wait(30000)); QVERIFY(weak); done.clear();
+        window.inspectImage(path); QVERIFY(done.wait(30000)); QCOMPARE(stage,6); done.clear();
+        QByteArray logical(8192,char(0xe5)); QByteArray entry(32,char(0));
+        entry.replace(1,11,"TEST    BIN"); entry[15]=1; entry[16]=1;
+        logical.replace(2048,32,entry); logical.replace(3072,128,QByteArray(128,'X'));
+        QByteArray scan; for(int c=0;c<4;++c)for(int h=0;h<2;++h)scan+=logical.mid((h*4+c)*1024,1024);
+        QVERIFY(file.open(QIODevice::WriteOnly|QIODevice::Truncate)); file.write(scan); file.close();
+        stage=2; window.inspectImage(path); QVERIFY(done.wait(30000));
+        QVERIFY2(done.takeFirst().first().toBool(),qPrintable(window.lastError()));
+        QVERIFY(invalidDisabled); QVERIFY(selected); QCOMPARE(stage,5); QCOMPARE(window.entryCount(),1);
+        QVERIFY(window.windowTitle().contains("unknown-interpreted.raw")); QVERIFY(window.windowTitle().endsWith("*"));
+        QVERIFY(file.open(QIODevice::ReadOnly)); QCOMPARE(file.readAll(),scan);
+    }
+
     void formatPickerExplainsRankAndRejection() {
         QTemporaryDir temp;
         QVERIFY(temp.isValid());
@@ -2337,7 +2667,7 @@ private slots:
             QVERIFY(list && findings && group);
             QCOMPARE(list->count(), 3);
             QVERIFY(findings->isReadOnly());
-            QVERIFY(findings->toPlainText().contains("Rank 1 of 3"));
+            QVERIFY(findings->toPlainText().contains("Candidate 1 of 3"));
             QVERIFY(findings->toPlainText().contains("equal evidence are ordered by format ID"));
             QVERIFY(findings->toPlainText().contains("128 bytes short"));
             QVERIFY(findings->toPlainText().contains("CP/M directory readable"));
@@ -2358,7 +2688,267 @@ private slots:
         QVERIFY(!done.takeFirst().first().toBool());
     }
 
-    void formatPickerOffersDraftsForReview() {
+    void morrowRawAmbiguityStillAllowsVerifiedChoice() {
+        const auto path=qEnvironmentVariable("CPMWB_MORROW_RAW");if(path.isEmpty())QSKIP("Morrow historical capture not configured");QTemporaryDir temp;
+        Window window(qEnvironmentVariable("CPMIMAGE_ROOT"),qEnvironmentVariable("CPMIMAGE_PYTHON","python3"),qEnvironmentVariable("CPMIMAGE_HELPER"),30000,2000,{},temp.filePath("settings.ini"));window.show();QSignalSpy done(&window,&Window::completed);QTimer poll;bool reviewed=false;
+        connect(&poll,&QTimer::timeout,&window,[&]{
+            auto *dialog=qobject_cast<QDialog *>(QApplication::activeModalWidget());if(!dialog || dialog->windowTitle()!="Choose disk format")return;
+            auto *list=dialog->findChild<QListWidget *>("formatPickerList");if(!list)return;bool warning=false;for(auto *label:dialog->findChildren<QLabel *>())if(label->text().contains("first row is not an identification"))warning=true;
+            if(!warning){poll.stop();dialog->reject();return;}
+            for(int i=0;i<list->count();++i)if(list->item(i)->data(Qt::UserRole).toJsonObject()["id"]=="mordsdd") {list->setCurrentRow(i);reviewed=true;poll.stop();dialog->accept();return;}
+        });poll.start(20);window.inspectImage(path);QVERIFY(done.wait(30000));poll.stop();QVERIFY(reviewed);QVERIFY2(done.takeFirst().first().toBool(),qPrintable(window.lastError()));QCOMPARE(window.entryCount(),36);
+        auto *files=window.findChild<QTableWidget *>("fileList");QVERIFY(files);int dump=-1;for(int row=0;row<files->rowCount();++row)if(files->item(row,0)->text()=="DUMP.COM")dump=row;QVERIFY(dump>=0);window.selectEntry(dump);window.exportFile(temp.filePath("DUMP.COM"));QVERIFY(done.wait(15000));QVERIFY(done.takeFirst().first().toBool());QFile result(temp.filePath("DUMP.COM"));QVERIFY(result.open(QIODevice::ReadOnly));QCOMPARE(QCryptographicHash::hash(result.readAll(),QCryptographicHash::Sha256).toHex(),QByteArray("9a99911c0fe0aaec22fdec61b1b2b03dd012ea12d20cc17f21c6f6d9c5399fe3"));
+    }
+
+    void td143CorrectedDefinitionReadsAllFiles() {
+        const auto path=qEnvironmentVariable("CPMWB_TD143");if(path.isEmpty())QSKIP("TD143 historical capture not configured");QTemporaryDir temp;
+        Window window(qEnvironmentVariable("CPMIMAGE_ROOT"),qEnvironmentVariable("CPMIMAGE_PYTHON","python3"),qEnvironmentVariable("CPMIMAGE_HELPER"),30000,2000,{},temp.filePath("settings.ini"));window.show();QSignalSpy done(&window,&Window::completed);QTimer poll;bool reviewed=false;
+        connect(&poll,&QTimer::timeout,&window,[&]{
+            auto *dialog=qobject_cast<QDialog *>(QApplication::activeModalWidget());if(!dialog || dialog->windowTitle()!="Choose disk format")return;
+            auto *list=dialog->findChild<QListWidget *>("formatPickerList");if(!list)return;            for(int i=0;i<list->count();++i)if(list->item(i)->data(Qt::UserRole).toJsonObject()["id"]=="td143ssdd8") {list->setCurrentRow(i);reviewed=true;poll.stop();dialog->accept();return;}
+        });poll.start(20);window.inspectImage(path);QVERIFY(done.wait(30000));poll.stop();QVERIFY(reviewed);QVERIFY2(done.takeFirst().first().toBool(),qPrintable(window.lastError()));QCOMPARE(window.entryCount(),98);
+        auto *files=window.findChild<QTableWidget *>("fileList");QVERIFY(files);int dump=-1;for(int row=0;row<files->rowCount();++row)if(files->item(row,0)->text()=="OSMASTER.SYS")dump=row;QVERIFY(dump>=0);window.selectEntry(dump);window.exportFile(temp.filePath("OSMASTER.SYS"));QVERIFY(done.wait(15000));QVERIFY(done.takeFirst().first().toBool());QFile result(temp.filePath("OSMASTER.SYS"));QVERIFY(result.open(QIODevice::ReadOnly));QCOMPARE(QCryptographicHash::hash(result.readAll(),QCryptographicHash::Sha256).toHex(),QByteArray("f601368a323fd46fab40e01ebd4149eea63c72195a914c8de635352010f8f4e4"));
+    }
+
+    void candidateBatchReads_data() {
+        QTest::addColumn<QString>("name");QTest::addColumn<QString>("type");QTest::addColumn<QString>("definition");QTest::addColumn<int>("files");QTest::addColumn<QString>("exportName");QTest::addColumn<QByteArray>("expectedHash");
+        const auto path=qEnvironmentVariable("CPMWB_CANDIDATE_MANIFEST");if(path.isEmpty())QSKIP("Historical batch manifest not configured");
+        QFile manifest(path);QVERIFY(manifest.open(QIODevice::ReadOnly));const auto rows=QJsonDocument::fromJson(manifest.readAll()).array();QCOMPARE(rows.size(),8);
+        for(const auto &value:rows){const auto row=value.toObject();for(const auto &type:{QString("td0"),QString("imd"),QString("raw")}){
+            const auto label=row["name"].toString()+"-"+type;QTest::newRow(qPrintable(label))<<row["name"].toString()<<type<<row["format"].toString()<<row["files"].toInt()<<row["gui_file"].toString()<<row["gui_sha256"].toString().toLatin1();
+        }}
+    }
+    void candidateBatchReads() {
+        QFETCH(QString,name);QFETCH(QString,type);QFETCH(QString,definition);QFETCH(int,files);QFETCH(QString,exportName);QFETCH(QByteArray,expectedHash);
+        QTemporaryDir temp;const auto path=qEnvironmentVariable("CPMWB_CANDIDATE_DIR")+"/"+definition+"/"+name+"/"+name+"."+type;
+        Window window(qEnvironmentVariable("CPMIMAGE_ROOT"),qEnvironmentVariable("CPMIMAGE_PYTHON","python3"),qEnvironmentVariable("CPMIMAGE_HELPER"),30000,2000,{},temp.filePath("settings.ini"),temp.filePath("formats"));window.show();QSignalSpy done(&window,&Window::completed);QTimer poll;bool chose=false,ranked=false;
+        connect(&poll,&QTimer::timeout,&window,[&]{
+            auto *dialog=qobject_cast<QDialog *>(QApplication::activeModalWidget());if(!dialog || dialog->windowTitle()!="Choose disk format")return;
+            auto *list=dialog->findChild<QListWidget *>("formatPickerList");if(!list)return;
+            ranked=list->count() && list->item(0)->data(Qt::UserRole).toJsonObject()["id"].toString()==definition;
+            for(int i=0;i<list->count();++i)if(list->item(i)->data(Qt::UserRole).toJsonObject()["id"].toString()==definition){list->setCurrentRow(i);chose=true;poll.stop();dialog->accept();return;}
+        });poll.start(20);window.inspectImage(path);QVERIFY(done.wait(30000));poll.stop();QVERIFY2(chose,qPrintable(window.lastError()));QVERIFY(ranked);QVERIFY2(done.takeFirst().first().toBool(),qPrintable(window.lastError()));
+        window.findChild<QListWidget *>("userAreas")->setCurrentRow(0);QCOMPARE(window.entryCount(),files);
+        if(name.startsWith("cpm"))QVERIFY(!window.findChild<QPushButton *>("toolbarSave")->isEnabled());
+        auto *table=window.findChild<QTableWidget *>("fileList");QVERIFY(table);int selected=-1;for(int row=0;row<table->rowCount();++row)if(table->item(row,0)->data(Qt::UserRole).toString()==exportName)selected=row;QVERIFY(selected>=0);
+        window.selectEntry(selected);window.exportFile(temp.filePath("verified.bin"));QVERIFY(done.wait(15000));QVERIFY2(done.takeFirst().first().toBool(),qPrintable(window.lastError()));QFile output(temp.filePath("verified.bin"));QVERIFY(output.open(QIODevice::ReadOnly));QCOMPARE(QCryptographicHash::hash(output.readAll(),QCryptographicHash::Sha256).toHex(),expectedHash);
+    }
+
+    void necApcMixedBootDefinitionReadsAllFiles() {
+        const auto path=qEnvironmentVariable("CPMWB_NEC_APC");if(path.isEmpty())QSKIP("NEC APC historical capture not configured");QTemporaryDir temp;
+        Window window(qEnvironmentVariable("CPMIMAGE_ROOT"),qEnvironmentVariable("CPMIMAGE_PYTHON","python3"),qEnvironmentVariable("CPMIMAGE_HELPER"),30000,2000,{},temp.filePath("settings.ini"));window.show();QSignalSpy done(&window,&Window::completed);QTimer poll;bool reviewed=false;
+        connect(&poll,&QTimer::timeout,&window,[&]{
+            auto *dialog=qobject_cast<QDialog *>(QApplication::activeModalWidget());if(!dialog || dialog->windowTitle()!="Choose disk format")return;
+            auto *list=dialog->findChild<QListWidget *>("formatPickerList");if(!list)return;            for(int i=0;i<list->count();++i)if(list->item(i)->data(Qt::UserRole).toJsonObject()["id"]=="nec-apc-turbodos") {list->setCurrentRow(i);reviewed=true;poll.stop();dialog->accept();return;}
+        });poll.start(20);window.inspectImage(path);QVERIFY(done.wait(30000));poll.stop();QVERIFY(reviewed);QVERIFY2(done.takeFirst().first().toBool(),qPrintable(window.lastError()));QCOMPARE(window.entryCount(),116);if(!path.endsWith(".raw"))QVERIFY(!window.findChild<QPushButton *>("toolbarSave")->isEnabled());
+        auto *files=window.findChild<QTableWidget *>("fileList");QVERIFY(files);int dump=-1;for(int row=0;row<files->rowCount();++row)if(files->item(row,0)->text()=="OSMASTER.SYS")dump=row;QVERIFY(dump>=0);window.selectEntry(dump);window.exportFile(temp.filePath("OSMASTER.SYS"));QVERIFY(done.wait(15000));QVERIFY(done.takeFirst().first().toBool());QFile result(temp.filePath("OSMASTER.SYS"));QVERIFY(result.open(QIODevice::ReadOnly));QCOMPARE(QCryptographicHash::hash(result.readAll(),QCryptographicHash::Sha256).toHex(),QByteArray("7740dfe6aab113e2ad1679b793475e2ae0cfceeaf510423b2c9bf46d95d6ae2c"));
+    }
+
+    void legacyMorrowTd0OpensWithWarning() {
+        const auto path=qEnvironmentVariable("CPMWB_MD2_TD0");if(path.isEmpty())QSKIP("Morrow historical capture not configured");QTemporaryDir temp;
+        Window window(qEnvironmentVariable("CPMIMAGE_ROOT"),qEnvironmentVariable("CPMIMAGE_PYTHON","python3"),qEnvironmentVariable("CPMIMAGE_HELPER"),30000,2000,{},temp.filePath("settings.ini"));window.show();QSignalSpy done(&window,&Window::completed);QTimer poll;bool reviewed=false;
+        connect(&poll,&QTimer::timeout,&window,[&]{
+            auto *dialog=qobject_cast<QDialog *>(QApplication::activeModalWidget());if(!dialog || dialog->windowTitle()!="Choose disk format")return;
+            auto *list=dialog->findChild<QListWidget *>("formatPickerList");if(!list)return;bool warning=false;for(auto *label:dialog->findChildren<QLabel *>())if(label->text().contains("without its final marker"))warning=true;
+            if(!warning){poll.stop();dialog->reject();return;}
+            for(int i=0;i<list->count();++i)if(list->item(i)->data(Qt::UserRole).toJsonObject()["id"]=="morsddd") {list->setCurrentRow(i);reviewed=true;poll.stop();dialog->accept();return;}
+        });poll.start(20);window.inspectImage(path);QVERIFY(done.wait(30000));poll.stop();QVERIFY(reviewed);QVERIFY2(done.takeFirst().first().toBool(),qPrintable(window.lastError()));QCOMPARE(window.entryCount(),23);
+        auto *files=window.findChild<QTableWidget *>("fileList");QVERIFY(files);int dump=-1;for(int row=0;row<files->rowCount();++row)if(files->item(row,0)->text()=="SYSGEN.COM")dump=row;QVERIFY(dump>=0);window.selectEntry(dump);window.exportFile(temp.filePath("SYSGEN.COM"));QVERIFY(done.wait(15000));QVERIFY(done.takeFirst().first().toBool());QFile result(temp.filePath("SYSGEN.COM"));QVERIFY(result.open(QIODevice::ReadOnly));QCOMPARE(QCryptographicHash::hash(result.readAll(),QCryptographicHash::Sha256).toHex(),QByteArray("4429760be4532be7d8d05fbd4c136f4c3f7c84cf2a3a7cfc6217232888193a3f"));
+    }
+
+    void pcwEmptyTailOpensReadOnly() {
+        const auto path=qEnvironmentVariable("CPMWB_PCW9512");if(path.isEmpty())QSKIP("Morrow historical capture not configured");QTemporaryDir temp;
+        Window window(qEnvironmentVariable("CPMIMAGE_ROOT"),qEnvironmentVariable("CPMIMAGE_PYTHON","python3"),qEnvironmentVariable("CPMIMAGE_HELPER"),30000,2000,{},temp.filePath("settings.ini"));window.show();QSignalSpy done(&window,&Window::completed);QTimer poll;bool reviewed=false;
+        connect(&poll,&QTimer::timeout,&window,[&]{
+            auto *dialog=qobject_cast<QDialog *>(QApplication::activeModalWidget());if(!dialog || dialog->windowTitle()!="Choose disk format")return;
+            auto *list=dialog->findChild<QListWidget *>("formatPickerList");if(!list)return;            for(int i=0;i<list->count();++i)if(list->item(i)->data(Qt::UserRole).toJsonObject()["id"]=="pcw") {list->setCurrentRow(i);reviewed=true;poll.stop();dialog->accept();return;}
+        });poll.start(20);window.inspectImage(path);QVERIFY(done.wait(30000));poll.stop();QVERIFY(reviewed);QVERIFY2(done.takeFirst().first().toBool(),qPrintable(window.lastError()));QCOMPARE(window.entryCount(),25);QVERIFY(!window.findChild<QPushButton *>("toolbarSave")->isEnabled());
+        auto *files=window.findChild<QTableWidget *>("fileList");QVERIFY(files);int dump=-1;for(int row=0;row<files->rowCount();++row)if(files->item(row,0)->text()=="PIP.COM")dump=row;QVERIFY(dump>=0);window.selectEntry(dump);window.exportFile(temp.filePath("PIP.COM"));QVERIFY(done.wait(15000));QVERIFY(done.takeFirst().first().toBool());QFile result(temp.filePath("PIP.COM"));QVERIFY(result.open(QIODevice::ReadOnly));QCOMPARE(QCryptographicHash::hash(result.readAll(),QCryptographicHash::Sha256).toHex(),QByteArray("acce36279b73ffd71b4b056ca3dbcdea39f2748d0f0b1445733b8e44298f767b"));
+    }
+
+    void incompleteCaptureRecoveryExportsFilesAndBoot() {
+        const auto path=qEnvironmentVariable("CPMWB_RM_RECOVERY");if(path.isEmpty())QSKIP("RM historical capture not configured");QTemporaryDir temp;
+        Window window(qEnvironmentVariable("CPMIMAGE_ROOT"),qEnvironmentVariable("CPMIMAGE_PYTHON","python3"),qEnvironmentVariable("CPMIMAGE_HELPER"),30000,2000,{},temp.filePath("settings.ini"));window.show();QSignalSpy done(&window,&Window::completed);QTimer poll;bool reviewed=false;
+        connect(&poll,&QTimer::timeout,&window,[&]{
+            auto *dialog=qobject_cast<QDialog *>(QApplication::activeModalWidget());if(!dialog || dialog->windowTitle()!="Choose disk format")return;
+            auto *list=dialog->findChild<QListWidget *>("formatPickerList");if(!list)return;            for(int i=0;i<list->count();++i)if(list->item(i)->data(Qt::UserRole).toJsonObject()["id"]=="rm-sd") {list->setCurrentRow(i);reviewed=true;poll.stop();dialog->accept();return;}
+        });poll.start(20);window.inspectImage(path);QVERIFY(done.wait(30000));poll.stop();QVERIFY(reviewed);QVERIFY2(done.takeFirst().first().toBool(),qPrintable(window.lastError()));QCOMPARE(window.entryCount(),21);window.findChild<QListWidget *>("userAreas")->setCurrentRow(0);QCOMPARE(window.entryCount(),24);window.findChild<QListWidget *>("userAreas")->setCurrentRow(1);QVERIFY(!window.findChild<QPushButton *>("toolbarSave")->isEnabled());
+        auto *files=window.findChild<QTableWidget *>("fileList");QVERIFY(files);int dump=-1;for(int row=0;row<files->rowCount();++row)if(files->item(row,0)->text()=="PIP.COM")dump=row;QVERIFY(dump>=0);window.selectEntry(dump);window.exportFile(temp.filePath("PIP.COM"));QVERIFY(done.wait(15000));QVERIFY(done.takeFirst().first().toBool());QFile result(temp.filePath("PIP.COM"));QVERIFY(result.open(QIODevice::ReadOnly));QCOMPARE(QCryptographicHash::hash(result.readAll(),QCryptographicHash::Sha256).toHex(),QByteArray("bd4b427bb45bab737efa40a1fc9132db5a8931eb5522ec1574e085820c2f3db6"));
+        bool checkedInfo=false;QTimer information;
+        connect(&information,&QTimer::timeout,&window,[&]{
+            auto *dialog=qobject_cast<QDialog *>(QApplication::activeModalWidget());if(!dialog)return;
+            auto *text=dialog->findChild<QTextEdit *>("imageInformationText");if(!text)return;
+            checkedInfo=text->toPlainText().contains("Read-only recovery: 24 intact files") && text->toPlainText().contains("not a complete disk image") && !dialog->findChild<QPushButton *>("checkEditableConversion");
+            dialog->accept();
+        });information.start(10);window.findChild<QAction *>("imageInformationAction")->trigger();information.stop();QVERIFY(checkedInfo);
+        const bool nativeDisabled=QApplication::testAttribute(Qt::AA_DontUseNativeDialogs);QApplication::setAttribute(Qt::AA_DontUseNativeDialogs,true);const auto restoreNative=qScopeGuard([&]{QApplication::setAttribute(Qt::AA_DontUseNativeDialogs,nativeDisabled);});QTimer picker;bool choseDestination=false;
+        connect(&picker,&QTimer::timeout,&window,[&]{
+            auto *dialog=fileDialog();if(!dialog)return;
+            if(auto *filename=dialog->findChild<QLineEdit *>("fileNameEdit")){filename->setText(temp.filePath("BOOT.raw"));choseDestination=true;QMetaObject::invokeMethod(dialog,"accept");}
+        });QTimer watchdog;watchdog.setSingleShot(true);connect(&watchdog,&QTimer::timeout,&window,[&]{if(auto *dialog=fileDialog())dialog->reject();});watchdog.start(10000);picker.start(10);window.findChild<QAction *>("systems_export")->trigger();watchdog.stop();picker.stop();QVERIFY(choseDestination);QVERIFY(done.wait(15000));QVERIFY(done.takeFirst().first().toBool());
+        QFile boot(temp.filePath("BOOT.raw"));QVERIFY(boot.open(QIODevice::ReadOnly));QCOMPARE(boot.size(),qint64(6144));QCOMPARE(QCryptographicHash::hash(boot.readAll(),QCryptographicHash::Sha256).toHex(),QByteArray("bde9d2322c271b249211524972f86c88af3e006a29ce28f37b602577676b598e"));
+    }
+
+    void unmatchedLobo3DetectionReturnsBeforeDeadline() {
+        const auto path=qEnvironmentVariable("CPMWB_LCPM30A_TD0");if(path.isEmpty())QSKIP("Lobo CP/M 3 capture not configured");
+        QTemporaryDir temp;Window window(qEnvironmentVariable("CPMIMAGE_ROOT"),qEnvironmentVariable("CPMIMAGE_PYTHON","python3"),qEnvironmentVariable("CPMIMAGE_HELPER"),30000,2000,{},temp.filePath("settings.ini"));window.show();QSignalSpy done(&window,&Window::completed);bool chose=false;QTimer poll;
+        connect(&poll,&QTimer::timeout,&window,[&]{
+            auto *dialog=qobject_cast<QDialog *>(QApplication::activeModalWidget());if(!dialog || dialog->windowTitle()!="Choose disk format")return;
+            chose=true;poll.stop();dialog->reject();
+        });poll.start(20);window.inspectImage(path);QVERIFY(done.wait(35000));poll.stop();QVERIFY2(chose,qPrintable(window.lastError()));QVERIFY(!window.lastError().contains("cancellation"));QCOMPARE(window.entryCount(),0);
+    }
+
+    void loboCaptureDoesNotBecomeAnUnrelatedFormat_data() {
+        QTest::addColumn<QString>("container");for(const auto &type:{QString("td0"),QString("imd"),QString("raw")})QTest::newRow(qPrintable(type))<<type;
+    }
+    void loboCaptureDoesNotBecomeAnUnrelatedFormat() {
+        if(qEnvironmentVariable("CPMWB_LCPM_TD0").isEmpty())QSKIP("Lobo capture not configured");
+        QFETCH(QString,container);QTemporaryDir temp;const auto original=qEnvironmentVariable("CPMWB_LCPM_TD0");const auto path=QFileInfo(original).path()+"/lcpm22."+container;
+        Window window(qEnvironmentVariable("CPMIMAGE_ROOT"),qEnvironmentVariable("CPMIMAGE_PYTHON","python3"),qEnvironmentVariable("CPMIMAGE_HELPER"),60000,2000,{},temp.filePath("settings.ini"));window.show();QSignalSpy done(&window,&Window::completed);bool checked=false;QTimer poll;
+        connect(&poll,&QTimer::timeout,&window,[&]{
+            auto *dialog=qobject_cast<QDialog *>(QApplication::activeModalWidget());if(!dialog || dialog->windowTitle()!="Choose disk format")return;
+            poll.stop();const auto close=qScopeGuard([dialog]{dialog->reject();});auto *group=dialog->findChild<QComboBox *>();auto *list=dialog->findChild<QListWidget *>("formatPickerList");QVERIFY(group && list);group->setCurrentIndex(0);
+            if(container=="raw") {QVERIFY(list->count()>0);for(int row=0;row<list->count();++row)QVERIFY(list->item(row)->text().contains("Weak match"));}
+            else QCOMPARE(list->count(),0);
+            checked=true;
+        });poll.start(20);window.inspectImage(path);QVERIFY(done.wait(60000));poll.stop();QVERIFY(checked);QVERIFY(!done.takeFirst().first().toBool());QCOMPARE(window.entryCount(),0);
+    }
+
+    void kayproHeadZeroReadonlyWindow_data() {
+        QTest::addColumn<QString>("container");QTest::newRow("td0")<<QString("td0");QTest::newRow("imd")<<QString("imd");
+    }
+    void kayproHeadZeroReadonlyWindow() {
+        if(qEnvironmentVariable("CPMWB_KPIV_TD0").isEmpty())QSKIP("Kaypro IV historical capture not configured");
+        QFETCH(QString,container);QTemporaryDir temp;
+        auto path=qEnvironmentVariable("CPMWB_KPIV_TD0");path=QFileInfo(path).path()+"/kpivdsdd."+container;
+        QFile source(path);QVERIFY(source.open(QIODevice::ReadOnly));const auto original=source.readAll();source.close();
+        Window window(qEnvironmentVariable("CPMIMAGE_ROOT"),qEnvironmentVariable("CPMIMAGE_PYTHON","python3"),qEnvironmentVariable("CPMIMAGE_HELPER"),60000,2000,{},temp.filePath("settings.ini"));window.show();QSignalSpy done(&window,&Window::completed);
+        QTimer picker;connect(&picker,&QTimer::timeout,&window,[&]{
+            auto *dialog=qobject_cast<QDialog *>(QApplication::activeModalWidget());if(!dialog || dialog->windowTitle()!="Choose disk format")return;
+            auto *list=dialog->findChild<QListWidget *>("formatPickerList");if(!list)return;
+            for(int row=0;row<list->count();++row)if(list->item(row)->data(Qt::UserRole).toJsonObject()["id"]=="kpiv") {list->setCurrentRow(row);picker.stop();dialog->accept();return;}
+        });picker.start(20);window.inspectImage(path);QVERIFY(done.wait(60000));picker.stop();QVERIFY2(done.takeFirst().first().toBool(),qPrintable(window.lastError()));
+        QCOMPARE(window.entryCount(),30);QVERIFY(window.windowTitle().contains("read-only"));
+        QVERIFY(!window.findChild<QPushButton *>("toolbarSave")->isEnabled());
+        window.selectEntry(0);window.exportFile(temp.filePath("first.bin"));QVERIFY(done.wait(15000));QVERIFY(done.takeFirst().first().toBool());QVERIFY(QFileInfo(temp.filePath("first.bin")).size()>0);
+        QVERIFY(source.open(QIODevice::ReadOnly));QCOMPARE(source.readAll(),original);QVERIFY(window.close());
+    }
+
+    void extensionOnlyNamesReachWindow_data() {
+        QTest::addColumn<QString>("container");QTest::addColumn<QString>("format");
+        QTest::newRow("synthetic-raw")<<QString("synthetic")<<QString("ibm-3740");
+        if(!qEnvironmentVariable("CPMWB_CPM86_TD0").isEmpty())
+            for(const auto &type:{QString("td0"),QString("imd"),QString("raw")})
+                for(const auto &definition:{QString("ibmpc-514ds"),QString("eagle-pc-320")}) {
+                    if(type=="raw" && definition=="eagle-pc-320")continue;
+                    QTest::newRow(qPrintable(type+"-"+definition))<<type<<definition;
+                }
+    }
+    void extensionOnlyNamesReachWindow() {
+        QFETCH(QString,container);QFETCH(QString,format);
+        QTemporaryDir temp;const auto root=qEnvironmentVariable("CPMIMAGE_ROOT");
+        QString path=qEnvironmentVariable("CPMWB_CPM86_TD0");
+        QByteArray original;
+        if(container=="synthetic") {
+            QFile fixture(root+"/fixtures/ibm3740-empty.raw");QVERIFY(fixture.open(QIODevice::ReadOnly));original=fixture.readAll();
+            QByteArray entry(32,char(0));entry.replace(1,11,"        LIB");original.replace(6656,32,entry);
+            path=temp.filePath("extension.raw");QFile source(path);QVERIFY(source.open(QIODevice::WriteOnly));source.write(original);source.close();
+        } else {
+            path=QFileInfo(path).path()+"/cpm86-11."+container;QFile source(path);QVERIFY(source.open(QIODevice::ReadOnly));original=source.readAll();
+        }
+        Window window(root,qEnvironmentVariable("CPMIMAGE_PYTHON","python3"),qEnvironmentVariable("CPMIMAGE_HELPER"),60000,2000,{},temp.filePath("settings.ini"));window.show();
+        QSignalSpy done(&window,&Window::completed);QTimer picker;bool chose=false;
+        connect(&picker,&QTimer::timeout,&window,[&]{
+            auto *dialog=qobject_cast<QDialog *>(QApplication::activeModalWidget());if(!dialog || dialog->windowTitle()!="Choose disk format")return;
+            auto *list=dialog->findChild<QListWidget *>("formatPickerList");if(!list)return;
+            for(int index=0;index<list->count();++index)
+                if(list->item(index)->data(Qt::UserRole).toJsonObject()["id"].toString()==format) {
+                    list->setCurrentRow(index);chose=true;picker.stop();dialog->accept();return;
+                }
+        });
+        if(container=="synthetic")window.openImage(path,format,"raw");
+        else {picker.start(20);window.inspectImage(path);}
+        QVERIFY(done.wait(60000));picker.stop();QVERIFY2(done.takeFirst().first().toBool(),qPrintable(window.lastError()));
+        QCOMPARE(window.entryCount(),container=="synthetic"?1:21);
+        if(container=="td0" || container=="imd")QVERIFY(chose);
+        auto *files=window.findChild<QTableWidget *>("fileList");QVERIFY(files);int extensionRow=-1;
+        for(int row=0;row<files->rowCount();++row)if(files->item(row,0)->text()==".LIB")extensionRow=row;
+        QVERIFY(extensionRow>=0);window.selectEntry(extensionRow);window.exportFile(temp.filePath("exported.lib"));
+        QVERIFY(done.wait(15000));QVERIFY2(done.takeFirst().first().toBool(),qPrintable(window.lastError()));
+        QFile exported(temp.filePath("exported.lib"));QVERIFY(exported.open(QIODevice::ReadOnly));QCOMPARE(exported.size(),0);
+        QFile source(path);QVERIFY(source.open(QIODevice::ReadOnly));QCOMPARE(source.readAll(),original);
+    }
+
+    void nearMatchPickerOpensPrivateReadOnlyLayout() {
+        QTemporaryDir temp;const auto root=qEnvironmentVariable("CPMIMAGE_ROOT");
+        QFile defs(temp.filePath("diskdefs"));QVERIFY(defs.open(QIODevice::WriteOnly));
+        defs.write("diskdef unfamiliar-format\n seclen 128\n tracks 8\n sectrk 8\n blocksize 1024\n maxdir 32\n boottrk 3\n skew 1\n os 2.2\nend\n");defs.close();
+        QByteArray raw(8192,char(0xe5)),entry(32,char(0));entry.replace(1,11,"TEST    BIN");entry[15]=1;entry[16]=1;raw.replace(2048,32,entry);raw.replace(3072,128,QByteArray(128,'X'));
+        QFile source(temp.filePath("unknown.raw"));QVERIFY(source.open(QIODevice::WriteOnly));source.write(raw);source.close();
+        Window window(root,qEnvironmentVariable("CPMIMAGE_PYTHON","python3"),qEnvironmentVariable("CPMIMAGE_HELPER"),60000,2000,{},temp.filePath("settings.ini"));window.show();QSignalSpy done(&window,&Window::completed);
+        window.loadCatalogue(defs.fileName());QVERIFY(done.wait(30000));QVERIFY(done.takeFirst().first().toBool());
+        bool checked=false;QTimer poll;
+        connect(&poll,&QTimer::timeout,&window,[&]{
+            auto *dialog=qobject_cast<QDialog *>(QApplication::activeModalWidget());if(!dialog || dialog->windowTitle()!="Choose disk format")return;
+            poll.stop();const auto close=qScopeGuard([dialog]{dialog->accept();});
+            auto *list=dialog->findChild<QListWidget *>("formatPickerList");auto *review=dialog->findChild<QPushButton *>("formatPickerEditor");auto *buttons=dialog->findChild<QDialogButtonBox *>();
+            QVERIFY(list && list->count()>0 && review && buttons);QCOMPARE(review->text(),QString("Review Candidate…"));QVERIFY(review->isEnabled());QVERIFY(buttons->button(QDialogButtonBox::Open)->isEnabled());QCOMPARE(buttons->button(QDialogButtonBox::Open)->text(),QString("Open read-only"));checked=true;
+        });poll.start(20);window.inspectImage(source.fileName());QVERIFY(done.wait(60000));QVERIFY(checked);QVERIFY2(done.takeFirst().first().toBool(),qPrintable(window.lastError()));
+        QCOMPARE(window.entryCount(),1);QVERIFY(window.windowTitle().contains("read-only"));QVERIFY(!window.findChild<QPushButton *>("toolbarSave")->isEnabled());
+        window.selectEntry(0);window.exportFile(temp.filePath("read.bin"));QVERIFY(done.wait(15000));QVERIFY(done.takeFirst().first().toBool());
+        QFile exported(temp.filePath("read.bin"));QVERIFY(exported.open(QIODevice::ReadOnly));QCOMPARE(exported.readAll(),QByteArray(128,'X'));
+        QVERIFY(source.open(QIODevice::ReadOnly));QCOMPARE(source.readAll(),raw);
+    }
+
+    void qualifiedHistoricalCaptureReads_data() {
+        QTest::addColumn<QString>("type");
+        for(const auto &type:{QString("td0"),QString("imd"),QString("raw")})QTest::newRow(qPrintable(type))<<type;
+    }
+    void qualifiedHistoricalCaptureReads() {
+        QFETCH(QString,type);
+        const auto source=qEnvironmentVariable("CPMWB_QUALIFIED_SOURCE");
+        const auto manifest=qEnvironmentVariable("CPMWB_QUALIFIED_PROOF");
+        if(source.isEmpty() || manifest.isEmpty())QSKIP("Qualified historical capture not configured");
+        QFile proofFile(manifest);QVERIFY(proofFile.open(QIODevice::ReadOnly));QJsonObject proof;
+        for(const auto &value:QJsonDocument::fromJson(proofFile.readAll()).array())if(value.toObject()["name"]==QFileInfo(source).completeBaseName())proof=value.toObject();
+        QVERIFY(!proof.isEmpty());const auto path=QFileInfo(source).path()+"/"+QFileInfo(source).completeBaseName()+"."+type;
+        QFile original(path);QVERIFY(original.open(QIODevice::ReadOnly));const auto before=original.readAll();original.close();QTemporaryDir temp;
+        Window window(qEnvironmentVariable("CPMIMAGE_ROOT"),qEnvironmentVariable("CPMIMAGE_PYTHON","python3"),qEnvironmentVariable("CPMIMAGE_HELPER"),60000,2000,{},temp.filePath("settings.ini"),temp.filePath("formats"));
+        window.show();QSignalSpy done(&window,&Window::completed);QTimer poll;bool chose=false;
+        connect(&poll,&QTimer::timeout,&window,[&]{auto *dialog=qobject_cast<QDialog *>(QApplication::activeModalWidget());if(!dialog || dialog->windowTitle()!="Choose disk format")return;auto *list=dialog->findChild<QListWidget *>("formatPickerList");if(!list)return;
+            for(int i=0;i<list->count();++i)if(list->item(i)->data(Qt::UserRole).toJsonObject()["id"]==proof["format"]){list->setCurrentRow(i);chose=true;poll.stop();dialog->accept();return;}
+        });poll.start(20);window.inspectImage(path);QVERIFY(done.wait(60000));poll.stop();QVERIFY(chose);QVERIFY2(done.takeFirst().first().toBool(),qPrintable(window.lastError()));
+        bool readOnly=false;for(const auto &value:proof["sources"].toArray())if(value.toObject()["container"]==type)readOnly=value.toObject()["read_only_view"].isObject();
+        QCOMPARE(window.windowTitle().contains("read-only"),readOnly);if(readOnly)QVERIFY(!window.findChild<QPushButton *>("toolbarSave")->isEnabled());window.findChild<QListWidget *>("userAreas")->setCurrentRow(0);QCOMPARE(window.entryCount(),proof["files"].toInt());
+        auto *table=window.findChild<QTableWidget *>("fileList");QVERIFY(table);int selected=-1;for(int row=0;row<table->rowCount();++row)if(table->item(row,0)->data(Qt::UserRole).toString()==proof["gui_file"].toString())selected=row;QVERIFY(selected>=0);
+        window.selectEntry(selected);window.exportFile(temp.filePath("verified.bin"));QVERIFY(done.wait(15000));QVERIFY(done.takeFirst().first().toBool());QFile exported(temp.filePath("verified.bin"));QVERIFY(exported.open(QIODevice::ReadOnly));QCOMPARE(QCryptographicHash::hash(exported.readAll(),QCryptographicHash::Sha256).toHex(),proof["gui_sha256"].toString().toLatin1());
+        QVERIFY(original.open(QIODevice::ReadOnly));QCOMPARE(original.readAll(),before);
+    }
+
+    void scopedFilesystemViewDisablesWriting() {
+        QTemporaryDir temp;
+        const auto root=qEnvironmentVariable("CPMIMAGE_ROOT");
+        QFile fixture(root+"/fixtures/ibm3740-independent.raw");
+        QVERIFY(fixture.open(QIODevice::ReadOnly));const auto raw=fixture.readAll();
+        QByteArray image("IMD scoped read-only test\x1a");
+        for(int track=0;track<77;++track){
+            image.append(char(0));image.append(char(track));image.append(char(0));image.append(char(26));image.append(char(0));
+            for(int sector=1;sector<=26;++sector)image.append(char(sector));
+            for(int sector=0;sector<26;++sector){image.append(char(1));image.append(raw.mid(track*3328+sector*128,128));}
+        }
+        for(int value:{0,77,0,1,0,1,2,90})image.append(char(value));
+        QFile source(temp.filePath("extra.imd"));QVERIFY(source.open(QIODevice::WriteOnly));source.write(image);source.close();
+        Window window(root,qEnvironmentVariable("CPMIMAGE_PYTHON","python3"),qEnvironmentVariable("CPMIMAGE_HELPER"),60000,2000,{},temp.filePath("settings.ini"));
+        window.show();QSignalSpy done(&window,&Window::completed);
+        window.openImage(source.fileName(),"ibm-3740","imd");QVERIFY(done.wait(60000));QVERIFY(done.takeFirst().first().toBool());
+        QVERIFY(window.entryCount()>0);QVERIFY(window.windowTitle().contains("read-only"));
+        for(auto *menu:window.findChildren<QMenu *>())QMetaObject::invokeMethod(menu,"aboutToShow",Qt::DirectConnection);
+        for(auto *action:window.findChildren<QAction *>())
+            if(action->text()=="Save" || action->text()=="Save As…" || action->text()=="Delete…")QVERIFY(!action->isEnabled());
+        QVERIFY(source.open(QIODevice::ReadOnly));QCOMPARE(source.readAll(),image);QVERIFY(window.close());
+    }
+
+    void formatPickerOffersCheckedGeometryForReadOnlyOpen() {
         QTemporaryDir temp;
         QVERIFY(temp.isValid());
         const auto root = qEnvironmentVariable("CPMIMAGE_ROOT");
@@ -2391,7 +2981,9 @@ private slots:
             QVERIFY(!list->currentItem()->text().contains("candidate-"));
             QVERIFY(review->isEnabled());
             QCOMPARE(review->text(), QString("Review Candidate…"));
-            QVERIFY(!buttons->button(QDialogButtonBox::Open)->isEnabled());
+            // Geometry-search rows now carry a complete extraction proof and
+            // a session-bound token. They can open privately without saving a definition.
+            QVERIFY(buttons->button(QDialogButtonBox::Open)->isEnabled());
             checked = true;
         });
         poll.start(20);
@@ -2456,19 +3048,68 @@ private slots:
         QVERIFY(done.wait(30000));
         QVERIFY2(done.takeFirst()[0].toBool(), qPrintable(window->lastError()));
 
-        // An incompatible reinterpretation keeps the source selected and disables export.
+        // Keep a real unsaved import through the incompatible selection and popup.
+        const auto pendingPath = temp.filePath("UNSAVED.BIN");
+        QFile pendingFile(pendingPath); QVERIFY(pendingFile.open(QIODevice::WriteOnly));
+        pendingFile.write(QByteArray(128, 'U')); pendingFile.close();
+        QTimer approveImport;
+        connect(&approveImport, &QTimer::timeout, window.get(), [&] {
+            if (auto *review = qobject_cast<QDialog *>(QApplication::activeModalWidget()))
+                if (review->windowTitle() == "Review import") review->accept();
+        });
+        approveImport.start(20);
+        window->importFiles({pendingPath});
+        QVERIFY(done.wait(30000));
+        QVERIFY(done.takeFirst()[0].toBool());
+        approveImport.stop();
+        QVERIFY(window->windowTitle().endsWith(" *"));
+        // An incompatible reinterpretation warns and preserves the existing document.
         QTimer::singleShot(50, window.get(), [&] {
             auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget());
             if (!dialog) return;
             dialog->findChild<QLineEdit *>()->setText("apple-do");
             dialog->accept();
         });
+        bool warned = false;
+        QTimer dismiss;
+        connect(&dismiss, &QTimer::timeout, window.get(), [&] {
+            auto *warning = qobject_cast<QMessageBox *>(QApplication::activeModalWidget());
+            if (warning && warning->objectName() == "incompatibleFormatWarning") {
+                warned = true;
+                warning->button(QMessageBox::Ok)->click();
+                dismiss.stop();
+            }
+        });
+        dismiss.start(20);
+        const int previousEntries = window->entryCount();
+        const auto previousTitle = window->windowTitle();
         format->click();
         QVERIFY(done.wait(30000));
         QVERIFY(!done.takeFirst()[0].toBool());
+        QVERIFY(warned);
         QCOMPARE(source->text(), QString("test.raw"));
+        QCOMPARE(format->text(), QString("ibm-3740"));
+        QCOMPARE(window->windowTitle(), previousTitle);
         QVERIFY(format->isEnabled());
-        QCOMPARE(window->entryCount(), 0);
+        QCOMPARE(window->entryCount(), previousEntries);
+        QTimer::singleShot(50, window.get(), [&] {
+            auto *picker = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+            QVERIFY(picker); picker->reject();
+        });
+        format->click();
+        QCOMPARE(done.size(), 1); QVERIFY(!done.takeFirst()[0].toBool());
+        QCOMPARE(window->windowTitle(), previousTitle);
+        QCOMPARE(window->entryCount(), previousEntries);
+        auto *files = window->findChild<QTableWidget *>("fileList");
+        int retained = -1;
+        for (int row = 0; row < files->rowCount(); ++row)
+            if (files->item(row, 0)->text() == "UNSAVED.BIN") retained = row;
+        QVERIFY(retained >= 0); files->selectRow(retained);
+        const auto exportedPath = temp.filePath("retained.bin");
+        window->exportFile(exportedPath);
+        QVERIFY(done.wait(30000)); QVERIFY(done.takeFirst()[0].toBool());
+        QFile exported(exportedPath); QVERIFY(exported.open(QIODevice::ReadOnly));
+        QCOMPARE(exported.readAll(), QByteArray(128, 'U'));
     }
 
     void exportPlanning() {

@@ -1,0 +1,613 @@
+{
+  "source_sha256": {
+    "td0": "99d70a00f66d795af84ce948a20dd1fa88301261dd4af0f8475b04f342b5793b",
+    "imd": "367e17bb34a6d8e53538b05504139150b2cd85db8a0fa08e156d865da2052fb9",
+    "raw": "a4845ea3685a44570725104f50e71d1f76ad685243e7937fb4625c6a1697a448"
+  },
+  "comment": "[1995-01-17T22:35:48] CP/M 3.0 system disk for Lobo Max 80\nDSDD 512 byte sector, 1-9, 2:1\ndisk 1 of 3\r\n\r\n\r\n",
+  "recorded_tracks": 80,
+  "recorded_sector_ids": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "candidate_reports": [
+    {
+      "order": "alternating",
+      "definition": "diskdef hypothesis\n seclen 512\n tracks 80\n sectrk 10\n blocksize 2048\n maxdir 128\n skew 0\n boottrk 3\n os 3\nend\n",
+      "extent_factor": 2,
+      "files": [
+        {
+          "name": "00rmac.com",
+          "bytes": 13568,
+          "complete": false,
+          "missing_sectors": [
+            [
+              16,
+              1,
+              0
+            ],
+            [
+              17,
+              0,
+              0
+            ],
+            [
+              17,
+              1,
+              0
+            ]
+          ],
+          "unmapped_file_offsets": []
+        },
+        {
+          "name": "00sid.com",
+          "bytes": 7936,
+          "complete": false,
+          "missing_sectors": [
+            [
+              18,
+              0,
+              0
+            ],
+            [
+              18,
+              1,
+              0
+            ]
+          ],
+          "unmapped_file_offsets": []
+        },
+        {
+          "name": "00type.com",
+          "bytes": 3072,
+          "complete": true,
+          "missing_sectors": [],
+          "unmapped_file_offsets": [],
+          "sha256": "9d2018e89dfebbc4ac5af323f980e02e8a08f93349ed842919e74e61226060ea",
+          "prefix": "31d20cc38a0200000000000000000000",
+          "independent_reference_matches": [
+            "CPM301",
+            "CPM30USE",
+            "CPM31",
+            "CPM31A"
+          ]
+        },
+        {
+          "name": "00cpm3.sys",
+          "bytes": 20992,
+          "complete": false,
+          "missing_sectors": [
+            [
+              5,
+              0,
+              0
+            ]
+          ],
+          "unmapped_file_offsets": [
+            6144,
+            6656,
+            7168,
+            7680,
+            8192,
+            8704,
+            9216,
+            9728,
+            10240,
+            10752,
+            11264,
+            11776,
+            12288,
+            12800,
+            13312,
+            13824,
+            14336,
+            14848,
+            15360,
+            15872,
+            16384,
+            16896,
+            17408,
+            17920,
+            18432,
+            18944,
+            19456,
+            19968,
+            20480
+          ]
+        },
+        {
+          "name": "00initdir.com",
+          "bytes": 32000,
+          "complete": false,
+          "missing_sectors": [
+            [
+              5,
+              1,
+              0
+            ],
+            [
+              19,
+              1,
+              0
+            ],
+            [
+              20,
+              0,
+              0
+            ],
+            [
+              20,
+              1,
+              0
+            ],
+            [
+              21,
+              0,
+              0
+            ],
+            [
+              34,
+              0,
+              0
+            ]
+          ],
+          "unmapped_file_offsets": [
+            16384,
+            16896,
+            17408,
+            17920,
+            18432,
+            18944,
+            19456,
+            19968,
+            20480,
+            20992,
+            21504,
+            22016,
+            22528,
+            23040,
+            23552,
+            24064,
+            24576,
+            25088,
+            25600,
+            26112,
+            26624,
+            27136,
+            27648,
+            28160,
+            28672,
+            29184,
+            29696,
+            30208,
+            30720,
+            31232,
+            31744
+          ]
+        },
+        {
+          "name": "00date.com",
+          "bytes": 2816,
+          "complete": false,
+          "missing_sectors": [
+            [
+              21,
+              1,
+              0
+            ]
+          ],
+          "unmapped_file_offsets": []
+        },
+        {
+          "name": "00device.com",
+          "bytes": 7424,
+          "complete": false,
+          "missing_sectors": [
+            [
+              22,
+              0,
+              0
+            ]
+          ],
+          "unmapped_file_offsets": []
+        },
+        {
+          "name": "00dir.com",
+          "bytes": 14592,
+          "complete": false,
+          "missing_sectors": [
+            [
+              22,
+              1,
+              0
+            ],
+            [
+              23,
+              0,
+              0
+            ],
+            [
+              23,
+              1,
+              0
+            ]
+          ],
+          "unmapped_file_offsets": []
+        },
+        {
+          "name": "00set.com",
+          "bytes": 10624,
+          "complete": false,
+          "missing_sectors": [
+            [
+              24,
+              1,
+              0
+            ],
+            [
+              25,
+              0,
+              0
+            ]
+          ],
+          "unmapped_file_offsets": []
+        },
+        {
+          "name": "00dump.com",
+          "bytes": 1024,
+          "complete": true,
+          "missing_sectors": [],
+          "unmapped_file_offsets": [],
+          "sha256": "6910d5d2e5eb06c0c9364e5664f0407415a53846140b46c25325c306964c1b3d",
+          "prefix": "c3db0300000000000000000000000000",
+          "independent_reference_matches": [
+            "CPM301",
+            "CPM30USE",
+            "CPM31",
+            "CPM31A"
+          ]
+        },
+        {
+          "name": "00ed.com",
+          "bytes": 9344,
+          "complete": false,
+          "missing_sectors": [
+            [
+              25,
+              1,
+              0
+            ],
+            [
+              26,
+              0,
+              0
+            ]
+          ],
+          "unmapped_file_offsets": []
+        },
+        {
+          "name": "00erase.com",
+          "bytes": 3712,
+          "complete": false,
+          "missing_sectors": [
+            [
+              26,
+              1,
+              0
+            ]
+          ],
+          "unmapped_file_offsets": []
+        },
+        {
+          "name": "00gencom.com",
+          "bytes": 14848,
+          "complete": false,
+          "missing_sectors": [
+            [
+              27,
+              0,
+              0
+            ],
+            [
+              27,
+              1,
+              0
+            ],
+            [
+              28,
+              0,
+              0
+            ]
+          ],
+          "unmapped_file_offsets": []
+        },
+        {
+          "name": "00get.com",
+          "bytes": 6528,
+          "complete": false,
+          "missing_sectors": [
+            [
+              28,
+              1,
+              0
+            ],
+            [
+              29,
+              0,
+              0
+            ]
+          ],
+          "unmapped_file_offsets": []
+        },
+        {
+          "name": "00hexcom.com",
+          "bytes": 1152,
+          "complete": true,
+          "missing_sectors": [],
+          "unmapped_file_offsets": [],
+          "sha256": "3feef1b820622cb0b028883f695fe948e498ec04adb1766e41ead75e446a6c3c",
+          "prefix": "c3800100000000000000000000000000",
+          "independent_reference_matches": [
+            "CPM301",
+            "CPM30USE",
+            "CPM31",
+            "CPM31A"
+          ]
+        },
+        {
+          "name": "00hist.utl",
+          "bytes": 1280,
+          "complete": false,
+          "missing_sectors": [
+            [
+              29,
+              1,
+              0
+            ]
+          ],
+          "unmapped_file_offsets": []
+        },
+        {
+          "name": "00resbdos3.spr",
+          "bytes": 2048,
+          "complete": true,
+          "missing_sectors": [],
+          "unmapped_file_offsets": [],
+          "sha256": "260b7f41f423c0b1801f3fd1daf0fc19b8ab60f1654daec28bcc3666dc2cb4c4",
+          "prefix": "00000600000000000000000000000000",
+          "independent_reference_matches": []
+        },
+        {
+          "name": "00bnkbdos3.spr",
+          "bytes": 13568,
+          "complete": false,
+          "missing_sectors": [
+            [
+              30,
+              0,
+              0
+            ],
+            [
+              30,
+              1,
+              0
+            ],
+            [
+              31,
+              0,
+              0
+            ]
+          ],
+          "unmapped_file_offsets": []
+        },
+        {
+          "name": "00bdos3.spr",
+          "bytes": 9856,
+          "complete": false,
+          "missing_sectors": [
+            [
+              31,
+              1,
+              0
+            ],
+            [
+              32,
+              0,
+              0
+            ]
+          ],
+          "unmapped_file_offsets": []
+        },
+        {
+          "name": "00put.com",
+          "bytes": 7040,
+          "complete": false,
+          "missing_sectors": [
+            [
+              32,
+              1,
+              0
+            ]
+          ],
+          "unmapped_file_offsets": []
+        },
+        {
+          "name": "00rename.com",
+          "bytes": 2944,
+          "complete": true,
+          "missing_sectors": [],
+          "unmapped_file_offsets": [],
+          "sha256": "872c4ce227d7d5cfef7029257236f827b21d128666a8366e213ec2b8fe5f63ac",
+          "prefix": "31c60bc3bc0200000000000000000000",
+          "independent_reference_matches": [
+            "CPM301",
+            "CPM30USE",
+            "CPM31",
+            "CPM31A"
+          ]
+        },
+        {
+          "name": "00save.com",
+          "bytes": 1792,
+          "complete": false,
+          "missing_sectors": [
+            [
+              33,
+              1,
+              0
+            ]
+          ],
+          "unmapped_file_offsets": []
+        },
+        {
+          "name": "00setdef.com",
+          "bytes": 4096,
+          "complete": false,
+          "missing_sectors": [
+            [
+              34,
+              1,
+              0
+            ]
+          ],
+          "unmapped_file_offsets": []
+        },
+        {
+          "name": "00show.com",
+          "bytes": 8448,
+          "complete": false,
+          "missing_sectors": [
+            [
+              35,
+              0,
+              0
+            ],
+            [
+              35,
+              1,
+              0
+            ]
+          ],
+          "unmapped_file_offsets": []
+        },
+        {
+          "name": "00submit.com",
+          "bytes": 5376,
+          "complete": false,
+          "missing_sectors": [
+            [
+              36,
+              0,
+              0
+            ]
+          ],
+          "unmapped_file_offsets": []
+        },
+        {
+          "name": "00timeset.com",
+          "bytes": 2048,
+          "complete": false,
+          "missing_sectors": [
+            [
+              36,
+              1,
+              0
+            ]
+          ],
+          "unmapped_file_offsets": []
+        },
+        {
+          "name": "00trace.utl",
+          "bytes": 1280,
+          "complete": true,
+          "missing_sectors": [],
+          "unmapped_file_offsets": [],
+          "sha256": "4fdb7805e7f7ef4eaca84775335e674717f412504b08f08e9cabffa39ba0434b",
+          "prefix": "010003c521070079b77eca0e013d9057",
+          "independent_reference_matches": [
+            "CPM301",
+            "CPM30USE",
+            "CPM31",
+            "CPM31A"
+          ]
+        },
+        {
+          "name": "00xref.com",
+          "bytes": 15488,
+          "complete": false,
+          "missing_sectors": [
+            [
+              37,
+              0,
+              0
+            ],
+            [
+              37,
+              1,
+              0
+            ],
+            [
+              38,
+              0,
+              0
+            ]
+          ],
+          "unmapped_file_offsets": []
+        },
+        {
+          "name": "00maxrom13.com",
+          "bytes": 512,
+          "complete": false,
+          "missing_sectors": [
+            [
+              38,
+              1,
+              0
+            ]
+          ],
+          "unmapped_file_offsets": []
+        },
+        {
+          "name": "0050hz.com",
+          "bytes": 2560,
+          "complete": true,
+          "missing_sectors": [],
+          "unmapped_file_offsets": [],
+          "sha256": "a133944927e197cfaae8a086736cbba466daea42bcb47b18860fbb50fbbdbe85",
+          "prefix": "c30e0100e0f7e1f757e8000000000114",
+          "independent_reference_matches": []
+        }
+      ]
+    }
+  ],
+  "source_unchanged": true,
+  "unavailable_directory_slots": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "independent_decoder": "Dave Dunfield TD02IMD.COM under DOSBox-X; all 720 sector payloads, addresses and IMD modes agree",
+  "reference_url": "https://www.tim-mann.org/max80/loboboot.zip",
+  "reference_archive_sha256": "a9832192f1a8bfb0e901c139853b93acab92065cc99b05d29394f1e57d2c7367",
+  "qualification_note": "Gap interpretation uses observed track locations and on-disk DPB at RAW 0xfc5/0x5ab6: 40 128-byte records/track, 2KiB blocks, DSM191, DRM127, OFF3. Private test oracle filled absent slots only to mount cpmtools; no missing-slot bytes are exported."
+}

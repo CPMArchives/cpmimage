@@ -47,7 +47,11 @@ class InvestigationCheck(unittest.TestCase):
         info=self.result('investigate',image=str(self.image))
         self.assertGreater(info['candidate_count'],0)
         rejected=self.result('investigation_page',token=info['token'],view='rejected')
-        amstrad=next(row for row in rejected['rows'] if row['id']=='amstrad')
+        rows=list(rejected['rows'])
+        while not any(row['id']=='amstrad' for row in rows) and len(rows)<rejected['total']:
+            rejected=self.result('investigation_page',token=info['token'],view='rejected',start=len(rows))
+            rows.extend(rejected['rows'])
+        amstrad=next(row for row in rows if row['id']=='amstrad')
         self.assertEqual(amstrad['stage'],'layout')
         self.assertIn('boot-sector geometry',amstrad['detail'])
 
@@ -67,6 +71,8 @@ class InvestigationCheck(unittest.TestCase):
             with self.assertRaises(ValueError):checked_known(known)
         self.assertEqual(proposals({}),[])
         self.assertLessEqual(len(proposals(dict(tracks=40,sector_size=512,sectors_per_track=9))),81)
+        zero=proposals(dict(tracks=40,sector_size=512,sectors_per_track=9,boot_sectors=0))
+        self.assertTrue(zero);self.assertTrue(all(' boottrk 0\n' in definition and ' bootsec 0\n' not in definition for _,definition in zero))
         self.assertFalse(self.request('investigate',image=str(self.image),known={'tracks':True})['ok'])
         info=self.result('investigate',image=str(self.image),known={'tracks':1})
         self.assertIn('file length',info['observations']['geometry_status'])

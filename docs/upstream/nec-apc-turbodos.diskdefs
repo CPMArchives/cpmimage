@@ -1,0 +1,11 @@
+diskdef nec-apc-turbodos
+  seclen 256
+  tracks 152
+  sectrk 26
+  blocksize 2048
+  maxdir 256
+  skew 3
+  offset 9984
+  boottrk 0
+  os 2.2
+end

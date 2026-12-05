@@ -33,7 +33,7 @@ class CatalogueCheck(unittest.TestCase):
         self.image = self.directory / 'Disk ü.raw'
         shutil.copyfile(ROOT / 'fixtures/ibm3740-independent.raw', self.image)
         self.broker = subprocess.Popen([sys.executable, '-I', '-B', '-u', str(ROOT / 'prototype/broker.py'),
-            '--root', str(ROOT), '--helper', str(HELPER)], stdin=subprocess.PIPE,
+            '--root', str(ROOT), '--helper', str(HELPER), '--definition-store', str(self.directory/'disk-formats')], stdin=subprocess.PIPE,
             stdout=subprocess.PIPE, text=True)
 
     def tearDown(self):
@@ -52,7 +52,19 @@ class CatalogueCheck(unittest.TestCase):
         bundled = self.request('catalogue')
         self.assertTrue(bundled['ok'], bundled)
         formats = {row['id']: row for row in bundled['result']['formats']}
-        self.assertEqual(len(formats), 149)
+        self.assertEqual(len(formats), 181)
+        self.assertEqual(formats['eagle-pc-320']['family'], 'CP/M-86')
+        self.assertEqual(formats['eagle-pc-320']['geometry']['boot_sectors'], 8)
+        self.assertEqual(formats['ibmpc-514ds']['geometry']['boot_sectors'], 16)
+        td143=formats['td143ssdd8']['geometry']
+        self.assertEqual((td143['tracks'],td143['sectors_per_track'],td143['sector_size'],td143['block_size'],td143['directory_entries'],td143['boot_sectors']),(77,8,1024,2048,128,0))
+        self.assertEqual(formats['td143ssdd8']['family'],'TurboDOS')
+        apc=formats['nec-apc-turbodos']['geometry']
+        self.assertEqual((apc['tracks'],apc['sector_size'],apc['sectors_per_track'],apc['offset'],apc['block_size'],apc['directory_entries'],apc['skew']),(152,256,26,9984,2048,256,3))
+        self.assertEqual(formats['nec-apc-turbodos']['model'],'APC')
+        self.assertEqual(formats['compupro-ssdd-256']['geometry']['extent_factor'],1)
+        self.assertEqual(formats['compupro-ssdd-256']['geometry']['skew'],9)
+        self.assertEqual(formats['zen8']['geometry']['extent_factor'],1)
         self.assertEqual(formats['bettercpm-default']['family'], 'BetterCP/M')
         self.assertEqual(formats['apple-do']['manufacturer'], 'Apple')
         self.assertEqual(formats['memotech-type1F']['geometry']['offset'], 56 * 1024 * 1024)
@@ -114,7 +126,7 @@ class CatalogueCheck(unittest.TestCase):
         self.assertGreater(result['proposal_matches'], 1)
         drafts = result['proposed']
         self.assertLessEqual(len(drafts), 12)
-        self.assertTrue(any(' bootsec 20\n' in row['definition'] and
+        self.assertTrue(any(' boottrk 2\n' in row['definition'] and
                             ' blocksize 2048\n' in row['definition'] for row in drafts))
         self.assertTrue(all(' sectrk 10\n' in row['definition'] for row in drafts))
         self.assertEqual(self.request('open', image=str(image), format=drafts[0]['id'], container='dsk')['error'],
@@ -132,7 +144,7 @@ class CatalogueCheck(unittest.TestCase):
             draft = next(row for row in drafts
                          if all(line in row['definition'] for line in
                                 (' blocksize 2048\n', f' maxdir {directory_entries}\n',
-                                 ' bootsec 20\n', ' skew 0\n')))
+                                 ' boottrk 2\n', ' skew 0\n')))
             path.write_text(draft['definition'])
             self.assertTrue(self.request('catalogue', path=str(path))['ok'])
             opened = self.request('open', image=str(image), format=draft['id'], container='dsk')
@@ -152,7 +164,7 @@ class CatalogueCheck(unittest.TestCase):
         inspected = self.request('inspect', image=str(self.image))['result']
         self.assertFalse(inspected['candidates'])
         self.assertFalse(inspected['proposed'])
-        self.assertIn('verified', inspected['proposal_note'])
+        self.assertIn('no independently observed track layout', inspected['proposal_note'])
 
     def test_short_raw_prefers_closer_populated_geometry(self):
         catalogue = self.directory / 'short-raw-definitions'

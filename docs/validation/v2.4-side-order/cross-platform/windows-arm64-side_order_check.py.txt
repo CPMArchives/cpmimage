@@ -1,0 +1,8 @@
+test_direct_td0_imports_match_verified_imd_files_and_raw (__main__.HistoricalTd0SideOrderCheck.test_direct_td0_imports_match_verified_imd_files_and_raw) ... ok
+test_failed_format_change_keeps_unsaved_work_and_session (__main__.SideOrderCheck.test_failed_format_change_keeps_unsaved_work_and_session) ... ok
+test_machine_independent_orders_and_ambiguous_empty_rejection (__main__.SideOrderCheck.test_machine_independent_orders_and_ambiguous_empty_rejection) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 16.477s
+
+OK

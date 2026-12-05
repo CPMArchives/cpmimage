@@ -1,0 +1,26 @@
+V2.4 FEATURE FREEZE — 2026-12-05
+
+Recognition development remains paused at Recognition 16. Release readiness is
+not dependent on resolving the remaining collection images.
+
+Complemented payloads are supported by explicit version-3 physical profiles
+for existing IMD, JV3 and DMK captures. Physical mapping precedes payload
+complementation; filesystem skew follows. Same-container Save applies the
+inverse transform. Headers and inspection bytes remain original. Portable
+interpretations use per-image .cpmformat.json records. New complemented image
+creation, RAW/TD0 authoring and cross-container output are deferred to v2.4.1.
+
+Local feature checks completed:
+- 12 format broker tests: persistence, independent skew/complement ordering,
+  IMD/JV3/DMK inverse writes, metadata reopening, edit/Discard, unsupported paths.
+- 9 schema/store checks and 9 mapping checks, including compressed IMD payloads.
+- Native macOS editor: 5 QtTest cases including setup/cleanup, all passing.
+- Container Save suite: actual IMD/JV3/DMK Save checks passed. Its imported
+  catalogue suite initially had two stale expectations (179 vs 181 choices,
+  old no-geometry message); both updated and separately passed.
+- Broader offscreen GUI: filesystem linkage, physical comparison and Save passed.
+  Two editor checks initially failed; saved status refresh and the obsolete
+  empty-directory wording were corrected, then passed under native macOS.
+
+These are feature checks, not final five-platform qualification. Final release
+builds, package relocation, corresponding-source review and publication remain.

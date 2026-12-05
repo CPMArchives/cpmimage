@@ -1,0 +1,3 @@
+QFontDatabase: Cannot find font directory C:/WINDOWS/system32/config/systemprofile/AppData/Local/CPMImage/packages/a1536d184788f2b09fdfdd382434088f69046d5e62592934ed126d503cafcb50/lib/fonts.
+Note that Qt no longer ships fonts. Deploy some (from https://dejavu-fonts.github.io/ for example) or switch to fontconfig.
+C:\cpmwb-v24-release\artifacts-v240\windows-x86-64-portable-check.json

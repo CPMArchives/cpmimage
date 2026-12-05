@@ -1,0 +1,23 @@
+diskdef magic-cpm224
+# Qualified capture layout; archive attribution is not a universal machine-format claim.
+# Observed mode: MFM, 250 kbps.
+# No machine-specific LibDsk preset is independently verified.
+# LibDsk observed capture: 40 cylinders, 2 heads, 10 sectors/track, 512 bytes/sector.
+# Recorded sector IDs: 1..10.
+# Tested logical track order: SIDES_ALT (alternating); sector slots use ascending recorded IDs.
+# Filesystem skew is applied separately; these comments do not reorder image bytes.
+# Source SHA-256: a772083478e7cbe0b346d9987e80a7d0db0b7fdb304219c47e763ca8a03d6923
+# Recorded CP/M DPB byte offsets in the ascending physical-track view: 5863,5878,15947.
+# Parameter bytes constrain allocation and extent packing; sector translation remains a tested hypothesis.
+# Filesystem search uses a complete recorded region; all original records are retained.
+# Open as a read-only interpretation; a candidate does not repair or discard original records.
+ seclen 512
+ tracks 80
+ sectrk 10
+ blocksize 2048
+ maxdir 64
+ boottrk 2
+ logicalextents 1
+ os 2.2
+ skew 0
+end

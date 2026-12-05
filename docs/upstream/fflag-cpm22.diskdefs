@@ -1,0 +1,24 @@
+diskdef fflag-cpm22
+# FFlag Computer CP/M 2.2 v1.31 system reading layout (Maslin FLGCPM22).
+# Recorded boot DPB: SPT=56 BSH=5 DSM=121 DRM=255 EXM=1 OFF=0.
+# A fully recorded 32768-byte external boot prefix precedes the filesystem.
+# Allocation occupies 70 logical tracks; original tracks 74..76 remain outside it.
+# Filesystem uses 128-byte records; recorded data sectors contain eight records
+# in cyclic reverse order (rotation 1). Three complete known utility matches
+# corroborate this general deblocking interpretation; original bytes unchanged.
+# All 40 files and 32768 boot bytes independently checked in TD0/IMD/RAW.
+# LibDsk observed physical capture: 77 cylinders, 1 head, MFM/500 kbps; no preset assigned.
+# Tracks 0..3: 16 x 512 bytes, IDs 1..16. Tracks 4..76: 7 x 1024, IDs 61..67.
+# The explicit offset and allocation bound describe this documented system layout;
+# they are not a global geometry correction for other FFlag disk variants.
+seclen 128
+sectrk 56
+blocksize 4096
+maxdir 256
+logicalextents 2
+os 2.2
+skewtab 1,0,7,6,5,4,3,2,9,8,15,14,13,12,11,10,17,16,23,22,21,20,19,18,25,24,31,30,29,28,27,26,33,32,39,38,37,36,35,34,41,40,47,46,45,44,43,42,49,48,55,54,53,52,51,50
+ tracks 70
+ offset 32768
+ boottrk 0
+end

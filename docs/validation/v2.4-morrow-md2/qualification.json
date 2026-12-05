@@ -1,0 +1,37 @@
+{
+  "format": "morsddd",
+  "sources": [
+    {
+      "container": "td0",
+      "source_sha256": "64dc9bcd646bd61d2c891ce681ad41dbd3690964ebcdbeedb51f7717a6e6fe89",
+      "files": 23,
+      "source_unchanged": true
+    }
+  ],
+  "file_sha256": {
+    "00AUTO.COM": "4795fe6f6f9735056460242047f4584621a4702e0e7d3a84a4847198ac975166",
+    "00BACKUP.COM": "668c8c407cdc535f9f9d57f2c144d683e7854f738c7e9156a2bc6f5b45a89204",
+    "00CPMENU.PIL": "c7870b8e70da092db95c2dc4ec4cc80aaa9ff923f321ef66c54436270b03ea19",
+    "00FORMAT.COM": "170b41f9d94ac6ca26c018f2d0e255e8ed71f935da881f038505591ddd09fefc",
+    "00IBM.COM": "7911ccdf3a1337424c27ad957bd227a1e9445e425b75a08f1918fbcba6a0ebf8",
+    "00MDWORK.PIL": "db129060e388045d309ee948c65a8c4f68b524a9858957f1217b50eb86524cdf",
+    "00MICRO.PIL": "519fa3fecdd939731f55053fc51cbbc129eb9df191ce6afd5cc89c57713db863",
+    "00MORROW.COM": "3c3d3ee111af095bd2a7c7b9720f46c0cbb5a8ceb4aab5038a4e8165c25fa68f",
+    "00MOVCPM.COM": "76ca5bcd772bc5305d5105ced1c1edbceb61ae56fa3cef520b16eb7619717c5f",
+    "00OSB.COM": "34e925b2cb53b3872e17b520ad681d0ee35245bd8e532579c475c27364352bdb",
+    "00PAUSE.COM": "0aaf5e5f8924f553f7bfd5f8e7825463b1bfbac3a3f0b010ca062a1b1340ccac",
+    "00PILOT.COM": "c8284a86c60d0fad9801a7ddea34c794b04a64fa3d77216a9178694a8b257907",
+    "00PIP.COM": "7f9e12a92e2bcfd814b5b680a2f7d5c2a2c50c9a5ef94a6891dcaa3527f08ec2",
+    "00RETURN.COM": "4ba8c2c16f7f3c8c8b239ba18778dea5fa02c46fb9ca5850f32958a7f06db096",
+    "00SETBAUD.COM": "402de07faa0076f8a4ff1912dbec921a459a15037b4a9a37c83d8fe92aea722e",
+    "00STAT.COM": "614d0b1d66466177e5b2bf585251d53d1e24eda34ada136b4ae178ab5944dc73",
+    "00SUBMIT.COM": "4c3fec22ebca595b03c279eb21b19aa4b2dab139741ed29172ca6fa4c43e7066",
+    "00SYSGEN.COM": "4429760be4532be7d8d05fbd4c136f4c3f7c84cf2a3a7cfc6217232888193a3f",
+    "00TUTORIAL.PIL": "23b21e35d4d67945effe03c62a137290ca85ef2f6465f3ff473da599f5f737a7",
+    "00XDIR.COM": "b2eccdcf78f9203e4bdca0fc04e138c58b671be613330d6eb6f0b02fa9f24628",
+    "00XER.COM": "71272772c303472d87cb262db2ac318d52de47e3f4c0288055f40940d6025652",
+    "00XSTATEX.PIL": "7c5a62f9ad5229ad3994ae1dab85a7ea59ce6e56a3dda060ca68ab33bd68f80f",
+    "00XSUB.COM": "817a16b595ea6de8df0dd5e808f89a49e85dea546673283d759d01e960598bed"
+  },
+  "independent_oracle": "Unmodified standalone cpmtools extraction from original converted RAW using morsddd"
+}

@@ -1,0 +1,22 @@
+# RETIRED draft: the 32-entry directory omitted real entries.
+# Recorded DPB and linked translation table establish the standard 64-entry IBM 3740 layout.
+# Read-only recovery exposes 46 unaffected files and boot bytes; both shared-block owners remain withheld.
+# No active definition follows. The original draft is preserved only as investigation history.
+# # PROVISIONAL RECOVERY INTERPRETATION, not an established format for upstream submission.
+# # Recorded boot DPB declares 64 entries; this interpretation reads 32.
+# # File bytes are readable, but directory completeness and historical identity are unresolved.
+# diskdef autocontrol-ac85
+# # Auto Control AC-85; Maslin archive attribution: SSSD8 CP/M 2.2 and source.
+# # Qualified layout: 77 tracks, 26 x 128 bytes, 32 directory entries, two boot tracks.
+# # LibDsk observed capture: 77 cylinders, 1 head, IDs 1..26, FM / 500 kbps.
+# # Distinct from IBM 3740: one directory allocation block rather than two.
+# # Verified 2026-12-05: 32 files and complete reserved bytes agree in TD0/IMD/RAW, stock cpmtools and independent byte walker.
+#  seclen 128
+#  tracks 77
+#  sectrk 26
+#  blocksize 1024
+#  skew 6
+#  boottrk 2
+#  os 2.2
+#  maxdir 32
+# end

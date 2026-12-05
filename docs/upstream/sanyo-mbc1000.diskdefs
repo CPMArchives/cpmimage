@@ -1,0 +1,24 @@
+diskdef sanyo-mbc1000
+# Sanyo MBC-1000: archive attribution corroborated by recorded parameter tables.
+# Recorded mode: MFM, 250 kbps.
+# Filesystem extent excludes trailing scan samples; all samples remain in originals.
+# No LibDsk preset has been independently verified for this layout.
+# LibDsk observed capture: 40 cylinders, 2 heads, 16 sectors/track, 256 bytes/sector.
+# Recorded sector IDs: 1..16.
+# Tested logical track order: SIDES_ALT (alternating); sector slots use ascending recorded IDs.
+# Filesystem skew is applied separately; these comments do not reorder image bytes.
+# Source SHA-256: a52b78f1a42b7a1d65f5805d70247e9b886fffa33cd1496aa331919a260538a0
+# Recorded CP/M DPB byte offsets in the ascending physical-track view: 6221.
+# Parameter bytes constrain allocation and extent packing; sector translation remains a tested hypothesis.
+# Filesystem search uses a complete recorded region; 4 trailing unaddressed scan tracks are retained in the original capture.
+# Open as a read-only interpretation; a candidate does not repair or discard original records.
+ seclen 256
+ tracks 80
+ sectrk 16
+ blocksize 2048
+ maxdir 64
+ boottrk 2
+ logicalextents 2
+ os 2.2
+ skew 3
+end

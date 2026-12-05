@@ -1,0 +1,33 @@
+diskdef 22disk-ibx2
+# Workbench verification update 2026-12-05: file and boot-byte readability
+# qualified in TD0/IMD/RAW for mbc3000.
+# Earlier provisional comments describe the catalogue conversion stage.
+# Machine names remain catalogue attributions; compatible disks may have other origins.
+# -----------------
+# --------
+# 22disk-ibx2 | IBEX 7301 - DSDD 8" - 256 x 26
+# Index 193; source offset 0xE03E; source ID IBX2
+# Physical: 77 cylinders; 2 sides; 26 sectors/track; 256 bytes/sector; MFM,HIGH; ORDER SIDES
+# DPB: BSH=5 BLM=31 EXM=2 DSM=242 DRM=127 AL0=128 AL1=0
+# Boot: boottrk=4; 22Disk physical formatting interleave SKEW=unspecified
+# SIDE1: {"head": 0, "sectors": [1, 7, 13, 19, 25, 5, 11, 17, 23, 3, 9, 15, 21, 2, 8, 14, 20, 26, 6, 12, 18, 24, 4, 10, 16, 22]}
+# SIDE2: {"head": 1, "sectors": [1, 7, 13, 19, 25, 5, 11, 17, 23, 3, 9, 15, 21, 2, 8, 14, 20, 26, 6, 12, 18, 24, 4, 10, 16, 22]}
+# LibDsk: no verified built-in mapping
+# os 2.2 is a compatibility assumption; catalogue does not encode a definitive OS version.
+# NOTE: nonstandard EXM preserved with logicalextents
+# Machines: IBEX 7301
+# Sources: 22Disk 1.44 (converted catalogue)
+# Verification: Not yet tested against historical images.
+# --------
+
+  seclen 256
+  tracks 154
+  sectrk 26
+  blocksize 4096
+  maxdir 128
+  dirblks 1
+  boottrk 4
+  skewtab 0,6,12,18,24,4,10,16,22,2,8,14,20,1,7,13,19,25,5,11,17,23,3,9,15,21
+  logicalextents 3
+  os 2.2
+end

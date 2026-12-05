@@ -1,0 +1,51 @@
+{
+  "format": "pcw",
+  "sources": [
+    {
+      "container": "td0",
+      "source_sha256": "ef66405aa0c3239b37840e6200f91fcbcf67adb22935167f8ea19a1057c8aa06",
+      "files": 25,
+      "source_unchanged": true
+    },
+    {
+      "container": "imd",
+      "source_sha256": "156dab55d2d06c76488cb68cd3af541b9d5cdcd68c99c30b46fc9586bb6656a2",
+      "files": 25,
+      "source_unchanged": true
+    },
+    {
+      "container": "raw",
+      "source_sha256": "39730dc7d880edf2b6f1954b78ea65fcfb8777216ee9236c8778dc0da9ede436",
+      "files": 25,
+      "source_unchanged": true
+    }
+  ],
+  "file_sha256": {
+    "00BASIC.COM": "6e47cd3788448e4d89635b2028f611698235581f5b7367f275426ddc04f54e8b",
+    "00DIR.COM": "19adf2b74fc5864919d2a8355bf95f0392a45c8e605f4a4ee0d9af38fec7e49a",
+    "00DISCKIT.COM": "7974d30fae9dcde8cb886a569f187352d3e233d32f27eefe414b59b96a88e1ac",
+    "00ED.COM": "7cce25fd0f396df473155a136bddd859ded77545ee9ed227a1a8eb3e4b31b525",
+    "00ERASE.COM": "2719853461d1797d390d7d8de6cf8488fafe9f09d1b114a539c97e1e4a880b97",
+    "00J15ACPM3.EMS": "5b5627b3608d6dfe27608687a018ed08abd2a5015a50f3701b4c0d6b38a8bfeb",
+    "00KEYS.WP": "a831c277be9a2bd7e4b1007c39739df8cf6beffcd2dc8c030fb0d07f0b089aa5",
+    "00LANGUAGE.COM": "ffbe2c9dcf9d6a68eced6ec002f750ac9b930d341ff35d02618e2acdd74c5b73",
+    "00PALETTE.COM": "edc6b01a454dbc08bac0de8a8d629b09675105e00914665154434c01a5487344",
+    "00PAPER.COM": "bafac67db89f585700c647cabe079a2df4695a99bc1728c68a82d73de8b73145",
+    "00PIP.COM": "acce36279b73ffd71b4b056ca3dbcdea39f2748d0f0b1445733b8e44298f767b",
+    "00PROFILE.SUB": "6864db467039f276defc835a6995c5ad930d9d49779bc87de9963921f49165d8",
+    "00RENAME.COM": "872c4ce227d7d5cfef7029257236f827b21d128666a8366e213ec2b8fe5f63ac",
+    "00RPED.BAS": "63416381ca56fc87bcc4ee492ab456eb04513113716aa869a9b190256216fc15",
+    "00RPED.SUB": "c76d483f8dd81dd238b26f647527cbb8661e8d09dafe086d926495d0ecef5df3",
+    "00SET.COM": "673e9bf04e2c2696833efa77d7149fba3b928f1c7939b68dff5fb0b02d570d17",
+    "00SET24X80.COM": "9315b3c0915b7b10d11e419b6dcf7939cc31f70f7e474d69b4afe920f8831b73",
+    "00SETDEF.COM": "977891bca4287f3e333eeca0fc40194f25b1a8bf0da5d48f582f505544434d13",
+    "00SETKEYS.COM": "5649d7162eff56a9b627b85f123d1b89c761d1234e6115050ea3eb2ee76c5c46",
+    "00SETLST.COM": "767fc60be5a7caf0c016c1729b458d905de44e47e288329d534d5608bae23f82",
+    "00SETSIO.COM": "c7040f2d1dd919b2bc8875d0fee9ff21cd7f56033197d84dd2b1ac5274fdecbd",
+    "00SHOW.COM": "b6eb46e23ec5be1bf8abe9b15df1c6d48e230756d1a8468357365c76c2da4a76",
+    "00SUBMIT.COM": "2e09418547c7176625ce530a56200475eeab5254dad1d4209e4be3e107d9a32c",
+    "00SYSIN59.$$$": "f93d6fa08bc9caa40478e8a6ea7c9fa0018e164dd90612b9161fa7fb3edf00e1",
+    "00TYPE.COM": "9d2018e89dfebbc4ac5af323f980e02e8a08f93349ed842919e74e61226060ea"
+  },
+  "independent_oracle": "Unmodified standalone cpmtools extraction from original converted RAW using pcw"
+}

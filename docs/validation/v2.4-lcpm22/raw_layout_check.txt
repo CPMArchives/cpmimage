@@ -1,0 +1,10 @@
+test_empty_only_results_explicitly_leave_format_unidentified (__main__.RawLayoutCheck.test_empty_only_results_explicitly_leave_format_unidentified) ... ok
+test_hypotheses_are_exact_bounded_and_reversible (__main__.RawLayoutCheck.test_hypotheses_are_exact_bounded_and_reversible) ... ok
+test_logical_tracks_can_span_both_physical_heads (__main__.RawLayoutCheck.test_logical_tracks_can_span_both_physical_heads) ... ok
+test_populated_evidence_precedes_empty_directory_matches (__main__.RawLayoutCheck.test_populated_evidence_precedes_empty_directory_matches) ... ok
+test_raw_hypothesis_selects_order_and_preserves_original (__main__.RawLayoutCheck.test_raw_hypothesis_selects_order_and_preserves_original) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 8.272s
+
+OK

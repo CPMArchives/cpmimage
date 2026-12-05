@@ -34,6 +34,31 @@ class FilesystemCheck(unittest.TestCase):
         path.write_bytes(data)
         return bytes(data)
 
+    def test_extension_only_filename_is_readable_but_blank_names_are_rejected(self):
+        path=self.tab.directory/'extension-only.raw'
+        data=self.write(path,self.entry(name=b'        LIB',records=0))
+        report=self.result('filesystem_check',image=str(path),format='ibm-3740')
+        self.assertEqual(report['status'],'clean',report)
+        opened=self.result('open',image=str(path),format='ibm-3740',container='raw')
+        self.assertEqual([entry['name'] for entry in opened['entries']],['00.LIB'])
+        destination=self.tab.directory/'exported.lib'
+        self.result('export',session=opened['session'],name='00.LIB',destination=str(destination))
+        self.assertEqual(destination.read_bytes(),b'')
+        self.assertEqual(path.read_bytes(),data)
+        for name in (b'           ',b' FILE   LIB',b'        A?B'):
+            self.write(path,self.entry(name=name,records=0))
+            report=self.result('filesystem_check',image=str(path),format='ibm-3740')
+            self.assertEqual(report['status'],'findings',report)
+        import sys
+        from pathlib import Path
+        sys.path.insert(0,str(catalogue_check.ROOT/'experiments/process-comparison'))
+        import adapters
+        self.assertEqual(adapters.filename('00.lib',True),'00.LIB')
+        for name in ('00.LIB','00.','00..','00../X','00./X'):
+            with self.assertRaises(adapters.Failure):adapters.filename(name)
+        for name in ('00.','00..','00../X','00./X'):
+            with self.assertRaises(adapters.Failure):adapters.filename(name,True)
+
     def test_working_revision_and_external_damage(self):
         self.tab.image.write_bytes(self.blank)
         opened = self.result('open', image=str(self.tab.image), format='ibm-3740', container='raw')

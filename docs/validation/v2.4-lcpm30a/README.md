@@ -1,0 +1,17 @@
+# lcpm30a partial-capture investigation — December 4, 2026
+
+Source: supplied Maslin Lobo CP/M 3.0 disk A, indexed DSDD. The full TD0 comment says `DSDD 512 byte sector, 1-9, 2:1` and `disk 1 of 3`. The original has 40 cylinders, two physical heads, nine recorded 512-byte sectors per track, IDs 1..9. Workbench's corrected conversion and independent Dave Dunfield TD02IMD.COM conversion agree on all 720 sector payloads, recorded addresses and IMD modes (MFM/250 kbps). No original or user-converted file was overwritten.
+
+The bundled lobo3 describes 8-inch 77×17×512 media, so it cannot represent this capture. Candidate DPB copies include RAW offsets 0xfc5 and 0x5ab6: SPT40 (128-byte records), BSH4/BLM15, EXM0, DSM191, DRM127, AL0=C0, CKS32, OFF3. These support 80 logical tracks of 10×512 bytes, 2 KiB blocks, 128 directory entries and three reserved logical tracks. Alternating physical heads produces a structurally readable directory; side-major ordering fails. Sector zero is absent from every physical track in the supplied capture, despite being needed by this supported filesystem interpretation.
+
+The first 16 directory slots fall in an absent sector; they might have contained files or unused entries, so original file count is unknown. Thirty later file entries survive. Native cpmtools directory/extent metadata and allocation pointers map seven complete files entirely to recorded payloads; 23 other visible files reference at least one absent sector. Missing initial extents are treated as unavailable coverage too.
+
+Complete recorded files: TYPE.COM (3072), DUMP.COM (1024), HEXCOM.COM (1152), RESBDOS3.SPR (2048), RENAME.COM (2944), TRACE.UTL (1280), 50HZ.COM (2560). The first, second, third, fifth and sixth match independent CPM301.IMD/CPM30USE.IMD/CPM31.IMD/CPM31A.IMD reference extractions exactly. No exact reference match was established for RESBDOS3.SPR or 50HZ.COM; their complete recorded coverage and agreement with native extraction are distinct evidence. Hashes, missing addresses and reference archive provenance are in qualification.json.
+
+Reference source: https://www.tim-mann.org/trs80resources.html , https://www.tim-mann.org/max80/loboboot.zip . The test-only native mount used E5 placeholders for unavailable slots solely so unmodified cpmtools could parse directory/extent metadata. Direct extraction assembled eligible files exclusively from actually recorded sectors, proved every exported byte avoided placeholders and compared with the native export. No missing data or reference substitution was delivered as recovered bytes. This scratch mount is not a recovered disk and was not published.
+
+Recovered files and user-facing report are in the workspace Recovery/lcpm30a-2026-12-04 folder. Workbench's product still rejects this incomplete mapping as a whole; per-file partial recovery is planned, not implemented by this investigation.
+
+## Timeout report
+
+The user observed two timeouts while the window stayed on format detection, then a quick unmatched result. Packaged direct reader detection measured approximately 2.1 seconds, with catalogue loading included approximately 2.2 seconds. A native window regression using the real TD0, packaged broker/helper and default 30-second deadline reached the chooser in approximately 2.5 seconds. This documents the quick path and preserves a regression case; the intermittent timeout was not reproduced and no timeout fix is claimed.

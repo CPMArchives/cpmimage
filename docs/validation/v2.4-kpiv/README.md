@@ -1,0 +1,9 @@
+# Kaypro IV recorded-head-zero convention — December 4, 2026
+
+The supplied kpivdsdd.td0 capture has 40 cylinders, two physical heads, 10×512-byte sectors per track. Its 400 affected sectors are the complete second side: recorded sector head is zero on both physical heads, while sector IDs distinguish head 0 (0..9) from head 1 (10..19). All payloads are present and archive checksums pass; no capture CRC errors are recorded. The original address differences remain findings in physical inspection.
+
+The new general read-only convention qualifier requires complete consecutive cylinders and both physical heads, unique addresses, equal track sizes/counts, contiguous disjoint ID ranges, matching recorded cylinders, constant zero recorded heads, and healthy complete payloads. Missing data, repeated IDs, mismatched cylinders, inconsistent head conventions, error flags and archive checksum failures do not qualify. It does not rewrite a captured ID or relax the strict editable mapping path.
+
+The existing kpiv definition and alternating order pass structural checks and complete extraction. All 30 files exported identically from original TD0, converted IMD and converted RAW, matching independent standalone cpmtools extraction from RAW with kpiv. Source and per-file hashes are in qualification.json. TD0/IMD filesystem views are read-only; original bytes and physical inventory are preserved. RAW retains its existing catalogue interpretation.
+
+Native macOS window tests open TD0 and IMD through detection, display 30 files, disable saving and export a file. Synthetic tests cover both containers, exact file bytes, read-only enforcement, physical recorded-ID retention, explicit physical inspection, and negative convention cases. Existing TeleDisk, IMD inspection, mixed-boot and side-order tests pass. Linux/Windows runtime qualification remains outstanding for release.

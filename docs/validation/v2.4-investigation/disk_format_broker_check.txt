@@ -1,0 +1,14 @@
+test_explicit_mapping_conversion (__main__.DiskFormatBrokerCheck.test_explicit_mapping_conversion) ... ok
+test_inventory_mismatch_and_malformed_json_preserve_inputs (__main__.DiskFormatBrokerCheck.test_inventory_mismatch_and_malformed_json_preserve_inputs) ... ok
+test_legacy_sidecars_open_and_export (__main__.DiskFormatBrokerCheck.test_legacy_sidecars_open_and_export) ... ok
+test_native_divisibility_rejection (__main__.DiskFormatBrokerCheck.test_native_divisibility_rejection) ... ok
+test_persistence_collision_revision_and_session_isolation (__main__.DiskFormatBrokerCheck.test_persistence_collision_revision_and_session_isolation) ... ok
+test_saved_explicit_layout_is_used_after_restart_without_sidecar (__main__.DiskFormatBrokerCheck.test_saved_explicit_layout_is_used_after_restart_without_sidecar) ... ok
+test_shared_candidate_evaluation_for_short_raw (__main__.DiskFormatBrokerCheck.test_shared_candidate_evaluation_for_short_raw) ... ok
+test_shared_td0_candidate_evaluation_and_profile_failure (__main__.DiskFormatBrokerCheck.test_shared_td0_candidate_evaluation_and_profile_failure) ... ok
+test_unsupported_record_and_unresolved_import (__main__.DiskFormatBrokerCheck.test_unsupported_record_and_unresolved_import) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 5.821s
+
+OK

@@ -1,0 +1,7 @@
+{
+  "prototype/src/filesystem_inspector.cpp": "5093ae2801b8a5683097125c1574c45a99ad1d26ebf226bdd9181b4417dd2429",
+  "prototype/src/filesystem_inspector.h": "86d4d74ed633255850e61253161550718d6aded3887df791c868d1a1e5807e69",
+  "prototype/src/window.cpp": "e9eaaaf9b2d637ecf868128259ac75ac090a1c341731c7d183d4860203f8cc3b",
+  "prototype/tests/gui_check.cpp": "1b24fb2da3c86734144e5429a8aff5aa6596e9c4052455c7a692b2d7ecbdb2d1",
+  "docs/HELP.md": "3d5a259beab2aeed27dca92fb8e3c9cffb3fdb50bc76ebe7985c4e93889e4ce5"
+}

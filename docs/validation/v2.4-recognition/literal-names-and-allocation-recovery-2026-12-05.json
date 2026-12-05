@@ -1,0 +1,99 @@
+{
+  "date": "2026-12-05",
+  "general_changes": [
+    "Stored square brackets are literal filenames; shared policy across lookup, consistency diagnostics, protocol and GUI. Strict import filename rules unchanged.",
+    "Recorded DPB agreement permits read-only recovery despite allocation findings. Both owners of shared blocks are withheld; original directory records retained.",
+    "An established recovery layout prevents a search for smaller directories that merely hide the findings."
+  ],
+  "verified_disk": {
+    "name": "mmsb180h",
+    "format": "amp2",
+    "files": 54,
+    "boot_bytes": 10240,
+    "directory": "_VERIFIED/amp2/mmsb180h",
+    "file_manifest_sha256": "4b0f7a4c3cf4e05f71dc756cc97bdf37c7dad8cbe15bb103bff680c8239d0d8a",
+    "source_sha256": {
+      "td0": "9810deaed1bfc087e8e63c17891bb0c0b59c88fa28cb3c0286410ee26cd57c4f",
+      "imd": "9b4916e154545f94ee78bb12b5a8229159510c6b588f730c86bff9aa9297b7db",
+      "raw": "ba7d76d40e9f9f86f11548f522d9c6fd8abd556c7c823f6f6083e9d9822f3650"
+    },
+    "gui_tests": [
+      {
+        "name": "mmsb180h",
+        "container": "td0",
+        "returncode": 0
+      },
+      {
+        "name": "mmsb180h",
+        "container": "imd",
+        "returncode": 0
+      },
+      {
+        "name": "mmsb180h",
+        "container": "raw",
+        "returncode": 0
+      }
+    ],
+    "stock_verification": "Unmodified cpmtools on a temporary copy with portable filename aliases. Only staged directory-name bytes change; payloads are compared with an independent walker over original bytes."
+  },
+  "read_only_recovery": {
+    "name": "ac-85",
+    "format": "ibm-3740",
+    "files": 46,
+    "boot_bytes": 6656,
+    "withheld": [
+      "00DISKDEF.LIB",
+      "15[UNUSED].BAD"
+    ],
+    "shared_block": 169,
+    "directory": "_UNVERIFIED/ac-85",
+    "full_verification": false,
+    "allocation_intent": "unresolved",
+    "file_manifest_sha256": "e9281d5a619b706273fde9e636d94ec8167e5c7af177656bf84e32982d371455",
+    "source_sha256": {
+      "td0": "31629075279aa0f183819ae9cbf1a4488f2d340896ae05a3fb57799488bd7986",
+      "imd": "41fb592c076b2eae69d10bbb9ccd56d1ca5d0be1c660cb54fea048a0034c8843",
+      "raw": "62effc7c9a9122836f8dd28ea6c73be7eb7ec214eb85c4dc98d43d5fd36a8e40"
+    },
+    "gui_tests": [
+      {
+        "name": "ac-85",
+        "container": "td0",
+        "returncode": 0
+      },
+      {
+        "name": "ac-85",
+        "container": "imd",
+        "returncode": 0
+      },
+      {
+        "name": "ac-85",
+        "container": "raw",
+        "returncode": 0
+      }
+    ],
+    "independent_checks": [
+      "Stock cpmtools extracts unaffected files from original RAW directory",
+      "Independent allocation/skew walker skips both declared shared-block owners",
+      "All TD0/IMD/RAW exports and boot bytes agree; original image hashes unchanged"
+    ]
+  },
+  "cohort_verified": 151,
+  "remaining_unresolved": 99,
+  "master_entries": 372,
+  "curated_standalone_entries": 176,
+  "source_bytes_changed": false,
+  "negative_controls": {
+    "tested": 8,
+    "populated_matches": 0,
+    "generated_matches": 0,
+    "originals_unchanged": true
+  },
+  "regressions": {
+    "recognition_variations": 5,
+    "literal_name_tests": 2,
+    "gui_open_export_containers": 6,
+    "positive_boot_parameter_gate": "passed",
+    "capture_and_directory_recovery": 14
+  }
+}

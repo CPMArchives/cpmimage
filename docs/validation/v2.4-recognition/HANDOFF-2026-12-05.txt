@@ -1,0 +1,717 @@
+WORKBENCH DISK-IMAGE RECOGNITION HANDOFF
+Prepared December 5, 2026 (Asia/Taipei)
+
+1. PURPOSE AND CURRENT AUTHORIZATION
+
+This is the handoff for the continuing disk-image recognition effort, separated
+from the v2.4 release effort.
+
+The user explicitly PAUSED recognition work so it cannot hold up v2.4.
+Recognition has no natural "finished" point. The original thread is now finishing
+complemented-data support, then freezing features, qualifying all five targets,
+and preparing the v2.4 release. Other feasible unfinished enhancements are
+deferred to v2.4.1.
+
+Do not interpret this handoff as permission to resume collecting or processing
+images immediately. Resume recognition when the user authorizes it in the new
+thread. Keep recognition development independent of release readiness.
+
+MOST IMPORTANT WORKSPACE WARNING:
+The checkout below is actively being modified for v2.4 release work. There are
+uncommitted changes in broker.py, container_mapping.py, disk_format.py,
+disk_format_store.py, the saved-definition schema, the C++ format editor and its
+tests. They implement complemented-data interpretations and versioned persistence.
+They are NOT part of the frozen recognition baseline. Do not reset, stash,
+overwrite, commit, package, or run recognition edits through those changes.
+Coordinate an isolated checkout/worktree before resuming recognition.
+The shared /tmp/cpmwb-recognition-build directory is also being used by release
+work and no longer necessarily contains the frozen recognition binaries.
+
+2. REPOSITORY AND FROZEN BASELINE
+
+Repository:
+  /Users/nathanael/.codex/worktrees/candidate-verification/cpmimage-review
+Branch:
+  codex/maslin-recognition-batch
+Remote:
+  https://github.com/CPMArchives/cpmimage.git
+
+Frozen recognition HEAD, including the packaged-validation record:
+  ebbc913  Record Recognition 16 package verification
+
+Recognition 16 application's actual code revision:
+  f6f7c1111f104384ac3bbb476708dc3deb7bd7fc
+
+Latest frozen application:
+  /tmp/CPMWorkbench24Recognition16Preview.app
+Version:
+  2.4.0-recognition-16
+It was packaged, signature-checked, diagnostics-checked, tested and launched.
+Do not overwrite a preview the user may still have open.
+
+Recent pushed recognition commits, newest first:
+  ebbc913  Recognition 16 package validation record.
+  f6f7c11  Identical duplicate-directory-record recovery; partial-proof safeguards.
+  991991b  External boot volumes and content-confirmed record deblocking.
+  e0c2f52  Side-major volume boundaries and record-spaced sector IDs.
+  a137ea1  Opaque directory records, order-aware boot evidence, physical-sector XLT.
+  33a4be0  Literal stored brackets and allocation-conflict recovery.
+  d0622f4  General geometry search, conflicting boot evidence, Pertec.
+  28f77f4  Timestamp dialects and bounded short RAW extents.
+
+These changes are on the GitHub branch. Do not claim they are all merged into
+main or published in an official release. The tracked main at the last check was
+the v2.3 release line. The current branch has a substantial development history.
+
+3. COLLECTION LAYOUT AND EXACT COUNTS
+
+Collection:
+  /Users/nathanael/Downloads/cpm disks
+
+Current source of collection bookkeeping:
+  /Users/nathanael/Downloads/cpm disks/recognition-audit-status.json
+
+ORIGINAL 250-IMAGE COHORT:
+  154 verified disks
+   96 unresolved disks
+  250 total
+
+The 96 unresolved consist of:
+   95 folders in _UNVERIFIED
+    1 original-cohort disk in _BAD/if800cpm
+
+The entire _VERIFIED collection has 186 disks, not 154, because 32 verified
+disks were outside the original 250-image batch cohort.
+The association ledger currently spans 62 format groups.
+These are disk counts, not counts of different physical formats or machines.
+
+Catalogue counts after the last synchronization:
+  375 active master definitions.
+  180 standalone curated Workbench definitions.
+  Plus builtin amstrad = 181 GUI catalogue choices.
+  186 associated verified disks, in 62 format groups.
+
+The current audit records 17 newly established definitions. This is the audit's
+addition list, not every format ever introduced during the project:
+  alspa-acidos
+  xerox820ii-ssdd
+  sanyo-mbc1000
+  televideo-802
+  cdc-110
+  ncr-dmv-cpm80
+  impactech-pt20
+  magic-cpm224
+  multitech-mic540
+  sanyo-mbc1200
+  wavemate-bullet-ssdd
+  zorba-dsdd
+  avatar-tc1
+  sdsystems-sbc300-cpm3
+  pertec-pcc2000
+  otrona-attache-380
+  fflag-cpm22
+
+Some imported research definitions were also enabled. eagle-iii-dsqd is an
+enabled reading definition with unresolved directory metadata; it is NOT a fully
+qualified disk addition and is tracked separately.
+
+Directory conventions:
+  _VERIFIED/<compatible-format>/<original-disk-basename>/
+  _UNVERIFIED/<original-disk-basename>/
+  _BAD/<historical-problem-folder>/
+  _SUPPORT/batch-history/   (historical batch JSON reports moved out of the way)
+
+Multiple disks share a format group. Moving four disks does not necessarily
+create four new top-level format folders. Compatible layout does not establish
+the original computer's identity. Preserve original disk basenames and archive
+machine descriptions, even inside a group named for another machine.
+
+4. USER PRIORITIES AND NONNEGOTIABLE WORKING RULES
+
+The user wants general recognition of unfamiliar images, not memorization of
+filenames, full-image hashes or quirks of the current corpus.
+
+Important instructions from the user:
+  - Do not repeatedly run the same tests. Reuse saved results.
+  - Group failures by shared cause and fix structural rules.
+  - Do not collect more images without authorization.
+  - Move newly fully verified disks into _VERIFIED under compatible format groups.
+  - Keep diskdefs-master updated, including evidenced machine associations.
+  - Record missing LibDsk information when actually established.
+  - Track new/corrected definitions for eventual upstream contribution.
+  - Boot tracks are particularly important for these system disks.
+  - "Unverified" does not mean "damaged".
+  - A legible directory alone is not sufficient verification.
+  - A directory pattern may be an intentional variation, not corruption.
+  - Preserve originals. Never silently fill missing sectors or rewrite captures.
+  - Explain progress and counts clearly; do not disappear for hours.
+
+The user knows we cannot boot-test on real historical hardware. Do not repeatedly
+restate that limitation as if it is a new discovery.
+
+Read AGENTS.md before working. It contains the master synchronization workflow.
+No subagents should be spawned without explicit user/developer authorization.
+
+5. MASTER DISKDEFS AND ASSOCIATIONS
+
+User-designated authoritative research master:
+  /Users/nathanael/Downloads/cpm disks/_SUPPORT/diskdefs-master
+
+Tracked mirror:
+  fixtures/diskdefs-master
+
+Smaller bundled/curated catalogue:
+  fixtures/diskdefs
+
+Machine/model/source associations and observed views:
+  fixtures/diskdefs-associations.json
+
+GUI metadata:
+  fixtures/diskdefs-metadata.json
+
+At handoff, the local master and tracked mirror are byte-identical.
+
+After a verified move, definition correction/addition, or verified association:
+
+  python3 tools/sync_diskdefs_master.py \
+    --master '/Users/nathanael/Downloads/cpm disks/_SUPPORT/diskdefs-master' \
+    --collection '/Users/nathanael/Downloads/cpm disks' --write
+
+Run from the repository root. Writing Downloads may need normal tool approval.
+Keep the synchronizer's output with the discovery. It backs up original master
+bytes, preserves additional research entries/comments, retains superseded active
+directives as comments, and updates the mirror and ledger.
+
+Do not replace the master with the smaller bundled file. The master originally
+had roughly 180 extra research entries; it now has 195 more active definitions
+than the 180-entry curated file. These extra entries are useful candidate layouts.
+Do not treat every research entry as qualified.
+
+LibDsk comments must distinguish:
+  observed physical cylinders/heads/sectors/IDs/mode/rate;
+  filesystem addressing units and reserved byte offsets;
+  a tested side ordering;
+  a geometry-only preset resemblance;
+  an actually qualified preset/driver.
+Do not infer physical facts from RAW length alone, or infer format gap from a
+BIOS read/write gap field.
+
+Keep capture-specific offsets and transformations scoped to their documented
+layout/view. Do not globally "correct" another machine's format because a
+compatible filesystem happens to read a disk.
+
+Upstream tracking:
+  docs/upstream/README.md
+  docs/upstream/*.diskdefs
+New entries are recorded for review, not automatically submitted or accepted.
+Public upstream communication requires separate authorization.
+
+6. WHAT "VERIFIED" MEANS IN THIS PROJECT
+
+For a full move into _VERIFIED, establish a reading layout and verify all listed
+files plus the reserved boot bytes. Use independent byte reconstruction and
+stock cpmtools, not merely the same reader twice.
+
+The normal qualification checks:
+  - TD0 inventory and original sector health/coverage.
+  - IMD and RAW conversion parity.
+  - A separate allocation/skew/extent/final-byte walker.
+  - Stock cpmtools 2.23 extraction.
+  - Workbench file exports in TD0, IMD and RAW.
+  - Reserved boot-region exports in all three.
+  - Exact source hashes unchanged.
+  - GUI chooser, file count, read-only state where applicable, and an exported
+    file hash in all three containers.
+
+Do not promote an empty-directory match, size-only match, ambiguous competing
+data interpretation, conflicting boot-parameter layout, withheld file group or
+unresolved directory-record recovery to full verification.
+
+Physical capture coverage can differ from filesystem coverage. A positively
+bounded, complete filesystem can coexist with retained out-of-volume scan
+observations. Read-only views retain that evidence and never imply that discarded
+or unavailable source bytes were repaired.
+
+Main reusable tools:
+  prototype/tests/corpus_batch.py
+  prototype/tests/corpus_qualify.py
+
+corpus_batch.py is resumable and fingerprints the reader/configuration/inputs.
+It does NOT perform qualification and must not directly drive verified moves.
+Manifest rows include name, image, optional containers, catalogue and
+catalogue_only. Use targeted manifests and a fresh output directory for changed
+rules; inspect existing results first.
+
+corpus_qualify.py is strict by default. A JSON job provides name, source, format
+and definition. It can also carry normalize_stock_names, recorded_table_constraints
+and qualified sparse-recovery settings. Stock-name staging alters only a private
+directory copy; payloads are compared against the original-source byte walker.
+
+Recognition 16 added an explicit allow_directory_recovery job option:
+  - Requires a recorded-parameter read-only recovery with intact boot bytes.
+  - Checks reported withheld records against the exact source directory bytes.
+  - Proves only unaffected files, using a temporary filtered stock directory.
+  - Emits full_qualification=false and classification=intact_file_recovery_only.
+  - Such proofs must NOT be used for moves into _VERIFIED.
+The strict mode was checked to reject the Filby partial case and write no full
+proof. Do not weaken the default to inflate progress.
+
+7. FROZEN EXECUTABLES AND HOW TO REUSE THEM
+
+Preferred self-contained frozen runtime:
+  /tmp/CPMWorkbench24Recognition16Preview.app/Contents/Resources/runtime/bin/python3.13
+Preferred frozen native helper:
+  /tmp/CPMWorkbench24Recognition16Preview.app/Contents/Helpers/cpmimage-helper
+Frozen reader root:
+  /tmp/CPMWorkbench24Recognition16Preview.app/Contents/Resources/cpmimage
+
+Development helper with literal-bracket support:
+  /tmp/recognition-batch/name-helper-build/cpmimage-helper-brackets
+Stock extraction oracle:
+  /tmp/cpmtools-2.23/cpmcp
+
+The old helper without "-brackets" lacks a required stored-name fix.
+The development helper has a dependency path into an older build tree; the
+packaged helper has its LibDsk dependency relocated inside the app.
+Use packaging/scripts/build-helper-macos.sh and the committed patch pipeline
+for a fresh helper rather than silently using a mismatched native binary.
+Pinned project cpmtools is 2.23; a downloaded cpmtools-2.24 archive in _SUPPORT
+does not mean the project dependency has been upgraded.
+
+Typical test environment in an ISOLATED recognition checkout:
+  CPMIMAGE_ROOT=<that-checkout>
+  CPMIMAGE_HELPER=<frozen-or-correctly-rebuilt-helper>
+  CPMTOOLS_CPMCP=/tmp/cpmtools-2.23/cpmcp
+  <runtime-python> -B prototype/tests/<test-file.py>
+
+Typical detector batch:
+  python3 prototype/tests/corpus_batch.py \
+    --manifest <targeted-manifest.json> --root <isolated-checkout> \
+    --helper <helper> --python <runtime-python> \
+    --output <fresh-output-directory> --workers 3 --timeout 60
+
+Typical full or explicit partial proof:
+  <runtime-python> -B prototype/tests/corpus_qualify.py <job.json> <proof.json>
+
+GUI test hook:
+  QT_QPA_PLATFORM=offscreen
+  CPMIMAGE_ROOT=<reader-root>
+  CPMIMAGE_HELPER=<helper>
+  CPMIMAGE_PYTHON=<runtime-python>
+  CPMWB_QUALIFIED_SOURCE=<disk-basename.td0>
+  CPMWB_QUALIFIED_PROOF=<JSON-array-of-proofs>
+  <isolated-gui-check> qualifiedHistoricalCaptureReads:td0
+  (Also :imd and :raw, or all three rows.)
+
+These test hooks are also usable for explicitly labelled partial proofs; a GUI
+pass does not turn a partial proof into full qualification.
+
+Native application diagnostics may need QT_QPA_PLATFORM=offscreen when run
+without desktop access. The actual GUI has also been launched normally.
+
+Temporary fixture Save/Discard tests use Workbench's ownership lock directory
+under /Users/nathanael/.cpmimage/ownership and may need ordinary tool escalation.
+Do not repurpose HOME to evade the ownership workflow.
+
+8. GENERAL RECOGNITION/RECOVERY RULES ALREADY IMPLEMENTED
+
+A. Track ordering and physical/logical units
+  - Alternating-head and side-major trials with filesystem evidence.
+  - Preserve explicit profile precedence and ambiguity.
+  - Distinguish filesystem logical tracks from physical cylinders/heads.
+  - Reblock equal track byte coverage into different filesystem sector units
+    without changing original recorded sectors.
+  - Single-sided TD0 geometry fallback now uses the uniform data geometry
+    rather than assuming the first, possibly different boot track is universal.
+  - Include the observed mixed-boot prefix length as a bounded trial.
+
+B. Capture extents and tails
+  - Qualified complete regions with unaddressed scan tails, terminal repeats,
+    a wholly empty recorded head and zero-sector terminal observations.
+  - Positive DPB-bounded prefixes, including side-major filesystems ending
+    partway down the second surface.
+  - Unique physical headers and complete selected logical coverage are required.
+  - DPB authority for the new side-major bound must be inside its reserved boot
+    region; a similar byte pattern in file data is not boot authority.
+  - External mixed boot prefixes can contain an OFF=0 DPB for a smaller data
+    allocation volume. Retain all out-of-volume tracks as original observations.
+
+C. Recorded parameters and translations
+  - Bounded DPB probing constrains geometry, allocation, directory size,
+    reservation and extent packing.
+  - Short checksum vectors can be valid; CKS alone does not set allocation.
+  - Track-order-aware coordinates prevent a table in the second physical boot
+    track being wrongly classified as file data.
+  - Boot conflicts matter only for applicable, volume-matching tables.
+  - Follow DPH DPB/XLT pointers, including nonscalar tables.
+  - Physical-sector XLT interpretation requires a consistent deblocking extension
+    (mask, shift, sector length/code, EOT and permutation).
+  - If two interpretations are valid but yield different orders, retain ambiguity.
+
+D. Within-sector record ordering
+  - A newly generalized model tests cyclic/reversed 128-byte record ordering
+    inside an observed physical sector, bounded to supported factors.
+  - This is a tested hypothesis, not a filename or image-hash exception.
+  - A nondefault model requires at least two complete known file-content matches
+    and at least 4096 matched bytes before it is offered.
+  - After such confirmation, remaining trials for the same DPB can be omitted;
+    the result explicitly says so. Other parameter evidence is not silently
+    overwritten. This cut the FFlag catalogue-independent replay from roughly
+    46 seconds to 18 seconds.
+
+E. Directory variants and safe recovery
+  - CP/M Plus timestamp records: supported status/slot placement and valid BCD
+    select a private read-only Plus interpretation; do not rewrite the catalogue.
+  - Literal square brackets are legal stored filenames in read-only lookup and
+    diagnostics. New/imported-name rules remain separate.
+  - Require positive boot-parameter agreement before directory quarantine.
+  - Withhold all whole file groups touching reserved/out-of-range/shared
+    allocations. Do not pick the first owner of a shared block.
+  - Retain unknown printable, zero-allocation non-file records as opaque metadata.
+    Do not declare them a label, a file or historical damage without evidence.
+  - Identical repeated normal directory records, including empty markers, now
+    cause their whole file group to be withheld while unrelated files remain
+    available. Every source record is retained.
+  - Bound diagnostic sizes, records and affected file groups.
+
+F. RAW constraints and linkage
+  - A same-basename sibling is not enough. Prove exact RAW/capture byte linkage
+    before using sibling physical metadata or coverage.
+  - Linked RAW can then select a private evidenced order/extent.
+  - Bare RAW recovery uses byte units only and requires a matching boot DPB,
+    exact supported length and bounded size/count. It does not manufacture CHS
+    or CRC claims.
+  - Bounded short RAW extents can be read without filling an unused tail only
+    when every required directory/file/boot byte is present.
+  - Geometry fallback uses bounded trials, clean structural checks and complete
+    extraction. Unknown bare RAW does not acquire invented physical geometry.
+
+G. TD0/conversion reliability
+  - Short end-marker handling, legacy 1.4 termination after a complete track,
+    old advanced compression, metadata/comments and recorded error states.
+  - A permitted legacy end does not prove whole-disk completeness.
+  - Separate recorded capture CRC/read errors from archive payload checksums.
+  - Converting a capture does not repair its source disk.
+
+Core files worth reading:
+  prototype/broker.py
+  prototype/container_mapping.py
+  prototype/capture_extent.py
+  prototype/scoped_view.py
+  prototype/dpb_probe.py
+  prototype/capture_recovery.py
+  prototype/directory_recovery.py
+  prototype/address_convention.py
+  prototype/extent_evidence.py
+  prototype/content_evidence.py
+  prototype/td0_legacy.py
+  experiments/process-comparison/adapters.py
+
+9. LATEST THREE FULLY VERIFIED DISKS
+
+OATTACHE -> _VERIFIED/otrona-attache-380/oattache
+  34 files, 15360 reserved boot bytes, all three containers and GUI passed.
+  New definition: otrona-attache-380.
+  Actual capture: 40 cylinders, two heads, ten 512-byte sectors per track.
+  Head 0 has all 40 tracks; head 1 has 36 recorded tracks followed by four
+  empty observations. A side-major filesystem uses 76 logical tracks, 380 KiB.
+  This is NOT evidence for a 38-cylinder physical disk.
+  DPB: SPT40, 2048-byte blocks, DRM127, DSM181, EXM1, OFF3.
+  The two known matching utilities support the reading.
+  Original empty observations stay in TD0/IMD; no sectors were fabricated.
+
+JADE-DD -> _VERIFIED/heassdd8/jade-dd
+  24 files, 11520 reserved boot bytes, all three containers and GUI passed.
+  Existing compatible filesystem definition heassdd8; not a claim the machine
+  is a Heathkit.
+  77 cylinders, one head.
+  Track 0: FM/500 kbps, 26 x 128 bytes, IDs 1..26.
+  Tracks 1..76: MFM/500 kbps, 16 x 512 bytes, IDs 0,4,...,60.
+  The sector-ID spacing is in 128-byte record units. Retain the original IDs.
+  Three complete utilities match known references.
+
+FLGCPM22 -> _VERIFIED/fflag-cpm22/flgcpm22
+  40 files, 32768 reserved boot bytes, all three containers and GUI passed.
+  New definition: fflag-cpm22, documented for the v1.31 system layout.
+  FFlag Computer attribution comes from the archive index.
+  Physical capture: 77 cylinders, one head, MFM/500 kbps.
+  Tracks 0..3: 16 x 512 bytes, IDs 1..16.
+  Tracks 4..76: 7 x 1024 bytes, IDs 61..67.
+  The first four tracks are an external 32768-byte boot prefix.
+  Boot DPB: SPT56, block4096, DSM121, DRM255, EXM1, OFF0.
+  Its data allocation volume fits 70 logical tracks; captured tracks 74..76
+  remain outside it, unchanged.
+  Filesystem units are 128 bytes. Within each physical 1024-byte sector the
+  tested record order is cyclic reverse, rotation 1:
+    1,0,7,6,5,4,3,2 (repeated relative to each eight-record physical sector).
+  This was inferred through a generic model and independently corroborated by
+  complete ED.COM, LOAD.COM and STAT.COM matches. Do not hardcode that exact
+  56-entry table in the detector.
+  The table in the stable diskdefs entry is an explicit established layout.
+  Hiding the FFlag catalogue entry and using only unrelated ibm-3740 still
+  produced the same 40-file reading in about 18 seconds.
+  This was a catalogue-independent DEVELOPMENT replay, not a fresh holdout.
+  RAW needed a separate chooser fix: byte-linked metadata must select the same
+  bounded read-only view, not fall through to a trailing-size rejection.
+
+Each verified folder contains VERIFICATION.json, diskdefs-qualified and a README.
+Historical proof source paths may still point into _UNVERIFIED; use the recorded
+verified_directory/current collection location for new reads, retaining the
+original proof as historical evidence.
+
+10. IMPORTANT PARTIAL RECOVERIES AND RETRACTIONS
+
+FILBY64K (Recognition 16)
+  _UNVERIFIED/filby64k
+  ibm-3740-compatible reading, 16 files and 6656 boot bytes independently
+  checked across all containers and GUI.
+  Directory slots 1 and 18 contain identical records for an empty marker file.
+  Workbench withholds that whole group and retains both records; their purpose
+  is unresolved. This is not a full qualification.
+  RECOVERY.json and README-RECOVERY.txt are in the folder.
+
+EAGLE II
+  _UNVERIFIED/eaglii
+  Reading definition 22disk-eag1; 20 files + 10240 boot bytes.
+  Eagle I/II geometry: 80 tracks, 5 x 1024, block2048, dir192, boot2,
+  extent factor2, skew table 0,2,4,1,3.
+  A nonallocating 0x81 record at slot 17 remains opaque.
+
+EAGLE III
+  _UNVERIFIED/eagliii
+  Reading definition eagle-iii-dsqd; 62 files + 10240 boot bytes.
+  80 physical cylinders x two heads, five 1024-byte sectors, side-major;
+  160 filesystem tracks, block2048, dir192, boot2, extent factor1, skew2.
+  Opaque 0x81 record at slot 2 remains unresolved.
+  All ordinary file bytes and boot bytes agree independently in all containers;
+  the unresolved metadata prevents full qualification.
+  Nine known utility matches support the translation.
+  An isolated bare RAW copy also recovered the expected Eagle II files and boot
+  bytes without relying on sibling metadata.
+
+Recovered Eagle BIOS source:
+  /tmp/eagle-source-evidence/EBIOS.ASM
+  SHA256 24212978a0ee661efde509e968de62ade8c537087a76c4e4b64322050fd5ebf1
+  Confirms DPBK1A/DPBK1B, XLTB1 = 1,3,5,2,4, and controller deblocking fields.
+  RWGPL=0x35 is explicitly a read/write gap. The format gap is not established.
+  Console references to 0x81 in BIOS code do NOT explain 0x81 directory metadata.
+  Do not promote these disks by guessing that the records are harmless labels.
+
+AC-85
+  _UNVERIFIED/ac-85
+  An earlier 32-entry autocontrol-ac85 promotion was RETRACTED: boot parameters
+  require 64 entries. The active wrong definition was removed; history remains
+  commented in the master.
+  Proper ibm-3740-based recovery finds 48 ordinary names; DISKDEF.LIB and
+  15[UNUSED].BAD share block169, so both are withheld.
+  46 other files + 6656 boot bytes were independently recovered.
+  Keep unresolved. Do not rerun an old move script to re-promote it.
+  VERIFICATION-RETRACTED-32.json preserves the old result.
+
+KONTRN96
+  _UNVERIFIED/kontrn96
+  An earlier bcm2ss promotion was RETRACTED.
+  Readable catalogue layout: dir128/reserved32768.
+  Applicable boot DPB: dir256/reserved16384.
+  Competing readings can list the same filenames but produce different payloads.
+  There are no known-content matches settling the translation.
+  Keep unresolved until evidence distinguishes the interpretations.
+
+Other cached partial recoveries (not full moves):
+  kp22gdsd: 43 files; two withheld; boot present.
+  td-boot: 36 files; one withheld; boot present.
+  altair2: 33 files; three withheld; boot incomplete.
+  vdp-80-1: 17 files; boot incomplete.
+  atr8000: 25 files; boot incomplete.
+  cpm8022n / cpm822ld / act86 using research 22disk-com8:
+    partial file recovery; boot incomplete.
+  magbio25 using 22disk-big3:
+    partial file recovery; boot incomplete.
+
+CPM861PD:
+  Mixed boot track: 26 x 128, then 8 x 1024; directory begins at byte11520.
+  A recorded-DPB interpretation reads 57 files, but CRCKLIST references blocks
+  329..331 outside the declared allocation range (DSM299).
+  Do not call it fully verified. Earlier fallback recovery also lacked complete
+  boot coverage; distinguish that result from a future mixed-prefix recovery.
+
+ACTRIX:
+  Healthy stored payloads, 40 cylinders x two heads, nine 512-byte sectors.
+  The first physical head-0 boot track has recorded head IDs of 1, while most
+  other tracks use ordinary 0/1 labels.
+  Potentially a boot-label convention, but potentially wrong-head evidence.
+  Do not globally ignore the mismatch.
+
+XOR:
+  Head-1 records use head0 labels and have 15 sectors IDs2..16 versus 16
+  sectors IDs1..16 on head0, plus a different initial boot shape.
+  Could be an asymmetric format, not automatically missing sectors.
+
+ERNYPLUG:
+  Uniform 77 x 16 x 512 capture with a plausible volume-matching boot DPB
+  (block2048, dir128, boot2, DSM299).
+  A cheap scan of the entire RAW, not only the first64KiB, found no substantial
+  normal directory windows. A readable-looking DPB alone is insufficient.
+
+Historical Lobo folders in _BAD:
+  The user prioritized preserving boot tracks and wrote README notes.
+  lcpm22 had missing directory slots and incomplete files; four files were
+  externally recoverable (LOAD.COM, SUBMIT.COM, DUMP.COM, XTIME.COM).
+  Do not claim a viable boot disk was reconstructed or fill the gaps.
+  Follow their saved qualification/README evidence if revisiting.
+
+11. UNRESOLVED FAILURE GROUPS
+
+These are cached inventory classifications, not newly asserted diagnoses:
+  29 archive identifies non-CP/M scope
+  21 recorded read errors needing coverage analysis
+  16 no validated catalogue match
+  12 address convention or nonuniform capture
+   7 complete region with unaddressed scan tail
+   5 mixed track geometry
+   2 conversion/parser failures
+   1 empty tracks/capture extent
+   1 empty capture
+   1 directory/independent verification failed
+  95 folders total in _UNVERIFIED
+  + if800cpm in _BAD = 96 unresolved original-cohort disks
+
+The two parser-class names were atr8000 and pc-tech in the saved classification;
+atr8000 subsequently has partial recovery, so do not equate the old group label
+with its current capabilities.
+
+The empty-capture case is v-imd205. lcpm30b is the saved directory-failure case.
+Many non-CP/M images are controls or outside current filesystem scope, not
+defective CP/M media. Use archive descriptions as evidence and retain uncertainty.
+
+12. UNSEEN-IMAGE TESTING AND USER'S GENERALIZATION CONCERN
+
+The user downloaded k10grld1/2/3.td0 separately and was disappointed by recognition.
+Their point was that improving only the development corpus is not the goal.
+Do not assume those three files were fully qualified just because Kaypro support
+improved. Consult their actual saved evidence before making a claim.
+
+Two independent external test selections were downloaded and tested BEFORE fixes.
+The first included Brother WP-1 and Heathkit failures; see its committed reports.
+The second frozen selection is under /tmp/workbench-independent-round2.
+It had 21 fresh images: 13 CP/M and eight non-CP/M controls.
+Baseline Recognition10 supported six of the 13 CP/M images; seven failed:
+  nano-z80.img
+  pn8510.img
+  CPM3_1.IMD through CPM3_5.IMD (MMS CP/M3.101)
+
+General fixes addressed CP/M Plus timestamp-directory dialects and DPB-supported
+short RAW tails. Nano lacked 16384 unused tail bytes and PN lacked1024; no missing
+allocated or boot bytes were fabricated.
+All seven then passed independent 121-file and boot-byte checks, plus GUI checks.
+The eight HDOS/UCSD controls had zero populated/generated matches.
+One UCSD image retained a weak empty/short candidate; do not claim zero candidates.
+
+The frozen controls had zero usable recorded DPB tables. Five IMD HDOS controls
+were uniform16x256; the later mixed-prefix/deblocking branch did not apply.
+This is why we did not repeatedly rerun the same unchanged controls for every
+unrelated structural change. Fresh holdouts after development remain valuable,
+but downloading a new selection requires the user's authorization.
+
+13. SAVED RESULTS: REUSE THEM
+
+Committed durable evidence:
+  docs/validation/v2.4-recognition/
+    README.txt and the focused README-*.txt files
+    independent-holdout-2026-12-05.json
+    independent-holdout-fixes-2026-12-05.json
+    independent-holdout-round2-2026-12-05.json
+    independent-round2-fixes-2026-12-05.json
+    resumed-verification-2026-12-05.json
+    literal-names-and-allocation-recovery-2026-12-05.json
+    eagle-reading-layouts-2026-12-05.json
+    side-major-and-mixed-search-2026-12-05.json
+    external-boot-and-deblocking-2026-12-05.json
+    identical-directory-record-recovery-2026-12-05.json
+    recognition16-preview-2026-12-05.json
+    master-sync.json
+    batch-176/
+
+Important temporary caches (may eventually be deleted by the system):
+
+  /tmp/recognition-batch/manifest.json
+    Historical 176-image manifest with original archive paths, classifications,
+    inventories and old inspection replies. It is very large; do NOT dump it.
+    Filter to relevant folders/keys. current_directory and image paths may be
+    stale after moves. Check actual collection paths before reuse.
+
+  /tmp/recognition-batch/master-extra-geometries.json
+    202 usable additional research definitions/geometries.
+
+  /tmp/recognition-research-pass/
+    Already ran113 unique extra geometries against63 targeted images (2610 checks).
+    Do not repeat this matrix without a changed reason.
+
+  /tmp/recognition-resume-108/
+    One complete changed-rule pass of107 _UNVERIFIED disks plus the bad case.
+    No timeouts or source changes. Contains qualifications, including later
+    retracted AC-85/kontrn96 results. NEVER blindly rerun old move scripts.
+
+  /tmp/recognition-grid-followup/
+  /tmp/recognition-tail-grid/
+  /tmp/recognition-twohead-grid/
+  /tmp/recognition-allocation-followup/
+  /tmp/recognition-literal-names/
+    Targeted completed investigations. Read their manifests/results first.
+
+  /tmp/recognition-healthy-boot-probes.json
+    Offline DPB hints. Tables outside their own boot area are not authority.
+
+  /tmp/recognition-opaque-record/
+    Eagle recovery proofs and GUI results; physical-XLT broker proof;
+    temporary earlier partial-proof tooling.
+
+  /tmp/workbench-unlinked-raw/
+    Isolated EagleII RAW and its bare-byte-unit proof.
+
+  /tmp/recognition-side-major-boundary/
+    Otrona detection, job, full proof, GUI proof/log, unit/regression results.
+
+  /tmp/recognition-mixed-data-grid/
+    Latest24-image affected mixed-TD0 scan: no source changes/timeouts, no extra
+    full successes beyond separately qualified cases.
+    Jade and FFlag full jobs/proofs/GUI logs, FFlag external-prefix experiments,
+    catalogue-independent replay, Filby partial/strict jobs, regression logs,
+    package/diagnostics logs for14/15/16.
+    filby-strict.log is an EXPECTED rejection; no full proof should exist.
+    Earlier prefix-unit-results had a60-second timeout; a later bounded-model
+    replay completed in18 seconds. Do not count the timed-out trial as no match.
+
+  /tmp/recognition-flg-evidence/
+    Independent physical-record correlation experiments, reference utility
+    exports, and unrelated.diskdefs for the catalogue-independent replay.
+    Correlation found56 consistent logical-to-physical record slots with no
+    conflicts. Production uses a generic model, not that observed table as an
+    image-specific recognition exception.
+
+  /tmp/workbench-independent-round2/
+    Frozen second independent download sample, provenance, baseline/fix/control
+    results and downloaded source files.
+
+Older historical batch JSON records:
+  /Users/nathanael/Downloads/cpm disks/_SUPPORT/batch-history/
+
+14. RECOMMENDED RESUMPTION APPROACH, WHEN AUTHORIZED
+
+First obtain an isolated recognition checkout from the agreed frozen/released
+baseline. Do not edit the release thread's working tree.
+
+Read the bookkeeping and durable evidence, then inspect existing targeted results.
+Select one shared failure rule with a concrete falsifiable hypothesis.
+Use generic synthetic counterexamples with unrelated geometry.
+Use a small affected real-image manifest and exact-source coverage.
+Require independent all-file and boot-byte proof before a full move.
+Use explicit partial proofs for recoveries and keep them unresolved.
+Update the master and association ledger after verified discoveries.
+Preserve actual machine/archive provenance and distinguish compatible aliases.
+Check unaffected/negative cases only when the changed rule can reach them.
+Use new independent holdouts to measure generalization, with authorization.
+Never relabel an ambiguous record "damage" merely to force a clean result.
+
+The original thread continues v2.4 release preparation. Recognition is a
+separate ongoing improvement stream and must not become a release gate again.

@@ -50,6 +50,11 @@ class PhysicalMapping:
     """Tracks and sector IDs in independently verified RAW slot order."""
 
     tracks: tuple
+    complement_data: bool = False
+
+    def interpret_payload(self, payload):
+        """Complement payload bytes only; ordering is established by the mapping."""
+        return payload.translate(bytes(range(255,-1,-1))) if self.complement_data else payload
 
     @classmethod
     def from_profile(cls, profile, geometry):
@@ -58,7 +63,7 @@ class PhysicalMapping:
             order = profile['track_order']
             defaults = profile['default']
             overrides = profile.get('tracks', {})
-            if len(order) != geometry['tracks']:
+            if len(order) not in (geometry['tracks'], 2*geometry['tracks']):
                 raise MappingError('Profile does not cover every RAW track.')
             tracks = []
             used = set()
@@ -70,7 +75,7 @@ class PhysicalMapping:
                                     fields['size'], tuple(fields['sectors'])))
             if set(overrides) - used:
                 raise MappingError('Profile contains an override for an unmapped track.')
-            mapping = cls(tuple(tracks))
+            mapping = cls(tuple(tracks), profile.get('complement_data',False))
             mapping.verify(geometry)
             return mapping
         except (KeyError, TypeError, ValueError) as error:
@@ -89,7 +94,19 @@ class PhysicalMapping:
                 raise MappingError(f'Container sectors differ on track {track.cylinder}/{track.head}.')
 
     def verify(self, geometry):
-        if len(self.tracks) != geometry['tracks'] or geometry['offset']:
+        if type(self.complement_data) is not bool:raise MappingError('Complement-data flag must be boolean.')
+        count = geometry['sectors_per_track']
+        combined = len(self.tracks) == 2*geometry['tracks'] and count % 2 == 0
+        if combined:
+            # Some diskdefs count one cylinder (both heads) as one logical track.
+            # Require complete recorded two-head coverage, never infer missing tracks.
+            expected = {(c,h) for c in range(geometry['tracks']) for h in (0,1)}
+            if {(t.cylinder,t.head) for t in self.tracks} != expected:
+                raise MappingError('Combined logical tracks require complete two-head coverage.')
+            count //= 2
+        elif len(self.tracks) != geometry['tracks']:
+            raise MappingError('Physical track count or RAW offset is unsupported.')
+        if geometry['offset']:
             raise MappingError('Physical track count or RAW offset is unsupported.')
         addresses = set()
         for track in self.tracks:
@@ -98,7 +115,7 @@ class PhysicalMapping:
                 raise MappingError('Ambiguous or unsupported physical track address.')
             addresses.add(address)
             if (track.size != geometry['sector_size']
-                    or len(track.sectors) != geometry['sectors_per_track']
+                    or len(track.sectors) != count
                     or len(set(track.sectors)) != len(track.sectors)
                     or any(not 0 <= sector <= 255 for sector in track.sectors)
                     or track.mode not in range(6)):
@@ -133,6 +150,7 @@ def transfer_dmk(data, mapping, raw=None, *, observe=None):
     """
     from binascii import crc_hqx
 
+    if raw is not None:raw=mapping.interpret_payload(raw)
     if len(data) < 16 or data[0] not in (0, 255):
         raise MappingError('Invalid DMK header.')
     cylinders = data[1]
@@ -195,7 +213,7 @@ def transfer_dmk(data, mapping, raw=None, *, observe=None):
                 cursor += track.size
     if raw is not None and cursor != len(raw):
         raise MappingError('RAW payload is larger than the DMK mapping.')
-    return bytes(output)
+    return mapping.interpret_payload(bytes(output)) if raw is None else bytes(output)
 
 
 def dmk_template(mapping):
@@ -289,9 +307,13 @@ def verify_jv3(data, mapping):
 
 
 def derive_mapping(container, data, geometry):
-    """Only derive canonical single-sided, sequential sector layouts."""
+    """Derive complete single-sided layouts without side-order trials."""
     if container == 'imd':
         tracks = list(inspect_imd(data)[0].values())
+        # IMD records physical scan interleave, not logical filesystem slots.
+        # Recorded IDs establish slots; filesystem skew is applied downstream.
+        tracks = [Track(t.cylinder, t.head, t.mode, t.size, tuple(sorted(t.sectors)))
+                  for t in tracks]
     elif container == 'jv3':
         grouped = {}
         for (cylinder, head, sector), (size, mfm) in inspect_jv3(data).items():
@@ -324,6 +346,9 @@ def derive_mapping(container, data, geometry):
     tracks.sort(key=lambda track: track.cylinder)
     count = geometry['sectors_per_track']
     canonical = (tuple(range(count)), tuple(range(1, count + 1)))
+    if container == 'imd' and tracks and tracks[0].sectors:
+        base = tracks[0].sectors[0]
+        canonical = (tuple(range(base, base + count)),)
     if (not tracks or [t.cylinder for t in tracks] != list(range(len(tracks)))
             or any(t.head or t.sectors != tracks[0].sectors or t.mode != tracks[0].mode for t in tracks)
             or tracks[0].sectors not in canonical):
@@ -331,6 +356,46 @@ def derive_mapping(container, data, geometry):
     mapping = PhysicalMapping(tuple(tracks))
     mapping.verify(geometry)
     return mapping
+
+
+def side_track_orders(addresses):
+    """Return distinct complete two-head traversals, without choosing meaning."""
+    addresses = list(addresses)
+    cylinders = sorted({c for c,h in addresses})
+    expected = [(c,h) for c in range(len(cylinders)) for h in (0,1)]
+    if cylinders != list(range(len(cylinders))) or sorted(addresses) != expected:
+        raise MappingProfileRequired('Side-order trials require both heads at every consecutive cylinder.')
+    orders = [('alternating', expected),
+              ('side_major', [(c,h) for h in (0,1) for c in range(len(cylinders))])]
+    return [(label,order) for index,(label,order) in enumerate(orders)
+            if order not in [previous for _,previous in orders[:index]]]
+
+
+def side_order_candidates(data, geometry):
+    """Enumerate complete uniform two-head IMD mappings, without selecting one.
+
+    Sector IDs establish slots; scan interleave is retained in the source.
+    Filesystem skew remains in cpmtools, and is not applied here.
+    """
+    inventory, _ = inspect_imd(data)
+    tracks = list(inventory.values())
+    if geometry.get('offset') or geometry.get('boot_geometry') or not tracks:
+        raise MappingProfileRequired('Side-order trials require complete fixed geometry without a prefix.')
+    orders = side_track_orders(inventory)
+    first = tracks[0]
+    ids = tuple(sorted(first.sectors))
+    if (not ids or ids != tuple(range(ids[0], ids[0]+len(ids)))
+            or any(t.mode != first.mode or t.size != first.size or tuple(sorted(t.sectors)) != ids for t in tracks)):
+        raise MappingProfileRequired('Side-order trials require uniform sizes, recording modes and contiguous sector IDs.')
+    results = []
+    seen = set()
+    for label, addresses in orders:
+        if tuple(addresses) in seen: continue
+        seen.add(tuple(addresses))
+        mapping = PhysicalMapping(tuple(Track(c,h,first.mode,first.size,ids) for c,h in addresses))
+        mapping.verify(geometry)
+        results.append((label,mapping))
+    return results
 
 
 def strict_profile(mapping):
@@ -350,4 +415,47 @@ def strict_profile(mapping):
             overrides[f'{address[0]}/{address[1]}'] = changes
     if overrides:
         profile['tracks'] = overrides
+    if mapping.complement_data:profile['complement_data']=True
     return profile
+
+
+def update_imd_payloads(template, mapping, raw):
+    """Update normal sector payloads while retaining original capture structure."""
+    inventory, _ = inspect_imd(template)
+    mapping.verify_inventory(inventory)
+    expected = sum(track.size * len(track.sectors) for track in mapping.tracks)
+    if len(raw) != expected:
+        raise MappingError('RAW bytes do not cover the complete IMD mapping.')
+    raw=mapping.interpret_payload(raw)
+    chunks = {}
+    cursor = 0
+    for track in mapping.tracks:
+        for sector in track.sectors:
+            chunks[track.cylinder, track.head, sector] = raw[cursor:cursor + track.size]
+            cursor += track.size
+    position = template.index(b'\x1a') + 1
+    output = bytearray(template[:position])
+    while position < len(template):
+        start = position
+        mode, cylinder, flags, count, shift = template[position:position + 5]
+        position += 5
+        ids = template[position:position + count]
+        position += count * (1 + bool(flags & 0x80) + bool(flags & 0x40))
+        output.extend(template[start:position])
+        size = 128 << shift
+        for sector in ids:
+            start = position
+            code = template[position]
+            position += 1
+            if code not in (1, 2):
+                raise MappingError('Uncertain IMD sectors cannot be rewritten.')
+            position += size if code == 1 else 1
+            chunk = chunks[cylinder, flags & 0x3f, sector]
+            old = template[start + 1:position]
+            if chunk == (old if code == 1 else old * size):
+                output.extend(template[start:position])
+            elif code == 2 and chunk == chunk[:1] * size:
+                output.extend(bytes((2,)) + chunk[:1])
+            else:
+                output.extend(bytes((1,)) + chunk)
+    return bytes(output)

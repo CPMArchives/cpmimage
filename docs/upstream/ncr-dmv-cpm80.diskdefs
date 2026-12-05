@@ -1,0 +1,24 @@
+diskdef ncr-dmv-cpm80
+# Qualified capture layout; archive attribution is not a universal machine-format claim.
+# Observed mode: MFM, 250 kbps.
+# No machine-specific LibDsk preset is independently verified.
+# Independent cpmtools testing uses a side-major logical RAW view.
+# Original alternating-order RAW bytes are preserved; Workbench reorders only a private read-only view.
+# LibDsk observed capture: 40 cylinders, 2 heads, 8 sectors/track, 512 bytes/sector.
+# Recorded sector IDs: 1..8.
+# Tested logical track order: SIDES_OUTOUT (side_major); sector slots use ascending recorded IDs.
+# Filesystem skew is applied separately; these comments do not reorder image bytes.
+# Search used ibm320 as a geometric base, not a verified NCR preset.
+# Recorded evidence and the tested order take precedence over preset defaults.
+# Source SHA-256: f3f71d9b5e4f145cc5571804703a333aaf3b34317e64055c9669dc468c88ab2c
+# Filesystem search uses a complete recorded region; all original records are retained.
+# Open as a read-only interpretation; a candidate does not repair or discard original records.
+ seclen 512
+ tracks 80
+ sectrk 8
+ blocksize 2048
+ maxdir 64
+ skew 0
+ os 2.2
+ boottrk 3
+end

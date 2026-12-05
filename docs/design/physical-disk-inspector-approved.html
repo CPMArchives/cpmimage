@@ -1,0 +1,68 @@
+<div id="physical-inspector-mock">
+ <div class="titlebar"><span class="lights" aria-hidden="true">● ● ●</span><span>Physical Disk Inspector</span></div>
+ <main>
+  <header><div><strong>ZORBA1.IMD</strong><div class="sub">IMD · 40 cylinders · 2 heads · Original capture, read only</div></div><details><summary>Source details</summary><div class="metadata">ImageDisk recording<br>SHA-256 · full fingerprint retained here<br>Original source path available here</div></details></header>
+  <div class="mapbar"><h3>Cylinder / sector map</h3><div class="heads" role="group" aria-label="Disk head"><button data-head="0" aria-pressed="true">Head 0</button><button data-head="1" aria-pressed="false">Head 1</button></div></div>
+  <div class="map" aria-label="Illustrative disk map"></div>
+  <div class="legend"><span><i class="normal"></i>Recorded data</span><span><i class="error"></i>Recorded error</span><span><i class="deleted"></i>Deleted data mark</span><span><i class="missing"></i>Unavailable</span><span><i class="density"></i>Different density</span></div>
+  <hr>
+  <div class="selection" aria-live="polite"><strong class="address"></strong><span class="status"></span></div>
+  <div class="detailbar"><h3>Recorded bytes</h3><label>Observation <select aria-label="Recorded observation"><option>1 of 1 · scan order</option></select></label></div>
+  <div class="bytes"><pre></pre></div>
+  <details class="technical"><summary>Technical evidence</summary><div class="evidence"></div></details>
+  <footer><span>Illustrative boot-sector data · Read only</span><button class="close">Close</button></footer>
+ </main>
+</div>
+<style>
+#physical-inspector-mock{--bg:light-dark(#f7f7f7,#222);--fg:light-dark(#202020,#eee);--surface:light-dark(#eee,#303030);--line:light-dark(#d1d1d1,#454545);--secondary:light-dark(#555,#aaa);--select:#087dfa;--normal:light-dark(#297453,#428d70);--error:#d84343;--deleted:#d7a52a;--missing:light-dark(#aaa,#666);--density:#c47a26;background:var(--bg);color:var(--fg);font:14px -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+#physical-inspector-mock *{box-sizing:border-box}#physical-inspector-mock .titlebar{display:flex;gap:24px;align-items:center;padding:12px 18px;background:var(--surface);border-bottom:1px solid var(--line);font-weight:600}#physical-inspector-mock .lights{color:var(--secondary);letter-spacing:4px}#physical-inspector-mock main{padding:18px 22px}#physical-inspector-mock header{display:flex;justify-content:space-between;align-items:start;gap:20px}#physical-inspector-mock header strong{font-size:22px}#physical-inspector-mock .sub{color:var(--secondary);margin-top:6px}#physical-inspector-mock button,#physical-inspector-mock select{background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:7px 13px;font:inherit}#physical-inspector-mock button[aria-pressed=true]{background:var(--select);color:#fff;border-color:var(--select)}#physical-inspector-mock .mapbar,#physical-inspector-mock .detailbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:20px 0 12px}#physical-inspector-mock h3{font-size:15px;margin:0}#physical-inspector-mock .heads{display:flex;gap:6px}#physical-inspector-mock .map{display:grid;grid-template-columns:38px repeat(10,minmax(0,1fr));gap:3px 6px}#physical-inspector-mock .axis{text-align:center;color:var(--secondary);font-size:12px;align-self:center}#physical-inspector-mock .cylinder{text-align:left;font-size:11px;color:var(--secondary);line-height:9px}#physical-inspector-mock .cell{height:9px;padding:0;border:0;border-radius:2px;background:var(--normal)}#physical-inspector-mock .cell.error,#physical-inspector-mock i.error{background:var(--error)}#physical-inspector-mock .cell.deleted,#physical-inspector-mock i.deleted{background:var(--deleted)}#physical-inspector-mock .cell.missing,#physical-inspector-mock i.missing{background:var(--missing)}#physical-inspector-mock .cell.density,#physical-inspector-mock i.density{background:var(--density)}#physical-inspector-mock .cell[aria-pressed=true]{background:var(--select);outline:2px solid var(--fg);outline-offset:1px}#physical-inspector-mock .legend{display:flex;gap:10px 18px;flex-wrap:wrap;margin:14px 0;color:var(--secondary);font-size:12px}#physical-inspector-mock .legend span{display:flex;align-items:center;gap:6px}#physical-inspector-mock .legend i{width:10px;height:10px;border-radius:2px;display:inline-block}#physical-inspector-mock i.normal{background:var(--normal)}#physical-inspector-mock hr{border:0;border-top:1px solid var(--line);margin:16px 0}#physical-inspector-mock .selection{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}#physical-inspector-mock .status{color:var(--secondary)}#physical-inspector-mock .detailbar{margin-top:15px}#physical-inspector-mock .detailbar label{font-size:12px}#physical-inspector-mock .bytes{background:light-dark(#fff,#181818);padding:14px;border:1px solid var(--line);border-radius:5px}#physical-inspector-mock pre{font:clamp(10px,1.7vw,15px) ui-monospace,Menlo,monospace;margin:0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65}#physical-inspector-mock summary{color:var(--secondary);font-size:12px;cursor:pointer}#physical-inspector-mock .metadata,#physical-inspector-mock .evidence{font-size:12px;line-height:1.7;padding-top:10px}#physical-inspector-mock .technical{margin-top:14px}#physical-inspector-mock footer{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px;color:var(--secondary);font-size:11px}#physical-inspector-mock .close{min-width:70px}#physical-inspector-mock .remainder{color:var(--secondary)}@media(max-width:550px){#physical-inspector-mock main{padding:14px 12px}#physical-inspector-mock header{flex-direction:column;gap:10px}#physical-inspector-mock .map{gap:3px;grid-template-columns:25px repeat(10,minmax(0,1fr))}#physical-inspector-mock .selection{flex-direction:column}#physical-inspector-mock .detailbar{align-items:start;flex-direction:column}#physical-inspector-mock footer span{max-width:70%}}
+</style>
+<script>
+(()=>{
+const root=document.getElementById('physical-inspector-mock');const map=root.querySelector('.map');let head=0,cylinder=2,sector=1;
+const state=(c,s)=>c===17&&s===5?'error':c===23&&s===3?'deleted':c===32&&s>8?'missing':head===0&&c<2?'density':'normal';
+const names={normal:'Recorded data · 512 bytes · MFM',error:'Recorded read error · Available bytes may be unreliable',deleted:'Deleted data mark · 512 bytes',missing:'Payload unavailable · No bytes substituted',density:'FM · Different from the other recorded tracks'};
+function draw(){map.replaceChildren();const corner=document.createElement('div');corner.className='axis';corner.textContent='Cyl.';map.append(corner);for(let s=1;s<=10;s++){const label=document.createElement('div');label.className='axis';label.textContent=s;map.append(label)}for(let c=0;c<40;c++){const label=document.createElement('div');label.className='cylinder';label.textContent=c%5===0?c:'';map.append(label);for(let s=1;s<=10;s++){const b=document.createElement('button');b.className='cell '+state(c,s);b.setAttribute('aria-label',`Cylinder ${c}, head ${head}, recorded sector ${s}: ${names[state(c,s)]}`);b.setAttribute('aria-pressed',String(c===cylinder&&s===sector));b.onclick=()=>{cylinder=c;sector=s;draw();save()};map.append(b)}}root.querySelectorAll('[data-head]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.head)===head)));root.querySelector('.address').textContent=`Cylinder ${cylinder} · Head ${head} · Sector ID ${sector}`;root.querySelector('.status').textContent=names[state(cylinder,sector)];const missing=state(cylinder,sector)==='missing';renderBytes(missing);root.querySelector('.evidence').textContent=`Physical track ${cylinder}/${head} · Recorded address ${cylinder}/${head}/${sector} · Scan position ${sector} · Observation 1 · ${names[state(cylinder,sector)]}`;}
+function renderBytes(missing){
+ const pane=root.querySelector('.bytes');pane.replaceChildren();
+ if(missing){pane.textContent='Payload unavailable — no replacement bytes or ASCII characters.';return}
+ const table=document.createElement('table');table.className='hex-ascii';
+ const header=table.createTHead().insertRow();for(const label of ['Offset','Hexadecimal','ASCII']){const th=document.createElement('th');th.textContent=label;header.append(th)}
+ const body=table.createTBody();
+ const message='ZORBA CP/M 2.2\r\nBoot loader ready.\r\nInsert system disk and press RETURN.\r\n';
+ const payload=Array.from({length:512},(_,i)=>i<message.length?message.charCodeAt(i):i<96?0:0xe5);
+ for(let row=0;row<8;row++){
+  const tr=body.insertRow();tr.insertCell().textContent=(row*16).toString(16).padStart(8,'0');
+  const hex=tr.insertCell(),ascii=tr.insertCell();hex.className='hex-group';ascii.className='ascii-group';
+  for(let i=0;i<16;i++){
+   const offset=row*16+i,value=payload[offset];
+   for(const [parent,text] of [[hex,value.toString(16).padStart(2,'0')],[ascii,value>=32&&value<=126?String.fromCharCode(value):'.']]){
+    const b=document.createElement('button');b.className='byte';b.dataset.offset=offset;b.textContent=text;b.setAttribute('aria-label',`Offset ${offset.toString(16)}, hex ${value.toString(16).padStart(2,'0')}, ASCII ${value>=32&&value<=126?String.fromCharCode(value):'nonprintable'}`);
+    b.onclick=()=>{pane.querySelectorAll('.byte').forEach(e=>e.classList.toggle('selected-byte',Number(e.dataset.offset)===offset));root.querySelector('.byte-selection').textContent=`Offset 0x${offset.toString(16).padStart(4,'0')} · Hex ${value.toString(16).padStart(2,'0')} · ${value>=32&&value<=126?'ASCII '+String.fromCharCode(value):'Nonprintable'}`};parent.append(b);
+   }
+  }
+ }
+ pane.append(table);const hint=document.createElement('div');hint.className='byte-selection';hint.textContent='512 recorded bytes · Showing 0x0000–0x007f · Click hex or ASCII to match positions.';pane.append(hint);
+ const first=pane.querySelector('.byte[data-offset="0"]');first.click();
+ const remainder=document.createElement('div');remainder.className='remaining';remainder.textContent='Preview excerpt · Nonprintable bytes appear as dots · Both columns scroll together in the application';pane.append(remainder);
+}
+
+function save(){if(window.openai?.setWidgetState)window.openai.setWidgetState({modelContent:{head,cylinder,sector},privateContent:null}).catch(()=>{})}function restore(s){const a=s?.modelContent;if(a&&Number.isInteger(a.head)&&a.head>=0&&a.head<=1&&a.cylinder>=0&&a.cylinder<40&&a.sector>=1&&a.sector<=10){head=a.head;cylinder=a.cylinder;sector=a.sector}draw()}
+root.querySelectorAll('[data-head]').forEach(b=>b.onclick=()=>{head=Number(b.dataset.head);draw();save()});root.querySelector('.close').onclick=()=>{root.querySelectorAll('details').forEach(d=>d.open=false)};restore(window.openai?.widgetState);window.addEventListener('openai:set_globals',e=>{if(e.detail?.globals?.widgetState)restore(e.detail.globals.widgetState)});
+})();
+</script>
+<style>
+#physical-inspector-mock .hex-ascii{width:100%;border-collapse:collapse;font:13px ui-monospace,Menlo,Consolas,monospace;table-layout:auto}
+#physical-inspector-mock .hex-ascii th{text-align:left;color:var(--secondary);font:12px -apple-system,BlinkMacSystemFont,sans-serif;font-weight:500;padding-bottom:12px}
+#physical-inspector-mock .hex-ascii td{white-space:nowrap;padding:3px 0;vertical-align:middle}
+#physical-inspector-mock .hex-ascii td:first-child{color:var(--secondary);padding-right:16px;width:10ch}
+#physical-inspector-mock .hex-ascii .byte{font:inherit;border:0;padding:2px 0;border-radius:2px;background:transparent;color:var(--fg);min-width:0;line-height:1.5}
+#physical-inspector-mock .hex-ascii .hex-group .byte{width:2.7ch;text-align:left}
+#physical-inspector-mock .hex-ascii .ascii-group{border-left:1px solid var(--line);padding-left:16px}
+#physical-inspector-mock .hex-ascii .ascii-group .byte{width:1ch;text-align:center}
+#physical-inspector-mock .hex-ascii .byte.selected-byte{background:var(--select);color:#fff}
+#physical-inspector-mock .byte-selection{margin-top:14px;color:var(--fg);font-size:12px}
+#physical-inspector-mock .remaining{margin-top:7px;color:var(--secondary);font-size:11px}
+@media(max-width:700px){#physical-inspector-mock .hex-ascii{font-size:11px}#physical-inspector-mock .hex-ascii .hex-group .byte{width:2.4ch}#physical-inspector-mock .hex-ascii .ascii-group{padding-left:8px}#physical-inspector-mock .hex-ascii td:first-child{padding-right:8px}}
+@media(max-width:520px){#physical-inspector-mock .bytes{overflow-x:auto}#physical-inspector-mock .hex-ascii{min-width:550px}}
+</style>

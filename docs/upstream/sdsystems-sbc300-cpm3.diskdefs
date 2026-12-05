@@ -1,0 +1,22 @@
+diskdef sdsystems-sbc300-cpm3
+# Machines: SD Systems SBC-300 / VF-II
+# Source: Maslin cpm30-1.td0; boot bytes and filesystem verified 2026-12-05.
+# Recorded DPB: DSM=174 DRM=127 EXM=0 CKS=16 OFF=2.
+# CKS is shorter than DRM/4; it does not change file addressing.
+# LibDsk observed capture: 40 cylinders, 2 heads, 18 sectors/track, 256 bytes/sector.
+# Recorded IDs: 1..18; MFM, 250 kbps. No verified LibDsk built-in preset.
+# Logical track order: alternating sides; filesystem skew is separate.
+# Verification: all files and reserved boot bytes agree in TD0/IMD/RAW,
+# stock cpmtools and a separate allocation/skew walker; source images unchanged.
+# os 2.2 below selects compatible directory parsing; the disk contains CP/M 3.
+ seclen 256
+ tracks 80
+ sectrk 18
+ blocksize 2048
+ maxdir 128
+ dirblks 2
+ skewtab 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17
+ logicalextents 1
+ os 2.2
+ boottrk 2
+end

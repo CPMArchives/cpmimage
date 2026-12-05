@@ -1,0 +1,36 @@
+# Investigation candidates only: not qualified as complete captures or submitted upstream.
+# Missing sector-zero slots must never be filled and treated as recovered data.
+# The bundled lobo2/lobo3 8-inch entries remain unchanged.
+
+diskdef lobo-max80-5ssqd-candidate
+# Filesystem hypothesis from lcpm22 BIOS DPB and verified complete file extraction.
+# LibDsk observed capture: 80 cylinders, 1 head, 17 x 256 bytes, recorded IDs 1..17.
+# Native TD0 header and independent conversion: MFM, 250 kbps.
+# Expected filesystem track: 18 slots; absent slot 0 is not a recorded payload.
+# No standard LibDsk preset assigned; observed geometry is incomplete for this hypothesis.
+ seclen 256
+ tracks 80
+ sectrk 18
+ blocksize 2048
+ maxdir 128
+ skew 0
+ boottrk 3
+ os 2.2
+end
+
+diskdef lobo-max80-5dsdd-candidate
+# Filesystem hypothesis from lcpm30a DPB SPT40/DSM191/DRM127/OFF3.
+# LibDsk observed capture: 40 cylinders, 2 heads, 9 x 512 bytes, recorded IDs 1..9.
+# Native TD0 header and independent conversion: MFM, 250 kbps.
+# Tested logical side order: SIDES_ALT. Capture comment says physical interleave 2:1.
+# Expected filesystem track: 10 slots; absent slot 0 is not a recorded payload.
+# No standard LibDsk preset assigned. This is not a verified whole-disk mapping.
+ seclen 512
+ tracks 80
+ sectrk 10
+ blocksize 2048
+ maxdir 128
+ skew 0
+ boottrk 3
+ os 3
+end
