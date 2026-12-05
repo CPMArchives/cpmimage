@@ -20,6 +20,12 @@ Once a menu is open, whether by mouse or keyboard, press its indicated letter to
 
 On macOS keyboards with media/dictation functions on the top row, hold **Fn** to send a function key: **Fn+F2** for Rename, **Fn+F4** for Attributes and **Fn+F6** for Move to user area. The same commands are available through the menus.
 
+## Physical track map zoom
+
+In the Physical Disk Inspector, use the upper **− / Fit / +** controls to resize track rows independently of the lower hex view. **+** makes cells easier to select; use the right-hand scrollbar for tracks outside the viewport. **Fit** restores an overview of all tracks in the current head filter. Zooming preserves the selected sector, and keyboard navigation scrolls it into view.
+
+Right-click a filename to access the same View, Export, Copy, Cut, Paste, Rename, Move, Delete and Attributes actions used by the menus. Right-clicking an unselected file selects it; right-clicking within a selection preserves that selection. Commands that currently operate on a single file are disabled for multiple selections. Read-only images retain viewing, copying and export; file changes are disabled.
+
 ## Open an image
 
 Choose **Open image** and select a disk image. If the format picker appears, compare the suggested definitions or search the catalogue. A plausible directory is evidence for an interpretation. Confirm the disk definition before making edits.
