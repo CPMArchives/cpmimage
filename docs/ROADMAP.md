@@ -314,7 +314,21 @@ Review every UI for consistent, discoverable keyboard access. Consider single-ke
 
 User-approved December 5: keep the v2.4 release bounded. Defer the comprehensive keyboard/focus/accessibility audit, nonblocking interface refinements, and broader interpretation/output combinations not independently qualified for v2.4. Complemented-data support in v2.4 is explicit for existing IMD/JV3/DMK layouts, with same-container inverse writes and versioned metadata. New complemented-image creation, RAW/TD0 interpretation authoring and cross-container complemented output need separate qualification before enabling them. Image recognition continues as its own evolving workstream and is not a completion gate for either release.
 
-### v2.5 — Reviewed batch recovery
+- [ ] Add **+ / − / Fit** zoom controls to the Physical Disk Inspector's upper track/sector map, independent of the lower hex-pane controls. Zoom in enlarges rows into readable, selectable cells rather than thin lines; provide a right-hand vertical scrollbar when rows exceed the viewport. Fit restores the whole-map overview for the active head filter. Preserve the selected track/sector while zooming and scrolling.
+
+### v2.5 — Reviewed batch recovery and built-in command console
+
+#### Built-in command console
+
+- Provide a terminal-like window with direct access to the bundled cpmtools, LibDsk and ImageDisk utilities. Resolve bundled executables automatically: users type `cpmls ...`, for example, rather than `cpmwb /cpmls ...`; no separate installation or host PATH configuration is required.
+- Offer command completion for utility names, supported options, disk-definition identifiers and file paths, including paths containing spaces.
+- Provide searchable built-in utility help and command examples, available from the console.
+- Include command history, working-directory selection, streaming output and cancellation. Allow opening the console from an image tab with its directory and selected format available as context.
+- Coordinate image-modifying commands with open sessions and existing ownership locks; do not permit unnoticed changes behind an active editing session.
+
+**Console acceptance:** Direct utility invocation, completion and help work with the packaged utilities on all five targets. Verify paths containing spaces, working-directory handling, output/error reporting, cancellation and coordination with open images. A general-purpose shell, pipes and scripting are follow-up scope.
+
+#### Reviewed batch recovery
 
 - Extend Compare Images recovery from one selected copy to a reviewed batch. Show each source image, user area, readability, size, attributes and content differences before export or transfer.
 - Let the user choose each source copy explicitly. Export through existing filename translation/conflict handling, or import chosen complete copies into a private working image using existing import validation.
