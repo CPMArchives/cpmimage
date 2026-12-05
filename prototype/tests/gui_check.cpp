@@ -1066,6 +1066,68 @@ private slots:
         }
     }
 
+    void filePopupReusesActionsAndSelectionRules() {
+        QTemporaryDir temp;const auto root=qEnvironmentVariable("CPMIMAGE_ROOT");
+        const auto image=temp.filePath("popup.raw");
+        QVERIFY(QFile::copy(root+"/fixtures/ibm3740-independent.raw",image));
+        QVERIFY(QFile::copy(root+"/fixtures/diskdefs",temp.filePath("diskdefs")));
+        QFile input(temp.filePath("input"));QVERIFY(input.open(QIODevice::WriteOnly));input.write("popup sample");input.close();
+        QProcess importer;importer.setWorkingDirectory(temp.path());
+        importer.start(qEnvironmentVariable("CPMIMAGE_HELPER"),{"edit_import",image,"ibm-3740","raw","00SECOND.TXT",input.fileName()});
+        QVERIFY(importer.waitForFinished());QCOMPARE(importer.exitCode(),0);
+        Window window(root,qEnvironmentVariable("CPMIMAGE_PYTHON","python3"),qEnvironmentVariable("CPMIMAGE_HELPER"),30000,2000,{},temp.filePath("settings.ini"));
+        window.show();QSignalSpy done(&window,&Window::completed);
+        window.openImage(image,"ibm-3740","raw");
+        QTRY_VERIFY_WITH_TIMEOUT(!done.isEmpty(),15000);QVERIFY(done.first()[0].toBool());
+        auto *files=window.findChild<QTableWidget *>("fileList");QVERIFY(files && files->rowCount()>1);
+        files->selectRow(0);
+        bool inspected=false;
+        QTimer::singleShot(0,&window,[&]{
+            auto *menu=qobject_cast<QMenu *>(QApplication::activePopupWidget());QVERIFY(menu);QCOMPARE(menu->objectName(),QString("fileActionsPopup"));
+            for(const auto *name:{"editExportFilesAction","copyFilesAction","cutFilesAction","pasteFilesAction","renameFileAction","delete","move","attrs"}) {
+                auto *action=window.findChild<QAction *>(name);QVERIFY(action);QVERIFY(menu->actions().contains(action));
+            }
+            QVERIFY(window.findChild<QAction *>("renameFileAction")->isEnabled());
+            inspected=true;menu->close();
+        });
+        emit files->customContextMenuRequested(files->visualItemRect(files->item(0,0)).center());QVERIFY(inspected);
+        files->selectionModel()->select(files->model()->index(1,0),QItemSelectionModel::Select|QItemSelectionModel::Rows);
+        QVERIFY(window.findChild<QAction *>("copyFilesAction")->isEnabled());
+        QVERIFY(window.findChild<QAction *>("cutFilesAction")->isEnabled());
+        QVERIFY(!window.findChild<QAction *>("renameFileAction")->isEnabled());
+        QVERIFY(!window.findChild<QAction *>("attrs")->isEnabled()); // Batch editor is a separate increment.
+        files->clearSelection();QVERIFY(!window.findChild<QAction *>("copyFilesAction")->isEnabled());
+    }
+
+    void physicalMapZoomScrollAndFilter() {
+        QTableWidget model(160,4);
+        for(int row=0;row<160;++row){
+            model.setVerticalHeaderItem(row,new QTableWidgetItem(QString("%1/%2").arg(row/2).arg(row%2)));
+            for(int column=0;column<4;++column)model.setItem(row,column,new QTableWidgetItem);
+        }
+        QScrollArea scroll;scroll.setWidgetResizable(true);scroll.resize(620,220);
+        auto *map=new PhysicalInventoryMap(&model,&scroll);scroll.setWidget(map);map->attachViewport(&scroll);scroll.show();
+        model.setCurrentCell(150,2);
+        QTRY_COMPARE(scroll.verticalScrollBar()->maximum(),0);
+        map->zoomBy(1);
+        QVERIFY(map->rowHeight()>=24);QVERIFY(!map->fitted());
+        QTRY_VERIFY(scroll.verticalScrollBar()->maximum()>0);
+        QTRY_VERIFY(scroll.verticalScrollBar()->value()>0);
+        QCOMPARE(model.currentRow(),150);QCOMPARE(model.currentColumn(),2);
+        const auto before=map->rowHeight();map->zoomBy(1);QVERIFY(map->rowHeight()>before);
+        map->zoomBy(-1);QVERIFY(map->rowHeight()<before*1.5);
+        map->setFocus();QTest::keyClick(map,Qt::Key_Down);
+        QCOMPARE(model.currentRow(),151);QCOMPARE(model.currentColumn(),2);
+        for(int row=0;row<160;++row)model.setRowHidden(row,row%2==0);
+        map->filterChanged();map->fitMap();
+        QTRY_COMPARE(scroll.verticalScrollBar()->maximum(),0);QVERIFY(map->fitted());
+        QCOMPARE(model.currentRow(),151);QCOMPARE(model.currentColumn(),2);
+        map->zoomBy(1);QTRY_VERIFY(scroll.verticalScrollBar()->maximum()>0);
+        const auto oldHeight=map->height();scroll.resize(700,300);QTRY_COMPARE(map->height(),oldHeight);
+        map->fitMap();QTRY_COMPARE(scroll.verticalScrollBar()->maximum(),0);
+        QVERIFY(map->rowHeight()<24);
+    }
+
     void inspectorWindowsCloseIndependentlyWithUnsavedFormatDraft() {
         QTemporaryDir temp;const auto root=qEnvironmentVariable("CPMIMAGE_ROOT");
         Workspace workspace({root,qEnvironmentVariable("CPMIMAGE_PYTHON","python3"),qEnvironmentVariable("CPMIMAGE_HELPER"),{}},temp.filePath("workspace.ini"));workspace.show();auto &page=workspace.addSession();
@@ -1167,6 +1229,15 @@ private slots:
         dialog->findChild<QPushButton *>("physicalDiskZoomOut")->click();
         dialog->findChild<QPushButton *>("physicalDiskZoomFit")->click();
         QTRY_VERIFY(qAbs(inlineBytes->font().pointSizeF()-fittedSize)<0.2);
+        auto *mapScroll=dialog->findChild<QScrollArea *>("physicalMapScroll");
+        auto *mapIn=dialog->findChild<QPushButton *>("physicalMapZoomIn");
+        auto *mapFit=dialog->findChild<QPushButton *>("physicalMapFit");
+        QVERIFY(mapScroll && mapIn && mapFit);
+        const auto selectedTrack=track->currentIndex();const auto byteSize=inlineBytes->font().pointSizeF();
+        mapIn->click();QTRY_VERIFY(mapScroll->verticalScrollBar()->maximum()>0);
+        QCOMPARE(track->currentIndex(),selectedTrack);QCOMPARE(inlineBytes->font().pointSizeF(),byteSize);
+        if(const auto capture=qEnvironmentVariable("CPMIMAGE_MAP_CAPTURE");!capture.isEmpty())QVERIFY(dialog->grab().save(capture));
+        mapFit->click();QTRY_COMPARE(mapScroll->verticalScrollBar()->maximum(),0);
         QCOMPARE(inlineBytes->verticalScrollBarPolicy(),Qt::ScrollBarAlwaysOn);
         QTRY_VERIFY(inlineBytes->verticalScrollBar()->maximum()>0);
         inlineBytes->verticalScrollBar()->setValue(inlineBytes->verticalScrollBar()->maximum());

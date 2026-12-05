@@ -437,19 +437,15 @@ Window::Window(QString root, QString python, QString helper, int deadlineMs, int
         if(busy || session.isEmpty()) return;
         const auto *item=table->itemAt(point);
         if(item && !item->isSelected()) table->selectRow(item->row());
-        QMenu menu; auto *action=menu.addAction("Export…");
-        action->setEnabled(!table->selectionModel()->selectedRows().isEmpty());
-        auto *preview = menu.addAction("View File…");
-        preview->setEnabled(viewFileAction->isEnabled());
-        if (auto *attributes = findChild<QAction *>("attrs")) {
-            menu.addSeparator();
-            attributes->setEnabled(sideOriginal.isEmpty() && table->selectionModel()->selectedRows().size() == 1);
-            menu.addAction(attributes);
-        }
         table->setFocus(Qt::MouseFocusReason);
-        auto *chosen = menu.exec(table->viewport()->mapToGlobal(point));
-        if (chosen == action) exportAction->trigger();
-        if (chosen == preview) viewFileAction->trigger();
+        setBusy(busy);
+        QMenu menu;menu.setObjectName("fileActionsPopup");menu.setToolTipsVisible(true);
+        menu.addAction(viewFileAction);menu.addAction(findChild<QAction *>("editExportFilesAction"));
+        menu.addSeparator();
+        for(const auto *name:{"copyFilesAction","cutFilesAction","pasteFilesAction"})menu.addAction(findChild<QAction *>(name));
+        menu.addSeparator();
+        for(const auto *name:{"renameFileAction","move","delete","attrs"})menu.addAction(findChild<QAction *>(name));
+        menu.exec(table->viewport()->mapToGlobal(point));
     });
     userAreas->setContextMenuPolicy(Qt::CustomContextMenu);
     connect(userAreas,&QListWidget::customContextMenuRequested,this,[this](const QPoint &point){
@@ -507,12 +503,15 @@ Window::Window(QString root, QString python, QString helper, int deadlineMs, int
     });
     auto *editMenu = menuBar()->addMenu("Edit");
     auto *copy = editMenu->addAction("Copy Files");
+    copy->setObjectName("copyFilesAction");
     copy->setShortcut(QKeySequence::Copy);
     connect(copy, &QAction::triggered, this, [this] { offerFiles(false); });
     auto *cut = editMenu->addAction("Cut Files");
+    cut->setObjectName("cutFilesAction");
     cut->setShortcut(QKeySequence::Cut);
     connect(cut, &QAction::triggered, this, [this] { offerFiles(false, true); });
     auto *paste = editMenu->addAction("Paste Files");
+    paste->setObjectName("pasteFilesAction");
     paste->setShortcut(QKeySequence::Paste);
     connect(paste, &QAction::triggered, this, [this] {
         const auto *mime = QApplication::clipboard()->mimeData();
@@ -531,6 +530,7 @@ Window::Window(QString root, QString python, QString helper, int deadlineMs, int
     table->viewport()->setAcceptDrops(true);
 
     auto *rename = editMenu->addAction("Rename…");
+    rename->setObjectName("renameFileAction");
     rename->setShortcut(Qt::Key_F2);
     table->addAction(rename);
     connect(rename, &QAction::triggered, this, [this] { chooseEdit("rename"); });
@@ -557,12 +557,7 @@ Window::Window(QString root, QString python, QString helper, int deadlineMs, int
     connect(viewSystem, &QAction::triggered, this, [this] {
         showDiskHex({}, "Reserved System Tracks", this);
     });
-    const auto updateEditActions=[this, editMenu, systemTracksMenu] {
-        const QSet<QString> mutations{"Cut Files", "Paste Files", "Rename…", "Import files…", "Delete…", "Move to user area…", "Attributes…", "Replace system tracks…"};
-        const auto actions=editMenu->actions()+systemTracksMenu->actions();
-        for (auto *action : actions)
-            if (mutations.contains(menuActionName(action))) action->setEnabled(!busy && !session.isEmpty() && sideOriginal.isEmpty());
-    };
+    const auto updateEditActions=[this] {setBusy(busy);};
     connect(editMenu,&QMenu::aboutToShow,this,updateEditActions);
     connect(systemTracksMenu,&QMenu::aboutToShow,this,updateEditActions);
     auto *commentAction = editMenu->addAction("Edit IMD comment…");
@@ -706,6 +701,7 @@ Window::Window(QString root, QString python, QString helper, int deadlineMs, int
         status->setText("Taking too long. Cancelling the operation…");
     });
     configureMenuAccess(menuBar());
+    connect(QApplication::clipboard(),&QClipboard::dataChanged,this,[this]{setBusy(busy);});
     resetImage();
     if (!validSettings) status->setText("Saved filename mappings are invalid. Defaults are in use; review Settings → Filename translations.");
 }
@@ -793,6 +789,20 @@ void Window::setBusy(bool value) {
     updateExportAction();
     viewFileAction->setEnabled(!busy && !session.isEmpty() &&
                                table->selectionModel()->selectedRows().size() == 1);
+    const int selected=table->selectionModel()->selectedRows().size();
+    const bool readable=!busy && !session.isEmpty(),writable=readable && sideOriginal.isEmpty();
+    for(const auto *name:{"copyFilesAction","cutFilesAction","pasteFilesAction","renameFileAction","delete","move","attrs","import","systems_import"}) {
+        auto *action=findChild<QAction *>(name);if(!action)continue;
+        const QString id=name;
+        bool enabled=writable;
+        if(id=="copyFilesAction")enabled=readable && selected>0;
+        else if(id=="cutFilesAction")enabled=writable && selected>0;
+        else if(id=="pasteFilesAction")enabled=writable && QApplication::clipboard()->mimeData() && QApplication::clipboard()->mimeData()->hasUrls();
+        else if(id=="renameFileAction" || id=="delete" || id=="move" || id=="attrs")enabled=writable && selected==1;
+        action->setEnabled(enabled);
+        action->setToolTip(!sideOriginal.isEmpty() && id!="copyFilesAction" ? "This image is read-only. See the read-only explanation above the file list." :
+                          !enabled && readable && id!="pasteFilesAction" ? "Select a file for this action." : QString());
+    }
     cancelButton->setEnabled(busy);
     cancelButton->setVisible(busy);
     imageInfoButton->setEnabled(!busy && !session.isEmpty());

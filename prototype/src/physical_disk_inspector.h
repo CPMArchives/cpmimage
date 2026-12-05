@@ -19,6 +19,7 @@
 #include <QResizeEvent>
 #include <QPlainTextEdit>
 #include <QScrollBar>
+#include <QScrollArea>
 #include <QSplitter>
 #include <QTimer>
 #include <QJsonDocument>
@@ -35,7 +36,22 @@
 
 class PhysicalInventoryMap : public QWidget {
 public:
-    PhysicalInventoryMap(QTableWidget *model,QWidget *parent):QWidget(parent),model(model){setObjectName("physicalDiskMapCanvas");setAccessibleName("Physical sector map; use arrows to navigate and Enter to inspect");setFocusPolicy(Qt::StrongFocus);setMouseTracking(true);setMinimumHeight(150);setMaximumHeight(250);connect(model,&QTableWidget::currentCellChanged,this,[this]{update();});}
+    PhysicalInventoryMap(QTableWidget *model,QWidget *parent):QWidget(parent),model(model){setObjectName("physicalDiskMapCanvas");setAccessibleName("Physical sector map; use arrows to navigate and Enter to inspect");setFocusPolicy(Qt::StrongFocus);setMouseTracking(true);setMinimumHeight(150);setMaximumHeight(250);connect(model,&QTableWidget::currentCellChanged,this,[this]{revealSelection();update();});}
+    void attachViewport(QScrollArea *area) {
+        scroll=area;setMinimumHeight(0);setMaximumHeight(QWIDGETSIZE_MAX);
+        area->viewport()->installEventFilter(this);connect(area->verticalScrollBar(),&QScrollBar::valueChanged,this,[this]{update();});refreshGeometry();
+    }
+    void zoomBy(int direction) {
+        const auto rows=visibleRows();
+        const qreal fitted=rows.isEmpty()?24:cell(0,0,rows.size()).height();
+        rowPixels=direction>0 ? qMin(96.0,qMax(24.0,(rowPixels>0?rowPixels:fitted)*1.5))
+                              : qMax(6.0,(rowPixels>0?rowPixels:fitted)/1.5);
+        refreshGeometry();revealSelection();
+    }
+    void fitMap() {rowPixels=0;refreshGeometry();revealSelection();}
+    void filterChanged() {refreshGeometry();revealSelection();}
+    bool fitted() const {return rowPixels==0;}
+    qreal rowHeight() const {const auto rows=visibleRows();return rows.isEmpty()?0:cell(0,0,rows.size()).height();}
     QList<QPair<int,QRectF>> axisLabels() const {
         QList<QPair<int,QRectF>> labels;
         const auto rows=visibleRows();if(rows.isEmpty())return labels;
@@ -52,21 +68,45 @@ public:
         return labels;
     }
 protected:
+    bool eventFilter(QObject *watched,QEvent *event) override {
+        if(scroll && watched==scroll->viewport() && event->type()==QEvent::Resize)refreshGeometry();
+        return QWidget::eventFilter(watched,event);
+    }
     QList<int> visibleRows() const {QList<int> rows;for(int i=0;i<model->rowCount();++i)if(!model->isRowHidden(i))rows<<i;return rows;}
     QRectF cell(int visible,int column,int count) const {const qreal width=qMax(1.0,(this->width()-100.0)/qMax(1,model->columnCount())),height=qMax(0.01,(this->height()-24.0-fontMetrics().height())/qMax(1,count));return {100+column*width,24+visible*height,width,height};}
     void paintEvent(QPaintEvent *) override {QPainter painter(this);painter.fillRect(rect(),palette().base());auto rows=visibleRows();if(rows.isEmpty())return;
         const auto first=cell(0,0,rows.size());painter.setPen(palette().text().color());
-        for(int c=0;c<model->columnCount();++c)if(first.width()>fontMetrics().horizontalAdvance(QString::number(c+1))+5)painter.drawText(QRectF(100+c*first.width(),0,first.width(),22),Qt::AlignCenter,QString::number(c+1));
         for(const auto &label:axisLabels())painter.drawText(label.second,Qt::AlignVCenter|Qt::AlignLeft,model->verticalHeaderItem(label.first)->text());
         for(int v=0;v<rows.size();++v){const int r=rows[v];
             for(int c=0;c<model->columnCount();++c){const auto *item=model->item(r,c);if(!item)continue;const auto base=cell(v,c,rows.size());const auto rect=base.adjusted(qMin(1.0,base.width()/5),qMin(.5,base.height()/5),-qMin(1.0,base.width()/5),-qMin(.5,base.height()/5));painter.fillRect(rect,item->background());if(r==model->currentRow()&&c==model->currentColumn()){painter.setPen(QPen(palette().highlight().color(),2));painter.drawRect(rect);}}}
+        // Keep scan-position headings visible while rows scroll beneath them.
+        const int headerY=scroll?scroll->verticalScrollBar()->value():0;
+        painter.fillRect(QRect(0,headerY,width(),24),palette().base());painter.setPen(palette().text().color());
+        for(int c=0;c<model->columnCount();++c)if(first.width()>fontMetrics().horizontalAdvance(QString::number(c+1))+5)
+            painter.drawText(QRectF(100+c*first.width(),headerY,first.width(),22),Qt::AlignCenter,QString::number(c+1));
     }
     void mousePressEvent(QMouseEvent *event) override {activate(event->position());}
     void mouseMoveEvent(QMouseEvent *event) override {const auto rows=visibleRows();if(rows.isEmpty()||event->position().x()<100||event->position().y()<24)return;const auto first=cell(0,0,rows.size());const int r=int((event->position().y()-24)/first.height()),c=int((event->position().x()-100)/first.width());if(r>=0&&r<rows.size()&&c>=0&&c<model->columnCount()&&model->item(rows[r],c))setToolTip(model->item(rows[r],c)->toolTip());}
     void keyPressEvent(QKeyEvent *event) override {auto rows=visibleRows();if(rows.isEmpty())return;int r=qMax(0,rows.indexOf(model->currentRow())),c=qMax(0,model->currentColumn());if(event->key()==Qt::Key_Down)r=qMin(r+1,int(rows.size())-1);else if(event->key()==Qt::Key_Up)r=qMax(0,r-1);else if(event->key()==Qt::Key_Right)c=qMin(c+1,model->columnCount()-1);else if(event->key()==Qt::Key_Left)c=qMax(0,c-1);else if(event->key()!=Qt::Key_Return&&event->key()!=Qt::Key_Enter){QWidget::keyPressEvent(event);return;}if(model->item(rows[r],c)){model->setCurrentCell(rows[r],c);emit model->cellClicked(rows[r],c);}update();}
 private:
-    void activate(QPointF point){auto rows=visibleRows();if(rows.isEmpty()||point.x()<100||point.y()<24)return;const auto first=cell(0,0,rows.size());const int r=int((point.y()-24)/first.height()),c=int((point.x()-100)/first.width());if(r>=0&&r<rows.size()&&c>=0&&c<model->columnCount()&&model->item(rows[r],c)){model->setCurrentCell(rows[r],c);emit model->cellClicked(rows[r],c);update();}}
+    void activate(QPointF point){auto rows=visibleRows();if(rows.isEmpty()||point.x()<100||point.y()<(scroll?scroll->verticalScrollBar()->value():0)+24)return;const auto first=cell(0,0,rows.size());const int r=int((point.y()-24)/first.height()),c=int((point.x()-100)/first.width());if(r>=0&&r<rows.size()&&c>=0&&c<model->columnCount()&&model->item(rows[r],c)){model->setCurrentCell(rows[r],c);emit model->cellClicked(rows[r],c);update();}}
+    void refreshGeometry() {
+        if(!scroll)return;
+        const int count=visibleRows().size();
+        setFixedHeight(rowPixels>0 ? qMax(scroll->viewport()->height(),qCeil(24+fontMetrics().height()+count*rowPixels))
+                                   : scroll->viewport()->height());
+        update();
+    }
+    void revealSelection() {
+        if(!scroll)return;
+        const auto rows=visibleRows();const int selected=rows.indexOf(model->currentRow());
+        if(selected<0)return;
+        const auto selectedCell=cell(selected,qMax(0,model->currentColumn()),rows.size());
+        scroll->ensureVisible(qRound(selectedCell.center().x()),qRound(selectedCell.center().y()),0,24+qCeil(selectedCell.height()/2));
+    }
     QTableWidget *model;
+    QPointer<QScrollArea> scroll;
+    qreal rowPixels=0;
 };
 
 // Keep the familiar 16-byte rows readable as the inspector grows.
@@ -221,7 +261,19 @@ public:
             auto *mapBar=new QHBoxLayout;mapBar->addWidget(new QLabel("Cylinder / head · recorded scan positions"));mapBar->addStretch();
             auto *heads=new QComboBox;heads->setObjectName("physicalDiskHead");heads->addItem("All heads",-1);QSet<int> headNumbers;for(const auto &value:tracks)headNumbers.insert(value.toObject()["head"].toInt());auto sorted=headNumbers.values();std::sort(sorted.begin(),sorted.end());for(int h:sorted)heads->addItem(QString("Head %1").arg(h),h);mapBar->addWidget(heads);
             connect(heads,&QComboBox::currentIndexChanged,dialog,[heads,map,tracks]{for(int i=0;i<tracks.size();++i)map->setRowHidden(i,heads->currentData().toInt()>=0&&tracks[i].toObject()["head"].toInt()!=heads->currentData().toInt());});
-            layout->addLayout(mapBar);map->hide();auto *canvas=new PhysicalInventoryMap(map,dialog);layout->addWidget(canvas);connect(heads,&QComboBox::currentIndexChanged,canvas,[canvas]{canvas->update();});
+            auto *mapOut=new QPushButton("−"),*mapFit=new QPushButton("Fit"),*mapIn=new QPushButton("+");
+            mapOut->setObjectName("physicalMapZoomOut");mapFit->setObjectName("physicalMapFit");mapIn->setObjectName("physicalMapZoomIn");
+            mapOut->setAccessibleName("Zoom out track map");mapFit->setAccessibleName("Fit whole track map");mapIn->setAccessibleName("Zoom in track map");
+            mapOut->setToolTip("Reduce track row height");mapFit->setToolTip("Fit all tracks for the selected head filter");mapIn->setToolTip("Enlarge tracks into selectable cells");
+            for(auto *button:{mapOut,mapFit,mapIn}){button->setAutoDefault(false);mapBar->addWidget(button);}
+            layout->addLayout(mapBar);map->hide();
+            auto *mapScroll=new QScrollArea(dialog);mapScroll->setObjectName("physicalMapScroll");mapScroll->setWidgetResizable(true);
+            mapScroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);mapScroll->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOn);mapScroll->setMinimumHeight(150);mapScroll->setMaximumHeight(embedded?180:250);
+            auto *canvas=new PhysicalInventoryMap(map,mapScroll);mapScroll->setWidget(canvas);canvas->attachViewport(mapScroll);layout->addWidget(mapScroll);
+            connect(heads,&QComboBox::currentIndexChanged,canvas,[canvas]{canvas->filterChanged();});
+            connect(mapOut,&QPushButton::clicked,canvas,[canvas]{canvas->zoomBy(-1);});
+            connect(mapFit,&QPushButton::clicked,canvas,[canvas]{canvas->fitMap();});
+            connect(mapIn,&QPushButton::clicked,canvas,[canvas]{canvas->zoomBy(1);});
             auto *legend=new QLabel("Green: payload · Red: recorded error · Amber: deleted data mark · Neutral: unavailable or not loaded. Select a cell for exact status.");legend->setWordWrap(true);layout->addWidget(legend);
             auto *trackPicker = new QComboBox(dialog);
             trackPicker->setObjectName("physicalDiskTrack");
