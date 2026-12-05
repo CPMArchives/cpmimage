@@ -1,0 +1,43 @@
+V2.4 release reproduction and qualification
+
+Application source: f8400bf2479a78e77b32a76e61f24cfabdb0b9ea.
+Later commits change packaging, acceptance tests and documentation only.
+Build with CPMWB_VERSION=2.4.0 and CPMWB_BUILD_CHANNEL=Release.
+The macOS build uses the short application revision; guest builds use its full
+SHA. Both identify exactly the same application source.
+
+Five targets: macOS ARM64; Windows ARM64 and x86-64; Linux ARM64 and x86-64.
+Windows x86-64 uses Windows ARM emulation; Linux x86-64 uses QEMU/binfmt.
+Linux x86-64 retains its qualified Debian Qt 6.8.2 runtime; other targets use
+Qt 6.12.0. Python/schema/renderer dependencies remain private to each package.
+
+The corresponding-source companion retains the pinned upstream archives,
+modified WordStar renderer source and patch, Qt source inputs and existing
+runtime build records. The application renderer source matches v2.3 exactly.
+The release build records include the guest application/helper build recipes,
+the acceptance drivers, relocation and portable-package checks and hashes.
+
+Use packaging/scripts/stage-release-candidate.py with explicit base runtime,
+application, matching helper, renderer, Qt directory, version and revision.
+Do not reuse an older LibDsk beside the current helper. The macOS staging
+script refreshes the helper's exact dependency before relocating and signing.
+Refresh backend license notices before final archive/signature generation.
+
+Acceptance includes the combined interface matrix and backend suites for TD0
+conversion, physical comparison, investigation, mixed boot geometry, mapping,
+definition persistence, complemented inverse writes, ordinary container Save,
+private edits, transactional publication and original capture inspection.
+The WordStar renderer runs 33 checks. Package checks cover moved Unicode paths,
+poisoned Python settings, CLI/file exports, no overwrite, final tracks and
+package/source immutability. Final download wrappers are checked after
+extraction; the macOS DMG is mounted read-only and its signatures rechecked.
+
+Keep initial failed attempts and targeted follow-up results together. Initial
+GUI failures included obsolete inspector names, an unpaged investigation
+expectation, focus/selection timing and QSignalSpy.wait missing already-emitted
+completion signals. Follow-ups retain actual byte/hash and preservation
+assertions; they do not relax candidate recognition or editing safeguards.
+
+Recognition research remains paused. The unresolved-image collection is not a
+v2.4 release gate. Broader complemented-data output combinations and the broad
+keyboard/accessibility audit are assigned to v2.4.1.
