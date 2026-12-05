@@ -1,0 +1,31 @@
+{
+  "date": "2026-12-05",
+  "version": "2.4.0-recognition-16",
+  "source_commit": "f6f7c1111f104384ac3bbb476708dc3deb7bd7fc",
+  "diagnostics": {
+    "architecture": "arm64",
+    "build_date_utc": "2026-12-05T10:45:16Z",
+    "channel": "Preview",
+    "commit": "f6f7c11",
+    "compiler": "Apple LLVM 21.0.0 (clang-2100.3.34.2)",
+    "complete": true,
+    "helper": "/private/tmp/CPMWorkbench24Recognition16Preview.app/Contents/MacOS/../Helpers/cpmimage-helper",
+    "notices": "/private/tmp/CPMWorkbench24Recognition16Preview.app/Contents/MacOS/../Resources/notices",
+    "python": "/private/tmp/CPMWorkbench24Recognition16Preview.app/Contents/MacOS/../Resources/runtime/bin/python3.13",
+    "qt": "6.12.0",
+    "root": "/private/tmp/CPMWorkbench24Recognition16Preview.app/Contents/MacOS/../Resources/cpmimage",
+    "version": "2.4.0-recognition-16"
+  },
+  "packaged_gui_checks": {
+    "fflag_linked_raw": "chooser, directory, read-only state and exported-file hash passed",
+    "filby_partial_raw": "chooser, directory, read-only state and exported-file hash passed"
+  },
+  "package": "/tmp/CPMWorkbench24Recognition16Preview.app",
+  "cohort": {
+    "verified": 154,
+    "unresolved": 96
+  },
+  "master_entries": 375,
+  "verified_collection_disks": 186,
+  "originals_unchanged": true
+}
