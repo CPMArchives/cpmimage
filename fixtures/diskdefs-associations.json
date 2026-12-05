@@ -14111,6 +14111,37 @@
         },
         "tested_definition": "diskdef amp2\n  seclen 512\n  tracks 80\n  sectrk 10\n  blocksize 2048\n  maxdir 128\n  skew 0\n  boottrk 2\n  os 2.2\nend\n",
         "observed_views": []
+      },
+      {
+        "disk": "mmsb180h",
+        "collection_path": "_VERIFIED/amp2/mmsb180h/mmsb180h.td0",
+        "td0_sha256": "9810deaed1bfc087e8e63c17891bb0c0b59c88fa28cb3c0286410ee26cd57c4f",
+        "archive_heading": "Micromint",
+        "archive_description": "XBIOS for SB180",
+        "catalogue_machine": "amp2",
+        "stored_verification": true,
+        "verification_path": "_VERIFIED/amp2/mmsb180h/VERIFICATION.json",
+        "verification_sha256": "bcef72fa06dd6578de34df5d2dff677b934ab1250411d764270f99bb8a22be31",
+        "effective_geometry": {
+          "v": 1,
+          "ok": true,
+          "sector_size": 512,
+          "tracks": 80,
+          "sectors_per_track": 10,
+          "offset": 0,
+          "block_size": 2048,
+          "directory_entries": 128,
+          "directory_blocks": 2,
+          "boot_sectors": 20,
+          "extent_factor": 2,
+          "skew": 0,
+          "os_flags": 1,
+          "libdsk_format": "",
+          "cpm_plus": false,
+          "skew_table": []
+        },
+        "tested_definition": "diskdef amp2\n  seclen 512\n  tracks 80\n  sectrk 10\n  blocksize 2048\n  maxdir 128\n  skew 0\n  boottrk 2\n  os 2.2\nend\n",
+        "observed_views": []
       }
     ],
     "amp3": [

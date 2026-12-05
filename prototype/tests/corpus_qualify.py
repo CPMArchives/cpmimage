@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Independent all-file and reserved-byte verification for one corpus candidate."""
 from pathlib import Path
-import hashlib,json,os,selectors,subprocess,sys,tempfile,math
+import hashlib,json,os,selectors,subprocess,sys,tempfile,math,re
 ROOT=Path(os.environ.get('CPMIMAGE_ROOT',Path(__file__).resolve().parents[2])).resolve();sys.path.insert(0,str(ROOT/'prototype'))
 from teledisk_inspection import decode_inventory
 from imd_inspection import decode_imd
@@ -146,23 +146,30 @@ with tempfile.TemporaryDirectory(prefix='cpmwb-qualify-') as temp:
    exact=ex*16384+((records-1)*128+tail if records else 0)
    files[n]=b''.join(data for off,data in parts)[:exact]
   assert files,'Empty directory cannot identify a disk'
-  # Stock cpmtools cannot reopen lowercase directory names. Normalize only
-  # staged directory name bytes, then compare its payloads to the original-byte walker.
+  # Stock cpmtools cannot reopen some stored literal names. Only a temporary
+  # directory-name copy is normalized; the independent walker uses original bytes.
+  portable=re.compile(r"^[A-Z0-9!#$%&'()@^_`{}~+-]{1,8}(?:\.[A-Z0-9!#$%&'()@^_`{}~+-]{1,3})?$")
+  aliases=any(not portable.fullmatch(n[2:]) for n in files)
+  stock_names={n:(n[:2]+f'F{i:07d}.BIN' if aliases else n) for i,n in enumerate(sorted(files))}
   staged=bytearray(oracle);normalized=0
   for entry_offset in range(0,g['directory_entries']*32,32):
    e=directory[entry_offset:entry_offset+32]
    if e[0]>31:continue
+   stem=bytes(v&127 for v in e[1:9]).decode('ascii').rstrip().upper();suffix=bytes(v&127 for v in e[9:12]).decode('ascii').rstrip().upper()
+   name=f'{e[0]:02d}'+stem+('.'+suffix if suffix else '')
+   alias=stock_names.get(name,name)[2:];parts=alias.partition('.');replacement=(parts[0].ljust(8)+parts[2].ljust(3)).encode('ascii')
    for k in range(1,12):
-    v=e[k]&127
-    if 97<=v<=122:
+    v=replacement[k-1]
+    if v!=(e[k]&127):
      logical=entry_offset+k;lba=g['boot_sectors']+logical//size;track,slot=divmod(lba,spt)
      physical=g.get('offset',0)+(track*spt+table[slot])*size+logical%size
-     staged[physical]=(v-32)|(e[k]&128);normalized+=1
+     staged[physical]=v|(e[k]&128);normalized+=1
   assert not normalized or job.get('normalize_stock_names'),'Stock directory-name normalization requires explicit job opt-in'
   oracle_path.write_bytes(staged)
+  (d/'diskdefs').write_text(definition)
   stock={}
   for n,data in files.items():
-   out=d/('stock-'+sha(n.encode()));run=subprocess.run([STOCK,'-f',fmt,str(oracle_path),n[:2]+':'+n[2:],str(out)],cwd=d,capture_output=True,timeout=15)
+   out=d/('stock-'+sha(n.encode()));run=subprocess.run([STOCK,'-f',fmt,str(oracle_path),n[:2]+':'+stock_names[n][2:],str(out)],cwd=d,capture_output=True,timeout=15)
    assert run.returncode==0,(n,run.stderr.decode(errors='replace'))
    actual=out.read_bytes() if out.exists() else b'';assert actual==data,('Independent engines disagree',n)
    stock[n]=dict(bytes=len(data),sha256=sha(data))
@@ -178,7 +185,7 @@ with tempfile.TemporaryDirectory(prefix='cpmwb-qualify-') as temp:
     request('systems_export',session=r['session'],path=str(boot_path));assert boot_path.read_bytes()==oracle[:boot_length]
    assert sha(path.read_bytes())==before
    versions.append(dict(container=ext,sha256=before,source_unchanged=True,read_only_view=r.get('read_only_view')))
-  chosen=max(stock,key=lambda n:stock[n]['bytes']);proof=dict(name=job['name'],format=fmt,files=len(files),effective_definition=definition,effective_geometry=g,sources=versions,file_hashes=stock,boot=dict(complete=True,bytes=boot_length,sha256=sha(oracle[:boot_length]),exported_in_containers=['td0','imd','raw']),gui_file=chosen,gui_sha256=stock[chosen]['sha256'],gui_bytes=stock[chosen]['bytes'],source=job['source'],candidate_evidence=job.get('evidence'),coverage=dict(unreliable_recorded_sectors=sum(not r[2] for r in ranges),all_file_directory_and_boot_sectors_healthy=True),independent_checks=['Stock cpmtools 2.23 extraction with uppercase-only staging of directory names; original file payloads unchanged','Separate allocation/skew/final-byte reconstruction','Original-sector health coverage for directory, files and reserved bytes'],boot_execution_tested=False,stock_staging_normalized_name_bytes=normalized)
+  chosen=max(stock,key=lambda n:stock[n]['bytes']);proof=dict(name=job['name'],format=fmt,files=len(files),effective_definition=definition,effective_geometry=g,sources=versions,file_hashes=stock,boot=dict(complete=True,bytes=boot_length,sha256=sha(oracle[:boot_length]),exported_in_containers=['td0','imd','raw']),gui_file=chosen,gui_sha256=stock[chosen]['sha256'],gui_bytes=stock[chosen]['bytes'],source=job['source'],candidate_evidence=job.get('evidence'),coverage=dict(unreliable_recorded_sectors=sum(not r[2] for r in ranges),all_file_directory_and_boot_sectors_healthy=True),independent_checks=['Stock cpmtools 2.23 extraction with temporary directory-name staging (uppercase or portable aliases); original file payloads unchanged','Separate allocation/skew/final-byte reconstruction','Original-sector health coverage for directory, files and reserved bytes'],boot_execution_tested=False,stock_staging_normalized_name_bytes=normalized,stock_staging_aliases=stock_names if aliases else {})
   if sparse:proof['coverage'].update(sparse_capture=True,nominal_unrecorded_bytes=target-sum(b-a for a,b,ok,c,s in ranges),editable_complete_image=False)
   Path(sys.argv[2]).write_text(json.dumps(proof,indent=2)+'\n');print('PASS',job['name'],fmt,len(files),'files',boot_length,'reserved bytes',flush=True)
  finally:

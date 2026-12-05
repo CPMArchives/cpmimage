@@ -1417,7 +1417,8 @@ void Window::chooseFormat(const QJsonObject &inspection, bool switching) {
                     lines << candidate["evidence"].toString();
                     for(const auto &value:recovery["blocked_files"].toArray()) {
                         const auto file=value.toObject();
-                        lines << QString("Not exportable: %1 — unavailable sector data.").arg(file["name"].toString());
+                        lines << QString("Not exportable: %1 — %2.").arg(file["name"].toString(),
+                            file["allocation_findings"].toArray().isEmpty() ? "unavailable sector data" : "unresolved allocation references");
                     }
                 }
                 const auto details = FormatDiagnostics::describe(evaluation);
@@ -3695,7 +3696,7 @@ void Window::readReply() {
         if (rows.size() > 4096 || result["session"].toString().size() > 128 ||
             !hash.match(result["source_sha256"].toString()).hasMatch()) { invalid(); return; }
         QSet<QString> names;
-        const QRegularExpression filename(QString::fromLatin1(R"CPM(^([012][0-9]|3[01])[A-Z0-9!#$%&'()@^_`{}~+/:\\|"-]{1,8}(\.[A-Z0-9!#$%&'()@^_`{}~+/:\\|"-]{1,3})?$)CPM"));
+        const QRegularExpression filename(QString::fromLatin1(R"CPM(^([012][0-9]|3[01])[A-Z0-9!#$%&'()@^_`{}~+\[\]/:\\|"-]{1,8}(\.[A-Z0-9!#$%&'()@^_`{}~+\[\]/:\\|"-]{1,3})?$)CPM"));
         // Match the reader's extension-only name policy without broadening import names.
         const QRegularExpression extensionOnly(QString::fromLatin1(R"CPM(^([012][0-9]|3[01])\.[A-Z0-9!#$%&'()@^_`{}~+-]{1,3}$)CPM"));
         for (const auto &row : rows) {

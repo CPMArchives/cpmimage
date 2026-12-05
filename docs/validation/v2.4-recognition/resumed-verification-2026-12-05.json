@@ -1,8 +1,8 @@
 {
   "date": "2026-12-05",
   "previous_cohort_verified": 142,
-  "cohort_verified": 150,
-  "remaining_unresolved": 100,
+  "cohort_verified": 151,
+  "remaining_unresolved": 99,
   "newly_verified_disks": [
     {
       "name": "sol20-1",
@@ -51,6 +51,12 @@
       "format": "pcw",
       "files": 31,
       "directory": "/Users/nathanael/Downloads/cpm disks/_VERIFIED/pcw/locscrpt"
+    },
+    {
+      "name": "mmsb180h",
+      "format": "amp2",
+      "files": 54,
+      "directory": "/Users/nathanael/Downloads/cpm disks/_VERIFIED/amp2/mmsb180h"
     }
   ],
   "new_curated_formats": [
@@ -2732,7 +2738,7 @@
       }
     }
   ],
-  "master_entries": 373,
+  "master_entries": 372,
   "bundled_standalone_entries": 176,
   "original_image_bytes_changed": false,
   "reclassified_readable_recoveries": [
@@ -2773,5 +2779,6 @@
     "gui_unseen_images": 7,
     "gui_pertec_and_empty_tail_containers": 6,
     "gui_checked_geometry_open": "passed"
-  }
+  },
+  "subsequent_general_fix": "Literal stored square brackets and consistent name validation in native lookup, diagnostics, reader protocol and GUI. AC-85 standard-layout read-only recovery uses positive boot DPB evidence and withholds both owners of shared allocation."
 }

@@ -9,6 +9,9 @@
 
 # --------------
 diskdef ibm-3740
+# Observed AC-85 recovery: standard 64-entry layout confirmed by boot DPB/XLT.
+# Source remains _UNVERIFIED/ac-85 because two entries share allocation block 169.
+# LibDsk capture: 77 cylinders, 1 head, 26 x 128 bytes, IDs 1..26, FM/500 kbps.
 # --------------
 # --------
 # Aliases: 22disk-a1, 22disk-alt1, 22disk-zen9
@@ -2709,7 +2712,7 @@ diskdef amp2
   os 2.2
 # BEGIN WORKBENCH ASSOCIATIONS
 # Maintained by tools/sync_diskdefs_master.py. Source evidence is recorded in diskdefs-associations.json.
-# Associated collection disk sets: 11. Disk sets, ROM variants and hardware models are recorded separately.
+# Associated collection disk sets: 12. Disk sets, ROM variants and hardware models are recorded separately.
 # Archive machine/source headings: AMPRO; BEEHIVE; Micromint
 # Disk beev10: BEEHIVE; Beehive Topper II CP/M 2.2 System - BIOS 1.0
 # Evidence: _VERIFIED/amp2/beev10/VERIFICATION.json
@@ -2733,6 +2736,8 @@ diskdef amp2
 # Evidence: _VERIFIED/amp2/mmsb180f/VERIFICATION.json
 # Disk mmsb180g: Micromint; 9.216 mhz Ugrade Release 1
 # Evidence: _VERIFIED/amp2/mmsb180g/VERIFICATION.json
+# Disk mmsb180h: Micromint; XBIOS for SB180
+# Evidence: _VERIFIED/amp2/mmsb180h/VERIFICATION.json
 # END WORKBENCH ASSOCIATIONS
 end
 
@@ -10542,24 +10547,28 @@ end
 
 # Workbench catalogue additions (per-disk verification evidence is separate).
 
-diskdef autocontrol-ac85
-# PROVISIONAL RECOVERY ONLY: boot DPB at byte 5875 declares 64 entries, not 32.
-# Thirty-two files are byte-readable, but full directory/format identity is unresolved.
-# Withdrawn from the bundled verified catalogue on 2026-12-05; preserve as research evidence.
-# Auto Control AC-85; Maslin archive attribution: SSSD8 CP/M 2.2 and source.
-# Qualified layout: 77 tracks, 26 x 128 bytes, 32 directory entries, two boot tracks.
-# LibDsk observed capture: 77 cylinders, 1 head, IDs 1..26, FM / 500 kbps.
-# Distinct from IBM 3740: one directory allocation block rather than two.
-# Verified 2026-12-05: 32 files and complete reserved bytes agree in TD0/IMD/RAW, stock cpmtools and independent byte walker.
- seclen 128
- tracks 77
- sectrk 26
- blocksize 1024
- skew 6
- boottrk 2
- os 2.2
- maxdir 32
-end
+# RETIRED autocontrol-ac85 draft: the 32-entry interpretation omitted real directory entries.
+# AC-85 boot DPB/XLT support IBM 3740 (64 entries, skew 6).
+# Read-only recovery verifies 46 unaffected files and 6656 boot bytes; two owners share block 169.
+# Preserve this historical draft as comments; do not activate it as a new format.
+# diskdef autocontrol-ac85
+# # PROVISIONAL RECOVERY ONLY: boot DPB at byte 5875 declares 64 entries, not 32.
+# # Thirty-two files are byte-readable, but full directory/format identity is unresolved.
+# # Withdrawn from the bundled verified catalogue on 2026-12-05; preserve as research evidence.
+# # Auto Control AC-85; Maslin archive attribution: SSSD8 CP/M 2.2 and source.
+# # Qualified layout: 77 tracks, 26 x 128 bytes, 32 directory entries, two boot tracks.
+# # LibDsk observed capture: 77 cylinders, 1 head, IDs 1..26, FM / 500 kbps.
+# # Distinct from IBM 3740: one directory allocation block rather than two.
+# # Verified 2026-12-05: 32 files and complete reserved bytes agree in TD0/IMD/RAW, stock cpmtools and independent byte walker.
+#  seclen 128
+#  tracks 77
+#  sectrk 26
+#  blocksize 1024
+#  skew 6
+#  boottrk 2
+#  os 2.2
+#  maxdir 32
+# end
 
 diskdef pertec-pcc2000
 # Pertec PCC-2000; Maslin archive attribution: SSDD8 CP/M 2.2.

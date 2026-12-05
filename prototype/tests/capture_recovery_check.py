@@ -10,6 +10,25 @@ from capture_recovery import plan
 from teledisk_check import td0_crc
 
 
+class DirectoryQuarantineCheck(unittest.TestCase):
+    def test_all_shared_owners_are_withheld_and_original_records_are_retained(self):
+        from directory_recovery import quarantine
+        g=dict(tracks=8,sectors_per_track=2,sector_size=512,block_size=1024,
+               directory_entries=16,boot_sectors=2,extent_factor=1,os_flags=1)
+        data=bytearray(b'\xe5'*512)
+        for slot,(name,block) in enumerate([(b'FIRST   BIN',2),(b'SECOND  BIN',2),(b'INTACT  BIN',3)]):
+            e=bytearray(32);e[1:12]=name;e[15]=1;e[16]=block;data[slot*32:(slot+1)*32]=e
+        before=bytes(data);r=quarantine(data,g)
+        self.assertEqual(data,before);self.assertEqual({x['name'] for x in r['blocked_files']},{'00FIRST.BIN','00SECOND.BIN'})
+        self.assertEqual(r['directory'][64:],before[64:]);self.assertEqual(r['directory'][:64],b'\xe5'*64)
+        self.assertEqual(bytes.fromhex(r['withheld_directory_records'][0]['record']),before[:32])
+        data[64+16]=2
+        with self.assertRaises(ValueError):quarantine(data,g)
+        data[:64]=b'\xe5'*64;data[80]=3;self.assertIsNone(quarantine(data,g))
+        data[80]=255
+        with self.assertRaises(ValueError):quarantine(data,g)
+
+
 class SparseHeadsCheck(unittest.TestCase):
     def fixture(self):
         g=dict(os_flags=1,offset=0,sector_size=512,sectors_per_track=2,tracks=8,
@@ -78,6 +97,37 @@ class SparseHeadsCheck(unittest.TestCase):
 class CaptureRecoveryCheck(unittest.TestCase):
     setUp=catalogue_check.CatalogueCheck.setUp
     tearDown=catalogue_check.CatalogueCheck.tearDown
+    request=catalogue_check.CatalogueCheck.request
+
+    def test_shared_allocation_recovery_requires_recorded_parameters_and_withholds_both_owners(self):
+        defs=self.directory/'diskdefs';defs.write_text(catalogue_check.CUSTOM)
+        self.assertTrue(self.request('catalogue',path=str(defs))['ok'])
+        raw=bytearray(self.image.read_bytes());pos=raw.index(b'BINARY  BIN',6656,9984)-1
+        duplicate=bytearray(raw[pos:pos+32]);duplicate[1:12]=b'ALIAS   BIN'
+        empty=next(i for i in range(6656,6784,32) if raw[i]==229)
+        raw[empty:empty+32]=duplicate
+        def source():
+            header=b'TD'+bytes((0,0,21,0,1,0,0,1));td=bytearray(header+struct.pack('<H',td0_crc(header)))
+            for c in range(77):
+                head=bytes((26,c,0));td.extend(head+bytes((td0_crc(head)&255,)))
+                for sid in range(1,27):
+                    payload=raw[(c*26+sid-1)*128:(c*26+sid)*128]
+                    td.extend(bytes((c,0,sid,0,0,td0_crc(payload)&255))+struct.pack('<H',129)+b'\0'+payload)
+            td.extend(b'\xff');path=self.directory/'shared.td0';path.write_bytes(td);return path,bytes(td)
+        path,before=source();r=self.request('inspect',image=str(path),catalogue_only=True)
+        self.assertTrue(r['ok'],r);self.assertFalse(r['result']['candidates'])
+        raw[100:115]=struct.pack('<HBBBHHBBHH',26,3,7,0,242,63,0xc0,0,16,2)
+        path,before=source();r=self.request('inspect',image=str(path))
+        self.assertTrue(r['ok'],r);row=r['result']['candidates'][0];view=row['evaluation']['layout']['source_view']
+        self.assertFalse(r['result']['proposed'])
+        self.assertEqual({x['name'] for x in view['blocked_files']},{'00BINARY.BIN','00ALIAS.BIN'})
+        self.assertFalse(view['directory_completeness_confirmed']);self.assertTrue(view['recorded_parameter_evidence'])
+        r=self.request('open',image=str(path),format='custom-3740',container='td0');self.assertTrue(r['ok'],r);opened=r['result']
+        self.assertFalse({'00BINARY.BIN','00ALIAS.BIN'}&{e['name'] for e in opened['entries']})
+        intact=next(e['name'] for e in opened['entries'] if e['size']>0)
+        out=self.directory/'tail';r=self.request('export',session=opened['session'],name=intact,destination=str(out));self.assertTrue(r['ok'],r)
+        self.assertTrue(out.stat().st_size);self.assertEqual(path.read_bytes(),before)
+        self.assertEqual(self.request('systems_import',session=opened['session'])['error'],'read_only')
     request=catalogue_check.CatalogueCheck.request
 
     def result(self,op,**kw):

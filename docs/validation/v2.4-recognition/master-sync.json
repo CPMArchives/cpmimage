@@ -1,13 +1,12 @@
 {
   "date": "2026-12-05",
-  "master_entries": 373,
+  "master_entries": 372,
   "curated_entries": 176,
   "added": [],
   "corrected": [],
-  "associated_disks": 182,
+  "associated_disks": 183,
   "formats_with_associations": 60,
   "unindexed_association_formats": [],
-  "source_before_sha256": "a3f28a0767280308dadd976c67fd03c293d0ccf6b6380387a07cf520efd2413c",
-  "master_sha256": "cd3a6ed0eed430c0be7a12b50dfe1d3530dcd9034f65c6ac04dd838a6a62d482",
-  "backup": "/Users/nathanael/Downloads/cpm disks/_SUPPORT/diskdefs-master.backup-20261205-162331-a3f28a07"
+  "source_before_sha256": "892187e3504b540910367ecd7d4c7c8c6109d5a15261daa2cb4ab96770eb5cf4",
+  "master_sha256": "892187e3504b540910367ecd7d4c7c8c6109d5a15261daa2cb4ab96770eb5cf4"
 }

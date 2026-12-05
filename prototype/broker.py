@@ -766,11 +766,18 @@ def main():
             return parameter_tables(payload,*mixed['shape'])
         return []
 
+    parameter_evidence_cache={}
     def source_parameter_evidence(source,data,container,directory):
-        try:return _source_parameter_evidence(source,data,container,directory)
+        # The temporary request directory changes on every operation. Reuse the
+        # source probe across candidate trials, never across later source opens.
+        key=(str(directory),str(source),container,hashlib.sha256(data).digest())
+        if key in parameter_evidence_cache:return parameter_evidence_cache[key]
+        try:result=_source_parameter_evidence(source,data,container,directory)
         except (backend.Failure,MappingError,ValueError) as error:
             if getattr(error,'code',None)=='cancelled' or stop.is_set():raise
-            return []
+            result=[]
+        parameter_evidence_cache.clear();parameter_evidence_cache[key]=result
+        return result
 
     def evaluate_recovery(source,data,container,fmt,definition,geometry,directory,rid):
         if container not in ('td0','imd','raw'):return None
@@ -778,8 +785,15 @@ def main():
                 linked_imd_capture(source,data,directory) if container=='imd' else None)
         if container=='raw' and not linked:return None
         from capture_recovery import plan,RecoveryError
-        try:recovery=plan(linked['tracks'] if linked else recovery_tracks(data,container,directory),geometry)
-        except (RecoveryError,UnicodeError):return None
+        tracks=linked['tracks'] if linked else recovery_tracks(data,container,directory)
+        try:recovery=plan(tracks,geometry)
+        except (RecoveryError,UnicodeError):
+            from dpb_probe import agreeing_boot_parameters
+            agreement=agreeing_boot_parameters(geometry,source_parameter_evidence(source,data,container,directory))
+            if not agreement:return None
+            try:recovery=plan(tracks,geometry,directory_findings=True)
+            except (RecoveryError,UnicodeError):return None
+            recovery['report']['recorded_parameter_evidence']=agreement
         if not any(recovery['exports'].values()):return None
         raw=directory/'candidate.raw';raw.write_bytes(recovery['probe'])
         checked=adapter().request(dict(v=1,id=rid,op='list',image=str(raw),format=fmt,container='raw'),defs_override=definition)
@@ -797,7 +811,7 @@ def main():
         if linked:report['linked_capture']={key:value for key,value in linked.items() if key!='tracks'}
         blocked=len(report['blocked_files']);notice=(f"Read-only recovery: {len(recovery['exports'])} intact files; {blocked} files withheld. "
             +('Boot tracks fully recorded.' if report['boot_complete'] else 'Boot export blocked: reserved bytes unavailable.')
-            +' Missing/conflicting sectors remain unavailable; original capture unchanged. This is not a complete disk image.')
+            +' Unavailable sectors and allocation findings remain reported; original capture unchanged. This is not a complete disk image.')
         if linked:notice+=' RAW sector mapping verified against '+Path(linked['path']).name+'.'
         listing['entries']=[row for row in listing['entries'] if row['name'] in recovery['exports']]
         hashes={name:hashlib.sha256(payload).hexdigest() for name,payload in recovery['exports'].items()}
@@ -1648,7 +1662,7 @@ def main():
             if session and session.get('recovery'):
                 recovery=session['recovery']
                 if op in ('export','preview') and (not isinstance(request.get('name'),str) or request['name'].upper() not in recovery['exports']):
-                    raise backend.Failure('unavailable_file','This file depends on unavailable or conflicting sectors and cannot be exported.')
+                    raise backend.Failure('unavailable_file','This file depends on unavailable bytes or unresolved allocation references and cannot be exported.')
                 if op in ('export','preview','systems_export') and session['source'] and hashlib.sha256(read_image(session['source'])).hexdigest()!=session['sha']:
                     raise backend.Failure('source_changed','The source changed. Open it again.')
                 linked=recovery['report'].get('linked_capture')
@@ -1979,10 +1993,12 @@ def main():
                                and not row['evaluation']['layout'].get('source_view',{}).get('blocked_files')
                                and row['evaluation']['layout'].get('source_view',{}).get('boot_complete') is not False
                                and not row['evaluation'].get('recorded_parameter_conflicts') for row in candidates)
-                    if not strong and not selected and not explicit and not catalogue_only:
+                    recorded_recovery=any(row['evaluation']['directory']['entries'] and
+                        row['evaluation']['layout'].get('source_view',{}).get('recorded_parameter_evidence') for row in candidates)
+                    if not strong and not recorded_recovery and not selected and not explicit and not catalogue_only:
                         proposed,tested,matches,proposal_note,near_summary=propose_near_matches(
                             source,data,container,directory,rid,inventory=inventory,raw_hypothesis=raw_hypothesis)
-                    if not proposed and not strong and not selected and not explicit and not catalogue_only:
+                    if not proposed and not strong and not recorded_recovery and not selected and not explicit and not catalogue_only:
                         legacy,old_tested,old_matches,old_note=propose_diskdefs(
                             source,data,container,directory,rid,inventory=inventory,working=working)
                         proposed=legacy;tested+=old_tested;matches+=old_matches

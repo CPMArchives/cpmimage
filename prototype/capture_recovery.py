@@ -7,10 +7,10 @@ class RecoveryError(ValueError):
     pass
 
 
-def plan(tracks, geometry):
+def plan(tracks, geometry, *, directory_findings=False):
     """Recover covered bytes; a missing track is never evidence of zeroes."""
     heads=sorted({t['head'] for t in tracks})
-    if heads==[0]:return _single_head_plan(tracks,geometry)
+    if heads==[0]:return _single_head_plan(tracks,geometry,directory_findings=directory_findings)
     if heads!=[0,1] or geometry['tracks']%2:
         raise RecoveryError('Recovery requires an established one- or two-head layout.')
     count=geometry['tracks']//2;spt=geometry['sectors_per_track'];size=geometry['sector_size']
@@ -57,7 +57,7 @@ def plan(tracks, geometry):
         mapped=[dict(cylinder=i,head=0,sectors=[dict(s,id=s['id']-conventions[a[1]][0])
                     for s in by_address.get(a,{}).get('sectors',[])])
                 for i,a in enumerate(addresses)]
-        try:recovery=_single_head_plan(mapped,geometry,allow_complete=bool(extra_report))
+        try:recovery=_single_head_plan(mapped,geometry,allow_complete=bool(extra_report),directory_findings=directory_findings)
         except (RecoveryError,UnicodeError):continue
         def physical(a):
             c,h=addresses[a[0]]
@@ -79,7 +79,7 @@ def plan(tracks, geometry):
     return accepted[0]
 
 
-def _single_head_plan(tracks, geometry, *, allow_complete=False):
+def _single_head_plan(tracks, geometry, *, allow_complete=False,directory_findings=False):
     """Require one complete, unambiguous single-head sector-ID convention.
 
     Only classic CP/M allocation is covered initially. The private probe uses
@@ -146,7 +146,7 @@ def _single_head_plan(tracks, geometry, *, allow_complete=False):
             else:missing.append(list(address))
     for a,rows in observed.items():
         if a[2] not in ids:excluded.append(dict(address=list(a),records=len(rows)))
-    if not missing and not duplicates and not excluded and not extra_report and not allow_complete:
+    if not missing and not duplicates and not excluded and not extra_report and not allow_complete and not directory_findings:
         raise RecoveryError('This capture does not require sparse recovery.')
     table=g.get('skew_table')
     if not table:
@@ -165,6 +165,13 @@ def _single_head_plan(tracks, geometry, *, allow_complete=False):
         if payload is None:raise RecoveryError('Directory bytes are unavailable; use sector inspection.')
         directory.append(payload)
     raw_directory=b''.join(directory)[:dirs*32]
+    quarantined=None
+    if directory_findings:
+        from directory_recovery import quarantine
+        try:quarantined=quarantine(raw_directory,g)
+        except ValueError as error:raise RecoveryError(str(error)) from error
+        if not quarantined:raise RecoveryError('No allocation findings require directory recovery')
+        raw_directory=quarantined['directory']
     groups=defaultdict(list)
     for off in range(0,len(raw_directory),32):
         e=raw_directory[off:off+32]
@@ -178,7 +185,7 @@ def _single_head_plan(tracks, geometry, *, allow_complete=False):
         groups[name].append(e)
     total_blocks=((count*spt-boot)*size)//block
     width=1 if total_blocks<=256 else 2
-    exports={};blocked=[];lengths={}
+    exports={};blocked=list(quarantined['blocked_files']) if quarantined else [];lengths={}
     for name,extents in groups.items():
         pieces={};used_groups=set();gaps=[];end=0
         for e in extents:
@@ -208,9 +215,17 @@ def _single_head_plan(tracks, geometry, *, allow_complete=False):
         if gaps:blocked.append(dict(name=name,bytes=end,unavailable_sectors=gaps))
         else:exports[name]=bytes(data)
     boot_missing=[list((c,0,ids[s])) for lba in range(boot) for c,s in [divmod(lba,spt)] if (c,0,ids[s]) not in known]
-    probe=b''.join(known.get((c,0,sid),bytes(size)) for c in range(count) for sid in ids)
+    probe=bytearray(b''.join(known.get((c,0,sid),bytes(size)) for c in range(count) for sid in ids))
+    if quarantined:
+        for record in quarantined['withheld_directory_records']:
+            offset=record['slot']*32;c,h,sid=address(boot+offset//size)
+            physical=(c*spt+ids.index(sid))*size+offset%size
+            probe[physical:physical+32]=b'\xe5'*32
     report=dict(kind='intact_file_recovery',missing_sectors=missing,identical_duplicates=duplicates,excluded_tracks=extra_report,
                 excluded_records=excluded,blocked_files=blocked,files=len(exports),
                 boot_complete=not boot_missing,boot_missing_sectors=boot_missing,
                 boot_bytes=boot*size,sector_ids=list(ids),read_only=True)
-    return dict(probe=probe,exports=exports,lengths=lengths,report=report)
+    if quarantined:report.update(directory_completeness_confirmed=False,
+        directory_interpretation='Allocation findings; whole affected files withheld without judging whether the pattern was intentional.',
+        withheld_directory_records=quarantined['withheld_directory_records'])
+    return dict(probe=bytes(probe),exports=exports,lengths=lengths,report=report)

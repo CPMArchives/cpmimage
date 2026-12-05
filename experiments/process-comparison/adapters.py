@@ -16,7 +16,7 @@ FORMATS={'ibm-3740':(128,77,26,1024,64,2,[0,6,12,18,24,4,10,16,22,2,8,14,20,1,7,
  'bettercpm-ampro-little-board':(512,40,10,2048,64,2,list(range(10)))}
 NAME=re.compile(r'^(0[0-9]|1[0-5])[a-z0-9!#$%&\x27()@^_`{}~-]{1,8}(?:\.[a-z0-9!#$%&\x27()@^_`{}~-]{1,3})?$')
 # CP/M '/' is an opaque image filename character, never a host path.
-READ_ONLY_NAME=re.compile('^(0[0-9]|[12][0-9]|3[01])[a-z0-9!#$%&\'()@^_`{}~+/:\\\\|"-]{1,8}(?:\\.[a-z0-9!#$%&\'()@^_`{}~+/:\\\\|"-]{1,3})?$',re.IGNORECASE)
+READ_ONLY_NAME=re.compile(r"""^(0[0-9]|[12][0-9]|3[01])[a-z0-9!#$%&'()@^_`{}~+\[\]/:\\|"-]{1,8}(?:\.[a-z0-9!#$%&'()@^_`{}~+\[\]/:\\|"-]{1,3})?$""",re.IGNORECASE)
 class Failure(Exception):
  def __init__(self,code,message=''):self.code=code;self.message=message;super().__init__(code+': '+message)
 def digest(b):return hashlib.sha256(b).hexdigest()

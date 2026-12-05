@@ -9,6 +9,10 @@
 #include <string.h>
 #include <time.h>
 #include <sys/stat.h>
+#if defined(CPMIMAGE_READ_ONLY) && !defined(CPMIMAGE_READ_ONLY_NAMES)
+/* Directory diagnostics must use the same literal-name policy as lookup. */
+#define CPMIMAGE_READ_ONLY_NAMES
+#endif
 #include "cpmfs.h"
 #include "cpmdir.h"
 const char cmd[]="cpmimage_helper";

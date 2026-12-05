@@ -29,6 +29,21 @@ def parameter_conflicts(geometry,tables):
     return conflicts[:4]
 
 
+def agreeing_boot_parameters(g,tables):
+    """Require positive boot-table agreement before directory quarantine."""
+    if g.get('offset') or g.get('boot_geometry'):return []
+    capacity=g['tracks']*g['sectors_per_track']*g['sector_size'];matches=[]
+    for table in tables:
+        p=table['parameters'];boot=p['reserved_tracks']*p['logical_records_per_track']*128
+        minimum=(p['max_block']+1)*p['block_size']+boot
+        if not minimum<=capacity<minimum+p['block_size']:continue
+        offsets=[o for o in table['offsets'] if o+15<=boot]
+        if not offsets:continue
+        if (p['block_size'],p['directory_entries'],boot,p['extent_mask']+1)!=(g['block_size'],g['directory_entries'],g['boot_sectors']*g['sector_size'],g['extent_factor']):continue
+        matches.append(dict(offsets=offsets,parameters=p))
+    return matches
+
+
 def raw_parameter_tables(data):
     """Find DPBs using logical records, including bounded short RAW volumes.
 

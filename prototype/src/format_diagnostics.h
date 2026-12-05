@@ -51,8 +51,10 @@ inline QString describe(const QJsonObject &evaluation) {
     if(layout["kind"]=="read_only_filesystem_view") {
         const auto view=layout["source_view"].toObject();
         if(view["kind"]=="intact_file_recovery") {
-            lines << "Read-only recovery from an incomplete capture. Only fully recorded files can be exported; original unchanged.";
+            lines << "Read-only recovery. Only fully recorded files without unresolved allocation references can be exported; original unchanged.";
             lines << QString("Unavailable sectors: %1; files withheld: %2.").arg(view["missing_sectors"].toArray().size()).arg(view["blocked_files"].toArray().size());
+            if(view.contains("withheld_directory_records"))
+                lines << "Recorded boot parameters support this layout. Shared or invalid allocation references are preserved for review; their intent is unknown. Affected files are withheld, and the full original directory remains unchanged.";
             lines << (view["boot_complete"].toBool() ? "Reserved boot bytes are fully recorded and exportable." : "Boot export blocked: reserved bytes are unavailable.");
         } else lines << "Read-only filesystem view verified. The complete original capture is unchanged.";
         if(view.contains("address_convention")) lines << view["address_convention"].toString();

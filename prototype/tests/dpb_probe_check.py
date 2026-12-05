@@ -5,7 +5,7 @@ import sys
 import unittest
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from dpb_probe import parameter_tables,raw_parameter_tables,variants,parameter_conflicts
+from dpb_probe import parameter_tables,raw_parameter_tables,variants,parameter_conflicts,agreeing_boot_parameters
 from capture_extent_check import ExtentBrokerCheck
 import catalogue_check
 
@@ -23,6 +23,9 @@ class ParameterEvidenceCheck(unittest.TestCase):
         row=dict(parameters=p,offsets=[100,9000])
         result=parameter_conflicts(g,[row])
         self.assertEqual(result,[dict(offsets=[100],differences=dict(directory_entries=dict(recorded=64,interpretation=32)))])
+        self.assertFalse(agreeing_boot_parameters(g,[row]))
+        self.assertEqual(agreeing_boot_parameters(dict(g,directory_entries=64),[row])[0]['offsets'],[100])
+        self.assertFalse(agreeing_boot_parameters(dict(g,directory_entries=64),[dict(parameters=p,offsets=[9000])]))
         self.assertFalse(parameter_conflicts(g,[dict(parameters=p,offsets=[9000])]))
         other=dict(parameters=dict(p,directory_entries=32),offsets=[200])
         self.assertFalse(parameter_conflicts(g,[row,other]))
