@@ -18,6 +18,8 @@ Once a menu is open, whether by mouse or keyboard, press its indicated letter to
 
 **Help:** A About, H application Help, O Online Help, L License notices. macOS may place About in the application menu instead.
 
+On macOS keyboards with media/dictation functions on the top row, hold **Fn** to send a function key: **Fn+F2** for Rename, **Fn+F4** for Attributes and **Fn+F6** for Move to user area. The same commands are available through the menus.
+
 ## Open an image
 
 Choose **Open image** and select a disk image. If the format picker appears, compare the suggested definitions or search the catalogue. A plausible directory is evidence for an interpretation. Confirm the disk definition before making edits.
@@ -195,5 +197,3 @@ A bounded extra-track filesystem view may exclude at most two additional physica
 
 
 When RAW bytes support multiple populated filesystem interpretations, the chooser reports **Format ambiguous**. Candidate order is not a machine identification. Several definitions may list the same filenames but interpret file bytes differently; use supplied format provenance, file/reference comparisons and explicit layout evidence before choosing. For the qualified momd3r23 capture, choose mordsdd (search by name); the first alphabetic candidate is not the correct content interpretation.
-
-On macOS keyboards with media/dictation functions on the top row, hold **Fn** to send a function key: **Fn+F2** for Rename, **Fn+F4** for Attributes and **Fn+F6** for Move to user area. The same commands are available through the menus.
