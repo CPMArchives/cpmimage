@@ -1,0 +1,161 @@
+-- The CXX compiler identification is AppleClang 21.0.0.21000334
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE
+-- Performing Test HAVE_STDATOMIC
+-- Performing Test HAVE_STDATOMIC - Success
+-- Found WrapAtomic: TRUE
+-- Found OpenGL: /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/Frameworks/OpenGL.framework
+-- Found WrapOpenGL: TRUE
+-- The OBJCXX compiler identification is AppleClang 21.0.0.21000334
+-- Detecting OBJCXX compiler ABI info
+-- Detecting OBJCXX compiler ABI info - done
+-- Check for working OBJCXX compiler: /usr/bin/c++ - skipped
+-- Configuring done (0.8s)
+-- Generating done (0.2s)
+-- Build files have been written to: /tmp/cpmwb-v241-qualification/build-macos-arm64
+[  0%] Built target cpmimage-review_autogen_timestamp_deps
+[  6%] Automatic MOC for target cpmimage-review
+[  6%] Built target cpmimage-review_autogen
+[ 12%] Automatic RCC for resources/icons.qrc
+[ 18%] Building CXX object CMakeFiles/cpmimage-review.dir/cpmimage-review_autogen/mocs_compilation.cpp.o
+[ 37%] Building CXX object CMakeFiles/cpmimage-review.dir/src/window.cpp.o
+[ 37%] Building CXX object CMakeFiles/cpmimage-review.dir/src/wordstar_pages.cpp.o
+[ 37%] Building CXX object CMakeFiles/cpmimage-review.dir/src/main.cpp.o
+[ 43%] Building CXX object CMakeFiles/cpmimage-review.dir/src/disk_format_editor.cpp.o
+/Users/nathanael/.codex/worktrees/candidate-verification/cpmimage-review/prototype/src/window.cpp:271:34: warning: 'paletteChanged' is deprecated: Handle QEvent::ApplicationPaletteChange instead [-Wdeprecated-declarations]
+  271 |     connect(qApp, &QApplication::paletteChanged, toolbarWidget, updateToolbarIcons, Qt::QueuedConnection);
+      |                                  ^
+/Users/nathanael/.codex/.chatgpt-projects/g-p-6a682f002be881918281554d644daf48/cpmimage-review/packaging/qt-macos/install/lib/QtGui.framework/Headers/qguiapplication.h:162:5: note: 'paletteChanged' has been explicitly marked deprecated here
+  162 |     QT_DEPRECATED_VERSION_X_6_0("Handle QEvent::ApplicationPaletteChange instead") void paletteChanged(const QPalette &pal);
+      |     ^
+/Users/nathanael/.codex/.chatgpt-projects/g-p-6a682f002be881918281554d644daf48/cpmimage-review/packaging/qt-macos/install/lib/QtCore.framework/Headers/qtdeprecationmarkers.h:148:44: note: expanded from macro 'QT_DEPRECATED_VERSION_X_6_0'
+  148 | # define QT_DEPRECATED_VERSION_X_6_0(text) QT_DEPRECATED_X(text)
+      |                                            ^
+/Users/nathanael/.codex/.chatgpt-projects/g-p-6a682f002be881918281554d644daf48/cpmimage-review/packaging/qt-macos/install/lib/QtCore.framework/Headers/qtdeprecationmarkers.h:32:33: note: expanded from macro 'QT_DEPRECATED_X'
+   32 | #  define QT_DEPRECATED_X(text) Q_DECL_DEPRECATED_X(text)
+      |                                 ^
+/Users/nathanael/.codex/.chatgpt-projects/g-p-6a682f002be881918281554d644daf48/cpmimage-review/packaging/qt-macos/install/lib/QtCore.framework/Headers/qcompilerdetection.h:1018:36: note: expanded from macro 'Q_DECL_DEPRECATED_X'
+ 1018 | #  define Q_DECL_DEPRECATED_X(x) [[deprecated(x)]]
+      |                                    ^
+[ 50%] Building CXX object CMakeFiles/cpmimage-review.dir/src/filesystem_inspector.cpp.o
+[ 56%] Building CXX object CMakeFiles/cpmimage-review.dir/src/allocation_map.cpp.o
+[ 62%] Building CXX object CMakeFiles/cpmimage-review.dir/src/filesystem_check.cpp.o
+[ 68%] Building CXX object CMakeFiles/cpmimage-review.dir/src/image_comparison.cpp.o
+[ 75%] Building CXX object CMakeFiles/cpmimage-review.dir/src/filename_policy.cpp.o
+[ 81%] Building CXX object CMakeFiles/cpmimage-review.dir/src/export_plan.cpp.o
+[ 87%] Building OBJCXX object CMakeFiles/cpmimage-review.dir/src/macos_menu.mm.o
+[ 93%] Building CXX object CMakeFiles/cpmimage-review.dir/cpmimage-review_autogen/3YJK5W5UP7/qrc_icons.cpp.o
+Copying OS X content cpmimage-review.app/Contents/Resources/cpmimage.icns
+1 warning generated.
+[100%] Linking CXX executable cpmimage-review.app/Contents/MacOS/cpmimage-review
+[100%] Built target cpmimage-review
+[  0%] Built target gui-check_autogen_timestamp_deps
+[  6%] Automatic MOC for target gui-check
+[  6%] Built target gui-check_autogen
+[ 12%] Automatic RCC for resources/icons.qrc
+[ 18%] Building CXX object CMakeFiles/gui-check.dir/gui-check_autogen/mocs_compilation.cpp.o
+[ 31%] Building CXX object CMakeFiles/gui-check.dir/src/window.cpp.o
+[ 31%] Building CXX object CMakeFiles/gui-check.dir/src/wordstar_pages.cpp.o
+[ 37%] Building CXX object CMakeFiles/gui-check.dir/tests/gui_check.cpp.o
+[ 43%] Building CXX object CMakeFiles/gui-check.dir/src/disk_format_editor.cpp.o
+/Users/nathanael/.codex/worktrees/candidate-verification/cpmimage-review/prototype/src/window.cpp:271:34: warning: 'paletteChanged' is deprecated: Handle QEvent::ApplicationPaletteChange instead [-Wdeprecated-declarations]
+  271 |     connect(qApp, &QApplication::paletteChanged, toolbarWidget, updateToolbarIcons, Qt::QueuedConnection);
+      |                                  ^
+/Users/nathanael/.codex/.chatgpt-projects/g-p-6a682f002be881918281554d644daf48/cpmimage-review/packaging/qt-macos/install/lib/QtGui.framework/Headers/qguiapplication.h:162:5: note: 'paletteChanged' has been explicitly marked deprecated here
+  162 |     QT_DEPRECATED_VERSION_X_6_0("Handle QEvent::ApplicationPaletteChange instead") void paletteChanged(const QPalette &pal);
+      |     ^
+/Users/nathanael/.codex/.chatgpt-projects/g-p-6a682f002be881918281554d644daf48/cpmimage-review/packaging/qt-macos/install/lib/QtCore.framework/Headers/qtdeprecationmarkers.h:148:44: note: expanded from macro 'QT_DEPRECATED_VERSION_X_6_0'
+  148 | # define QT_DEPRECATED_VERSION_X_6_0(text) QT_DEPRECATED_X(text)
+      |                                            ^
+/Users/nathanael/.codex/.chatgpt-projects/g-p-6a682f002be881918281554d644daf48/cpmimage-review/packaging/qt-macos/install/lib/QtCore.framework/Headers/qtdeprecationmarkers.h:32:33: note: expanded from macro 'QT_DEPRECATED_X'
+   32 | #  define QT_DEPRECATED_X(text) Q_DECL_DEPRECATED_X(text)
+      |                                 ^
+/Users/nathanael/.codex/.chatgpt-projects/g-p-6a682f002be881918281554d644daf48/cpmimage-review/packaging/qt-macos/install/lib/QtCore.framework/Headers/qcompilerdetection.h:1018:36: note: expanded from macro 'Q_DECL_DEPRECATED_X'
+ 1018 | #  define Q_DECL_DEPRECATED_X(x) [[deprecated(x)]]
+      |                                    ^
+[ 50%] Building CXX object CMakeFiles/gui-check.dir/src/filesystem_inspector.cpp.o
+/Users/nathanael/.codex/worktrees/candidate-verification/cpmimage-review/prototype/tests/gui_check.cpp:821:25: warning: 'QDragEnterEvent' is deprecated: Use the constructor taking QPointF [-Wdeprecated-declarations]
+  821 |         QDragEnterEvent enter(point, Qt::CopyAction, &mime, Qt::LeftButton, Qt::NoModifier);
+      |                         ^
+/Users/nathanael/.codex/.chatgpt-projects/g-p-6a682f002be881918281554d644daf48/cpmimage-review/packaging/qt-macos/install/lib/QtGui.framework/Headers/qevent.h:784:5: note: 'QDragEnterEvent' has been explicitly marked deprecated here
+  784 |     QT_DEPRECATED_VERSION_X_6_16("Use the constructor taking QPointF")
+      |     ^
+/Users/nathanael/.codex/.chatgpt-projects/g-p-6a682f002be881918281554d644daf48/cpmimage-review/packaging/qt-macos/install/lib/QtCore.framework/Headers/qtdeprecationmarkers.h:286:45: note: expanded from macro 'QT_DEPRECATED_VERSION_X_6_16'
+  286 | # define QT_DEPRECATED_VERSION_X_6_16(text) QT_DEPRECATED_X(text)
+      |                                             ^
+/Users/nathanael/.codex/.chatgpt-projects/g-p-6a682f002be881918281554d644daf48/cpmimage-review/packaging/qt-macos/install/lib/QtCore.framework/Headers/qtdeprecationmarkers.h:32:33: note: expanded from macro 'QT_DEPRECATED_X'
+   32 | #  define QT_DEPRECATED_X(text) Q_DECL_DEPRECATED_X(text)
+      |                                 ^
+/Users/nathanael/.codex/.chatgpt-projects/g-p-6a682f002be881918281554d644daf48/cpmimage-review/packaging/qt-macos/install/lib/QtCore.framework/Headers/qcompilerdetection.h:1018:36: note: expanded from macro 'Q_DECL_DEPRECATED_X'
+ 1018 | #  define Q_DECL_DEPRECATED_X(x) [[deprecated(x)]]
+      |                                    ^
+/Users/nathanael/.codex/worktrees/candidate-verification/cpmimage-review/prototype/tests/gui_check.cpp:850:29: warning: 'QDragEnterEvent' is deprecated: Use the constructor taking QPointF [-Wdeprecated-declarations]
+  850 |             QDragEnterEvent enter(QPoint(5,5), Qt::CopyAction, &mime, Qt::LeftButton, Qt::NoModifier);
+      |                             ^
+/Users/nathanael/.codex/.chatgpt-projects/g-p-6a682f002be881918281554d644daf48/cpmimage-review/packaging/qt-macos/install/lib/QtGui.framework/Headers/qevent.h:784:5: note: 'QDragEnterEvent' has been explicitly marked deprecated here
+  784 |     QT_DEPRECATED_VERSION_X_6_16("Use the constructor taking QPointF")
+      |     ^
+/Users/nathanael/.codex/.chatgpt-projects/g-p-6a682f002be881918281554d644daf48/cpmimage-review/packaging/qt-macos/install/lib/QtCore.framework/Headers/qtdeprecationmarkers.h:286:45: note: expanded from macro 'QT_DEPRECATED_VERSION_X_6_16'
+  286 | # define QT_DEPRECATED_VERSION_X_6_16(text) QT_DEPRECATED_X(text)
+      |                                             ^
+/Users/nathanael/.codex/.chatgpt-projects/g-p-6a682f002be881918281554d644daf48/cpmimage-review/packaging/qt-macos/install/lib/QtCore.framework/Headers/qtdeprecationmarkers.h:32:33: note: expanded from macro 'QT_DEPRECATED_X'
+   32 | #  define QT_DEPRECATED_X(text) Q_DECL_DEPRECATED_X(text)
+      |                                 ^
+/Users/nathanael/.codex/.chatgpt-projects/g-p-6a682f002be881918281554d644daf48/cpmimage-review/packaging/qt-macos/install/lib/QtCore.framework/Headers/qcompilerdetection.h:1018:36: note: expanded from macro 'Q_DECL_DEPRECATED_X'
+ 1018 | #  define Q_DECL_DEPRECATED_X(x) [[deprecated(x)]]
+      |                                    ^
+/Users/nathanael/.codex/worktrees/candidate-verification/cpmimage-review/prototype/tests/gui_check.cpp:1126:27: warning: 'QContextMenuEvent' is deprecated: Use the other constructor [-Wdeprecated-declarations]
+ 1126 |         QContextMenuEvent keyboardContext(QContextMenuEvent::Keyboard,QPoint(-1,-1));
+      |                           ^
+/Users/nathanael/.codex/.chatgpt-projects/g-p-6a682f002be881918281554d644daf48/cpmimage-review/packaging/qt-macos/install/lib/QtGui.framework/Headers/qevent.h:606:5: note: 'QContextMenuEvent' has been explicitly marked deprecated here
+  606 |     QT_DEPRECATED_VERSION_X_6_4("Use the other constructor")
+      |     ^
+/Users/nathanael/.codex/.chatgpt-projects/g-p-6a682f002be881918281554d644daf48/cpmimage-review/packaging/qt-macos/install/lib/QtCore.framework/Headers/qtdeprecationmarkers.h:180:44: note: expanded from macro 'QT_DEPRECATED_VERSION_X_6_4'
+  180 | # define QT_DEPRECATED_VERSION_X_6_4(text) QT_DEPRECATED_X(text)
+      |                                            ^
+/Users/nathanael/.codex/.chatgpt-projects/g-p-6a682f002be881918281554d644daf48/cpmimage-review/packaging/qt-macos/install/lib/QtCore.framework/Headers/qtdeprecationmarkers.h:32:33: note: expanded from macro 'QT_DEPRECATED_X'
+   32 | #  define QT_DEPRECATED_X(text) Q_DECL_DEPRECATED_X(text)
+      |                                 ^
+/Users/nathanael/.codex/.chatgpt-projects/g-p-6a682f002be881918281554d644daf48/cpmimage-review/packaging/qt-macos/install/lib/QtCore.framework/Headers/qcompilerdetection.h:1018:36: note: expanded from macro 'Q_DECL_DEPRECATED_X'
+ 1018 | #  define Q_DECL_DEPRECATED_X(x) [[deprecated(x)]]
+      |                                    ^
+/Users/nathanael/.codex/worktrees/candidate-verification/cpmimage-review/prototype/tests/gui_check.cpp:2512:25: warning: 'QDragEnterEvent' is deprecated: Use the constructor taking QPointF [-Wdeprecated-declarations]
+ 2512 |         QDragEnterEvent enter(QPoint(5, 5), Qt::MoveAction, &fake, Qt::LeftButton, Qt::NoModifier);
+      |                         ^
+/Users/nathanael/.codex/.chatgpt-projects/g-p-6a682f002be881918281554d644daf48/cpmimage-review/packaging/qt-macos/install/lib/QtGui.framework/Headers/qevent.h:784:5: note: 'QDragEnterEvent' has been explicitly marked deprecated here
+  784 |     QT_DEPRECATED_VERSION_X_6_16("Use the constructor taking QPointF")
+      |     ^
+/Users/nathanael/.codex/.chatgpt-projects/g-p-6a682f002be881918281554d644daf48/cpmimage-review/packaging/qt-macos/install/lib/QtCore.framework/Headers/qtdeprecationmarkers.h:286:45: note: expanded from macro 'QT_DEPRECATED_VERSION_X_6_16'
+  286 | # define QT_DEPRECATED_VERSION_X_6_16(text) QT_DEPRECATED_X(text)
+      |                                             ^
+/Users/nathanael/.codex/.chatgpt-projects/g-p-6a682f002be881918281554d644daf48/cpmimage-review/packaging/qt-macos/install/lib/QtCore.framework/Headers/qtdeprecationmarkers.h:32:33: note: expanded from macro 'QT_DEPRECATED_X'
+   32 | #  define QT_DEPRECATED_X(text) Q_DECL_DEPRECATED_X(text)
+      |                                 ^
+/Users/nathanael/.codex/.chatgpt-projects/g-p-6a682f002be881918281554d644daf48/cpmimage-review/packaging/qt-macos/install/lib/QtCore.framework/Headers/qcompilerdetection.h:1018:36: note: expanded from macro 'Q_DECL_DEPRECATED_X'
+ 1018 | #  define Q_DECL_DEPRECATED_X(x) [[deprecated(x)]]
+      |                                    ^
+[ 56%] Building CXX object CMakeFiles/gui-check.dir/src/allocation_map.cpp.o
+[ 62%] Building CXX object CMakeFiles/gui-check.dir/src/filesystem_check.cpp.o
+[ 68%] Building CXX object CMakeFiles/gui-check.dir/src/image_comparison.cpp.o
+[ 75%] Building CXX object CMakeFiles/gui-check.dir/src/filename_policy.cpp.o
+[ 81%] Building CXX object CMakeFiles/gui-check.dir/src/export_plan.cpp.o
+[ 87%] Building OBJCXX object CMakeFiles/gui-check.dir/src/macos_menu.mm.o
+[ 93%] Building CXX object CMakeFiles/gui-check.dir/gui-check_autogen/3YJK5W5UP7/qrc_icons.cpp.o
+1 warning generated.
+4 warnings generated.
+[100%] Linking CXX executable gui-check
+[100%] Built target gui-check
+[  0%] Built target macos-menu-check_autogen_timestamp_deps
+[ 20%] Automatic MOC for target macos-menu-check
+[ 20%] Built target macos-menu-check_autogen
+[ 60%] Building CXX object CMakeFiles/macos-menu-check.dir/macos-menu-check_autogen/mocs_compilation.cpp.o
+[ 80%] Building OBJCXX object CMakeFiles/macos-menu-check.dir/tests/macos_menu_check.mm.o
+[ 80%] Building OBJCXX object CMakeFiles/macos-menu-check.dir/src/macos_menu.mm.o
+[100%] Linking CXX executable macos-menu-check
+[100%] Built target macos-menu-check

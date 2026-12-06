@@ -23,12 +23,15 @@
 #include <QDragEnterEvent>
 #include <QDropEvent>
 #include <QSignalSpy>
+#include <QShortcut>
+#include <QContextMenuEvent>
 #include <QScopeGuard>
 #include <QSpinBox>
 #include <QTemporaryDir>
 #include <QDir>
 #include <QFileDialog>
 #include <QLineEdit>
+#include <QInputDialog>
 #include <QApplication>
 #include <QProcess>
 #include <QJsonDocument>
@@ -77,7 +80,8 @@ private slots:
 #endif
             QTest::keyPress(button,Qt::Key_Alt);
 #ifdef Q_OS_MACOS
-            QVERIFY(menu->title().contains("⌥"+name.left(1)));
+            QCOMPARE(menu->title(),name);
+            QVERIFY(menu->menuAction()->property("menuAccessIndicatorActive").toBool());
 #endif
             QTest::keyClick(button,key,Qt::AltModifier);
             QTRY_VERIFY(menu->isVisible());
@@ -99,6 +103,53 @@ private slots:
         QApplication::sendEvent(edit,&altGrText);QVERIFY(edit->text().endsWith('@'));
         for(auto *menu:menus)QVERIFY(!menu->isVisible());
     }
+    void nativeMacMenusKeepScreenAnchorsAndTitles() {
+#ifdef Q_OS_MACOS
+        QMainWindow window;window.setGeometry(180,220,600,400);
+        QList<QMenu *> menus;
+        for(const auto &name:{"File","Edit","View","Workbench","Settings","Help"}) {
+            auto *menu=window.menuBar()->addMenu(name);menu->addAction("Example");menus<<menu;
+        }
+        configureMenuAccess(window.menuBar());window.show();window.activateWindow();
+        QTRY_VERIFY(window.isActiveWindow());
+        // Cocoa completes menu-bar font/layout updates after window activation.
+        QTest::qWait(200);
+        int x=0,y=0,hx=0,hy=0;
+        QTRY_VERIFY(macMenuAnchor("Workbench",&x,&y));QVERIFY(y<window.geometry().top());
+        QVERIFY(macMenuAnchor("Help",&hx,&hy));
+        const QPoint original(x,y),help(hx,hy);
+        QTest::keyPress(&window,Qt::Key_Alt);QCoreApplication::processEvents();
+        QVERIFY(macMenuAnchor("Workbench",&x,&y));QCOMPARE(QPoint(x,y),original);
+        QVERIFY(macMenuAnchor("Help",&hx,&hy));QCOMPARE(QPoint(hx,hy),help);
+        for(auto *menu:menus)QCOMPARE(menu->title(),menuAccessName(menu));
+        QTest::keyRelease(&window,Qt::Key_Alt);window.move(540,420);QCoreApplication::processEvents();
+        QVERIFY(macMenuAnchor("Workbench",&x,&y));QCOMPARE(QPoint(x,y),original);
+#else
+        QSKIP("Native macOS menu bar only");
+#endif
+    }
+
+    void textEditorsKeepTypingAndStandardCommands() {
+        QMainWindow window;auto *body=new QWidget;auto *layout=new QVBoxLayout(body);window.setCentralWidget(body);
+        auto *line=new QLineEdit;auto *plain=new QPlainTextEdit;auto *rich=new QTextEdit;auto *combo=new QComboBox;combo->setEditable(true);
+        for(auto *widget:QList<QWidget *>{line,plain,rich,combo})layout->addWidget(widget);
+        QList<QAction *> actions;
+        for(const auto &key:{QKeySequence::Copy,QKeySequence::Cut,QKeySequence::Paste}) {auto *action=new QAction(&window);action->setShortcut(key);window.addAction(action);actions<<action;}
+        int commands=0;for(auto *action:actions)connect(action,&QAction::triggered,&window,[&]{++commands;});
+        int interpretations=0;
+        for(auto key:{Qt::Key_Q,Qt::Key_Z,Qt::Key_Y,Qt::Key_T,Qt::Key_W,Qt::Key_7})connect(new QShortcut(QKeySequence(key),&window),&QShortcut::activated,&window,[&]{++interpretations;});
+        window.show();window.activateWindow();QTRY_VERIFY(window.isActiveWindow());
+        for(auto *editor:QList<QWidget *>{line,plain,rich,combo->lineEdit()}) {
+            editor->setFocus();QTRY_VERIFY(editor->hasFocus());QTest::keyClicks(editor,"QZYTW7");
+            QTest::keySequence(editor,QKeySequence::SelectAll);QTest::keySequence(editor,QKeySequence::Copy);
+            QCOMPARE(QApplication::clipboard()->text(),QString("QZYTW7"));
+            QTest::keySequence(editor,QKeySequence::Cut);QTest::keySequence(editor,QKeySequence::Paste);
+            QTest::keySequence(editor,QKeySequence::SelectAll);QTest::keySequence(editor,QKeySequence::Copy);
+            QCOMPARE(QApplication::clipboard()->text(),QString("QZYTW7"));
+        }
+        QCOMPARE(commands,0);QCOMPARE(interpretations,0);
+    }
+
     void fileMenuCommandAccessKeys() {
         QMainWindow window;window.menuBar()->setNativeMenuBar(false);
         auto *menu=window.menuBar()->addMenu("File");
@@ -1097,6 +1148,10 @@ private slots:
         QVERIFY(window.findChild<QAction *>("cutFilesAction")->isEnabled());
         QVERIFY(!window.findChild<QAction *>("renameFileAction")->isEnabled());
         QVERIFY(window.findChild<QAction *>("attrs")->isEnabled());
+        const auto selected=files->selectionModel()->selectedRows();bool keyboardPopup=false;
+        QTimer::singleShot(0,&window,[&]{auto *menu=qobject_cast<QMenu *>(QApplication::activePopupWidget());QVERIFY(menu);QCOMPARE(files->selectionModel()->selectedRows(),selected);keyboardPopup=true;menu->close();});
+        QContextMenuEvent keyboardContext(QContextMenuEvent::Keyboard,QPoint(-1,-1));
+        QApplication::sendEvent(files->viewport(),&keyboardContext);QVERIFY(keyboardPopup);
         QFile source(image);QVERIFY(source.open(QIODevice::ReadOnly));const auto sourceBytes=source.readAll();source.close();
         bool edited=false;QTimer acceptAttributes;
         connect(&acceptAttributes,&QTimer::timeout,&window,[&]{
@@ -1163,6 +1218,14 @@ private slots:
         const auto oldHeight=map->height();scroll.resize(700,300);QTRY_COMPARE(map->height(),oldHeight);
         map->fitMap();QTRY_COMPARE(scroll.verticalScrollBar()->maximum(),0);
         QVERIFY(map->rowHeight()<24);
+        map->setFocus();QTest::keyClick(map,Qt::Key_End);QCOMPARE(model.currentColumn(),3);
+        QTest::keyClick(map,Qt::Key_Home);QCOMPARE(model.currentColumn(),0);
+        model.setCurrentCell(151,3);delete model.takeItem(153,3);delete model.takeItem(153,2);
+        QTest::keyClick(map,Qt::Key_Down);QCOMPARE(model.currentRow(),153);QCOMPARE(model.currentColumn(),1);
+        QTest::keyClick(map,Qt::Key_Home,Qt::ControlModifier);QCOMPARE(model.currentRow(),1);QCOMPARE(model.currentColumn(),0);
+        QTest::keyClick(map,Qt::Key_End,Qt::ControlModifier);QCOMPARE(model.currentRow(),159);QCOMPARE(model.currentColumn(),3);
+        map->zoomBy(1);QTest::keyClick(map,Qt::Key_PageUp);QVERIFY(model.currentRow()<159);
+        QTest::keyClick(map,Qt::Key_PageDown);QCOMPARE(model.currentRow(),159);
     }
 
     void inspectorWindowsCloseIndependentlyWithUnsavedFormatDraft() {
@@ -2201,7 +2264,7 @@ private slots:
         areas->setCurrentRow(1);
         QAction *remove = nullptr;
         for (auto *action : first.findChildren<QAction *>())
-            if (action->text() == "Delete…") remove = action;
+            if (menuActionName(action) == "Delete…") remove = action;
         QVERIFY(remove);
         QTimer respond;
         QMessageBox::StandardButton choice = QMessageBox::Yes;
@@ -2480,6 +2543,9 @@ private slots:
     }
 
     void workspaceCloseUnsavedTabs() {
+        const bool nativeDisabled=QApplication::testAttribute(Qt::AA_DontUseNativeDialogs);
+        QApplication::setAttribute(Qt::AA_DontUseNativeDialogs,true);
+        const auto restoreNative=qScopeGuard([nativeDisabled]{QApplication::setAttribute(Qt::AA_DontUseNativeDialogs,nativeDisabled);});
         const auto maslin = qEnvironmentVariable("CPMIMAGE_MASLIN");
         if (maslin.isEmpty()) QSKIP("External Maslin corpus unavailable");
         QTemporaryDir temp;
@@ -2707,7 +2773,7 @@ private slots:
 
         QAction *save = nullptr;
         for (auto *action : window.findChildren<QAction *>())
-            if (action->text() == "Save") save = action;
+            if (menuActionName(action) == "Save") save = action;
         QVERIFY(save && save->isEnabled());
         QString suggestion;
         QTimer confirm;
@@ -2744,11 +2810,11 @@ private slots:
         window.show();
         QSignalSpy done(&window, &Window::completed);
         window.openImage(path, "ibm-3740", "raw");
-        QVERIFY(done.wait(15000));
+        QTRY_VERIFY_WITH_TIMEOUT(!done.isEmpty(),15000);
         QVERIFY(done.takeFirst()[0].toBool());
         auto findAction = [&](const QString &label) -> QAction * {
             for (auto *action : window.findChildren<QAction *>())
-                if (action->text() == label) return action;
+                if (menuActionName(action) == label) return action;
             return nullptr;
         };
         auto *save = findAction("Save");
@@ -2776,14 +2842,14 @@ private slots:
         });
         confirm.start(20);
         save->trigger();
-        QVERIFY(done.wait(15000));
+        QTRY_VERIFY_WITH_TIMEOUT(!done.isEmpty(),15000);
         QVERIFY2(done.takeFirst()[0].toBool(), qPrintable(window.lastError()));
         QVERIFY(QFile::exists(temp.filePath("test.FDF")));
         QVERIFY(!QFile::exists(temp.filePath("test.raw.BAK")));
         QApplication::setAttribute(Qt::AA_DontUseNativeDialogs, true);
         saveAs->trigger();
         QApplication::setAttribute(Qt::AA_DontUseNativeDialogs, false);
-        QVERIFY(done.wait(15000));
+        QTRY_VERIFY_WITH_TIMEOUT(!done.isEmpty(),15000);
         QVERIFY2(done.takeFirst()[0].toBool(), qPrintable(window.lastError()));
         QVERIFY(QFile::exists(destination));
         QVERIFY(window.windowTitle().contains("copy.raw"));
@@ -2791,12 +2857,12 @@ private slots:
         QVERIFY(entries > 0);
         window.selectEntry(0);
         remove->trigger();
-        QVERIFY(done.wait(15000));
+        QTRY_VERIFY_WITH_TIMEOUT(!done.isEmpty(),15000);
         QVERIFY2(done.takeFirst()[0].toBool(), qPrintable(window.lastError()));
         QCOMPARE(window.entryCount(), entries - 1);
         QVERIFY(window.windowTitle().endsWith("*"));
         discard->trigger();
-        QVERIFY(done.wait(15000));
+        QTRY_VERIFY_WITH_TIMEOUT(!done.isEmpty(),15000);
         QVERIFY2(done.takeFirst()[0].toBool(), qPrintable(window.lastError()));
         QCOMPARE(window.entryCount(), entries);
         QVERIFY(!window.windowTitle().endsWith("*"));
@@ -3172,7 +3238,7 @@ private slots:
         QVERIFY(window.entryCount()>0);QVERIFY(window.windowTitle().contains("read-only"));
         for(auto *menu:window.findChildren<QMenu *>())QMetaObject::invokeMethod(menu,"aboutToShow",Qt::DirectConnection);
         for(auto *action:window.findChildren<QAction *>())
-            if(action->text()=="Save" || action->text()=="Save As…" || action->text()=="Delete…")QVERIFY(!action->isEnabled());
+            if(menuActionName(action)=="Save" || menuActionName(action)=="Save As…" || menuActionName(action)=="Delete…")QVERIFY(!action->isEnabled());
         QVERIFY(source.open(QIODevice::ReadOnly));QCOMPARE(source.readAll(),image);QVERIFY(window.close());
     }
 
@@ -3965,9 +4031,23 @@ private slots:
         QCOMPARE(files->currentRow(), 1);
         QTest::keyClick(files, Qt::Key_Up);
         QCOMPARE(files->currentRow(), 0);
+        auto *choose=window.findChild<QPushButton *>("chooseFormat");auto *info=window.findChild<QPushButton *>("imageInformation");
+        QTest::keyClick(files,Qt::Key_Escape);QCOMPARE(QApplication::focusWidget(),choose->isEnabled()?choose:info);
+        if(choose->isEnabled()){QTest::keyClick(choose,Qt::Key_Tab);QCOMPARE(QApplication::focusWidget(),info);}
+        files->selectRow(0);window.activateWindow();
+        for(const auto &entry:{qMakePair(Qt::Key_F2,QString("Rename")),qMakePair(Qt::Key_F4,QString("Attributes —")),qMakePair(Qt::Key_F6,QString("Move file"))}) {
+            files->setFocus();QTRY_VERIFY(files->hasFocus());bool opened=false;
+            QTimer::singleShot(0,&window,[&]{auto *dialog=qobject_cast<QDialog *>(QApplication::activeModalWidget());QVERIFY(dialog);QVERIFY(dialog->windowTitle().startsWith(entry.second));opened=true;dialog->reject();});
+            QTest::keyClick(files,entry.first);QVERIFY(opened);
+        }
     }
 
     void openImageMenuShortcut() {
+        // Test Workbench's action/shortcut routing with an inspectable Qt chooser.
+        // OS-native file panels need a separate platform UI automation driver.
+        const bool nativeDisabled=QApplication::testAttribute(Qt::AA_DontUseNativeDialogs);
+        QApplication::setAttribute(Qt::AA_DontUseNativeDialogs,true);
+        const auto restoreNative=qScopeGuard([nativeDisabled]{QApplication::setAttribute(Qt::AA_DontUseNativeDialogs,nativeDisabled);});
         Workspace workspace({qEnvironmentVariable("CPMIMAGE_ROOT"),
                              qEnvironmentVariable("CPMIMAGE_PYTHON", "python3"),
                              qEnvironmentVariable("CPMIMAGE_HELPER"), {}});
@@ -4374,9 +4454,13 @@ private slots:
                 viewer->close();
             } else if (name == "BINARY.BIN") {
                 QTRY_VERIFY(text->toPlainText().startsWith("00000000"));
+                const int previousMinimum=text->minimumWidth(),previousMaximum=text->maximumWidth();
                 for (const int width : {8, 16, 32, 64}) {
                     const int cells = 10 + 3 * width + (width - 1) / 8 + 2 + width + 1;
                     const int wanted=text->fontMetrics().horizontalAdvance(QString(cells, 'W'))+2*text->document()->documentMargin()+8;
+                    // Native window minimums/screens can prevent these sizes. Exercise
+                    // the byte pane itself, retaining exact 8/16/32/64-column assertions.
+                    text->setFixedWidth(wanted+text->width()-text->viewport()->width());
                     viewer->resize(viewer->width()+wanted-text->viewport()->width(),400);
                     QTRY_COMPARE(text->property("hexWidth").toInt(), width);
                     const auto rows = text->toPlainText().split('\n');
@@ -4384,6 +4468,7 @@ private slots:
                     QCOMPARE(rows[0].indexOf('|'), rows[1].indexOf('|'));
                     QCOMPARE(rows[1].left(8).toInt(nullptr, 16), width);
                 }
+                text->setMinimumWidth(previousMinimum);text->setMaximumWidth(previousMaximum);
                 if(!wordStarPagesRenderer().isEmpty()) {
                     auto *wordStar=viewer->findChild<QPushButton *>("previewWordStar");QVERIFY(wordStar && wordStar->isEnabled());
                     wordStar->click();QVERIFY(wordStar->isChecked());

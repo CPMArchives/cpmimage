@@ -1,0 +1,19 @@
+{
+  "target": "windows-arm64",
+  "revision": "cb000c2521e82ae91b32bd816671f0d26142ba79",
+  "status": "PASS",
+  "app_sha256": "a29999f30376d808780c21809f5bfb52ab9f7d80861c2efb57a69de117af5017",
+  "helper_sha256": "299e4a7717e1ab6cde4752090cca6210c9c880c091ec8630a1bc3e6fca57ce4a",
+  "checks": [
+    {
+      "name": "gui",
+      "returncode": 0,
+      "error": null,
+      "seconds": 1.141,
+      "log": "gui.txt",
+      "sha256": "dea05e2907340c2534759c9a9cfe93fb17f1855f6a0a96c1cd6e6da9652abf37",
+      "skips": []
+    }
+  ],
+  "limits": "Windows x86-64 uses ARM emulation; Linux x86-64 uses QEMU/binfmt. Automated input is not physical keyboard or screen-reader certification."
+}

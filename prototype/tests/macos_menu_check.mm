@@ -43,6 +43,19 @@ int main() {
         rename.enabled=NO;
         assert(![menu.delegate menuHasKeyEquivalent:menu forEvent:event target:&target action:&action]);
         rename.enabled=YES;
+        NSEvent *modified=[NSEvent keyEventWithType:NSEventTypeKeyDown location:NSZeroPoint modifierFlags:NSEventModifierFlagCommand timestamp:0 windowNumber:0 context:nil characters:@"r" charactersIgnoringModifiers:@"r" isARepeat:NO keyCode:15];
+        assert(![menu.delegate menuHasKeyEquivalent:menu forEvent:modified target:&target action:&action]);
+        NSMenuItem *system=[menu addItemWithTitle:@"System Tracks" action:nil keyEquivalent:@""];
+        system.submenu=[[NSMenu alloc] initWithTitle:@"System Tracks"];
+        [system.submenu addItemWithTitle:@"View Reserved System Tracks…" action:NSSelectorFromString(@"viewTracks:") keyEquivalent:@""];
+        registerMacMenuCommand("Edit","System Tracks",'S');registerMacMenuCommand("System Tracks","View Reserved System Tracks…",'V');
+        [NSNotificationCenter.defaultCenter postNotificationName:NSMenuDidBeginTrackingNotification object:menu];
+        [NSNotificationCenter.defaultCenter postNotificationName:NSMenuDidBeginTrackingNotification object:system.submenu];
+        NSEvent *view=[NSEvent keyEventWithType:NSEventTypeKeyDown location:NSZeroPoint modifierFlags:0 timestamp:0 windowNumber:0 context:nil characters:@"v" charactersIgnoringModifiers:@"v" isARepeat:NO keyCode:9];
+        assert([system.submenu.delegate menuHasKeyEquivalent:system.submenu forEvent:view target:&target action:&action]);
+        assert(![menu.delegate menuHasKeyEquivalent:menu forEvent:event target:&target action:&action]);
+        [NSNotificationCenter.defaultCenter postNotificationName:NSMenuDidEndTrackingNotification object:system.submenu];
+        assert([menu.delegate menuHasKeyEquivalent:menu forEvent:event target:&target action:&action]);
         [NSNotificationCenter.defaultCenter postNotificationName:NSMenuDidEndTrackingNotification object:menu];
         assert(![menu.delegate menuHasKeyEquivalent:menu forEvent:event target:&target action:&action]);
     }

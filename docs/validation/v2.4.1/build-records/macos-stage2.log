@@ -1,0 +1,24 @@
+Traceback (most recent call last):
+  File "/Users/nathanael/.codex/worktrees/candidate-verification/cpmimage-review/packaging/scripts/stage-release-candidate.py", line 69, in <module>
+    renderer=install_wordstar(helperdir,notices,a.target,a.renderer)
+  File "/Users/nathanael/.codex/worktrees/candidate-verification/cpmimage-review/packaging/scripts/wordstar_bundle.py", line 22, in install_wordstar
+    stage_notices(notices)
+    ~~~~~~~~~~~~~^^^^^^^^^
+  File "/Users/nathanael/.codex/worktrees/candidate-verification/cpmimage-review/packaging/scripts/wordstar_bundle.py", line 45, in stage_notices
+    _write_notice(destination/'upstream',name,archive.read(name))
+                                              ~~~~~~~~~~~~^^^^^^
+  File "/tmp/cpmwb-v24-release/dist4/macos-arm64/CPMImageWorkbench.app/Contents/Resources/runtime/lib/python3.13/zipfile/__init__.py", line 1646, in read
+    with self.open(name, "r", pwd) as fp:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/tmp/cpmwb-v24-release/dist4/macos-arm64/CPMImageWorkbench.app/Contents/Resources/runtime/lib/python3.13/zipfile/__init__.py", line 1755, in open
+    return ZipExtFile(zef_file, mode + 'b', zinfo, pwd, True)
+  File "/tmp/cpmwb-v24-release/dist4/macos-arm64/CPMImageWorkbench.app/Contents/Resources/runtime/lib/python3.13/zipfile/__init__.py", line 919, in __init__
+    self._decompressor = _get_decompressor(self._compress_type)
+                         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/cpmwb-v24-release/dist4/macos-arm64/CPMImageWorkbench.app/Contents/Resources/runtime/lib/python3.13/zipfile/__init__.py", line 815, in _get_decompressor
+    _check_compression(compress_type)
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "/tmp/cpmwb-v24-release/dist4/macos-arm64/CPMImageWorkbench.app/Contents/Resources/runtime/lib/python3.13/zipfile/__init__.py", line 784, in _check_compression
+    raise RuntimeError(
+        "Compression requires the (missing) zlib module")
+RuntimeError: Compression requires the (missing) zlib module

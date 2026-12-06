@@ -87,7 +87,32 @@ protected:
     }
     void mousePressEvent(QMouseEvent *event) override {activate(event->position());}
     void mouseMoveEvent(QMouseEvent *event) override {const auto rows=visibleRows();if(rows.isEmpty()||event->position().x()<100||event->position().y()<24)return;const auto first=cell(0,0,rows.size());const int r=int((event->position().y()-24)/first.height()),c=int((event->position().x()-100)/first.width());if(r>=0&&r<rows.size()&&c>=0&&c<model->columnCount()&&model->item(rows[r],c))setToolTip(model->item(rows[r],c)->toolTip());}
-    void keyPressEvent(QKeyEvent *event) override {auto rows=visibleRows();if(rows.isEmpty())return;int r=qMax(0,rows.indexOf(model->currentRow())),c=qMax(0,model->currentColumn());if(event->key()==Qt::Key_Down)r=qMin(r+1,int(rows.size())-1);else if(event->key()==Qt::Key_Up)r=qMax(0,r-1);else if(event->key()==Qt::Key_Right)c=qMin(c+1,model->columnCount()-1);else if(event->key()==Qt::Key_Left)c=qMax(0,c-1);else if(event->key()!=Qt::Key_Return&&event->key()!=Qt::Key_Enter){QWidget::keyPressEvent(event);return;}if(model->item(rows[r],c)){model->setCurrentCell(rows[r],c);emit model->cellClicked(rows[r],c);}update();}
+    void keyPressEvent(QKeyEvent *event) override {
+        const auto rows=visibleRows();if(rows.isEmpty())return;
+        int r=qMax(0,rows.indexOf(model->currentRow())),c=qMax(0,model->currentColumn());
+        const bool control=event->modifiers()==Qt::ControlModifier;
+        if(event->modifiers()!=Qt::NoModifier && !(control && (event->key()==Qt::Key_Home || event->key()==Qt::Key_End))) {
+            QWidget::keyPressEvent(event);return;
+        }
+        const int page=scroll?qMax(1,int((scroll->viewport()->height()-24)/qMax(1.0,rowHeight()))):10;
+        switch(event->key()) {
+        case Qt::Key_Down:r=qMin(r+1,int(rows.size())-1);break;
+        case Qt::Key_Up:r=qMax(0,r-1);break;
+        case Qt::Key_Right:c=qMin(c+1,model->columnCount()-1);break;
+        case Qt::Key_Left:c=qMax(0,c-1);break;
+        case Qt::Key_PageDown:r=qMin(r+page,int(rows.size())-1);break;
+        case Qt::Key_PageUp:r=qMax(0,r-page);break;
+        case Qt::Key_Home:if(control)r=0;c=0;break;
+        case Qt::Key_End:if(control)r=rows.size()-1;c=model->columnCount()-1;break;
+        case Qt::Key_Return:case Qt::Key_Enter:break;
+        default:QWidget::keyPressEvent(event);return;
+        }
+        // Moving to a shorter track must not strand focus in a missing cell.
+        while(c>0 && !model->item(rows[r],c))--c;
+        if(model->item(rows[r],c)){model->setCurrentCell(rows[r],c);emit model->cellClicked(rows[r],c);}
+        update();
+    }
+
 private:
     void activate(QPointF point){auto rows=visibleRows();if(rows.isEmpty()||point.x()<100||point.y()<(scroll?scroll->verticalScrollBar()->value():0)+24)return;const auto first=cell(0,0,rows.size());const int r=int((point.y()-24)/first.height()),c=int((point.x()-100)/first.width());if(r>=0&&r<rows.size()&&c>=0&&c<model->columnCount()&&model->item(rows[r],c)){model->setCurrentCell(rows[r],c);emit model->cellClicked(rows[r],c);update();}}
     void refreshGeometry() {

@@ -1,0 +1,39 @@
+{
+  "target": "linux-x86-64",
+  "revision": "cb000c2521e82ae91b32bd816671f0d26142ba79",
+  "status": "PASS",
+  "app_sha256": "1a27789d8bad1dde9616ab1aa2bcdb75ef32bcf3c8dfb6b259988043d88424b1",
+  "helper_sha256": "d21bbde4a482a3989d286221ef4efa9eeb0825dfae258b4aeee770956f8ca63b",
+  "checks": [
+    {
+      "name": "gui",
+      "returncode": 0,
+      "error": null,
+      "seconds": 25.552,
+      "log": "gui.txt",
+      "sha256": "c745ad0890eca4b9a70bebcc809d766e2eb2a128b93f6555b974f5f50f7bac8b",
+      "skips": []
+    },
+    {
+      "name": "archive_check.py",
+      "returncode": 0,
+      "error": null,
+      "seconds": 1.626,
+      "log": "archive_check.py.txt",
+      "sha256": "e92b77d8ed0f36acdac4407bce945c45d5bcfd373faa9376bb19711077a5132c",
+      "skips": [
+        "OK (skipped=1)"
+      ]
+    },
+    {
+      "name": "diagnostics",
+      "returncode": 0,
+      "error": null,
+      "seconds": 0.222,
+      "log": "diagnostics.txt",
+      "sha256": "6ca9b7694dbd5c8b584256f5a8d4524cf45c5429d17addd16dc432f7db41f978",
+      "skips": []
+    }
+  ],
+  "limits": "Windows x86-64 uses ARM emulation; Linux x86-64 uses QEMU/binfmt. Automated input is not physical keyboard or screen-reader certification."
+}

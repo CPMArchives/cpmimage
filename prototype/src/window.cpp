@@ -80,6 +80,8 @@
 #include <QStringDecoder>
 #include <QScrollBar>
 #include <QShortcut>
+#include <QScopeGuard>
+#include <QContextMenuEvent>
 #include <QTextBlock>
 #ifdef Q_OS_WIN
 #include <windows.h>
@@ -288,7 +290,8 @@ Window::Window(QString root, QString python, QString helper, int deadlineMs, int
     toolbar->addStretch();
 
     auto *imageRow=new QHBoxLayout;
-    imageRow->addWidget(new QLabel("Image layout:"));
+    auto *layoutLabel=new QLabel("Image layout:");layoutLabel->setBuddy(formats);
+    formats->setAccessibleName("Image layout");imageRow->addWidget(layoutLabel);
     imageRow->addWidget(formats,1);
     imageInfoButton=new QPushButton;
     imageInfoButton->setObjectName("imageInformation");
@@ -828,6 +831,15 @@ bool Window::confirmWrite() {
 void Window::chooseEdit(const QString &action, QStringList paths, const TransferFiles *transfer) {
     if (busy || session.isEmpty()) return;
     if (!sideOriginal.isEmpty() && action != "systems_export") { offerReadOnlyConversion(); return; }
+    const QPointer<QWidget> previousFocus=QApplication::focusWidget();
+    const auto restoreFocus=qScopeGuard([this,previousFocus] {
+        QTimer::singleShot(0,this,[this,previousFocus] {
+            if(closing || busy || QApplication::activeModalWidget())return;
+            QWidget *target=previousFocus?previousFocus.data():table;
+            if(!target->isVisible() || !target->isEnabled())return;
+            target->window()->activateWindow();target->setFocus(Qt::OtherFocusReason);
+        });
+    });
     QJsonObject request{{"op","edit"},{"session",session},{"action",action}};
     if (action.startsWith("systems_")) {
         const bool importing = action == "systems_import";
@@ -2532,6 +2544,14 @@ bool Window::routeFileDrop(QDropEvent *event) {
 }
 
 bool Window::eventFilter(QObject *watched, QEvent *event) {
+    if((watched==table || watched==table->viewport()) && event->type()==QEvent::ContextMenu &&
+       static_cast<QContextMenuEvent *>(event)->reason()==QContextMenuEvent::Keyboard) {
+        const auto selected=table->selectionModel()->selectedRows();
+        auto *item=table->item(selected.isEmpty()?table->currentRow():selected.first().row(),0);
+        if(item)table->scrollToItem(item);
+        const auto point=item?table->visualItemRect(item).center():QPoint(0,0);
+        emit table->customContextMenuRequested(point);return true;
+    }
     if ((watched == userAreas || watched == table) && event->type() == QEvent::FocusIn) {
         exportPane = static_cast<QWidget *>(watched);
         updateExportAction();
@@ -2539,6 +2559,11 @@ bool Window::eventFilter(QObject *watched, QEvent *event) {
     if ((watched == userAreas || watched == table) &&
         event->type() == QEvent::KeyPress && QApplication::focusWidget() == watched) {
         const auto *key = static_cast<QKeyEvent *>(event);
+        // Tab keeps the established two-pane browse loop; Escape leaves it.
+        if(key->key()==Qt::Key_Escape && key->modifiers()==Qt::NoModifier) {
+            auto *target=formats->isEnabled()?formats:imageInfoButton;
+            if(target->isEnabled()){target->setFocus(Qt::OtherFocusReason);return true;}
+        }
         if (watched == table &&
             (key->modifiers() & ~Qt::KeypadModifier) == Qt::NoModifier &&
             (key->key() == Qt::Key_V || key->key() == Qt::Key_Q || key->key() == Qt::Key_Z ||

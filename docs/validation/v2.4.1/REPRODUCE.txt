@@ -1,0 +1,50 @@
+2.4.1 keyboard and refinement qualification
+
+Use the application revision recorded in each result.json. Build app, gui-check
+and (on macOS) macos-menu-check with CPMWB_VERSION=2.4.1 and the exact clean
+CPMWB_BUILD_COMMIT. Release configuration keeps native menu test assertions on.
+
+The application audit inventory is keyboard-audit.json. Qualification uses
+packaging/scripts/qualify-v241.py against a staged portable runtime and freshly
+compiled helper. Preserve all failed attempts and targeted follow-up logs.
+Rebuild only changed source; reuse unchanged pinned Qt, Python, LibDsk and
+cpmtools dependencies. Do not mutate installed applications or the 2.4.0 outputs.
+
+Targets: macOS ARM64; Windows ARM64/x86-64; Linux ARM64/x86-64. The x86-64
+Windows target runs under Windows ARM emulation; Linux x86-64 uses QEMU/binfmt.
+Run Windows Qt with its native windows plugin and Linux GUI under Xvfb/xcb.
+macOS uses the Cocoa plugin plus the AppKit menu delegate assertions.
+
+The bounded matrix covers menu access, text-entry isolation, browser focus,
+function-key command routes, keyboard popups, map paging/filter/selection,
+tab transfer/cancellation, preview/archive/Q-Z-Y behavior, batch attributes,
+read-only restrictions, private edits, publication and ordinary container Save.
+Package checks cover runtime identity, relocation/isolation and preserved
+fixture bytes. This work does not restart the image-recognition corpus.
+No release tag or publication is authorized by qualification alone.
+
+Final application revision: cb000c2521e82ae91b32bd816671f0d26142ba79.
+Later commits adjust qualification harness timing/dialog handling and records;
+application source and the tested staged app/helper hashes remain unchanged.
+29 GUI functions pass per target; each backend matrix reports 24 tests, with
+22 passing and two explicit optional skips. See qualification.json for mapping
+of every GUI function and backend suite to the successful evidence log.
+
+Qt file/message dialogs are selected for inspectable automated command routing;
+window/menu backends remain native. Do not claim OS-native chooser, physical
+Fn/media-key, all input-method or screen-reader certification from QtTest.
+The historical close fixture is a read-only copy of the existing Xerox capture,
+not a resumed recognition batch. No unverified collection was changed.
+
+Stage with the host packaging Python (ZIP/zlib support), original unrelocated
+renderer build and hash-verified pinned vendor notice archives. A tracked-source
+export alone does not contain those ignored vendor inputs. On macOS the built
+executable is inside cpmimage-review.app/Contents/MacOS/cpmimage-review.
+Use ditto --rsrc --extattr to copy signed Mac bundles: Python copytree does not
+preserve all code-signature extended attributes. Verify deep/strict signatures
+before and after the moved Unicode-path package check. Initial input/harness
+failures remain recorded alongside targeted follow-ups; do not rerun checks
+whose inputs and relevant code are unchanged.
+
+Zoom shortcuts requested December 6 are roadmap-only after 2.4.1. No release tag,
+download publication or website release change has been performed.

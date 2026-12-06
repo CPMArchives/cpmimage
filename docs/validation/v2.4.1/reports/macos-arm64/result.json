@@ -1,0 +1,91 @@
+{
+  "target": "macos-arm64",
+  "revision": "cb000c2521e82ae91b32bd816671f0d26142ba79",
+  "status": "FAIL",
+  "app_sha256": "b10d966fc545a22be7b16b5a66c0301fc7929bb1c77bb5bf362fe18a6ae44651",
+  "helper_sha256": "da0d0ce8731e73655d1a49e07c6ded418224a0612e971ac8688c022071669c3c",
+  "checks": [
+    {
+      "name": "gui",
+      "returncode": -15,
+      "error": null,
+      "seconds": 199.706,
+      "log": "gui.txt",
+      "sha256": "8068c305679412190e7ee6d32747c8e5b3e622e52604ed748b23942d28ef0473",
+      "skips": [
+        "SKIP   : GuiCheck::workspaceCloseUnsavedTabs() External Maslin corpus unavailable"
+      ]
+    },
+    {
+      "name": "native-menu",
+      "returncode": 0,
+      "error": null,
+      "seconds": 0.944,
+      "log": "native-menu.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "skips": []
+    },
+    {
+      "name": "archive_check.py",
+      "returncode": 1,
+      "error": null,
+      "seconds": 0.183,
+      "log": "archive_check.py.txt",
+      "sha256": "cbc89192eafca7955bd85043895b1a9478a21244f32ea21576892884c8633742",
+      "skips": []
+    },
+    {
+      "name": "edit_check.py",
+      "returncode": 0,
+      "error": null,
+      "seconds": 9.056,
+      "log": "edit_check.py.txt",
+      "sha256": "2dcae04b8927fb59bacdc5cd9cf478b7609c91fb53b7838ad812daeeaab7369c",
+      "skips": [
+        "OK (skipped=1)"
+      ]
+    },
+    {
+      "name": "publication_check.py",
+      "returncode": 0,
+      "error": null,
+      "seconds": 0.347,
+      "log": "publication_check.py.txt",
+      "sha256": "a2440f9032e02d661d9690ce9de07a4cf3c03d6ff63ccc1344bbc0af38c15f90",
+      "skips": []
+    },
+    {
+      "name": "container_save_check.py",
+      "returncode": 0,
+      "error": null,
+      "seconds": 11.143,
+      "log": "container_save_check.py.txt",
+      "sha256": "722de2cded283151f57241ccbfe625d8701fcccc2d5982ab8003dd1b36a5991e",
+      "skips": []
+    },
+    {
+      "name": "diagnostics",
+      "returncode": 0,
+      "error": null,
+      "seconds": 0.174,
+      "log": "diagnostics.txt",
+      "sha256": "047f5889577234df6ba7114c6c3a8b29b992473cd0373cb56da2451070e2bb48",
+      "skips": []
+    },
+    {
+      "name": "diagnostic_identity",
+      "returncode": 1,
+      "error": "Expecting value: line 1 column 1 (char 0)"
+    },
+    {
+      "name": "package",
+      "returncode": 0,
+      "error": null,
+      "seconds": 10.503,
+      "log": "package.txt",
+      "sha256": "486beea76bbe2265186d0ba235af646a8cf06976cf51f0915bf35500f4ecd91a",
+      "skips": []
+    }
+  ],
+  "limits": "Windows x86-64 uses ARM emulation; Linux x86-64 uses QEMU/binfmt. Automated input is not physical keyboard or screen-reader certification."
+}

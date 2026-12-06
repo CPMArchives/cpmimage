@@ -1,0 +1,24 @@
+********* Start testing of GuiCheck *********
+Config: Using QtTest library 6.12.0, Qt 6.12.0 (arm64-little_endian-lp64 shared (dynamic) release build; by Apple LLVM 21.0.0 (clang-2100.3.34.2)), macos 27.2.0
+PASS   : GuiCheck::initTestCase()
+PASS   : GuiCheck::directMenuAccessAndTextEntry()
+PASS   : GuiCheck::textEditorsKeepTypingAndStandardCommands()
+PASS   : GuiCheck::fileMenuCommandAccessKeys()
+PASS   : GuiCheck::editSystemTracksAccessSequence()
+PASS   : GuiCheck::workspaceMenuMappingsAndFullScreen()
+PASS   : GuiCheck::browserPaneFocus()
+PASS   : GuiCheck::filePopupReusesActionsAndSelectionRules()
+PASS   : GuiCheck::attributesMixedStatesPreserveUntouchedFlags()
+PASS   : GuiCheck::physicalMapZoomScrollAndFilter()
+PASS   : GuiCheck::physicalMapAxisLabelsDoNotOverlapSelectedTrack()
+PASS   : GuiCheck::physicalDiskInspectorUsesActiveTab()
+PASS   : GuiCheck::physicalComparisonPagesPreserveIndependentObservations()
+PASS   : GuiCheck::physicalComparisonReadsOriginalCaptureEvidence()
+PASS   : GuiCheck::allocationMapWholeDiskZoomAndMultipleExtents()
+PASS   : GuiCheck::tabTransferWhileOpeningRebindsMenus()
+PASS   : GuiCheck::tabDetachLastTabKeepsEditorDraft()
+PASS   : GuiCheck::tabDragBetweenWindowsAndEscape()
+SKIP   : GuiCheck::workspaceCloseUnsavedTabs() External Maslin corpus unavailable
+   Loc: [/Users/nathanael/.codex/worktrees/candidate-verification/cpmimage-review/prototype/tests/gui_check.cpp(2520)]
+Received signal 15 (SIGTERM)
+         openImageMenuShortcut function time: 188048ms, total time: 198652ms

@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/Users/nathanael/.codex/worktrees/candidate-verification/cpmimage-review/packaging/scripts/stage-release-candidate.py", line 57, in <module>
+    shutil.copy2(a.app,executable)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "/tmp/cpmwb-v24-release/dist4/macos-arm64/CPMImageWorkbench.app/Contents/Resources/runtime/lib/python3.13/shutil.py", line 468, in copy2
+    copyfile(src, dst, follow_symlinks=follow_symlinks)
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/cpmwb-v24-release/dist4/macos-arm64/CPMImageWorkbench.app/Contents/Resources/runtime/lib/python3.13/shutil.py", line 260, in copyfile
+    with open(src, 'rb') as fsrc:
+         ~~~~^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/cpmwb-v241-qualification/build-macos-arm64/cpmimage-review'

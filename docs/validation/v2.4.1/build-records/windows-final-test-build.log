@@ -1,0 +1,16 @@
+RUN ['C:\\CPMImageMSVC\\CMake\\bin\\cmake.exe', '--build', 'C:\\cpmwb-v241-qualification\\build-clean-arm64', '--target', 'gui-check']
+[  0%] Built target gui-check_autogen_timestamp_deps
+[  6%] Automatic MOC for target gui-check
+[  6%] Built target gui-check_autogen
+[ 13%] Building CXX object CMakeFiles/gui-check.dir/tests/gui_check.cpp.obj
+gui_check.cpp
+[ 20%] Linking CXX executable gui-check.exe
+[100%] Built target gui-check
+RUN ['C:\\CPMImageMSVC\\CMake\\bin\\cmake.exe', '--build', 'C:\\cpmwb-v241-qualification\\build-clean-x86-64', '--target', 'gui-check']
+[  0%] Built target gui-check_autogen_timestamp_deps
+[  6%] Automatic MOC for target gui-check
+[  6%] Built target gui-check_autogen
+[ 13%] Building CXX object CMakeFiles/gui-check.dir/tests/gui_check.cpp.obj
+gui_check.cpp
+[ 20%] Linking CXX executable gui-check.exe
+[100%] Built target gui-check
