@@ -4378,7 +4378,7 @@ private slots:
         QVERIFY(dialog->findChild<QScrollArea *>("wordStarPageScroll"));
         const auto originalSize=page->pixmap().size();auto *plus=dialog->findChild<QPushButton *>("wordStarPageZoomIn");auto *reset=dialog->findChild<QPushButton *>("wordStarPageZoomReset");
         QVERIFY(plus && reset);plus->click();QCOMPARE(reset->text(),QString("125%"));QVERIFY(page->pixmap().width()>originalSize.width());reset->click();QCOMPARE(page->pixmap().size(),originalSize);
-        auto *pageArea=dialog->findChild<QScrollArea *>("wordStarPageScroll");dialog->activateWindow();pageArea->setFocus();QTRY_COMPARE(QApplication::focusWidget(),pageArea);
+        auto *pageArea=dialog->findChild<QScrollArea *>("wordStarPageScroll");dialog->activateWindow();QVERIFY(QTest::qWaitForWindowActive(dialog));pageArea->setFocus();QTRY_COMPARE(QApplication::focusWidget(),pageArea);
         QTest::keyClick(pageArea,Qt::Key_Plus,Qt::ControlModifier);QCOMPARE(reset->text(),QString("125%"));
         QTest::keyClick(pageArea,Qt::Key_Equal,Qt::ControlModifier);QCOMPARE(page->pixmap().size(),originalSize);
         QVERIFY(dialog->findChildren<QPlainTextEdit *>().isEmpty());

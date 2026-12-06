@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "C:\cpmwb-v241-qualification\zoom-guest-check.py", line 16, in <module>
+    results.append(dict(target=target,revision='757a2d5',returncode=r.returncode));assert r.returncode==0,target
+                                                                                          ^^^^^^^^^^^^^^^
+AssertionError: windows-arm64
