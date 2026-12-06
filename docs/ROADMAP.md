@@ -359,6 +359,8 @@ User-confirmed December 6 (rename “Properties…” to “Attributes…” in 
 - **Apply** runs normal checks and retains the chosen interpretation only on success. **Escape/Cancel** restores the original interpretation and listing. Failed previews or application attempts preserve the previous session and all unsaved edits; resolve pending edits explicitly before changing the active interpretation.
 - Cancel or supersede stale previews during rapid navigation so an earlier result cannot replace the listing for the currently selected definition. Keep directory preview distinct from content integrity, format verification and machine identification.
 
+**Development increment (December 6):** Ordinary catalogue interpretations have directory-only preview, latest-selection handling, conservative RAW extent filtering and checked Apply/Cancel, with [focused Mac evidence](validation/v2.5-live-format/README.md). Generated reading layouts retain their existing review flow. Original-container mapping/side constraints, persistent physical inspection without a filesystem and the remaining cross-platform acceptance cases are still open.
+
 **Preview acceptance:** Exercise recorded single-/double-sided layouts, uncertain RAW geometry, multiple physically plausible definitions with different directory results, and images with no readable filesystem. Verify immediate keyboard navigation, exclusion explanations, latest-selection results, Apply/Cancel/failure restoration, pending edits and original-byte preservation on all five targets.
 
 #### Built-in command console

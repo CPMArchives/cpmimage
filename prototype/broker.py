@@ -1924,6 +1924,45 @@ def main():
                     row, payload = td0_inspection['records'][index]
                     result = dict(sector=row, bytes=payload.hex(), read_only=True)
                 reply = dict(v=1, id=rid, ok=True, result=result)
+            elif op in ('interpretation_choices', 'directory_preview'):
+                from format_preview import source_info, compatibility, directory_preview
+                working = 'session' in request
+                if working and (not session or request['session'] != session['token']):
+                    raise backend.Failure('stale_session', 'Open the image again.')
+                source = session['image'] if working else Path(request['image']).absolute()
+                info, preview_container = source_info(source, 'raw' if working else request.get('container'), backend.Failure)
+                if op == 'interpretation_choices':
+                    if all((name, catalogue.digest(text)) in descriptions for name, text in definitions.items()):
+                        rows = []
+                        for name, text in sorted(definitions.items()):
+                            manufacturer, model, family = metadata.get(name, ('', '', ''))
+                            digest = catalogue.digest(text)
+                            rows.append(dict(id=name, manufacturer=manufacturer, model=model, family=family,
+                                definition_sha256=digest, geometry=descriptions[name, digest]))
+                    else:
+                        rows = validate_catalogue(definitions)
+                    for row in rows:
+                        row['compatibility'] = compatibility(info.st_size, preview_container, row['geometry'])
+                        record = definition_records.get((row['id'], row['definition_sha256']), {})
+                        if record.get('display_name'): row['display_name'] = record['display_name']
+                    result = dict(formats=rows, container=preview_container, directory_only=True,
+                        scope='Current private filesystem view' if working else 'Original image; no changes are applied')
+                else:
+                    fmt = request.get('format')
+                    if not isinstance(fmt, str) or fmt not in definitions:
+                        raise backend.Failure('unknown_format', 'Select a catalogued disk definition.')
+                    definition = definitions[fmt]
+                    if request.get('definition_sha256', catalogue.digest(definition)) != catalogue.digest(definition):
+                        raise backend.Failure('definition_changed', 'The definition changed; select it again.')
+                    with tempfile.TemporaryDirectory(prefix='cpmimage-directory-preview-') as temporary:
+                        directory = Path(temporary)
+                        geometry = describe(fmt, definition, directory)
+                        (directory / 'diskdefs').write_text(definition, encoding='utf-8')
+                        if not working and definition_layouts.get((fmt, catalogue.digest(definition))):
+                            raise backend.Failure('mapping_profile_required', 'This definition requires an explicit physical interpretation; Apply performs its mapping checks.')
+                        result = directory_preview(source, preview_container, fmt, geometry, directory, adapter(), backend.Failure)
+                        result['scope'] = 'Current private filesystem view' if working else 'Original image'
+                reply = dict(v=1, id=rid, ok=True, result=result)
             elif op == 'inspect':
                 reading_hypotheses.clear()
                 catalogue_only=request.get('catalogue_only',False)

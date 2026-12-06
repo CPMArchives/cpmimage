@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "workspace.h"
 #include "zoom_shortcuts.h"
+#include "directory_preview.h"
 #include "physical_disk_inspector.h"
 #include "file_attributes.h"
 #include "disk_format_editor.h"
@@ -62,6 +63,53 @@ static QFileDialog *fileDialog() {
 class GuiCheck : public QObject {
     Q_OBJECT
 private slots:
+    void liveFormatPreviewKeepsSessionUntilApply() {
+        const auto root=qEnvironmentVariable("CPMIMAGE_ROOT");QTemporaryDir temp;QVERIFY(temp.isValid());
+        const auto path=temp.filePath("directory.raw");QVERIFY(QFile::copy(root+"/fixtures/ibm3740-independent.raw",path));
+        Window window(root,qEnvironmentVariable("CPMIMAGE_PYTHON","python3"),qEnvironmentVariable("CPMIMAGE_HELPER"),30000,2000,{},temp.filePath("settings.ini"),temp.filePath("definitions"));window.show();
+        QSignalSpy done(&window,&Window::completed);window.loadCatalogue();QVERIFY(done.wait(15000));QVERIFY(done.takeFirst()[0].toBool());window.openImage(path,"ibm-3740","raw");QVERIFY(done.wait(15000));QVERIFY(done.takeFirst()[0].toBool());
+        auto *chooser=window.findChild<QPushButton *>("chooseFormat");QVERIFY(chooser->isEnabled());
+        for(bool apply:{false,true}) {
+            QTimer poll;int stage=0;bool checked=false;QElapsedTimer elapsed;elapsed.start();
+            connect(&poll,&QTimer::timeout,&window,[&]{
+                auto *dialog=qobject_cast<QDialog *>(QApplication::activeModalWidget());if(!dialog || dialog->objectName()!="formatPicker")return;
+                if(elapsed.elapsed()>15000){poll.stop();dialog->reject();return;}
+                auto *preview=dialog->findChild<QWidget *>("formatDirectoryPreview");auto *list=dialog->findChild<QListWidget *>("formatPickerList");
+                if(!preview || !list)return;
+                auto *files=preview->findChild<QTableWidget *>("formatPreviewFiles");
+                if(stage==0 && files->rowCount()==3) {
+                    QCOMPARE(chooser->text(),QString("ibm-3740"));
+                    for(int n=0;n<list->count();++n)if(list->item(n)->data(Qt::UserRole).toJsonObject()["id"]=="ibm-3740-alias") {list->setCurrentRow(n);stage=1;return;}
+                    poll.stop();dialog->reject();return;
+                }
+                if(stage==1 && preview->property("previewFormat").toString()=="ibm-3740-alias") {
+                    auto *buttons=dialog->findChild<QDialogButtonBox *>();if(!buttons->button(QDialogButtonBox::Open)->isEnabled())return;
+                    QCOMPARE(window.entryCount(),1);QCOMPARE(chooser->text(),QString("ibm-3740"));
+                    checked=true;poll.stop();if(apply)buttons->button(QDialogButtonBox::Open)->click();else dialog->reject();
+                }
+            });
+            poll.start(10);chooser->click();QVERIFY(checked);
+            if(apply){QVERIFY(done.wait(15000));QVERIFY(done.takeFirst()[0].toBool());QCOMPARE(chooser->text(),QString("ibm-3740-alias"));}
+            else {QCOMPARE(chooser->text(),QString("ibm-3740"));done.clear();}
+        }
+        QFile original(root+"/fixtures/ibm3740-independent.raw"),actual(path);QVERIFY(original.open(QIODevice::ReadOnly));QVERIFY(actual.open(QIODevice::ReadOnly));QCOMPARE(actual.readAll(),original.readAll());
+    }
+
+    void directoryPreviewSupersedesStaleRepliesAndSurvivesClosure() {
+        QList<QJsonObject> requests;QList<DirectoryPreview::Reply> replies;
+        auto *pane=new DirectoryPreview([&](QJsonObject request,DirectoryPreview::Reply reply){requests<<request;replies<<std::move(reply);},{{"session","private"}},nullptr);
+        pane->show();pane->selected({{"id","first"}});QTRY_COMPARE(requests.size(),1);
+        pane->selected({{"id","second"}});pane->selected({{"id","latest"}});
+        replies.takeFirst()({{"entries",QJsonArray{QJsonObject{{"name","00STALE.TXT"},{"size",128}}}}},{});
+        QTRY_COMPARE(requests.size(),2);QCOMPARE(requests.last()["format"].toString(),QString("latest"));
+        auto *table=pane->findChild<QTableWidget *>("formatPreviewFiles");QCOMPARE(table->rowCount(),0);
+        replies.takeFirst()({{"entries",QJsonArray{QJsonObject{{"name","07LATEST.TXT"},{"size",256},{"attr",0}}}},{"scope","Private fixture"}},{});
+        QTRY_VERIFY(!pane->pending());QCOMPARE(table->rowCount(),1);QCOMPARE(table->item(0,0)->text(),QString("7"));
+        QCOMPARE(table->item(0,1)->text(),QString("LATEST.TXT"));
+        pane->selected({{"id","closing"}});QTRY_COMPARE(requests.size(),3);delete pane;
+        replies.takeFirst()({},"Cancelled after the dialog closed");
+    }
+
     void zoomShortcutsFollowFocusAndPreserveEditors() {
         QWidget window;auto *layout=new QVBoxLayout(&window);
         auto *upper=new QPlainTextEdit;upper->setReadOnly(true);
@@ -2370,7 +2418,7 @@ private slots:
         connect(&initialize, &QTimer::timeout, &workspace, [] {
             auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget());
             if (!dialog) return;
-            if (dialog->windowTitle() == "Choose disk format") {
+            if (dialog->objectName() == "formatPicker") {
                 dialog->findChild<QLineEdit *>()->setText("ibm-3740");
                 dialog->accept();
             } else if (dialog->windowTitle() == "Filesystem initialization") {
@@ -2941,14 +2989,14 @@ private slots:
         QTimer poll; int stage=0; bool weak=false,invalidDisabled=false,selected=false;
         connect(&poll,&QTimer::timeout,&window,[&] {
             auto *dialog=qobject_cast<QDialog *>(QApplication::activeModalWidget()); if(!dialog)return;
-            if(stage==0 && dialog->windowTitle()=="Choose disk format") {
+            if(stage==0 && dialog->objectName()=="formatPicker") {
                 auto *list=dialog->findChild<QListWidget *>("formatPickerList");
                 auto *findings=dialog->findChild<QPlainTextEdit *>("formatPickerDiagnostics");
                 weak=list && list->count()==1 && list->item(0)->text().contains("Weak match") && findings->toPlainText().contains("does not identify");
                 stage=1; dialog->accept();
-            } else if(stage==1 && dialog->windowTitle()=="Choose disk format") {
+            } else if(stage==1 && dialog->objectName()=="formatPicker") {
                 stage=6; dialog->reject();
-            } else if(stage==2 && dialog->windowTitle()=="Choose disk format") {
+            } else if(stage==2 && dialog->objectName()=="formatPicker") {
                 stage=3; auto *button=dialog->findChild<QPushButton *>("formatPickerRawLayouts"); QTimer::singleShot(0,button,&QPushButton::click);
             } else if(stage==3 && dialog->objectName()=="rawLayoutHypothesis") {
                 auto *buttons=dialog->findChild<QDialogButtonBox *>();
@@ -2957,7 +3005,7 @@ private slots:
                 dialog->findChild<QSpinBox *>("rawSectors")->setValue(8);
                 dialog->findChild<QSpinBox *>("rawSectorBytes")->setValue(128);
                 stage=4; buttons->button(QDialogButtonBox::Ok)->click();
-            } else if(stage==4 && dialog->windowTitle()=="Choose disk format") {
+            } else if(stage==4 && dialog->objectName()=="formatPicker") {
                 auto *list=dialog->findChild<QListWidget *>("formatPickerList");
                 auto *findings=dialog->findChild<QPlainTextEdit *>("formatPickerDiagnostics");
                 selected=list && list->count()==1 && findings->toPlainText().contains("RAW hypothesis") && findings->toPlainText().contains("side_major");
@@ -2998,7 +3046,7 @@ private slots:
         image.close();
 
         Window window(root, qEnvironmentVariable("CPMIMAGE_PYTHON", "python3"),
-                      qEnvironmentVariable("CPMIMAGE_HELPER"), 30000, 2000, {}, temp.filePath("settings.ini"));
+                      qEnvironmentVariable("CPMIMAGE_HELPER"), 30000, 2000, {}, temp.filePath("settings.ini"), temp.filePath("definitions"));
         window.show();
         QSignalSpy done(&window, &Window::completed);
         window.loadCatalogue(catalogue.fileName());
@@ -3009,26 +3057,28 @@ private slots:
         bool checked = false;
         connect(&poll, &QTimer::timeout, &window, [&] {
             auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget());
-            if (!dialog || dialog->windowTitle() != "Choose disk format") return;
+            if (!dialog || dialog->objectName() != "formatPicker") return;
             poll.stop();
             const auto close = qScopeGuard([dialog] { dialog->reject(); });
             auto *list = dialog->findChild<QListWidget *>("formatPickerList");
             auto *findings = dialog->findChild<QPlainTextEdit *>("formatPickerDiagnostics");
             auto *group = dialog->findChild<QComboBox *>();
             QVERIFY(list && findings && group);
-            QCOMPARE(list->count(), 3);
+            group->setCurrentIndex(1);
+            QCOMPARE(list->count(), 4);
+            const auto alpha=list->findItems("alpha",Qt::MatchExactly);QCOMPARE(alpha.size(),1);list->setCurrentItem(alpha.first());
             QVERIFY(findings->isReadOnly());
             QVERIFY(findings->toPlainText().contains("Candidate 1 of 3"));
             QVERIFY(findings->toPlainText().contains("equal evidence are ordered by format ID"));
             QVERIFY(findings->toPlainText().contains("128 bytes short"));
             QVERIFY(findings->toPlainText().contains("CP/M directory readable"));
-            list->setCurrentRow(2);
+            list->setCurrentItem(list->findItems("larger",Qt::MatchExactly).first());
             QVERIFY(findings->toPlainText().contains("Ranks below beta because fewer missing bytes rank higher"));
             group->setCurrentIndex(1);
             const auto rejected = list->findItems("too-small", Qt::MatchExactly);
             QCOMPARE(rejected.size(), 1);
             list->setCurrentItem(rejected.first());
-            QVERIFY(findings->toPlainText().contains("Excluded from plausible candidates"));
+            QVERIFY(findings->toPlainText().contains("Not an automatic recognition candidate"));
             QVERIFY(findings->toPlainText().contains("RAW image size disagrees"));
             checked = true;
         });
@@ -3043,7 +3093,7 @@ private slots:
         const auto path=qEnvironmentVariable("CPMWB_MORROW_RAW");if(path.isEmpty())QSKIP("Morrow historical capture not configured");QTemporaryDir temp;
         Window window(qEnvironmentVariable("CPMIMAGE_ROOT"),qEnvironmentVariable("CPMIMAGE_PYTHON","python3"),qEnvironmentVariable("CPMIMAGE_HELPER"),30000,2000,{},temp.filePath("settings.ini"));window.show();QSignalSpy done(&window,&Window::completed);QTimer poll;bool reviewed=false;
         connect(&poll,&QTimer::timeout,&window,[&]{
-            auto *dialog=qobject_cast<QDialog *>(QApplication::activeModalWidget());if(!dialog || dialog->windowTitle()!="Choose disk format")return;
+            auto *dialog=qobject_cast<QDialog *>(QApplication::activeModalWidget());if(!dialog || dialog->objectName()!="formatPicker")return;
             auto *list=dialog->findChild<QListWidget *>("formatPickerList");if(!list)return;bool warning=false;for(auto *label:dialog->findChildren<QLabel *>())if(label->text().contains("first row is not an identification"))warning=true;
             if(!warning){poll.stop();dialog->reject();return;}
             for(int i=0;i<list->count();++i)if(list->item(i)->data(Qt::UserRole).toJsonObject()["id"]=="mordsdd") {list->setCurrentRow(i);reviewed=true;poll.stop();dialog->accept();return;}
@@ -3055,7 +3105,7 @@ private slots:
         const auto path=qEnvironmentVariable("CPMWB_TD143");if(path.isEmpty())QSKIP("TD143 historical capture not configured");QTemporaryDir temp;
         Window window(qEnvironmentVariable("CPMIMAGE_ROOT"),qEnvironmentVariable("CPMIMAGE_PYTHON","python3"),qEnvironmentVariable("CPMIMAGE_HELPER"),30000,2000,{},temp.filePath("settings.ini"));window.show();QSignalSpy done(&window,&Window::completed);QTimer poll;bool reviewed=false;
         connect(&poll,&QTimer::timeout,&window,[&]{
-            auto *dialog=qobject_cast<QDialog *>(QApplication::activeModalWidget());if(!dialog || dialog->windowTitle()!="Choose disk format")return;
+            auto *dialog=qobject_cast<QDialog *>(QApplication::activeModalWidget());if(!dialog || dialog->objectName()!="formatPicker")return;
             auto *list=dialog->findChild<QListWidget *>("formatPickerList");if(!list)return;            for(int i=0;i<list->count();++i)if(list->item(i)->data(Qt::UserRole).toJsonObject()["id"]=="td143ssdd8") {list->setCurrentRow(i);reviewed=true;poll.stop();dialog->accept();return;}
         });poll.start(20);window.inspectImage(path);QVERIFY(done.wait(30000));poll.stop();QVERIFY(reviewed);QVERIFY2(done.takeFirst().first().toBool(),qPrintable(window.lastError()));QCOMPARE(window.entryCount(),98);
         auto *files=window.findChild<QTableWidget *>("fileList");QVERIFY(files);int dump=-1;for(int row=0;row<files->rowCount();++row)if(files->item(row,0)->text()=="OSMASTER.SYS")dump=row;QVERIFY(dump>=0);window.selectEntry(dump);window.exportFile(temp.filePath("OSMASTER.SYS"));QVERIFY(done.wait(15000));QVERIFY(done.takeFirst().first().toBool());QFile result(temp.filePath("OSMASTER.SYS"));QVERIFY(result.open(QIODevice::ReadOnly));QCOMPARE(QCryptographicHash::hash(result.readAll(),QCryptographicHash::Sha256).toHex(),QByteArray("f601368a323fd46fab40e01ebd4149eea63c72195a914c8de635352010f8f4e4"));
@@ -3074,7 +3124,7 @@ private slots:
         QTemporaryDir temp;const auto path=qEnvironmentVariable("CPMWB_CANDIDATE_DIR")+"/"+definition+"/"+name+"/"+name+"."+type;
         Window window(qEnvironmentVariable("CPMIMAGE_ROOT"),qEnvironmentVariable("CPMIMAGE_PYTHON","python3"),qEnvironmentVariable("CPMIMAGE_HELPER"),30000,2000,{},temp.filePath("settings.ini"),temp.filePath("formats"));window.show();QSignalSpy done(&window,&Window::completed);QTimer poll;bool chose=false,ranked=false;
         connect(&poll,&QTimer::timeout,&window,[&]{
-            auto *dialog=qobject_cast<QDialog *>(QApplication::activeModalWidget());if(!dialog || dialog->windowTitle()!="Choose disk format")return;
+            auto *dialog=qobject_cast<QDialog *>(QApplication::activeModalWidget());if(!dialog || dialog->objectName()!="formatPicker")return;
             auto *list=dialog->findChild<QListWidget *>("formatPickerList");if(!list)return;
             ranked=list->count() && list->item(0)->data(Qt::UserRole).toJsonObject()["id"].toString()==definition;
             for(int i=0;i<list->count();++i)if(list->item(i)->data(Qt::UserRole).toJsonObject()["id"].toString()==definition){list->setCurrentRow(i);chose=true;poll.stop();dialog->accept();return;}
@@ -3089,7 +3139,7 @@ private slots:
         const auto path=qEnvironmentVariable("CPMWB_NEC_APC");if(path.isEmpty())QSKIP("NEC APC historical capture not configured");QTemporaryDir temp;
         Window window(qEnvironmentVariable("CPMIMAGE_ROOT"),qEnvironmentVariable("CPMIMAGE_PYTHON","python3"),qEnvironmentVariable("CPMIMAGE_HELPER"),30000,2000,{},temp.filePath("settings.ini"));window.show();QSignalSpy done(&window,&Window::completed);QTimer poll;bool reviewed=false;
         connect(&poll,&QTimer::timeout,&window,[&]{
-            auto *dialog=qobject_cast<QDialog *>(QApplication::activeModalWidget());if(!dialog || dialog->windowTitle()!="Choose disk format")return;
+            auto *dialog=qobject_cast<QDialog *>(QApplication::activeModalWidget());if(!dialog || dialog->objectName()!="formatPicker")return;
             auto *list=dialog->findChild<QListWidget *>("formatPickerList");if(!list)return;            for(int i=0;i<list->count();++i)if(list->item(i)->data(Qt::UserRole).toJsonObject()["id"]=="nec-apc-turbodos") {list->setCurrentRow(i);reviewed=true;poll.stop();dialog->accept();return;}
         });poll.start(20);window.inspectImage(path);QVERIFY(done.wait(30000));poll.stop();QVERIFY(reviewed);QVERIFY2(done.takeFirst().first().toBool(),qPrintable(window.lastError()));QCOMPARE(window.entryCount(),116);if(!path.endsWith(".raw"))QVERIFY(!window.findChild<QPushButton *>("toolbarSave")->isEnabled());
         auto *files=window.findChild<QTableWidget *>("fileList");QVERIFY(files);int dump=-1;for(int row=0;row<files->rowCount();++row)if(files->item(row,0)->text()=="OSMASTER.SYS")dump=row;QVERIFY(dump>=0);window.selectEntry(dump);window.exportFile(temp.filePath("OSMASTER.SYS"));QVERIFY(done.wait(15000));QVERIFY(done.takeFirst().first().toBool());QFile result(temp.filePath("OSMASTER.SYS"));QVERIFY(result.open(QIODevice::ReadOnly));QCOMPARE(QCryptographicHash::hash(result.readAll(),QCryptographicHash::Sha256).toHex(),QByteArray("7740dfe6aab113e2ad1679b793475e2ae0cfceeaf510423b2c9bf46d95d6ae2c"));
@@ -3099,7 +3149,7 @@ private slots:
         const auto path=qEnvironmentVariable("CPMWB_MD2_TD0");if(path.isEmpty())QSKIP("Morrow historical capture not configured");QTemporaryDir temp;
         Window window(qEnvironmentVariable("CPMIMAGE_ROOT"),qEnvironmentVariable("CPMIMAGE_PYTHON","python3"),qEnvironmentVariable("CPMIMAGE_HELPER"),30000,2000,{},temp.filePath("settings.ini"));window.show();QSignalSpy done(&window,&Window::completed);QTimer poll;bool reviewed=false;
         connect(&poll,&QTimer::timeout,&window,[&]{
-            auto *dialog=qobject_cast<QDialog *>(QApplication::activeModalWidget());if(!dialog || dialog->windowTitle()!="Choose disk format")return;
+            auto *dialog=qobject_cast<QDialog *>(QApplication::activeModalWidget());if(!dialog || dialog->objectName()!="formatPicker")return;
             auto *list=dialog->findChild<QListWidget *>("formatPickerList");if(!list)return;bool warning=false;for(auto *label:dialog->findChildren<QLabel *>())if(label->text().contains("without its final marker"))warning=true;
             if(!warning){poll.stop();dialog->reject();return;}
             for(int i=0;i<list->count();++i)if(list->item(i)->data(Qt::UserRole).toJsonObject()["id"]=="morsddd") {list->setCurrentRow(i);reviewed=true;poll.stop();dialog->accept();return;}
@@ -3111,7 +3161,7 @@ private slots:
         const auto path=qEnvironmentVariable("CPMWB_PCW9512");if(path.isEmpty())QSKIP("Morrow historical capture not configured");QTemporaryDir temp;
         Window window(qEnvironmentVariable("CPMIMAGE_ROOT"),qEnvironmentVariable("CPMIMAGE_PYTHON","python3"),qEnvironmentVariable("CPMIMAGE_HELPER"),30000,2000,{},temp.filePath("settings.ini"));window.show();QSignalSpy done(&window,&Window::completed);QTimer poll;bool reviewed=false;
         connect(&poll,&QTimer::timeout,&window,[&]{
-            auto *dialog=qobject_cast<QDialog *>(QApplication::activeModalWidget());if(!dialog || dialog->windowTitle()!="Choose disk format")return;
+            auto *dialog=qobject_cast<QDialog *>(QApplication::activeModalWidget());if(!dialog || dialog->objectName()!="formatPicker")return;
             auto *list=dialog->findChild<QListWidget *>("formatPickerList");if(!list)return;            for(int i=0;i<list->count();++i)if(list->item(i)->data(Qt::UserRole).toJsonObject()["id"]=="pcw") {list->setCurrentRow(i);reviewed=true;poll.stop();dialog->accept();return;}
         });poll.start(20);window.inspectImage(path);QVERIFY(done.wait(30000));poll.stop();QVERIFY(reviewed);QVERIFY2(done.takeFirst().first().toBool(),qPrintable(window.lastError()));QCOMPARE(window.entryCount(),25);QVERIFY(!window.findChild<QPushButton *>("toolbarSave")->isEnabled());
         auto *files=window.findChild<QTableWidget *>("fileList");QVERIFY(files);int dump=-1;for(int row=0;row<files->rowCount();++row)if(files->item(row,0)->text()=="PIP.COM")dump=row;QVERIFY(dump>=0);window.selectEntry(dump);window.exportFile(temp.filePath("PIP.COM"));QVERIFY(done.wait(15000));QVERIFY(done.takeFirst().first().toBool());QFile result(temp.filePath("PIP.COM"));QVERIFY(result.open(QIODevice::ReadOnly));QCOMPARE(QCryptographicHash::hash(result.readAll(),QCryptographicHash::Sha256).toHex(),QByteArray("acce36279b73ffd71b4b056ca3dbcdea39f2748d0f0b1445733b8e44298f767b"));
@@ -3121,7 +3171,7 @@ private slots:
         const auto path=qEnvironmentVariable("CPMWB_RM_RECOVERY");if(path.isEmpty())QSKIP("RM historical capture not configured");QTemporaryDir temp;
         Window window(qEnvironmentVariable("CPMIMAGE_ROOT"),qEnvironmentVariable("CPMIMAGE_PYTHON","python3"),qEnvironmentVariable("CPMIMAGE_HELPER"),30000,2000,{},temp.filePath("settings.ini"));window.show();QSignalSpy done(&window,&Window::completed);QTimer poll;bool reviewed=false;
         connect(&poll,&QTimer::timeout,&window,[&]{
-            auto *dialog=qobject_cast<QDialog *>(QApplication::activeModalWidget());if(!dialog || dialog->windowTitle()!="Choose disk format")return;
+            auto *dialog=qobject_cast<QDialog *>(QApplication::activeModalWidget());if(!dialog || dialog->objectName()!="formatPicker")return;
             auto *list=dialog->findChild<QListWidget *>("formatPickerList");if(!list)return;            for(int i=0;i<list->count();++i)if(list->item(i)->data(Qt::UserRole).toJsonObject()["id"]=="rm-sd") {list->setCurrentRow(i);reviewed=true;poll.stop();dialog->accept();return;}
         });poll.start(20);window.inspectImage(path);QVERIFY(done.wait(30000));poll.stop();QVERIFY(reviewed);QVERIFY2(done.takeFirst().first().toBool(),qPrintable(window.lastError()));QCOMPARE(window.entryCount(),21);window.findChild<QListWidget *>("userAreas")->setCurrentRow(0);QCOMPARE(window.entryCount(),24);window.findChild<QListWidget *>("userAreas")->setCurrentRow(1);QVERIFY(!window.findChild<QPushButton *>("toolbarSave")->isEnabled());
         auto *files=window.findChild<QTableWidget *>("fileList");QVERIFY(files);int dump=-1;for(int row=0;row<files->rowCount();++row)if(files->item(row,0)->text()=="PIP.COM")dump=row;QVERIFY(dump>=0);window.selectEntry(dump);window.exportFile(temp.filePath("PIP.COM"));QVERIFY(done.wait(15000));QVERIFY(done.takeFirst().first().toBool());QFile result(temp.filePath("PIP.COM"));QVERIFY(result.open(QIODevice::ReadOnly));QCOMPARE(QCryptographicHash::hash(result.readAll(),QCryptographicHash::Sha256).toHex(),QByteArray("bd4b427bb45bab737efa40a1fc9132db5a8931eb5522ec1574e085820c2f3db6"));
@@ -3144,7 +3194,7 @@ private slots:
         const auto path=qEnvironmentVariable("CPMWB_LCPM30A_TD0");if(path.isEmpty())QSKIP("Lobo CP/M 3 capture not configured");
         QTemporaryDir temp;Window window(qEnvironmentVariable("CPMIMAGE_ROOT"),qEnvironmentVariable("CPMIMAGE_PYTHON","python3"),qEnvironmentVariable("CPMIMAGE_HELPER"),30000,2000,{},temp.filePath("settings.ini"));window.show();QSignalSpy done(&window,&Window::completed);bool chose=false;QTimer poll;
         connect(&poll,&QTimer::timeout,&window,[&]{
-            auto *dialog=qobject_cast<QDialog *>(QApplication::activeModalWidget());if(!dialog || dialog->windowTitle()!="Choose disk format")return;
+            auto *dialog=qobject_cast<QDialog *>(QApplication::activeModalWidget());if(!dialog || dialog->objectName()!="formatPicker")return;
             chose=true;poll.stop();dialog->reject();
         });poll.start(20);window.inspectImage(path);QVERIFY(done.wait(35000));poll.stop();QVERIFY2(chose,qPrintable(window.lastError()));QVERIFY(!window.lastError().contains("cancellation"));QCOMPARE(window.entryCount(),0);
     }
@@ -3157,7 +3207,7 @@ private slots:
         QFETCH(QString,container);QTemporaryDir temp;const auto original=qEnvironmentVariable("CPMWB_LCPM_TD0");const auto path=QFileInfo(original).path()+"/lcpm22."+container;
         Window window(qEnvironmentVariable("CPMIMAGE_ROOT"),qEnvironmentVariable("CPMIMAGE_PYTHON","python3"),qEnvironmentVariable("CPMIMAGE_HELPER"),60000,2000,{},temp.filePath("settings.ini"));window.show();QSignalSpy done(&window,&Window::completed);bool checked=false;QTimer poll;
         connect(&poll,&QTimer::timeout,&window,[&]{
-            auto *dialog=qobject_cast<QDialog *>(QApplication::activeModalWidget());if(!dialog || dialog->windowTitle()!="Choose disk format")return;
+            auto *dialog=qobject_cast<QDialog *>(QApplication::activeModalWidget());if(!dialog || dialog->objectName()!="formatPicker")return;
             poll.stop();const auto close=qScopeGuard([dialog]{dialog->reject();});auto *group=dialog->findChild<QComboBox *>();auto *list=dialog->findChild<QListWidget *>("formatPickerList");QVERIFY(group && list);group->setCurrentIndex(0);
             if(container=="raw") {QVERIFY(list->count()>0);for(int row=0;row<list->count();++row)QVERIFY(list->item(row)->text().contains("Weak match"));}
             else QCOMPARE(list->count(),0);
@@ -3175,7 +3225,7 @@ private slots:
         QFile source(path);QVERIFY(source.open(QIODevice::ReadOnly));const auto original=source.readAll();source.close();
         Window window(qEnvironmentVariable("CPMIMAGE_ROOT"),qEnvironmentVariable("CPMIMAGE_PYTHON","python3"),qEnvironmentVariable("CPMIMAGE_HELPER"),60000,2000,{},temp.filePath("settings.ini"));window.show();QSignalSpy done(&window,&Window::completed);
         QTimer picker;connect(&picker,&QTimer::timeout,&window,[&]{
-            auto *dialog=qobject_cast<QDialog *>(QApplication::activeModalWidget());if(!dialog || dialog->windowTitle()!="Choose disk format")return;
+            auto *dialog=qobject_cast<QDialog *>(QApplication::activeModalWidget());if(!dialog || dialog->objectName()!="formatPicker")return;
             auto *list=dialog->findChild<QListWidget *>("formatPickerList");if(!list)return;
             for(int row=0;row<list->count();++row)if(list->item(row)->data(Qt::UserRole).toJsonObject()["id"]=="kpiv") {list->setCurrentRow(row);picker.stop();dialog->accept();return;}
         });picker.start(20);window.inspectImage(path);QVERIFY(done.wait(60000));picker.stop();QVERIFY2(done.takeFirst().first().toBool(),qPrintable(window.lastError()));
@@ -3210,7 +3260,7 @@ private slots:
         Window window(root,qEnvironmentVariable("CPMIMAGE_PYTHON","python3"),qEnvironmentVariable("CPMIMAGE_HELPER"),60000,2000,{},temp.filePath("settings.ini"));window.show();
         QSignalSpy done(&window,&Window::completed);QTimer picker;bool chose=false;
         connect(&picker,&QTimer::timeout,&window,[&]{
-            auto *dialog=qobject_cast<QDialog *>(QApplication::activeModalWidget());if(!dialog || dialog->windowTitle()!="Choose disk format")return;
+            auto *dialog=qobject_cast<QDialog *>(QApplication::activeModalWidget());if(!dialog || dialog->objectName()!="formatPicker")return;
             auto *list=dialog->findChild<QListWidget *>("formatPickerList");if(!list)return;
             for(int index=0;index<list->count();++index)
                 if(list->item(index)->data(Qt::UserRole).toJsonObject()["id"].toString()==format) {
@@ -3240,7 +3290,7 @@ private slots:
         window.loadCatalogue(defs.fileName());QVERIFY(done.wait(30000));QVERIFY(done.takeFirst().first().toBool());
         bool checked=false;QTimer poll;
         connect(&poll,&QTimer::timeout,&window,[&]{
-            auto *dialog=qobject_cast<QDialog *>(QApplication::activeModalWidget());if(!dialog || dialog->windowTitle()!="Choose disk format")return;
+            auto *dialog=qobject_cast<QDialog *>(QApplication::activeModalWidget());if(!dialog || dialog->objectName()!="formatPicker")return;
             poll.stop();const auto close=qScopeGuard([dialog]{dialog->accept();});
             auto *list=dialog->findChild<QListWidget *>("formatPickerList");auto *review=dialog->findChild<QPushButton *>("formatPickerEditor");auto *buttons=dialog->findChild<QDialogButtonBox *>();
             QVERIFY(list && list->count()>0 && review && buttons);QCOMPARE(review->text(),QString("Review Candidate…"));QVERIFY(review->isEnabled());QVERIFY(buttons->button(QDialogButtonBox::Open)->isEnabled());QCOMPARE(buttons->button(QDialogButtonBox::Open)->text(),QString("Open read-only"));checked=true;
@@ -3266,7 +3316,7 @@ private slots:
         QFile original(path);QVERIFY(original.open(QIODevice::ReadOnly));const auto before=original.readAll();original.close();QTemporaryDir temp;
         Window window(qEnvironmentVariable("CPMIMAGE_ROOT"),qEnvironmentVariable("CPMIMAGE_PYTHON","python3"),qEnvironmentVariable("CPMIMAGE_HELPER"),60000,2000,{},temp.filePath("settings.ini"),temp.filePath("formats"));
         window.show();QSignalSpy done(&window,&Window::completed);QTimer poll;bool chose=false;
-        connect(&poll,&QTimer::timeout,&window,[&]{auto *dialog=qobject_cast<QDialog *>(QApplication::activeModalWidget());if(!dialog || dialog->windowTitle()!="Choose disk format")return;auto *list=dialog->findChild<QListWidget *>("formatPickerList");if(!list)return;
+        connect(&poll,&QTimer::timeout,&window,[&]{auto *dialog=qobject_cast<QDialog *>(QApplication::activeModalWidget());if(!dialog || dialog->objectName()!="formatPicker")return;auto *list=dialog->findChild<QListWidget *>("formatPickerList");if(!list)return;
             for(int i=0;i<list->count();++i)if(list->item(i)->data(Qt::UserRole).toJsonObject()["id"]==proof["format"]){list->setCurrentRow(i);chose=true;poll.stop();dialog->accept();return;}
         });poll.start(20);window.inspectImage(path);QVERIFY(done.wait(60000));poll.stop();QVERIFY(chose);QVERIFY2(done.takeFirst().first().toBool(),qPrintable(window.lastError()));
         bool readOnly=false;for(const auto &value:proof["sources"].toArray())if(value.toObject()["container"]==type)readOnly=value.toObject()["read_only_view"].isObject();
@@ -3320,7 +3370,7 @@ private slots:
         bool checked = false;
         connect(&poll, &QTimer::timeout, &window, [&] {
             auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget());
-            if (!dialog || dialog->windowTitle() != "Choose disk format") return;
+            if (!dialog || dialog->objectName() != "formatPicker") return;
             poll.stop();
             const auto close = qScopeGuard([dialog] { dialog->reject(); });
             auto *list = dialog->findChild<QListWidget *>("formatPickerList");
@@ -3362,7 +3412,7 @@ private slots:
         bool chose = false;
         connect(&picker, &QTimer::timeout, window.get(), [&] {
             auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget());
-            if (!dialog || dialog->windowTitle() != "Choose disk format") return;
+            if (!dialog || dialog->objectName() != "formatPicker") return;
             auto *group = dialog->findChild<QComboBox *>();
             auto *search = dialog->findChild<QLineEdit *>();
             auto *list = dialog->findChild<QListWidget *>();
@@ -3405,6 +3455,7 @@ private slots:
         pendingFile.write(QByteArray(128, 'U')); pendingFile.close();
         QTimer approveImport;
         connect(&approveImport, &QTimer::timeout, window.get(), [&] {
+            if(auto *confirm=qobject_cast<QMessageBox *>(QApplication::activeModalWidget());confirm && confirm->text().contains("Edit the private working image"))confirm->button(QMessageBox::Yes)->click();
             if (auto *review = qobject_cast<QDialog *>(QApplication::activeModalWidget()))
                 if (review->windowTitle() == "Review import") review->accept();
         });
@@ -3418,6 +3469,7 @@ private slots:
         QTimer::singleShot(50, window.get(), [&] {
             auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget());
             if (!dialog) return;
+            dialog->findChild<QComboBox *>()->setCurrentIndex(1);
             dialog->findChild<QLineEdit *>()->setText("apple-do");
             dialog->accept();
         });
@@ -3456,6 +3508,7 @@ private slots:
         for (int row = 0; row < files->rowCount(); ++row)
             if (files->item(row, 0)->text() == "UNSAVED.BIN") retained = row;
         QVERIFY(retained >= 0); files->selectRow(retained);
+        QTRY_VERIFY(format->isEnabled());
         const auto exportedPath = temp.filePath("retained.bin");
         window->exportFile(exportedPath);
         QVERIFY(done.wait(30000)); QVERIFY(done.takeFirst()[0].toBool());
@@ -3918,7 +3971,7 @@ private slots:
         QTimer picker;
         connect(&picker, &QTimer::timeout, &window, [&] {
             auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget());
-            if (!dialog || dialog->windowTitle() != "Choose disk format") return;
+            if (!dialog || dialog->objectName() != "formatPicker") return;
             dialog->findChild<QComboBox *>()->setCurrentIndex(1);
             auto *list = dialog->findChild<QListWidget *>();
             const auto items = list->findItems("ibm-3740", Qt::MatchExactly);

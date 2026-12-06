@@ -36,6 +36,14 @@ Right-click a filename to access the same View, Export, Copy, Cut, Paste, Rename
 
 Choose **Open image** and select a disk image. If the format picker appears, compare the suggested definitions or search the catalogue. A plausible directory is evidence for an interpretation. Confirm the disk definition before making edits.
 
+## Preview another interpretation
+
+Click the current **Image layout** to open **Interpret using…**. With the definition list focused, Up/Down previews the selected definition’s directory in the dialog. The active file list and private edits stay unchanged. **Apply** runs the normal format-change checks; **Cancel/Escape** retains the original interpretation.
+
+The default list excludes established byte-extent conflicts. **All definitions** also offers excluded entries with an explanation. RAW has no recorded geometry: a matching byte count does not prove sides, sector order or file integrity. Previews read the directory records needed by cpmtools; they do not extract file contents. Failed previews show a concise explanation. Rapid navigation supersedes stale results.
+
+This development increment previews ordinary catalogue definitions, including the current private filesystem view. Generated reading-layout proposals retain their existing checked review workflow. Broader original-container mapping trials, geometry-aware side filtering and opening uninterpreted images for persistent physical inspection remain planned.
+
 ## Edit disk format definitions
 
 The **Workbench** menu is always available. Use **View → Workbench Toolbar** to show or hide its icons. The toolbar starts hidden.

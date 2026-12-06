@@ -1,5 +1,6 @@
 #include "build_info.h"
 #include "zoom_shortcuts.h"
+#include "directory_preview.h"
 #include <QPointer>
 #include <QFormLayout>
 #include <QSpinBox>
@@ -202,7 +203,7 @@ Window::Window(QString root, QString python, QString helper, int deadlineMs, int
     toolbarWidget->setObjectName("mainToolbar");
     auto *toolbar = new QHBoxLayout(toolbarWidget);
     toolbar->setContentsMargins(0,0,0,0);
-    formats = new QPushButton("Choose format…");
+    formats = new QPushButton("Open or create an image first");
     formats->setObjectName("chooseFormat");
 
     openButton = new QPushButton("Open Image…");
@@ -764,7 +765,7 @@ void Window::resetImage() {
     }
     updateUserAreas();
     source->setText("No image open"); source->setToolTip({});
-    formats->setText("Choose format…");
+    formats->setText("Open or create an image first");
     setWindowTitle(workbenchWindowTitle()); setBusy(busy);
 }
 void Window::setBusy(bool value) {
@@ -784,6 +785,7 @@ void Window::setBusy(bool value) {
     for (const auto *name : {"toolbarSave", "toolbarImport"})
         findChild<QPushButton *>(name)->setEnabled(!busy && !session.isEmpty() && sideOriginal.isEmpty());
     formats->setEnabled(!busy && !image.isEmpty() && !catalogueRows.isEmpty());
+    formats->setToolTip(image.isEmpty() ? "Open an image, or use New Image to choose a format for a new disk." : "Preview other directory interpretations without changing the image; Apply runs normal checks.");
     externalCatalogueAction->setEnabled(!busy);
     bundledCatalogueAction->setEnabled(!busy);
     diskFormatEditorAction->setEnabled(!busy);
@@ -1282,9 +1284,12 @@ void Window::openDefinition(const QJsonObject &definition, bool sidecar, bool sw
 }
 void Window::chooseFormat(const QJsonObject &inspection, bool switching) {
     if (!switching && !resolveEdits([this] { formats->click(); })) return;
+    const bool previewing=!newImagePicker && inspection["proposed"].toArray().isEmpty() && (switching || !requestedImage.isEmpty());
+    const auto previousStatus=status->text();
     QDialog dialog(this);
-    dialog.setWindowTitle("Choose disk format");
-    dialog.resize(650, 480);
+    dialog.setObjectName("formatPicker");
+    dialog.setWindowTitle(previewing ? "Interpret using…" : "Choose disk format");
+    dialog.resize(previewing?850:650, previewing?680:480);
     auto *layout = new QVBoxLayout(&dialog);
     class FormatSearch : public QLineEdit {
     public:
@@ -1305,7 +1310,7 @@ void Window::chooseFormat(const QJsonObject &inspection, bool switching) {
     search->setPlaceholderText("Search disk definitions");
     layout->addWidget(search);
     auto *group = new QComboBox;
-    group->addItems({"Candidate interpretations", "All formats", "Manufacturer and model", "System family", "Favorites"});
+    group->addItems({previewing ? "Physically plausible definitions" : "Candidate interpretations", previewing ? "All definitions" : "All formats", "Manufacturer and model", "System family", "Favorites"});
     auto proposals = inspection["proposed"].toArray();
     constexpr int proposalsGroup = 5;
     if (!proposals.isEmpty()) group->addItem("Generated reading layouts");
@@ -1314,6 +1319,20 @@ void Window::chooseFormat(const QJsonObject &inspection, bool switching) {
     list->setObjectName("formatPickerList");
     search->results = list;
     layout->addWidget(list);
+    QJsonObject previewContext;
+    if(switching && !session.isEmpty())previewContext["session"]=session;
+    else{previewContext["image"]=requestedImage;previewContext["container"]=inspectedContainer;}
+    DirectoryPreview *directoryPreview=nullptr;
+    if(previewing) {
+        const QPointer<Window> guard(this);
+        directoryPreview=new DirectoryPreview([guard](QJsonObject fields,DirectoryPreview::Reply reply){
+            if(!guard){reply({},"The image session closed.");return;}
+            guard->requestBrokerResult(std::move(fields),std::move(reply));
+        },previewContext,&dialog);
+        layout->addWidget(directoryPreview);
+    }
+    QJsonArray previewRows=catalogueRows;
+    bool loadingChoices=previewing;
     auto *findings = new QPlainTextEdit;
     findings->setObjectName("formatPickerDiagnostics");
     findings->setAccessibleName("Format investigation findings");
@@ -1383,14 +1402,21 @@ void Window::chooseFormat(const QJsonObject &inspection, bool switching) {
         const bool enabled = list->currentItem();
         const bool reviewing = group->currentIndex() == proposalsGroup;
         const bool readable = enabled && list->currentItem()->data(Qt::UserRole).toJsonObject()["reading_hypothesis"].isString();
-        buttons->button(QDialogButtonBox::Open)->setEnabled(enabled && (!reviewing || readable));
-        buttons->button(QDialogButtonBox::Open)->setText(reviewing && readable ? "Open read-only" : "Open");
+        buttons->button(QDialogButtonBox::Open)->setEnabled(enabled && (!reviewing || readable) && !loadingChoices && (!directoryPreview || !directoryPreview->pending()));
+        buttons->button(QDialogButtonBox::Open)->setText(reviewing && readable ? "Open read-only" : previewing ? "Apply" : "Open");
         favorite->setVisible(!reviewing);
         favorite->setEnabled(enabled && !reviewing);
-        editFormats->setEnabled(!reviewing || enabled);
+        editFormats->setEnabled((!reviewing || enabled) && !loadingChoices && (!directoryPreview || !directoryPreview->pending()));
+        rawLayouts->setEnabled(!loadingChoices && (!directoryPreview || !directoryPreview->pending()));
         editFormats->setText(reviewing ? "Review Candidate…" : "Disk Format Editor…");
     };
     connect(list, &QListWidget::currentItemChanged, &dialog, updateButtons);
+    if(directoryPreview) {
+        directoryPreview->changed=updateButtons;
+        connect(list,&QListWidget::currentItemChanged,&dialog,[&]{
+            if(!loadingChoices)directoryPreview->selected(list->currentItem()?list->currentItem()->data(Qt::UserRole).toJsonObject():QJsonObject());
+        });
+    }
     const auto diagnostic = inspection["detection_warning"].toString();
     if (!diagnostic.isEmpty()) {
         auto *hint = new QLabel(diagnostic, &dialog);
@@ -1414,6 +1440,11 @@ void Window::chooseFormat(const QJsonObject &inspection, bool switching) {
             const auto id = item->data(Qt::UserRole).toJsonObject()["id"].toString();
             const int index = candidatePositions.value(id, -1);
             const auto selectedRow=item->data(Qt::UserRole).toJsonObject();
+            if(previewing && selectedRow["compatibility"].isObject()) {
+                const auto compatibility=selectedRow["compatibility"].toObject();
+                if(!compatibility["plausible"].toBool())lines << "Excluded from the default physical options; available for a directory-only trial in All definitions.";
+                lines << compatibility["reason"].toString();
+            }
             if (group->currentIndex()==proposalsGroup && selectedRow["evaluation"].isObject()) {
                 lines << selectedRow["evidence"].toString();
                 const auto evaluation=selectedRow["evaluation"].toObject();
@@ -1480,7 +1511,7 @@ void Window::chooseFormat(const QJsonObject &inspection, bool switching) {
                 lines << (details.isEmpty() ? candidate["evidence"].toString() : details);
             } else if (rejected.contains(id)) {
                 const auto reason = rejected.value(id);
-                lines << "Excluded from plausible candidates."
+                lines << "Not an automatic recognition candidate."
                       << FormatDiagnostics::rejection(reason["stage"].toString(), reason["code"].toString());
                 const auto detail = reason["detail"].toString();
                 if (!detail.isEmpty()) lines << detail;
@@ -1514,9 +1545,10 @@ void Window::chooseFormat(const QJsonObject &inspection, bool switching) {
                                                   : (switching ? format : QString());
         list->clear();
         const int mode = group->currentIndex();
-        const auto rows = mode == 0 ? candidates : (mode == proposalsGroup ? proposals : catalogueRows);
+        const auto rows = mode == proposalsGroup ? proposals : previewing ? previewRows : mode == 0 ? candidates : catalogueRows;
         for (const auto &value : rows) {
             auto row = value.toObject();
+            if(previewing && mode==0 && row["compatibility"].isObject() && !row["compatibility"].toObject()["plausible"].toBool())continue;
             if (inspection["raw_layout"].isObject()) row["raw_layout"] = inspection["raw_layout"];
             const auto id = row["id"].toString();
             if (mode == 4 && !favorites.contains(id)) continue;
@@ -1533,6 +1565,7 @@ void Window::chooseFormat(const QJsonObject &inspection, bool switching) {
             auto *item = new QListWidgetItem(label, list);
             item->setData(Qt::UserRole, row);
             if (favorites.contains(id)) item->setToolTip("Favorite");
+            if(previewing && row["compatibility"].isObject())item->setToolTip(row["compatibility"].toObject()["reason"].toString());
             if (id == selected) list->setCurrentItem(item);
         }
         if (mode != 0 && mode != proposalsGroup) list->sortItems();
@@ -1542,7 +1575,7 @@ void Window::chooseFormat(const QJsonObject &inspection, bool switching) {
     };
     bool populatedCandidate=false;
     for(const auto &value:candidates)if(value.toObject()["evaluation"].toObject()["directory"].toObject()["entries"].toInt()>0)populatedCandidate=true;
-    group->setCurrentIndex(!proposals.isEmpty() && !populatedCandidate ? proposalsGroup : candidates.isEmpty() ? 1 : 0);
+    group->setCurrentIndex(previewing ? 0 : !proposals.isEmpty() && !populatedCandidate ? proposalsGroup : candidates.isEmpty() ? 1 : 0);
     connect(group, &QComboBox::currentIndexChanged, &dialog, populate);
     connect(search, &QLineEdit::textChanged, &dialog, populate);
     connect(favorite, &QPushButton::clicked, &dialog, [&] {
@@ -1568,6 +1601,18 @@ void Window::chooseFormat(const QJsonObject &inspection, bool switching) {
     });
     populate();
     const bool creating = std::exchange(newImagePicker, false);
+    if(previewing) {
+        auto fields=previewContext;fields["op"]="interpretation_choices";
+        const QPointer<QDialog> guard(&dialog);
+        requestBrokerResult(fields,[&,guard](QJsonObject result,QString failure){
+            if(!guard)return;
+            loadingChoices=false;
+            if(failure.isEmpty())previewRows=result["formats"].toArray();
+            else {findings->setPlainText("Compatibility filtering unavailable: "+failure);findings->show();}
+            populate();
+            directoryPreview->selected(list->currentItem()?list->currentItem()->data(Qt::UserRole).toJsonObject():QJsonObject());
+        });
+    }
     const int outcome = dialog.exec();
     if (outcome==2) {
         begin({{"op","inspect"},{"image",requestedImage},{"container","raw"},{"raw_layout",rawHypothesis}});
@@ -1585,10 +1630,19 @@ void Window::chooseFormat(const QJsonObject &inspection, bool switching) {
             begin(options);
             return;
         }
-        openDefinition(list->currentItem()->data(Qt::UserRole).toJsonObject(), false, switching);
+        const auto selectedDefinition=list->currentItem()->data(Qt::UserRole).toJsonObject();
+        if(busy) {
+            const auto expectedSession=session,expectedImage=requestedImage;
+            auto *ready=new QTimer(this);ready->setInterval(15);
+            connect(ready,&QTimer::timeout,this,[this,ready,selectedDefinition,switching,expectedSession,expectedImage]{
+                if(busy)return;
+                ready->stop();ready->deleteLater();
+                if(session==expectedSession && requestedImage==expectedImage)openDefinition(selectedDefinition,false,switching);
+            });ready->start();
+        } else openDefinition(selectedDefinition, false, switching);
     } else {
         requestedImage.clear();
-        status->setText("Format selection cancelled.");
+        status->setText(busy ? "Finishing the read-only preview; the previous interpretation is unchanged." : switching ? previousStatus : "Format selection cancelled.");
         emit completed(false);
     }
 }
@@ -3604,7 +3658,7 @@ void Window::readReply() {
         auto handler = std::exchange(brokerResultHandler, {});
         setBusy(false);
         status->setText(!inspectionStatus.isEmpty() ? inspectionStatus : dirty ? "Unsaved changes." :
-                        (operation == "source_metadata" || operation == "filesystem_structure" || operation == "filesystem_check" ||
+                        (operation == "source_metadata" || operation == "filesystem_structure" || operation == "filesystem_check" || operation == "directory_preview" || operation == "interpretation_choices" ||
                          operation.startsWith("comparison_"))
                         ? "Image ready." : "Disk definitions ready.");
         handler(result, {});
@@ -3631,12 +3685,7 @@ void Window::readReply() {
             container = "raw";
             source->setText(image);
             formats->setText(format);
-            if (operation == "change_format") {
-            format = result["format"].toString();
-            formats->setText(format);
-            dirty = result["dirty"].toBool();
-        }
-        session = result["session"].toString();
+            session = result["session"].toString();
             writeConfirmed = true;
             imageGeometry = result["geometry"].toObject();
         } else if (result["closed"].toBool()) resetImage();
@@ -3828,6 +3877,11 @@ void Window::readReply() {
                 invalid(); return;
             }
             names.insert(n);
+        }
+        if(operation=="change_format") {
+            const auto appliedFormat=result["format"].toString();
+            if(appliedFormat.isEmpty() || appliedFormat.size()>200 || !result["dirty"].isBool()){invalid();return;}
+            format=appliedFormat;formats->setText(format);dirty=result["dirty"].toBool();++imageRevision;
         }
         session = result["session"].toString();
         directoryEntries = rows;

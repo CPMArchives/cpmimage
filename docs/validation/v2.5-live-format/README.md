@@ -1,0 +1,7 @@
+# v2.5 live interpretation — development increment
+
+Ordinary catalogue definitions now have an Interpret using chooser with directory-only previews, conservative RAW extent filtering, All definitions/explanations, debounced latest-selection routing and checked Apply/Cancel. Existing generated reading-layout proposals retain their prior review path. Source and private edits remain unchanged by previews. The normal successful-format-change UI now updates the applied format label; the former update was in an unreachable branch.
+
+Focused macOS ARM64 Qt 6.12 checks pass: the new Apply/Cancel and stale-reply/closure cases, the existing format-selection/private-edit/export regression, rank/rejection diagnostics, editor refresh and generated-layout review. Four backend checks cover unopened previews, private edits, constraints independent of legibility, and direct native listing rather than full-image snapshot/extraction. Logs distinguish the final checks from earlier development attempts under /tmp/cpmwb-v25.
+
+This is not full v2.5 feature completion. Reliable source-side/head filtering, broader original-container physical mapping trials, persistent inspection without an accepted filesystem and preserving an existing document after a failed open of a different image remain follow-up work. Cross-platform and packaged-runtime qualification of this increment is pending. The independent zoom checkpoint is PR #134; this increment is stacked on it. No release or installed application has been changed.
