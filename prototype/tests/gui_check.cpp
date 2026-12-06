@@ -2237,7 +2237,7 @@ private slots:
         areas->setCurrentRow(1);
         QAction *remove = nullptr;
         for (auto *action : first.findChildren<QAction *>())
-            if (action->text() == "Delete…") remove = action;
+            if (menuActionName(action) == "Delete…") remove = action;
         QVERIFY(remove);
         QTimer respond;
         QMessageBox::StandardButton choice = QMessageBox::Yes;
@@ -2743,7 +2743,7 @@ private slots:
 
         QAction *save = nullptr;
         for (auto *action : window.findChildren<QAction *>())
-            if (action->text() == "Save") save = action;
+            if (menuActionName(action) == "Save") save = action;
         QVERIFY(save && save->isEnabled());
         QString suggestion;
         QTimer confirm;
@@ -2784,7 +2784,7 @@ private slots:
         QVERIFY(done.takeFirst()[0].toBool());
         auto findAction = [&](const QString &label) -> QAction * {
             for (auto *action : window.findChildren<QAction *>())
-                if (action->text() == label) return action;
+                if (menuActionName(action) == label) return action;
             return nullptr;
         };
         auto *save = findAction("Save");
@@ -3208,7 +3208,7 @@ private slots:
         QVERIFY(window.entryCount()>0);QVERIFY(window.windowTitle().contains("read-only"));
         for(auto *menu:window.findChildren<QMenu *>())QMetaObject::invokeMethod(menu,"aboutToShow",Qt::DirectConnection);
         for(auto *action:window.findChildren<QAction *>())
-            if(action->text()=="Save" || action->text()=="Save As…" || action->text()=="Delete…")QVERIFY(!action->isEnabled());
+            if(menuActionName(action)=="Save" || menuActionName(action)=="Save As…" || menuActionName(action)=="Delete…")QVERIFY(!action->isEnabled());
         QVERIFY(source.open(QIODevice::ReadOnly));QCOMPARE(source.readAll(),image);QVERIFY(window.close());
     }
 
@@ -4013,6 +4013,11 @@ private slots:
     }
 
     void openImageMenuShortcut() {
+        // Test Workbench's action/shortcut routing with an inspectable Qt chooser.
+        // OS-native file panels need a separate platform UI automation driver.
+        const bool nativeDisabled=QApplication::testAttribute(Qt::AA_DontUseNativeDialogs);
+        QApplication::setAttribute(Qt::AA_DontUseNativeDialogs,true);
+        const auto restoreNative=qScopeGuard([nativeDisabled]{QApplication::setAttribute(Qt::AA_DontUseNativeDialogs,nativeDisabled);});
         Workspace workspace({qEnvironmentVariable("CPMIMAGE_ROOT"),
                              qEnvironmentVariable("CPMIMAGE_PYTHON", "python3"),
                              qEnvironmentVariable("CPMIMAGE_HELPER"), {}});
