@@ -6,11 +6,14 @@
 #include <QCoreApplication>
 #include <QDir>
 #include <QFile>
+#include <QFileInfo>
+#include <utility>
 #include <QFileDialog>
 #include <QFontDatabase>
 #include <QHBoxLayout>
 #include <QJsonDocument>
 #include <QKeyEvent>
+#include <QInputMethodEvent>
 #include <QLabel>
 #include <QListWidget>
 #include <QMessageBox>
@@ -32,12 +35,13 @@
 
 void ConsoleLine::paintEvent(QPaintEvent *event) {
     QLineEdit::paintEvent(event);
-    if(ghost.isEmpty() || cursorPosition()!=text().size() || hasSelectedText())return;
+    if(composing || ghost.isEmpty() || cursorPosition()!=text().size() || hasSelectedText())return;
     QPainter painter(this);painter.setClipRect(rect().adjusted(5,2,-5,-2));
     painter.setPen(palette().color(QPalette::Disabled,QPalette::Text));
     auto point=cursorRect().bottomLeft();point.setY(point.y()-fontMetrics().descent());
     painter.drawText(point,ghost);
 }
+void ConsoleLine::inputMethodEvent(QInputMethodEvent *event){composing=!event->preeditString().isEmpty();QLineEdit::inputMethodEvent(event);update();}
 QStringList CommandConsole::words(const QString &line,bool *complete) {
     QStringList result;QString word;QChar quoted;bool started=false;
     for(qsizetype i=0;i<line.size();++i) {
@@ -65,7 +69,7 @@ CommandConsole::CommandConsole(RuntimePaths paths,Context context,std::function<
     auto *cwdRow=new QHBoxLayout;auto *cwdLabel=new QLabel("Working directory:");directory=new QLineEdit;
     directory->setObjectName("consoleDirectory");cwdLabel->setBuddy(directory);
     directory->setText(this->context.image.isEmpty()?QDir::homePath():QFileInfo(this->context.image).absolutePath());
-    auto *browse=new QPushButton("Choose…");cwdRow->addWidget(cwdLabel);cwdRow->addWidget(directory,1);cwdRow->addWidget(browse);layout->addLayout(cwdRow);
+    auto *browse=new QPushButton("Choose…");browse->setAutoDefault(false);cwdRow->addWidget(cwdLabel);cwdRow->addWidget(directory,1);cwdRow->addWidget(browse);layout->addLayout(cwdRow);
     connect(browse,&QPushButton::clicked,this,[this]{const auto dir=QFileDialog::getExistingDirectory(this,"Working directory",directory->text());if(!dir.isEmpty())directory->setText(dir);});
     connect(directory,&QLineEdit::textChanged,this,[this]{refresh();});
     auto *vertical=new QSplitter(Qt::Vertical);transcript=new QPlainTextEdit;transcript->setObjectName("consoleTranscript");transcript->setReadOnly(true);transcript->setMaximumBlockCount(20000);transcript->setFont(QFontDatabase::systemFont(QFontDatabase::FixedFont));transcript->setAccessibleName("Console scrollback: commands and output");
@@ -79,10 +83,11 @@ CommandConsole::CommandConsole(RuntimePaths paths,Context context,std::function<
     for(auto *button:{copy,previous,next,runButton,stopButton,close}){buttons->addWidget(button);button->setAutoDefault(false);}layout->addLayout(buttons);
     QFile data(QDir(this->paths.root).filePath("prototype/console_commands.json"));
     if(data.open(QIODevice::ReadOnly)){const auto catalogue=QJsonDocument::fromJson(data.readAll()).object();commands=catalogue["commands"].toArray();libFormats=catalogue["libdsk_formats"].toArray();drivers=catalogue["drivers"].toArray();}
-    if(commands.isEmpty())state->setText("Command catalogue is missing. Restore the complete application package.");
+    if(commands.isEmpty()){runButton->setEnabled(false);state->setText("Command catalogue is missing. Restore the complete application package.");}
     if(!this->context.definitions.isEmpty()) {
         QFile definitions(catalogueDirectory.filePath("diskdefs"));
-        if(definitions.open(QIODevice::WriteOnly) && definitions.write(this->context.definitions.toUtf8())>=0)
+        const auto encoded=this->context.definitions.toUtf8();
+        if(catalogueDirectory.isValid() && definitions.open(QIODevice::WriteOnly) && definitions.write(encoded)==encoded.size() && definitions.flush())
             this->context.catalogue=definitions.fileName();
         else {runButton->setEnabled(false);state->setText("Cannot prepare the active diskdefs catalogue.");}
     }
@@ -122,26 +127,27 @@ void CommandConsole::selectSuggestion(int row){line->ghost.clear();if(row>=0 && 
 void CommandConsole::refresh(){
  const QSignalBlocker block(suggestions);suggestions->clear();choices.clear();line->ghost.clear();line->setProperty("completion",QString());
  if(dismissed || process.state()!=QProcess::NotRunning){help->setPlainText(process.state()!=QProcess::NotRunning?"Command running. Enter sends a line of input; Cancel stops its process tree.":"Suggestions dismissed. Continue typing to show them.");line->update();return;}
- const QString input=line->text();auto tokens=words(input);const bool boundary=input.isEmpty() || input.back().isSpace();QString partial;auto committed=tokens;if(!boundary && !committed.isEmpty())partial=committed.takeLast();
- const auto add=[&](QString token,QString description){if(!helpSearch->text().isEmpty() && !(token+"\n"+description).contains(helpSearch->text(),Qt::CaseInsensitive))return;const auto decoded=words(token);if(!token.startsWith(partial,Qt::CaseInsensitive) && (decoded.isEmpty() || !decoded.first().startsWith(partial,Qt::CaseInsensitive)))return;QString prefix;for(const auto &w:committed)prefix+=quote(w)+' ';choices.append({prefix+token,description});suggestions->addItem(token);};
+ const QString input=line->text();auto tokens=words(input);const bool boundary=input.isEmpty() || input.back().isSpace();QString partial,valuePrefix;auto committed=tokens;if(!boundary && !committed.isEmpty())partial=committed.takeLast();
+ const auto add=[&](QString token,QString description){if(!helpSearch->text().isEmpty() && !(token+"\n"+description).contains(helpSearch->text(),Qt::CaseInsensitive))return;const auto decoded=words(token);if(!token.startsWith(partial,Qt::CaseInsensitive) && (decoded.isEmpty() || !decoded.first().startsWith(partial,Qt::CaseInsensitive)))return;QString prefix;for(const auto &w:committed)prefix+=quote(w)+' ';choices.append({prefix+valuePrefix+token,description});suggestions->addItem(valuePrefix+token);};
  if(committed.isEmpty()) {for(const auto &value:commands){const auto c=value.toObject();add(c["name"].toString(),c["summary"].toString()+"\n\n"+c["usage"].toString()+"\n\n"+c["family"].toString());}}
  else {
   QJsonObject command;for(const auto &v:commands)if(v.toObject()["name"]==committed[0])command=v.toObject();
   const QString overview=command["summary"].toString()+"\n\n"+command["usage"].toString();QString kind;int position=0;QString pending;
   const auto options=command["options"].toArray();
   for(int i=1;i<committed.size();++i){if(!pending.isEmpty()){pending.clear();continue;}bool option=false;for(const auto &o:options){const auto object=o.toObject();const auto token=object["token"].toString();if(token==committed[i]){pending=object["kind"].toString();option=true;break;}if(token.endsWith('=') && committed[i].startsWith(token)){option=true;break;}}if(!option && !committed[i].startsWith('-'))++position;}
+  for(const auto &v:options){const auto o=v.toObject();const auto token=o["token"].toString();if(token.endsWith('=') && partial.startsWith(token)){valuePrefix=token;partial=partial.mid(token.size());pending=o["kind"].toString();break;}}
   kind=pending;
   if(kind.isEmpty() && position==0 && command["family"]=="cpmtools" && !committed.contains("-f") && partial.isEmpty())add("-f",overview+"\n\nChoose the CP/M disk definition next.");
   if(kind.isEmpty()){auto roles=command["positionals"].toArray();if(position<roles.size())kind=roles[position].toString();}
   if(pending=="format"){
-   if(!context.format.isEmpty())add(context.format,overview+"\n\nCurrent image format (default): "+context.format);
+   if(!context.format.isEmpty()){QString detail;for(const auto &v:context.formats)if(v.toObject()["id"]==context.format)detail=v.toObject()["description"].toString();add(context.format,overview+"\n\nCurrent image format (default): "+context.format+"\n"+detail);}
    for(const auto &v:context.formats){auto f=v.toObject();const auto id=f["id"].toString(f["name"].toString());if(id!=context.format)add(id,overview+"\n\n"+id+"\n"+f["description"].toString());}
   }else if(kind=="driver" || kind=="lib-format"){for(const auto &v:kind=="driver"?drivers:libFormats){const auto row=v.toObject();add(row["id"].toString(),overview+"\n\n"+row["description"].toString()+(kind=="lib-format"?"\nLibDsk geometry identifiers are separate from CP/M diskdefs. Run dskid --formats to list runtime additions.":""));}}
   else if(kind=="image" || kind=="path"){
    if(kind=="image" && !context.image.isEmpty())add(quote(context.image),overview+"\n\nSaved source image (default): "+context.image+(context.dirty?"\nUnsaved Workbench edits are not included.":""));
    QString prefix=partial;if(prefix.startsWith('"') || prefix.startsWith('\''))prefix.remove(0,1);const QFileInfo info(QDir(directory->text()),prefix);const QString parentPath=prefix.isEmpty()?directory->text():info.absolutePath();QDir folder(parentPath);
-   const auto entries=folder.entryInfoList(QDir::AllEntries|QDir::NoDotAndDotDot,QDir::DirsFirst|QDir::Name);int count=0;
-   for(const auto &entry:entries){QString candidate=prefix.contains('/') || prefix.contains('\\')?entry.absoluteFilePath():entry.fileName();if(entry.isDir())candidate+='/';if(candidate==context.image)continue;if(count++>2000)break;add(quote(candidate),overview+"\n\n"+(entry.isDir()?"Directory: ":"File: ")+entry.absoluteFilePath());}
+   const auto entries=folder.entryInfoList(QDir::AllEntries|QDir::NoDotAndDotDot|QDir::Hidden,QDir::DirsFirst|QDir::Name);int count=0;
+   for(const auto &entry:entries){QString candidate=prefix.contains('/') || prefix.contains('\\')?entry.absoluteFilePath():entry.fileName();if(entry.isDir())candidate+='/';if(candidate==context.image || !candidate.startsWith(prefix,Qt::CaseInsensitive))continue;if(count++>2000)break;add(quote(candidate),overview+"\n\n"+(entry.isDir()?"Directory: ":"File: ")+entry.absoluteFilePath());}
   }else if(kind=="cpm-file"){for(const auto &v:context.files){const QString name=v.toObject()["name"].toString();if(name.size()>2)add(name.left(2).toInt()==0?"0:"+name.mid(2):QString::number(name.left(2).toInt())+":"+name.mid(2),overview+"\n\nFilename from the image context: "+name+"\nSource listing may differ if there are unsaved edits.");}}
   else if(kind=="attributes")for(const auto &a:{"r","s","a","n","1","2","3","4"})add(a,overview+"\n\nAttribute string: r read-only, s system, a archive, 1–4 user flags, n reset, m unset following flags.");
   if(pending.isEmpty())for(const auto &v:options){const auto o=v.toObject();if(!committed.contains(o["token"].toString()))add(o["token"].toString(),overview+"\n\n"+o["token"].toString()+" — "+o["help"].toString());}
@@ -154,8 +160,9 @@ void CommandConsole::acceptSuggestion(){int row=suggestions->currentRow();if(row
  if(words(line->text()).size()<=1 && !line->text().endsWith(' '))for(const auto &v:commands){auto c=v.toObject();if(c["name"]==result && c["family"]=="cpmtools")result+=" -f";}
  const auto accepted=words(result);const bool directoryToken=!accepted.isEmpty() && accepted.last().endsWith('/');line->setText(result.endsWith('=') || directoryToken?result:result+' ');line->setCursorPosition(line->text().size());dismissed=false;refresh();}
 void CommandConsole::history(int direction){if(historyLines.isEmpty())return;if(historyIndex==historyLines.size())historyDraft=line->text();historyIndex=qBound(0,historyIndex+direction,int(historyLines.size()));line->setText(historyIndex==historyLines.size()?historyDraft:historyLines[historyIndex]);line->setCursorPosition(line->text().size());dismissed=false;refresh();}
-bool CommandConsole::eventFilter(QObject *object,QEvent *event){if(event->type()==QEvent::KeyPress){auto *key=static_cast<QKeyEvent *>(event);if(object==line || object==suggestions){if(key->key()==Qt::Key_Escape){dismissed=true;refresh();return true;}if(key->key()==Qt::Key_Up || key->key()==Qt::Key_Down){const int d=key->key()==Qt::Key_Up?-1:1;if(key->modifiers()&Qt::ControlModifier)history(d);else if(suggestions->count())suggestions->setCurrentRow((suggestions->currentRow()+d+suggestions->count())%suggestions->count());return true;}if(key->key()==Qt::Key_Right && key->modifiers()==Qt::NoModifier && (object==suggestions || line->cursorPosition()==line->text().size())){acceptSuggestion();return true;}if(key->key()==Qt::Key_Return || key->key()==Qt::Key_Enter){execute();return true;}}}return QDialog::eventFilter(object,event);}
+bool CommandConsole::eventFilter(QObject *object,QEvent *event){if(event->type()==QEvent::KeyPress){auto *key=static_cast<QKeyEvent *>(event);if(object==line || object==suggestions){if(object==line && line->composing)return QDialog::eventFilter(object,event);if(key->key()==Qt::Key_Escape){dismissed=true;refresh();return true;}if(key->key()==Qt::Key_Up || key->key()==Qt::Key_Down){const int d=key->key()==Qt::Key_Up?-1:1;if(key->modifiers()&Qt::ControlModifier)history(d);else if(suggestions->count())suggestions->setCurrentRow((suggestions->currentRow()+d+suggestions->count())%suggestions->count());return true;}if(key->key()==Qt::Key_Right && key->modifiers()==Qt::NoModifier && (object==suggestions || line->cursorPosition()==line->text().size())){acceptSuggestion();return true;}if(key->key()==Qt::Key_Return || key->key()==Qt::Key_Enter){execute();return true;}}}return QDialog::eventFilter(object,event);}
 void CommandConsole::execute(){
+ if(!runButton->isEnabled())return;
  if(process.state()!=QProcess::NotRunning){process.write(line->text().toUtf8()+'\n');append(line->text()+'\n');line->clear();return;}
  bool complete=false;auto args=words(line->text(),&complete);if(args.isEmpty())return;if(!complete){state->setText("Close the quoted argument before running.");return;}
  QJsonObject command;for(const auto &v:commands)if(v.toObject()["name"]==args[0])command=v.toObject();

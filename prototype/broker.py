@@ -1758,7 +1758,7 @@ def main():
                     current[session['format']] = session['definitions']
                 reply = dict(v=1, id=rid, ok=True, result=dict(
                     definitions='\n'.join(current.values()),
-                    formats=[dict(id=name) for name in sorted(current)]))
+                    formats=[dict(id=name, description=current[name].strip()) for name in sorted(current)]))
             elif op == 'catalogue':
                 try:
                     path = Path(request['path']).resolve(strict=True) if request.get('path') else bundled_path

@@ -17,14 +17,17 @@ class QLabel;
 class QPushButton;
 class QCloseEvent;
 class QKeyEvent;
+class QInputMethodEvent;
 
 class ConsoleLine : public QLineEdit {
     Q_OBJECT
 public:
     explicit ConsoleLine(QWidget *parent=nullptr) : QLineEdit(parent) {}
     QString ghost;
+    bool composing=false;
 protected:
     void paintEvent(QPaintEvent *event) override;
+    void inputMethodEvent(QInputMethodEvent *event) override;
 };
 
 class CommandConsole : public QDialog {

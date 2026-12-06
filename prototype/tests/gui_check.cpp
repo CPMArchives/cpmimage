@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "workspace.h"
 #include "command_console.h"
+#include <QInputMethodEvent>
 #include "physical_disk_inspector.h"
 #include "file_attributes.h"
 #include "disk_format_editor.h"
@@ -70,7 +71,7 @@ private slots:
         QFile source(image);QVERIFY(source.open(QIODevice::ReadOnly));const auto before=source.readAll();source.close();
         CommandConsole::Context context;
         context.image=image;context.format="ibm-3740";context.catalogue=root+"/fixtures/diskdefs";
-        context.formats=QJsonArray{QJsonObject{{"id","ibm-3740"}},QJsonObject{{"id","ampro200"}}};
+        context.formats=QJsonArray{QJsonObject{{"id","ibm-3740"},{"description","128-byte sectors"}},QJsonObject{{"id","ampro200"}}};
         context.files=QJsonArray{QJsonObject{{"name","00BINARY.BIN"}}};context.dirty=true;context.settingsFile=temp.filePath("console.ini");
         auto *console=new CommandConsole({root,qEnvironmentVariable("CPMIMAGE_PYTHON","python3"),qEnvironmentVariable("CPMIMAGE_HELPER"),{}},context,[image]{return QStringList{image};});
         console->setProperty("utilitiesDirectory",qEnvironmentVariable("CPMIMAGE_UTILITIES"));
@@ -82,7 +83,7 @@ private slots:
         QVERIFY(input && list && help && output);QCOMPARE(list->count(),23);
         input->setFocus();QTest::keyClicks(input,"cpml");QCOMPARE(list->count(),1);QCOMPARE(input->ghost,QString("s"));
         QTest::keyClick(input,Qt::Key_Right);QCOMPARE(input->text(),QString("cpmls -f "));
-        QCOMPARE(list->currentItem()->text(),QString("ibm-3740"));QVERIFY(help->toPlainText().contains("default"));
+        QCOMPARE(list->currentItem()->text(),QString("ibm-3740"));QVERIFY(help->toPlainText().contains("default"));QVERIFY(help->toPlainText().contains("128-byte sectors"));
         QTest::keyClick(input,Qt::Key_Down);QCOMPARE(list->currentItem()->text(),QString("ampro200"));
         QTest::keyClick(input,Qt::Key_Up);QTest::keyClick(input,Qt::Key_Right);QCOMPARE(input->text(),QString("cpmls -f ibm-3740 "));
         QCOMPARE(list->currentItem()->text(),CommandConsole::quote(image));QVERIFY(help->toPlainText().contains("Unsaved"));
@@ -96,6 +97,8 @@ private slots:
         console->findChild<QPushButton *>("consoleCopy")->click();QCOMPARE(QApplication::clipboard()->text(),output->toPlainText());
         QTest::keyClick(input,Qt::Key_Up,Qt::ControlModifier);QCOMPARE(input->text(),text);
         if(const auto capture=qEnvironmentVariable("CPMIMAGE_CONSOLE_CAPTURE");!capture.isEmpty())QVERIFY(console->grab().save(capture));
+        input->selectAll();QTest::keyClicks(input,"imdu -EC=");
+        QVERIFY(list->count()>0);QVERIFY(list->currentItem()->text().startsWith("-EC="));
         console->close();
         QVERIFY(source.open(QIODevice::ReadOnly));QCOMPARE(source.readAll(),before);
     }
@@ -128,6 +131,18 @@ private slots:
         auto *list=console->findChild<QListWidget *>("consoleSuggestions");QVERIFY(list->count()>50);
         auto *search=console->findChild<QLineEdit *>("consoleHelpSearch");QTest::keyClicks(search,"ibm-3740");QVERIFY(list->count()>=1);for(int i=0;i<list->count();++i)QVERIFY(list->item(i)->text().contains("ibm-3740"));
         console->close();
+    }
+    void commandConsoleInputMethodDoesNotExecute() {
+        QTemporaryDir temp;CommandConsole::Context context;context.settingsFile=temp.filePath("console.ini");
+        auto *console=new CommandConsole({qEnvironmentVariable("CPMIMAGE_ROOT"),qEnvironmentVariable("CPMIMAGE_PYTHON","python3"),{},{}},context,{});
+        console->show();auto *input=console->findChild<ConsoleLine *>("consoleInput");
+        QTest::keyClicks(input,"cpml");
+        // Exercise the routing guard without asking a native OS input service
+        // to finish a synthetic composition it did not start.
+        input->composing=true;const QString before=input->text();
+        QTest::keyClick(input,Qt::Key_Right);QCOMPARE(input->text(),before);
+        QTest::keyClick(input,Qt::Key_Return);QVERIFY(!console->running());QVERIFY(console->isVisible());
+        input->composing=false;console->close();
     }
     void commandConsoleQuoting() {
         for(const auto &word:QStringList{"plain","a path with spaces.raw","C:\\disks with spaces\\","quote\"name","O'Brien.raw","","$(literal)","//.COM"}) {
