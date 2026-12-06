@@ -2,7 +2,7 @@
 
 ## Menu keyboard access
 
-On Windows and Linux, use **Alt+F/E/V/W/S/H** to open File, Edit, View, Workbench, Settings or Help. Menu access letters use the platform's usual underline indicators. On macOS use **Option+F/E/V/W/S/H** while browsing; holding Option reveals the menu's access key. Option combinations continue to enter characters in text fields, editable lists and input-method controls, and do not redirect input from modal dialogs. Leave text entry before using these direct menu shortcuts.
+On Windows and Linux, use **Alt+F/E/V/W/S/H** to open File, Edit, View, Workbench, Settings or Help. Menu access letters use the platform's usual underline indicators. On macOS use **Option+F/E/V/W/S/H** while browsing; holding Option underlines each menu's access letter without changing its title or position. Option combinations continue to enter characters in text fields, editable lists and input-method controls, and do not redirect input from modal dialogs. Leave text entry before using these direct menu shortcuts.
 
 Once a menu is open, whether by mouse or keyboard, press its indicated letter to activate an enabled command or open a submenu. These single-letter commands do not apply outside an open menu. Existing Command/Ctrl shortcuts, arrow navigation, Enter and Escape remain available.
 

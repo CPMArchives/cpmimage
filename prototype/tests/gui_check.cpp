@@ -80,7 +80,8 @@ private slots:
 #endif
             QTest::keyPress(button,Qt::Key_Alt);
 #ifdef Q_OS_MACOS
-            QVERIFY(menu->title().contains("⌥"+name.left(1)));
+            QCOMPARE(menu->title(),name);
+            QVERIFY(menu->menuAction()->property("menuAccessIndicatorActive").toBool());
 #endif
             QTest::keyClick(button,key,Qt::AltModifier);
             QTRY_VERIFY(menu->isVisible());
@@ -102,6 +103,29 @@ private slots:
         QApplication::sendEvent(edit,&altGrText);QVERIFY(edit->text().endsWith('@'));
         for(auto *menu:menus)QVERIFY(!menu->isVisible());
     }
+    void nativeMacMenusKeepScreenAnchorsAndTitles() {
+#ifdef Q_OS_MACOS
+        QMainWindow window;window.setGeometry(180,220,600,400);
+        QList<QMenu *> menus;
+        for(const auto &name:{"File","Edit","View","Workbench","Settings","Help"}) {
+            auto *menu=window.menuBar()->addMenu(name);menu->addAction("Example");menus<<menu;
+        }
+        configureMenuAccess(window.menuBar());window.show();window.activateWindow();
+        int x=0,y=0,hx=0,hy=0;
+        QTRY_VERIFY(macMenuAnchor("Workbench",&x,&y));QVERIFY(y<window.geometry().top());
+        QVERIFY(macMenuAnchor("Help",&hx,&hy));
+        const QPoint original(x,y),help(hx,hy);
+        setMacMenuIndicators(true);QCoreApplication::processEvents();
+        QVERIFY(macMenuAnchor("Workbench",&x,&y));QCOMPARE(QPoint(x,y),original);
+        QVERIFY(macMenuAnchor("Help",&hx,&hy));QCOMPARE(QPoint(hx,hy),help);
+        for(auto *menu:menus)QCOMPARE(menu->title(),menuAccessName(menu));
+        setMacMenuIndicators(false);window.move(540,420);QCoreApplication::processEvents();
+        QVERIFY(macMenuAnchor("Workbench",&x,&y));QCOMPARE(QPoint(x,y),original);
+#else
+        QSKIP("Native macOS menu bar only");
+#endif
+    }
+
     void textEditorsKeepTypingAndStandardCommands() {
         QMainWindow window;auto *body=new QWidget;auto *layout=new QVBoxLayout(body);window.setCentralWidget(body);
         auto *line=new QLineEdit;auto *plain=new QPlainTextEdit;auto *rich=new QTextEdit;auto *combo=new QComboBox;combo->setEditable(true);
@@ -2516,6 +2540,9 @@ private slots:
     }
 
     void workspaceCloseUnsavedTabs() {
+        const bool nativeDisabled=QApplication::testAttribute(Qt::AA_DontUseNativeDialogs);
+        QApplication::setAttribute(Qt::AA_DontUseNativeDialogs,true);
+        const auto restoreNative=qScopeGuard([nativeDisabled]{QApplication::setAttribute(Qt::AA_DontUseNativeDialogs,nativeDisabled);});
         const auto maslin = qEnvironmentVariable("CPMIMAGE_MASLIN");
         if (maslin.isEmpty()) QSKIP("External Maslin corpus unavailable");
         QTemporaryDir temp;
@@ -2780,7 +2807,7 @@ private slots:
         window.show();
         QSignalSpy done(&window, &Window::completed);
         window.openImage(path, "ibm-3740", "raw");
-        QVERIFY(done.wait(15000));
+        QTRY_VERIFY_WITH_TIMEOUT(!done.isEmpty(),15000);
         QVERIFY(done.takeFirst()[0].toBool());
         auto findAction = [&](const QString &label) -> QAction * {
             for (auto *action : window.findChildren<QAction *>())
@@ -2812,14 +2839,14 @@ private slots:
         });
         confirm.start(20);
         save->trigger();
-        QVERIFY(done.wait(15000));
+        QTRY_VERIFY_WITH_TIMEOUT(!done.isEmpty(),15000);
         QVERIFY2(done.takeFirst()[0].toBool(), qPrintable(window.lastError()));
         QVERIFY(QFile::exists(temp.filePath("test.FDF")));
         QVERIFY(!QFile::exists(temp.filePath("test.raw.BAK")));
         QApplication::setAttribute(Qt::AA_DontUseNativeDialogs, true);
         saveAs->trigger();
         QApplication::setAttribute(Qt::AA_DontUseNativeDialogs, false);
-        QVERIFY(done.wait(15000));
+        QTRY_VERIFY_WITH_TIMEOUT(!done.isEmpty(),15000);
         QVERIFY2(done.takeFirst()[0].toBool(), qPrintable(window.lastError()));
         QVERIFY(QFile::exists(destination));
         QVERIFY(window.windowTitle().contains("copy.raw"));
@@ -2827,12 +2854,12 @@ private slots:
         QVERIFY(entries > 0);
         window.selectEntry(0);
         remove->trigger();
-        QVERIFY(done.wait(15000));
+        QTRY_VERIFY_WITH_TIMEOUT(!done.isEmpty(),15000);
         QVERIFY2(done.takeFirst()[0].toBool(), qPrintable(window.lastError()));
         QCOMPARE(window.entryCount(), entries - 1);
         QVERIFY(window.windowTitle().endsWith("*"));
         discard->trigger();
-        QVERIFY(done.wait(15000));
+        QTRY_VERIFY_WITH_TIMEOUT(!done.isEmpty(),15000);
         QVERIFY2(done.takeFirst()[0].toBool(), qPrintable(window.lastError()));
         QCOMPARE(window.entryCount(), entries);
         QVERIFY(!window.windowTitle().endsWith("*"));
@@ -4424,9 +4451,13 @@ private slots:
                 viewer->close();
             } else if (name == "BINARY.BIN") {
                 QTRY_VERIFY(text->toPlainText().startsWith("00000000"));
+                const int previousMinimum=text->minimumWidth(),previousMaximum=text->maximumWidth();
                 for (const int width : {8, 16, 32, 64}) {
                     const int cells = 10 + 3 * width + (width - 1) / 8 + 2 + width + 1;
                     const int wanted=text->fontMetrics().horizontalAdvance(QString(cells, 'W'))+2*text->document()->documentMargin()+8;
+                    // Native window minimums/screens can prevent these sizes. Exercise
+                    // the byte pane itself, retaining exact 8/16/32/64-column assertions.
+                    text->setFixedWidth(wanted+text->width()-text->viewport()->width());
                     viewer->resize(viewer->width()+wanted-text->viewport()->width(),400);
                     QTRY_COMPARE(text->property("hexWidth").toInt(), width);
                     const auto rows = text->toPlainText().split('\n');
@@ -4434,6 +4465,7 @@ private slots:
                     QCOMPARE(rows[0].indexOf('|'), rows[1].indexOf('|'));
                     QCOMPARE(rows[1].left(8).toInt(nullptr, 16), width);
                 }
+                text->setMinimumWidth(previousMinimum);text->setMaximumWidth(previousMaximum);
                 if(!wordStarPagesRenderer().isEmpty()) {
                     auto *wordStar=viewer->findChild<QPushButton *>("previewWordStar");QVERIFY(wordStar && wordStar->isEnabled());
                     wordStar->click();QVERIFY(wordStar->isChecked());

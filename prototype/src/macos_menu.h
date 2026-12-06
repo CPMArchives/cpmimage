@@ -4,7 +4,11 @@
 #ifdef __APPLE__
 void configureMacEditMenu();
 void registerMacMenuCommand(const char *menu, const char *title, char key);
+bool macMenuAnchor(const char *menu, int *x, int *y);
+void setMacMenuIndicators(bool visible);
 #else
 inline void configureMacEditMenu() {}
 inline void registerMacMenuCommand(const char *, const char *, char) {}
+inline bool macMenuAnchor(const char *, int *, int *) { return false; }
+inline void setMacMenuIndicators(bool) {}
 #endif

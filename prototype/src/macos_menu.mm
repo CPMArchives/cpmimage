@@ -13,8 +13,24 @@ static __weak NSMenu *activeAccessMenu;
 @property(nonatomic) BOOL tracking;
 @end
 
+static bool topMenuIndicators=false;
+static id indicatorMonitor;
+
 static NSString *baseMenuTitle(NSMenu *menu) {
     return [[menu.title componentsSeparatedByString:@" (⌥"] firstObject];
+}
+
+void setMacMenuIndicators(bool visible) {
+    topMenuIndicators=visible;
+    for(NSMenuItem *item in NSApp.mainMenu.itemArray) {
+        NSString *name=baseMenuTitle(item.submenu);
+        if(![@[@"File",@"Edit",@"View",@"Workbench",@"Settings",@"Help"] containsObject:name])continue;
+        if(!visible){item.attributedTitle=nil;continue;}
+        NSMutableAttributedString *title=[[NSMutableAttributedString alloc] initWithString:item.title];
+        NSRange range=[item.title rangeOfString:[name substringToIndex:1] options:NSCaseInsensitiveSearch];
+        if(range.location!=NSNotFound)[title addAttribute:NSUnderlineStyleAttributeName value:@(NSUnderlineStyleSingle) range:range];
+        item.attributedTitle=title;
+    }
 }
 
 static void underlineMenuCommands(NSMenu *menu) {
@@ -77,13 +93,39 @@ static void installMenuAccess(NSMenu *menu) {
     for(NSMenuItem *item in menu.itemArray)installMenuAccess(item.submenu);
 }
 
+bool macMenuAnchor(const char *name, int *x, int *y) {
+    @autoreleasepool {
+        NSString *title=[NSString stringWithUTF8String:name];
+        auto readFrame=[&](id element) {
+            if(![element respondsToSelector:@selector(accessibilityFrame)])return false;
+            NSRect frame=[(id<NSAccessibility>)element accessibilityFrame];
+            NSScreen *primary=NSScreen.screens.firstObject;
+            if(!primary || NSIsEmptyRect(frame))return false;
+            *x=(int)NSMinX(frame);*y=(int)(NSMaxY(primary.frame)-NSMinY(frame));
+            return true;
+        };
+        // AppKit may vend a separate accessibility element for a menu-bar item.
+        id bar=NSApp.accessibilityMenuBar;
+        if([bar respondsToSelector:@selector(accessibilityChildren)])for(id element in [(id<NSAccessibility>)bar accessibilityChildren]) {
+            NSString *label=[element respondsToSelector:@selector(accessibilityTitle)]?[(id<NSAccessibility>)element accessibilityTitle]:nil;
+            if([label isEqualToString:title] && readFrame(element))return true;
+        }
+        for(NSMenuItem *item in NSApp.mainMenu.itemArray)
+            if([baseMenuTitle(item.submenu) isEqualToString:title] && readFrame(item))return true;
+        return false;
+    }
+}
+
 void registerMacMenuCommand(const char *menu, const char *title, char key) {
     @autoreleasepool {
+        if(!indicatorMonitor && NSApp)indicatorMonitor=[NSEvent addLocalMonitorForEventsMatchingMask:NSEventMaskFlagsChanged handler:^NSEvent *(NSEvent *event) {
+            setMacMenuIndicators((event.modifierFlags&NSEventModifierFlagOption)!=0);return event;
+        }];
         if(!menuCommands)menuCommands=[NSMutableDictionary dictionary];
         NSString *name=[NSString stringWithUTF8String:menu];
         if(!menuCommands[name])menuCommands[name]=[NSMutableDictionary dictionary];
         menuCommands[name][[NSString stringWithUTF8String:title]]=[NSString stringWithFormat:@"%c",key];
-        installMenuAccess(NSApp.mainMenu);
+        installMenuAccess(NSApp.mainMenu);setMacMenuIndicators(topMenuIndicators);
     }
 }
 

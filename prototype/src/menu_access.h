@@ -152,7 +152,11 @@ protected:
             key->accept();
             if (event->type()==QEvent::KeyPress && !key->isAutoRepeat()) {
                 bar->setActiveAction(action);
-                menu->popup(bar->mapToGlobal(bar->actionGeometry(action).bottomLeft()));
+                QPoint anchor=bar->mapToGlobal(bar->actionGeometry(action).bottomLeft());
+                int nativeX=0,nativeY=0;
+                if(bar->isNativeMenuBar() && macMenuAnchor(name.toUtf8().constData(),&nativeX,&nativeY))
+                    anchor=QPoint(nativeX,nativeY);
+                menu->popup(anchor);
                 menu->setActiveAction(nullptr);
             }
             return true;
@@ -167,8 +171,12 @@ private:
 #ifdef Q_OS_MACOS
         for(auto *action:bar->actions())if(auto *menu=action->menu()) {
             const auto name=menu->property("menuAccessName").toString();
-            if(!name.isEmpty())menu->setTitle(show ? name+" (⌥"+name.left(1)+")" : name);
+            if(!name.isEmpty()) {
+                menu->setTitle(name);
+                action->setProperty("menuAccessIndicatorActive",show);
+            }
         }
+        if(bar->isNativeMenuBar())setMacMenuIndicators(show);
 #else
         Q_UNUSED(show);
 #endif
