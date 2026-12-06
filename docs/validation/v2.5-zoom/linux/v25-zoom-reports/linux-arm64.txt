@@ -1,0 +1,45 @@
+********* Start testing of GuiCheck *********
+Config: Using QtTest library 6.12.0, Qt 6.12.0 (arm64-little_endian-lp64 shared (dynamic) release build; by GCC 14.2.0), debian 13
+PASS   : GuiCheck::initTestCase()
+QWARN  : GuiCheck::zoomShortcutsFollowFocusAndPreserveEditors() This plugin does not support propagateSizeHints()
+PASS   : GuiCheck::zoomShortcutsFollowFocusAndPreserveEditors()
+QWARN  : GuiCheck::wordStarViewer() This plugin does not support propagateSizeHints()
+QWARN  : GuiCheck::wordStarViewer() This plugin does not support propagateSizeHints()
+QWARN  : GuiCheck::wordStarViewer() This plugin does not support propagateSizeHints()
+FAIL!  : GuiCheck::wordStarViewer() 'done.wait(15000)' returned FALSE. ()
+   Loc: [/var/tmp/cpmwb-v241-qualification/source/prototype/tests/gui_check.cpp(4251)]
+QWARN  : GuiCheck::wordStarPagesPreview() This plugin does not support propagateSizeHints()
+QWARN  : GuiCheck::wordStarPagesPreview() This plugin does not support propagateSizeHints()
+QWARN  : GuiCheck::wordStarPagesPreview() This plugin does not support propagateSizeHints()
+QWARN  : GuiCheck::wordStarPagesPreview() This plugin does not support propagateSizeHints()
+QWARN  : GuiCheck::wordStarPagesPreview() This plugin does not support propagateSizeHints()
+QWARN  : GuiCheck::wordStarPagesPreview() This plugin does not support propagateSizeHints()
+QWARN  : GuiCheck::wordStarPagesPreview() This plugin does not support propagateSizeHints()
+QWARN  : GuiCheck::wordStarPagesPreview() This plugin does not support propagateSizeHints()
+QWARN  : GuiCheck::wordStarPagesPreview() This plugin does not support propagateSizeHints()
+FAIL!  : GuiCheck::wordStarPagesPreview() Compared values are not the same
+   Actual   (reset->text())  : "100%"
+   Expected (QString("125%")): "125%"
+   Loc: [/var/tmp/cpmwb-v241-qualification/source/prototype/tests/gui_check.cpp(4328)]
+FAIL!  : GuiCheck::allocationMapWholeDiskZoomAndMultipleExtents() '!map->fitsDisk()' returned FALSE. ()
+   Loc: [/var/tmp/cpmwb-v241-qualification/source/prototype/tests/gui_check.cpp(1528)]
+QWARN  : GuiCheck::physicalDiskInspectorUsesActiveTab() This plugin does not support propagateSizeHints()
+QWARN  : GuiCheck::physicalDiskInspectorUsesActiveTab() This plugin does not support propagateSizeHints()
+QWARN  : GuiCheck::physicalDiskInspectorUsesActiveTab() This plugin does not support propagateSizeHints()
+QWARN  : GuiCheck::physicalDiskInspectorUsesActiveTab() This plugin does not support propagateSizeHints()
+QWARN  : GuiCheck::physicalDiskInspectorUsesActiveTab() This plugin does not support propagateSizeHints()
+QWARN  : GuiCheck::physicalDiskInspectorUsesActiveTab() This plugin does not support propagateSizeHints()
+QWARN  : GuiCheck::physicalDiskInspectorUsesActiveTab() This plugin does not support propagateSizeHints()
+QWARN  : GuiCheck::physicalDiskInspectorUsesActiveTab() This plugin does not support propagateSizeHints()
+QWARN  : GuiCheck::physicalDiskInspectorUsesActiveTab() This plugin does not support propagateSizeHints()
+QWARN  : GuiCheck::physicalDiskInspectorUsesActiveTab() This plugin does not support propagateSizeHints()
+QWARN  : GuiCheck::physicalDiskInspectorUsesActiveTab() This plugin does not support propagateSizeHints()
+QWARN  : GuiCheck::physicalDiskInspectorUsesActiveTab() This plugin does not support propagateSizeHints()
+QWARN  : GuiCheck::physicalDiskInspectorUsesActiveTab() This plugin does not support propagateSizeHints()
+QWARN  : GuiCheck::physicalDiskInspectorUsesActiveTab() This plugin does not support propagateSizeHints()
+QWARN  : GuiCheck::physicalDiskInspectorUsesActiveTab() This plugin does not support propagateSizeHints()
+FAIL!  : GuiCheck::physicalDiskInspectorUsesActiveTab() 'viewSector->isEnabled()' returned FALSE. ()
+   Loc: [/var/tmp/cpmwb-v241-qualification/source/prototype/tests/gui_check.cpp(1361)]
+PASS   : GuiCheck::cleanupTestCase()
+Totals: 3 passed, 4 failed, 0 skipped, 0 blacklisted, 32232ms
+********* Finished testing of GuiCheck *********
