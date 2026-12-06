@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "zoom_shortcuts.h"
 #pragma once
 #include <QDialog>
 #include <QCheckBox>
@@ -299,6 +300,7 @@ public:
             connect(mapOut,&QPushButton::clicked,canvas,[canvas]{canvas->zoomBy(-1);});
             connect(mapFit,&QPushButton::clicked,canvas,[canvas]{canvas->fitMap();});
             connect(mapIn,&QPushButton::clicked,canvas,[canvas]{canvas->zoomBy(1);});
+            ZoomShortcuts::install(canvas,mapOut,mapFit,mapIn);
             auto *legend=new QLabel("Green: payload · Red: recorded error · Amber: deleted data mark · Neutral: unavailable or not loaded. Select a cell for exact status.");legend->setWordWrap(true);layout->addWidget(legend);
             auto *trackPicker = new QComboBox(dialog);
             trackPicker->setObjectName("physicalDiskTrack");
@@ -356,6 +358,7 @@ public:
             connect(zoomOut,&QPushButton::clicked,bytes,[bytes]{bytes->zoomBy(1.0/1.2);});
             connect(zoomFit,&QPushButton::clicked,bytes,[bytes]{bytes->resetZoom();});
             connect(zoomIn,&QPushButton::clicked,bytes,[bytes]{bytes->zoomBy(1.2);});
+            ZoomShortcuts::install(bytes,zoomOut,zoomFit,zoomIn);
             layout->addLayout(byteControls);layout->addWidget(bytes,2);layout->addWidget(evidenceToggle);layout->addWidget(evidence);
             if(!embedded){sectors->hide();connect(evidenceToggle,&QCheckBox::toggled,sectors,&QWidget::setVisible);}
             auto loadTrack = [request, dialog, tracks, blockSectors, focus, trackPicker, trackStatus, sectors, embedded, map, bytes,bytesStatus,evidence](int index) {

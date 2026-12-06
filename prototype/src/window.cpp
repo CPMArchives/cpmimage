@@ -1,4 +1,5 @@
 #include "build_info.h"
+#include "zoom_shortcuts.h"
 #include <QPointer>
 #include <QFormLayout>
 #include <QSpinBox>
@@ -2179,6 +2180,7 @@ void Window::showPreview(QByteArray bytes, QByteArray decoded, const QJsonObject
     connect(zoomOut, &QPushButton::clicked, dialog, [=] { setZoom(viewer->property("previewZoomPercent").toInt() - 25); });
     connect(zoomIn, &QPushButton::clicked, dialog, [=] { setZoom(viewer->property("previewZoomPercent").toInt() + 25); });
     connect(zoomReset, &QPushButton::clicked, dialog, [=] { setZoom(100); });
+    ZoomShortcuts::install(viewer, zoomOut, zoomReset, zoomIn);
 
     QComboBox *stream = nullptr;
     if (!decoded.isNull()) {

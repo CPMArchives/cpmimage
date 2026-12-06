@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "zoom_shortcuts.h"
 #include "filesystem_inspector.h"
 #include "allocation_map.h"
 
@@ -88,9 +89,10 @@ FilesystemInspector::FilesystemInspector(Request request, const QString &imageNa
     // Retained as the shared selection model for file highlighting; the visible file table drives it.
     mapFiles = new QComboBox(this); mapFiles->setObjectName("filesystemMapFiles"); mapFiles->hide();
     allocationMap = new AllocationMap(mapPanel);
-    addButton(mapTools, "−", "filesystemMapZoomOut", [this] { allocationMap->zoom(-1); })->setAccessibleName("Zoom out allocation map");
-    addButton(mapTools, "+", "filesystemMapZoomIn", [this] { allocationMap->zoom(1); })->setAccessibleName("Zoom in allocation map");
-    addButton(mapTools, "Fit whole disk", "filesystemMapFit", [this] { allocationMap->fitDisk(); });
+    auto *zoomOut = addButton(mapTools, "−", "filesystemMapZoomOut", [this] { allocationMap->zoom(-1); }); zoomOut->setAccessibleName("Zoom out allocation map");
+    auto *zoomIn = addButton(mapTools, "+", "filesystemMapZoomIn", [this] { allocationMap->zoom(1); }); zoomIn->setAccessibleName("Zoom in allocation map");
+    auto *zoomFit = addButton(mapTools, "Fit whole disk", "filesystemMapFit", [this] { allocationMap->fitDisk(); });
+    ZoomShortcuts::install(allocationMap,zoomOut,zoomFit,zoomIn);
     mapLayout->addLayout(mapTools); mapLayout->addWidget(allocationMap, 1);
     mapStatus = new QLabel; mapStatus->setObjectName("filesystemMapStatus"); mapStatus->setTextFormat(Qt::PlainText); mapStatus->setWordWrap(true);
     mapLayout->addWidget(mapStatus);
