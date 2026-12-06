@@ -6,7 +6,7 @@ Original app icon PNGs — [256 × 256](docs/assets/workbench-icons/cpm_workbenc
 
 ## Download v2.2
 
-Get the five platform packages, corresponding source, and SHA-256 checksums from the [v2.2 release downloads](https://github.com/CPMArchives/cpmimage/releases/tag/v2.2#assets).
+Get the five platform packages, corresponding source, and SHA-256 checksums from the [v2.4.1 release downloads](https://github.com/CPMArchives/cpmimage/releases/tag/v2.4.1#assets).
 
 - **macOS ARM64 (Apple silicon)** — Open the DMG and drag **CPMImageWorkbench.app** to **Applications**.
 - **Windows ARM64 and x86-64** — Download and run the executable for your architecture.
@@ -70,7 +70,7 @@ supply, outside the GUI’s Save and Discard workflow.
 
 ## Build and packaging
 
-CP/M Image Workbench uses Qt 6 Widgets and C++17, a separate Python broker, and a native helper built from pinned cpmtools 2.23 and LibDsk 1.5.22 sources for the upcoming v2.2 release. The published v2.1 packages retain their original dependency versions. See the [build instructions](docs/BUILDING.md), [engineering specification](docs/ENGINEERING_SPEC.md), and [roadmap](docs/ROADMAP.md).
+CP/M Image Workbench uses Qt 6 Widgets and C++17, a separate Python broker, and a native helper built from pinned cpmtools 2.23 and LibDsk 1.5.22 sources in the v2.4.1 release. See the [build instructions](docs/BUILDING.md), [engineering specification](docs/ENGINEERING_SPEC.md), and [roadmap](docs/ROADMAP.md).
 
 The committed fixtures are independently generated test data. Private VM state, downloaded dependencies, toolchain binaries, and generated application packages are excluded from Git. Redistributable binary packages include corresponding source and third-party notices.
 
