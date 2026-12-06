@@ -50,6 +50,21 @@ class FormatPreviewCheck(unittest.TestCase):
         self.assertNotIn('entries', rows['ibm-3740'])
         self.assertEqual(self.image.read_bytes(), self.before)
 
+    def test_changed_source_during_listing_is_rejected(self):
+        directory = self.directory/'changing'; directory.mkdir()
+        (directory/'diskdefs').write_text('fixture')
+        image = self.image
+        class ChangesSource:
+            def listing(self, path, fmt, container, cwd, stats):
+                image.write_bytes(image.read_bytes() + b'X')
+                return {}
+        class Failure(Exception):
+            pass
+        geometry = dict(sector_size=128, tracks=77, sectors_per_track=26, offset=0)
+        with self.assertRaises(Failure) as caught:
+            directory_preview(image, 'raw', 'ibm-3740', geometry, directory, ChangesSource(), Failure)
+        self.assertEqual(caught.exception.args[0], 'source_changed')
+
     def test_native_listing_path_without_adapter_snapshot_or_export(self):
         directory = self.directory/'listing'; directory.mkdir()
         (directory/'diskdefs').write_text('fixture')

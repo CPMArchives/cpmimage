@@ -7,8 +7,13 @@ import os
 MAX_IMAGE_BYTES = 128 * 1024 * 1024
 
 
+def signature(info):
+    return info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns
+
+
 def source_info(path, requested_container, failure):
     path = Path(path)
+    before = path.stat()
     descriptor = os.open(path, os.O_RDONLY | getattr(os, 'O_NONBLOCK', 0))
     with os.fdopen(descriptor, 'rb') as stream:
         info = os.fstat(stream.fileno())
@@ -16,6 +21,11 @@ def source_info(path, requested_container, failure):
             raise failure('input_limit', 'Choose a nonempty regular image no larger than 128 MiB.')
         # Only identify the container; do not hash/copy the image on each arrow press.
         header = stream.read(128)
+    # Windows fstat/stat can expose different timestamp precision. Compare path
+    # metadata with path metadata; use fstat only to validate the opened file.
+    if signature(before) != signature(path.stat()):
+        raise failure('source_changed', 'The image changed while identifying its container.')
+    info = before
     container = requested_container
     if path.suffix.lower() == '.td0':
         container = 'td0'
@@ -62,8 +72,7 @@ def directory_preview(path, container, fmt, geometry, directory, adapter, failur
     # whereas this path must read only the boot/directory records needed by cpmtools.
     entries = adapter.listing(Path(path), fmt, container, directory, stats)
     after = Path(path).stat()
-    if (before.st_dev, before.st_ino, before.st_size, before.st_mtime_ns, before.st_ctime_ns) != (
-            after.st_dev, after.st_ino, after.st_size, after.st_mtime_ns, after.st_ctime_ns):
+    if signature(before) != signature(after):
         raise failure('source_changed', 'The image changed during directory preview; select the format again.')
     return dict(format=fmt, container=container, entries=sorted(entries.values(), key=lambda row: row['name']),
                 file_count=len(entries), compatibility=evidence, directory_only=True,
