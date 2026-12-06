@@ -1,0 +1,24 @@
+2.4.1 keyboard and refinement qualification
+
+Use the application revision recorded in each result.json. Build app, gui-check
+and (on macOS) macos-menu-check with CPMWB_VERSION=2.4.1 and the exact clean
+CPMWB_BUILD_COMMIT. Release configuration keeps native menu test assertions on.
+
+The application audit inventory is keyboard-audit.json. Qualification uses
+packaging/scripts/qualify-v241.py against a staged portable runtime and freshly
+compiled helper. Preserve all failed attempts and targeted follow-up logs.
+Rebuild only changed source; reuse unchanged pinned Qt, Python, LibDsk and
+cpmtools dependencies. Do not mutate installed applications or the 2.4.0 outputs.
+
+Targets: macOS ARM64; Windows ARM64/x86-64; Linux ARM64/x86-64. The x86-64
+Windows target runs under Windows ARM emulation; Linux x86-64 uses QEMU/binfmt.
+Run Windows Qt with its native windows plugin and Linux GUI under Xvfb/xcb.
+macOS uses the Cocoa plugin plus the AppKit menu delegate assertions.
+
+The bounded matrix covers menu access, text-entry isolation, browser focus,
+function-key command routes, keyboard popups, map paging/filter/selection,
+tab transfer/cancellation, preview/archive/Q-Z-Y behavior, batch attributes,
+read-only restrictions, private edits, publication and ordinary container Save.
+Package checks cover runtime identity, relocation/isolation and preserved
+fixture bytes. This work does not restart the image-recognition corpus.
+No release tag or publication is authorized by qualification alone.

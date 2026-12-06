@@ -46,8 +46,8 @@ static void underlineMenuCommands(NSMenu *menu) {
 }
 - (BOOL)menuHasKeyEquivalent:(NSMenu *)menu forEvent:(NSEvent *)event target:(id *)target action:(SEL *)action {
     NSEventModifierFlags modifiers=event.modifierFlags & (NSEventModifierFlagCommand|NSEventModifierFlagControl|NSEventModifierFlagOption);
-    const BOOL editing=[event.window.firstResponder isKindOfClass:NSTextView.class] && [(NSTextView *)event.window.firstResponder isEditable];
-    if(self.tracking && activeAccessMenu==menu && !editing && !modifiers && event.charactersIgnoringModifiers.length==1) {
+    // An open menu owns these letters even when an editor was focused before it opened.
+    if(self.tracking && activeAccessMenu==menu && !modifiers && event.charactersIgnoringModifiers.length==1) {
         NSString *key=event.charactersIgnoringModifiers.uppercaseString;
         NSDictionary *commands=menuCommands[baseMenuTitle(menu)];
         for(NSMenuItem *item in menu.itemArray)if(item.enabled && !item.hidden && [commands[item.title] isEqualToString:key]) {
@@ -158,7 +158,7 @@ void configureMacEditMenu() {
                        usingBlock:^(NSNotification *notification) {
             WBMenuAccessDelegate *proxy=objc_getAssociatedObject(notification.object,&menuDelegateAssociation);
             proxy.tracking=NO;
-            if(activeAccessMenu==notification.object)activeAccessMenu=nil;
+            if(activeAccessMenu==notification.object)activeAccessMenu=((NSMenu *)notification.object).supermenu;
         }];
     }
 }

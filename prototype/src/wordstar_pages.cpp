@@ -151,7 +151,7 @@ QWidget *createWordStarPages(const QByteArray &bytes, QWidget *parent) {
     auto *settings=new QWidget;settings->setObjectName("wordStarPageSettings");auto *grid=new QGridLayout(settings);grid->setContentsMargins(0,0,0,0);
     auto *explanation=new QLabel("Preview defaults only. Document commands take precedence; the file stays unchanged.");explanation->setWordWrap(true);grid->addWidget(explanation,0,0,1,4);
     auto *paper=new QComboBox;paper->setObjectName("wordStarPagePaper");paper->addItems({"Letter (8.5 × 11 in)","Legal (8.5 × 14 in)","A4","Wide carriage (14⅞ × 11 in)","Custom"});
-    grid->addWidget(new QLabel("Paper"),1,0);grid->addWidget(paper,1,1,1,3);
+    auto *paperLabel=new QLabel("Paper");paperLabel->setBuddy(paper);paper->setAccessibleName("Paper");grid->addWidget(paperLabel,1,0);grid->addWidget(paper,1,1,1,3);
     const QMap<QString,int> defaults{{"paper_width",12240},{"paper_height",15840},{"page_offset",1152},{"left",0},{"right",9360},{"top",720},{"bottom",1920},{"header",480},{"footer",480}};
     const QList<QPair<QString,QString>> descriptions{{"paper_width","Paper width"},{"paper_height","Paper height"},{"page_offset","Page offset"},{"left","Left indent"},{"right","Right boundary"},{"top","Top margin"},{"bottom","Bottom margin"},{"header","Header gap"},{"footer","Footer gap"}};
     QMap<QString,QDoubleSpinBox *> fields;

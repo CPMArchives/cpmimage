@@ -1,0 +1,66 @@
+{
+  "version": "2.4.1",
+  "scope": "Application keyboard, focus and menu audit; native platform qualification recorded separately.",
+  "main_commands": {
+    "platform_modifier": "Command on macOS, Control on Windows/Linux",
+    "Open": "O",
+    "New image": "N",
+    "Save": "S",
+    "Save As": "Shift+S",
+    "Copy/Cut/Paste": "C/X/V",
+    "Select all files": "A (file list only)",
+    "Show all user areas": "Shift+A",
+    "New tab": "T",
+    "Close tab": "platform Close sequence",
+    "Rename": "F2",
+    "Attributes": "F4",
+    "Move to user area": "F6",
+    "Delete": "platform Delete sequence",
+    "Preferences": "platform Preferences sequence",
+    "Help": "platform HelpContents sequence"
+  },
+  "function_key_note": "On Macs using the top row for hardware functions, hold Fn to send F2/F4/F6. F5 Refresh is not assigned.",
+  "menu_access": {
+    "Windows/Linux": "Alt+F/E/V/W/S/H",
+    "macOS": "Option+F/E/V/W/S/H, yielding to text entry",
+    "open_menu": "Single assigned letter; arrows/Enter/Escape remain standard. Disabled entries do not execute.",
+    "system_tracks": "Edit > S > E/R/V"
+  },
+  "scoped_commands": {
+    "file_list": "V/Return/Enter auto preview; legacy Q/Z force decode; X export; Tab/Shift+Tab switch browser panes; Escape leaves browse loop for Image layout or Image information.",
+    "archive": "Up/Down select; V/Return/Enter opens a member; Escape returns to the parent archive.",
+    "viewer": "Q/Z/Y force Squeezed/Crunched/CrLZH; T text/hex; 7 high bit; W WordStar; Escape closes. Editable controls retain typed characters and standard edit commands.",
+    "physical_map": "Arrows navigate; Page Up/Down move by viewport; Home/End first/last cell in row; primary modifier+Home/End first/last filtered track; Enter inspects. Shorter tracks clamp to an existing cell.",
+    "allocation_map": "Arrows, Home/End and Return/Enter/Space.",
+    "inspectors": "Existing physical Control+Left/Right/Tab/Shift+Tab page commands retained.",
+    "dialogs": "Tab/Shift+Tab traverse controls; Space toggles/activates; standard confirmation and Escape cancel; guarded focus restoration after cancelled file dialogs.",
+    "tabs": "Existing tab navigation/detach keyboard paths retained; Escape cancels a tear-off."
+  },
+  "fixes": [
+    "Escape exits the intentional two-pane Tab loop without altering selection.",
+    "Keyboard context menus preserve the current multi-selection.",
+    "Cancelled file dialogs restore focus without stealing input from another modal dialog.",
+    "Physical map supports paging/extreme navigation and shorter tracks.",
+    "Added missing label/control accessibility relationships.",
+    "Native macOS menu letters work after opening from an editor; closing a submenu restores parent mnemonic tracking."
+  ],
+  "automated_coverage": [
+    "directMenuAccessAndTextEntry",
+    "textEditorsKeepTypingAndStandardCommands",
+    "fileMenuCommandAccessKeys",
+    "editSystemTracksAccessSequence",
+    "workspaceMenuMappingsAndFullScreen",
+    "browserPaneFocus",
+    "filePopupReusesActionsAndSelectionRules",
+    "attributesMixedStatesPreserveUntouchedFlags",
+    "physicalMapZoomScrollAndFilter",
+    "physicalMapAxisLabelsDoNotOverlapSelectedTrack",
+    "allocationMapWholeDiskZoomAndMultipleExtents",
+    "tabDragBetweenWindowsAndEscape",
+    "tabTransferWhileOpeningRebindsMenus",
+    "fileViewer",
+    "archiveViewer",
+    "macos-menu-check"
+  ],
+  "qualification": "Pending frozen-source runs on macOS ARM64, Windows ARM64/x86-64 and Linux ARM64/x86-64. Automated checks do not claim a physical Fn-key, screen-reader or hardware-keyboard certification."
+}

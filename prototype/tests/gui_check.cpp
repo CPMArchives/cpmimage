@@ -23,12 +23,15 @@
 #include <QDragEnterEvent>
 #include <QDropEvent>
 #include <QSignalSpy>
+#include <QShortcut>
+#include <QContextMenuEvent>
 #include <QScopeGuard>
 #include <QSpinBox>
 #include <QTemporaryDir>
 #include <QDir>
 #include <QFileDialog>
 #include <QLineEdit>
+#include <QInputDialog>
 #include <QApplication>
 #include <QProcess>
 #include <QJsonDocument>
@@ -99,6 +102,27 @@ private slots:
         QApplication::sendEvent(edit,&altGrText);QVERIFY(edit->text().endsWith('@'));
         for(auto *menu:menus)QVERIFY(!menu->isVisible());
     }
+    void textEditorsKeepTypingAndStandardCommands() {
+        QMainWindow window;auto *body=new QWidget;auto *layout=new QVBoxLayout(body);window.setCentralWidget(body);
+        auto *line=new QLineEdit;auto *plain=new QPlainTextEdit;auto *rich=new QTextEdit;auto *combo=new QComboBox;combo->setEditable(true);
+        for(auto *widget:QList<QWidget *>{line,plain,rich,combo})layout->addWidget(widget);
+        QList<QAction *> actions;
+        for(const auto &key:{QKeySequence::Copy,QKeySequence::Cut,QKeySequence::Paste}) {auto *action=new QAction(&window);action->setShortcut(key);window.addAction(action);actions<<action;}
+        int commands=0;for(auto *action:actions)connect(action,&QAction::triggered,&window,[&]{++commands;});
+        int interpretations=0;
+        for(auto key:{Qt::Key_Q,Qt::Key_Z,Qt::Key_Y,Qt::Key_T,Qt::Key_W,Qt::Key_7})connect(new QShortcut(QKeySequence(key),&window),&QShortcut::activated,&window,[&]{++interpretations;});
+        window.show();window.activateWindow();QTRY_VERIFY(window.isActiveWindow());
+        for(auto *editor:QList<QWidget *>{line,plain,rich,combo->lineEdit()}) {
+            editor->setFocus();QTRY_VERIFY(editor->hasFocus());QTest::keyClicks(editor,"QZYTW7");
+            QTest::keySequence(editor,QKeySequence::SelectAll);QTest::keySequence(editor,QKeySequence::Copy);
+            QCOMPARE(QApplication::clipboard()->text(),QString("QZYTW7"));
+            QTest::keySequence(editor,QKeySequence::Cut);QTest::keySequence(editor,QKeySequence::Paste);
+            QTest::keySequence(editor,QKeySequence::SelectAll);QTest::keySequence(editor,QKeySequence::Copy);
+            QCOMPARE(QApplication::clipboard()->text(),QString("QZYTW7"));
+        }
+        QCOMPARE(commands,0);QCOMPARE(interpretations,0);
+    }
+
     void fileMenuCommandAccessKeys() {
         QMainWindow window;window.menuBar()->setNativeMenuBar(false);
         auto *menu=window.menuBar()->addMenu("File");
@@ -1097,6 +1121,10 @@ private slots:
         QVERIFY(window.findChild<QAction *>("cutFilesAction")->isEnabled());
         QVERIFY(!window.findChild<QAction *>("renameFileAction")->isEnabled());
         QVERIFY(window.findChild<QAction *>("attrs")->isEnabled());
+        const auto selected=files->selectionModel()->selectedRows();bool keyboardPopup=false;
+        QTimer::singleShot(0,&window,[&]{auto *menu=qobject_cast<QMenu *>(QApplication::activePopupWidget());QVERIFY(menu);QCOMPARE(files->selectionModel()->selectedRows(),selected);keyboardPopup=true;menu->close();});
+        QContextMenuEvent keyboardContext(QContextMenuEvent::Keyboard,QPoint(-1,-1));
+        QApplication::sendEvent(files->viewport(),&keyboardContext);QVERIFY(keyboardPopup);
         QFile source(image);QVERIFY(source.open(QIODevice::ReadOnly));const auto sourceBytes=source.readAll();source.close();
         bool edited=false;QTimer acceptAttributes;
         connect(&acceptAttributes,&QTimer::timeout,&window,[&]{
@@ -1163,6 +1191,14 @@ private slots:
         const auto oldHeight=map->height();scroll.resize(700,300);QTRY_COMPARE(map->height(),oldHeight);
         map->fitMap();QTRY_COMPARE(scroll.verticalScrollBar()->maximum(),0);
         QVERIFY(map->rowHeight()<24);
+        map->setFocus();QTest::keyClick(map,Qt::Key_End);QCOMPARE(model.currentColumn(),3);
+        QTest::keyClick(map,Qt::Key_Home);QCOMPARE(model.currentColumn(),0);
+        model.setCurrentCell(151,3);delete model.takeItem(153,3);delete model.takeItem(153,2);
+        QTest::keyClick(map,Qt::Key_Down);QCOMPARE(model.currentRow(),153);QCOMPARE(model.currentColumn(),1);
+        QTest::keyClick(map,Qt::Key_Home,Qt::ControlModifier);QCOMPARE(model.currentRow(),1);QCOMPARE(model.currentColumn(),0);
+        QTest::keyClick(map,Qt::Key_End,Qt::ControlModifier);QCOMPARE(model.currentRow(),159);QCOMPARE(model.currentColumn(),3);
+        map->zoomBy(1);QTest::keyClick(map,Qt::Key_PageUp);QVERIFY(model.currentRow()<159);
+        QTest::keyClick(map,Qt::Key_PageDown);QCOMPARE(model.currentRow(),159);
     }
 
     void inspectorWindowsCloseIndependentlyWithUnsavedFormatDraft() {
@@ -3965,6 +4001,15 @@ private slots:
         QCOMPARE(files->currentRow(), 1);
         QTest::keyClick(files, Qt::Key_Up);
         QCOMPARE(files->currentRow(), 0);
+        auto *choose=window.findChild<QPushButton *>("chooseFormat");auto *info=window.findChild<QPushButton *>("imageInformation");
+        QTest::keyClick(files,Qt::Key_Escape);QCOMPARE(QApplication::focusWidget(),choose->isEnabled()?choose:info);
+        if(choose->isEnabled()){QTest::keyClick(choose,Qt::Key_Tab);QCOMPARE(QApplication::focusWidget(),info);}
+        files->selectRow(0);window.activateWindow();
+        for(const auto &entry:{qMakePair(Qt::Key_F2,QString("Rename")),qMakePair(Qt::Key_F4,QString("Attributes —")),qMakePair(Qt::Key_F6,QString("Move file"))}) {
+            files->setFocus();QTRY_VERIFY(files->hasFocus());bool opened=false;
+            QTimer::singleShot(0,&window,[&]{auto *dialog=qobject_cast<QDialog *>(QApplication::activeModalWidget());QVERIFY(dialog);QVERIFY(dialog->windowTitle().startsWith(entry.second));opened=true;dialog->reject();});
+            QTest::keyClick(files,entry.first);QVERIFY(opened);
+        }
     }
 
     void openImageMenuShortcut() {
