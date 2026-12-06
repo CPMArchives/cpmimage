@@ -1,0 +1,134 @@
+[
+  {
+    "target": "linux-arm64",
+    "test": "incompatibleOpenRetainsOriginalPhysicalBytes",
+    "returncode": 0,
+    "revision": "1437492a30967b4effc0a5c5d5396927cf016be4"
+  },
+  {
+    "target": "linux-arm64",
+    "test": "directoryPreviewSupersedesStaleRepliesAndSurvivesClosure",
+    "returncode": 0,
+    "revision": "1437492a30967b4effc0a5c5d5396927cf016be4"
+  },
+  {
+    "target": "linux-arm64",
+    "test": "liveFormatPreviewKeepsSessionUntilApply",
+    "returncode": 0,
+    "revision": "1437492a30967b4effc0a5c5d5396927cf016be4"
+  },
+  {
+    "target": "linux-arm64",
+    "test": "reviewedBatchRecoveryExportsImportsAndCancels",
+    "returncode": 0,
+    "revision": "1437492a30967b4effc0a5c5d5396927cf016be4"
+  },
+  {
+    "target": "linux-arm64",
+    "test": "zoomShortcutsRouteToFocusedPane",
+    "returncode": 0,
+    "revision": "1437492a30967b4effc0a5c5d5396927cf016be4"
+  },
+  {
+    "target": "linux-arm64",
+    "test": "commandConsoleCompletionAndExecution",
+    "returncode": 1,
+    "revision": "1437492a30967b4effc0a5c5d5396927cf016be4"
+  },
+  {
+    "target": "linux-arm64",
+    "test": "commandConsolePhysicalArrowCompletion",
+    "returncode": 0,
+    "revision": "1437492a30967b4effc0a5c5d5396927cf016be4"
+  },
+  {
+    "target": "linux-arm64",
+    "test": "format_preview_check.py",
+    "returncode": 0,
+    "revision": "1437492a30967b4effc0a5c5d5396927cf016be4"
+  },
+  {
+    "target": "linux-arm64",
+    "test": "batch_recovery_check.py",
+    "returncode": 0,
+    "revision": "1437492a30967b4effc0a5c5d5396927cf016be4"
+  },
+  {
+    "target": "linux-arm64",
+    "test": "image_comparison_check.py",
+    "returncode": 0,
+    "revision": "1437492a30967b4effc0a5c5d5396927cf016be4"
+  },
+  {
+    "target": "linux-arm64",
+    "test": "command_console_check.py",
+    "returncode": 1,
+    "revision": "1437492a30967b4effc0a5c5d5396927cf016be4"
+  },
+  {
+    "target": "linux-x86-64",
+    "test": "incompatibleOpenRetainsOriginalPhysicalBytes",
+    "returncode": 0,
+    "revision": "1437492a30967b4effc0a5c5d5396927cf016be4"
+  },
+  {
+    "target": "linux-x86-64",
+    "test": "directoryPreviewSupersedesStaleRepliesAndSurvivesClosure",
+    "returncode": 0,
+    "revision": "1437492a30967b4effc0a5c5d5396927cf016be4"
+  },
+  {
+    "target": "linux-x86-64",
+    "test": "liveFormatPreviewKeepsSessionUntilApply",
+    "returncode": 0,
+    "revision": "1437492a30967b4effc0a5c5d5396927cf016be4"
+  },
+  {
+    "target": "linux-x86-64",
+    "test": "reviewedBatchRecoveryExportsImportsAndCancels",
+    "returncode": 0,
+    "revision": "1437492a30967b4effc0a5c5d5396927cf016be4"
+  },
+  {
+    "target": "linux-x86-64",
+    "test": "zoomShortcutsRouteToFocusedPane",
+    "returncode": 0,
+    "revision": "1437492a30967b4effc0a5c5d5396927cf016be4"
+  },
+  {
+    "target": "linux-x86-64",
+    "test": "commandConsoleCompletionAndExecution",
+    "returncode": 1,
+    "revision": "1437492a30967b4effc0a5c5d5396927cf016be4"
+  },
+  {
+    "target": "linux-x86-64",
+    "test": "commandConsolePhysicalArrowCompletion",
+    "returncode": 0,
+    "revision": "1437492a30967b4effc0a5c5d5396927cf016be4"
+  },
+  {
+    "target": "linux-x86-64",
+    "test": "format_preview_check.py",
+    "returncode": 0,
+    "revision": "1437492a30967b4effc0a5c5d5396927cf016be4"
+  },
+  {
+    "target": "linux-x86-64",
+    "test": "batch_recovery_check.py",
+    "returncode": 0,
+    "revision": "1437492a30967b4effc0a5c5d5396927cf016be4"
+  },
+  {
+    "target": "linux-x86-64",
+    "test": "image_comparison_check.py",
+    "returncode": 0,
+    "revision": "1437492a30967b4effc0a5c5d5396927cf016be4"
+  },
+  {
+    "target": "linux-x86-64",
+    "test": "command_console_check.py",
+    "returncode": 1,
+    "revision": "1437492a30967b4effc0a5c5d5396927cf016be4"
+  }
+]

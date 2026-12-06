@@ -1,0 +1,22 @@
+[
+  {
+    "target": "linux-arm64",
+    "test": "commandConsoleCompletionAndExecution",
+    "returncode": 0
+  },
+  {
+    "target": "linux-arm64",
+    "test": "command_console_check.py",
+    "returncode": 0
+  },
+  {
+    "target": "linux-x86-64",
+    "test": "commandConsoleCompletionAndExecution",
+    "returncode": 0
+  },
+  {
+    "target": "linux-x86-64",
+    "test": "command_console_check.py",
+    "returncode": 0
+  }
+]
