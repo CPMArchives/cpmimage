@@ -1,0 +1,46 @@
+{
+  "target": "macos-arm64",
+  "revision": "4cc61ad59c29a7fd97e14938a8ace9f7d3db1d74",
+  "status": "PASS",
+  "app_sha256": "baf9e70b56ccb2e57b0f06a2102be74311ad981528f2a219c117716a9d980a0a",
+  "helper_sha256": "da0d0ce8731e73655d1a49e07c6ded418224a0612e971ac8688c022071669c3c",
+  "checks": [
+    {
+      "name": "gui",
+      "returncode": 0,
+      "error": null,
+      "seconds": 15.349,
+      "log": "gui.txt",
+      "sha256": "29498792afc901bf0d5f0af106fa408b33ad923d2c85321fb25fa12f948bfe6e",
+      "skips": []
+    },
+    {
+      "name": "native-menu",
+      "returncode": 0,
+      "error": null,
+      "seconds": 0.073,
+      "log": "native-menu.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "skips": []
+    },
+    {
+      "name": "diagnostics",
+      "returncode": 0,
+      "error": null,
+      "seconds": 0.039,
+      "log": "diagnostics.txt",
+      "sha256": "a21d9a3d44fe7e1d7baa90cf78380f3fca5c2ec2047603ad503f8170f393bcee",
+      "skips": []
+    },
+    {
+      "name": "package",
+      "returncode": 0,
+      "error": null,
+      "seconds": 10.01,
+      "log": "package.txt",
+      "sha256": "ef0a72293de9a23c2d3574255fe825cf9871e64240e64013f5c87d0704c99a21",
+      "skips": []
+    }
+  ],
+  "limits": "Windows x86-64 uses ARM emulation; Linux x86-64 uses QEMU/binfmt. Automated input is not physical keyboard or screen-reader certification."
+}

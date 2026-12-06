@@ -11,7 +11,7 @@
       "error": null,
       "seconds": 12.389,
       "log": "gui.txt",
-      "sha256": "fb31801f7c5fa7e6c6031b12ee2824396ef6d3671550887cef90211fdc53e31f",
+      "sha256": "d337d7338a1986a798a19b172e4507a05df9d75ccfd9821ca13b3f64bedda536",
       "skips": [
         "SKIP   : GuiCheck::workspaceCloseUnsavedTabs() External Maslin corpus unavailable"
       ]
@@ -22,7 +22,7 @@
       "error": null,
       "seconds": 0.257,
       "log": "archive_check.py.txt",
-      "sha256": "dbe18b0d8cb6b8692cc9bcc689cc076bea13a118d6e51c349e8d0119d9c28d53",
+      "sha256": "b883f31d367cc9b5b9666ed735c1d912a08cd0cc5f1316e46bd839041348cbae",
       "skips": []
     },
     {
@@ -31,7 +31,7 @@
       "error": null,
       "seconds": 9.51,
       "log": "edit_check.py.txt",
-      "sha256": "541be34fce17c3b2f7dbff668f69beb04c66fe7c200c16bf5db10e9042dad8c1",
+      "sha256": "5009cf89424c4220f55281450876eae519cc4e485bd2b73f2326da80d3803f9f",
       "skips": [
         "OK (skipped=1)"
       ]
@@ -42,7 +42,7 @@
       "error": null,
       "seconds": 0.723,
       "log": "publication_check.py.txt",
-      "sha256": "59c30730fc7a6c3b387b6607ac38dd113a4131c8954896301c9c0e3bac292dbb",
+      "sha256": "8436b2f5cebedd36a65ec5595b6a1fa1f67e02984779e83edee1696087f23edc",
       "skips": []
     },
     {
@@ -51,7 +51,7 @@
       "error": null,
       "seconds": 12.654,
       "log": "container_save_check.py.txt",
-      "sha256": "cf06063ed5e45455c8abf67799dd8fe5952ebbddf7610fa7f15b52483ec965ee",
+      "sha256": "e6d7b90a80d7183c01fcc1f2667ae29b0aeb572d1b0427f45ff83d1d904843db",
       "skips": []
     },
     {
@@ -60,7 +60,7 @@
       "error": null,
       "seconds": 0.483,
       "log": "diagnostics.txt",
-      "sha256": "bda9810976da7e4bc38ad9af9fc7fa4534e6ab48391363bd6d9c2ba25c569db7",
+      "sha256": "3466d9eec2ed9876c3b628c16263b3b6cd2e424f8d25a902c111ed0d1766c2ce",
       "skips": []
     },
     {
@@ -74,7 +74,7 @@
       "error": null,
       "seconds": 12.309,
       "log": "package.txt",
-      "sha256": "5843a51d2f870f1750c068fb95d765f6538fd0a97e0555df48ab2fa465c7236c",
+      "sha256": "38238698c0bbf5753407ccf5fe58aaa1aa2e454a025d7a7f704c69784257ae29",
       "skips": []
     }
   ],

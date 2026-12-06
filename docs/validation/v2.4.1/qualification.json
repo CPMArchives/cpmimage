@@ -1,55 +1,64 @@
 {
-  "status": "BASELINE_PASS_MAC_REQUALIFICATION_PENDING",
+  "status": "PASS",
   "qualification": "Automated five-target 2.4.1 qualification",
   "date": "2026-12-06",
-  "application_revision": "cb000c2521e82ae91b32bd816671f0d26142ba79",
+  "application_revision": "4cc61ad59c29a7fd97e14938a8ace9f7d3db1d74",
   "notes": [
-    "Common-source baseline cb000c2 passed on all five targets. Subsequent application changes are macOS-only native menu fixes; the final committed Mac package is being requalified. Unaffected Windows/Linux results are reused.",
+    "Common-source baseline cb000c2 passed on all five targets. Final source 4cc61ad adds shared Attributes disclosure sizing and native macOS submenu selection. All five packages were rebuilt; affected checks, strict runtime diagnostics and package/Unicode relocation checks passed. Unchanged baseline GUI and backend evidence is reused explicitly.",
     "Passed checks were reused; only failed, blocked or newly supplied fixture paths were rerun.",
     "Native window/menu backends: Cocoa, Windows, Xcb/Xvfb. Inspectable Qt file/message dialogs are used for command-routing automation; OS-native panel interaction is not certified by this harness.",
     "Windows x86-64 runs in Windows ARM emulation; Linux x86-64 uses QEMU/binfmt.",
     "Each target reports two optional backend skips: external historical Crunch corpus and independent unmodified-cpmtools timestamp oracle. Pinned CrLZH sample and exact-byte attribute tests passed.",
     "Physical Fn/media-key handling, broader input-method configurations and screen-reader certification are outside automated evidence.",
     "Zoom keyboard shortcuts are roadmap-only, after 2.4.1. No release was tagged or published.",
-    "Maintainer confirmed native Mac menus and no Right-arrow crash. Interactive tests confirmed Option-F,N opens New Image and Option-F,E opens Format Editor without Enter. Menu-bar attributes were rejected after an independent AppKit-only comparison; no overlay windows remain."
+    "Maintainer confirmed native Mac menus and no Right-arrow crash. Interactive tests confirmed Option-F,N opens New Image and Option-F,E opens Format Editor without Enter. Menu-bar attributes were rejected after an independent AppKit-only comparison; no overlay windows remain.",
+    "Final affected GUI reruns: 14 functions on macOS, 3 on each Windows/Linux target. Coverage totals are the union with baseline, not a claim that every baseline test was rerun on final source. Interactive Mac review confirms Option-E,S,V and Left back to Edit, with fully readable Advanced text and compact collapse."
   ],
   "targets": [
     {
       "target": "macos-arm64",
       "status": "PASS",
-      "gui_tests": 29,
+      "gui_tests": 31,
       "gui_results": {
         "directMenuAccessAndTextEntry": {
           "status": "PASS",
-          "log": "reports/macos-arm64/gui.txt"
+          "log": "reports/macos-arm64-qualified-final/gui.txt",
+          "revision": "4cc61ad59c29a7fd97e14938a8ace9f7d3db1d74"
         },
         "textEditorsKeepTypingAndStandardCommands": {
           "status": "PASS",
-          "log": "reports/macos-arm64/gui.txt"
+          "log": "reports/macos-arm64-qualified-final/gui.txt",
+          "revision": "4cc61ad59c29a7fd97e14938a8ace9f7d3db1d74"
         },
         "fileMenuCommandAccessKeys": {
           "status": "PASS",
-          "log": "reports/macos-arm64/gui.txt"
+          "log": "reports/macos-arm64-qualified-final/gui.txt",
+          "revision": "4cc61ad59c29a7fd97e14938a8ace9f7d3db1d74"
         },
         "editSystemTracksAccessSequence": {
           "status": "PASS",
-          "log": "reports/macos-arm64/gui.txt"
+          "log": "reports/macos-arm64-qualified-final/gui.txt",
+          "revision": "4cc61ad59c29a7fd97e14938a8ace9f7d3db1d74"
         },
         "workspaceMenuMappingsAndFullScreen": {
           "status": "PASS",
-          "log": "reports/macos-arm64/gui.txt"
+          "log": "reports/macos-arm64-qualified-final/gui.txt",
+          "revision": "4cc61ad59c29a7fd97e14938a8ace9f7d3db1d74"
         },
         "browserPaneFocus": {
           "status": "PASS",
-          "log": "reports/macos-arm64/gui.txt"
+          "log": "reports/macos-arm64-qualified-final/gui.txt",
+          "revision": "4cc61ad59c29a7fd97e14938a8ace9f7d3db1d74"
         },
         "filePopupReusesActionsAndSelectionRules": {
           "status": "PASS",
-          "log": "reports/macos-arm64/gui.txt"
+          "log": "reports/macos-arm64-qualified-final/gui.txt",
+          "revision": "4cc61ad59c29a7fd97e14938a8ace9f7d3db1d74"
         },
         "attributesMixedStatesPreserveUntouchedFlags": {
           "status": "PASS",
-          "log": "reports/macos-arm64/gui.txt"
+          "log": "reports/macos-arm64-qualified-final/gui.txt",
+          "revision": "4cc61ad59c29a7fd97e14938a8ace9f7d3db1d74"
         },
         "physicalMapZoomScrollAndFilter": {
           "status": "PASS",
@@ -77,7 +86,8 @@
         },
         "tabTransferWhileOpeningRebindsMenus": {
           "status": "PASS",
-          "log": "reports/macos-arm64/gui.txt"
+          "log": "reports/macos-arm64-qualified-final/gui.txt",
+          "revision": "4cc61ad59c29a7fd97e14938a8ace9f7d3db1d74"
         },
         "tabDetachLastTabKeepsEditorDraft": {
           "status": "PASS",
@@ -93,7 +103,8 @@
         },
         "openImageMenuShortcut": {
           "status": "PASS",
-          "log": "reports/macos-arm64/macos-focus-final.txt"
+          "log": "reports/macos-arm64-qualified-final/gui.txt",
+          "revision": "4cc61ad59c29a7fd97e14938a8ace9f7d3db1d74"
         },
         "scopedFilesystemViewDisablesWriting": {
           "status": "PASS",
@@ -105,11 +116,13 @@
         },
         "fileViewer": {
           "status": "PASS",
-          "log": "reports/macos-arm64/macos-viewer-final.txt"
+          "log": "reports/macos-arm64-qualified-final/gui.txt",
+          "revision": "4cc61ad59c29a7fd97e14938a8ace9f7d3db1d74"
         },
         "archiveViewer": {
           "status": "PASS",
-          "log": "reports/macos-arm64/macos-focus-final.txt"
+          "log": "reports/macos-arm64-qualified-final/gui.txt",
+          "revision": "4cc61ad59c29a7fd97e14938a8ace9f7d3db1d74"
         },
         "wordStarViewer": {
           "status": "PASS",
@@ -134,6 +147,16 @@
         "diskFormatEditorProtectsUnsavedClose": {
           "status": "PASS",
           "log": "reports/macos-arm64-followup/gui.txt"
+        },
+        "nativeMacMenusKeepScreenAnchorsAndTitles": {
+          "status": "PASS",
+          "log": "reports/macos-arm64-qualified-final/gui.txt",
+          "revision": "4cc61ad59c29a7fd97e14938a8ace9f7d3db1d74"
+        },
+        "attributesExpansionFitsTextAndCollapses": {
+          "status": "PASS",
+          "log": "reports/macos-arm64-qualified-final/gui.txt",
+          "revision": "4cc61ad59c29a7fd97e14938a8ace9f7d3db1d74"
         }
       },
       "backend": [
@@ -172,14 +195,17 @@
       "native_menu_assertions": "PASS",
       "qt": "6.12.0",
       "architecture": "arm64",
-      "app_sha256": "b10d966fc545a22be7b16b5a66c0301fc7929bb1c77bb5bf362fe18a6ae44651",
+      "app_sha256": "baf9e70b56ccb2e57b0f06a2102be74311ad981528f2a219c117716a9d980a0a",
       "helper_sha256": "da0d0ce8731e73655d1a49e07c6ded418224a0612e971ac8688c022071669c3c",
-      "diagnostics_log": "reports/macos-arm64-followup/diagnostics.txt"
+      "diagnostics_log": "reports/macos-arm64-qualified-final/diagnostics.txt",
+      "final_gui_rerun_functions": 14,
+      "final_result": "reports/macos-arm64-qualified-final/result.json",
+      "backend_reused_from_revision": "cb000c2521e82ae91b32bd816671f0d26142ba79"
     },
     {
       "target": "windows-arm64",
       "status": "PASS",
-      "gui_tests": 29,
+      "gui_tests": 30,
       "gui_results": {
         "directMenuAccessAndTextEntry": {
           "status": "PASS",
@@ -207,11 +233,13 @@
         },
         "filePopupReusesActionsAndSelectionRules": {
           "status": "PASS",
-          "log": "reports/windows-arm64/gui.txt"
+          "log": "reports/windows-arm64-qualified-final/gui.txt",
+          "revision": "4cc61ad59c29a7fd97e14938a8ace9f7d3db1d74"
         },
         "attributesMixedStatesPreserveUntouchedFlags": {
           "status": "PASS",
-          "log": "reports/windows-arm64/gui.txt"
+          "log": "reports/windows-arm64-qualified-final/gui.txt",
+          "revision": "4cc61ad59c29a7fd97e14938a8ace9f7d3db1d74"
         },
         "physicalMapZoomScrollAndFilter": {
           "status": "PASS",
@@ -296,6 +324,11 @@
         "diskFormatEditorProtectsUnsavedClose": {
           "status": "PASS",
           "log": "reports/windows-arm64-followup/gui.txt"
+        },
+        "attributesExpansionFitsTextAndCollapses": {
+          "status": "PASS",
+          "log": "reports/windows-arm64-qualified-final/gui.txt",
+          "revision": "4cc61ad59c29a7fd97e14938a8ace9f7d3db1d74"
         }
       },
       "backend": [
@@ -334,14 +367,17 @@
       "native_menu_assertions": null,
       "qt": "6.12.0",
       "architecture": "arm64",
-      "app_sha256": "a29999f30376d808780c21809f5bfb52ab9f7d80861c2efb57a69de117af5017",
+      "app_sha256": "7a44765d91636b6af5e35820f1fe15ee656f901acc8d219f46dbc04972e32a5a",
       "helper_sha256": "299e4a7717e1ab6cde4752090cca6210c9c880c091ec8630a1bc3e6fca57ce4a",
-      "diagnostics_log": "reports/windows-arm64-followup/diagnostics.txt"
+      "diagnostics_log": "reports/windows-arm64-qualified-final/diagnostics.txt",
+      "final_gui_rerun_functions": 3,
+      "final_result": "reports/windows-arm64-qualified-final/result.json",
+      "backend_reused_from_revision": "cb000c2521e82ae91b32bd816671f0d26142ba79"
     },
     {
       "target": "windows-x86-64",
       "status": "PASS",
-      "gui_tests": 29,
+      "gui_tests": 30,
       "gui_results": {
         "directMenuAccessAndTextEntry": {
           "status": "PASS",
@@ -369,11 +405,13 @@
         },
         "filePopupReusesActionsAndSelectionRules": {
           "status": "PASS",
-          "log": "reports/windows-x86-64/gui.txt"
+          "log": "reports/windows-x86-64-qualified-final/gui.txt",
+          "revision": "4cc61ad59c29a7fd97e14938a8ace9f7d3db1d74"
         },
         "attributesMixedStatesPreserveUntouchedFlags": {
           "status": "PASS",
-          "log": "reports/windows-x86-64/gui.txt"
+          "log": "reports/windows-x86-64-qualified-final/gui.txt",
+          "revision": "4cc61ad59c29a7fd97e14938a8ace9f7d3db1d74"
         },
         "physicalMapZoomScrollAndFilter": {
           "status": "PASS",
@@ -458,6 +496,11 @@
         "diskFormatEditorProtectsUnsavedClose": {
           "status": "PASS",
           "log": "reports/windows-x86-64-followup/gui.txt"
+        },
+        "attributesExpansionFitsTextAndCollapses": {
+          "status": "PASS",
+          "log": "reports/windows-x86-64-qualified-final/gui.txt",
+          "revision": "4cc61ad59c29a7fd97e14938a8ace9f7d3db1d74"
         }
       },
       "backend": [
@@ -496,14 +539,17 @@
       "native_menu_assertions": null,
       "qt": "6.12.0",
       "architecture": "x86_64",
-      "app_sha256": "9af90f1f94f8f9d94cc82c95fafcf00fa678ec54fa6ba9e74ba7f548d6c58558",
+      "app_sha256": "d19983e970ad6f544513e9a169c27d40cbc2d4bd05724cfcc7bb6b4b03835c32",
       "helper_sha256": "b1a4099555fbcba17772e9ce16f9b96bf73999eb65d1172bab2580a305166449",
-      "diagnostics_log": "reports/windows-x86-64-followup/diagnostics.txt"
+      "diagnostics_log": "reports/windows-x86-64-qualified-final/diagnostics.txt",
+      "final_gui_rerun_functions": 3,
+      "final_result": "reports/windows-x86-64-qualified-final/result.json",
+      "backend_reused_from_revision": "cb000c2521e82ae91b32bd816671f0d26142ba79"
     },
     {
       "target": "linux-arm64",
       "status": "PASS",
-      "gui_tests": 29,
+      "gui_tests": 30,
       "gui_results": {
         "directMenuAccessAndTextEntry": {
           "status": "PASS",
@@ -531,11 +577,13 @@
         },
         "filePopupReusesActionsAndSelectionRules": {
           "status": "PASS",
-          "log": "reports/linux-arm64/gui.txt"
+          "log": "reports/linux-arm64-qualified-final/gui.txt",
+          "revision": "4cc61ad59c29a7fd97e14938a8ace9f7d3db1d74"
         },
         "attributesMixedStatesPreserveUntouchedFlags": {
           "status": "PASS",
-          "log": "reports/linux-arm64/gui.txt"
+          "log": "reports/linux-arm64-qualified-final/gui.txt",
+          "revision": "4cc61ad59c29a7fd97e14938a8ace9f7d3db1d74"
         },
         "physicalMapZoomScrollAndFilter": {
           "status": "PASS",
@@ -620,6 +668,11 @@
         "diskFormatEditorProtectsUnsavedClose": {
           "status": "PASS",
           "log": "reports/linux-arm64/gui.txt"
+        },
+        "attributesExpansionFitsTextAndCollapses": {
+          "status": "PASS",
+          "log": "reports/linux-arm64-qualified-final/gui.txt",
+          "revision": "4cc61ad59c29a7fd97e14938a8ace9f7d3db1d74"
         }
       },
       "backend": [
@@ -658,14 +711,17 @@
       "native_menu_assertions": null,
       "qt": "6.12.0",
       "architecture": "arm64",
-      "app_sha256": "e1b5f6fc0d896eb4158d74b50a8c38de465ffd41a7937601996799ec76e48a24",
+      "app_sha256": "d19076b3b33bf93f181dc9d8e651e656add1535b547a634201ff7701b0c35a94",
       "helper_sha256": "39818254e52ee73db472d19373c579676588bc657526127f3d38813fec764f42",
-      "diagnostics_log": "reports/linux-arm64-followup/diagnostics.txt"
+      "diagnostics_log": "reports/linux-arm64-qualified-final/diagnostics.txt",
+      "final_gui_rerun_functions": 3,
+      "final_result": "reports/linux-arm64-qualified-final/result.json",
+      "backend_reused_from_revision": "cb000c2521e82ae91b32bd816671f0d26142ba79"
     },
     {
       "target": "linux-x86-64",
       "status": "PASS",
-      "gui_tests": 29,
+      "gui_tests": 30,
       "gui_results": {
         "directMenuAccessAndTextEntry": {
           "status": "PASS",
@@ -693,11 +749,13 @@
         },
         "filePopupReusesActionsAndSelectionRules": {
           "status": "PASS",
-          "log": "reports/linux-x86-64/gui.txt"
+          "log": "reports/linux-x86-64-qualified-final/gui.txt",
+          "revision": "4cc61ad59c29a7fd97e14938a8ace9f7d3db1d74"
         },
         "attributesMixedStatesPreserveUntouchedFlags": {
           "status": "PASS",
-          "log": "reports/linux-x86-64/gui.txt"
+          "log": "reports/linux-x86-64-qualified-final/gui.txt",
+          "revision": "4cc61ad59c29a7fd97e14938a8ace9f7d3db1d74"
         },
         "physicalMapZoomScrollAndFilter": {
           "status": "PASS",
@@ -782,6 +840,11 @@
         "diskFormatEditorProtectsUnsavedClose": {
           "status": "PASS",
           "log": "reports/linux-x86-64/gui.txt"
+        },
+        "attributesExpansionFitsTextAndCollapses": {
+          "status": "PASS",
+          "log": "reports/linux-x86-64-qualified-final/gui.txt",
+          "revision": "4cc61ad59c29a7fd97e14938a8ace9f7d3db1d74"
         }
       },
       "backend": [
@@ -820,9 +883,13 @@
       "native_menu_assertions": null,
       "qt": "6.8.2",
       "architecture": "x86_64",
-      "app_sha256": "1a27789d8bad1dde9616ab1aa2bcdb75ef32bcf3c8dfb6b259988043d88424b1",
+      "app_sha256": "3b86496d0659b39d33a26cea1c5f776b07dff065c420d505f40d4f40984d450c",
       "helper_sha256": "d21bbde4a482a3989d286221ef4efa9eeb0825dfae258b4aeee770956f8ca63b",
-      "diagnostics_log": "reports/linux-x86-64-followup/diagnostics.txt"
+      "diagnostics_log": "reports/linux-x86-64-qualified-final/diagnostics.txt",
+      "final_gui_rerun_functions": 3,
+      "final_result": "reports/linux-x86-64-qualified-final/result.json",
+      "backend_reused_from_revision": "cb000c2521e82ae91b32bd816671f0d26142ba79"
     }
-  ]
+  ],
+  "baseline_application_revision": "cb000c2521e82ae91b32bd816671f0d26142ba79"
 }

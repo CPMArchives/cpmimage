@@ -1,0 +1,29 @@
+[
+  {
+    "name": "gui",
+    "returncode": 0,
+    "error": null,
+    "seconds": 2.176,
+    "log": "gui.txt",
+    "sha256": "c2358166a17e79fe12db54e1309c07ec949a5ec5c27e890b25242850ef487c8f",
+    "skips": []
+  },
+  {
+    "name": "diagnostics",
+    "returncode": 0,
+    "error": null,
+    "seconds": 0.513,
+    "log": "diagnostics.txt",
+    "sha256": "3e6e7af8654214f59a7616a99390224fefe839362915b824bbd521f5514361ed",
+    "skips": []
+  },
+  {
+    "name": "package",
+    "returncode": 0,
+    "error": null,
+    "seconds": 10.435,
+    "log": "package.txt",
+    "sha256": "1113f254048a46107ba8eca3c5e3e5d49440294e934850773ab434cd3d19f774",
+    "skips": []
+  }
+]

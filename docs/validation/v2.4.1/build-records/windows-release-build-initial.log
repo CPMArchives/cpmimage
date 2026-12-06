@@ -53,8 +53,8 @@ filename_policy.cpp
 [ 81%] Building CXX object CMakeFiles/cpmimage-review.dir/src/export_plan.cpp.obj
 export_plan.cpp
 [ 87%] Building RC object CMakeFiles/cpmimage-review.dir/resources/cpmimage.rc.res
-Microsoft (R) Windows (R) Resource Compiler Version 10.0.10011.16384
-Copyright (C) Microsoft Corporation.  All rights reserved.
+Microsoft (R) Windows (R) Resource Compiler Version 10.0.10011.16384
+Copyright (C) Microsoft Corporation.  All rights reserved.
 
 [ 93%] Building CXX object CMakeFiles/cpmimage-review.dir/cpmimage-review_autogen/3YJK5W5UP7/qrc_icons.cpp.obj
 qrc_icons.cpp
@@ -145,8 +145,8 @@ filename_policy.cpp
 [ 81%] Building CXX object CMakeFiles/cpmimage-review.dir/src/export_plan.cpp.obj
 export_plan.cpp
 [ 87%] Building RC object CMakeFiles/cpmimage-review.dir/resources/cpmimage.rc.res
-Microsoft (R) Windows (R) Resource Compiler Version 10.0.10011.16384
-Copyright (C) Microsoft Corporation.  All rights reserved.
+Microsoft (R) Windows (R) Resource Compiler Version 10.0.10011.16384
+Copyright (C) Microsoft Corporation.  All rights reserved.
 
 [ 93%] Building CXX object CMakeFiles/cpmimage-review.dir/cpmimage-review_autogen/3YJK5W5UP7/qrc_icons.cpp.obj
 qrc_icons.cpp

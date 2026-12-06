@@ -2,7 +2,7 @@ Native macOS menu review — December 6, 2026
 
 Maintainer rejected Qt popup styling, Right-arrow crash, moving shortcut suffixes and overlay underline windows. Final implementation opens the native NSMenu through its in-process accessibility press action. Assigned command letters activate immediately; native tracking highlight callbacks handle letters that AppKit routes as type-selection, including noninitial assigned letters. Arrow keys and ordinary text entry retain native handling.
 
-Interactive checks on dist10: Option-F,N opened Choose disk format without Enter (New Image); Option-F,E opened Format Editor without Enter; Option-F,Right selected Edit without crashing. Dist11 removes overlay windows and retains these command paths; affected GUI/native checks passed. Final committed package requalification is pending.
+Interactive checks on dist10: Option-F,N opened Choose disk format without Enter (New Image); Option-F,E opened Format Editor without Enter; Option-F,Right selected Edit without crashing. Dist11 removes overlay windows and retains these command paths; affected GUI/native checks passed. Final committed package requalification passed on source 4cc61ad.
 
 An isolated AppKit-only application applied underline, bold and color to native NSMenuItem.attributedTitle after activation and verified that attributes remained stored. Maintainer observed no styling on the menu-bar labels. This is an observed result on the test Mac, not proof that every macOS version behaves identically. Native attributed dropdown underlines work. No custom views, title suffixes, Unicode substitutes or overlay windows are retained.
 
@@ -12,3 +12,5 @@ https://developer.apple.com/documentation/appkit/nsmenuitem/attributedtitle
 https://raw.githubusercontent.com/qt/qtbase/6.10/src/plugins/platforms/cocoa/qcocoamenubar.mm
 
 Zoom keyboard shortcuts remain roadmap-only after 2.4.1; live filtered directory preview is assigned to 2.5.
+
+Final interactive review: Option-E,S,V opens Reserved System Tracks. Option-E,S,Left,A returns to Edit and opens Attributes. Native submenu selection uses accessibilityPerformPick and retains the owning menu identity when Qt gives the nested NSMenu the title Untitled. No substitute popup is used. Final automated menu/delegate checks pass. Advanced attributes is a noncheckable disclosure button with Right/Down arrows and an expand/collapse accessibility description. Expanded labels fit; collapse restores compact size. Final affected checks pass on all five targets.
