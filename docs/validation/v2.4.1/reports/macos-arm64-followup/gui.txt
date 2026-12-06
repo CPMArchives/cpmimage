@@ -1,0 +1,26 @@
+********* Start testing of GuiCheck *********
+Config: Using QtTest library 6.12.0, Qt 6.12.0 (arm64-little_endian-lp64 shared (dynamic) release build; by Apple LLVM 21.0.0 (clang-2100.3.34.2)), macos 27.2.0
+PASS   : GuiCheck::initTestCase()
+FAIL!  : GuiCheck::workspaceCloseUnsavedTabs() Compared values are not the same
+   Actual   (prompts): 1
+   Expected (2)      : 2
+   Loc: [/Users/nathanael/.codex/worktrees/candidate-verification/cpmimage-review/prototype/tests/gui_check.cpp(2547)]
+FAIL!  : GuiCheck::openImageMenuShortcut() 'workspace.isActiveWindow()' returned FALSE. ()
+   Loc: [/Users/nathanael/.codex/worktrees/candidate-verification/cpmimage-review/prototype/tests/gui_check.cpp(4028)]
+PASS   : GuiCheck::scopedFilesystemViewDisablesWriting()
+PASS   : GuiCheck::saveWorkflow()
+FAIL!  : GuiCheck::fileViewer() 'table->hasFocus()' returned FALSE. ()
+   Loc: [/Users/nathanael/.codex/worktrees/candidate-verification/cpmimage-review/prototype/tests/gui_check.cpp(4341)]
+FAIL!  : GuiCheck::archiveViewer() 'files->hasFocus()' returned FALSE. ()
+   Loc: [/Users/nathanael/.codex/worktrees/candidate-verification/cpmimage-review/prototype/tests/gui_check.cpp(4607)]
+FAIL!  : GuiCheck::archiveViewer() 'dialog' returned FALSE. ()
+   Loc: [/Users/nathanael/.codex/worktrees/candidate-verification/cpmimage-review/prototype/tests/gui_check.cpp(4616)]
+PASS   : GuiCheck::wordStarViewer()
+PASS   : GuiCheck::wordStarPagesPreview()
+PASS   : GuiCheck::wordStarPageSettings()
+PASS   : GuiCheck::wordStarPagesCancel()
+PASS   : GuiCheck::diskFormatEditorReviewsComplementedInterpretation()
+PASS   : GuiCheck::diskFormatEditorProtectsUnsavedClose()
+PASS   : GuiCheck::cleanupTestCase()
+Totals: 10 passed, 4 failed, 0 skipped, 0 blacklisted, 80610ms
+********* Finished testing of GuiCheck *********

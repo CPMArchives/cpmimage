@@ -1,0 +1,74 @@
+[
+  {
+    "name": "gui",
+    "returncode": 1,
+    "error": null,
+    "seconds": 10.606,
+    "log": "gui.txt",
+    "sha256": "20266cf190e1ca657c0ef5e1a6a82d25bd490b9448cbb135d726524ec66454f6",
+    "skips": [
+      "SKIP   : GuiCheck::workspaceCloseUnsavedTabs() External Maslin corpus unavailable"
+    ]
+  },
+  {
+    "name": "archive_check.py",
+    "returncode": 1,
+    "error": null,
+    "seconds": 0.118,
+    "log": "archive_check.py.txt",
+    "sha256": "316e03e9292d4c5af9c503e450276fd7c2a77399525ba88935f74e7ab51c629b",
+    "skips": []
+  },
+  {
+    "name": "edit_check.py",
+    "returncode": 0,
+    "error": null,
+    "seconds": 3.999,
+    "log": "edit_check.py.txt",
+    "sha256": "b5cc508a5425e4af51be84c1fef47f10646adb7bdd1df1305fe746cca28e99ca",
+    "skips": [
+      "OK (skipped=1)"
+    ]
+  },
+  {
+    "name": "publication_check.py",
+    "returncode": 0,
+    "error": null,
+    "seconds": 0.165,
+    "log": "publication_check.py.txt",
+    "sha256": "11ab96b1a6e045bb14cfaf0f07ebcb6385c49b10531e8d63eab13de4a5c355dd",
+    "skips": []
+  },
+  {
+    "name": "container_save_check.py",
+    "returncode": 0,
+    "error": null,
+    "seconds": 5.209,
+    "log": "container_save_check.py.txt",
+    "sha256": "c7f71998d95639eb541c2af78833b615f80e74081b705b29e93faf92d4f975c5",
+    "skips": []
+  },
+  {
+    "name": "diagnostics",
+    "returncode": -6,
+    "error": null,
+    "seconds": 0.066,
+    "log": "diagnostics.txt",
+    "sha256": "17c3ccebc166944db1a9e662d42440ad4f95d8b14c5f60cc996ce475186a8c11",
+    "skips": []
+  },
+  {
+    "name": "diagnostic_identity",
+    "returncode": 1,
+    "error": "Expecting value: line 1 column 1 (char 0)"
+  },
+  {
+    "name": "package",
+    "returncode": 0,
+    "error": null,
+    "seconds": 4.43,
+    "log": "package.txt",
+    "sha256": "3b0d6f649bd10c9367a849f838e5dbefb14e01625800756b3386ae39454cf16c",
+    "skips": []
+  }
+]

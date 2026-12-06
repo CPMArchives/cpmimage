@@ -1,0 +1,82 @@
+{
+  "target": "linux-x86-64",
+  "revision": "cb000c2521e82ae91b32bd816671f0d26142ba79",
+  "status": "FAIL",
+  "app_sha256": "1a27789d8bad1dde9616ab1aa2bcdb75ef32bcf3c8dfb6b259988043d88424b1",
+  "helper_sha256": "d21bbde4a482a3989d286221ef4efa9eeb0825dfae258b4aeee770956f8ca63b",
+  "checks": [
+    {
+      "name": "gui",
+      "returncode": 1,
+      "error": null,
+      "seconds": 77.696,
+      "log": "gui.txt",
+      "sha256": "36ea3bc964428edc9df4afede50c71f239e3c513a298e23c54d56980a012b972",
+      "skips": [
+        "SKIP   : GuiCheck::workspaceCloseUnsavedTabs() External Maslin corpus unavailable"
+      ]
+    },
+    {
+      "name": "archive_check.py",
+      "returncode": 1,
+      "error": null,
+      "seconds": 0.987,
+      "log": "archive_check.py.txt",
+      "sha256": "aa0b1d7ca9c2ad77025bc3951dff092ead1505ff1871cf69ad2cb00cdd1795ee",
+      "skips": []
+    },
+    {
+      "name": "edit_check.py",
+      "returncode": 0,
+      "error": null,
+      "seconds": 28.601,
+      "log": "edit_check.py.txt",
+      "sha256": "2087505ad20dde261cc837fed2a3221986560b18262acc46dc13d2b3ba5e908b",
+      "skips": [
+        "OK (skipped=1)"
+      ]
+    },
+    {
+      "name": "publication_check.py",
+      "returncode": 0,
+      "error": null,
+      "seconds": 1.688,
+      "log": "publication_check.py.txt",
+      "sha256": "6a1f9fc685e8b9b23ff345aa9b6c377f26bf06548b650e84d29005c33e63347b",
+      "skips": []
+    },
+    {
+      "name": "container_save_check.py",
+      "returncode": 0,
+      "error": null,
+      "seconds": 50.996,
+      "log": "container_save_check.py.txt",
+      "sha256": "73012663d406edf61b74805a0a9d375e52e05f174daa10cae57363a4653aac6f",
+      "skips": []
+    },
+    {
+      "name": "diagnostics",
+      "returncode": -6,
+      "error": null,
+      "seconds": 0.218,
+      "log": "diagnostics.txt",
+      "sha256": "bc17c9fee52ad4f3777c4c1f8ef31b892eb20ac246cc22d99bcf135e12d3f879",
+      "skips": []
+    },
+    {
+      "name": "diagnostic_identity",
+      "returncode": 1,
+      "error": "Expecting value: line 1 column 1 (char 0)"
+    },
+    {
+      "name": "package",
+      "returncode": 0,
+      "error": null,
+      "seconds": 28.06,
+      "log": "package.txt",
+      "sha256": "eb7602806f99bef48e7d4c838f843d4fd6a9c1bb93924a0f45584429aa1c5f01",
+      "skips": []
+    }
+  ],
+  "limits": "Windows x86-64 uses ARM emulation; Linux x86-64 uses QEMU/binfmt. Automated input is not physical keyboard or screen-reader certification."
+}

@@ -111,15 +111,18 @@ private slots:
             auto *menu=window.menuBar()->addMenu(name);menu->addAction("Example");menus<<menu;
         }
         configureMenuAccess(window.menuBar());window.show();window.activateWindow();
+        QTRY_VERIFY(window.isActiveWindow());
+        // Cocoa completes menu-bar font/layout updates after window activation.
+        QTest::qWait(200);
         int x=0,y=0,hx=0,hy=0;
         QTRY_VERIFY(macMenuAnchor("Workbench",&x,&y));QVERIFY(y<window.geometry().top());
         QVERIFY(macMenuAnchor("Help",&hx,&hy));
         const QPoint original(x,y),help(hx,hy);
-        setMacMenuIndicators(true);QCoreApplication::processEvents();
+        QTest::keyPress(&window,Qt::Key_Alt);QCoreApplication::processEvents();
         QVERIFY(macMenuAnchor("Workbench",&x,&y));QCOMPARE(QPoint(x,y),original);
         QVERIFY(macMenuAnchor("Help",&hx,&hy));QCOMPARE(QPoint(hx,hy),help);
         for(auto *menu:menus)QCOMPARE(menu->title(),menuAccessName(menu));
-        setMacMenuIndicators(false);window.move(540,420);QCoreApplication::processEvents();
+        QTest::keyRelease(&window,Qt::Key_Alt);window.move(540,420);QCoreApplication::processEvents();
         QVERIFY(macMenuAnchor("Workbench",&x,&y));QCOMPARE(QPoint(x,y),original);
 #else
         QSKIP("Native macOS menu bar only");

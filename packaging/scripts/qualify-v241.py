@@ -57,7 +57,7 @@ def main():
     if a.xvfb:gui=['xvfb-run','-a',*gui]
     if not a.skip_gui:run('gui',gui)
     if a.target=='macos-arm64' and not a.skip_native_menu:run('native-menu',[a.build/'macos-menu-check'])
-    env['QT_QPA_PLATFORM']='offscreen'
+    env['QT_QPA_PLATFORM']='windows' if win and not (a.app.parent/'plugins/platforms/qoffscreen.dll').is_file() else 'offscreen'
     for filename,case in ([] if a.skip_backend else BACKEND):
         if a.backend_test and filename not in a.backend_test:continue
         run(filename,[a.runtime,'-I','-B','-c',"import runpy,sys;from pathlib import Path;p=sys.argv[1];sys.path.insert(0,str(Path(p).parent));sys.argv=[p] if sys.argv[2]=='ArchiveCheck' else [p,sys.argv[2]];runpy.run_path(p,run_name='__main__')",a.source/'prototype/tests'/filename,case])

@@ -13,26 +13,15 @@ static __weak NSMenu *activeAccessMenu;
 @property(nonatomic) BOOL tracking;
 @end
 
-static bool topMenuIndicators=false;
 static id indicatorMonitor;
+static bool handleMenuAccessEvent(NSEvent *event);
 
 static NSString *baseMenuTitle(NSMenu *menu) {
     return [[menu.title componentsSeparatedByString:@" (⌥"] firstObject];
 }
 
-void setMacMenuIndicators(bool visible) {
-    topMenuIndicators=visible;
-    for(NSMenuItem *item in NSApp.mainMenu.itemArray) {
-        NSString *name=baseMenuTitle(item.submenu);
-        if(![@[@"File",@"Edit",@"View",@"Workbench",@"Settings",@"Help"] containsObject:name])continue;
-        if(!visible){item.attributedTitle=nil;continue;}
-        NSMutableAttributedString *title=[[NSMutableAttributedString alloc] initWithString:item.title];
-        NSRange range=[item.title rangeOfString:[name substringToIndex:1] options:NSCaseInsensitiveSearch];
-        if(range.location!=NSNotFound)[title addAttribute:NSUnderlineStyleAttributeName value:@(NSUnderlineStyleSingle) range:range];
-        item.attributedTitle=title;
-    }
-}
-
+// Use attributed titles inside native dropdowns. Do not simulate system
+// menu-bar mnemonics with overlay windows, custom views or altered labels.
 static void underlineMenuCommands(NSMenu *menu) {
     NSDictionary *commands=menuCommands[baseMenuTitle(menu)];
     for(NSMenuItem *item in menu.itemArray) {
@@ -55,6 +44,13 @@ static void underlineMenuCommands(NSMenu *menu) {
     if([self.original respondsToSelector:_cmd])[self.original menuWillOpen:menu];
     self.tracking=YES;activeAccessMenu=menu;underlineMenuCommands(menu);
 }
+- (void)menu:(NSMenu *)menu willHighlightItem:(NSMenuItem *)item {
+    if([self.original respondsToSelector:_cmd])[self.original menu:menu willHighlightItem:item];
+    NSEvent *event=NSApp.currentEvent;
+    // Native tracking reports even failed type-selection as a nil highlight.
+    // Route by the assigned access key, not by AppKit's prefix-selected item.
+    if(self.tracking && activeAccessMenu==menu)handleMenuAccessEvent(event);
+}
 - (void)menuDidClose:(NSMenu *)menu {
     self.tracking=NO;
     if(activeAccessMenu==menu)activeAccessMenu=menu.supermenu;
@@ -76,11 +72,36 @@ static void underlineMenuCommands(NSMenu *menu) {
 - (void)performMenuMnemonic:(id)sender {
     (void)sender;NSMenuItem *item=self.matched;NSMenu *menu=item.menu;
     if(!item || !menu || !item.enabled)return;
-    NSInteger index=[menu indexOfItem:item];
-    if(!item.submenu)[menu cancelTracking];
-    [menu performActionForItemAtIndex:index];
+    if(item.submenu) {
+        [item accessibilityPerformPress];
+    } else {
+        [menu cancelTracking];
+        // Leave AppKit's tracking loop before a command opens a dialog or
+        // rebuilds the menu. Keep the item alive; recheck its current index.
+        dispatch_async(dispatch_get_main_queue(), ^{
+            NSInteger current=[menu indexOfItem:item];
+            if(current>=0 && item.enabled)[menu performActionForItemAtIndex:current];
+        });
+    }
 }
 @end
+
+static bool handleMenuAccessEvent(NSEvent *event) {
+    if(event.type!=NSEventTypeKeyDown || !activeAccessMenu)return false;
+    NSEventModifierFlags modifiers=event.modifierFlags & (NSEventModifierFlagCommand|NSEventModifierFlagControl|NSEventModifierFlagOption);
+    if(modifiers || event.charactersIgnoringModifiers.length!=1)return false;
+    NSMenu *menu=activeAccessMenu;
+    WBMenuAccessDelegate *proxy=objc_getAssociatedObject(menu,&menuDelegateAssociation);
+    if(!proxy.tracking)return false;
+    NSDictionary *commands=menuCommands[baseMenuTitle(menu)];
+    NSString *key=event.charactersIgnoringModifiers.uppercaseString;
+    for(NSMenuItem *item in menu.itemArray) {
+        if(item.enabled && !item.hidden && [commands[item.title] isEqualToString:key]) {
+            proxy.matched=item;[proxy performMenuMnemonic:nil];return true;
+        }
+    }
+    return false;
+}
 
 static void installMenuAccess(NSMenu *menu) {
     if(!menu)return;
@@ -116,16 +137,30 @@ bool macMenuAnchor(const char *name, int *x, int *y) {
     }
 }
 
+bool openMacMenu(const char *name) {
+    @autoreleasepool {
+        NSString *title=[NSString stringWithUTF8String:name];
+        id bar=NSApp.accessibilityMenuBar;
+        if([bar respondsToSelector:@selector(accessibilityChildren)])
+            for(id element in [(id<NSAccessibility>)bar accessibilityChildren]) {
+                NSString *label=[element respondsToSelector:@selector(accessibilityTitle)]?[(id<NSAccessibility>)element accessibilityTitle]:nil;
+                if([label isEqualToString:title] && [element respondsToSelector:@selector(accessibilityPerformPress)])
+                    return [(id<NSAccessibility>)element accessibilityPerformPress];
+            }
+        return false;
+    }
+}
+
 void registerMacMenuCommand(const char *menu, const char *title, char key) {
     @autoreleasepool {
-        if(!indicatorMonitor && NSApp)indicatorMonitor=[NSEvent addLocalMonitorForEventsMatchingMask:NSEventMaskFlagsChanged handler:^NSEvent *(NSEvent *event) {
-            setMacMenuIndicators((event.modifierFlags&NSEventModifierFlagOption)!=0);return event;
+        if(!indicatorMonitor && NSApp)indicatorMonitor=[NSEvent addLocalMonitorForEventsMatchingMask:NSEventMaskKeyDown handler:^NSEvent *(NSEvent *event) {
+            return handleMenuAccessEvent(event)?nil:event;
         }];
         if(!menuCommands)menuCommands=[NSMutableDictionary dictionary];
         NSString *name=[NSString stringWithUTF8String:menu];
         if(!menuCommands[name])menuCommands[name]=[NSMutableDictionary dictionary];
         menuCommands[name][[NSString stringWithUTF8String:title]]=[NSString stringWithFormat:@"%c",key];
-        installMenuAccess(NSApp.mainMenu);setMacMenuIndicators(topMenuIndicators);
+        installMenuAccess(NSApp.mainMenu);
     }
 }
 

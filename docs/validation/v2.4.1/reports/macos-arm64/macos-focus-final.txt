@@ -1,0 +1,26 @@
+********* Start testing of GuiCheck *********
+Config: Using QtTest library 6.12.0, Qt 6.12.0 (arm64-little_endian-lp64 shared (dynamic) release build; by Apple LLVM 21.0.0 (clang-2100.3.34.2)), macos 27.2.0
+PASS   : GuiCheck::initTestCase()
+PASS   : GuiCheck::openImageMenuShortcut()
+FAIL!  : GuiCheck::fileViewer() Compared values are not the same
+   Actual   (text->property("hexWidth").toInt()): 16
+   Expected (width)                             : 8
+   Loc: [/Users/nathanael/.codex/worktrees/candidate-verification/cpmimage-review/prototype/tests/gui_check.cpp(4434)]
+2026-12-06 08:43:53.239 gui-check[93233:12838089] TSMSendMessageToUIServer: CFMessagePortSendRequest FAILED(-1) to send to port com.apple.tsm.uiserver
+2026-12-06 08:43:53.240 gui-check[93233:12838089] TSMSendMessageToUIServer: CFMessagePortSendRequest FAILED(-1) to send to port com.apple.tsm.uiserver
+2026-12-06 08:43:53.240 gui-check[93233:12838089] TSMSendMessageToUIServer: CFMessagePortSendRequest FAILED(-1) to send to port com.apple.tsm.uiserver
+2026-12-06 08:43:53.240 gui-check[93233:12838089] TSMSendMessageToUIServer: CFMessagePortSendRequest FAILED(-1) to send to port com.apple.tsm.uiserver
+2026-12-06 08:43:53.240 gui-check[93233:12838089] TSMSendMessageToUIServer: CFMessagePortSendRequest FAILED(-1) to send to port com.apple.tsm.uiserver
+2026-12-06 08:43:53.240 gui-check[93233:12838089] TSMSendMessageToUIServer: CFMessagePortSendRequest FAILED(-1) to send to port com.apple.tsm.uiserver
+2026-12-06 08:43:53.241 gui-check[93233:12838089] TSMSendMessageToUIServer: CFMessagePortSendRequest FAILED(-1) to send to port com.apple.tsm.uiserver
+2026-12-06 08:43:55.673 gui-check[93233:12838089] TSMSendMessageToUIServer: CFMessagePortSendRequest FAILED(-1) to send to port com.apple.tsm.uiserver
+2026-12-06 08:43:55.674 gui-check[93233:12838089] TSMSendMessageToUIServer: CFMessagePortSendRequest FAILED(-1) to send to port com.apple.tsm.uiserver
+2026-12-06 08:43:55.674 gui-check[93233:12838089] TSMSendMessageToUIServer: CFMessagePortSendRequest FAILED(-1) to send to port com.apple.tsm.uiserver
+2026-12-06 08:43:55.674 gui-check[93233:12838089] TSMSendMessageToUIServer: CFMessagePortSendRequest FAILED(-1) to send to port com.apple.tsm.uiserver
+2026-12-06 08:43:55.674 gui-check[93233:12838089] TSMSendMessageToUIServer: CFMessagePortSendRequest FAILED(-1) to send to port com.apple.tsm.uiserver
+2026-12-06 08:43:55.675 gui-check[93233:12838089] TSMSendMessageToUIServer: CFMessagePortSendRequest FAILED(-1) to send to port com.apple.tsm.uiserver
+2026-12-06 08:43:55.675 gui-check[93233:12838089] TSMSendMessageToUIServer: CFMessagePortSendRequest FAILED(-1) to send to port com.apple.tsm.uiserver
+PASS   : GuiCheck::archiveViewer()
+PASS   : GuiCheck::cleanupTestCase()
+Totals: 4 passed, 1 failed, 0 skipped, 0 blacklisted, 23844ms
+********* Finished testing of GuiCheck *********

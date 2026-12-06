@@ -1,0 +1,2 @@
+C:\cpmwb-v241-qualification\test-followup.py:5: DeprecationWarning: Python 3.14 will, by default, filter extracted tar archives and reject files or modify their metadata. Use the filter argument to control this behavior.
+  corpus=b/'maslin-minimal';corpus.mkdir(exist_ok=True);tarfile.open(b/'maslin-minimal.tgz').extractall(corpus)

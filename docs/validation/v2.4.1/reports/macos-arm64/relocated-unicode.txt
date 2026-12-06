@@ -1,0 +1,3 @@
+/tmp/cpmwb-v241-qualification/reports/macos-arm64/relocated-unicode.json
+/tmp/cpmwb-v241-qualification/Moved 2.4.1 ü/CPMImageWorkbench.app: code object is not signed at all
+In subcomponent: /private/tmp/cpmwb-v241-qualification/Moved 2.4.1 ü/CPMImageWorkbench.app/Contents/MacOS/helpers/qt.conf

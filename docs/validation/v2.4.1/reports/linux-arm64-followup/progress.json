@@ -1,0 +1,31 @@
+[
+  {
+    "name": "gui",
+    "returncode": 0,
+    "error": null,
+    "seconds": 3.29,
+    "log": "gui.txt",
+    "sha256": "1defb87c9e29d8ae4e401ee8f1b0dcd49ba44eb5a64043a4b5861e4790ca6a3f",
+    "skips": []
+  },
+  {
+    "name": "archive_check.py",
+    "returncode": 0,
+    "error": null,
+    "seconds": 0.115,
+    "log": "archive_check.py.txt",
+    "sha256": "f0fb56bd391f7a5cc7359119f08bdbcd8de1fd8c6f93fb8dae52f1025a6de1a4",
+    "skips": [
+      "OK (skipped=1)"
+    ]
+  },
+  {
+    "name": "diagnostics",
+    "returncode": 0,
+    "error": null,
+    "seconds": 0.016,
+    "log": "diagnostics.txt",
+    "sha256": "755db422839795286a92cfdaa8b786bb57edeb0950c94fbcc4b9a664588509b0",
+    "skips": []
+  }
+]

@@ -1,0 +1,37 @@
+********* Start testing of GuiCheck *********
+Config: Using QtTest library 6.8.2, Qt 6.8.2 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 14.2.0), debian 13
+PASS   : GuiCheck::initTestCase()
+PASS   : GuiCheck::directMenuAccessAndTextEntry()
+PASS   : GuiCheck::textEditorsKeepTypingAndStandardCommands()
+PASS   : GuiCheck::fileMenuCommandAccessKeys()
+PASS   : GuiCheck::editSystemTracksAccessSequence()
+PASS   : GuiCheck::workspaceMenuMappingsAndFullScreen()
+PASS   : GuiCheck::browserPaneFocus()
+PASS   : GuiCheck::filePopupReusesActionsAndSelectionRules()
+PASS   : GuiCheck::attributesMixedStatesPreserveUntouchedFlags()
+PASS   : GuiCheck::physicalMapZoomScrollAndFilter()
+PASS   : GuiCheck::physicalMapAxisLabelsDoNotOverlapSelectedTrack()
+PASS   : GuiCheck::physicalDiskInspectorUsesActiveTab()
+PASS   : GuiCheck::physicalComparisonPagesPreserveIndependentObservations()
+PASS   : GuiCheck::physicalComparisonReadsOriginalCaptureEvidence()
+PASS   : GuiCheck::allocationMapWholeDiskZoomAndMultipleExtents()
+PASS   : GuiCheck::tabTransferWhileOpeningRebindsMenus()
+PASS   : GuiCheck::tabDetachLastTabKeepsEditorDraft()
+PASS   : GuiCheck::tabDragBetweenWindowsAndEscape()
+SKIP   : GuiCheck::workspaceCloseUnsavedTabs() External Maslin corpus unavailable
+   Loc: [/var/tmp/cpmwb-v241-qualification/source/prototype/tests/gui_check.cpp(2520)]
+PASS   : GuiCheck::openImageMenuShortcut()
+PASS   : GuiCheck::scopedFilesystemViewDisablesWriting()
+FAIL!  : GuiCheck::saveWorkflow() 'saveAs && discard && remove' returned FALSE. ()
+   Loc: [/var/tmp/cpmwb-v241-qualification/source/prototype/tests/gui_check.cpp(2794)]
+PASS   : GuiCheck::fileViewer()
+PASS   : GuiCheck::archiveViewer()
+PASS   : GuiCheck::wordStarViewer()
+PASS   : GuiCheck::wordStarPagesPreview()
+PASS   : GuiCheck::wordStarPageSettings()
+PASS   : GuiCheck::wordStarPagesCancel()
+PASS   : GuiCheck::diskFormatEditorReviewsComplementedInterpretation()
+PASS   : GuiCheck::diskFormatEditorProtectsUnsavedClose()
+PASS   : GuiCheck::cleanupTestCase()
+Totals: 29 passed, 1 failed, 1 skipped, 0 blacklisted, 77485ms
+********* Finished testing of GuiCheck *********

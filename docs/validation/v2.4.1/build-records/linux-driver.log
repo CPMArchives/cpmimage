@@ -1,0 +1,206 @@
+/var/tmp/cpmwb-v241-qualification/guest-driver.py:5: DeprecationWarning: Python 3.14 will, by default, filter extracted tar archives and reject files or modify their metadata. Use the filter argument to control this behavior.
+  src.mkdir(exist_ok=True);tarfile.open(b/'source.tar').extractall(src)
+-- The CXX compiler identification is GNU 14.2.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE
+-- Performing Test HAVE_STDATOMIC
+-- Performing Test HAVE_STDATOMIC - Success
+-- Found WrapAtomic: TRUE
+-- Found OpenGL: /usr/lib/aarch64-linux-gnu/libOpenGL.so
+-- Found WrapOpenGL: TRUE
+-- Found WrapVulkanHeaders: /usr/include
+-- Configuring done (0.2s)
+-- Generating done (0.0s)
+-- Build files have been written to: /var/tmp/cpmwb-v241-qualification/build-arm64
+[  0%] Built target cpmimage-review_autogen_timestamp_deps
+[  6%] Automatic MOC for target cpmimage-review
+[  6%] Built target cpmimage-review_autogen
+[ 13%] Automatic RCC for resources/icons.qrc
+[ 20%] Building CXX object CMakeFiles/cpmimage-review.dir/cpmimage-review_autogen/mocs_compilation.cpp.o
+[ 26%] Building CXX object CMakeFiles/cpmimage-review.dir/src/main.cpp.o
+[ 33%] Building CXX object CMakeFiles/cpmimage-review.dir/src/window.cpp.o
+[ 40%] Building CXX object CMakeFiles/cpmimage-review.dir/src/wordstar_pages.cpp.o
+/var/tmp/cpmwb-v241-qualification/source/prototype/src/window.cpp: In constructor ‘Window::Window(QString, QString, QString, int, int, QString, QString, QString)’:
+/var/tmp/cpmwb-v241-qualification/source/prototype/src/window.cpp:271:34: warning: ‘void QGuiApplication::paletteChanged(const QPalette&)’ is deprecated: Handle QEvent::ApplicationPaletteChange instead [-Wdeprecated-declarations]
+  271 |     connect(qApp, &QApplication::paletteChanged, toolbarWidget, updateToolbarIcons, Qt::QueuedConnection);
+      |                                  ^~~~~~~~~~~~~~
+In file included from /home/nathanael/cpmimage-review/cpmimage-feasibility/packaging/qt-linux/install/include/QtWidgets/qapplication.h:14,
+                 from /home/nathanael/cpmimage-review/cpmimage-feasibility/packaging/qt-linux/install/include/QtWidgets/QApplication:1,
+                 from /var/tmp/cpmwb-v241-qualification/source/prototype/src/build_info.h:4,
+                 from /var/tmp/cpmwb-v241-qualification/source/prototype/src/window.cpp:1:
+/home/nathanael/cpmimage-review/cpmimage-feasibility/packaging/qt-linux/install/include/QtGui/qguiapplication.h:162:89: note: declared here
+  162 |     QT_DEPRECATED_VERSION_X_6_0("Handle QEvent::ApplicationPaletteChange instead") void paletteChanged(const QPalette &pal);
+      |                                                                                         ^~~~~~~~~~~~~~
+[ 46%] Building CXX object CMakeFiles/cpmimage-review.dir/src/disk_format_editor.cpp.o
+[ 53%] Building CXX object CMakeFiles/cpmimage-review.dir/src/filesystem_inspector.cpp.o
+[ 60%] Building CXX object CMakeFiles/cpmimage-review.dir/src/allocation_map.cpp.o
+[ 66%] Building CXX object CMakeFiles/cpmimage-review.dir/src/filesystem_check.cpp.o
+[ 73%] Building CXX object CMakeFiles/cpmimage-review.dir/src/image_comparison.cpp.o
+[ 80%] Building CXX object CMakeFiles/cpmimage-review.dir/src/filename_policy.cpp.o
+[ 86%] Building CXX object CMakeFiles/cpmimage-review.dir/src/export_plan.cpp.o
+[ 93%] Building CXX object CMakeFiles/cpmimage-review.dir/cpmimage-review_autogen/3YJK5W5UP7/qrc_icons.cpp.o
+[100%] Linking CXX executable cpmimage-review
+[100%] Built target cpmimage-review
+[  0%] Built target gui-check_autogen_timestamp_deps
+[  6%] Automatic MOC for target gui-check
+[  6%] Built target gui-check_autogen
+[ 13%] Automatic RCC for resources/icons.qrc
+[ 20%] Building CXX object CMakeFiles/gui-check.dir/tests/gui_check.cpp.o
+[ 26%] Building CXX object CMakeFiles/gui-check.dir/src/window.cpp.o
+[ 33%] Building CXX object CMakeFiles/gui-check.dir/gui-check_autogen/mocs_compilation.cpp.o
+[ 40%] Building CXX object CMakeFiles/gui-check.dir/src/wordstar_pages.cpp.o
+/var/tmp/cpmwb-v241-qualification/source/prototype/src/window.cpp: In constructor ‘Window::Window(QString, QString, QString, int, int, QString, QString, QString)’:
+/var/tmp/cpmwb-v241-qualification/source/prototype/src/window.cpp:271:34: warning: ‘void QGuiApplication::paletteChanged(const QPalette&)’ is deprecated: Handle QEvent::ApplicationPaletteChange instead [-Wdeprecated-declarations]
+  271 |     connect(qApp, &QApplication::paletteChanged, toolbarWidget, updateToolbarIcons, Qt::QueuedConnection);
+      |                                  ^~~~~~~~~~~~~~
+In file included from /home/nathanael/cpmimage-review/cpmimage-feasibility/packaging/qt-linux/install/include/QtWidgets/qapplication.h:14,
+                 from /home/nathanael/cpmimage-review/cpmimage-feasibility/packaging/qt-linux/install/include/QtWidgets/QApplication:1,
+                 from /var/tmp/cpmwb-v241-qualification/source/prototype/src/build_info.h:4,
+                 from /var/tmp/cpmwb-v241-qualification/source/prototype/src/window.cpp:1:
+/home/nathanael/cpmimage-review/cpmimage-feasibility/packaging/qt-linux/install/include/QtGui/qguiapplication.h:162:89: note: declared here
+  162 |     QT_DEPRECATED_VERSION_X_6_0("Handle QEvent::ApplicationPaletteChange instead") void paletteChanged(const QPalette &pal);
+      |                                                                                         ^~~~~~~~~~~~~~
+/var/tmp/cpmwb-v241-qualification/source/prototype/tests/gui_check.cpp: In member function ‘void GuiCheck::workspaceFileDropTargetsTabForImport()’:
+/var/tmp/cpmwb-v241-qualification/source/prototype/tests/gui_check.cpp:821:91: warning: ‘QDragEnterEvent::QDragEnterEvent(const QPoint&, Qt::DropActions, const QMimeData*, Qt::MouseButtons, Qt::KeyboardModifiers)’ is deprecated: Use the constructor taking QPointF [-Wdeprecated-declarations]
+  821 |         QDragEnterEvent enter(point, Qt::CopyAction, &mime, Qt::LeftButton, Qt::NoModifier);
+      |                                                                                           ^
+In file included from /home/nathanael/cpmimage-review/cpmimage-feasibility/packaging/qt-linux/install/include/QtGui/QKeyEvent:1,
+                 from /var/tmp/cpmwb-v241-qualification/source/prototype/src/menu_access.h:5,
+                 from /var/tmp/cpmwb-v241-qualification/source/prototype/src/workspace.h:4,
+                 from /var/tmp/cpmwb-v241-qualification/source/prototype/tests/gui_check.cpp:2:
+/home/nathanael/cpmimage-review/cpmimage-feasibility/packaging/qt-linux/install/include/QtGui/qevent.h:785:5: note: declared here
+  785 |     QDragEnterEvent(const QPoint &pos, Qt::DropActions actions, const QMimeData *data,
+      |     ^~~~~~~~~~~~~~~
+/var/tmp/cpmwb-v241-qualification/source/prototype/tests/gui_check.cpp: In member function ‘void GuiCheck::externalDiskImageDropsOpenInsteadOfImporting()’:
+/var/tmp/cpmwb-v241-qualification/source/prototype/tests/gui_check.cpp:850:101: warning: ‘QDragEnterEvent::QDragEnterEvent(const QPoint&, Qt::DropActions, const QMimeData*, Qt::MouseButtons, Qt::KeyboardModifiers)’ is deprecated: Use the constructor taking QPointF [-Wdeprecated-declarations]
+  850 |             QDragEnterEvent enter(QPoint(5,5), Qt::CopyAction, &mime, Qt::LeftButton, Qt::NoModifier);
+      |                                                                                                     ^
+/home/nathanael/cpmimage-review/cpmimage-feasibility/packaging/qt-linux/install/include/QtGui/qevent.h:785:5: note: declared here
+  785 |     QDragEnterEvent(const QPoint &pos, Qt::DropActions actions, const QMimeData *data,
+      |     ^~~~~~~~~~~~~~~
+/var/tmp/cpmwb-v241-qualification/source/prototype/tests/gui_check.cpp: In member function ‘void GuiCheck::filePopupReusesActionsAndSelectionRules()’:
+/var/tmp/cpmwb-v241-qualification/source/prototype/tests/gui_check.cpp:1126:84: warning: ‘QContextMenuEvent::QContextMenuEvent(Reason, const QPoint&)’ is deprecated: Use the other constructor [-Wdeprecated-declarations]
+ 1126 |         QContextMenuEvent keyboardContext(QContextMenuEvent::Keyboard,QPoint(-1,-1));
+      |                                                                                    ^
+/home/nathanael/cpmimage-review/cpmimage-feasibility/packaging/qt-linux/install/include/QtGui/qevent.h:607:5: note: declared here
+  607 |     QContextMenuEvent(Reason reason, const QPoint &pos);
+      |     ^~~~~~~~~~~~~~~~~
+/var/tmp/cpmwb-v241-qualification/source/prototype/tests/gui_check.cpp: In member function ‘void GuiCheck::tabReorderAndForeignDragAreSafe()’:
+/var/tmp/cpmwb-v241-qualification/source/prototype/tests/gui_check.cpp:2512:98: warning: ‘QDragEnterEvent::QDragEnterEvent(const QPoint&, Qt::DropActions, const QMimeData*, Qt::MouseButtons, Qt::KeyboardModifiers)’ is deprecated: Use the constructor taking QPointF [-Wdeprecated-declarations]
+ 2512 |         QDragEnterEvent enter(QPoint(5, 5), Qt::MoveAction, &fake, Qt::LeftButton, Qt::NoModifier);
+      |                                                                                                  ^
+/home/nathanael/cpmimage-review/cpmimage-feasibility/packaging/qt-linux/install/include/QtGui/qevent.h:785:5: note: declared here
+  785 |     QDragEnterEvent(const QPoint &pos, Qt::DropActions actions, const QMimeData *data,
+      |     ^~~~~~~~~~~~~~~
+[ 46%] Building CXX object CMakeFiles/gui-check.dir/src/disk_format_editor.cpp.o
+[ 53%] Building CXX object CMakeFiles/gui-check.dir/src/filesystem_inspector.cpp.o
+[ 60%] Building CXX object CMakeFiles/gui-check.dir/src/allocation_map.cpp.o
+[ 66%] Building CXX object CMakeFiles/gui-check.dir/src/filesystem_check.cpp.o
+[ 73%] Building CXX object CMakeFiles/gui-check.dir/src/image_comparison.cpp.o
+[ 80%] Building CXX object CMakeFiles/gui-check.dir/src/filename_policy.cpp.o
+[ 86%] Building CXX object CMakeFiles/gui-check.dir/src/export_plan.cpp.o
+[ 93%] Building CXX object CMakeFiles/gui-check.dir/gui-check_autogen/3YJK5W5UP7/qrc_icons.cpp.o
+[100%] Linking CXX executable gui-check
+[100%] Built target gui-check
+-- The CXX compiler identification is GNU 14.2.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/x86_64-linux-gnu-g++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE
+-- Performing Test HAVE_STDATOMIC
+-- Performing Test HAVE_STDATOMIC - Success
+-- Found WrapAtomic: TRUE
+-- Found OpenGL: /usr/lib/x86_64-linux-gnu/libOpenGL.so
+-- Found WrapOpenGL: TRUE
+-- Found XKB: /usr/lib/aarch64-linux-gnu/libxkbcommon.so (found suitable version "1.7.0", minimum required is "0.5.0")
+-- Found WrapVulkanHeaders: /usr/include
+-- Configuring done (0.3s)
+-- Generating done (0.0s)
+-- Build files have been written to: /var/tmp/cpmwb-v241-qualification/build-x86-64
+[  0%] Built target cpmimage-review_autogen_timestamp_deps
+[  6%] Automatic MOC for target cpmimage-review
+[  6%] Built target cpmimage-review_autogen
+[ 13%] Automatic RCC for resources/icons.qrc
+[ 20%] Building CXX object CMakeFiles/cpmimage-review.dir/cpmimage-review_autogen/mocs_compilation.cpp.o
+[ 26%] Building CXX object CMakeFiles/cpmimage-review.dir/src/main.cpp.o
+[ 33%] Building CXX object CMakeFiles/cpmimage-review.dir/src/window.cpp.o
+[ 40%] Building CXX object CMakeFiles/cpmimage-review.dir/src/wordstar_pages.cpp.o
+/var/tmp/cpmwb-v241-qualification/source/prototype/src/window.cpp: In constructor ‘Window::Window(QString, QString, QString, int, int, QString, QString, QString)’:
+/var/tmp/cpmwb-v241-qualification/source/prototype/src/window.cpp:271:34: warning: ‘void QGuiApplication::paletteChanged(const QPalette&)’ is deprecated: Handle QEvent::ApplicationPaletteChange instead [-Wdeprecated-declarations]
+  271 |     connect(qApp, &QApplication::paletteChanged, toolbarWidget, updateToolbarIcons, Qt::QueuedConnection);
+      |                                  ^~~~~~~~~~~~~~
+In file included from /usr/include/x86_64-linux-gnu/qt6/QtWidgets/qapplication.h:13,
+                 from /usr/include/x86_64-linux-gnu/qt6/QtWidgets/QApplication:1,
+                 from /var/tmp/cpmwb-v241-qualification/source/prototype/src/build_info.h:4,
+                 from /var/tmp/cpmwb-v241-qualification/source/prototype/src/window.cpp:1:
+/usr/include/x86_64-linux-gnu/qt6/QtGui/qguiapplication.h:161:89: note: declared here
+  161 |     QT_DEPRECATED_VERSION_X_6_0("Handle QEvent::ApplicationPaletteChange instead") void paletteChanged(const QPalette &pal);
+      |                                                                                         ^~~~~~~~~~~~~~
+[ 46%] Building CXX object CMakeFiles/cpmimage-review.dir/src/disk_format_editor.cpp.o
+[ 53%] Building CXX object CMakeFiles/cpmimage-review.dir/src/filesystem_inspector.cpp.o
+[ 60%] Building CXX object CMakeFiles/cpmimage-review.dir/src/allocation_map.cpp.o
+[ 66%] Building CXX object CMakeFiles/cpmimage-review.dir/src/filesystem_check.cpp.o
+[ 73%] Building CXX object CMakeFiles/cpmimage-review.dir/src/image_comparison.cpp.o
+[ 80%] Building CXX object CMakeFiles/cpmimage-review.dir/src/filename_policy.cpp.o
+[ 86%] Building CXX object CMakeFiles/cpmimage-review.dir/src/export_plan.cpp.o
+[ 93%] Building CXX object CMakeFiles/cpmimage-review.dir/cpmimage-review_autogen/3YJK5W5UP7/qrc_icons.cpp.o
+[100%] Linking CXX executable cpmimage-review
+[100%] Built target cpmimage-review
+[  0%] Built target gui-check_autogen_timestamp_deps
+[  6%] Automatic MOC for target gui-check
+[  6%] Built target gui-check_autogen
+[ 13%] Automatic RCC for resources/icons.qrc
+[ 26%] Building CXX object CMakeFiles/gui-check.dir/gui-check_autogen/mocs_compilation.cpp.o
+[ 26%] Building CXX object CMakeFiles/gui-check.dir/tests/gui_check.cpp.o
+[ 33%] Building CXX object CMakeFiles/gui-check.dir/src/window.cpp.o
+[ 40%] Building CXX object CMakeFiles/gui-check.dir/src/wordstar_pages.cpp.o
+/var/tmp/cpmwb-v241-qualification/source/prototype/src/window.cpp: In constructor ‘Window::Window(QString, QString, QString, int, int, QString, QString, QString)’:
+/var/tmp/cpmwb-v241-qualification/source/prototype/src/window.cpp:271:34: warning: ‘void QGuiApplication::paletteChanged(const QPalette&)’ is deprecated: Handle QEvent::ApplicationPaletteChange instead [-Wdeprecated-declarations]
+  271 |     connect(qApp, &QApplication::paletteChanged, toolbarWidget, updateToolbarIcons, Qt::QueuedConnection);
+      |                                  ^~~~~~~~~~~~~~
+In file included from /usr/include/x86_64-linux-gnu/qt6/QtWidgets/qapplication.h:13,
+                 from /usr/include/x86_64-linux-gnu/qt6/QtWidgets/QApplication:1,
+                 from /var/tmp/cpmwb-v241-qualification/source/prototype/src/build_info.h:4,
+                 from /var/tmp/cpmwb-v241-qualification/source/prototype/src/window.cpp:1:
+/usr/include/x86_64-linux-gnu/qt6/QtGui/qguiapplication.h:161:89: note: declared here
+  161 |     QT_DEPRECATED_VERSION_X_6_0("Handle QEvent::ApplicationPaletteChange instead") void paletteChanged(const QPalette &pal);
+      |                                                                                         ^~~~~~~~~~~~~~
+/var/tmp/cpmwb-v241-qualification/source/prototype/tests/gui_check.cpp: In member function ‘void GuiCheck::filePopupReusesActionsAndSelectionRules()’:
+/var/tmp/cpmwb-v241-qualification/source/prototype/tests/gui_check.cpp:1126:84: warning: ‘QContextMenuEvent::QContextMenuEvent(Reason, const QPoint&)’ is deprecated: Use the other constructor [-Wdeprecated-declarations]
+ 1126 |         QContextMenuEvent keyboardContext(QContextMenuEvent::Keyboard,QPoint(-1,-1));
+      |                                                                                    ^
+In file included from /usr/include/x86_64-linux-gnu/qt6/QtGui/QKeyEvent:1,
+                 from /var/tmp/cpmwb-v241-qualification/source/prototype/src/menu_access.h:5,
+                 from /var/tmp/cpmwb-v241-qualification/source/prototype/src/workspace.h:4,
+                 from /var/tmp/cpmwb-v241-qualification/source/prototype/tests/gui_check.cpp:2:
+/usr/include/x86_64-linux-gnu/qt6/QtGui/qevent.h:604:5: note: declared here
+  604 |     QContextMenuEvent(Reason reason, const QPoint &pos);
+      |     ^~~~~~~~~~~~~~~~~
+[ 46%] Building CXX object CMakeFiles/gui-check.dir/src/disk_format_editor.cpp.o
+[ 53%] Building CXX object CMakeFiles/gui-check.dir/src/filesystem_inspector.cpp.o
+[ 60%] Building CXX object CMakeFiles/gui-check.dir/src/allocation_map.cpp.o
+[ 66%] Building CXX object CMakeFiles/gui-check.dir/src/filesystem_check.cpp.o
+[ 73%] Building CXX object CMakeFiles/gui-check.dir/src/image_comparison.cpp.o
+[ 80%] Building CXX object CMakeFiles/gui-check.dir/src/filename_policy.cpp.o
+[ 86%] Building CXX object CMakeFiles/gui-check.dir/src/export_plan.cpp.o
+[ 93%] Building CXX object CMakeFiles/gui-check.dir/gui-check_autogen/3YJK5W5UP7/qrc_icons.cpp.o
+[100%] Linking CXX executable gui-check
+[100%] Built target gui-check
+Traceback (most recent call last):
+  File "/var/tmp/cpmwb-v241-qualification/guest-driver.py", line 22, in <module>
+    subprocess.run([sys.executable,str(src/'packaging/scripts/stage-release-candidate.py'),'--target',target,'--base',str(base),'--app',str(build/('cpmimage-review.exe' if win else 'cpmimage-review')),'--helper',str(helper),'--renderer',str(renderer),'--qt',str(qt),'--output',str(output),'--version','2.4.1','--revision',revision],stdout=log,stderr=subprocess.STDOUT,check=True)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/subprocess.py", line 577, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['/usr/bin/python3', '/var/tmp/cpmwb-v241-qualification/source/packaging/scripts/stage-release-candidate.py', '--target', 'linux-arm64', '--base', '/var/tmp/cpmwb-v24-release/dist/linux-arm64', '--app', '/var/tmp/cpmwb-v241-qualification/build-arm64/cpmimage-review', '--helper', '/var/tmp/cpmwb-v241-qualification/helper-arm64', '--renderer', '/var/tmp/cpmwb-v23-release/renderer-arm64/WordTsar', '--qt', '/home/nathanael/cpmimage-review/cpmimage-feasibility/packaging/qt-linux/install', '--output', '/var/tmp/cpmwb-v241-qualification/dist/linux-arm64', '--version', '2.4.1', '--revision', 'cb000c2521e82ae91b32bd816671f0d26142ba79']' returned non-zero exit status 1.

@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/var/tmp/cpmwb-v241-qualification/guest-driver.py", line 22, in <module>
+    subprocess.run([sys.executable,str(src/'packaging/scripts/stage-release-candidate.py'),'--target',target,'--base',str(base),'--app',str(build/('cpmimage-review.exe' if win else 'cpmimage-review')),'--helper',str(helper),'--renderer',str(renderer),'--qt',str(qt),'--output',str(output),'--version','2.4.1','--revision',revision],stdout=log,stderr=subprocess.STDOUT,check=True)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/subprocess.py", line 577, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['/usr/bin/python3', '/var/tmp/cpmwb-v241-qualification/source/packaging/scripts/stage-release-candidate.py', '--target', 'linux-arm64', '--base', '/var/tmp/cpmwb-v24-release/dist/linux-arm64', '--app', '/var/tmp/cpmwb-v241-qualification/build-arm64/cpmimage-review', '--helper', '/var/tmp/cpmwb-v241-qualification/helper-arm64', '--renderer', '/var/tmp/cpmwb-v23-release/renderer-arm64/WordTsar', '--qt', '/home/nathanael/cpmimage-review/cpmimage-feasibility/packaging/qt-linux/install', '--output', '/var/tmp/cpmwb-v241-qualification/dist/linux-arm64', '--version', '2.4.1', '--revision', 'cb000c2521e82ae91b32bd816671f0d26142ba79']' returned non-zero exit status 1.

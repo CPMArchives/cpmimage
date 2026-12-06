@@ -1,0 +1,828 @@
+{
+  "status": "BASELINE_PASS_MAC_REQUALIFICATION_PENDING",
+  "qualification": "Automated five-target 2.4.1 qualification",
+  "date": "2026-12-06",
+  "application_revision": "cb000c2521e82ae91b32bd816671f0d26142ba79",
+  "notes": [
+    "Common-source baseline cb000c2 passed on all five targets. Subsequent application changes are macOS-only native menu fixes; the final committed Mac package is being requalified. Unaffected Windows/Linux results are reused.",
+    "Passed checks were reused; only failed, blocked or newly supplied fixture paths were rerun.",
+    "Native window/menu backends: Cocoa, Windows, Xcb/Xvfb. Inspectable Qt file/message dialogs are used for command-routing automation; OS-native panel interaction is not certified by this harness.",
+    "Windows x86-64 runs in Windows ARM emulation; Linux x86-64 uses QEMU/binfmt.",
+    "Each target reports two optional backend skips: external historical Crunch corpus and independent unmodified-cpmtools timestamp oracle. Pinned CrLZH sample and exact-byte attribute tests passed.",
+    "Physical Fn/media-key handling, broader input-method configurations and screen-reader certification are outside automated evidence.",
+    "Zoom keyboard shortcuts are roadmap-only, after 2.4.1. No release was tagged or published.",
+    "Maintainer confirmed native Mac menus and no Right-arrow crash. Interactive tests confirmed Option-F,N opens New Image and Option-F,E opens Format Editor without Enter. Menu-bar attributes were rejected after an independent AppKit-only comparison; no overlay windows remain."
+  ],
+  "targets": [
+    {
+      "target": "macos-arm64",
+      "status": "PASS",
+      "gui_tests": 29,
+      "gui_results": {
+        "directMenuAccessAndTextEntry": {
+          "status": "PASS",
+          "log": "reports/macos-arm64/gui.txt"
+        },
+        "textEditorsKeepTypingAndStandardCommands": {
+          "status": "PASS",
+          "log": "reports/macos-arm64/gui.txt"
+        },
+        "fileMenuCommandAccessKeys": {
+          "status": "PASS",
+          "log": "reports/macos-arm64/gui.txt"
+        },
+        "editSystemTracksAccessSequence": {
+          "status": "PASS",
+          "log": "reports/macos-arm64/gui.txt"
+        },
+        "workspaceMenuMappingsAndFullScreen": {
+          "status": "PASS",
+          "log": "reports/macos-arm64/gui.txt"
+        },
+        "browserPaneFocus": {
+          "status": "PASS",
+          "log": "reports/macos-arm64/gui.txt"
+        },
+        "filePopupReusesActionsAndSelectionRules": {
+          "status": "PASS",
+          "log": "reports/macos-arm64/gui.txt"
+        },
+        "attributesMixedStatesPreserveUntouchedFlags": {
+          "status": "PASS",
+          "log": "reports/macos-arm64/gui.txt"
+        },
+        "physicalMapZoomScrollAndFilter": {
+          "status": "PASS",
+          "log": "reports/macos-arm64/gui.txt"
+        },
+        "physicalMapAxisLabelsDoNotOverlapSelectedTrack": {
+          "status": "PASS",
+          "log": "reports/macos-arm64/gui.txt"
+        },
+        "physicalDiskInspectorUsesActiveTab": {
+          "status": "PASS",
+          "log": "reports/macos-arm64/gui.txt"
+        },
+        "physicalComparisonPagesPreserveIndependentObservations": {
+          "status": "PASS",
+          "log": "reports/macos-arm64/gui.txt"
+        },
+        "physicalComparisonReadsOriginalCaptureEvidence": {
+          "status": "PASS",
+          "log": "reports/macos-arm64/gui.txt"
+        },
+        "allocationMapWholeDiskZoomAndMultipleExtents": {
+          "status": "PASS",
+          "log": "reports/macos-arm64/gui.txt"
+        },
+        "tabTransferWhileOpeningRebindsMenus": {
+          "status": "PASS",
+          "log": "reports/macos-arm64/gui.txt"
+        },
+        "tabDetachLastTabKeepsEditorDraft": {
+          "status": "PASS",
+          "log": "reports/macos-arm64/gui.txt"
+        },
+        "tabDragBetweenWindowsAndEscape": {
+          "status": "PASS",
+          "log": "reports/macos-arm64/gui.txt"
+        },
+        "workspaceCloseUnsavedTabs": {
+          "status": "PASS",
+          "log": "reports/macos-arm64/macos-close-followup2.txt"
+        },
+        "openImageMenuShortcut": {
+          "status": "PASS",
+          "log": "reports/macos-arm64/macos-focus-final.txt"
+        },
+        "scopedFilesystemViewDisablesWriting": {
+          "status": "PASS",
+          "log": "reports/macos-arm64-followup/gui.txt"
+        },
+        "saveWorkflow": {
+          "status": "PASS",
+          "log": "reports/macos-arm64-followup/gui.txt"
+        },
+        "fileViewer": {
+          "status": "PASS",
+          "log": "reports/macos-arm64/macos-viewer-final.txt"
+        },
+        "archiveViewer": {
+          "status": "PASS",
+          "log": "reports/macos-arm64/macos-focus-final.txt"
+        },
+        "wordStarViewer": {
+          "status": "PASS",
+          "log": "reports/macos-arm64-followup/gui.txt"
+        },
+        "wordStarPagesPreview": {
+          "status": "PASS",
+          "log": "reports/macos-arm64-followup/gui.txt"
+        },
+        "wordStarPageSettings": {
+          "status": "PASS",
+          "log": "reports/macos-arm64-followup/gui.txt"
+        },
+        "wordStarPagesCancel": {
+          "status": "PASS",
+          "log": "reports/macos-arm64-followup/gui.txt"
+        },
+        "diskFormatEditorReviewsComplementedInterpretation": {
+          "status": "PASS",
+          "log": "reports/macos-arm64-followup/gui.txt"
+        },
+        "diskFormatEditorProtectsUnsavedClose": {
+          "status": "PASS",
+          "log": "reports/macos-arm64-followup/gui.txt"
+        }
+      },
+      "backend": [
+        {
+          "name": "archive_check.py",
+          "status": "PASS",
+          "tests": 8,
+          "skipped": 1,
+          "log": "reports/macos-arm64-followup/archive_check.py.txt"
+        },
+        {
+          "name": "edit_check.py",
+          "status": "PASS",
+          "tests": 8,
+          "skipped": 1,
+          "log": "reports/macos-arm64/edit_check.py.txt"
+        },
+        {
+          "name": "publication_check.py",
+          "status": "PASS",
+          "tests": 7,
+          "skipped": 0,
+          "log": "reports/macos-arm64/publication_check.py.txt"
+        },
+        {
+          "name": "container_save_check.py",
+          "status": "PASS",
+          "tests": 1,
+          "skipped": 0,
+          "log": "reports/macos-arm64/container_save_check.py.txt"
+        }
+      ],
+      "package_check": "PASS",
+      "unicode_relocation": "PASS",
+      "macos_signature": "PASS",
+      "native_menu_assertions": "PASS",
+      "qt": "6.12.0",
+      "architecture": "arm64",
+      "app_sha256": "b10d966fc545a22be7b16b5a66c0301fc7929bb1c77bb5bf362fe18a6ae44651",
+      "helper_sha256": "da0d0ce8731e73655d1a49e07c6ded418224a0612e971ac8688c022071669c3c",
+      "diagnostics_log": "reports/macos-arm64-followup/diagnostics.txt"
+    },
+    {
+      "target": "windows-arm64",
+      "status": "PASS",
+      "gui_tests": 29,
+      "gui_results": {
+        "directMenuAccessAndTextEntry": {
+          "status": "PASS",
+          "log": "reports/windows-arm64/gui.txt"
+        },
+        "textEditorsKeepTypingAndStandardCommands": {
+          "status": "PASS",
+          "log": "reports/windows-arm64/gui.txt"
+        },
+        "fileMenuCommandAccessKeys": {
+          "status": "PASS",
+          "log": "reports/windows-arm64/gui.txt"
+        },
+        "editSystemTracksAccessSequence": {
+          "status": "PASS",
+          "log": "reports/windows-arm64/gui.txt"
+        },
+        "workspaceMenuMappingsAndFullScreen": {
+          "status": "PASS",
+          "log": "reports/windows-arm64/gui.txt"
+        },
+        "browserPaneFocus": {
+          "status": "PASS",
+          "log": "reports/windows-arm64/gui.txt"
+        },
+        "filePopupReusesActionsAndSelectionRules": {
+          "status": "PASS",
+          "log": "reports/windows-arm64/gui.txt"
+        },
+        "attributesMixedStatesPreserveUntouchedFlags": {
+          "status": "PASS",
+          "log": "reports/windows-arm64/gui.txt"
+        },
+        "physicalMapZoomScrollAndFilter": {
+          "status": "PASS",
+          "log": "reports/windows-arm64/gui.txt"
+        },
+        "physicalMapAxisLabelsDoNotOverlapSelectedTrack": {
+          "status": "PASS",
+          "log": "reports/windows-arm64/gui.txt"
+        },
+        "physicalDiskInspectorUsesActiveTab": {
+          "status": "PASS",
+          "log": "reports/windows-arm64/gui.txt"
+        },
+        "physicalComparisonPagesPreserveIndependentObservations": {
+          "status": "PASS",
+          "log": "reports/windows-arm64/gui.txt"
+        },
+        "physicalComparisonReadsOriginalCaptureEvidence": {
+          "status": "PASS",
+          "log": "reports/windows-arm64/gui.txt"
+        },
+        "allocationMapWholeDiskZoomAndMultipleExtents": {
+          "status": "PASS",
+          "log": "reports/windows-arm64/gui.txt"
+        },
+        "tabTransferWhileOpeningRebindsMenus": {
+          "status": "PASS",
+          "log": "reports/windows-arm64/gui.txt"
+        },
+        "tabDetachLastTabKeepsEditorDraft": {
+          "status": "PASS",
+          "log": "reports/windows-arm64/gui.txt"
+        },
+        "tabDragBetweenWindowsAndEscape": {
+          "status": "PASS",
+          "log": "reports/windows-arm64/gui.txt"
+        },
+        "workspaceCloseUnsavedTabs": {
+          "status": "PASS",
+          "log": "reports/windows-arm64-followup/gui.txt"
+        },
+        "openImageMenuShortcut": {
+          "status": "PASS",
+          "log": "reports/windows-arm64-followup/gui.txt"
+        },
+        "scopedFilesystemViewDisablesWriting": {
+          "status": "PASS",
+          "log": "reports/windows-arm64-followup/gui.txt"
+        },
+        "saveWorkflow": {
+          "status": "PASS",
+          "log": "reports/windows-arm64-final/gui.txt"
+        },
+        "fileViewer": {
+          "status": "PASS",
+          "log": "reports/windows-arm64-followup/gui.txt"
+        },
+        "archiveViewer": {
+          "status": "PASS",
+          "log": "reports/windows-arm64-followup/gui.txt"
+        },
+        "wordStarViewer": {
+          "status": "PASS",
+          "log": "reports/windows-arm64-followup/gui.txt"
+        },
+        "wordStarPagesPreview": {
+          "status": "PASS",
+          "log": "reports/windows-arm64-followup/gui.txt"
+        },
+        "wordStarPageSettings": {
+          "status": "PASS",
+          "log": "reports/windows-arm64-followup/gui.txt"
+        },
+        "wordStarPagesCancel": {
+          "status": "PASS",
+          "log": "reports/windows-arm64-followup/gui.txt"
+        },
+        "diskFormatEditorReviewsComplementedInterpretation": {
+          "status": "PASS",
+          "log": "reports/windows-arm64-followup/gui.txt"
+        },
+        "diskFormatEditorProtectsUnsavedClose": {
+          "status": "PASS",
+          "log": "reports/windows-arm64-followup/gui.txt"
+        }
+      },
+      "backend": [
+        {
+          "name": "archive_check.py",
+          "status": "PASS",
+          "tests": 8,
+          "skipped": 1,
+          "log": "reports/windows-arm64-followup/archive_check.py.txt"
+        },
+        {
+          "name": "edit_check.py",
+          "status": "PASS",
+          "tests": 8,
+          "skipped": 1,
+          "log": "reports/windows-arm64/edit_check.py.txt"
+        },
+        {
+          "name": "publication_check.py",
+          "status": "PASS",
+          "tests": 7,
+          "skipped": 0,
+          "log": "reports/windows-arm64/publication_check.py.txt"
+        },
+        {
+          "name": "container_save_check.py",
+          "status": "PASS",
+          "tests": 1,
+          "skipped": 0,
+          "log": "reports/windows-arm64/container_save_check.py.txt"
+        }
+      ],
+      "package_check": "PASS",
+      "unicode_relocation": "PASS",
+      "macos_signature": null,
+      "native_menu_assertions": null,
+      "qt": "6.12.0",
+      "architecture": "arm64",
+      "app_sha256": "a29999f30376d808780c21809f5bfb52ab9f7d80861c2efb57a69de117af5017",
+      "helper_sha256": "299e4a7717e1ab6cde4752090cca6210c9c880c091ec8630a1bc3e6fca57ce4a",
+      "diagnostics_log": "reports/windows-arm64-followup/diagnostics.txt"
+    },
+    {
+      "target": "windows-x86-64",
+      "status": "PASS",
+      "gui_tests": 29,
+      "gui_results": {
+        "directMenuAccessAndTextEntry": {
+          "status": "PASS",
+          "log": "reports/windows-x86-64/gui.txt"
+        },
+        "textEditorsKeepTypingAndStandardCommands": {
+          "status": "PASS",
+          "log": "reports/windows-x86-64/gui.txt"
+        },
+        "fileMenuCommandAccessKeys": {
+          "status": "PASS",
+          "log": "reports/windows-x86-64/gui.txt"
+        },
+        "editSystemTracksAccessSequence": {
+          "status": "PASS",
+          "log": "reports/windows-x86-64/gui.txt"
+        },
+        "workspaceMenuMappingsAndFullScreen": {
+          "status": "PASS",
+          "log": "reports/windows-x86-64/gui.txt"
+        },
+        "browserPaneFocus": {
+          "status": "PASS",
+          "log": "reports/windows-x86-64/gui.txt"
+        },
+        "filePopupReusesActionsAndSelectionRules": {
+          "status": "PASS",
+          "log": "reports/windows-x86-64/gui.txt"
+        },
+        "attributesMixedStatesPreserveUntouchedFlags": {
+          "status": "PASS",
+          "log": "reports/windows-x86-64/gui.txt"
+        },
+        "physicalMapZoomScrollAndFilter": {
+          "status": "PASS",
+          "log": "reports/windows-x86-64/gui.txt"
+        },
+        "physicalMapAxisLabelsDoNotOverlapSelectedTrack": {
+          "status": "PASS",
+          "log": "reports/windows-x86-64/gui.txt"
+        },
+        "physicalDiskInspectorUsesActiveTab": {
+          "status": "PASS",
+          "log": "reports/windows-x86-64/gui.txt"
+        },
+        "physicalComparisonPagesPreserveIndependentObservations": {
+          "status": "PASS",
+          "log": "reports/windows-x86-64/gui.txt"
+        },
+        "physicalComparisonReadsOriginalCaptureEvidence": {
+          "status": "PASS",
+          "log": "reports/windows-x86-64/gui.txt"
+        },
+        "allocationMapWholeDiskZoomAndMultipleExtents": {
+          "status": "PASS",
+          "log": "reports/windows-x86-64/gui.txt"
+        },
+        "tabTransferWhileOpeningRebindsMenus": {
+          "status": "PASS",
+          "log": "reports/windows-x86-64/gui.txt"
+        },
+        "tabDetachLastTabKeepsEditorDraft": {
+          "status": "PASS",
+          "log": "reports/windows-x86-64/gui.txt"
+        },
+        "tabDragBetweenWindowsAndEscape": {
+          "status": "PASS",
+          "log": "reports/windows-x86-64/gui.txt"
+        },
+        "workspaceCloseUnsavedTabs": {
+          "status": "PASS",
+          "log": "reports/windows-x86-64-followup/gui.txt"
+        },
+        "openImageMenuShortcut": {
+          "status": "PASS",
+          "log": "reports/windows-x86-64-followup/gui.txt"
+        },
+        "scopedFilesystemViewDisablesWriting": {
+          "status": "PASS",
+          "log": "reports/windows-x86-64-followup/gui.txt"
+        },
+        "saveWorkflow": {
+          "status": "PASS",
+          "log": "reports/windows-x86-64-final/gui.txt"
+        },
+        "fileViewer": {
+          "status": "PASS",
+          "log": "reports/windows-x86-64-followup/gui.txt"
+        },
+        "archiveViewer": {
+          "status": "PASS",
+          "log": "reports/windows-x86-64-followup/gui.txt"
+        },
+        "wordStarViewer": {
+          "status": "PASS",
+          "log": "reports/windows-x86-64-followup/gui.txt"
+        },
+        "wordStarPagesPreview": {
+          "status": "PASS",
+          "log": "reports/windows-x86-64-followup/gui.txt"
+        },
+        "wordStarPageSettings": {
+          "status": "PASS",
+          "log": "reports/windows-x86-64-followup/gui.txt"
+        },
+        "wordStarPagesCancel": {
+          "status": "PASS",
+          "log": "reports/windows-x86-64-followup/gui.txt"
+        },
+        "diskFormatEditorReviewsComplementedInterpretation": {
+          "status": "PASS",
+          "log": "reports/windows-x86-64-followup/gui.txt"
+        },
+        "diskFormatEditorProtectsUnsavedClose": {
+          "status": "PASS",
+          "log": "reports/windows-x86-64-followup/gui.txt"
+        }
+      },
+      "backend": [
+        {
+          "name": "archive_check.py",
+          "status": "PASS",
+          "tests": 8,
+          "skipped": 1,
+          "log": "reports/windows-x86-64-followup/archive_check.py.txt"
+        },
+        {
+          "name": "edit_check.py",
+          "status": "PASS",
+          "tests": 8,
+          "skipped": 1,
+          "log": "reports/windows-x86-64/edit_check.py.txt"
+        },
+        {
+          "name": "publication_check.py",
+          "status": "PASS",
+          "tests": 7,
+          "skipped": 0,
+          "log": "reports/windows-x86-64/publication_check.py.txt"
+        },
+        {
+          "name": "container_save_check.py",
+          "status": "PASS",
+          "tests": 1,
+          "skipped": 0,
+          "log": "reports/windows-x86-64/container_save_check.py.txt"
+        }
+      ],
+      "package_check": "PASS",
+      "unicode_relocation": "PASS",
+      "macos_signature": null,
+      "native_menu_assertions": null,
+      "qt": "6.12.0",
+      "architecture": "x86_64",
+      "app_sha256": "9af90f1f94f8f9d94cc82c95fafcf00fa678ec54fa6ba9e74ba7f548d6c58558",
+      "helper_sha256": "b1a4099555fbcba17772e9ce16f9b96bf73999eb65d1172bab2580a305166449",
+      "diagnostics_log": "reports/windows-x86-64-followup/diagnostics.txt"
+    },
+    {
+      "target": "linux-arm64",
+      "status": "PASS",
+      "gui_tests": 29,
+      "gui_results": {
+        "directMenuAccessAndTextEntry": {
+          "status": "PASS",
+          "log": "reports/linux-arm64/gui.txt"
+        },
+        "textEditorsKeepTypingAndStandardCommands": {
+          "status": "PASS",
+          "log": "reports/linux-arm64/gui.txt"
+        },
+        "fileMenuCommandAccessKeys": {
+          "status": "PASS",
+          "log": "reports/linux-arm64/gui.txt"
+        },
+        "editSystemTracksAccessSequence": {
+          "status": "PASS",
+          "log": "reports/linux-arm64/gui.txt"
+        },
+        "workspaceMenuMappingsAndFullScreen": {
+          "status": "PASS",
+          "log": "reports/linux-arm64/gui.txt"
+        },
+        "browserPaneFocus": {
+          "status": "PASS",
+          "log": "reports/linux-arm64/gui.txt"
+        },
+        "filePopupReusesActionsAndSelectionRules": {
+          "status": "PASS",
+          "log": "reports/linux-arm64/gui.txt"
+        },
+        "attributesMixedStatesPreserveUntouchedFlags": {
+          "status": "PASS",
+          "log": "reports/linux-arm64/gui.txt"
+        },
+        "physicalMapZoomScrollAndFilter": {
+          "status": "PASS",
+          "log": "reports/linux-arm64/gui.txt"
+        },
+        "physicalMapAxisLabelsDoNotOverlapSelectedTrack": {
+          "status": "PASS",
+          "log": "reports/linux-arm64/gui.txt"
+        },
+        "physicalDiskInspectorUsesActiveTab": {
+          "status": "PASS",
+          "log": "reports/linux-arm64/gui.txt"
+        },
+        "physicalComparisonPagesPreserveIndependentObservations": {
+          "status": "PASS",
+          "log": "reports/linux-arm64/gui.txt"
+        },
+        "physicalComparisonReadsOriginalCaptureEvidence": {
+          "status": "PASS",
+          "log": "reports/linux-arm64/gui.txt"
+        },
+        "allocationMapWholeDiskZoomAndMultipleExtents": {
+          "status": "PASS",
+          "log": "reports/linux-arm64/gui.txt"
+        },
+        "tabTransferWhileOpeningRebindsMenus": {
+          "status": "PASS",
+          "log": "reports/linux-arm64/gui.txt"
+        },
+        "tabDetachLastTabKeepsEditorDraft": {
+          "status": "PASS",
+          "log": "reports/linux-arm64/gui.txt"
+        },
+        "tabDragBetweenWindowsAndEscape": {
+          "status": "PASS",
+          "log": "reports/linux-arm64/gui.txt"
+        },
+        "workspaceCloseUnsavedTabs": {
+          "status": "PASS",
+          "log": "reports/linux-arm64-followup/gui.txt"
+        },
+        "openImageMenuShortcut": {
+          "status": "PASS",
+          "log": "reports/linux-arm64/gui.txt"
+        },
+        "scopedFilesystemViewDisablesWriting": {
+          "status": "PASS",
+          "log": "reports/linux-arm64-followup/gui.txt"
+        },
+        "saveWorkflow": {
+          "status": "PASS",
+          "log": "reports/linux-arm64-followup/gui.txt"
+        },
+        "fileViewer": {
+          "status": "PASS",
+          "log": "reports/linux-arm64/gui.txt"
+        },
+        "archiveViewer": {
+          "status": "PASS",
+          "log": "reports/linux-arm64/gui.txt"
+        },
+        "wordStarViewer": {
+          "status": "PASS",
+          "log": "reports/linux-arm64/gui.txt"
+        },
+        "wordStarPagesPreview": {
+          "status": "PASS",
+          "log": "reports/linux-arm64/gui.txt"
+        },
+        "wordStarPageSettings": {
+          "status": "PASS",
+          "log": "reports/linux-arm64/gui.txt"
+        },
+        "wordStarPagesCancel": {
+          "status": "PASS",
+          "log": "reports/linux-arm64/gui.txt"
+        },
+        "diskFormatEditorReviewsComplementedInterpretation": {
+          "status": "PASS",
+          "log": "reports/linux-arm64/gui.txt"
+        },
+        "diskFormatEditorProtectsUnsavedClose": {
+          "status": "PASS",
+          "log": "reports/linux-arm64/gui.txt"
+        }
+      },
+      "backend": [
+        {
+          "name": "archive_check.py",
+          "status": "PASS",
+          "tests": 8,
+          "skipped": 1,
+          "log": "reports/linux-arm64-followup/archive_check.py.txt"
+        },
+        {
+          "name": "edit_check.py",
+          "status": "PASS",
+          "tests": 8,
+          "skipped": 1,
+          "log": "reports/linux-arm64/edit_check.py.txt"
+        },
+        {
+          "name": "publication_check.py",
+          "status": "PASS",
+          "tests": 7,
+          "skipped": 0,
+          "log": "reports/linux-arm64/publication_check.py.txt"
+        },
+        {
+          "name": "container_save_check.py",
+          "status": "PASS",
+          "tests": 1,
+          "skipped": 0,
+          "log": "reports/linux-arm64/container_save_check.py.txt"
+        }
+      ],
+      "package_check": "PASS",
+      "unicode_relocation": "PASS",
+      "macos_signature": null,
+      "native_menu_assertions": null,
+      "qt": "6.12.0",
+      "architecture": "arm64",
+      "app_sha256": "e1b5f6fc0d896eb4158d74b50a8c38de465ffd41a7937601996799ec76e48a24",
+      "helper_sha256": "39818254e52ee73db472d19373c579676588bc657526127f3d38813fec764f42",
+      "diagnostics_log": "reports/linux-arm64-followup/diagnostics.txt"
+    },
+    {
+      "target": "linux-x86-64",
+      "status": "PASS",
+      "gui_tests": 29,
+      "gui_results": {
+        "directMenuAccessAndTextEntry": {
+          "status": "PASS",
+          "log": "reports/linux-x86-64/gui.txt"
+        },
+        "textEditorsKeepTypingAndStandardCommands": {
+          "status": "PASS",
+          "log": "reports/linux-x86-64/gui.txt"
+        },
+        "fileMenuCommandAccessKeys": {
+          "status": "PASS",
+          "log": "reports/linux-x86-64/gui.txt"
+        },
+        "editSystemTracksAccessSequence": {
+          "status": "PASS",
+          "log": "reports/linux-x86-64/gui.txt"
+        },
+        "workspaceMenuMappingsAndFullScreen": {
+          "status": "PASS",
+          "log": "reports/linux-x86-64/gui.txt"
+        },
+        "browserPaneFocus": {
+          "status": "PASS",
+          "log": "reports/linux-x86-64/gui.txt"
+        },
+        "filePopupReusesActionsAndSelectionRules": {
+          "status": "PASS",
+          "log": "reports/linux-x86-64/gui.txt"
+        },
+        "attributesMixedStatesPreserveUntouchedFlags": {
+          "status": "PASS",
+          "log": "reports/linux-x86-64/gui.txt"
+        },
+        "physicalMapZoomScrollAndFilter": {
+          "status": "PASS",
+          "log": "reports/linux-x86-64/gui.txt"
+        },
+        "physicalMapAxisLabelsDoNotOverlapSelectedTrack": {
+          "status": "PASS",
+          "log": "reports/linux-x86-64/gui.txt"
+        },
+        "physicalDiskInspectorUsesActiveTab": {
+          "status": "PASS",
+          "log": "reports/linux-x86-64/gui.txt"
+        },
+        "physicalComparisonPagesPreserveIndependentObservations": {
+          "status": "PASS",
+          "log": "reports/linux-x86-64/gui.txt"
+        },
+        "physicalComparisonReadsOriginalCaptureEvidence": {
+          "status": "PASS",
+          "log": "reports/linux-x86-64/gui.txt"
+        },
+        "allocationMapWholeDiskZoomAndMultipleExtents": {
+          "status": "PASS",
+          "log": "reports/linux-x86-64/gui.txt"
+        },
+        "tabTransferWhileOpeningRebindsMenus": {
+          "status": "PASS",
+          "log": "reports/linux-x86-64/gui.txt"
+        },
+        "tabDetachLastTabKeepsEditorDraft": {
+          "status": "PASS",
+          "log": "reports/linux-x86-64/gui.txt"
+        },
+        "tabDragBetweenWindowsAndEscape": {
+          "status": "PASS",
+          "log": "reports/linux-x86-64/gui.txt"
+        },
+        "workspaceCloseUnsavedTabs": {
+          "status": "PASS",
+          "log": "reports/linux-x86-64-followup/gui.txt"
+        },
+        "openImageMenuShortcut": {
+          "status": "PASS",
+          "log": "reports/linux-x86-64/gui.txt"
+        },
+        "scopedFilesystemViewDisablesWriting": {
+          "status": "PASS",
+          "log": "reports/linux-x86-64-followup/gui.txt"
+        },
+        "saveWorkflow": {
+          "status": "PASS",
+          "log": "reports/linux-x86-64-followup/gui.txt"
+        },
+        "fileViewer": {
+          "status": "PASS",
+          "log": "reports/linux-x86-64/gui.txt"
+        },
+        "archiveViewer": {
+          "status": "PASS",
+          "log": "reports/linux-x86-64/gui.txt"
+        },
+        "wordStarViewer": {
+          "status": "PASS",
+          "log": "reports/linux-x86-64/gui.txt"
+        },
+        "wordStarPagesPreview": {
+          "status": "PASS",
+          "log": "reports/linux-x86-64/gui.txt"
+        },
+        "wordStarPageSettings": {
+          "status": "PASS",
+          "log": "reports/linux-x86-64/gui.txt"
+        },
+        "wordStarPagesCancel": {
+          "status": "PASS",
+          "log": "reports/linux-x86-64/gui.txt"
+        },
+        "diskFormatEditorReviewsComplementedInterpretation": {
+          "status": "PASS",
+          "log": "reports/linux-x86-64/gui.txt"
+        },
+        "diskFormatEditorProtectsUnsavedClose": {
+          "status": "PASS",
+          "log": "reports/linux-x86-64/gui.txt"
+        }
+      },
+      "backend": [
+        {
+          "name": "archive_check.py",
+          "status": "PASS",
+          "tests": 8,
+          "skipped": 1,
+          "log": "reports/linux-x86-64-followup/archive_check.py.txt"
+        },
+        {
+          "name": "edit_check.py",
+          "status": "PASS",
+          "tests": 8,
+          "skipped": 1,
+          "log": "reports/linux-x86-64/edit_check.py.txt"
+        },
+        {
+          "name": "publication_check.py",
+          "status": "PASS",
+          "tests": 7,
+          "skipped": 0,
+          "log": "reports/linux-x86-64/publication_check.py.txt"
+        },
+        {
+          "name": "container_save_check.py",
+          "status": "PASS",
+          "tests": 1,
+          "skipped": 0,
+          "log": "reports/linux-x86-64/container_save_check.py.txt"
+        }
+      ],
+      "package_check": "PASS",
+      "unicode_relocation": "PASS",
+      "macos_signature": null,
+      "native_menu_assertions": null,
+      "qt": "6.8.2",
+      "architecture": "x86_64",
+      "app_sha256": "1a27789d8bad1dde9616ab1aa2bcdb75ef32bcf3c8dfb6b259988043d88424b1",
+      "helper_sha256": "d21bbde4a482a3989d286221ef4efa9eeb0825dfae258b4aeee770956f8ca63b",
+      "diagnostics_log": "reports/linux-x86-64-followup/diagnostics.txt"
+    }
+  ]
+}

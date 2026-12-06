@@ -1,0 +1,11 @@
+[
+  {
+    "name": "gui",
+    "returncode": 0,
+    "error": null,
+    "seconds": 1.548,
+    "log": "gui.txt",
+    "sha256": "d09e9836ad414249225f327195242f4ee6f3cba89c43fa70f454ad2912ccc901",
+    "skips": []
+  }
+]

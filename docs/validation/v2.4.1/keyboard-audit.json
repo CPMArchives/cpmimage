@@ -62,5 +62,5 @@
     "archiveViewer",
     "macos-menu-check"
   ],
-  "qualification": "Pending frozen-source runs on macOS ARM64, Windows ARM64/x86-64 and Linux ARM64/x86-64. Automated checks do not claim a physical Fn-key, screen-reader or hardware-keyboard certification."
+  "qualification": "Common-source automated five-target baseline PASS; final macOS native-menu package requalification pending. See qualification.json for revisions, per-check evidence and limits."
 }

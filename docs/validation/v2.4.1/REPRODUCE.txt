@@ -22,3 +22,29 @@ read-only restrictions, private edits, publication and ordinary container Save.
 Package checks cover runtime identity, relocation/isolation and preserved
 fixture bytes. This work does not restart the image-recognition corpus.
 No release tag or publication is authorized by qualification alone.
+
+Final application revision: cb000c2521e82ae91b32bd816671f0d26142ba79.
+Later commits adjust qualification harness timing/dialog handling and records;
+application source and the tested staged app/helper hashes remain unchanged.
+29 GUI functions pass per target; each backend matrix reports 24 tests, with
+22 passing and two explicit optional skips. See qualification.json for mapping
+of every GUI function and backend suite to the successful evidence log.
+
+Qt file/message dialogs are selected for inspectable automated command routing;
+window/menu backends remain native. Do not claim OS-native chooser, physical
+Fn/media-key, all input-method or screen-reader certification from QtTest.
+The historical close fixture is a read-only copy of the existing Xerox capture,
+not a resumed recognition batch. No unverified collection was changed.
+
+Stage with the host packaging Python (ZIP/zlib support), original unrelocated
+renderer build and hash-verified pinned vendor notice archives. A tracked-source
+export alone does not contain those ignored vendor inputs. On macOS the built
+executable is inside cpmimage-review.app/Contents/MacOS/cpmimage-review.
+Use ditto --rsrc --extattr to copy signed Mac bundles: Python copytree does not
+preserve all code-signature extended attributes. Verify deep/strict signatures
+before and after the moved Unicode-path package check. Initial input/harness
+failures remain recorded alongside targeted follow-ups; do not rerun checks
+whose inputs and relevant code are unchanged.
+
+Zoom shortcuts requested December 6 are roadmap-only after 2.4.1. No release tag,
+download publication or website release change has been performed.

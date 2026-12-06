@@ -11,6 +11,7 @@
 #include <QSet>
 #include <QPlainTextEdit>
 #include <QTextEdit>
+#include <QTimer>
 #include "macos_menu.h"
 
 inline QString menuActionName(const QAction *action) {
@@ -151,13 +152,16 @@ protected:
             if (name.isEmpty() || key->key()!=name.front().unicode() || !action->isEnabled()) continue;
             key->accept();
             if (event->type()==QEvent::KeyPress && !key->isAutoRepeat()) {
-                bar->setActiveAction(action);
-                QPoint anchor=bar->mapToGlobal(bar->actionGeometry(action).bottomLeft());
-                int nativeX=0,nativeY=0;
-                if(bar->isNativeMenuBar() && macMenuAnchor(name.toUtf8().constData(),&nativeX,&nativeY))
-                    anchor=QPoint(nativeX,nativeY);
-                menu->popup(anchor);
-                menu->setActiveAction(nullptr);
+                if(bar->isNativeMenuBar()) {
+                    // Never attach a QWidget popup to a hidden native menu bar:
+                    // Qt's sibling-arrow navigation assumes QWidget geometry.
+                    const QByteArray title=name.toUtf8();
+                    QTimer::singleShot(0,bar,[title]{openMacMenu(title.constData());});
+                } else {
+                    bar->setActiveAction(action);
+                    menu->popup(bar->mapToGlobal(bar->actionGeometry(action).bottomLeft()));
+                    menu->setActiveAction(nullptr);
+                }
             }
             return true;
         }
@@ -172,11 +176,9 @@ private:
         for(auto *action:bar->actions())if(auto *menu=action->menu()) {
             const auto name=menu->property("menuAccessName").toString();
             if(!name.isEmpty()) {
-                menu->setTitle(name);
                 action->setProperty("menuAccessIndicatorActive",show);
             }
         }
-        if(bar->isNativeMenuBar())setMacMenuIndicators(show);
 #else
         Q_UNUSED(show);
 #endif
