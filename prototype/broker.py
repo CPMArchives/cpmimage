@@ -3031,20 +3031,22 @@ def main():
                     if request.get('confirmed') is not True or not isinstance(request.get('revision'), str):
                         raise backend.Failure('confirmation_required', 'Approve the repair for the checked working revision.')
                     working_revision(request)
-                if action not in ('rename', 'delete', 'delete_many', 'attrs', 'import', 'move', 'repair_extent_flags'):
+                if action not in ('rename', 'delete', 'delete_many', 'attrs', 'attrs_many', 'import', 'move', 'repair_extent_flags'):
                     raise backend.Failure('invalid_edit', 'Unknown editing operation.')
-                name = '' if action in ('import', 'delete_many', 'repair_extent_flags') else backend.filename(request['name'], True)
+                name = '' if action in ('import', 'delete_many', 'attrs_many', 'repair_extent_flags') else backend.filename(request['name'], True)
                 argument = '-'
                 if action in ('rename', 'move'):
                     argument = backend.filename(request['target'], True)
                     if action == 'move' and name[2:] != argument[2:]:
                         raise backend.Failure('invalid_edit', 'Moving a file preserves its filename.')
                     action = 'rename'
-                elif action == 'attrs':
+                elif action in ('attrs', 'attrs_many'):
                     attributes = request['attributes']
-                    if type(attributes) is not int or attributes & ~0x700:
-                        raise backend.Failure('invalid_edit', 'Only RO, SYS and ARC can be edited.')
-                    argument = str(attributes)
+                    attribute_mask = request.get('mask', 0x700)
+                    if (type(attributes) is not int or type(attribute_mask) is not int or
+                            attributes < 0 or attribute_mask < 0 or (attributes | attribute_mask) & ~0x70f):
+                        raise backend.Failure('invalid_edit', 'Only F1–F4, Read-only, System and Archive can be edited.')
+                    argument = f'{attributes}:{attribute_mask}'
                 working = session['image']
                 if session['source'] and not session['owner']:
                     owner = Ownership(session['source'], Path.home() / '.cpmimage' / 'ownership')
@@ -3080,6 +3082,13 @@ def main():
                             if item.get('replace') is True:
                                 adapter().native(edit_dir, 'edit_delete', candidate, session['format'], 'raw', target, '-')
                             adapter().native(edit_dir, 'edit_import', candidate, session['format'], 'raw', target, staged)
+                    elif action in ('attrs', 'attrs_many'):
+                        names = request.get('names') if action == 'attrs_many' else [name]
+                        if not isinstance(names, list) or not 1 <= len(names) <= 256 or not all(isinstance(item, str) for item in names) or len(set(names)) != len(names):
+                            raise backend.Failure('invalid_edit', 'Attribute batches need 1 to 256 distinct filenames.')
+                        for item in names:
+                            target = backend.filename(item, True)
+                            adapter().native(edit_dir, 'edit_attrs_mask', candidate, session['format'], 'raw', target, argument)
                     elif action == 'delete_many':
                         names = request['names']
                         if not isinstance(names, list) or not 1 <= len(names) <= 256:

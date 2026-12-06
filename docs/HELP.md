@@ -24,7 +24,7 @@ On macOS keyboards with media/dictation functions on the top row, hold **Fn** to
 
 In the Physical Disk Inspector, use the upper **− / Fit / +** controls to resize track rows independently of the lower hex view. **+** makes cells easier to select; use the right-hand scrollbar for tracks outside the viewport. **Fit** restores an overview of all tracks in the current head filter. Zooming preserves the selected sector, and keyboard navigation scrolls it into view.
 
-Right-click a filename to access the same View, Export, Copy, Cut, Paste, Rename, Move, Delete and Attributes actions used by the menus. Right-clicking an unselected file selects it; right-clicking within a selection preserves that selection. Commands that currently operate on a single file are disabled for multiple selections. Read-only images retain viewing, copying and export; file changes are disabled.
+Right-click a filename to access the same View, Export, Copy, Cut, Paste, Rename, Move, Delete and Attributes actions used by the menus. Right-clicking an unselected file selects it; right-clicking within a selection preserves that selection. Commands that currently operate on a single file are disabled for multiple selections. Attributes supports up to 256 selected files: mixed checkboxes preserve each file’s value until you explicitly set or clear that flag. Expand **Advanced attributes** for F1–F4; their meanings depend on the operating system and utilities. Other recorded flags are shown read-only and preserved. Attribute changes affect the private working image until Save and can be reversed with Discard. Read-only images retain viewing, copying and export; file changes are disabled.
 
 ## Open an image
 

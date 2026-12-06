@@ -12,6 +12,52 @@ from source_ownership import Ownership
 
 
 class EditCheck(unittest.TestCase):
+    def test_masked_batch_attributes_preserve_every_other_directory_byte(self):
+        broker=CatalogueCheck();broker.setUp()
+        self.addCleanup(broker.doCleanups);self.addCleanup(broker.tearDown)
+        (broker.directory/'diskdefs').write_bytes((Path(os.environ['CPMIMAGE_ROOT'])/'fixtures/diskdefs').read_bytes())
+        payload=broker.directory/'payload';payload.write_bytes(bytes(range(256))*160)
+        helper=os.environ['CPMIMAGE_HELPER']
+        for name in ('00FIRST.BIN','00SECOND.BIN'):
+            subprocess.run([helper,'edit_import',str(broker.image),'ibm-3740','raw',name,str(payload)],cwd=broker.directory,check=True,stdout=subprocess.PIPE)
+        raw=bytearray(broker.image.read_bytes());slots=[]
+        for offset in range(0,len(raw)-31,32):
+            if raw[offset]==0 and bytes(raw[offset+1:offset+12]) in (b'FIRST   BIN',b'SECOND  BIN'):
+                slots.append(offset)
+                raw[offset+1]|=0x80 # Existing F1 must survive an unrelated batch edit.
+                raw[offset+5+(len(slots)%4)]|=0x80 # F5-F8, with differing bits across extents.
+        self.assertGreater(len(slots),2)
+        broker.image.write_bytes(raw);original=bytes(raw)
+        opened=broker.request('open',image=str(broker.image),format='ibm-3740',container='raw')
+        self.assertTrue(opened['ok'],opened);options=dict(session=opened['result']['session'])
+        changed=broker.request('edit',action='attrs_many',names=['00FIRST.BIN','00SECOND.BIN'],attributes=2,mask=2,confirmed=True,**options)
+        self.assertTrue(changed['ok'],changed)
+        selected=[entry for entry in changed['result']['entries'] if entry['name'] in ('00FIRST.BIN','00SECOND.BIN')]
+        self.assertEqual(len(selected),2)
+        self.assertTrue(all(entry['attr']&3==3 and entry['recorded_name_bits']&0xf0 for entry in selected))
+        failed=broker.request('edit',action='attrs_many',names=['00FIRST.BIN','00MISSING.BIN'],attributes=512,mask=512,confirmed=True,**options)
+        self.assertFalse(failed['ok'],failed)
+        for fields in (dict(attributes=16,mask=16),dict(attributes=True,mask=1),dict(attributes=0,mask=-1)):
+            self.assertFalse(broker.request('edit',action='attrs_many',names=['00FIRST.BIN'],confirmed=True,**options,**fields)['ok'])
+        for name in ('00FIRST.BIN','00SECOND.BIN'):
+            out=broker.directory/(name+'.export')
+            self.assertTrue(broker.request('export',name=name,destination=str(out),**options)['ok'])
+            self.assertEqual(out.read_bytes(),payload.read_bytes())
+        self.assertEqual(broker.image.read_bytes(),original)
+        plan=broker.request('save_plan',**options)
+        saved=broker.request('save',plan=plan['result'],confirm_sidecar=True,**options);self.assertTrue(saved['ok'],saved)
+        expected=bytearray(original)
+        for slot in slots:expected[slot+2]|=0x80
+        self.assertEqual(broker.image.read_bytes(),bytes(expected))
+        # A fresh reopen sees the new bits; clearing one flag remains reversible by Discard.
+        reopened=broker.request('open',image=str(broker.image),format='ibm-3740',container='raw');self.assertTrue(reopened['ok'],reopened)
+        options=dict(session=reopened['result']['session'])
+        clear=broker.request('edit',action='attrs_many',names=['00FIRST.BIN','00SECOND.BIN'],attributes=0,mask=1,confirmed=True,**options)
+        self.assertTrue(clear['ok'],clear)
+        self.assertTrue(all(not entry['attr']&1 for entry in clear['result']['entries'] if entry['name'] in ('00FIRST.BIN','00SECOND.BIN')))
+        self.assertTrue(broker.request('discard',**options)['ok'])
+        self.assertEqual(broker.image.read_bytes(),bytes(expected))
+
     def test_disk_hex_reads_private_working_bytes(self):
         broker = CatalogueCheck()
         broker.setUp()

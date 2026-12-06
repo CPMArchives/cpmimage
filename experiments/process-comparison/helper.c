@@ -215,6 +215,18 @@ static int mapped_transfer(const char *driver, const char *map_path,
 }
 
 #endif
+static int same_recorded_file(const struct PhysDirectoryEntry *entry,const struct PhysDirectoryEntry *reference) {
+  if(entry->status!=reference->status)return 0;
+  for(int i=0;i<8;++i)if((entry->name[i]&0x7f)!=(reference->name[i]&0x7f))return 0;
+  for(int i=0;i<3;++i)if((entry->ext[i]&0x7f)!=(reference->ext[i]&0x7f))return 0;
+  return 1;
+}
+static int recorded_name_bits(struct cpmSuperBlock *sb,int inode) {
+  int bits=0;
+  for(int slot=0;slot<sb->maxdir;++slot)if(same_recorded_file(&sb->dir[slot],&sb->dir[inode]))
+    for(int i=0;i<8;++i)if(sb->dir[slot].name[i]&0x80)bits|=1<<i;
+  return bits;
+}
 static int edit(struct cpmSuperBlock *sb, struct cpmInode *root, const char *op,
                 const char *name, const char *argument)
 {
@@ -222,13 +234,24 @@ static int edit(struct cpmSuperBlock *sb, struct cpmInode *root, const char *op,
   int result=-1;
   if (!strcmp(op,"edit_rename")) result=cpmRename(root,name,argument);
   else if (!strcmp(op,"edit_delete")) result=cpmUnlink(root,name);
-  else if (!strcmp(op,"edit_attrs"))
+  else if (!strcmp(op,"edit_attrs") || !strcmp(op,"edit_attrs_mask"))
   {
+    char *end;
+    long value=strtol(argument,&end,10), mask=0x700;
+    if (!strcmp(op,"edit_attrs_mask") && *end==':') mask=strtol(end+1,&end,10);
+    else if (!strcmp(op,"edit_attrs_mask")) mask=-1;
+    if (*end || value<0 || mask<0 || (value & ~0x70f) || (mask & ~0x70f))
+      { cpmUmount(sb); return fail("invalid_edit","Invalid editable attribute mask"); }
     if (cpmNamei(root,name,&ino)==0)
     {
-      cpm_attr_t attributes;
-      if (cpmAttrGet(&ino,&attributes)==0)
-        result=cpmAttrSet(&ino,(attributes & ~0x700) | (atoi(argument) & 0x700));
+      const struct PhysDirectoryEntry reference=sb->dir[ino.ino];
+      for (int slot=0;slot<sb->maxdir;++slot) {
+        struct PhysDirectoryEntry *entry=&sb->dir[slot];
+        if(!same_recorded_file(entry,&reference))continue;
+        for(int i=0;i<4;++i)if(mask&(1<<i))entry->name[i]=(entry->name[i]&0x7f)|((value&(1<<i))?0x80:0);
+        for(int i=0;i<3;++i)if(mask&(256<<i))entry->ext[i]=(entry->ext[i]&0x7f)|((value&(256<<i))?0x80:0);
+      }
+      sb->dirtyDirectory=1; result=0;
     }
   }
   else if (!strcmp(op,"edit_import"))
@@ -735,18 +758,18 @@ int main(int argc,char **argv) {
   if(editing) return edit(&sb,&root,op,argv[5],argv[6]);
   if(!strcmp(op,"list")) {
     struct cpmFile dir;struct cpmDirent ent; struct cpmStatFS stats;
-    struct {char name[16];long long size,atime,mtime,ctime;int attr;} entries[4096];int count=0,n;
+    struct {char name[16];long long size,atime,mtime,ctime;int attr,name_bits;} entries[4096];int count=0,n;
     if(cpmOpendir(&root,&dir)<0) {cpmUmount(&sb);return fail("list",boo);}
     while((n=cpmReaddir(&dir,&ent))>0) {
       if(ent.name[0]=='.' || ent.name[0]=='[')continue;
       if(count==4096||cpmNamei(&root,ent.name,&ino)<0) {cpmUmount(&sb);return fail("list","entry or limit error");}
       snprintf(entries[count].name,sizeof entries[count].name,"%s",ent.name);
-      entries[count].size=ino.size;entries[count].attr=ino.attr;entries[count].atime=ino.atime;entries[count].mtime=ino.mtime;entries[count].ctime=ino.ctime;count++;
+      entries[count].name_bits=recorded_name_bits(&sb,ino.ino);entries[count].size=ino.size;entries[count].attr=ino.attr;entries[count].atime=ino.atime;entries[count].mtime=ino.mtime;entries[count].ctime=ino.ctime;count++;
     }
     cpmStatFS(&root,&stats);
     if(n<0||cpmUmount(&sb)<0)return fail("list","read or close failed");
     printf("{\"v\":1,\"ok\":true,\"entries\":[");
-    for(int i=0;i<count;i++) {if(i)putchar(',');printf("{\"name\":");quoted(entries[i].name);printf(",\"size\":%lld,\"attr\":%d,\"atime\":%lld,\"mtime\":%lld,\"ctime\":%lld}",entries[i].size,entries[i].attr,entries[i].atime,entries[i].mtime,entries[i].ctime);}
+    for(int i=0;i<count;i++) {if(i)putchar(',');printf("{\"name\":");quoted(entries[i].name);printf(",\"size\":%lld,\"attr\":%d,\"recorded_name_bits\":%d,\"atime\":%lld,\"mtime\":%lld,\"ctime\":%lld}",entries[i].size,entries[i].attr,entries[i].name_bits,entries[i].atime,entries[i].mtime,entries[i].ctime);}
     printf("],\"stats\":{\"blocks\":%ld,\"free\":%ld,\"blocksize\":%ld}}\n",stats.f_blocks,stats.f_bfree,stats.f_bsize);return 0;
   }
   if(rename) {

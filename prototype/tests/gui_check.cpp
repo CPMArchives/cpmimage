@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "workspace.h"
 #include "physical_disk_inspector.h"
+#include "file_attributes.h"
 #include "disk_format_editor.h"
 #include <QCheckBox>
 #include <QGroupBox>
@@ -1095,8 +1096,44 @@ private slots:
         QVERIFY(window.findChild<QAction *>("copyFilesAction")->isEnabled());
         QVERIFY(window.findChild<QAction *>("cutFilesAction")->isEnabled());
         QVERIFY(!window.findChild<QAction *>("renameFileAction")->isEnabled());
-        QVERIFY(!window.findChild<QAction *>("attrs")->isEnabled()); // Batch editor is a separate increment.
+        QVERIFY(window.findChild<QAction *>("attrs")->isEnabled());
+        QFile source(image);QVERIFY(source.open(QIODevice::ReadOnly));const auto sourceBytes=source.readAll();source.close();
+        bool edited=false;QTimer acceptAttributes;
+        connect(&acceptAttributes,&QTimer::timeout,&window,[&]{
+            if(auto *attributes=dynamic_cast<FileAttributesDialog *>(QApplication::activeModalWidget())) {
+                QCOMPARE(attributes->findChild<QCheckBox *>("fileAttribute2")->checkState(),Qt::Unchecked);
+                attributes->findChild<QCheckBox *>("advancedAttributesToggle")->setChecked(true);
+                attributes->findChild<QCheckBox *>("fileAttribute2")->setChecked(true);edited=true;attributes->accept();
+            } else if(auto *question=qobject_cast<QMessageBox *>(QApplication::activeModalWidget())) {
+                if(auto *yes=question->button(QMessageBox::Yes))yes->click();
+                else question->reject();
+            }
+        });
+        done.clear();acceptAttributes.start(10);window.findChild<QAction *>("attrs")->trigger();acceptAttributes.stop();
+        QVERIFY(edited);QTRY_VERIFY_WITH_TIMEOUT(!done.isEmpty(),15000);QVERIFY(done.last()[0].toBool());
+        for(int row=0;row<files->rowCount();++row)QVERIFY(files->item(row,2)->text().contains("F2"));
+        QVERIFY(source.open(QIODevice::ReadOnly));QCOMPARE(source.readAll(),sourceBytes);source.close();
         files->clearSelection();QVERIFY(!window.findChild<QAction *>("copyFilesAction")->isEnabled());
+    }
+
+    void attributesMixedStatesPreserveUntouchedFlags() {
+        const QJsonArray entries{QJsonObject{{"name","00FIRST.TXT"},{"attr",257},{"recorded_name_bits",17}},
+                                 QJsonObject{{"name","00SECOND.TXT"},{"attr",512},{"recorded_name_bits",32}}};
+        FileAttributesDialog dialog(entries,nullptr);dialog.show();
+        auto *readOnly=dialog.findChild<QCheckBox *>("fileAttribute256");
+        auto *system=dialog.findChild<QCheckBox *>("fileAttribute512");
+        auto *f1=dialog.findChild<QCheckBox *>("fileAttribute1");
+        auto *f2=dialog.findChild<QCheckBox *>("fileAttribute2");
+        QCOMPARE(readOnly->checkState(),Qt::PartiallyChecked);QCOMPARE(system->checkState(),Qt::PartiallyChecked);
+        QCOMPARE(f1->checkState(),Qt::PartiallyChecked);QCOMPARE(f2->checkState(),Qt::Unchecked);
+        QCOMPARE(dialog.changeMask(),0);QCOMPARE(dialog.changedValues(),0);
+        auto *toggle=dialog.findChild<QCheckBox *>("advancedAttributesToggle");toggle->setChecked(true);QVERIFY(f2->isVisible());
+        QVERIFY(dialog.findChild<QLabel *>("otherRecordedAttributes")->text().contains("0x30"));
+        readOnly->setCheckState(Qt::Unchecked);f2->setChecked(true);
+        QCOMPARE(dialog.changeMask(),258);QCOMPARE(dialog.changedValues(),2);
+        readOnly->setCheckState(Qt::PartiallyChecked);f2->setChecked(false);
+        QCOMPARE(dialog.changeMask(),0);
+        QTest::keyClick(&dialog,Qt::Key_Escape);QVERIFY(!dialog.isVisible());
     }
 
     void physicalMapZoomScrollAndFilter() {
