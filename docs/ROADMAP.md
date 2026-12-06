@@ -344,11 +344,11 @@ User-confirmed December 6 (rename “Properties…” to “Attributes…” in 
 
 **File-action acceptance:** Verify menu and right-click paths invoke the same existing operations; cover single/multiple selections, mixed attributes, rename and destination collisions, read-only sessions, Save and Discard. Preserve existing View and Export behavior. Cover uppercase-only new/renamed names, observed punctuation (including literal quote and slash), pending `//.COM` verification, and separation of seven-bit name characters from high-bit attributes.
 
-### Follow-up after v2.4.1 — Zoom keyboard shortcuts
-
-- [ ] Provide keyboard shortcuts wherever zoom controls exist, including file/WordStar previews, allocation maps, physical track maps and sector-byte panes. User proposal, December 6: **Cmd+ / Cmd− / Cmd=**, with **Ctrl** equivalents on Windows/Linux, for Zoom in / Zoom out / Fit or Reset as appropriate to the view. Confirm the exact bindings during implementation, accounting for `+` usually sharing the `=` key and for international layouts. Scope commands to the focused view/pane so upper-map and lower-byte zoom remain independent; expose shortcuts in visible controls/tooltips and Help, retain text-entry behavior, and test limits, Fit/Reset and focus routing. This is a roadmap addition, not part of the currently frozen qualification candidate.
-
 ### v2.5 — Live format interpretation, reviewed batch recovery and built-in command console
+
+#### Zoom keyboard shortcuts
+
+- [ ] Provide keyboard shortcuts wherever zoom controls exist, including file/WordStar previews, allocation maps, physical track maps and sector-byte panes. User proposal, December 6: **Cmd+ / Cmd− / Cmd=**, with **Ctrl** equivalents on Windows/Linux, for Zoom in / Zoom out / Fit or Reset as appropriate to the view. Confirm the exact bindings during implementation, accounting for `+` usually sharing the `=` key and for international layouts. Scope commands to the focused view/pane so upper-map and lower-byte zoom remain independent; expose shortcuts in visible controls/tooltips and Help, retain text-entry behavior, and test limits, Fit/Reset and focus routing. Assigned to v2.5 by the user on December 6, after the v2.4.1 release.
 
 #### Live directory preview and format interpretation
 
@@ -381,7 +381,15 @@ User-confirmed December 6 (rename “Properties…” to “Attributes…” in 
 
 **Boundary:** No automatic preferred-copy selection, automatic image merge or speculative reconstruction.
 
-### v2.6 — Additional evidence-based repair operations
+#### Format investigation increment — Parameter evidence and verification reports
+
+- Add bounded discovery of candidate on-disk DPBs and related parameter records. Show offsets, decoded fields, range checks and conflicts with recorded geometry or directory/allocation evidence; reject accidental matches instead of treating a byte pattern as identification.
+- Feed supported candidates into the existing near-match/editor workflow. Keep rapid directory preview separate from an explicit complete-file verification pass; report extraction coverage, per-user file hashes and unavailable bytes.
+- Publish a worked investigation example and exportable evidence report. Establish a previously unseen holdout set across machine families; test reusable structural rules without filename, image-hash or one-off capture exceptions.
+
+**Investigation acceptance:** Independently established parameter fixtures, false-positive patterns, conflicting copies and unfamiliar images exercise the same general algorithms. Full verification must expose unreadable files, ambiguity and work limits. Preserve originals and qualify the delivered increment on all five targets. Success is the bounded capability, not recognition of every image in a corpus.
+
+### v2.6 — Additional evidence-based repair operations and mixed-layout investigation
 
 - Review additional repair classes against real and synthetic findings. Admit an operation only when its exact byte effects, preconditions and verification can be specified; otherwise retain an explanatory finding and recovery guidance.
 - Extend existing repair plans and reference-image comparison with per-operation evidence, before/after values, affected structures, assumptions and source/revision fingerprints.
@@ -390,7 +398,15 @@ User-confirmed December 6 (rename “Properties…” to “Attributes…” in 
 
 **Acceptance:** Each admitted repair has positive, ambiguous, stale-evidence and negative fixtures plus independent before/after byte checks. Save/reopen, Discard, declined approval and interrupted/failed application preserve the documented state. Run the qualified operations across all five targets. Approval of this milestone does not pre-approve an unspecified repair class.
 
-### v2.7 — Standalone Amstrad disk-definition interchange
+#### Format investigation increment — Mixed boot/data layouts
+
+- Extend the existing read-only mixed-layout foundation to supported differences in boot/data sector sizes, density, numbering, track grouping and side order. Show how physical observations map to filesystem space, with retained/excluded regions and missing records explained.
+- Use parameter evidence from v2.5 to test bounded layout hypotheses. Carry complete-file verification and conflict reporting forward; unknown geometry remains explicit.
+- Enable editing only for individually qualified complete reverse mappings. Keep unsupported or ambiguous layouts available for physical inspection and read-only recovery.
+
+**Investigation acceptance:** Exercise real and synthetic mixed layouts with independent extracted-byte oracles, misleading parameter records and incomplete captures. Test preservation and any enabled inverse writes on all five targets; extend the unfamiliar-image holdout without tuning to individual samples.
+
+### v2.7 — Standalone Amstrad disk-definition interchange and reusable investigation results
 
 - Finish the deferred generation of standalone cpmtools-compatible definitions for supported boot-derived Amstrad layouts.
 - Resolve all significant geometry, reservation, allocation and translation parameters; explain cases whose boot information is incomplete or contradictory.
@@ -398,11 +414,44 @@ User-confirmed December 6 (rename “Properties…” to “Attributes…” in 
 
 **Acceptance:** Independent, unmodified cpmtools can parse the exported definition and extract the same file bytes without relying on Workbench's bundled catalogue or implicit boot probing. Conflicting and insufficient boot metadata are diagnosed rather than silently guessed. Verify source preservation and sidecar publication/cancellation behavior on all five targets.
 
+#### Format investigation increment — Reviewed reusable definitions and provenance
+
+- Save reviewed investigation results as reusable definitions and explicit physical-layout profiles, retaining proposed/confirmed status, source hashes, changed fields, algorithm/tool versions and verification results.
+- Revalidate saved results against each new image. Preserve aliases and distinct physical profiles; do not turn a successful prior selection into automatic confirmation of another capture.
+- Generalize parameter-derived definition export where supported, building on the Amstrad interchange milestone. Keep upstream contribution records; public submissions remain separate authorized actions.
+
+**Investigation acceptance:** Apply saved structural definitions to independent images, reject stale or conflicting evidence, and verify exported definitions with independent cpmtools where interchange is claimed. Test review, cancellation, source preservation and all five targets.
+
+### v2.8 — Broader recovery coverage and file integrity overlays
+
+- Continue format investigation with supported multihead, sparse and partially captured layouts, building on qualified mixed-layout mappings. Expand file-coverage analysis to additional supported filesystem variants; unavailable directory records remain unavailable unless independent evidence establishes them.
+- Link each file to verified physical coverage. Show readable, uncertain, missing and unmapped regions, explaining the evidence behind the state rather than inferring integrity from a legible directory.
+- Retain complete-file verification, parameter conflict reports, reusable definitions and unfamiliar-image holdout checks from earlier milestones.
+
+**Acceptance:** Independent file-byte oracles and deliberately incomplete/conflicting captures establish coverage behavior. Withhold incomplete exports, preserve observations and qualify each added layout/overlay on all five targets. No speculative reconstruction is implied.
+
+### v2.9 — Cross-capture investigation evidence and project foundations
+
+- Continue general investigation improvements using the accumulated holdouts and unresolved structural patterns; choose bounded additions from evidence rather than promising universal recognition.
+- Add a recovery evidence map linking matching and conflicting observations across related captures to their source provenance. Keep user-selected recovery decisions distinct from automatic format hypotheses.
+- Version portable investigation reports and reusable result records so sources can be revalidated and the records can become inputs to v3.0 Recovery Projects. Persistent project storage and resume behavior remain subject to the v3.0 design review.
+
+**Acceptance:** Reopening/importing evidence detects changed sources and preserves uncertainty and provenance. Conflicting captures remain separate; no automatic preferred-copy choice or merge. Qualify delivered evidence workflows on all five targets.
+
 ## Intelligent format investigation — approved direction, December 4, 2026
 
 **Goal:** Bring Workbench's local image-based investigation as close as practical to the manual workflow demonstrated on the Maslin captures: inspect the evidence, test bounded explanations, verify extraction, explain differences and propose a reusable interpretation. This is deterministic offline analysis. Historical research through the internet and AI interpretation of external historical documents are outside this goal. A tested filesystem interpretation does not establish original machine identity or historical authenticity.
 
-The first increment is near-match investigation, implemented in the current macOS 2.4 development preview. It tests bounded one-field neighbours, verifies complete extraction, and requires editor review. Mixed-layout investigation has an initial read-only increment for completely observed boot prefixes and extra captured tracks; editable reverse mapping and broader discovery remain planned. The remaining increments are approved roadmap work, sequenced below; they are not all automatic 2.4 release gates or authorization to deliver every increment in one change.
+The first increment is near-match investigation, implemented in the current macOS 2.4 development preview. It tests bounded one-field neighbours, verifies complete extraction, and requires editor review. Mixed-layout investigation has an initial read-only increment for completely observed boot prefixes and extra captured tracks; editable reverse mapping and broader discovery remain planned. The remaining increments are approved roadmap work. User-confirmed December 6: deliver bounded format-investigation improvements in every milestone from v2.5 onward. The release allocation below complements the capability sequence; complete-file verification and independent holdout testing continue across releases. Recognition remains evolutionary and is not a universal-success release gate. Each milestone requires its own implementation and qualification.
+
+| Milestone | Investigation delivery |
+| --- | --- |
+| v2.5 | Parameter-block evidence, explicit complete-file verification reports and unfamiliar-image holdout baseline. |
+| v2.6 | Broader mixed boot/data layouts and independently qualified reverse mappings. |
+| v2.7 | Reviewed reusable definitions/profiles, provenance and parameter-derived interchange. |
+| v2.8 | Broader partial/multihead coverage and linked file integrity overlays. |
+| v2.9 | Cross-capture evidence maps and versioned investigation records for project integration. |
+| v3.0 and later | Integrate investigation into resumable Recovery Projects and continue bounded structural discovery, coverage and verification improvements; no universal-recognition completion target. |
 
 | Sequence | Increment | Required outcome |
 | --- | --- | --- |
