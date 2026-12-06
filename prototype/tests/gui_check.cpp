@@ -144,6 +144,21 @@ private slots:
         QTest::keyClick(input,Qt::Key_Return);QVERIFY(!console->running());QVERIFY(console->isVisible());
         input->composing=false;console->close();
     }
+    void commandConsolePhysicalArrowCompletion() {
+        QTemporaryDir temp;CommandConsole::Context context;
+        context.image=temp.filePath("disk with spaces.raw");context.format="ibm-3740";
+        context.formats=QJsonArray{QJsonObject{{"id","ibm-3740"}}};context.settingsFile=temp.filePath("settings.ini");
+        auto *console=new CommandConsole({qEnvironmentVariable("CPMIMAGE_ROOT"),qEnvironmentVariable("CPMIMAGE_PYTHON","python3"),{},{}},context,{});
+        console->show();auto *input=console->findChild<ConsoleLine *>("consoleInput");input->setFocus();
+        QTest::keyClicks(input,"cpml");QTest::keyClick(input,Qt::Key_Right,Qt::KeypadModifier);
+        QCOMPARE(input->text(),QString("cpmls -f "));
+        QTest::keyClick(input,Qt::Key_Right,Qt::KeypadModifier);QCOMPARE(input->text(),QString("cpmls -f ibm-3740 "));
+        QTest::keyClick(input,Qt::Key_Right,Qt::KeypadModifier);QVERIFY(input->text().contains(CommandConsole::quote(context.image)));
+        const QString before=input->text();input->setCursorPosition(1);QTest::keyClick(input,Qt::Key_Right,Qt::KeypadModifier);
+        QCOMPARE(input->cursorPosition(),2);QCOMPARE(input->text(),before);
+        input->setCursorPosition(before.size());QTest::keyClick(input,Qt::Key_Right,Qt::ShiftModifier|Qt::KeypadModifier);QCOMPARE(input->text(),before);
+        console->close();
+    }
     void commandConsoleQuoting() {
         for(const auto &word:QStringList{"plain","a path with spaces.raw","C:\\disks with spaces\\","quote\"name","O'Brien.raw","","$(literal)","//.COM"}) {
             bool complete=false;const auto parsed=CommandConsole::words(CommandConsole::quote(word),&complete);

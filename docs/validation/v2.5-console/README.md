@@ -13,3 +13,7 @@ Baseline a67bf87 and final 05bfe1a reports, source manifests and build/test driv
 The local Mac v2.5.0 Preview bundle passes strict signing verification and packaged-runtime checks with an isolated Python environment: bundled listing/export, verified exported bytes, refusal to write an open image, effective catalogue access, and unchanged source/package bytes. See macos-arm64-package.json. The preview is under /tmp/cpmwb-v25/console-preview; it does not replace an installed application.
 
 This is focused development evidence, not final combined v2.5 release qualification. No release has been published.
+
+## Physical Right Arrow follow-up
+
+User testing found that completion ignored physical Mac arrow keys. Qt reports macOS arrows with KeypadModifier, while the initial tests sent NoModifier. The new commandConsolePhysicalArrowCompletion regression fails before the fix (cpml remains cpml) and passes afterward, accepting command/format/image defaults with KeypadModifier while preserving in-line movement and Shift+Arrow behavior. Ordinary completion/execution and composition-routing checks also pass with Cocoa. This follow-up is Mac-focused; the preceding five-target baseline is retained above. Qt documents the arrow flag in https://doc.qt.io/qt-6/qt.html#KeyboardModifier-enum.
