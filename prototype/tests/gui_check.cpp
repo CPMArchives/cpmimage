@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "workspace.h"
+#include "command_console.h"
+#include <QInputMethodEvent>
 #include "physical_disk_inspector.h"
 #include "file_attributes.h"
 #include "disk_format_editor.h"
@@ -61,6 +63,132 @@ static QFileDialog *fileDialog() {
 class GuiCheck : public QObject {
     Q_OBJECT
 private slots:
+    void commandConsoleCompletionAndExecution() {
+        QTemporaryDir temp;
+        const QString root=qEnvironmentVariable("CPMIMAGE_ROOT");
+        const QString image=temp.filePath("disk with spaces.raw");
+        QVERIFY(QFile::copy(root+"/fixtures/ibm3740-independent.raw",image));
+        QFile source(image);QVERIFY(source.open(QIODevice::ReadOnly));const auto before=source.readAll();source.close();
+        CommandConsole::Context context;
+        context.image=image;context.format="ibm-3740";context.catalogue=root+"/fixtures/diskdefs";
+        context.formats=QJsonArray{QJsonObject{{"id","ibm-3740"},{"description","128-byte sectors"}},QJsonObject{{"id","ampro200"}}};
+        context.files=QJsonArray{QJsonObject{{"name","00BINARY.BIN"}}};context.dirty=true;context.settingsFile=temp.filePath("console.ini");
+        auto *console=new CommandConsole({root,qEnvironmentVariable("CPMIMAGE_PYTHON","python3"),qEnvironmentVariable("CPMIMAGE_HELPER"),{}},context,[image]{return QStringList{image};});
+        console->setProperty("utilitiesDirectory",qEnvironmentVariable("CPMIMAGE_UTILITIES"));
+        console->show();
+        if(const auto capture=qEnvironmentVariable("CPMIMAGE_CONSOLE_GRID_CAPTURE");!capture.isEmpty()){QApplication::processEvents();QVERIFY(console->grab().save(capture));}
+        auto *input=console->findChild<ConsoleLine *>("consoleInput");
+        auto *list=console->findChild<QListWidget *>("consoleSuggestions");
+        auto *help=console->findChild<QPlainTextEdit *>("consoleHelp");
+        auto *output=console->findChild<QPlainTextEdit *>("consoleTranscript");
+        QVERIFY(input && list && help && output);QCOMPARE(list->count(),23);
+        input->setFocus();QTest::keyClicks(input,"cpml");QCOMPARE(list->count(),1);QCOMPARE(input->ghost,QString("s"));
+        QTest::keyClick(input,Qt::Key_Right);QCOMPARE(input->text(),QString("cpmls -f "));
+        QCOMPARE(list->currentItem()->text(),QString("ibm-3740"));QVERIFY(help->toPlainText().contains("default"));QVERIFY(help->toPlainText().contains("128-byte sectors"));
+        QTest::keyClick(input,Qt::Key_Down);QCOMPARE(list->currentItem()->text(),QString("ampro200"));
+        QTest::keyClick(input,Qt::Key_Up);QTest::keyClick(input,Qt::Key_Right);QCOMPARE(input->text(),QString("cpmls -f ibm-3740 "));
+        QCOMPARE(list->currentItem()->text(),CommandConsole::quote(image));QVERIFY(help->toPlainText().contains("Unsaved"));
+        QTest::keyClick(input,Qt::Key_Right);QVERIFY(input->text().contains(CommandConsole::quote(image)));
+        bool complete=false;auto args=CommandConsole::words(input->text(),&complete);QVERIFY(complete);QCOMPARE(args.last(),image);
+        const auto text=input->text();input->setCursorPosition(1);QTest::keyClick(input,Qt::Key_Right);QCOMPARE(input->cursorPosition(),2);QCOMPARE(input->text(),text);
+        input->setCursorPosition(text.size());QTest::keyClick(input,Qt::Key_Escape);QCOMPARE(list->count(),0);QVERIFY(console->isVisible());QCOMPARE(input->text(),text);
+        QTest::keyClick(input,Qt::Key_Return);
+        QTRY_VERIFY_WITH_TIMEOUT(output->toPlainText().contains("Exit status 0"),30000);
+        QVERIFY(output->toPlainText().contains("binary.bin",Qt::CaseInsensitive));
+        console->findChild<QPushButton *>("consoleCopy")->click();QCOMPARE(QApplication::clipboard()->text(),output->toPlainText());
+        QTest::keyClick(input,Qt::Key_Up,Qt::ControlModifier);QCOMPARE(input->text(),text);
+        if(const auto capture=qEnvironmentVariable("CPMIMAGE_CONSOLE_CAPTURE");!capture.isEmpty())QVERIFY(console->grab().save(capture));
+        input->selectAll();QTest::keyClicks(input,"imdu -EC=");
+        QVERIFY(list->count()>0);QVERIFY(list->currentItem()->text().startsWith("-EC="));
+        console->close();
+        QVERIFY(source.open(QIODevice::ReadOnly));QCOMPARE(source.readAll(),before);
+    }
+    void commandConsoleCancellationStopsDescendants() {
+        QTemporaryDir temp;const QString root=qEnvironmentVariable("CPMIMAGE_ROOT");
+        QVERIFY(QDir().mkpath(temp.filePath("prototype")));
+        QVERIFY(QFile::copy(root+"/prototype/console_commands.json",temp.filePath("prototype/console_commands.json")));
+        const QString ticks=temp.filePath("ticks");
+        QFile script(temp.filePath("prototype/command_console.py"));QVERIFY(script.open(QIODevice::WriteOnly));
+        const QByteArray runner="import sys,subprocess,json\nspec=json.loads(sys.stdin.buffer.readline())\ncode=\"import sys,time; f=open(sys.argv[1],'ab',buffering=0); [(f.write(b'x'),time.sleep(.05)) for _ in range(1200)]\"\np=subprocess.Popen([sys.executable,'-u','-c',code,"+QJsonDocument(QJsonArray{ticks}).toJson(QJsonDocument::Compact).mid(1).chopped(1)+"])\np.wait()\n";
+        script.write(runner);script.close();
+        CommandConsole::Context context;context.settingsFile=temp.filePath("console.ini");
+        auto *console=new CommandConsole({temp.path(),qEnvironmentVariable("CPMIMAGE_PYTHON","python3"),{},{}},context,{});
+        console->show();auto *input=console->findChild<ConsoleLine *>("consoleInput");
+        QTest::keyClicks(input,"cpmls");QTest::keyClick(input,Qt::Key_Return);
+        QTRY_VERIFY_WITH_TIMEOUT(QFileInfo(ticks).size()>0,10000);
+        console->findChild<QPushButton *>("consoleCancel")->click();
+        auto *state=console->findChild<QLabel *>("consoleState");QTRY_VERIFY(state->text().startsWith("Cancelled"));
+        const auto size=QFileInfo(ticks).size();QTest::qWait(300);QCOMPARE(QFileInfo(ticks).size(),size);
+        console->close();
+    }
+    void commandConsoleMenuAndCatalogueContext() {
+        QTemporaryDir temp;const auto root=qEnvironmentVariable("CPMIMAGE_ROOT");
+        Window window(root,qEnvironmentVariable("CPMIMAGE_PYTHON","python3"),qEnvironmentVariable("CPMIMAGE_HELPER"),30000,2000,{},temp.filePath("settings.ini"),temp.filePath("definitions"));
+        window.show();QSignalSpy done(&window,&Window::completed);window.loadCatalogue();QTRY_VERIFY_WITH_TIMEOUT(done.count()>0,30000);
+        auto *action=window.findChild<QAction *>("commandConsoleAction");QVERIFY(action);action->trigger();
+        QTRY_VERIFY_WITH_TIMEOUT(window.findChild<CommandConsole *>("commandConsole"),30000);
+        auto *console=window.findChild<CommandConsole *>("commandConsole");QVERIFY(console->isVisible());
+        auto *input=console->findChild<ConsoleLine *>("consoleInput");QTest::keyClicks(input,"cpml");QTest::keyClick(input,Qt::Key_Right);
+        auto *list=console->findChild<QListWidget *>("consoleSuggestions");QVERIFY(list->count()>50);
+        auto *search=console->findChild<QLineEdit *>("consoleHelpSearch");QTest::keyClicks(search,"ibm-3740");QVERIFY(list->count()>=1);for(int i=0;i<list->count();++i)QVERIFY(list->item(i)->text().contains("ibm-3740"));
+        console->close();
+    }
+    void commandConsoleInputMethodDoesNotExecute() {
+        QTemporaryDir temp;CommandConsole::Context context;context.settingsFile=temp.filePath("console.ini");
+        auto *console=new CommandConsole({qEnvironmentVariable("CPMIMAGE_ROOT"),qEnvironmentVariable("CPMIMAGE_PYTHON","python3"),{},{}},context,{});
+        console->show();auto *input=console->findChild<ConsoleLine *>("consoleInput");
+        QTest::keyClicks(input,"cpml");
+        // Exercise the routing guard without asking a native OS input service
+        // to finish a synthetic composition it did not start.
+        input->composing=true;const QString before=input->text();
+        QTest::keyClick(input,Qt::Key_Right);QCOMPARE(input->text(),before);
+        QTest::keyClick(input,Qt::Key_Return);QVERIFY(!console->running());QVERIFY(console->isVisible());
+        input->composing=false;console->close();
+    }
+    void commandConsolePhysicalArrowCompletion() {
+        QTemporaryDir temp;CommandConsole::Context context;
+        context.image=temp.filePath("disk with spaces.raw");context.format="ibm-3740";
+        context.formats=QJsonArray{QJsonObject{{"id","ibm-3740"}}};context.settingsFile=temp.filePath("settings.ini");
+        auto *console=new CommandConsole({qEnvironmentVariable("CPMIMAGE_ROOT"),qEnvironmentVariable("CPMIMAGE_PYTHON","python3"),{},{}},context,{});
+        console->show();auto *input=console->findChild<ConsoleLine *>("consoleInput");input->setFocus();
+        QTest::keyClicks(input,"cpml");QTest::keyClick(input,Qt::Key_Right,Qt::KeypadModifier);
+        QCOMPARE(input->text(),QString("cpmls -f "));
+        QTest::keyClick(input,Qt::Key_Right,Qt::KeypadModifier);QCOMPARE(input->text(),QString("cpmls -f ibm-3740 "));
+        QTest::keyClick(input,Qt::Key_Right,Qt::KeypadModifier);QVERIFY(input->text().contains(CommandConsole::quote(context.image)));
+        const QString before=input->text();input->setCursorPosition(1);QTest::keyClick(input,Qt::Key_Right,Qt::KeypadModifier);
+        QCOMPARE(input->cursorPosition(),2);QCOMPARE(input->text(),before);
+        input->setCursorPosition(before.size());QTest::keyClick(input,Qt::Key_Right,Qt::ShiftModifier|Qt::KeypadModifier);QCOMPARE(input->text(),before);
+        input->selectAll();QTest::keyClicks(input,"fsck");QTest::keyClick(input,Qt::Key_Right,Qt::KeypadModifier);
+        QCOMPARE(input->text(),QString("fsck.cpm -n -f "));
+        console->close();
+    }
+    void commandConsoleEditsSeparateCopyAndOffersOpen() {
+        QTemporaryDir temp;const auto root=qEnvironmentVariable("CPMIMAGE_ROOT");
+        const QString image=temp.filePath("original.raw"),copy=temp.filePath("edited.raw");
+        QVERIFY(QFile::copy(root+"/fixtures/ibm3740-independent.raw",image));QFile source(image);QVERIFY(source.open(QIODevice::ReadOnly));const auto before=source.readAll();source.close();
+        CommandConsole::Context context;context.image=image;context.format="ibm-3740";context.catalogue=root+"/fixtures/diskdefs";context.settingsFile=temp.filePath("settings.ini");
+        auto *console=new CommandConsole({root,qEnvironmentVariable("CPMIMAGE_PYTHON","python3"),qEnvironmentVariable("CPMIMAGE_HELPER"),{}},context,[image]{return QStringList{image};});
+        console->setProperty("utilitiesDirectory",qEnvironmentVariable("CPMIMAGE_UTILITIES"));console->show();
+        QApplication::setAttribute(Qt::AA_DontUseNativeDialogs,true);const auto restore=qScopeGuard([]{QApplication::setAttribute(Qt::AA_DontUseNativeDialogs,false);});
+        QTimer answer;connect(&answer,&QTimer::timeout,this,[copy]{
+            if(auto *box=qobject_cast<QMessageBox *>(QApplication::activeModalWidget());box && box->text().contains("This utility can modify"))box->button(QMessageBox::Yes)->click();
+            if(auto *dialog=fileDialog()){dialog->selectFile(copy);QMetaObject::invokeMethod(dialog,"accept",Qt::QueuedConnection);}
+        });answer.start(20);
+        auto *input=console->findChild<ConsoleLine *>("consoleInput");QTest::keyClicks(input,"cpmrm -f ibm-3740 "+CommandConsole::quote(image)+" 0:BINARY.BIN");QTest::keyClick(input,Qt::Key_Return);
+        auto *openCopy=console->findChild<QPushButton *>("consoleOpenEditedCopy");QVERIFY(openCopy);QTRY_VERIFY_WITH_TIMEOUT(openCopy->isVisible(),30000);answer.stop();
+        QVERIFY(source.open(QIODevice::ReadOnly));QCOMPARE(source.readAll(),before);source.close();
+        QSignalSpy opened(console,&CommandConsole::editedCopyReady);openCopy->click();QCOMPARE(opened.count(),1);
+        const QString actual=opened.first().first().toString();QCOMPARE(QDir(QFileInfo(actual).absolutePath()).canonicalPath(),QDir(temp.path()).canonicalPath());
+        QFile edited(actual);QVERIFY(edited.open(QIODevice::ReadOnly));QVERIFY(edited.readAll()!=before);
+        console->close();
+    }
+    void commandConsoleQuoting() {
+        for(const auto &word:QStringList{"plain","a path with spaces.raw","C:\\disks with spaces\\","quote\"name","O'Brien.raw","","$(literal)","//.COM"}) {
+            bool complete=false;const auto parsed=CommandConsole::words(CommandConsole::quote(word),&complete);
+            QVERIFY(complete);QCOMPARE(parsed,QStringList{word});
+        }
+        bool complete=true;CommandConsole::words("cpmls \"unfinished",&complete);QVERIFY(!complete);
+    }
     void directMenuAccessAndTextEntry() {
         QMainWindow window;
         window.menuBar()->setNativeMenuBar(false);

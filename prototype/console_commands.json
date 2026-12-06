@@ -1,0 +1,1415 @@
+{
+  "version": 1,
+  "commands": [
+    {
+      "name": "cpmls",
+      "family": "cpmtools",
+      "summary": "List files in a CP/M image.",
+      "usage": "cpmls [-f FORMAT] [-T DRIVER] [OPTIONS] IMAGE [FILE-PATTERN ...]",
+      "positionals": [
+        "image",
+        "cpm-file"
+      ],
+      "options": [
+        {
+          "token": "-f",
+          "kind": "format",
+          "help": "CP/M definition from the active diskdefs catalogue."
+        },
+        {
+          "token": "-T",
+          "kind": "driver",
+          "help": "LibDsk container driver, such as raw, imd or tele."
+        },
+        {
+          "token": "-u",
+          "kind": "",
+          "help": "Display uppercase CP/M filenames."
+        },
+        {
+          "token": "-l",
+          "kind": "",
+          "help": "Long listing with sizes and user numbers."
+        },
+        {
+          "token": "-d",
+          "kind": "",
+          "help": "CP/M 2.2 directory style."
+        },
+        {
+          "token": "-D",
+          "kind": "",
+          "help": "P2DOS directory style."
+        },
+        {
+          "token": "-F",
+          "kind": "",
+          "help": "CP/M 3 directory style."
+        },
+        {
+          "token": "-A",
+          "kind": "",
+          "help": "Display attributes."
+        },
+        {
+          "token": "-c",
+          "kind": "",
+          "help": "Show creation times."
+        },
+        {
+          "token": "-i",
+          "kind": "",
+          "help": "Show directory indices."
+        },
+        {
+          "token": "-h",
+          "kind": "",
+          "help": "Display native utility usage."
+        }
+      ],
+      "may_write": false
+    },
+    {
+      "name": "cpmcp",
+      "family": "cpmtools",
+      "summary": "Copy files between a CP/M image and host files.",
+      "usage": "cpmcp [-f FORMAT] [OPTIONS] IMAGE USER:FILE HOST-FILE\ncpmcp [-f FORMAT] [OPTIONS] IMAGE HOST-FILE USER:FILE",
+      "positionals": [
+        "image",
+        "cpm-file",
+        "path"
+      ],
+      "options": [
+        {
+          "token": "-f",
+          "kind": "format",
+          "help": "CP/M definition from the active diskdefs catalogue."
+        },
+        {
+          "token": "-T",
+          "kind": "driver",
+          "help": "LibDsk container driver, such as raw, imd or tele."
+        },
+        {
+          "token": "-u",
+          "kind": "",
+          "help": "Display uppercase CP/M filenames."
+        },
+        {
+          "token": "-p",
+          "kind": "",
+          "help": "Preserve timestamps on export."
+        },
+        {
+          "token": "-t",
+          "kind": "",
+          "help": "Translate text line endings."
+        },
+        {
+          "token": "-h",
+          "kind": "",
+          "help": "Display native utility usage."
+        }
+      ],
+      "may_write": true
+    },
+    {
+      "name": "cpmrm",
+      "family": "cpmtools",
+      "summary": "Remove files from a CP/M image.",
+      "usage": "cpmrm [-f FORMAT] [-T DRIVER] IMAGE CPM-FILE",
+      "positionals": [
+        "image",
+        "cpm-file"
+      ],
+      "options": [
+        {
+          "token": "-f",
+          "kind": "format",
+          "help": "CP/M definition from the active diskdefs catalogue."
+        },
+        {
+          "token": "-T",
+          "kind": "driver",
+          "help": "LibDsk container driver, such as raw, imd or tele."
+        },
+        {
+          "token": "-u",
+          "kind": "",
+          "help": "Display uppercase CP/M filenames."
+        },
+        {
+          "token": "-h",
+          "kind": "",
+          "help": "Display native utility usage."
+        }
+      ],
+      "may_write": true
+    },
+    {
+      "name": "cpmchmod",
+      "family": "cpmtools",
+      "summary": "Change CP/M file permissions.",
+      "usage": "cpmchmod [-f FORMAT] [-T DRIVER] IMAGE MODE CPM-FILE",
+      "positionals": [
+        "image",
+        "mode",
+        "cpm-file"
+      ],
+      "options": [
+        {
+          "token": "-f",
+          "kind": "format",
+          "help": "CP/M definition from the active diskdefs catalogue."
+        },
+        {
+          "token": "-T",
+          "kind": "driver",
+          "help": "LibDsk container driver, such as raw, imd or tele."
+        },
+        {
+          "token": "-u",
+          "kind": "",
+          "help": "Display uppercase CP/M filenames."
+        },
+        {
+          "token": "-h",
+          "kind": "",
+          "help": "Display native utility usage."
+        }
+      ],
+      "may_write": true
+    },
+    {
+      "name": "cpmchattr",
+      "family": "cpmtools",
+      "summary": "Change CP/M attributes: 1\u20134, r, s, a; n clears; m unsets subsequent flags.",
+      "usage": "cpmchattr [-f FORMAT] [-T DRIVER] IMAGE ATTRIBUTES CPM-FILE",
+      "positionals": [
+        "image",
+        "attributes",
+        "cpm-file"
+      ],
+      "options": [
+        {
+          "token": "-f",
+          "kind": "format",
+          "help": "CP/M definition from the active diskdefs catalogue."
+        },
+        {
+          "token": "-T",
+          "kind": "driver",
+          "help": "LibDsk container driver, such as raw, imd or tele."
+        },
+        {
+          "token": "-u",
+          "kind": "",
+          "help": "Display uppercase CP/M filenames."
+        },
+        {
+          "token": "-h",
+          "kind": "",
+          "help": "Display native utility usage."
+        }
+      ],
+      "may_write": true
+    },
+    {
+      "name": "mkfs.cpm",
+      "family": "cpmtools",
+      "summary": "Create a CP/M filesystem; replaces existing contents.",
+      "usage": "mkfs.cpm [-f FORMAT] [-T DRIVER] IMAGE",
+      "positionals": [
+        "image"
+      ],
+      "options": [
+        {
+          "token": "-f",
+          "kind": "format",
+          "help": "CP/M definition from the active diskdefs catalogue."
+        },
+        {
+          "token": "-T",
+          "kind": "driver",
+          "help": "LibDsk container driver, such as raw, imd or tele."
+        },
+        {
+          "token": "-u",
+          "kind": "",
+          "help": "Display uppercase CP/M filenames."
+        },
+        {
+          "token": "-b",
+          "kind": "path",
+          "help": "Boot-track input file (up to four)."
+        },
+        {
+          "token": "-L",
+          "kind": "text",
+          "help": "CP/M Plus volume label."
+        },
+        {
+          "token": "-t",
+          "kind": "",
+          "help": "Create timestamps."
+        },
+        {
+          "token": "-h",
+          "kind": "",
+          "help": "Display native utility usage."
+        }
+      ],
+      "may_write": true
+    },
+    {
+      "name": "fsck.cpm",
+      "family": "cpmtools",
+      "summary": "Check or repair a CP/M filesystem; -n checks without repairs.",
+      "usage": "fsck.cpm [-f FORMAT] [-T DRIVER] IMAGE",
+      "positionals": [
+        "image"
+      ],
+      "options": [
+        {
+          "token": "-f",
+          "kind": "format",
+          "help": "CP/M definition from the active diskdefs catalogue."
+        },
+        {
+          "token": "-T",
+          "kind": "driver",
+          "help": "LibDsk container driver, such as raw, imd or tele."
+        },
+        {
+          "token": "-u",
+          "kind": "",
+          "help": "Display uppercase CP/M filenames."
+        },
+        {
+          "token": "-n",
+          "kind": "",
+          "help": "Read-only check; do not repair."
+        },
+        {
+          "token": "-h",
+          "kind": "",
+          "help": "Display native utility usage."
+        }
+      ],
+      "may_write": true
+    },
+    {
+      "name": "fsed.cpm",
+      "family": "cpmtools",
+      "summary": "Interactive sector editor. Requires a terminal.",
+      "usage": "fsed.cpm [-f FORMAT] [-T DRIVER] IMAGE",
+      "positionals": [
+        "image"
+      ],
+      "options": [
+        {
+          "token": "-f",
+          "kind": "format",
+          "help": "CP/M definition from the active diskdefs catalogue."
+        },
+        {
+          "token": "-T",
+          "kind": "driver",
+          "help": "LibDsk container driver, such as raw, imd or tele."
+        },
+        {
+          "token": "-u",
+          "kind": "",
+          "help": "Display uppercase CP/M filenames."
+        },
+        {
+          "token": "-h",
+          "kind": "",
+          "help": "Display native utility usage."
+        }
+      ],
+      "may_write": true
+    },
+    {
+      "name": "dskid",
+      "family": "libdsk",
+      "summary": "Identify disk geometry.",
+      "usage": "dskid [OPTIONS] IMAGE",
+      "positionals": [
+        "image"
+      ],
+      "options": [
+        {
+          "token": "-format",
+          "kind": "lib-format",
+          "help": "LibDsk geometry identifier (a separate namespace from CP/M diskdefs)."
+        },
+        {
+          "token": "-type",
+          "kind": "driver",
+          "help": "Image driver type."
+        },
+        {
+          "token": "-side",
+          "kind": "number",
+          "help": "Select side."
+        },
+        {
+          "token": "-comp",
+          "kind": "text",
+          "help": "Compression driver."
+        },
+        {
+          "token": "-retry",
+          "kind": "number",
+          "help": "Read retries."
+        },
+        {
+          "token": "--help",
+          "kind": "",
+          "help": "Display native utility usage."
+        },
+        {
+          "token": "--formats",
+          "kind": "",
+          "help": "List LibDsk format identifiers."
+        },
+        {
+          "token": "--types",
+          "kind": "",
+          "help": "List available image drivers."
+        },
+        {
+          "token": "--version",
+          "kind": "",
+          "help": "Display LibDsk version."
+        }
+      ],
+      "may_write": false
+    },
+    {
+      "name": "dskscan",
+      "family": "libdsk",
+      "summary": "Scan recorded sectors.",
+      "usage": "dskscan [OPTIONS] IMAGE",
+      "positionals": [
+        "image"
+      ],
+      "options": [
+        {
+          "token": "-format",
+          "kind": "lib-format",
+          "help": "LibDsk geometry identifier (a separate namespace from CP/M diskdefs)."
+        },
+        {
+          "token": "-type",
+          "kind": "driver",
+          "help": "Image driver type."
+        },
+        {
+          "token": "-side",
+          "kind": "number",
+          "help": "Select side."
+        },
+        {
+          "token": "-comp",
+          "kind": "text",
+          "help": "Compression driver."
+        },
+        {
+          "token": "-retry",
+          "kind": "number",
+          "help": "Read retries."
+        },
+        {
+          "token": "-first",
+          "kind": "number",
+          "help": "First cylinder."
+        },
+        {
+          "token": "-last",
+          "kind": "number",
+          "help": "Last cylinder."
+        },
+        {
+          "token": "-xml",
+          "kind": "",
+          "help": "XML report."
+        },
+        {
+          "token": "--help",
+          "kind": "",
+          "help": "Display native utility usage."
+        },
+        {
+          "token": "--formats",
+          "kind": "",
+          "help": "List LibDsk format identifiers."
+        },
+        {
+          "token": "--types",
+          "kind": "",
+          "help": "List available image drivers."
+        },
+        {
+          "token": "--version",
+          "kind": "",
+          "help": "Display LibDsk version."
+        }
+      ],
+      "may_write": false
+    },
+    {
+      "name": "dskutil",
+      "family": "libdsk",
+      "summary": "Interactive disk editor. Requires a terminal.",
+      "usage": "dskutil [OPTIONS] IMAGE",
+      "positionals": [
+        "image"
+      ],
+      "options": [
+        {
+          "token": "-format",
+          "kind": "lib-format",
+          "help": "LibDsk geometry identifier (a separate namespace from CP/M diskdefs)."
+        },
+        {
+          "token": "-type",
+          "kind": "driver",
+          "help": "Image driver type."
+        },
+        {
+          "token": "-side",
+          "kind": "number",
+          "help": "Select side."
+        },
+        {
+          "token": "-comp",
+          "kind": "text",
+          "help": "Compression driver."
+        },
+        {
+          "token": "-retry",
+          "kind": "number",
+          "help": "Read retries."
+        },
+        {
+          "token": "--help",
+          "kind": "",
+          "help": "Display native utility usage."
+        },
+        {
+          "token": "--formats",
+          "kind": "",
+          "help": "List LibDsk format identifiers."
+        },
+        {
+          "token": "--types",
+          "kind": "",
+          "help": "List available image drivers."
+        },
+        {
+          "token": "--version",
+          "kind": "",
+          "help": "Display LibDsk version."
+        }
+      ],
+      "may_write": true
+    },
+    {
+      "name": "dskform",
+      "family": "libdsk",
+      "summary": "Format a disk image.",
+      "usage": "dskform [OPTIONS] IMAGE",
+      "positionals": [
+        "image"
+      ],
+      "options": [
+        {
+          "token": "-format",
+          "kind": "lib-format",
+          "help": "LibDsk geometry identifier (a separate namespace from CP/M diskdefs)."
+        },
+        {
+          "token": "-type",
+          "kind": "driver",
+          "help": "Image driver type."
+        },
+        {
+          "token": "-side",
+          "kind": "number",
+          "help": "Select side."
+        },
+        {
+          "token": "-comp",
+          "kind": "text",
+          "help": "Compression driver."
+        },
+        {
+          "token": "-retry",
+          "kind": "number",
+          "help": "Read retries."
+        },
+        {
+          "token": "-fat12",
+          "kind": "",
+          "help": "Create FAT12 filesystem."
+        },
+        {
+          "token": "--help",
+          "kind": "",
+          "help": "Display native utility usage."
+        },
+        {
+          "token": "--formats",
+          "kind": "",
+          "help": "List LibDsk format identifiers."
+        },
+        {
+          "token": "--types",
+          "kind": "",
+          "help": "List available image drivers."
+        },
+        {
+          "token": "--version",
+          "kind": "",
+          "help": "Display LibDsk version."
+        }
+      ],
+      "may_write": true
+    },
+    {
+      "name": "md3serial",
+      "family": "libdsk",
+      "summary": "Read or change a MicroDesign serial number.",
+      "usage": "md3serial [OPTIONS] IMAGE",
+      "positionals": [
+        "image"
+      ],
+      "options": [
+        {
+          "token": "-format",
+          "kind": "lib-format",
+          "help": "LibDsk geometry identifier (a separate namespace from CP/M diskdefs)."
+        },
+        {
+          "token": "-type",
+          "kind": "driver",
+          "help": "Image driver type."
+        },
+        {
+          "token": "-side",
+          "kind": "number",
+          "help": "Select side."
+        },
+        {
+          "token": "-comp",
+          "kind": "text",
+          "help": "Compression driver."
+        },
+        {
+          "token": "-retry",
+          "kind": "number",
+          "help": "Read retries."
+        },
+        {
+          "token": "-serial",
+          "kind": "number",
+          "help": "New serial number."
+        },
+        {
+          "token": "--help",
+          "kind": "",
+          "help": "Display native utility usage."
+        },
+        {
+          "token": "--formats",
+          "kind": "",
+          "help": "List LibDsk format identifiers."
+        },
+        {
+          "token": "--types",
+          "kind": "",
+          "help": "List available image drivers."
+        },
+        {
+          "token": "--version",
+          "kind": "",
+          "help": "Display LibDsk version."
+        }
+      ],
+      "may_write": true
+    },
+    {
+      "name": "apriboot",
+      "family": "libdsk",
+      "summary": "Convert Apricot boot sectors.",
+      "usage": "apriboot [OPTIONS] IMAGE",
+      "positionals": [
+        "image"
+      ],
+      "options": [
+        {
+          "token": "-format",
+          "kind": "lib-format",
+          "help": "LibDsk geometry identifier (a separate namespace from CP/M diskdefs)."
+        },
+        {
+          "token": "-type",
+          "kind": "driver",
+          "help": "Image driver type."
+        },
+        {
+          "token": "-side",
+          "kind": "number",
+          "help": "Select side."
+        },
+        {
+          "token": "-comp",
+          "kind": "text",
+          "help": "Compression driver."
+        },
+        {
+          "token": "-retry",
+          "kind": "number",
+          "help": "Read retries."
+        },
+        {
+          "token": "--help",
+          "kind": "",
+          "help": "Display native utility usage."
+        },
+        {
+          "token": "--formats",
+          "kind": "",
+          "help": "List LibDsk format identifiers."
+        },
+        {
+          "token": "--types",
+          "kind": "",
+          "help": "List available image drivers."
+        },
+        {
+          "token": "--version",
+          "kind": "",
+          "help": "Display LibDsk version."
+        }
+      ],
+      "may_write": true
+    },
+    {
+      "name": "dsktrans",
+      "family": "libdsk",
+      "summary": "Copy or convert a disk image.",
+      "usage": "dsktrans [OPTIONS] IMAGE PATH",
+      "positionals": [
+        "image",
+        "path"
+      ],
+      "options": [
+        {
+          "token": "-itype",
+          "kind": "driver",
+          "help": "Input image driver."
+        },
+        {
+          "token": "-otype",
+          "kind": "driver",
+          "help": "Output image driver."
+        },
+        {
+          "token": "-iside",
+          "kind": "number",
+          "help": "Input side."
+        },
+        {
+          "token": "-oside",
+          "kind": "number",
+          "help": "Output side."
+        },
+        {
+          "token": "-icomp",
+          "kind": "text",
+          "help": "Input compression."
+        },
+        {
+          "token": "-ocomp",
+          "kind": "text",
+          "help": "Output compression."
+        },
+        {
+          "token": "-format",
+          "kind": "lib-format",
+          "help": "LibDsk geometry identifier."
+        },
+        {
+          "token": "-retry",
+          "kind": "number",
+          "help": "Read retries."
+        },
+        {
+          "token": "-first",
+          "kind": "number",
+          "help": "First cylinder."
+        },
+        {
+          "token": "-last",
+          "kind": "number",
+          "help": "Last cylinder."
+        },
+        {
+          "token": "--help",
+          "kind": "",
+          "help": "Display native utility usage."
+        },
+        {
+          "token": "--formats",
+          "kind": "",
+          "help": "List LibDsk format identifiers."
+        },
+        {
+          "token": "--types",
+          "kind": "",
+          "help": "List available image drivers."
+        },
+        {
+          "token": "--version",
+          "kind": "",
+          "help": "Display LibDsk version."
+        }
+      ],
+      "may_write": true
+    },
+    {
+      "name": "dskdump",
+      "family": "libdsk",
+      "summary": "Copy recorded disk sectors to an image.",
+      "usage": "dskdump [OPTIONS] IMAGE PATH",
+      "positionals": [
+        "image",
+        "path"
+      ],
+      "options": [
+        {
+          "token": "-itype",
+          "kind": "driver",
+          "help": "Input image driver."
+        },
+        {
+          "token": "-otype",
+          "kind": "driver",
+          "help": "Output image driver."
+        },
+        {
+          "token": "-iside",
+          "kind": "number",
+          "help": "Input side."
+        },
+        {
+          "token": "-oside",
+          "kind": "number",
+          "help": "Output side."
+        },
+        {
+          "token": "-icomp",
+          "kind": "text",
+          "help": "Input compression."
+        },
+        {
+          "token": "-ocomp",
+          "kind": "text",
+          "help": "Output compression."
+        },
+        {
+          "token": "-format",
+          "kind": "lib-format",
+          "help": "LibDsk geometry identifier."
+        },
+        {
+          "token": "-retry",
+          "kind": "number",
+          "help": "Read retries."
+        },
+        {
+          "token": "-first",
+          "kind": "number",
+          "help": "First cylinder."
+        },
+        {
+          "token": "-last",
+          "kind": "number",
+          "help": "Last cylinder."
+        },
+        {
+          "token": "--help",
+          "kind": "",
+          "help": "Display native utility usage."
+        },
+        {
+          "token": "--formats",
+          "kind": "",
+          "help": "List LibDsk format identifiers."
+        },
+        {
+          "token": "--types",
+          "kind": "",
+          "help": "List available image drivers."
+        },
+        {
+          "token": "--version",
+          "kind": "",
+          "help": "Display LibDsk version."
+        }
+      ],
+      "may_write": true
+    },
+    {
+      "name": "imda",
+      "family": "imagedisk",
+      "summary": "Analyze an ImageDisk capture.",
+      "usage": "imda IMAGE [OPTIONS]",
+      "positionals": [
+        "image"
+      ],
+      "options": [
+        {
+          "token": "-Q",
+          "kind": "",
+          "help": "Quiet mode."
+        },
+        {
+          "token": "--help",
+          "kind": "",
+          "help": "Display utility help."
+        }
+      ],
+      "may_write": false
+    },
+    {
+      "name": "imdchk",
+      "family": "imagedisk",
+      "summary": "Check ImageDisk structural consistency.",
+      "usage": "imdchk IMAGE [OPTIONS]",
+      "positionals": [
+        "image"
+      ],
+      "options": [
+        {
+          "token": "-v",
+          "kind": "",
+          "help": "Verbose track information."
+        },
+        {
+          "token": "-q",
+          "kind": "",
+          "help": "Quiet mode."
+        },
+        {
+          "token": "-e",
+          "kind": "text",
+          "help": "Hex error mask."
+        },
+        {
+          "token": "-c",
+          "kind": "number",
+          "help": "Maximum cylinder."
+        },
+        {
+          "token": "-h",
+          "kind": "number",
+          "help": "Required head."
+        },
+        {
+          "token": "-s",
+          "kind": "number",
+          "help": "Maximum sectors per track."
+        },
+        {
+          "token": "--help",
+          "kind": "",
+          "help": "Display utility help."
+        }
+      ],
+      "may_write": false
+    },
+    {
+      "name": "imdcmp",
+      "family": "imagedisk",
+      "summary": "Compare ImageDisk captures.",
+      "usage": "imdcmp IMAGE PATH [OPTIONS]",
+      "positionals": [
+        "image",
+        "path"
+      ],
+      "options": [
+        {
+          "token": "-C",
+          "kind": "",
+          "help": "Ignore compression-only differences."
+        },
+        {
+          "token": "-S",
+          "kind": "",
+          "help": "Strict compression comparison."
+        },
+        {
+          "token": "-Q",
+          "kind": "",
+          "help": "Quiet mode."
+        },
+        {
+          "token": "-D",
+          "kind": "",
+          "help": "Detailed differences."
+        },
+        {
+          "token": "--help",
+          "kind": "",
+          "help": "Display utility help."
+        }
+      ],
+      "may_write": false
+    },
+    {
+      "name": "imdu",
+      "family": "imagedisk",
+      "summary": "Inspect, merge or transform ImageDisk captures.",
+      "usage": "imdu IMAGE PATH PATH [OPTIONS]",
+      "positionals": [
+        "image",
+        "path",
+        "path"
+      ],
+      "options": [
+        {
+          "token": "-B",
+          "kind": "",
+          "help": "Output binary bytes."
+        },
+        {
+          "token": "-C",
+          "kind": "",
+          "help": "Compress output sectors."
+        },
+        {
+          "token": "-E",
+          "kind": "",
+          "help": "Expand compressed sectors."
+        },
+        {
+          "token": "-NB",
+          "kind": "",
+          "help": "Clear bad-sector status in output."
+        },
+        {
+          "token": "-ND",
+          "kind": "",
+          "help": "Clear deleted-sector status in output."
+        },
+        {
+          "token": "-F=",
+          "kind": "text",
+          "help": "Hex fill byte."
+        },
+        {
+          "token": "-IL=",
+          "kind": "number",
+          "help": "Output interleave."
+        },
+        {
+          "token": "-AC=",
+          "kind": "path",
+          "help": "Append comment from a text file."
+        },
+        {
+          "token": "-EC=",
+          "kind": "path",
+          "help": "Extract comment to a text file."
+        },
+        {
+          "token": "-RC=",
+          "kind": "path",
+          "help": "Replace comment from a text file."
+        },
+        {
+          "token": "-D",
+          "kind": "",
+          "help": "Detailed track/sector output."
+        },
+        {
+          "token": "-Q",
+          "kind": "",
+          "help": "Quiet mode."
+        },
+        {
+          "token": "--help",
+          "kind": "",
+          "help": "Display utility help."
+        }
+      ],
+      "may_write": true
+    },
+    {
+      "name": "bin2imd",
+      "family": "imagedisk",
+      "summary": "Convert a binary image to ImageDisk; specify geometry explicitly.",
+      "usage": "bin2imd IMAGE PATH [OPTIONS]",
+      "positionals": [
+        "image",
+        "path"
+      ],
+      "options": [
+        {
+          "token": "-N=",
+          "kind": "number",
+          "help": "Required output cylinder count."
+        },
+        {
+          "token": "-1",
+          "kind": "",
+          "help": "Single-sided output."
+        },
+        {
+          "token": "-2",
+          "kind": "",
+          "help": "Double-sided output."
+        },
+        {
+          "token": "-C",
+          "kind": "",
+          "help": "Compress sectors."
+        },
+        {
+          "token": "-U",
+          "kind": "",
+          "help": "Uncompressed sectors."
+        },
+        {
+          "token": "-V",
+          "kind": "",
+          "help": "Verbose output."
+        },
+        {
+          "token": "--help",
+          "kind": "",
+          "help": "Display utility help."
+        }
+      ],
+      "may_write": true
+    },
+    {
+      "name": "imdv",
+      "family": "imagedisk",
+      "summary": "Interactive ImageDisk viewer/editor. Requires a terminal.",
+      "usage": "imdv IMAGE [OPTIONS]",
+      "positionals": [
+        "image"
+      ],
+      "options": [
+        {
+          "token": "-I",
+          "kind": "",
+          "help": "Ignore interleave."
+        },
+        {
+          "token": "-W",
+          "kind": "",
+          "help": "Enable writing."
+        },
+        {
+          "token": "-E",
+          "kind": "",
+          "help": "EBCDIC display."
+        },
+        {
+          "token": "--help",
+          "kind": "",
+          "help": "Display utility help."
+        }
+      ],
+      "may_write": true
+    },
+    {
+      "name": "td02imd",
+      "family": "imagedisk",
+      "summary": "Convert a Teledisk capture to ImageDisk.",
+      "usage": "td02imd IMAGE PATH [OPTIONS]",
+      "positionals": [
+        "image",
+        "path"
+      ],
+      "options": [
+        {
+          "token": "--help",
+          "kind": "",
+          "help": "Display utility help."
+        }
+      ],
+      "may_write": true
+    }
+  ],
+  "libdsk_formats": [
+    {
+      "id": "pcw180",
+      "description": "PCW / IBM 180k"
+    },
+    {
+      "id": "cpcsys",
+      "description": "CPC System"
+    },
+    {
+      "id": "cpcdata",
+      "description": "CPC Data"
+    },
+    {
+      "id": "pcw720",
+      "description": "PCW / IBM 720k"
+    },
+    {
+      "id": "pcw1440",
+      "description": "PcW16 / IBM 1440k"
+    },
+    {
+      "id": "ibm160",
+      "description": "IBM 160k (CP/M-86 / DOSPLUS)"
+    },
+    {
+      "id": "ibm320",
+      "description": "IBM 320k (CP/M-86 / DOSPLUS)"
+    },
+    {
+      "id": "ibm360",
+      "description": "IBM 360k (CP/M-86 / DOSPLUS)"
+    },
+    {
+      "id": "ibm720",
+      "description": "IBM 720k (144FEAT)"
+    },
+    {
+      "id": "ibm1200",
+      "description": "IBM 1.2M (144FEAT)"
+    },
+    {
+      "id": "ibm1440",
+      "description": "IBM 1.4M (144FEAT)"
+    },
+    {
+      "id": "acorn160",
+      "description": "Acorn 160k"
+    },
+    {
+      "id": "acorn320",
+      "description": "Acorn 320k"
+    },
+    {
+      "id": "acorn640",
+      "description": "Acorn 640k"
+    },
+    {
+      "id": "acorn800",
+      "description": "Acorn 800k"
+    },
+    {
+      "id": "acorn1600",
+      "description": "Acorn 1600k"
+    },
+    {
+      "id": "pcw800",
+      "description": "PCW 800k"
+    },
+    {
+      "id": "pcw200",
+      "description": "PCW 200k"
+    },
+    {
+      "id": "bbc100",
+      "description": "BBC 100k"
+    },
+    {
+      "id": "bbc200",
+      "description": "BBC 200k"
+    },
+    {
+      "id": "mbee400",
+      "description": "Microbee 400k"
+    },
+    {
+      "id": "mgt800",
+      "description": "MGT 800k"
+    },
+    {
+      "id": "trdos640",
+      "description": "TR-DOS 640k"
+    },
+    {
+      "id": "ampro200",
+      "description": "Ampro 40 track single-sided"
+    },
+    {
+      "id": "ampro400d",
+      "description": "Ampro 40 track double-sided"
+    },
+    {
+      "id": "ampro400s",
+      "description": "Ampro 80 track single-sided"
+    },
+    {
+      "id": "ampro800",
+      "description": "Ampro 80 track double-sided"
+    },
+    {
+      "id": "pcw1200",
+      "description": "PcW16 / IBM 1200k"
+    },
+    {
+      "id": "mac400",
+      "description": "Macintosh GCR 400k"
+    },
+    {
+      "id": "mac800",
+      "description": "Macintosh GCR 800k"
+    },
+    {
+      "id": "c64_35",
+      "description": "Commodore 64 GCR 170k"
+    },
+    {
+      "id": "c64_40",
+      "description": "Commodore 64 GCR 192k"
+    },
+    {
+      "id": "c64cpm",
+      "description": "Commodore 64 CP/M 132k"
+    },
+    {
+      "id": "myz80",
+      "description": "MYZ80 8Mb"
+    },
+    {
+      "id": "c64cpm",
+      "description": "Commodore 64 CP/M"
+    },
+    {
+      "id": "pcpm320",
+      "description": "IBM 320k (CP/M-86 / DOSPLUS)"
+    }
+  ],
+  "drivers": [
+    {
+      "id": "gotek",
+      "description": "Gotek 1440k disc image collection"
+    },
+    {
+      "id": "gotek72",
+      "description": "Gotek 720k disc image collection"
+    },
+    {
+      "id": "remote",
+      "description": "Remote LibDsk instance"
+    },
+    {
+      "id": "rcpmfs",
+      "description": "Reverse CP/MFS driver"
+    },
+    {
+      "id": "dsk",
+      "description": "CPCEMU .DSK driver"
+    },
+    {
+      "id": "edsk",
+      "description": "Extended .DSK driver"
+    },
+    {
+      "id": "apridisk",
+      "description": "APRIDISK file driver"
+    },
+    {
+      "id": "copyqm",
+      "description": "CopyQM file driver"
+    },
+    {
+      "id": "tele",
+      "description": "TeleDisk file driver"
+    },
+    {
+      "id": "ldbs",
+      "description": "LibDsk block store"
+    },
+    {
+      "id": "ldbst",
+      "description": "LDBS (text form)"
+    },
+    {
+      "id": "sap",
+      "description": "SAP file driver"
+    },
+    {
+      "id": "qrst",
+      "description": "Quick Release Sector Transfer"
+    },
+    {
+      "id": "imd",
+      "description": "IMD file driver"
+    },
+    {
+      "id": "ydsk",
+      "description": "YAZE YDSK driver"
+    },
+    {
+      "id": "cp2",
+      "description": "SNATCH-IT CP2 disk image file"
+    },
+    {
+      "id": "d88",
+      "description": "D88 disk image"
+    },
+    {
+      "id": "raw",
+      "description": "Raw file driver (alternate sides)"
+    },
+    {
+      "id": "rawoo",
+      "description": "Raw file driver (out and out)"
+    },
+    {
+      "id": "rawob",
+      "description": "Raw file driver (out and back)"
+    },
+    {
+      "id": "myz80",
+      "description": "MYZ80 hard drive driver"
+    },
+    {
+      "id": "d64",
+      "description": "D64 disk image driver"
+    },
+    {
+      "id": "d64cpm",
+      "description": "D64 CP/M disk image driver"
+    },
+    {
+      "id": "simh",
+      "description": "SIMH disc image driver"
+    },
+    {
+      "id": "nanowasp",
+      "description": "NanoWasp image file driver"
+    },
+    {
+      "id": "logical",
+      "description": "Raw file logical sector order"
+    },
+    {
+      "id": "jv3",
+      "description": "JV3 file driver"
+    },
+    {
+      "id": "dc42",
+      "description": "Disk Copy 4.2"
+    },
+    {
+      "id": "cfi",
+      "description": "CFI file driver"
+    }
+  ]
+}

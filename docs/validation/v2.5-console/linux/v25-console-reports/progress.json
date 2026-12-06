@@ -1,0 +1,74 @@
+[
+  {
+    "target": "linux-arm64",
+    "test": "commandConsoleCompletionAndExecution",
+    "returncode": 0,
+    "revision": "a67bf8771eb8773068586defd598eb0ddfc89c11"
+  },
+  {
+    "target": "linux-arm64",
+    "test": "commandConsoleQuoting",
+    "returncode": 0,
+    "revision": "a67bf8771eb8773068586defd598eb0ddfc89c11"
+  },
+  {
+    "target": "linux-arm64",
+    "test": "commandConsoleCancellationStopsDescendants",
+    "returncode": 0,
+    "revision": "a67bf8771eb8773068586defd598eb0ddfc89c11"
+  },
+  {
+    "target": "linux-arm64",
+    "test": "commandConsoleMenuAndCatalogueContext",
+    "returncode": 0,
+    "revision": "a67bf8771eb8773068586defd598eb0ddfc89c11"
+  },
+  {
+    "target": "linux-arm64",
+    "test": "directMenuAccessAndTextEntry",
+    "returncode": 0,
+    "revision": "a67bf8771eb8773068586defd598eb0ddfc89c11"
+  },
+  {
+    "target": "linux-arm64",
+    "test": "command_console_check",
+    "returncode": 0,
+    "revision": "a67bf8771eb8773068586defd598eb0ddfc89c11"
+  },
+  {
+    "target": "linux-x86-64",
+    "test": "commandConsoleCompletionAndExecution",
+    "returncode": 0,
+    "revision": "a67bf8771eb8773068586defd598eb0ddfc89c11"
+  },
+  {
+    "target": "linux-x86-64",
+    "test": "commandConsoleQuoting",
+    "returncode": 0,
+    "revision": "a67bf8771eb8773068586defd598eb0ddfc89c11"
+  },
+  {
+    "target": "linux-x86-64",
+    "test": "commandConsoleCancellationStopsDescendants",
+    "returncode": 0,
+    "revision": "a67bf8771eb8773068586defd598eb0ddfc89c11"
+  },
+  {
+    "target": "linux-x86-64",
+    "test": "commandConsoleMenuAndCatalogueContext",
+    "returncode": 0,
+    "revision": "a67bf8771eb8773068586defd598eb0ddfc89c11"
+  },
+  {
+    "target": "linux-x86-64",
+    "test": "directMenuAccessAndTextEntry",
+    "returncode": 0,
+    "revision": "a67bf8771eb8773068586defd598eb0ddfc89c11"
+  },
+  {
+    "target": "linux-x86-64",
+    "test": "command_console_check",
+    "returncode": 0,
+    "revision": "a67bf8771eb8773068586defd598eb0ddfc89c11"
+  }
+]

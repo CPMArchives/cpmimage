@@ -1,0 +1,11 @@
+********* Start testing of GuiCheck *********
+Config: Using QtTest library 6.12.0, Qt 6.12.0 (arm64-little_endian-lp64 shared (dynamic) release build; by Apple LLVM 21.0.0 (clang-2100.3.34.2)), macos 27.2.0
+PASS   : GuiCheck::initTestCase()
+PASS   : GuiCheck::commandConsoleCompletionAndExecution()
+PASS   : GuiCheck::commandConsoleQuoting()
+PASS   : GuiCheck::commandConsoleCancellationStopsDescendants()
+PASS   : GuiCheck::commandConsoleMenuAndCatalogueContext()
+PASS   : GuiCheck::commandConsoleInputMethodDoesNotExecute()
+PASS   : GuiCheck::cleanupTestCase()
+Totals: 7 passed, 0 failed, 0 skipped, 0 blacklisted, 1134ms
+********* Finished testing of GuiCheck *********
