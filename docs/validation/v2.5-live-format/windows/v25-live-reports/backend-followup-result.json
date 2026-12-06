@@ -1,0 +1,12 @@
+[
+  {
+    "target": "windows-arm64",
+    "revision": "44e3f26",
+    "returncode": 0
+  },
+  {
+    "target": "windows-x86-64",
+    "revision": "44e3f26",
+    "returncode": 0
+  }
+]
