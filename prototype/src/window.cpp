@@ -14,6 +14,7 @@
 #include <QTextCharFormat>
 #include "window.h"
 #include "menu_access.h"
+#include "file_attributes.h"
 #include "disk_format_editor.h"
 #include "format_diagnostics.h"
 #include "filesystem_inspector.h"
@@ -798,7 +799,8 @@ void Window::setBusy(bool value) {
         if(id=="copyFilesAction")enabled=readable && selected>0;
         else if(id=="cutFilesAction")enabled=writable && selected>0;
         else if(id=="pasteFilesAction")enabled=writable && QApplication::clipboard()->mimeData() && QApplication::clipboard()->mimeData()->hasUrls();
-        else if(id=="renameFileAction" || id=="delete" || id=="move" || id=="attrs")enabled=writable && selected==1;
+        else if(id=="attrs")enabled=writable && selected>0 && selected<=256;
+        else if(id=="renameFileAction" || id=="delete" || id=="move")enabled=writable && selected==1;
         action->setEnabled(enabled);
         action->setToolTip(!sideOriginal.isEmpty() && id!="copyFilesAction" ? "This image is read-only. See the read-only explanation above the file list." :
                           !enabled && readable && id!="pasteFilesAction" ? "Select a file for this action." : QString());
@@ -941,6 +943,15 @@ void Window::chooseEdit(const QString &action, QStringList paths, const Transfer
         }
         if (items.isEmpty()) return;
         request["items"] = items;
+    } else if(action=="attrs") {
+        const auto rows=table->selectionModel()->selectedRows();if(rows.isEmpty() || rows.size()>256)return;
+        QJsonArray entries,names;
+        for(const auto &row:rows){const auto key=table->item(row.row(),0)->data(Qt::UserRole).toString();
+            for(const auto &entry:directoryEntries)if(entry.toObject()["name"].toString()==key){entries.append(entry);names.append(key);break;}}
+        if(entries.size()!=rows.size())return;
+        FileAttributesDialog dialog(entries,this);
+        if(dialog.exec()!=QDialog::Accepted || !dialog.changeMask())return;
+        request["action"]="attrs_many";request["names"]=names;request["mask"]=dialog.changeMask();request["attributes"]=dialog.changedValues();
     } else {
         const auto rows = table->selectionModel()->selectedRows();
         if (rows.size() != 1) return;
@@ -954,24 +965,6 @@ void Window::chooseEdit(const QString &action, QStringList paths, const Transfer
             const auto area = QInputDialog::getInt(this, "Move file", "User area", key.left(2).toInt(), 0, 31, 1, &accepted);
             if (!accepted || area == key.left(2).toInt()) return;
             request["target"] = QString("%1").arg(area, 2, 10, QLatin1Char('0')) + key.mid(2);
-        } else if (action == "attrs") {
-            int attributes = 0;
-            for (const auto &entry : directoryEntries)
-                if (entry.toObject()["name"].toString() == key) attributes = entry.toObject()["attr"].toInt();
-            QDialog dialog(this);
-            dialog.setWindowTitle("Attributes — " + key.mid(2));
-            QVBoxLayout layout(&dialog);
-            QCheckBox readOnly("Read-only"), system("System"), archive("Archive");
-            readOnly.setChecked(attributes & 256);
-            system.setChecked(attributes & 512);
-            archive.setChecked(attributes & 1024);
-            for (auto *check : {&readOnly,&system,&archive}) layout.addWidget(check);
-            QDialogButtonBox buttons(QDialogButtonBox::Ok | QDialogButtonBox::Cancel);
-            layout.addWidget(&buttons);
-            connect(&buttons,&QDialogButtonBox::accepted,&dialog,&QDialog::accept);
-            connect(&buttons,&QDialogButtonBox::rejected,&dialog,&QDialog::reject);
-            if (dialog.exec() != QDialog::Accepted) return;
-            request["attributes"] = (readOnly.isChecked()?256:0) | (system.isChecked()?512:0) | (archive.isChecked()?1024:0);
         } else if (QMessageBox::question(this, "Delete file", "Delete " + key.mid(2) + " from the working image?",
                    QMessageBox::Yes | QMessageBox::Cancel, QMessageBox::Cancel) != QMessageBox::Yes) return;
     }
