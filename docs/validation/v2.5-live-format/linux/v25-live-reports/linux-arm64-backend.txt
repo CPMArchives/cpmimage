@@ -1,0 +1,9 @@
+test_choices_report_constraints_without_directory_filtering (format_preview_check.FormatPreviewCheck.test_choices_report_constraints_without_directory_filtering) ... ok
+test_native_listing_path_without_adapter_snapshot_or_export (format_preview_check.FormatPreviewCheck.test_native_listing_path_without_adapter_snapshot_or_export) ... ok
+test_preview_uses_private_edits_and_preserves_session (format_preview_check.FormatPreviewCheck.test_preview_uses_private_edits_and_preserves_session) ... ok
+test_unopened_preview_does_not_create_or_replace_session (format_preview_check.FormatPreviewCheck.test_unopened_preview_does_not_create_or_replace_session) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.894s
+
+OK

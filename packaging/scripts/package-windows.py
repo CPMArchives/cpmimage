@@ -40,7 +40,7 @@ for name in ['python.exe','python3.dll','python313.dll','python313.zip','python3
 for f in crt.glob('vcruntime*.dll'):shutil.copy2(f,runtime)
 validator = install_validator(runtime, 'windows-' + a.arch)
 archive_codecs = sorted(str(path.relative_to(ROOT)) for path in (ROOT/'prototype/archive_codecs').iterdir() if path.is_file())
-for rel in ['prototype/archive_view.py', 'prototype/broker.py','prototype/command_console.py','prototype/console_commands.json','prototype/td02imd_cli.py','prototype/physical_comparison.py','prototype/investigation.py','prototype/catalogue.py','prototype/container_mapping.py','prototype/teledisk_inspection.py','prototype/imd_inspection.py','prototype/publication.py','prototype/source_ownership.py','prototype/helper_guard.py','experiments/process-comparison/adapters.py','experiments/process-comparison/windows_supervisor.py','fixtures/diskdefs','fixtures/diskdefs-metadata.json'] + archive_codecs:
+for rel in ['prototype/archive_view.py', 'prototype/broker.py','prototype/command_console.py','prototype/format_preview.py','prototype/console_commands.json','prototype/td02imd_cli.py','prototype/physical_comparison.py','prototype/investigation.py','prototype/catalogue.py','prototype/container_mapping.py','prototype/teledisk_inspection.py','prototype/imd_inspection.py','prototype/publication.py','prototype/source_ownership.py','prototype/helper_guard.py','experiments/process-comparison/adapters.py','experiments/process-comparison/windows_supervisor.py','fixtures/diskdefs','fixtures/diskdefs-metadata.json'] + archive_codecs:
  dst=out/'resources/cpmimage'/rel;dst.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(ROOT/rel,dst)
 stage_editor(out/'resources/cpmimage')
 install_utilities(out, 'windows')

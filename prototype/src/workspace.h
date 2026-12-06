@@ -362,13 +362,26 @@ private:
             },
             [guard, token] {
                 if (guard && guard->session == token && guard->busy &&
-                    (guard->operation.startsWith("comparison_") || guard->operation == "filesystem_structure"))
+                    (guard->operation.startsWith("comparison_") || guard->operation == "filesystem_structure" || guard->operation == "edit"))
                     guard->cancel();
             },
             [guard](QByteArray bytes, QString title, bool truncated, QWidget *returnTo) {
                 if (guard) guard->showPreview(std::move(bytes), {}, {}, title, guard.data(), truncated,
                                               returnTo, returnTo->window());
-            }
+            },
+            [guard,token](QJsonArray items,QString revision,ImageComparison::Reply reply){
+                if(!guard || guard->session!=token || !guard->sideOriginal.isEmpty()){reply({},"The destination session changed or is read-only.");return;}
+                guard->requestBrokerResult({{"op","edit"},{"action","import"},{"items",items},{"session",token},{"revision",revision},{"confirmed",true}},
+                    [guard,reply=std::move(reply)](QJsonObject result,QString error){
+                        if(guard && error.isEmpty()){
+                            guard->dirty=result["dirty"].toBool();guard->writeConfirmed=guard->dirty;++guard->imageRevision;
+                            guard->directoryEntries=result["entries"].toArray();guard->updateDiskSpace(result);guard->updateUserAreas();guard->showUserArea();
+                            guard->setWindowTitle(workbenchWindowTitle()+" — "+QFileInfo(guard->image).fileName()+" *");guard->setBusy(false);guard->status->setText("Recovered files imported into the private working image. Save publishes changes; Discard reverses them.");
+                        }
+                        reply(std::move(result),std::move(error));
+                    });
+            },
+            !page->sideOriginal.isEmpty()?false:!page->session.isEmpty()
         };
     }
 

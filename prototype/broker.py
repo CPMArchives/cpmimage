@@ -1932,6 +1932,50 @@ def main():
                     row, payload = td0_inspection['records'][index]
                     result = dict(sector=row, bytes=payload.hex(), read_only=True)
                 reply = dict(v=1, id=rid, ok=True, result=result)
+            elif op in ('interpretation_choices', 'directory_preview'):
+                from format_preview import source_info, compatibility, directory_preview, recorded_geometry, signature
+                working = 'session' in request
+                if working and (not session or request['session'] != session['token']):
+                    raise backend.Failure('stale_session', 'Open the image again.')
+                source = session['image'] if working else Path(request['image']).absolute()
+                info, preview_container = source_info(source, 'raw' if working else request.get('container'), backend.Failure)
+                if op == 'interpretation_choices':
+                    observed={}
+                    if preview_container!='raw':
+                        with tempfile.TemporaryDirectory(prefix='cpmimage-preview-geometry-') as temporary:
+                            observed=recorded_geometry(read_image(source),preview_container,Path(temporary),adapter().native)
+                        if signature(info)!=signature(source.stat()):raise backend.Failure('source_changed','The image changed while reading recorded geometry.')
+                    if all((name, catalogue.digest(text)) in descriptions for name, text in definitions.items()):
+                        rows = []
+                        for name, text in sorted(definitions.items()):
+                            manufacturer, model, family = metadata.get(name, ('', '', ''))
+                            digest = catalogue.digest(text)
+                            rows.append(dict(id=name, manufacturer=manufacturer, model=model, family=family,
+                                definition_sha256=digest, geometry=descriptions[name, digest]))
+                    else:
+                        rows = validate_catalogue(definitions)
+                    for row in rows:
+                        row['compatibility'] = compatibility(info.st_size, preview_container, row['geometry'], observed)
+                        record = definition_records.get((row['id'], row['definition_sha256']), {})
+                        if record.get('display_name'): row['display_name'] = record['display_name']
+                    result = dict(formats=rows, container=preview_container, directory_only=True,
+                        scope='Current private filesystem view' if working else 'Original image; no changes are applied')
+                else:
+                    fmt = request.get('format')
+                    if not isinstance(fmt, str) or fmt not in definitions:
+                        raise backend.Failure('unknown_format', 'Select a catalogued disk definition.')
+                    definition = definitions[fmt]
+                    if request.get('definition_sha256', catalogue.digest(definition)) != catalogue.digest(definition):
+                        raise backend.Failure('definition_changed', 'The definition changed; select it again.')
+                    with tempfile.TemporaryDirectory(prefix='cpmimage-directory-preview-') as temporary:
+                        directory = Path(temporary)
+                        geometry = describe(fmt, definition, directory)
+                        (directory / 'diskdefs').write_text(definition, encoding='utf-8')
+                        if not working and definition_layouts.get((fmt, catalogue.digest(definition))):
+                            raise backend.Failure('mapping_profile_required', 'This definition requires an explicit physical interpretation; Apply performs its mapping checks.')
+                        result = directory_preview(source, preview_container, fmt, geometry, directory, adapter(), backend.Failure)
+                        result['scope'] = 'Current private filesystem view' if working else 'Original image'
+                reply = dict(v=1, id=rid, ok=True, result=result)
             elif op == 'inspect':
                 reading_hypotheses.clear()
                 catalogue_only=request.get('catalogue_only',False)
@@ -2276,6 +2320,16 @@ def main():
                         adapter().publish(staged,destination)
                     result=dict(destination=str(destination),sha256=hashlib.sha256(content.encode('utf-8')).hexdigest())
                 reply=dict(v=1,id=rid,ok=True,result=result)
+            elif op == 'source_bytes':
+                source=Path(request['image']).absolute();payload=read_image(source)
+                fingerprint=hashlib.sha256(payload).hexdigest()
+                if fingerprint!=request.get('source_sha256'):
+                    raise backend.Failure('source_changed','The original image changed. Reopen it before inspecting.')
+                offset=request.get('offset',0)
+                if type(offset) is not int or not 0<=offset<len(payload):
+                    raise backend.Failure('invalid_request','Choose an offset within the source image.')
+                result=dict(offset=offset,size=len(payload),bytes=payload[offset:offset+4096].hex(),read_only=True,source_sha256=fingerprint)
+                reply=dict(v=1,id=rid,ok=True,result=result)
             elif op == 'capture_inspector':
                 from physical_comparison import inventory, inspector_view
                 source = Path(request['image']).absolute()
@@ -2464,6 +2518,8 @@ def main():
                     (folder / 'diskdefs').write_text(session['definitions'], encoding='utf-8')
                     helper = adapter()
                     helper.export(session['image'], session['format'], 'raw', folder, name, staged, entry)
+                    if request.get('expected_sha256') and file_hash(staged)!=request['expected_sha256']:
+                        raise backend.Failure('stale_revision','The selected copy differs from the reviewed content. Compare again.')
                     if stop.is_set():
                         raise backend.Failure('cancelled')
                     if preview:
@@ -3034,6 +3090,7 @@ def main():
                     raise backend.Failure('stale_session', 'Open the image again.')
                 if not session['confirmed'] and request.get('confirmed') is not True:
                     raise backend.Failure('confirmation_required', 'Confirm the selected disk definition for writing.')
+                if 'revision' in request: working_revision(request)
                 action = request['action']
                 if action == 'repair_extent_flags':
                     if request.get('confirmed') is not True or not isinstance(request.get('revision'), str):
@@ -3090,6 +3147,11 @@ def main():
                             if item.get('replace') is True:
                                 adapter().native(edit_dir, 'edit_delete', candidate, session['format'], 'raw', target, '-')
                             adapter().native(edit_dir, 'edit_import', candidate, session['format'], 'raw', target, staged)
+                            if 'attributes' in item:
+                                attrs=item['attributes']
+                                if type(attrs) is not int or attrs<0 or attrs & ~0x70f:
+                                    raise backend.Failure('invalid_edit','Only supported file attributes can be transferred.')
+                                adapter().native(edit_dir,'edit_attrs_mask',candidate,session['format'],'raw',target,f'{attrs}:1807')
                     elif action in ('attrs', 'attrs_many'):
                         names = request.get('names') if action == 'attrs_many' else [name]
                         if not isinstance(names, list) or not 1 <= len(names) <= 256 or not all(isinstance(item, str) for item in names) or len(set(names)) != len(names):

@@ -1,11 +1,10 @@
 # v2.5 — unreleased development
 
-This document records development work; v2.5 has not been released.
+These notes describe development checkpoints, not a published release.
 
-## Guided command console
+- Guided Command Console exposes bundled cpmtools, LibDsk and ImageDisk directly, with filtered suggestions, gray completion, contextual help, active-image defaults, history, scrollback and copying. Modifying the active source creates a separate edited copy and offers to open it; original tabs and unsaved edits remain unchanged.
+- Zoom shortcuts use Cmd/Ctrl + and −, with 0 restoring 100% or Fit. Unshifted = also zooms in. Views retain independent zoom.
+- Catalogue interpretations have directory-only previews, conservative RAW extent filtering and checked Apply/Cancel. Stale results cannot replace the latest preview.
+- The empty window explains that an image must be opened or created before reviewing its interpretation.
 
-Workbench → Command Console exposes bundled cpmtools, LibDsk and ImageDisk utilities without a launcher prefix. Filtered suggestions, gray completion, arrow-key acceptance, contextual help, active-image format/path defaults, history, scrollback and transcript copying guide command construction. Completion uses each utility's real syntax and the effective diskdefs catalogue.
-
-The console identifies saved source bytes separately from unsaved private edits. Direct writes require confirmation, respect image ownership and cannot modify open Workbench images. Commands stream output and can be cancelled with their descendants. It is a line-oriented utility console; full-screen terminal emulation and general-purpose shell syntax are not included.
-
-See the roadmap and focused validation evidence for remaining v2.5 work and platform qualification status.
+Remaining work and qualification are tracked in the roadmap. Recognition research remains independent of release completion.

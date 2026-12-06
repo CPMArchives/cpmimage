@@ -20,6 +20,12 @@ Once a menu is open, whether by mouse or keyboard, press its indicated letter to
 
 On macOS keyboards with media/dictation functions on the top row, hold **Fn** to send a function key: **Fn+F2** for Rename, **Fn+F4** for Attributes and **Fn+F6** for Move to user area. The same commands are available through the menus.
 
+## Zoom keyboard shortcuts
+
+Focus a zoomable view or one of its zoom buttons. Use **Cmd++ / Cmd+− / Cmd+=** on macOS, or **Ctrl++ / Ctrl+− / Ctrl+=** on Windows/Linux, for Zoom in / Zoom out / Fit or Reset. On keyboards where `+` shares the `=` key, **Cmd/Ctrl+Shift+=** also zooms in. Bare **Cmd/Ctrl+=** invokes the view's existing Fit or 100% Reset command. Keypad plus/minus are supported.
+
+These commands apply to file text/hex previews, WordStar pages, allocation maps, physical track maps and sector bytes. Upper-map and lower-byte zoom remain independent. Shortcut hints appear on the zoom buttons. Editable text fields retain their typing and editing commands; focus the view again to zoom it.
+
 ## Physical track map zoom
 
 In the Physical Disk Inspector, use the upper **− / Fit / +** controls to resize track rows independently of the lower hex view. **+** makes cells easier to select; use the right-hand scrollbar for tracks outside the viewport. **Fit** restores an overview of all tracks in the current head filter. Zooming preserves the selected sector, and keyboard navigation scrolls it into view. Use arrows to navigate cells, **Page Up/Down** to move by a viewport, **Home/End** for the first/last cell in a row, and **Cmd+Home/End** (macOS) or **Ctrl+Home/End** (Windows/Linux) for the first/last filtered track. **Enter** inspects the selected cell.
@@ -29,6 +35,14 @@ Right-click a filename to access the same View, Export, Copy, Cut, Paste, Rename
 ## Open an image
 
 Choose **Open image** and select a disk image. If the format picker appears, compare the suggested definitions or search the catalogue. A plausible directory is evidence for an interpretation. Confirm the disk definition before making edits.
+
+## Preview another interpretation
+
+Click the current **Image layout** to open **Interpret using…**. With the definition list focused, Up/Down previews the selected definition’s directory in the dialog. The active file list and private edits stay unchanged. **Apply** runs the normal format-change checks; **Cancel/Escape** retains the original interpretation.
+
+The default list excludes established byte-extent conflicts. **All definitions** also offers excluded entries with an explanation. RAW has no recorded geometry: a matching byte count does not prove sides, sector order or file integrity. Previews read the directory records needed by cpmtools; they do not extract file contents. Failed previews show a concise explanation. Rapid navigation supersedes stale results.
+
+This development increment previews ordinary catalogue definitions, including the current private filesystem view. Generated reading-layout proposals retain their existing checked review workflow. Broader original-container mapping trials, geometry-aware side filtering and opening uninterpreted images for persistent physical inspection remain planned.
 
 ## Edit disk format definitions
 
@@ -219,3 +233,13 @@ Modifying utilities ask for confirmation. If the command targets the console’s
 ## Zoom keyboard shortcuts
 
 Where a view has zoom controls, use **Cmd+** / **Cmd−** / **Cmd0** on macOS, or **Ctrl+** / **Ctrl−** / **Ctrl0** on Windows and Linux. The unshifted **Cmd= / Ctrl=** also zooms in. **0** resets text and WordStar pages to 100%, or restores **Fit** for maps and sector bytes. In the Physical Disk Inspector, focus the upper map or lower bytes pane to zoom it independently. Hidden preview modes are not affected. The same shortcuts also control Command Console text.
+
+## Reviewed batch recovery
+
+In **Compare Images**, select several file rows (Shift or Cmd/Ctrl), then choose **Review recovery batch…**. Each row starts at **Skip**. Review its source image, user area, size, attributes, readability and content fingerprint, then explicitly select a source copy. Files found on only one side are verified before recovery.
+
+Export to an existing folder using the configured filename translation; edit export names to resolve collisions. Defaults include the user area so repeated names remain distinct. Existing host files are never overwritten. Cancellation retains completed exports and reports each row's outcome.
+
+Alternatively, select an editable compared image as the destination. Review each user-prefixed CP/M name and explicitly enable replacement where needed. Complete copies are prepared first, then imported together into the private working image. A failed import leaves its previous private state intact. **Save** publishes the result; **Discard** reverses the changes. Stored bytes remain unchanged, with supported F1–F4/Read-only/System/Archive attributes transferred. Other recorded attribute bits are shown but not transferred. Up to 256 selected files can be reviewed in one batch.
+
+An image without a working filesystem can remain open for physical inspection. **Interpret using…** trials definitions without changing it; failed application retains the original. IMD/TD0 recordings retain their recorded-sector inspector. Other uninterpreted containers offer a paged original-byte view without inventing physical geometry. Recorded container capacity can exclude definitions from the default list; **All definitions** retains scoped trials and their explanations. RAW length alone never establishes physical sides.

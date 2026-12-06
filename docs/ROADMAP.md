@@ -361,6 +361,8 @@ User-confirmed December 6 (rename “Properties…” to “Attributes…” in 
 - **Apply** runs normal checks and retains the chosen interpretation only on success. **Escape/Cancel** restores the original interpretation and listing. Failed previews or application attempts preserve the previous session and all unsaved edits; resolve pending edits explicitly before changing the active interpretation.
 - Cancel or supersede stale previews during rapid navigation so an earlier result cannot replace the listing for the currently selected definition. Keep directory preview distinct from content integrity, format verification and machine identification.
 
+**Development increment (December 6):** Ordinary catalogue interpretations have directory-only preview, latest-selection handling, conservative RAW extent filtering and checked Apply/Cancel, with [focused five-target evidence and a Mac packaged-runtime probe](validation/v2.5-live-format/README.md). Generated reading layouts retain their existing review flow. Original-container mapping/side constraints, persistent physical inspection without a filesystem and final combined release qualification are still open.
+
 **Preview acceptance:** Exercise recorded single-/double-sided layouts, uncertain RAW geometry, multiple physically plausible definitions with different directory results, and images with no readable filesystem. Verify immediate keyboard navigation, exclusion explanations, latest-selection results, Apply/Cancel/failure restoration, pending edits and original-byte preservation on all five targets.
 
 #### Built-in command console
@@ -384,6 +386,8 @@ User-confirmed December 6 (rename “Properties…” to “Attributes…” in 
 - Preserve stored bytes by default. Report incomplete reads without publishing partial files or inventing missing bytes. Handle cancellation and conflicts truthfully, including already completed operations.
 
 **Acceptance:** Known-good/damaged pairs and two readable-but-different copies produce exactly the user-selected bytes. Test repeated filenames across user areas, destination collisions, cancellation, partial failures and unsaved destination edits. Source images remain unchanged; changes to a destination image require Save and are reversible through Discard. Verify all five targets.
+
+**Development increment:** Reviewed batch source selection, no-clobber exports, fingerprint checks, private-image batch imports, supported attribute transfer, revision checks and per-row cancellation outcomes are implemented. Native macOS and real backend checks are being qualified with the combined live-interpretation build.
 
 **Boundary:** No automatic preferred-copy selection, automatic image merge or speculative reconstruction.
 

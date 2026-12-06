@@ -1,0 +1,62 @@
+[
+  {
+    "target": "linux-arm64",
+    "test": "directoryPreviewSupersedesStaleRepliesAndSurvivesClosure",
+    "returncode": 0,
+    "revision": "9f33b63a43729c236cdeefd75e82fd013b488767"
+  },
+  {
+    "target": "linux-arm64",
+    "test": "liveFormatPreviewKeepsSessionUntilApply",
+    "returncode": 0,
+    "revision": "9f33b63a43729c236cdeefd75e82fd013b488767"
+  },
+  {
+    "target": "linux-arm64",
+    "test": "formatPickerExplainsRankAndRejection",
+    "returncode": 0,
+    "revision": "9f33b63a43729c236cdeefd75e82fd013b488767"
+  },
+  {
+    "target": "linux-arm64",
+    "test": "formatSelection",
+    "returncode": 0,
+    "revision": "9f33b63a43729c236cdeefd75e82fd013b488767"
+  },
+  {
+    "target": "linux-arm64",
+    "test": "format_preview_check",
+    "returncode": 0,
+    "revision": "9f33b63a43729c236cdeefd75e82fd013b488767"
+  },
+  {
+    "target": "linux-x86-64",
+    "test": "directoryPreviewSupersedesStaleRepliesAndSurvivesClosure",
+    "returncode": 0,
+    "revision": "9f33b63a43729c236cdeefd75e82fd013b488767"
+  },
+  {
+    "target": "linux-x86-64",
+    "test": "liveFormatPreviewKeepsSessionUntilApply",
+    "returncode": 0,
+    "revision": "9f33b63a43729c236cdeefd75e82fd013b488767"
+  },
+  {
+    "target": "linux-x86-64",
+    "test": "formatPickerExplainsRankAndRejection",
+    "returncode": 0,
+    "revision": "9f33b63a43729c236cdeefd75e82fd013b488767"
+  },
+  {
+    "target": "linux-x86-64",
+    "test": "formatSelection",
+    "returncode": 0,
+    "revision": "9f33b63a43729c236cdeefd75e82fd013b488767"
+  },
+  {
+    "target": "linux-x86-64",
+    "test": "format_preview_check",
+    "returncode": 0,
+    "revision": "9f33b63a43729c236cdeefd75e82fd013b488767"
+  }
+]
