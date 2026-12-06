@@ -9,6 +9,7 @@ import subprocess
 import sys
 import tempfile
 import shutil
+import stat
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from source_ownership import Ownership
@@ -105,6 +106,54 @@ def write_paths(command, args):
         return positions[:1]
     return argument_paths(command, args)
 
+def same_file(path, other):
+    try:
+        path, other = Path(path).resolve(), Path(other).resolve()
+        return path == other or (path.exists() and other.exists() and os.path.samefile(path, other))
+    except (OSError, ValueError):
+        return False
+
+
+def copy_for_edit(source, destination, held):
+    """Publish a new copy without replacing a pathname or touching source bytes."""
+    source, destination = Path(source).resolve(), Path(destination).absolute()
+    owner = held.enter_context(Ownership(destination, Path.home()/'.cpmimage'/'ownership'))
+    if owner.current is not None:
+        raise ValueError('Choose a new filename for the edited copy; existing files are never replaced.')
+    before = source.stat()
+    if not stat.S_ISREG(before.st_mode):
+        raise ValueError('The source must be a regular disk-image file.')
+    with tempfile.TemporaryDirectory(prefix='.cpmimage-console-copy-', dir=destination.parent) as scratch:
+        staged = Path(scratch)/'image'
+        with source.open('rb') as incoming, staged.open('xb') as outgoing:
+            opened = os.fstat(incoming.fileno())
+            if (opened.st_dev, opened.st_ino, opened.st_size) != (before.st_dev, before.st_ino, before.st_size):
+                raise ValueError('The source changed before it could be copied.')
+            shutil.copyfileobj(incoming, outgoing, 1024*1024)
+            outgoing.flush(); os.fsync(outgoing.fileno())
+        after = source.stat()
+        signature = lambda info: (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
+        if signature(before) != signature(after) or staged.stat().st_size != before.st_size:
+            raise ValueError('The source changed while it was being copied.')
+        owner.reserve_replacement(staged)
+        owner.check()
+        os.link(staged, destination)  # Atomic, no-clobber publication, on the same filesystem.
+        owner.adopt_replacement()
+    return destination.resolve()
+
+
+def redirect_image_arguments(args, source, destination):
+    redirected = []
+    for arg in args:
+        if arg.startswith('-'):
+            if '=' in arg:
+                option, value = arg.split('=', 1)
+                if value and same_file(value, source): arg = option+'='+str(destination)
+        elif same_file(arg, source):
+            arg = str(destination)
+        redirected.append(arg)
+    return redirected
+
 def run(spec):
     commands = {c['name']: c for c in catalogue()}
     name = spec['command']
@@ -134,12 +183,34 @@ def run(spec):
     help_only = args in (['--help'], ['-h'], ['-?'], ['--version'], ['--formats'], ['--types'])
     writing = command['may_write'] and not help_only and not (name == 'fsck.cpm' and '-n' in args)
     paths = write_paths(command, args)
+    active = spec.get('active_image')
+    copy_needed = bool(writing and active and any(same_file(path, active) for path in paths))
+    if spec.get('plan_only') is True:
+        print(json.dumps(dict(copy_needed=copy_needed, may_write=writing)), flush=True)
+        return 0
     with contextlib.ExitStack() as held:
+        copy_path = None
+        if copy_needed:
+            if spec.get('confirmed') is not True:
+                raise ValueError('Confirm the modifying command before creating its copy.')
+            if not spec.get('copy_destination'):
+                raise ValueError('Choose a new filename for a separate edited copy.')
+            copy_path = copy_for_edit(active, spec['copy_destination'], held)
+            args = redirect_image_arguments(args, active, copy_path)
+            paths = write_paths(command, args)
+            argv = ([sys.executable, '-I', '-B', str(Path(__file__).with_name('td02imd_cli.py')), '--helper', spec['helper'], *args]
+                    if name == 'td02imd' else [str(binary), *args])
+            print('Editing separate copy: '+str(copy_path)+'\nOriginal image and Workbench session remain unchanged.', flush=True)
+            print('Running: '+subprocess.list2cmdline([name, *args]), flush=True)
         if writing:
             if spec.get('confirmed') is not True:
                 raise ValueError('Confirm this image-modifying command before running it.')
             protected = [Path(p).resolve() for p in spec.get('protected', []) if p]
             locked_paths, locked_identities = set(), set()
+            if copy_path:
+                info = copy_path.stat()
+                locked_paths.add(os.path.normcase(str(copy_path)))
+                locked_identities.add((info.st_dev, info.st_ino))
             for raw in sorted(paths):
                 p = Path(raw).resolve()
                 if p.is_dir():

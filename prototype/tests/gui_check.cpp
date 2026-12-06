@@ -76,6 +76,7 @@ private slots:
         auto *console=new CommandConsole({root,qEnvironmentVariable("CPMIMAGE_PYTHON","python3"),qEnvironmentVariable("CPMIMAGE_HELPER"),{}},context,[image]{return QStringList{image};});
         console->setProperty("utilitiesDirectory",qEnvironmentVariable("CPMIMAGE_UTILITIES"));
         console->show();
+        if(const auto capture=qEnvironmentVariable("CPMIMAGE_CONSOLE_GRID_CAPTURE");!capture.isEmpty()){QApplication::processEvents();QVERIFY(console->grab().save(capture));}
         auto *input=console->findChild<ConsoleLine *>("consoleInput");
         auto *list=console->findChild<QListWidget *>("consoleSuggestions");
         auto *help=console->findChild<QPlainTextEdit *>("consoleHelp");
@@ -157,6 +158,28 @@ private slots:
         const QString before=input->text();input->setCursorPosition(1);QTest::keyClick(input,Qt::Key_Right,Qt::KeypadModifier);
         QCOMPARE(input->cursorPosition(),2);QCOMPARE(input->text(),before);
         input->setCursorPosition(before.size());QTest::keyClick(input,Qt::Key_Right,Qt::ShiftModifier|Qt::KeypadModifier);QCOMPARE(input->text(),before);
+        input->selectAll();QTest::keyClicks(input,"fsck");QTest::keyClick(input,Qt::Key_Right,Qt::KeypadModifier);
+        QCOMPARE(input->text(),QString("fsck.cpm -n -f "));
+        console->close();
+    }
+    void commandConsoleEditsSeparateCopyAndOffersOpen() {
+        QTemporaryDir temp;const auto root=qEnvironmentVariable("CPMIMAGE_ROOT");
+        const QString image=temp.filePath("original.raw"),copy=temp.filePath("edited.raw");
+        QVERIFY(QFile::copy(root+"/fixtures/ibm3740-independent.raw",image));QFile source(image);QVERIFY(source.open(QIODevice::ReadOnly));const auto before=source.readAll();source.close();
+        CommandConsole::Context context;context.image=image;context.format="ibm-3740";context.catalogue=root+"/fixtures/diskdefs";context.settingsFile=temp.filePath("settings.ini");
+        auto *console=new CommandConsole({root,qEnvironmentVariable("CPMIMAGE_PYTHON","python3"),qEnvironmentVariable("CPMIMAGE_HELPER"),{}},context,[image]{return QStringList{image};});
+        console->setProperty("utilitiesDirectory",qEnvironmentVariable("CPMIMAGE_UTILITIES"));console->show();
+        QApplication::setAttribute(Qt::AA_DontUseNativeDialogs,true);const auto restore=qScopeGuard([]{QApplication::setAttribute(Qt::AA_DontUseNativeDialogs,false);});
+        QTimer answer;connect(&answer,&QTimer::timeout,this,[copy]{
+            if(auto *box=qobject_cast<QMessageBox *>(QApplication::activeModalWidget());box && box->text().contains("This utility can modify"))box->button(QMessageBox::Yes)->click();
+            if(auto *dialog=fileDialog()){dialog->selectFile(copy);QMetaObject::invokeMethod(dialog,"accept",Qt::QueuedConnection);}
+        });answer.start(20);
+        auto *input=console->findChild<ConsoleLine *>("consoleInput");QTest::keyClicks(input,"cpmrm -f ibm-3740 "+CommandConsole::quote(image)+" 0:BINARY.BIN");QTest::keyClick(input,Qt::Key_Return);
+        auto *openCopy=console->findChild<QPushButton *>("consoleOpenEditedCopy");QVERIFY(openCopy);QTRY_VERIFY_WITH_TIMEOUT(openCopy->isVisible(),30000);answer.stop();
+        QVERIFY(source.open(QIODevice::ReadOnly));QCOMPARE(source.readAll(),before);source.close();
+        QSignalSpy opened(console,&CommandConsole::editedCopyReady);openCopy->click();QCOMPARE(opened.count(),1);
+        const QString actual=opened.first().first().toString();QCOMPARE(QDir(QFileInfo(actual).absolutePath()).canonicalPath(),QDir(temp.path()).canonicalPath());
+        QFile edited(actual);QVERIFY(edited.open(QIODevice::ReadOnly));QVERIFY(edited.readAll()!=before);
         console->close();
     }
     void commandConsoleQuoting() {

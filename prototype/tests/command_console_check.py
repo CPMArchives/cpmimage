@@ -77,6 +77,41 @@ class CommandConsoleCheck(unittest.TestCase):
             self.assertEqual(self.run_command(command,[]).returncode,2)
         self.assertEqual(self.image.read_bytes(),self.before)
 
+    def test_modifying_open_source_edits_new_copy_even_with_session_lock(self):
+        copy=self.directory/'edited copy ü.raw'
+        args=['-f','ibm-3740',str(self.image),'0:BINARY.BIN']
+        plan=self.run_command('cpmrm',args,confirmed=True,active_image=str(self.image),plan_only=True,protected=[str(self.image)])
+        self.assertEqual(plan.returncode,0,plan.stderr)
+        self.assertTrue(json.loads(plan.stdout)['copy_needed'])
+        self.assertFalse(copy.exists())
+        with Ownership(self.image,Path.home()/'.cpmimage'/'ownership'):
+            result=self.run_command('cpmrm',args,confirmed=True,active_image=str(self.image),copy_destination=str(copy),protected=[str(self.image)])
+        self.assertEqual(result.returncode,0,result.stderr)
+        self.assertEqual(self.image.read_bytes(),self.before)
+        self.assertNotEqual(copy.read_bytes(),self.before)
+        listing=self.run_command('cpmls',['-f','ibm-3740',str(copy)])
+        self.assertNotIn(b'0:',listing.stdout)
+        self.assertIn(b'7:',listing.stdout)
+
+    def test_copy_destination_is_never_overwritten(self):
+        copy=self.directory/'existing.raw';copy.write_bytes(b'keep these bytes')
+        result=self.run_command('cpmrm',['-f','ibm-3740',str(self.image),'0:BINARY.BIN'],confirmed=True,active_image=str(self.image),copy_destination=str(copy),protected=[str(self.image)])
+        self.assertEqual(result.returncode,2)
+        self.assertEqual(copy.read_bytes(),b'keep these bytes')
+        self.assertEqual(self.image.read_bytes(),self.before)
+
+    def test_export_and_read_check_do_not_request_image_copy(self):
+        for name,args in [('fsck.cpm',['-n','-f','ibm-3740',str(self.image)]),('cpmcp',['-f','ibm-3740',str(self.image),'0:BINARY.BIN',str(self.directory/'export.bin')])]:
+            result=self.run_command(name,args,active_image=str(self.image),plan_only=True,protected=[str(self.image)])
+            self.assertEqual(result.returncode,0,result.stderr)
+            self.assertFalse(json.loads(result.stdout)['copy_needed'])
+        self.assertEqual(self.image.read_bytes(),self.before)
+
+    def test_read_only_filesystem_check_accepts_open_source(self):
+        result=self.run_command('fsck.cpm',['-n','-f','ibm-3740',str(self.image)],protected=[str(self.image)])
+        self.assertEqual(result.returncode,0,result.stderr)
+        self.assertEqual(self.image.read_bytes(),self.before)
+
     def test_closed_image_can_be_modified_and_lock_is_released(self):
         result=self.run_command('cpmrm',['-f','ibm-3740',str(self.image),'0:BINARY.BIN'],confirmed=True)
         self.assertEqual(result.returncode,0,result.stderr)

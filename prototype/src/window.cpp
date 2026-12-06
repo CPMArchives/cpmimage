@@ -655,6 +655,7 @@ Window::Window(QString root, QString python, QString helper, int deadlineMs, int
                 }
                 return paths;
             }, guard);
+            connect(console,&CommandConsole::editedCopyReady,guard,[guard](const QString &path){if(guard)emit guard->imagePicked(path);});
             guard->registerWorkbenchDialog(console); console->show();
         });
     });

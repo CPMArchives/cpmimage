@@ -36,9 +36,11 @@ public:
     struct Context { QString image, format, catalogue; QJsonArray formats, files; bool dirty=false; QString definitions, settingsFile; };
     CommandConsole(RuntimePaths paths, Context context, std::function<QStringList()> protectedImages, QWidget *parent=nullptr);
     ~CommandConsole() override;
-    bool running() const { return process.state()!=QProcess::NotRunning; }
+    bool running() const { return process.state()!=QProcess::NotRunning || planning; }
     static QStringList words(const QString &line, bool *complete=nullptr);
     static QString quote(const QString &value);
+signals:
+    void editedCopyReady(const QString &path);
 protected:
     bool eventFilter(QObject *object,QEvent *event) override;
     void closeEvent(QCloseEvent *event) override;
@@ -48,6 +50,8 @@ private:
     void selectSuggestion(int row);
     void acceptSuggestion();
     void execute();
+    void startCommand(QJsonObject spec);
+    void finishPlanning(int code, QProcess::ExitStatus status);
     void cancel();
     void append(const QString &text);
     void finished(int code, QProcess::ExitStatus status);
@@ -61,9 +65,12 @@ private:
     QLineEdit *directory, *helpSearch;
     QListWidget *suggestions;
     QPlainTextEdit *transcript, *help;
-    QLabel *state;
-    QPushButton *runButton,*stopButton;
-    QProcess process;
+    QLabel *state, *promptLabel;
+    QPushButton *runButton,*stopButton,*openCopyButton,*chooseDirectoryButton;
+    QProcess process, planner;
+    bool planning=false;
+    QJsonObject plannedSpec;
+    QString enteredCommand, editedCopy;
     QStringDecoder decoder{QStringDecoder::Utf8};
     QList<QPair<QString,QString>> choices;
     QStringList historyLines;
