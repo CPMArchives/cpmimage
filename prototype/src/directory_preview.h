@@ -10,6 +10,9 @@
 #include <QPointer>
 #include <QTimer>
 #include <functional>
+#include <utility>
+#include <QVariant>
+#include <QStringList>
 
 class DirectoryPreview final : public QWidget {
 public:

@@ -35,6 +35,7 @@
 #include <QLineEdit>
 #include <QInputDialog>
 #include <QApplication>
+#include <QElapsedTimer>
 #include <QProcess>
 #include <QJsonDocument>
 #include <QJsonArray>
