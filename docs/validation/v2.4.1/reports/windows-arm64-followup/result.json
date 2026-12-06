@@ -11,7 +11,7 @@
       "error": null,
       "seconds": 28.544,
       "log": "gui.txt",
-      "sha256": "44cb4b67b6a949b87013fe0569fdb5ea85a6a58a131b105a6b2f3d0fb41acbd6",
+      "sha256": "c25c537a70724154836623cdb3cc51bc9dd35cf1f84f472932d686ccb7dd76a8",
       "skips": []
     },
     {
@@ -20,7 +20,7 @@
       "error": null,
       "seconds": 0.087,
       "log": "archive_check.py.txt",
-      "sha256": "904db89c3134fe2c75ba7d0a5d797ddecec52c80cc135bcf8a5bb7481205fb0d",
+      "sha256": "8ebbd84f4721e5ef2fbd10b51acb9523677441ba9cf51ead734d806a419daa5a",
       "skips": [
         "OK (skipped=1)"
       ]
@@ -31,7 +31,7 @@
       "error": null,
       "seconds": 0.028,
       "log": "diagnostics.txt",
-      "sha256": "9960b46c6abae8569590aac3c921e8daa1d1eb05ce2b0fa4fbc7236eaa4659df",
+      "sha256": "d6028e7039e68091a0b3042ca95343125d3a58b78928478161b8de8a8fa3bfcb",
       "skips": []
     }
   ],

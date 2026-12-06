@@ -1,0 +1,37 @@
+{
+  "target": "windows-arm64",
+  "revision": "4cc61ad59c29a7fd97e14938a8ace9f7d3db1d74",
+  "status": "PASS",
+  "app_sha256": "7a44765d91636b6af5e35820f1fe15ee656f901acc8d219f46dbc04972e32a5a",
+  "helper_sha256": "299e4a7717e1ab6cde4752090cca6210c9c880c091ec8630a1bc3e6fca57ce4a",
+  "checks": [
+    {
+      "name": "gui",
+      "returncode": 0,
+      "error": null,
+      "seconds": 2.176,
+      "log": "gui.txt",
+      "sha256": "891c182192144b7545b234ec6b77a2fec6cfaeb6f654a4b079c9950c6a0953c7",
+      "skips": []
+    },
+    {
+      "name": "diagnostics",
+      "returncode": 0,
+      "error": null,
+      "seconds": 0.513,
+      "log": "diagnostics.txt",
+      "sha256": "bfa5e722db805664a86d7771eabd8d084427b0404a8e7c931616d4d4d705fa1b",
+      "skips": []
+    },
+    {
+      "name": "package",
+      "returncode": 0,
+      "error": null,
+      "seconds": 10.435,
+      "log": "package.txt",
+      "sha256": "27d40009a091e2cc21552701a32f5b61f6d799efe82d99026cb92673490106ce",
+      "skips": []
+    }
+  ],
+  "limits": "Windows x86-64 uses ARM emulation; Linux x86-64 uses QEMU/binfmt. Automated input is not physical keyboard or screen-reader certification."
+}

@@ -7,6 +7,7 @@
 #include <QJsonObject>
 #include <QLabel>
 #include <QVBoxLayout>
+#include <QToolButton>
 
 class FileAttributesDialog : public QDialog {
 public:
@@ -15,6 +16,9 @@ public:
         setWindowTitle(entries.size()==1 ? "Attributes — "+entries.first().toObject()["name"].toString().mid(2)
                                          : QString("Attributes — %1 files").arg(entries.size()));
         auto *layout=new QVBoxLayout(this);
+        // Let the layout resize the dialog in both directions as Advanced is
+        // shown/hidden, rather than retaining an expanded user-resizable shell.
+        layout->setSizeConstraint(QLayout::SetFixedSize);
         auto *help=new QLabel("Only changed attributes are applied. Mixed values and other recorded bits are preserved unless explicitly changed.");
         help->setWordWrap(true);layout->addWidget(help);
         auto *advanced=new QWidget;auto *advancedLayout=new QVBoxLayout(advanced);advancedLayout->setContentsMargins(12,0,0,0);
@@ -28,7 +32,16 @@ public:
             checks.append({field.first,check,initial});
             (field.first>=256?layout:advancedLayout)->addWidget(check);
         }
-        auto *toggle=new QCheckBox("Advanced attributes");toggle->setObjectName("advancedAttributesToggle");layout->addWidget(toggle);
+        auto *toggle=new QToolButton;toggle->setText("Advanced attributes");
+        toggle->setObjectName("advancedAttributesToggle");toggle->setAutoRaise(true);
+        toggle->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);toggle->setArrowType(Qt::RightArrow);
+        toggle->setAccessibleName("Advanced attributes");layout->addWidget(toggle,0,Qt::AlignLeft);
+        toggle->setAccessibleDescription("Expand advanced attributes");
+        connect(toggle,&QToolButton::clicked,this,[toggle,advanced]{
+            const bool expanded=!advanced->isVisible();advanced->setVisible(expanded);
+            toggle->setArrowType(expanded?Qt::DownArrow:Qt::RightArrow);
+            toggle->setAccessibleDescription(expanded?"Collapse advanced attributes":"Expand advanced attributes");
+        });
         auto *meaning=new QLabel("F1–F4 meanings depend on the operating system and utilities. F5–F8 are not offered as ordinary file attributes.");
         meaning->setWordWrap(true);advancedLayout->addWidget(meaning);
         int other=0,metadata=0;bool available=true;
@@ -37,7 +50,7 @@ public:
                                            : "Additional recorded name-bit details are unavailable from this helper. Unedited bits are preserved.");
         if(metadata)recorded->setText(recorded->text()+QString("\nOther attribute metadata: 0x%1 (preserved; read-only)").arg(metadata,0,16));
         recorded->setWordWrap(true);recorded->setObjectName("otherRecordedAttributes");advancedLayout->addWidget(recorded);
-        advanced->hide();layout->addWidget(advanced);connect(toggle,&QCheckBox::toggled,advanced,&QWidget::setVisible);
+        advanced->hide();layout->addWidget(advanced);
         auto *buttons=new QDialogButtonBox(QDialogButtonBox::Ok|QDialogButtonBox::Cancel);layout->addWidget(buttons);
         connect(buttons,&QDialogButtonBox::accepted,this,&QDialog::accept);connect(buttons,&QDialogButtonBox::rejected,this,&QDialog::reject);
     }

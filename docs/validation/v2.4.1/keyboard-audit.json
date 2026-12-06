@@ -60,7 +60,9 @@
     "tabTransferWhileOpeningRebindsMenus",
     "fileViewer",
     "archiveViewer",
-    "macos-menu-check"
+    "macos-menu-check",
+    "attributesExpansionFitsTextAndCollapses",
+    "nativeMacMenusKeepScreenAnchorsAndTitles"
   ],
-  "qualification": "Common-source automated five-target baseline PASS; final macOS native-menu package requalification pending. See qualification.json for revisions, per-check evidence and limits."
+  "qualification": "PASS on all five targets; final source 4cc61ad. See qualification.json for final affected reruns, reused baseline evidence and limits."
 }

@@ -1,0 +1,37 @@
+{
+  "target": "linux-arm64",
+  "revision": "4cc61ad59c29a7fd97e14938a8ace9f7d3db1d74",
+  "status": "PASS",
+  "app_sha256": "d19076b3b33bf93f181dc9d8e651e656add1535b547a634201ff7701b0c35a94",
+  "helper_sha256": "39818254e52ee73db472d19373c579676588bc657526127f3d38813fec764f42",
+  "checks": [
+    {
+      "name": "gui",
+      "returncode": 0,
+      "error": null,
+      "seconds": 0.771,
+      "log": "gui.txt",
+      "sha256": "75f040694ca118a4bfbc3cf057411f7edd266391f618d8e9dc718c21cb9bf3cd",
+      "skips": []
+    },
+    {
+      "name": "diagnostics",
+      "returncode": 0,
+      "error": null,
+      "seconds": 0.016,
+      "log": "diagnostics.txt",
+      "sha256": "2cf2fa0141f781a20fc297cba50f1e34eb74f58b9078335654572aa81041b078",
+      "skips": []
+    },
+    {
+      "name": "package",
+      "returncode": 0,
+      "error": null,
+      "seconds": 6.511,
+      "log": "package.txt",
+      "sha256": "bb9b3f1402666515de019775f6c7409ded357d76c79936776e3ef82e3501b55a",
+      "skips": []
+    }
+  ],
+  "limits": "Windows x86-64 uses ARM emulation; Linux x86-64 uses QEMU/binfmt. Automated input is not physical keyboard or screen-reader certification."
+}

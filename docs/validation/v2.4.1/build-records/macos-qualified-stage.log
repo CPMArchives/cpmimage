@@ -1,0 +1,11 @@
+ERROR: Cannot resolve rpath "@rpath/rpds.cpython-313-darwin.so"
+ERROR:  using QList("/Users/nathanael/.codex/.chatgpt-projects/g-p-6a682f002be881918281554d644daf48/cpmimage-review/packaging/qt-macos/install/lib")
+File exists, skip copy: "/tmp/cpmwb-v241-qualification/dist17/macos-arm64/CPMImageWorkbench.app/Contents/PlugIns/platforms/libqcocoa.dylib"
+File exists, skip copy: "/tmp/cpmwb-v241-qualification/dist17/macos-arm64/CPMImageWorkbench.app/Contents/PlugIns/styles/libqmacstyle.dylib"
+File exists, skip copy: "/tmp/cpmwb-v241-qualification/dist17/macos-arm64/CPMImageWorkbench.app/Contents/PlugIns/imageformats/libqgif.dylib"
+File exists, skip copy: "/tmp/cpmwb-v241-qualification/dist17/macos-arm64/CPMImageWorkbench.app/Contents/PlugIns/imageformats/libqico.dylib"
+File exists, skip copy: "/tmp/cpmwb-v241-qualification/dist17/macos-arm64/CPMImageWorkbench.app/Contents/PlugIns/imageformats/libqjpeg.dylib"
+/Library/Developer/CommandLineTools/usr/bin/install_name_tool: warning: changes being made to the file will invalidate the code signature in: /tmp/cpmwb-v241-qualification/dist17/macos-arm64/CPMImageWorkbench.app/Contents/Frameworks/libdsk.5.dylib
+/tmp/cpmwb-v241-qualification/dist17/macos-arm64/CPMImageWorkbench.app: replacing existing signature
+/tmp/cpmwb-v241-qualification/dist17/macos-arm64/CPMImageWorkbench.app: replacing existing signature
+/tmp/cpmwb-v241-qualification/dist17/macos-arm64/CPMImageWorkbench.app

@@ -5,6 +5,7 @@
 
 static NSMutableDictionary<NSString *, NSMutableDictionary<NSString *, NSString *> *> *menuCommands;
 static char menuDelegateAssociation;
+static char menuIdentityAssociation;
 static __weak NSMenu *activeAccessMenu;
 
 @interface WBMenuAccessDelegate : NSObject <NSMenuDelegate>
@@ -17,6 +18,7 @@ static id indicatorMonitor;
 static bool handleMenuAccessEvent(NSEvent *event);
 
 static NSString *baseMenuTitle(NSMenu *menu) {
+    if(NSString *identity=objc_getAssociatedObject(menu,&menuIdentityAssociation))return identity;
     return [[menu.title componentsSeparatedByString:@" (⌥"] firstObject];
 }
 
@@ -73,7 +75,7 @@ static void underlineMenuCommands(NSMenu *menu) {
     (void)sender;NSMenuItem *item=self.matched;NSMenu *menu=item.menu;
     if(!item || !menu || !item.enabled)return;
     if(item.submenu) {
-        [item accessibilityPerformPress];
+        [item accessibilityPerformPick];
     } else {
         [menu cancelTracking];
         // Leave AppKit's tracking loop before a command opens a dialog or
@@ -111,7 +113,12 @@ static void installMenuAccess(NSMenu *menu) {
         if(menu.delegate!=proxy){proxy.original=menu.delegate;menu.delegate=proxy;}
         underlineMenuCommands(menu);
     }
-    for(NSMenuItem *item in menu.itemArray)installMenuAccess(item.submenu);
+    for(NSMenuItem *item in menu.itemArray)if(item.submenu) {
+        // Qt's nested native menu can be called Untitled; keep the identity
+        // of the owning command independently of that implementation detail.
+        if(menuCommands[item.title])objc_setAssociatedObject(item.submenu,&menuIdentityAssociation,item.title,OBJC_ASSOCIATION_COPY_NONATOMIC);
+        installMenuAccess(item.submenu);
+    }
 }
 
 bool macMenuAnchor(const char *name, int *x, int *y) {

@@ -23,12 +23,16 @@ Package checks cover runtime identity, relocation/isolation and preserved
 fixture bytes. This work does not restart the image-recognition corpus.
 No release tag or publication is authorized by qualification alone.
 
-Final application revision: cb000c2521e82ae91b32bd816671f0d26142ba79.
-Later commits adjust qualification harness timing/dialog handling and records;
-application source and the tested staged app/helper hashes remain unchanged.
-29 GUI functions pass per target; each backend matrix reports 24 tests, with
-22 passing and two explicit optional skips. See qualification.json for mapping
-of every GUI function and backend suite to the successful evidence log.
+Final application revision: 4cc61ad59c29a7fd97e14938a8ace9f7d3db1d74.
+Baseline cb000c2521e82ae91b32bd816671f0d26142ba79 passed 29 GUI functions
+per target and 24 backend tests (22 passing, two optional skips). Final shared
+Attributes disclosure changes were rebuilt and checked on all five targets;
+macOS native submenu selection and menu routing were requalified too.
+Final affected reruns cover 14 GUI functions on Mac and 3 on each other target.
+The union provides 31 GUI functions on Mac and 30 on each other target.
+Unchanged backend and GUI results are reused, not represented as final reruns.
+Final packages pass strict identity and moved Unicode-path package checks.
+See qualification.json for each function's evidence and final executable hashes.
 
 Qt file/message dialogs are selected for inspectable automated command routing;
 window/menu backends remain native. Do not claim OS-native chooser, physical
