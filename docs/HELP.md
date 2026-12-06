@@ -203,3 +203,15 @@ A bounded extra-track filesystem view may exclude at most two additional physica
 
 
 When RAW bytes support multiple populated filesystem interpretations, the chooser reports **Format ambiguous**. Candidate order is not a machine identification. Several definitions may list the same filenames but interpret file bytes differently; use supplied format provenance, file/reference comparisons and explicit layout evidence before choosing. For the qualified momd3r23 capture, choose mordsdd (search by name); the first alphabetic candidate is not the correct content interpretation.
+
+## Command Console (v2.5 development)
+
+Choose **Workbench → Command Console…**. The upper pane retains commands and streaming output; the lower pane lists suggestions and help. At an empty prompt all bundled commands appear. Type to filter them, use **Up/Down** to select, and press **Right Arrow** at the end of the line to accept gray completion text. Within the line, Right Arrow moves the cursor normally. **Enter** runs the typed command; **Escape** dismisses suggestions without deleting it. The help search filters the lower suggestions by name or description.
+
+For example, type `cpml`, press Right Arrow to accept `cpmls -f `, accept or choose a format, then accept or type the image pathname. Commands use their actual syntax: `cpmls -f ibm-3740 "disk image.raw"`. CP/M filenames use the utilities' user-area notation, such as `0:BINARY.BIN`. LibDsk geometry names are separate from CP/M diskdefs; `dskid --formats` lists runtime LibDsk formats.
+
+Opening the console from an image supplies its format, saved source pathname and directory as defaults. Its catalogue snapshot includes saved/custom definitions and the active session definition. The header identifies the saved source and warns when private unsaved edits are not included. Console commands operate on those saved bytes, not the private working image. For mapped captures, a command still needs the appropriate native source format/container options.
+
+**Copy transcript** copies retained commands and output to the clipboard. Select text in the scrollback and use the normal Copy shortcut for a passage. Scrollback retains the latest 20,000 lines. **Previous command** / **Next command**, or Cmd+Up/Down on macOS and Ctrl+Up/Down elsewhere, browse the last 200 commands. Choose the working directory with the field or **Choose…**.
+
+Modifying utilities ask for confirmation and write directly to files; Workbench Save/Discard cannot undo those writes. Close any image tab using a file before modifying it from the console. Existing Workbench ownership locks also apply, including aliases/hard links. **Cancel command** stops the command process tree; writes already performed remain. While a command runs, Enter sends a line of input. This is a line-oriented utility console, not a shell or full-screen terminal emulator: shell expansion, redirection and pipes are not interpreted, and full-screen terminal programs require a real terminal. Device writes are outside its regular-file ownership workflow.

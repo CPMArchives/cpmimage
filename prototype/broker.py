@@ -1751,6 +1751,14 @@ def main():
                 saved_loaded = True
             if isinstance(op, str) and op in EDITOR_OPERATIONS:
                 reply = dict(v=1, id=rid, ok=True, result=editor(request))
+            elif op == 'console_context':
+                records, _ = store.records()
+                current = merged_definitions(base_definitions, records)
+                if session:
+                    current[session['format']] = session['definitions']
+                reply = dict(v=1, id=rid, ok=True, result=dict(
+                    definitions='\n'.join(current.values()),
+                    formats=[dict(id=name) for name in sorted(current)]))
             elif op == 'catalogue':
                 try:
                     path = Path(request['path']).resolve(strict=True) if request.get('path') else bundled_path

@@ -13,6 +13,7 @@
 #include <QTextCursor>
 #include <QTextCharFormat>
 #include "window.h"
+#include "command_console.h"
 #include "menu_access.h"
 #include "file_attributes.h"
 #include "disk_format_editor.h"
@@ -633,6 +634,29 @@ Window::Window(QString root, QString python, QString helper, int deadlineMs, int
             guard->requestBrokerResult(std::move(fields), std::move(reply));
         }, sideOriginal.isEmpty() ? (requestedImage.isEmpty() ? image : requestedImage) : sideOriginal, this);
         registerWorkbenchDialog(dialog); dialog->show();
+    });
+    auto *consoleAction = workbenchMenu->addAction("Command Console…");
+    consoleAction->setObjectName("commandConsoleAction");
+    connect(consoleAction, &QAction::triggered, this, [this] {
+        const QString sourcePath = sideOriginal.isEmpty() ? (requestedImage.isEmpty() ? image : requestedImage) : sideOriginal;
+        CommandConsole::Context context{sourcePath, format, activeCatalogue, catalogueRows, directoryEntries, dirty};
+        context.settingsFile = settings->fileName();
+        const QPointer<Window> guard(this);
+        requestBrokerResult({{"op", "console_context"}}, [guard, context](QJsonObject result, QString error) mutable {
+            if (!guard) return;
+            if (!error.isEmpty()) { QMessageBox::warning(guard, "Command Console", error); return; }
+            context.definitions = result["definitions"].toString();
+            context.formats = result["formats"].toArray();
+            auto *console = new CommandConsole({guard->root, guard->python, guard->helper, {}}, context, [] {
+                QStringList paths;
+                for (auto *widget : QApplication::allWidgets()) if (auto *window = qobject_cast<Window *>(widget)) {
+                    const QString source = window->sideOriginal.isEmpty() ? (window->requestedImage.isEmpty() ? window->image : window->requestedImage) : window->sideOriginal;
+                    if (!source.isEmpty()) paths.append(source);
+                }
+                return paths;
+            }, guard);
+            guard->registerWorkbenchDialog(console); console->show();
+        });
     });
     bindWorkbenchAction("analyze-disk", diskAnalysisAction);
     bindWorkbenchAction("physical-disk", physicalDiskAction);
@@ -3897,6 +3921,9 @@ bool Window::closeSession(std::function<void()> retry) {
     return accepted;
 }
 void Window::closeEvent(QCloseEvent *event) {
+    for (auto *console : findChildren<CommandConsole *>()) {
+        if (console->running() && !console->close()) { event->ignore(); return; }
+    }
     if (canCloseWorkbench && !canCloseWorkbench()) { event->ignore(); return; }
     auto retry = std::exchange(closeRetry, {});
     if (!retry) retry = [this] { close(); };

@@ -41,7 +41,7 @@ inline void configureMenuCommands(QMenu *menu,const QString &name) {
         {"Close Tab",'W'},{"Move Tab to New Window",'M'},{"Full Screen",'F'}};
     const QMap<QString,QChar> workbenchKeys{{"Disk Analysis…",'D'},{"Physical Disk Inspector…",'P'},
         {"Filesystem Structure Inspector…",'F'},{"Compare Images…",'C'},
-        {"Filesystem Check…",'K'},{"Investigate Unknown Format…",'I'},{"Compare Physical Captures…",'O'}};
+        {"Filesystem Check…",'K'},{"Investigate Unknown Format…",'I'},{"Compare Physical Captures…",'O'},{"Command Console…",'M'}};
     const QMap<QString,QChar> settingsKeys{{"Filename translations…",'F'},{"Keep automatic save backups",'K'},
         {"Save disk definitions beside images",'S'},{"Show routine disk-definition save warnings",'H'},
         {"Convert single-file exports to text",'O'},{"Format favorites…",'M'}};
