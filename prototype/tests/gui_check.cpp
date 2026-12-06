@@ -1157,7 +1157,7 @@ private slots:
         connect(&acceptAttributes,&QTimer::timeout,&window,[&]{
             if(auto *attributes=dynamic_cast<FileAttributesDialog *>(QApplication::activeModalWidget())) {
                 QCOMPARE(attributes->findChild<QCheckBox *>("fileAttribute2")->checkState(),Qt::Unchecked);
-                attributes->findChild<QCheckBox *>("advancedAttributesToggle")->setChecked(true);
+                attributes->findChild<QToolButton *>("advancedAttributesToggle")->click();
                 attributes->findChild<QCheckBox *>("fileAttribute2")->setChecked(true);edited=true;attributes->accept();
             } else if(auto *question=qobject_cast<QMessageBox *>(QApplication::activeModalWidget())) {
                 if(auto *yes=question->button(QMessageBox::Yes))yes->click();
@@ -1182,13 +1182,31 @@ private slots:
         QCOMPARE(readOnly->checkState(),Qt::PartiallyChecked);QCOMPARE(system->checkState(),Qt::PartiallyChecked);
         QCOMPARE(f1->checkState(),Qt::PartiallyChecked);QCOMPARE(f2->checkState(),Qt::Unchecked);
         QCOMPARE(dialog.changeMask(),0);QCOMPARE(dialog.changedValues(),0);
-        auto *toggle=dialog.findChild<QCheckBox *>("advancedAttributesToggle");toggle->setChecked(true);QVERIFY(f2->isVisible());
+        auto *toggle=dialog.findChild<QToolButton *>("advancedAttributesToggle");toggle->click();QVERIFY(f2->isVisible());
         QVERIFY(dialog.findChild<QLabel *>("otherRecordedAttributes")->text().contains("0x30"));
         readOnly->setCheckState(Qt::Unchecked);f2->setChecked(true);
         QCOMPARE(dialog.changeMask(),258);QCOMPARE(dialog.changedValues(),2);
         readOnly->setCheckState(Qt::PartiallyChecked);f2->setChecked(false);
         QCOMPARE(dialog.changeMask(),0);
         QTest::keyClick(&dialog,Qt::Key_Escape);QVERIFY(!dialog.isVisible());
+    }
+
+    void attributesExpansionFitsTextAndCollapses() {
+        FileAttributesDialog dialog(QJsonArray{QJsonObject{{"name","00BINARY.BIN"},{"attr",0},{"recorded_name_bits",0}}},nullptr);
+        dialog.show();QTRY_VERIFY(dialog.isVisible());
+        QCoreApplication::processEvents();const QSize collapsed=dialog.size();
+        auto *toggle=dialog.findChild<QToolButton *>("advancedAttributesToggle");
+        for(int repeat=0;repeat<3;++repeat) {
+            QCOMPARE(toggle->arrowType(),Qt::RightArrow);
+            QTest::keyClick(toggle,Qt::Key_Space);QTRY_VERIFY(dialog.height()>collapsed.height());
+            QCOMPARE(toggle->arrowType(),Qt::DownArrow);
+            for(auto *label:dialog.findChildren<QLabel *>())if(label->isVisible() && label->wordWrap()) {
+                QTRY_VERIFY(label->height()>=label->heightForWidth(label->width()));
+                QVERIFY(label->mapTo(&dialog,label->rect().bottomRight()).y()<dialog.height());
+            }
+            QTest::keyClick(toggle,Qt::Key_Space);QTRY_COMPARE(dialog.size(),collapsed);
+        }
+        QCOMPARE(dialog.changeMask(),0);
     }
 
     void physicalMapZoomScrollAndFilter() {

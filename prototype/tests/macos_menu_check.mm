@@ -46,7 +46,7 @@ int main() {
         NSEvent *modified=[NSEvent keyEventWithType:NSEventTypeKeyDown location:NSZeroPoint modifierFlags:NSEventModifierFlagCommand timestamp:0 windowNumber:0 context:nil characters:@"r" charactersIgnoringModifiers:@"r" isARepeat:NO keyCode:15];
         assert(![menu.delegate menuHasKeyEquivalent:menu forEvent:modified target:&target action:&action]);
         NSMenuItem *system=[menu addItemWithTitle:@"System Tracks" action:nil keyEquivalent:@""];
-        system.submenu=[[NSMenu alloc] initWithTitle:@"System Tracks"];
+        system.submenu=[[NSMenu alloc] initWithTitle:@"Untitled"];
         [system.submenu addItemWithTitle:@"View Reserved System Tracks…" action:NSSelectorFromString(@"viewTracks:") keyEquivalent:@""];
         registerMacMenuCommand("Edit","System Tracks",'S');registerMacMenuCommand("System Tracks","View Reserved System Tracks…",'V');
         [NSNotificationCenter.defaultCenter postNotificationName:NSMenuDidBeginTrackingNotification object:menu];
