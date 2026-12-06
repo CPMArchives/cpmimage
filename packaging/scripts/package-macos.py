@@ -72,11 +72,7 @@ for f in sorted(app.rglob('*'),key=lambda p:len(p.parts),reverse=True):
   subprocess.run(['codesign','--force','--sign','-',str(f)],check=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
 subprocess.run(['codesign','--force','--deep','--sign','-',str(app)],check=True)
 subprocess.run(['codesign','--verify','--deep','--strict',str(app)],check=True)
-with tempfile.TemporaryDirectory(prefix='cpmimage-dmg-') as temp:
- staging = Path(temp)
- shutil.copytree(app, staging/app.name, symlinks=True)
- (staging/'Applications').symlink_to('/Applications')
- dmg = app.parent.parent/'CPMImage-macOS-arm64.dmg'
- subprocess.run(['hdiutil','create','-ov','-format','UDZO','-volname','CPMImage',
-                 '-srcfolder',str(staging),str(dmg)],check=True)
+dmg = app.parent.parent/'CPMImage-macOS-arm64.dmg'
+subprocess.run([sys.executable, str(Path(__file__).with_name('create-macos-dmg.py')),
+                str(app), str(dmg), '--volume', 'CPMImage Workbench'], check=True)
 print(dmg)
