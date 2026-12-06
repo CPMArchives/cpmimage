@@ -20,6 +20,12 @@ Once a menu is open, whether by mouse or keyboard, press its indicated letter to
 
 On macOS keyboards with media/dictation functions on the top row, hold **Fn** to send a function key: **Fn+F2** for Rename, **Fn+F4** for Attributes and **Fn+F6** for Move to user area. The same commands are available through the menus.
 
+## Zoom keyboard shortcuts
+
+Focus a zoomable view or one of its zoom buttons. Use **Cmd++ / Cmd+− / Cmd+=** on macOS, or **Ctrl++ / Ctrl+− / Ctrl+=** on Windows/Linux, for Zoom in / Zoom out / Fit or Reset. On keyboards where `+` shares the `=` key, **Cmd/Ctrl+Shift+=** also zooms in. Bare **Cmd/Ctrl+=** invokes the view's existing Fit or 100% Reset command. Keypad plus/minus are supported.
+
+These commands apply to file text/hex previews, WordStar pages, allocation maps, physical track maps and sector bytes. Upper-map and lower-byte zoom remain independent. Shortcut hints appear on the zoom buttons. Editable text fields retain their typing and editing commands; focus the view again to zoom it.
+
 ## Physical track map zoom
 
 In the Physical Disk Inspector, use the upper **− / Fit / +** controls to resize track rows independently of the lower hex view. **+** makes cells easier to select; use the right-hand scrollbar for tracks outside the viewport. **Fit** restores an overview of all tracks in the current head filter. Zooming preserves the selected sector, and keyboard navigation scrolls it into view. Use arrows to navigate cells, **Page Up/Down** to move by a viewport, **Home/End** for the first/last cell in a row, and **Cmd+Home/End** (macOS) or **Ctrl+Home/End** (Windows/Linux) for the first/last filtered track. **Enter** inspects the selected cell.

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "workspace.h"
+#include "zoom_shortcuts.h"
 #include "physical_disk_inspector.h"
 #include "file_attributes.h"
 #include "disk_format_editor.h"
@@ -61,6 +62,34 @@ static QFileDialog *fileDialog() {
 class GuiCheck : public QObject {
     Q_OBJECT
 private slots:
+    void zoomShortcutsFollowFocusAndPreserveEditors() {
+        QWidget window;auto *layout=new QVBoxLayout(&window);
+        auto *upper=new QPlainTextEdit;upper->setReadOnly(true);
+        auto *lower=new QPlainTextEdit;lower->setReadOnly(true);
+        auto *edit=new QLineEdit;auto *editableText=new QPlainTextEdit;
+        layout->addWidget(upper);layout->addWidget(lower);layout->addWidget(edit);layout->addWidget(editableText);
+        QList<QPushButton *> upperButtons,lowerButtons;
+        for(auto *list:{&upperButtons,&lowerButtons})for(int n=0;n<3;++n){auto *button=new QPushButton(QString::number(n));layout->addWidget(button);list->append(button);}
+        ZoomShortcuts::install(upper,upperButtons[0],upperButtons[1],upperButtons[2]);
+        ZoomShortcuts::install(lower,lowerButtons[0],lowerButtons[1],lowerButtons[2]);
+        QSignalSpy upperIn(upperButtons[2],&QPushButton::clicked),lowerIn(lowerButtons[2],&QPushButton::clicked);
+        QSignalSpy upperOut(upperButtons[0],&QPushButton::clicked),upperReset(upperButtons[1],&QPushButton::clicked);
+        window.show();window.activateWindow();upper->setFocus();QTRY_COMPARE(QApplication::focusWidget(),upper);
+        QTest::keyClick(upper,Qt::Key_Plus,Qt::ControlModifier);QCOMPARE(upperIn.size(),1);QCOMPARE(lowerIn.size(),0);
+        QTest::keyClick(upper,Qt::Key_Equal,Qt::ControlModifier|Qt::ShiftModifier);QCOMPARE(upperIn.size(),2);
+        QTest::keyClick(upper,Qt::Key_Minus,Qt::ControlModifier);QCOMPARE(upperOut.size(),1);
+        QTest::keyClick(upper,Qt::Key_Equal,Qt::ControlModifier);QCOMPARE(upperReset.size(),1);
+        lower->setFocus();QTest::keyClick(lower,Qt::Key_Plus,Qt::ControlModifier);QCOMPARE(lowerIn.size(),1);QCOMPARE(upperIn.size(),2);
+        upperButtons[2]->setFocus();QTest::keyClick(upperButtons[2],Qt::Key_Plus,Qt::ControlModifier);QCOMPARE(upperIn.size(),3);
+        upperButtons[2]->setEnabled(false);upper->setFocus();QTest::keyClick(upper,Qt::Key_Plus,Qt::ControlModifier);QCOMPARE(upperIn.size(),3);
+        QTest::keyClick(upper,Qt::Key_Plus,Qt::ControlModifier|Qt::AltModifier);QCOMPARE(upperIn.size(),3);
+        edit->setFocus();QTest::keyClicks(edit,"a+=-");QCOMPARE(edit->text(),QString("a+=-"));
+        QTest::keyClick(edit,Qt::Key_A,Qt::ControlModifier);QCOMPARE(edit->selectedText(),edit->text());
+        editableText->setFocus();QTest::keyClicks(editableText,"b+=-");QCOMPARE(editableText->toPlainText(),QString("b+=-"));
+        upperButtons[2]->setEnabled(true);upper->setReadOnly(false);upper->setFocus();QTest::keyClick(upper,Qt::Key_Plus,Qt::ControlModifier);QCOMPARE(upperIn.size(),3);
+        QVERIFY(upperButtons[2]->toolTip().contains(QKeySequence(Qt::CTRL|Qt::Key_Plus).toString(QKeySequence::NativeText)));
+    }
+
     void directMenuAccessAndTextEntry() {
         QMainWindow window;
         window.menuBar()->setNativeMenuBar(false);
@@ -1352,6 +1381,13 @@ private slots:
         auto *mapFit=dialog->findChild<QPushButton *>("physicalMapFit");
         QVERIFY(mapScroll && mapIn && mapFit);
         const auto selectedTrack=track->currentIndex();const auto byteSize=inlineBytes->font().pointSizeF();
+        hexDialog->hide();dialog->activateWindow();inlineBytes->setFocus();QTRY_COMPARE(QApplication::focusWidget(),inlineBytes);
+        QTest::keyClick(inlineBytes,Qt::Key_Plus,Qt::ControlModifier);QVERIFY(inlineBytes->font().pointSizeF()>byteSize);
+        QTest::keyClick(inlineBytes,Qt::Key_Equal,Qt::ControlModifier);QTRY_VERIFY(qAbs(inlineBytes->font().pointSizeF()-byteSize)<0.2);
+        auto *zoomCanvas=dynamic_cast<PhysicalInventoryMap *>(dialog->findChild<QWidget *>("physicalDiskMapCanvas"));QVERIFY(zoomCanvas);zoomCanvas->setFocus();
+        QTest::keyClick(zoomCanvas,Qt::Key_Plus,Qt::ControlModifier);QTRY_VERIFY(mapScroll->verticalScrollBar()->maximum()>0);
+        QCOMPARE(inlineBytes->font().pointSizeF(),byteSize);QTest::keyClick(zoomCanvas,Qt::Key_Equal,Qt::ControlModifier);QVERIFY(zoomCanvas->fitted());
+
         mapIn->click();QTRY_VERIFY(mapScroll->verticalScrollBar()->maximum()>0);
         QCOMPARE(track->currentIndex(),selectedTrack);QCOMPARE(inlineBytes->font().pointSizeF(),byteSize);
         if(const auto capture=qEnvironmentVariable("CPMIMAGE_MAP_CAPTURE");!capture.isEmpty())QVERIFY(dialog->grab().save(capture));
@@ -1488,6 +1524,9 @@ private slots:
         QVERIFY(map->description(3).contains("User 1"));
         files->setCurrentIndex(files->findData("01SAME.BIN"));
         QCOMPARE(map->highlightedBlocks(), (QSet<int>{3, 150}));
+        inspector->activateWindow();map->setFocus();QTRY_COMPARE(QApplication::focusWidget(),map);
+        QTest::keyClick(map,Qt::Key_Plus,Qt::ControlModifier);QVERIFY(!map->fitsDisk());
+        QTest::keyClick(map,Qt::Key_Equal,Qt::ControlModifier);QVERIFY(map->fitsDisk());
         inspector->findChild<QPushButton *>("filesystemMapZoomIn")->click();
         QVERIFY(!map->fitsDisk());
         inspector->findChild<QPushButton *>("filesystemMapZoomOut")->click();
@@ -4255,6 +4294,9 @@ private slots:
         }
         auto *zoomIn=dialog->findChild<QPushButton *>("previewZoomIn");auto *zoomOut=dialog->findChild<QPushButton *>("previewZoomOut");auto *zoomReset=dialog->findChild<QPushButton *>("previewZoomReset");
         QVERIFY(zoomIn && zoomOut && zoomReset);const auto originalText=text->toPlainText();const auto originalSize=text->font().pointSizeF();
+        dialog->activateWindow();text->setFocus();QTRY_COMPARE(QApplication::focusWidget(),text);
+        QTest::keyClick(text,Qt::Key_Plus,Qt::ControlModifier);QCOMPARE(zoomReset->text(),QString("125%"));
+        QTest::keyClick(text,Qt::Key_Equal,Qt::ControlModifier);QCOMPARE(text->font().pointSizeF(),originalSize);
         zoomIn->click();QCOMPARE(zoomReset->text(),QString("125%"));QVERIFY(text->font().pointSizeF()>originalSize);
         QCOMPARE(text->toPlainText(),originalText);QCOMPARE(formatAt(boldWord).fontWeight(),int(QFont::Bold));
         if(printTest)QCOMPARE(formatAt("5 characters per inch").fontStretch(),200);
@@ -4282,6 +4324,9 @@ private slots:
         QVERIFY(dialog->findChild<QScrollArea *>("wordStarPageScroll"));
         const auto originalSize=page->pixmap().size();auto *plus=dialog->findChild<QPushButton *>("wordStarPageZoomIn");auto *reset=dialog->findChild<QPushButton *>("wordStarPageZoomReset");
         QVERIFY(plus && reset);plus->click();QCOMPARE(reset->text(),QString("125%"));QVERIFY(page->pixmap().width()>originalSize.width());reset->click();QCOMPARE(page->pixmap().size(),originalSize);
+        auto *pageArea=dialog->findChild<QScrollArea *>("wordStarPageScroll");dialog->activateWindow();QVERIFY(QTest::qWaitForWindowActive(dialog));pageArea->setFocus();QTRY_COMPARE(QApplication::focusWidget(),pageArea);
+        QTest::keyClick(pageArea,Qt::Key_Plus,Qt::ControlModifier);QCOMPARE(reset->text(),QString("125%"));
+        QTest::keyClick(pageArea,Qt::Key_Equal,Qt::ControlModifier);QCOMPARE(page->pixmap().size(),originalSize);
         QVERIFY(dialog->findChildren<QPlainTextEdit *>().isEmpty());
         const auto capture=qEnvironmentVariable("CPMWB_WORDSTAR_PAGES_CAPTURE");if(!capture.isEmpty()){QCoreApplication::processEvents();QVERIFY(dialog->grab().save(capture));}
         QPointer<QDialog> pointer(dialog);dialog->close();QTRY_VERIFY(pointer.isNull());

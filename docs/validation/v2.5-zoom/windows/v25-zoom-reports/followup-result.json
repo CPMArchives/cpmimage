@@ -1,0 +1,56 @@
+[
+  {
+    "target": "windows-arm64",
+    "test": "wordStarViewer",
+    "returncode": 0,
+    "revision": "757a2d5"
+  },
+  {
+    "target": "windows-arm64",
+    "test": "wordStarPagesPreview",
+    "returncode": 1,
+    "revision": "757a2d5"
+  },
+  {
+    "target": "windows-arm64",
+    "test": "allocationMapWholeDiskZoomAndMultipleExtents",
+    "returncode": 1,
+    "revision": "757a2d5"
+  },
+  {
+    "target": "windows-arm64",
+    "test": "physicalDiskInspectorUsesActiveTab",
+    "returncode": 0,
+    "revision": "757a2d5"
+  },
+  {
+    "target": "windows-x86-64",
+    "test": "zoomShortcutsFollowFocusAndPreserveEditors",
+    "returncode": 0,
+    "revision": "757a2d5"
+  },
+  {
+    "target": "windows-x86-64",
+    "test": "wordStarViewer",
+    "returncode": 0,
+    "revision": "757a2d5"
+  },
+  {
+    "target": "windows-x86-64",
+    "test": "wordStarPagesPreview",
+    "returncode": 1,
+    "revision": "757a2d5"
+  },
+  {
+    "target": "windows-x86-64",
+    "test": "allocationMapWholeDiskZoomAndMultipleExtents",
+    "returncode": 1,
+    "revision": "757a2d5"
+  },
+  {
+    "target": "windows-x86-64",
+    "test": "physicalDiskInspectorUsesActiveTab",
+    "returncode": 0,
+    "revision": "757a2d5"
+  }
+]
