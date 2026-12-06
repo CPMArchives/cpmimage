@@ -6,4 +6,10 @@ The command catalogue describes cpmtools 2.23, LibDsk 1.5.22 and the pinned imd-
 
 This is a line-oriented command console, not a shell or full-screen terminal emulator. Native full-screen utilities need a real terminal. Image writes require confirmation, are direct rather than private Save/Discard edits, and cannot target open Workbench images. The runner holds existing ownership locks through command exit, while the GUI contains and cancels the process tree. Reads/exports of the saved source remain possible; pending private edits are explicitly excluded.
 
-Windows/Linux and packaged-runtime checks are pending. This is development evidence, not final v2.5 release qualification.
+Final source 05bfe1a passes the five console GUI functions and nine backend cases on macOS ARM64, Windows ARM64/x86-64 and Linux ARM64/x86-64. The existing direct-menu regression also passes (Mac baseline reused; guest final runs included it). The Mac uses Cocoa windows; Windows uses native Qt windows; Linux uses Xcb/Xvfb. x86-64 runs are emulated on ARM hosts. Input-method coverage exercises the composition routing guard; it does not certify physical keyboards, input methods or screen readers.
+
+Baseline a67bf87 and final 05bfe1a reports, source manifests and build/test drivers are retained separately. The final follow-up adds detailed format help, attached-option completion, matching beyond the initial path-list limit, composition routing, and a regression for Enter inadvertently activating the directory chooser. Ordinary native Mac checks and the final routing case pass; an earlier synthetic native-composition experiment was stopped rather than counted as a pass.
+
+The local Mac v2.5.0 Preview bundle passes strict signing verification and packaged-runtime checks with an isolated Python environment: bundled listing/export, verified exported bytes, refusal to write an open image, effective catalogue access, and unchanged source/package bytes. See macos-arm64-package.json. The preview is under /tmp/cpmwb-v25/console-preview; it does not replace an installed application.
+
+This is focused development evidence, not final combined v2.5 release qualification. No release has been published.

@@ -1,0 +1,86 @@
+[
+  {
+    "target": "windows-arm64",
+    "test": "commandConsoleCompletionAndExecution",
+    "returncode": 0,
+    "revision": "05bfe1ad21c78c879d276c19955b477838808ad9"
+  },
+  {
+    "target": "windows-arm64",
+    "test": "commandConsoleQuoting",
+    "returncode": 0,
+    "revision": "05bfe1ad21c78c879d276c19955b477838808ad9"
+  },
+  {
+    "target": "windows-arm64",
+    "test": "commandConsoleCancellationStopsDescendants",
+    "returncode": 0,
+    "revision": "05bfe1ad21c78c879d276c19955b477838808ad9"
+  },
+  {
+    "target": "windows-arm64",
+    "test": "commandConsoleMenuAndCatalogueContext",
+    "returncode": 0,
+    "revision": "05bfe1ad21c78c879d276c19955b477838808ad9"
+  },
+  {
+    "target": "windows-arm64",
+    "test": "commandConsoleInputMethodDoesNotExecute",
+    "returncode": 0,
+    "revision": "05bfe1ad21c78c879d276c19955b477838808ad9"
+  },
+  {
+    "target": "windows-arm64",
+    "test": "directMenuAccessAndTextEntry",
+    "returncode": 0,
+    "revision": "05bfe1ad21c78c879d276c19955b477838808ad9"
+  },
+  {
+    "target": "windows-arm64",
+    "test": "command_console_check",
+    "returncode": 0,
+    "revision": "05bfe1ad21c78c879d276c19955b477838808ad9"
+  },
+  {
+    "target": "windows-x86-64",
+    "test": "commandConsoleCompletionAndExecution",
+    "returncode": 0,
+    "revision": "05bfe1ad21c78c879d276c19955b477838808ad9"
+  },
+  {
+    "target": "windows-x86-64",
+    "test": "commandConsoleQuoting",
+    "returncode": 0,
+    "revision": "05bfe1ad21c78c879d276c19955b477838808ad9"
+  },
+  {
+    "target": "windows-x86-64",
+    "test": "commandConsoleCancellationStopsDescendants",
+    "returncode": 0,
+    "revision": "05bfe1ad21c78c879d276c19955b477838808ad9"
+  },
+  {
+    "target": "windows-x86-64",
+    "test": "commandConsoleMenuAndCatalogueContext",
+    "returncode": 0,
+    "revision": "05bfe1ad21c78c879d276c19955b477838808ad9"
+  },
+  {
+    "target": "windows-x86-64",
+    "test": "commandConsoleInputMethodDoesNotExecute",
+    "returncode": 0,
+    "revision": "05bfe1ad21c78c879d276c19955b477838808ad9"
+  },
+  {
+    "target": "windows-x86-64",
+    "test": "directMenuAccessAndTextEntry",
+    "returncode": 0,
+    "revision": "05bfe1ad21c78c879d276c19955b477838808ad9"
+  },
+  {
+    "target": "windows-x86-64",
+    "test": "command_console_check",
+    "returncode": 0,
+    "revision": "05bfe1ad21c78c879d276c19955b477838808ad9"
+  }
+]
