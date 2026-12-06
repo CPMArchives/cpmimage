@@ -348,7 +348,9 @@ User-confirmed December 6 (rename “Properties…” to “Attributes…” in 
 
 #### Zoom keyboard shortcuts
 
-- [ ] Provide keyboard shortcuts wherever zoom controls exist, including file/WordStar previews, allocation maps, physical track maps and sector-byte panes. User proposal, December 6: **Cmd+ / Cmd− / Cmd=**, with **Ctrl** equivalents on Windows/Linux, for Zoom in / Zoom out / Fit or Reset as appropriate to the view. Confirm the exact bindings during implementation, accounting for `+` usually sharing the `=` key and for international layouts. Scope commands to the focused view/pane so upper-map and lower-byte zoom remain independent; expose shortcuts in visible controls/tooltips and Help, retain text-entry behavior, and test limits, Fit/Reset and focus routing. Assigned to v2.5 by the user on December 6, after the v2.4.1 release.
+- [ ] Provide keyboard shortcuts wherever zoom controls exist, including file/WordStar previews, allocation maps, physical track maps and sector-byte panes. User proposal, December 6: **Cmd+ / Cmd− / Cmd0**, with **Ctrl** equivalents on Windows/Linux, for Zoom in / Zoom out / Fit or Reset as appropriate to the view. Confirm the exact bindings during implementation, accounting for `+` usually sharing the `=` key and for international layouts. Scope commands to the focused view/pane so upper-map and lower-byte zoom remain independent; expose shortcuts in visible controls/tooltips and Help, retain text-entry behavior, and test limits, Fit/Reset and focus routing. Assigned to v2.5 by the user on December 6, after the v2.4.1 release.
+
+**Zoom implementation:** Bindings now cover file text/hex and WordStar page previews, allocation maps, physical track maps, sector bytes and the command console. Cmd=/Ctrl= also zooms in; 0 restores 100% or Fit. Focus routes physical inspector commands to the corresponding pane. Native macOS checks pass for focus routing, unchanged ordinary text entry, zoom limits, reset/fit, physical inspector independence and WordStar page/text switching. Windows/Linux release qualification remains pending.
 
 #### Live directory preview and format interpretation
 

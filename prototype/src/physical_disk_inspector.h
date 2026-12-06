@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "zoom_shortcuts.h"
 #pragma once
 #include <QDialog>
 #include <QCheckBox>
@@ -356,6 +357,7 @@ public:
             connect(zoomOut,&QPushButton::clicked,bytes,[bytes]{bytes->zoomBy(1.0/1.2);});
             connect(zoomFit,&QPushButton::clicked,bytes,[bytes]{bytes->resetZoom();});
             connect(zoomIn,&QPushButton::clicked,bytes,[bytes]{bytes->zoomBy(1.2);});
+            auto *zoomKeys=new ZoomShortcuts(dialog);zoomKeys->add(canvas,mapOut,mapFit,mapIn);zoomKeys->add(bytes,zoomOut,zoomFit,zoomIn);
             layout->addLayout(byteControls);layout->addWidget(bytes,2);layout->addWidget(evidenceToggle);layout->addWidget(evidence);
             if(!embedded){sectors->hide();connect(evidenceToggle,&QCheckBox::toggled,sectors,&QWidget::setVisible);}
             auto loadTrack = [request, dialog, tracks, blockSectors, focus, trackPicker, trackStatus, sectors, embedded, map, bytes,bytesStatus,evidence](int index) {

@@ -23,6 +23,7 @@
 #include <QPushButton>
 #include <QScrollBar>
 #include <QSettings>
+#include <QShortcut>
 #include <QSignalBlocker>
 #include <QSplitter>
 #include <QTextCursor>
@@ -43,21 +44,28 @@ public:
         setWrapping(enabled);
         setResizeMode(QListView::Adjust);
         setMovement(QListView::Static);
+        setSpacing(0);
         setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
         setVerticalScrollBarPolicy(enabled?Qt::ScrollBarAlwaysOn:Qt::ScrollBarAsNeeded);
         updateGrid();
+        QTimer::singleShot(0,this,[this]{updateGrid();});
     }
 protected:
     void resizeEvent(QResizeEvent *event) override {
         QListWidget::resizeEvent(event);updateGrid();
+        QTimer::singleShot(0,this,[this]{updateGrid();});
     }
 private:
     void updateGrid() {
         if(!commandGrid){setGridSize(QSize());return;}
-        const int cellMinimum=qMax(130,fontMetrics().horizontalAdvance("cpmchattr")+24);
-        const int width=qMax(1,viewport()->width());
-        const int columns=qBound(1,width/cellMinimum,3);
-        setGridSize(QSize(qMax(1,width/columns),fontMetrics().height()+10));
+        int cellMinimum=100;
+        for(int row=0;row<count();++row)cellMinimum=qMax(cellMinimum,fontMetrics().horizontalAdvance(item(row)->text())+24);
+        const int width=qMax(1,viewport()->width()-24);
+        const int rowHeight=fontMetrics().height()+10;
+        const int visibleRows=qMax(1,(viewport()->height()-1)/rowHeight);
+        const int neededColumns=qMax(1,(count()+visibleRows-1)/visibleRows);
+        const int columns=qMin(qMax(1,width/cellMinimum),neededColumns);
+        setGridSize(QSize(qMax(1,width/columns),rowHeight));
     }
     bool commandGrid=false;
 };
@@ -105,6 +113,23 @@ CommandConsole::CommandConsole(RuntimePaths paths,Context context,std::function<
     auto *upper=new QWidget;auto *upperLayout=new QVBoxLayout(upper);upperLayout->setContentsMargins(0,0,0,0);upperLayout->addWidget(transcript,1);
     auto *prompt=new QHBoxLayout;promptLabel=new QLabel(">");line=new ConsoleLine;line->setObjectName("consoleInput");line->setFont(transcript->font());line->setAccessibleName("Command line");line->setPlaceholderText("Type a command; ↑/↓ selects, → accepts, Enter runs");prompt->addWidget(promptLabel);prompt->addWidget(line,1);upperLayout->addLayout(prompt);vertical->addWidget(upper);
     auto *lower=new QSplitter(Qt::Horizontal);suggestions=new ConsoleSuggestions;suggestions->setObjectName("consoleSuggestions");suggestions->setAccessibleName("Filtered command and argument suggestions");help=new QPlainTextEdit;help->setObjectName("consoleHelp");help->setReadOnly(true);help->setAccessibleName("Context-sensitive command help");lower->addWidget(suggestions);lower->addWidget(help);lower->setSizes({460,400});vertical->addWidget(lower);vertical->setSizes({430,230});layout->addWidget(vertical,1);
+    auto *zoomRow=new QHBoxLayout;zoomRow->addStretch();
+    auto *zoomOut=new QPushButton("−");auto *zoomReset=new QPushButton("100%");auto *zoomIn=new QPushButton("+");
+    zoomOut->setObjectName("consoleZoomOut");zoomReset->setObjectName("consoleZoomReset");zoomIn->setObjectName("consoleZoomIn");
+    zoomOut->setAccessibleName("Zoom out console text");zoomReset->setAccessibleName("Reset console zoom to 100%");zoomIn->setAccessibleName("Zoom in console text");
+    for(auto *button:{zoomOut,zoomReset,zoomIn}){button->setAutoDefault(false);button->setMaximumWidth(70);zoomRow->addWidget(button);}layout->addLayout(zoomRow);
+    const QList<QWidget *> zoomWidgets{transcript,line,suggestions,help};QList<QFont> zoomFonts;for(auto *widget:zoomWidgets)zoomFonts.append(widget->font());
+    setProperty("consoleZoomPercent",100);
+    const auto setZoom=[this,zoomWidgets,zoomFonts,zoomOut,zoomReset,zoomIn](int percent){
+        percent=qBound(50,percent,250);setProperty("consoleZoomPercent",percent);
+        for(int i=0;i<zoomWidgets.size();++i){auto font=zoomFonts[i];font.setPointSizeF(zoomFonts[i].pointSizeF()*percent/100.0);zoomWidgets[i]->setFont(font);}
+        zoomReset->setText(QString::number(percent)+"%");zoomOut->setEnabled(percent>50);zoomIn->setEnabled(percent<250);refresh();
+    };
+    connect(zoomOut,&QPushButton::clicked,this,[this,setZoom]{setZoom(property("consoleZoomPercent").toInt()-25);});
+    connect(zoomIn,&QPushButton::clicked,this,[this,setZoom]{setZoom(property("consoleZoomPercent").toInt()+25);});
+    connect(zoomReset,&QPushButton::clicked,this,[setZoom]{setZoom(100);});
+    const auto zoomShortcut=[this](const QKeySequence &key,QPushButton *button){auto *shortcut=new QShortcut(key,this);connect(shortcut,&QShortcut::activated,button,&QPushButton::click);};
+    zoomShortcut(QKeySequence("Ctrl+-"),zoomOut);zoomShortcut(QKeySequence("Ctrl++"),zoomIn);zoomShortcut(QKeySequence("Ctrl+="),zoomIn);zoomShortcut(QKeySequence("Ctrl+0"),zoomReset);
     helpSearch=new QLineEdit;helpSearch->setObjectName("consoleHelpSearch");helpSearch->setPlaceholderText("Filter suggestions and help…");helpSearch->setClearButtonEnabled(true);helpSearch->setAccessibleName("Search console help");layout->addWidget(helpSearch);connect(helpSearch,&QLineEdit::textChanged,this,[this]{refresh();});
     state=new QLabel("Ready");state->setObjectName("consoleState");state->setWordWrap(true);layout->addWidget(state);
     auto *buttons=new QHBoxLayout;auto *copy=new QPushButton("Copy transcript");copy->setObjectName("consoleCopy");copy->setToolTip("Copy all retained commands and output. Select text in the transcript to copy a passage.");

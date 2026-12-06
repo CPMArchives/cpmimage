@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "zoom_shortcuts.h"
 #include "wordstar_pages.h"
 #include "wordstar_preview.h"
 #include <QApplication>
@@ -129,6 +130,7 @@ static QWidget *renderWordStarPages(const QByteArray &bytes, QWidget *parent, co
             const auto margins=stack->contentsMargins();paper->setMinimumWidth(widest+margins.left()+margins.right());
         };
         QObject::connect(minus,&QPushButton::clicked,dialog,[=]{zoom(dialog->property("zoomPercent").toInt()-25);});QObject::connect(plus,&QPushButton::clicked,dialog,[=]{zoom(dialog->property("zoomPercent").toInt()+25);});QObject::connect(reset,&QPushButton::clicked,dialog,[=]{zoom(100);});zoom(100);
+        auto *pageZoomKeys=new ZoomShortcuts(dialog->window(),dialog);pageZoomKeys->add(area,minus,reset,plus);
         QObject::connect(dialog,&QObject::destroyed,[scratch]{});dialog->setProperty("renderReady",true);parent->setProperty("pageGeometry",manifest["page_geometry_twips"].toArray().toVariantList());parent->setProperty("renderReady",true);
     });
     // The helper writes all images under pages/; only a bounded manifest is read.
