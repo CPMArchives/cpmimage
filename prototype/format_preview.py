@@ -82,7 +82,7 @@ def recorded_geometry(data, container, directory, native):
 def compatibility(size, container, geometry, recorded=None):
     """Exclude only established contradictions; RAW does not establish side count."""
     if container != 'raw' and recorded and not geometry.get('boot_geometry'):
-        required=geometry['sector_size']*geometry['tracks']*geometry['sectors_per_track']
+        required=geometry.get('offset',0)+geometry['sector_size']*geometry['tracks']*geometry['sectors_per_track']
         observed=recorded.get('recorded_bytes',0)
         description=f"Container records {len(recorded['heads'])} physical side(s) and {recorded['tracks']} tracks. "
         if required<observed:

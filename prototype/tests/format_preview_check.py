@@ -59,6 +59,11 @@ class FormatPreviewCheck(unittest.TestCase):
         self.assertEqual(evidence['heads'],[0,1]);self.assertEqual(evidence['recorded_bytes'],256)
         geometry=dict(sector_size=128,tracks=1,sectors_per_track=1,offset=0)
         self.assertFalse(compatibility(len(data),'imd',geometry,evidence)['plausible'])
+        geometry['offset']=128
+        self.assertTrue(compatibility(len(data),'imd',geometry,evidence)['plausible'])
+        geometry['offset']=127
+        self.assertFalse(compatibility(len(data),'imd',geometry,evidence)['plausible'])
+        geometry['offset']=0
         geometry['tracks']=2
         self.assertTrue(compatibility(len(data),'imd',geometry,evidence)['plausible'])
         # RAW length never establishes a physical head count.

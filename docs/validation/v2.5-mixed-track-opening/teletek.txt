@@ -1,0 +1,6 @@
+test_both_captures_match_independent_full_file_extraction (teletek_check.TeletekCheck.test_both_captures_match_independent_full_file_extraction) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 26.952s
+
+OK

@@ -90,6 +90,36 @@ class MixedBootCheck(unittest.TestCase):
     setUp=catalogue_check.CatalogueCheck.setUp
     tearDown=catalogue_check.CatalogueCheck.tearDown
     request=catalogue_check.CatalogueCheck.request
+    def test_explicit_prefix_keeps_reserved_logical_tracks_in_td0_and_imd(self):
+        import struct
+        from teledisk_check import td0_crc
+        original=self.image.read_bytes()
+        normal=self.request('open',image=str(self.image),format='ibm-3740',container='raw');self.assertTrue(normal['ok'],normal)
+        expected={}
+        for index,entry in enumerate(normal['result']['entries']):
+            path=self.directory/f'original-{index}.bin';reply=self.request('export',session=normal['result']['session'],name=entry['name'],destination=str(path));self.assertTrue(reply['ok'],reply);expected[entry['name']]=path.read_bytes()
+        for prefix_sizes,boot in (((256,),1),((512,256),2)):
+            removed=(2-boot)*3328;body=original[removed:];tracks=len(body)//3328
+            prefix=sum(4*size for size in prefix_sizes)
+            text=catalogue_check.CUSTOM.replace('custom-3740','prefix-reserved').replace('tracks 77',f'tracks {tracks}').replace('bootsec 52',f'bootsec {boot*26}').replace('end',f' offset {prefix}\nend')
+            definitions=self.directory/'prefix.diskdefs';definitions.write_text(text);self.assertTrue(self.request('catalogue',path=str(definitions))['ok'])
+            header=b'TD'+bytes((0,0,21,0,1,0,0,1));td=bytearray(header+struct.pack('<H',td0_crc(header)));imd=bytearray(b'IMD generic prefix plus logical reserved tracks\x1a');payloads=[]
+            physical=[(size,[bytes([65+i])*size for _ in range(4)]) for i,size in enumerate(prefix_sizes)]
+            physical += [(128,[body[t*3328+s*128:t*3328+(s+1)*128] for s in range(26)]) for t in range(tracks)]
+            for cylinder,(size,rows) in enumerate(physical):
+                code=(size//128).bit_length()-1;ids=list(range(1,len(rows)+1));th=bytes((len(rows),cylinder,0));td+=th+bytes((td0_crc(th)&255,));imd+=bytes((3,cylinder,0,len(rows),code))+bytes(ids)
+                for sid,payload in zip(ids,rows):td+=bytes((cylinder,0,sid,code,0,td0_crc(payload)&255))+struct.pack('<H',len(payload)+1)+b'\0'+payload;imd+=b'\1'+payload;payloads.append(payload)
+            td+=b'\xff'
+            for extension,data in (('td0',bytes(td)),('imd',bytes(imd))):
+                with self.subTest(prefix_sizes=prefix_sizes,boot=boot,container=extension):
+                    source=self.directory/f'prefix-{boot}.{extension}';source.write_bytes(data)
+                    reply=self.request('open',image=str(source),format='prefix-reserved',container=extension);self.assertTrue(reply['ok'],reply)
+                    opened=reply['result'];self.assertEqual(opened['read_only_view']['prefix_bytes'],prefix);self.assertEqual(opened['geometry']['boot_sectors'],boot*26);self.assertEqual(opened['geometry']['offset'],prefix)
+                    for index,entry in enumerate(opened['entries']):
+                        target=self.directory/f'{extension}-{boot}-{index}.bin';out=self.request('export',session=opened['session'],name=entry['name'],destination=str(target));self.assertTrue(out['ok'],out);self.assertEqual(target.read_bytes(),expected[entry['name']])
+                    self.assertEqual(source.read_bytes(),data)
+        self.assertEqual(self.image.read_bytes(),original)
+
     def test_qualified_mixed_boot_preserves_all_payload_bytes_and_files(self):
         original=self.image.read_bytes();data=capture(original);source=self.directory/'mixed-boot.IMD';source.write_bytes(data)
         known=dict(sector_size=128,tracks=77,sectors_per_track=26,block_size=1024,directory_entries=64,boot_sectors=52,skew=6)

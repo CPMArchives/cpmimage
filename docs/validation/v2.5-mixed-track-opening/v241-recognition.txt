@@ -1,0 +1,3 @@
+False 34.830040165999996 None []
+catalogue True 181
+True 34.42106449999999 None []

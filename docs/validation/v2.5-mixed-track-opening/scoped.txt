@@ -1,0 +1,12 @@
+test_distinct_recorded_head_labels_are_read_only_and_preserved (scoped_view_check.ScopedViewCheck.test_distinct_recorded_head_labels_are_read_only_and_preserved) ... ok
+test_empty_tail_tracks_are_read_only_and_internal_gaps_stay_inspection (scoped_view_check.ScopedViewCheck.test_empty_tail_tracks_are_read_only_and_internal_gaps_stay_inspection) ... ok
+test_explicit_recorded_prefix_offset_preserves_payload_and_rejects_gaps (scoped_view_check.ScopedViewCheck.test_explicit_recorded_prefix_offset_preserves_payload_and_rejects_gaps) ... ok
+test_head_zero_id_convention_is_read_only_and_keeps_original_addresses (scoped_view_check.ScopedViewCheck.test_head_zero_id_convention_is_read_only_and_keeps_original_addresses) ... ok
+test_large_excluded_capture_is_not_promoted_to_a_format_match (scoped_view_check.ScopedViewCheck.test_large_excluded_capture_is_not_promoted_to_a_format_match) ... ok
+test_mixed_prefix_and_extra_capture_allow_verified_read_only_files (scoped_view_check.ScopedViewCheck.test_mixed_prefix_and_extra_capture_allow_verified_read_only_files) ... ok
+test_unknown_raw_boundaries_are_labelled_hypotheses_not_physical_tracks (scoped_view_check.ScopedViewCheck.test_unknown_raw_boundaries_are_labelled_hypotheses_not_physical_tracks) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 16.039s
+
+OK

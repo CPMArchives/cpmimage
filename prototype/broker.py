@@ -468,9 +468,12 @@ def main():
                         or (destination.exists() and identity(destination.stat()) == session['archive_identity'])):
             raise backend.Failure('invalid_destination', 'Choose a destination separate from the original source image.')
 
+    teledisk_inventory_cache={}
     def teledisk_inventory(data, directory):
         if data[:2] not in (b'TD', b'td'):
             raise backend.Failure('teledisk', 'The file has no TeleDisk signature.')
+        key=hashlib.sha256(data).digest()
+        if key in teledisk_inventory_cache:return teledisk_inventory_cache[key]
         archive = directory / 'source.td0'
         records = directory / 'td0-records'
         archive.write_bytes(data)
@@ -487,6 +490,7 @@ def main():
                 if len(payload) != size or not size or sector in track:
                     raise backend.Failure('teledisk', 'Invalid or duplicate TeleDisk sector.')
                 track[sector] = payload
+        teledisk_inventory_cache.clear();teledisk_inventory_cache[key]=inventory
         return inventory
 
     def teledisk_raw(source, inventory, geometry, raw, *, verified_order=None, interpretation=None, mapping_details=None):

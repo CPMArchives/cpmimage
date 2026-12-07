@@ -1,0 +1,2 @@
+catalogue True 181
+True 0.35491949999999994 physical_mapping []

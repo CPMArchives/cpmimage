@@ -1,0 +1,3 @@
+False 5.818347458000001 None ['teletek-systemaster']
+catalogue True 181
+True 4.650563542 None ['teletek-systemaster']

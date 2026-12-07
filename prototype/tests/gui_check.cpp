@@ -1218,6 +1218,27 @@ private slots:
         input.seek(0); QCOMPARE(input.readAll(),before);
     }
 
+    void externalMixedTrackRecognizedChoiceOpens() {
+        const auto path=qEnvironmentVariable("CPMWB_TELETEK_IMAGE");
+        if(path.isEmpty()) QSKIP("External historical capture not configured");
+        QTemporaryDir temp;
+        Window window(qEnvironmentVariable("CPMIMAGE_ROOT"),qEnvironmentVariable("CPMIMAGE_PYTHON","python3"),
+                      qEnvironmentVariable("CPMIMAGE_HELPER"),30000,2000,{},temp.filePath("settings.ini"),temp.filePath("definitions"));
+        QTimer pickerGuard;pickerGuard.setInterval(20);
+        connect(&pickerGuard,&QTimer::timeout,&window,[&]{
+            auto *picker=window.findChild<QDialog *>("formatPicker");if(!picker)return;
+            auto *list=picker->findChild<QListWidget *>("formatPickerList");
+            auto *buttons=picker->findChild<QDialogButtonBox *>();
+            if(!list || !list->currentItem() || !buttons || !buttons->button(QDialogButtonBox::Open)->isEnabled())return;
+            QCOMPARE(list->currentItem()->data(Qt::UserRole).toJsonObject()["id"].toString(),QString("teletek-systemaster"));
+            pickerGuard.stop();picker->accept();
+        });
+        pickerGuard.start();window.show();window.inspectImage(path,{},"td0");
+        auto *files=window.findChild<QTableWidget *>("fileList");QVERIFY(files);
+        QTRY_COMPARE_WITH_TIMEOUT(files->rowCount(),36,30000);
+        QVERIFY(!window.findChild<QDialog *>("formatPicker"));
+    }
+
     void mixedImageDiskInspectionPreservesRecordedGeometry() {
         QTemporaryDir temp;
         QByteArray data("IMD 1.18: Synthetic mixed geometry\r\n\x1a");
@@ -1525,6 +1546,14 @@ private slots:
             QCryptographicHash::hash(bytes, QCryptographicHash::Sha256).toHex())));
         QCOMPARE(track->count(), 40);
         QTRY_COMPARE(sectors->rowCount(), 10);
+        auto *evidenceToggle=dialog->findChild<QCheckBox *>("physicalDiskEvidenceToggle");
+        auto *evidence=dialog->findChild<QPlainTextEdit *>("physicalDiskEvidence");
+        QVERIFY(evidenceToggle && evidence);
+        QVERIFY(sectors->isVisible());QVERIFY(!evidence->isVisible());
+        evidenceToggle->setChecked(true);
+        QVERIFY(!sectors->isVisible());QVERIFY(evidence->isVisible());
+        evidenceToggle->setChecked(false);
+        QVERIFY(sectors->isVisible());QVERIFY(!evidence->isVisible());
         QCOMPARE(sectors->editTriggers(), QAbstractItemView::NoEditTriggers);
         QCOMPARE(sectors->horizontalHeaderItem(0)->text(), QString("Descriptor order"));
         QCOMPARE(sectors->item(0, 1)->text(), QString("1"));

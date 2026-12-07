@@ -1571,7 +1571,7 @@ void Window::chooseFormat(const QJsonObject &inspection, bool switching) {
     auto favorites = settings->value(favoritesKey).toStringList();
     auto populate = [&] {
         const auto selected = list->currentItem() ? list->currentItem()->data(Qt::UserRole).toJsonObject()["id"].toString()
-                                                  : (switching ? format : QString());
+                                                  : (switching ? format : candidates.isEmpty() ? QString() : candidates.first().toObject()["id"].toString());
         list->clear();
         const int mode = group->currentIndex();
         const auto rows = mode == proposalsGroup ? proposals : previewing ? previewRows : mode == 0 ? candidates : catalogueRows;
@@ -3517,6 +3517,7 @@ void Window::showTeleDiskInspection(const QJsonObject &inspection, const QString
 void Window::retainPhysicalImage() {
     image=physicalPath;container=physicalContainer;format.clear();snapshotHash=physicalHash;
     source->setText(QFileInfo(image).fileName()+" · physical inspection only");source->setToolTip(image);
+    setWindowTitle(workbenchWindowTitle()+" — "+QFileInfo(image).fileName()+" (physical inspection)");
     formats->setText("Interpret using…");setProperty("physicalInspectionOnly",true);setProperty("imagePath",image);
     status->setText("No filesystem interpretation selected. Original bytes are available in Physical Disk Inspector; choose Interpret using… to try a definition.");
     setBusy(false);emit imageOpened(image);

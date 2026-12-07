@@ -55,11 +55,11 @@ class TeletekCheck(unittest.TestCase):
                 payload=export_mixed_boot_view(decode_imd(capture),0,geo)
                 self.assertEqual(payload,raw.read_bytes())
                 oracle=self.directory/(stem+'-padded.raw');oracle.write_bytes(bytes(3328)+payload)
-                definitions=self.directory/'oracle-diskdefs';definitions.write_text(ORIGINAL)
+                definitions=self.directory/'diskdefs';definitions.write_text(ORIGINAL)
                 env=dict(os.environ,CPMTOOLS_DISKDEFS=str(definitions))
-                listing=subprocess.run([os.environ['CPMWB_CPMLS'],'-f','tel1-original',str(oracle)],env=env,check=True,capture_output=True,text=True).stdout
+                listing=subprocess.run([os.environ['CPMWB_CPMLS'],'-f','tel1-original',str(oracle)],env=env,cwd=self.directory,check=True,capture_output=True,text=True).stdout
                 names=[line.strip().upper() for line in listing.splitlines() if line.strip() and not line.endswith(':')]
-                inspected=self.result('inspect',image=str(imd))
+                inspected=self.result('inspect',image=str(imd),inspection_only=True)
                 token=inspected['imd_inspection']['token']
                 found=self.result('imd_detect_filesystems',inspection=token)
                 self.assertIn('teletek-systemaster',[row['format'] for row in found['filesystems']])
@@ -72,10 +72,17 @@ class TeletekCheck(unittest.TestCase):
                 for index,entry in enumerate(opened['entries']):
                     out=self.directory/f'wb-{stem}-{index}.bin';ref=self.directory/f'cli-{stem}-{index}.bin'
                     self.result('export',session=opened['session'],name=entry['name'],destination=str(out))
-                    subprocess.run([os.environ['CPMWB_CPMCP'],'-f','tel1-original',str(oracle),f"{int(entry['name'][:2])}:{entry['name'][2:]}",str(ref)],env=env,check=True,capture_output=True)
+                    subprocess.run([os.environ['CPMWB_CPMCP'],'-f','tel1-original',str(oracle),f"{int(entry['name'][:2])}:{entry['name'][2:]}",str(ref)],env=env,cwd=self.directory,check=True,capture_output=True)
                     self.assertEqual(out.read_bytes(),ref.read_bytes(),entry['name'])
                     files.append(dict(name=entry['name'],bytes=out.stat().st_size,sha256=hashlib.sha256(out.read_bytes()).hexdigest()))
                 self.assertEqual(len(files),36)
+                direct=self.result('open',image=str(td0),format='teletek-systemaster',container='td0')
+                self.assertEqual(sorted(e['name'] for e in direct['entries']),sorted(e['name'] for e in opened['entries']))
+                self.assertEqual(direct['geometry']['boot_sectors'],26)
+                for index,entry in enumerate(direct['entries']):
+                    out=self.directory/f'direct-{stem}-{index}.bin'
+                    self.result('export',session=direct['session'],name=entry['name'],destination=str(out))
+                    self.assertEqual(hashlib.sha256(out.read_bytes()).hexdigest(),next(f['sha256'] for f in files if f['name']==entry['name']))
                 self.assertEqual(td0.read_bytes(),original)
                 self.assertEqual(imd.read_bytes(),capture)
                 records.append(dict(source=stem,source_sha256=expected,imd_sha256=hashlib.sha256(capture).hexdigest(),view_sha256=hashlib.sha256(payload).hexdigest(),files=files))
