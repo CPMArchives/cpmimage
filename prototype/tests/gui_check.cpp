@@ -400,7 +400,7 @@ private slots:
         Workspace workspace({qEnvironmentVariable("CPMIMAGE_ROOT"),qEnvironmentVariable("CPMIMAGE_PYTHON","python3"),qEnvironmentVariable("CPMIMAGE_HELPER"),{}},temp.filePath("settings.ini"));
         workspace.menuBar()->setNativeMenuBar(false);workspace.addSession();workspace.show();workspace.activateWindow();
         QTRY_VERIFY(workspace.isActiveWindow());
-        const QMap<QString,QString> expected{{"File","ONRPFSCADXILUET"},{"Edit","CXVRIEDUASM"},{"View","VOBUTWMF"},{"Workbench","DPFCKIO"},{"Settings","FKSHOM"},{"Help","AHOL"}};
+        const QMap<QString,QString> expected{{"File","ONRPFSCADXILUET"},{"Edit","CXVRIEDUASM"},{"View","VOBUTWMF"},{"Workbench","DPFCKIOM"},{"Settings","FKSHOM"},{"Help","AHOL"}};
         QMenu *view=nullptr;
         for(auto *item:workspace.menuBar()->actions())if(auto *menu=item->menu()) {
             QString actual;QSet<QString> used;
