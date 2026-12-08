@@ -1,0 +1,129 @@
+-- Configuring done (0.1s)
+-- Generating done (0.0s)
+-- Build files have been written to: /var/tmp/cpmwb-v241-qualification/build-arm64
+[  0%] Built target cpmimage-review_autogen_timestamp_deps
+[  6%] Automatic MOC for target cpmimage-review
+[  6%] Built target cpmimage-review_autogen
+[ 12%] Automatic RCC for resources/icons.qrc
+[ 25%] Building CXX object CMakeFiles/cpmimage-review.dir/src/window.cpp.o
+[ 25%] Building CXX object CMakeFiles/cpmimage-review.dir/src/main.cpp.o
+[ 31%] Building CXX object CMakeFiles/cpmimage-review.dir/cpmimage-review_autogen/3YJK5W5UP7/qrc_icons.cpp.o
+/var/tmp/cpmwb-v241-qualification/source/prototype/src/window.cpp: In constructor ‘Window::Window(QString, QString, QString, int, int, QString, QString, QString)’:
+/var/tmp/cpmwb-v241-qualification/source/prototype/src/window.cpp:275:34: warning: ‘void QGuiApplication::paletteChanged(const QPalette&)’ is deprecated: Handle QEvent::ApplicationPaletteChange instead [-Wdeprecated-declarations]
+  275 |     connect(qApp, &QApplication::paletteChanged, toolbarWidget, updateToolbarIcons, Qt::QueuedConnection);
+      |                                  ^~~~~~~~~~~~~~
+In file included from /home/nathanael/cpmimage-review/cpmimage-feasibility/packaging/qt-linux/install/include/QtWidgets/qapplication.h:14,
+                 from /home/nathanael/cpmimage-review/cpmimage-feasibility/packaging/qt-linux/install/include/QtWidgets/QApplication:1,
+                 from /var/tmp/cpmwb-v241-qualification/source/prototype/src/zoom_shortcuts.h:3,
+                 from /var/tmp/cpmwb-v241-qualification/source/prototype/src/window.cpp:1:
+/home/nathanael/cpmimage-review/cpmimage-feasibility/packaging/qt-linux/install/include/QtGui/qguiapplication.h:162:89: note: declared here
+  162 |     QT_DEPRECATED_VERSION_X_6_0("Handle QEvent::ApplicationPaletteChange instead") void paletteChanged(const QPalette &pal);
+      |                                                                                         ^~~~~~~~~~~~~~
+[ 37%] Linking CXX executable cpmimage-review
+[100%] Built target cpmimage-review
+[  0%] Built target gui-check_autogen_timestamp_deps
+[  6%] Automatic MOC for target gui-check
+[  6%] Built target gui-check_autogen
+[ 12%] Automatic RCC for resources/icons.qrc
+[ 18%] Building CXX object CMakeFiles/gui-check.dir/src/window.cpp.o
+[ 25%] Building CXX object CMakeFiles/gui-check.dir/tests/gui_check.cpp.o
+[ 31%] Building CXX object CMakeFiles/gui-check.dir/gui-check_autogen/3YJK5W5UP7/qrc_icons.cpp.o
+/var/tmp/cpmwb-v241-qualification/source/prototype/src/window.cpp: In constructor ‘Window::Window(QString, QString, QString, int, int, QString, QString, QString)’:
+/var/tmp/cpmwb-v241-qualification/source/prototype/src/window.cpp:275:34: warning: ‘void QGuiApplication::paletteChanged(const QPalette&)’ is deprecated: Handle QEvent::ApplicationPaletteChange instead [-Wdeprecated-declarations]
+  275 |     connect(qApp, &QApplication::paletteChanged, toolbarWidget, updateToolbarIcons, Qt::QueuedConnection);
+      |                                  ^~~~~~~~~~~~~~
+In file included from /home/nathanael/cpmimage-review/cpmimage-feasibility/packaging/qt-linux/install/include/QtWidgets/qapplication.h:14,
+                 from /home/nathanael/cpmimage-review/cpmimage-feasibility/packaging/qt-linux/install/include/QtWidgets/QApplication:1,
+                 from /var/tmp/cpmwb-v241-qualification/source/prototype/src/zoom_shortcuts.h:3,
+                 from /var/tmp/cpmwb-v241-qualification/source/prototype/src/window.cpp:1:
+/home/nathanael/cpmimage-review/cpmimage-feasibility/packaging/qt-linux/install/include/QtGui/qguiapplication.h:162:89: note: declared here
+  162 |     QT_DEPRECATED_VERSION_X_6_0("Handle QEvent::ApplicationPaletteChange instead") void paletteChanged(const QPalette &pal);
+      |                                                                                         ^~~~~~~~~~~~~~
+/var/tmp/cpmwb-v241-qualification/source/prototype/tests/gui_check.cpp: In member function ‘void GuiCheck::workspaceFileDropTargetsTabForImport()’:
+/var/tmp/cpmwb-v241-qualification/source/prototype/tests/gui_check.cpp:1056:91: warning: ‘QDragEnterEvent::QDragEnterEvent(const QPoint&, Qt::DropActions, const QMimeData*, Qt::MouseButtons, Qt::KeyboardModifiers)’ is deprecated: Use the constructor taking QPointF [-Wdeprecated-declarations]
+ 1056 |         QDragEnterEvent enter(point, Qt::CopyAction, &mime, Qt::LeftButton, Qt::NoModifier);
+      |                                                                                           ^
+In file included from /home/nathanael/cpmimage-review/cpmimage-feasibility/packaging/qt-linux/install/include/QtGui/QKeyEvent:1,
+                 from /var/tmp/cpmwb-v241-qualification/source/prototype/src/menu_access.h:5,
+                 from /var/tmp/cpmwb-v241-qualification/source/prototype/src/workspace.h:4,
+                 from /var/tmp/cpmwb-v241-qualification/source/prototype/tests/gui_check.cpp:2:
+/home/nathanael/cpmimage-review/cpmimage-feasibility/packaging/qt-linux/install/include/QtGui/qevent.h:785:5: note: declared here
+  785 |     QDragEnterEvent(const QPoint &pos, Qt::DropActions actions, const QMimeData *data,
+      |     ^~~~~~~~~~~~~~~
+/var/tmp/cpmwb-v241-qualification/source/prototype/tests/gui_check.cpp: In member function ‘void GuiCheck::externalDiskImageDropsOpenInsteadOfImporting()’:
+/var/tmp/cpmwb-v241-qualification/source/prototype/tests/gui_check.cpp:1085:101: warning: ‘QDragEnterEvent::QDragEnterEvent(const QPoint&, Qt::DropActions, const QMimeData*, Qt::MouseButtons, Qt::KeyboardModifiers)’ is deprecated: Use the constructor taking QPointF [-Wdeprecated-declarations]
+ 1085 |             QDragEnterEvent enter(QPoint(5,5), Qt::CopyAction, &mime, Qt::LeftButton, Qt::NoModifier);
+      |                                                                                                     ^
+/home/nathanael/cpmimage-review/cpmimage-feasibility/packaging/qt-linux/install/include/QtGui/qevent.h:785:5: note: declared here
+  785 |     QDragEnterEvent(const QPoint &pos, Qt::DropActions actions, const QMimeData *data,
+      |     ^~~~~~~~~~~~~~~
+/var/tmp/cpmwb-v241-qualification/source/prototype/tests/gui_check.cpp: In member function ‘void GuiCheck::filePopupReusesActionsAndSelectionRules()’:
+/var/tmp/cpmwb-v241-qualification/source/prototype/tests/gui_check.cpp:1382:84: warning: ‘QContextMenuEvent::QContextMenuEvent(Reason, const QPoint&)’ is deprecated: Use the other constructor [-Wdeprecated-declarations]
+ 1382 |         QContextMenuEvent keyboardContext(QContextMenuEvent::Keyboard,QPoint(-1,-1));
+      |                                                                                    ^
+/home/nathanael/cpmimage-review/cpmimage-feasibility/packaging/qt-linux/install/include/QtGui/qevent.h:607:5: note: declared here
+  607 |     QContextMenuEvent(Reason reason, const QPoint &pos);
+      |     ^~~~~~~~~~~~~~~~~
+/var/tmp/cpmwb-v241-qualification/source/prototype/tests/gui_check.cpp: In member function ‘void GuiCheck::tabReorderAndForeignDragAreSafe()’:
+/var/tmp/cpmwb-v241-qualification/source/prototype/tests/gui_check.cpp:2833:98: warning: ‘QDragEnterEvent::QDragEnterEvent(const QPoint&, Qt::DropActions, const QMimeData*, Qt::MouseButtons, Qt::KeyboardModifiers)’ is deprecated: Use the constructor taking QPointF [-Wdeprecated-declarations]
+ 2833 |         QDragEnterEvent enter(QPoint(5, 5), Qt::MoveAction, &fake, Qt::LeftButton, Qt::NoModifier);
+      |                                                                                                  ^
+/home/nathanael/cpmimage-review/cpmimage-feasibility/packaging/qt-linux/install/include/QtGui/qevent.h:785:5: note: declared here
+  785 |     QDragEnterEvent(const QPoint &pos, Qt::DropActions actions, const QMimeData *data,
+      |     ^~~~~~~~~~~~~~~
+[ 37%] Linking CXX executable gui-check
+[100%] Built target gui-check
+-- Configuring done (0.1s)
+-- Generating done (0.0s)
+-- Build files have been written to: /var/tmp/cpmwb-v241-qualification/build-x86-64
+[  0%] Built target cpmimage-review_autogen_timestamp_deps
+[  6%] Automatic MOC for target cpmimage-review
+[  6%] Built target cpmimage-review_autogen
+[ 12%] Automatic RCC for resources/icons.qrc
+[ 25%] Building CXX object CMakeFiles/cpmimage-review.dir/src/main.cpp.o
+[ 25%] Building CXX object CMakeFiles/cpmimage-review.dir/src/window.cpp.o
+[ 31%] Building CXX object CMakeFiles/cpmimage-review.dir/cpmimage-review_autogen/3YJK5W5UP7/qrc_icons.cpp.o
+/var/tmp/cpmwb-v241-qualification/source/prototype/src/window.cpp: In constructor ‘Window::Window(QString, QString, QString, int, int, QString, QString, QString)’:
+/var/tmp/cpmwb-v241-qualification/source/prototype/src/window.cpp:275:34: warning: ‘void QGuiApplication::paletteChanged(const QPalette&)’ is deprecated: Handle QEvent::ApplicationPaletteChange instead [-Wdeprecated-declarations]
+  275 |     connect(qApp, &QApplication::paletteChanged, toolbarWidget, updateToolbarIcons, Qt::QueuedConnection);
+      |                                  ^~~~~~~~~~~~~~
+In file included from /usr/include/x86_64-linux-gnu/qt6/QtWidgets/qapplication.h:13,
+                 from /usr/include/x86_64-linux-gnu/qt6/QtWidgets/QApplication:1,
+                 from /var/tmp/cpmwb-v241-qualification/source/prototype/src/zoom_shortcuts.h:3,
+                 from /var/tmp/cpmwb-v241-qualification/source/prototype/src/window.cpp:1:
+/usr/include/x86_64-linux-gnu/qt6/QtGui/qguiapplication.h:161:89: note: declared here
+  161 |     QT_DEPRECATED_VERSION_X_6_0("Handle QEvent::ApplicationPaletteChange instead") void paletteChanged(const QPalette &pal);
+      |                                                                                         ^~~~~~~~~~~~~~
+[ 37%] Linking CXX executable cpmimage-review
+[100%] Built target cpmimage-review
+[  0%] Built target gui-check_autogen_timestamp_deps
+[  6%] Automatic MOC for target gui-check
+[  6%] Built target gui-check_autogen
+[ 12%] Automatic RCC for resources/icons.qrc
+[ 18%] Building CXX object CMakeFiles/gui-check.dir/gui-check_autogen/3YJK5W5UP7/qrc_icons.cpp.o
+[ 25%] Building CXX object CMakeFiles/gui-check.dir/src/window.cpp.o
+[ 31%] Building CXX object CMakeFiles/gui-check.dir/tests/gui_check.cpp.o
+/var/tmp/cpmwb-v241-qualification/source/prototype/src/window.cpp: In constructor ‘Window::Window(QString, QString, QString, int, int, QString, QString, QString)’:
+/var/tmp/cpmwb-v241-qualification/source/prototype/src/window.cpp:275:34: warning: ‘void QGuiApplication::paletteChanged(const QPalette&)’ is deprecated: Handle QEvent::ApplicationPaletteChange instead [-Wdeprecated-declarations]
+  275 |     connect(qApp, &QApplication::paletteChanged, toolbarWidget, updateToolbarIcons, Qt::QueuedConnection);
+      |                                  ^~~~~~~~~~~~~~
+In file included from /usr/include/x86_64-linux-gnu/qt6/QtWidgets/qapplication.h:13,
+                 from /usr/include/x86_64-linux-gnu/qt6/QtWidgets/QApplication:1,
+                 from /var/tmp/cpmwb-v241-qualification/source/prototype/src/zoom_shortcuts.h:3,
+                 from /var/tmp/cpmwb-v241-qualification/source/prototype/src/window.cpp:1:
+/usr/include/x86_64-linux-gnu/qt6/QtGui/qguiapplication.h:161:89: note: declared here
+  161 |     QT_DEPRECATED_VERSION_X_6_0("Handle QEvent::ApplicationPaletteChange instead") void paletteChanged(const QPalette &pal);
+      |                                                                                         ^~~~~~~~~~~~~~
+/var/tmp/cpmwb-v241-qualification/source/prototype/tests/gui_check.cpp: In member function ‘void GuiCheck::filePopupReusesActionsAndSelectionRules()’:
+/var/tmp/cpmwb-v241-qualification/source/prototype/tests/gui_check.cpp:1382:84: warning: ‘QContextMenuEvent::QContextMenuEvent(Reason, const QPoint&)’ is deprecated: Use the other constructor [-Wdeprecated-declarations]
+ 1382 |         QContextMenuEvent keyboardContext(QContextMenuEvent::Keyboard,QPoint(-1,-1));
+      |                                                                                    ^
+In file included from /usr/include/x86_64-linux-gnu/qt6/QtGui/QKeyEvent:1,
+                 from /var/tmp/cpmwb-v241-qualification/source/prototype/src/menu_access.h:5,
+                 from /var/tmp/cpmwb-v241-qualification/source/prototype/src/workspace.h:4,
+                 from /var/tmp/cpmwb-v241-qualification/source/prototype/tests/gui_check.cpp:2:
+/usr/include/x86_64-linux-gnu/qt6/QtGui/qevent.h:604:5: note: declared here
+  604 |     QContextMenuEvent(Reason reason, const QPoint &pos);
+      |     ^~~~~~~~~~~~~~~~~
+[ 37%] Linking CXX executable gui-check
+[100%] Built target gui-check

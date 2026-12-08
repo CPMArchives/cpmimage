@@ -1,0 +1,15 @@
+********* Start testing of GuiCheck *********
+Config: Using QtTest library 6.12.0, Qt 6.12.0 (arm64-little_endian-lp64 shared (dynamic) release build; by GCC 14.2.0), debian 13
+PASS   : GuiCheck::initTestCase()
+QWARN  : GuiCheck::archiveViewer() Case insensitive sorting unsupported in the posix collation implementation
+QWARN  : GuiCheck::archiveViewer() Numeric mode unsupported in the posix collation implementation
+QWARN  : GuiCheck::archiveViewer() Case insensitive sorting unsupported in the posix collation implementation
+QWARN  : GuiCheck::archiveViewer() Numeric mode unsupported in the posix collation implementation
+QWARN  : GuiCheck::archiveViewer() Case insensitive sorting unsupported in the posix collation implementation
+QWARN  : GuiCheck::archiveViewer() Numeric mode unsupported in the posix collation implementation
+QWARN  : GuiCheck::archiveViewer() Case insensitive sorting unsupported in the posix collation implementation
+QWARN  : GuiCheck::archiveViewer() Numeric mode unsupported in the posix collation implementation
+PASS   : GuiCheck::archiveViewer()
+PASS   : GuiCheck::cleanupTestCase()
+Totals: 3 passed, 0 failed, 0 skipped, 0 blacklisted, 2329ms
+********* Finished testing of GuiCheck *********

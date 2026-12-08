@@ -1,0 +1,12 @@
+test_backup_failure_preserves_image (publication_check.PublicationCheck.test_backup_failure_preserves_image) ... ok
+test_commit_survives_cleanup_failure (publication_check.PublicationCheck.test_commit_survives_cleanup_failure) ... ok
+test_interrupted_sidecar_retains_recovery (publication_check.PublicationCheck.test_interrupted_sidecar_retains_recovery) ... ok
+test_multiply_linked_image_requires_separate_destination (publication_check.PublicationCheck.test_multiply_linked_image_requires_separate_destination) ... ok
+test_process_exit_mid_publication_retains_journal_and_releases_lock (publication_check.PublicationCheck.test_process_exit_mid_publication_retains_journal_and_releases_lock) ... ok
+test_process_killed_during_backup_rotation (publication_check.PublicationCheck.test_process_killed_during_backup_rotation) ... ok
+test_second_backup_failure_preserves_prior_bytes_with_restoration_blocked (publication_check.PublicationCheck.test_second_backup_failure_preserves_prior_bytes_with_restoration_blocked) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.239s
+
+OK

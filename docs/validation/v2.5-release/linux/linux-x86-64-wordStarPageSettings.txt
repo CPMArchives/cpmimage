@@ -1,0 +1,8 @@
+********* Start testing of GuiCheck *********
+Config: Using QtTest library 6.8.2, Qt 6.8.2 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 14.2.0), debian 13
+PASS   : GuiCheck::initTestCase()
+SKIP   : GuiCheck::wordStarPageSettings() Optional prototype renderer is not installed
+   Loc: [/var/tmp/cpmwb-v241-qualification/source/prototype/tests/gui_check.cpp(4575)]
+PASS   : GuiCheck::cleanupTestCase()
+Totals: 2 passed, 0 failed, 1 skipped, 0 blacklisted, 7ms
+********* Finished testing of GuiCheck *********

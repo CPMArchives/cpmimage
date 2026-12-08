@@ -1,6 +1,6 @@
-# CP/M Image Workbench 2.5.0 — release preparation
+# CP/M Image Workbench 2.5.0
 
-Not yet published. Final cross-platform qualification and release assembly remain pending.
+This release adds the guided command console, live interpretation trials, reviewed batch recovery and consistent zoom shortcuts.
 
 - **Built-in Command Console:** run bundled cpmtools, LibDsk and ImageDisk utilities directly. Filtered suggestions, gray completions, arrow-key acceptance, contextual help, active-image defaults, scrollback, copying and command history guide command entry. Modifying the active source creates a separate edited copy and offers to open it.
 - **Live format interpretation:** browse physically plausible definitions with directory-only previews. Apply performs full checks; cancelled or failed trials preserve the current session and unsaved edits. Images without a readable filesystem remain available for physical inspection. Recognized candidates receive initial selection without hiding alternatives.
@@ -10,4 +10,8 @@ Not yet published. Final cross-platform qualification and release assembly remai
 
 The console is line-oriented; shell expansion, pipes and full-screen terminal emulation remain outside its scope. Some scoped mixed-track layouts lack a directory-only preview even when checked Apply succeeds. Recognition research and Larry’s remaining tutorial walkthrough continue separately; neither recognition of every image nor completion of that tutorial is a release gate.
 
-Earlier combined feature checks passed on all five targets. Qualification of the final candidate is tracked separately; do not represent earlier results as final checks. Downloads, complete corresponding source and SHA-256 checksums will be assembled from the final qualified revision before tagging/publication.
+Application builds identify `918aaa3`. Subsequent source commits record qualification, final documentation and release assembly; application code is unchanged. The five supported targets are macOS ARM64, Windows ARM64/x86-64 and Linux ARM64/x86-64. Windows x86-64 runs under ARM emulation; Linux x86-64 uses QEMU/binfmt. Optional external fixtures remain explicitly skipped where not configured. See [release qualification](validation/v2.5-release/README.md) for the exact checks and retained baseline evidence.
+
+The macOS DMG includes an Applications shortcut and an ad-hoc signed app. Apple notarization is not claimed. Linux downloads are self-extracting executables; make them executable before running.
+
+Use the attached complete corresponding-source archive for pinned dependency inputs, the modified WordStar renderer, local patches and build records. GitHub's automatic source archives do not include all of those inputs. `SHA256SUMS.txt` covers all five downloads and the corresponding-source archive.

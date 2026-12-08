@@ -346,6 +346,8 @@ User-confirmed December 6 (rename “Properties…” to “Attributes…” in 
 
 ### v2.5 — Live format interpretation, reviewed batch recovery and built-in command console
 
+**Final qualification (December 8):** The implemented milestone is release-qualified on all five targets. Application revision `918aaa3` passed the final affected GUI/backend and portable-package checks; see [v2.5 release evidence](validation/v2.5-release/README.md). Console, live interpretation, reviewed batch recovery, zoom and inspector changes are complete for this release. Broader recognition and the remaining tutorial work continue separately.
+
 **Release preparation (December 7):** Console, live interpretation, reviewed batch recovery and scoped zoom shortcuts are implemented. The bounded Teletek check found an existing mixed-track limitation plus a new prefix-capacity filtering regression; the general fixes and inspector detail layout are committed in `4869ed9`. The tutorial walkthrough and further recognition research are follow-up work, not release gates. Existing parameter scanning/report capability is retained; unfinished presentation and additional worked-example/holdout expansion remain research follow-up. Final candidate qualification, package/source/checksum assembly and publication remain required. Earlier five-target feature results do not substitute for final checks of changed code.
 
 

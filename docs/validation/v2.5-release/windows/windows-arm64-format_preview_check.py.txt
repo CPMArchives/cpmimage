@@ -1,0 +1,12 @@
+test_changed_source_during_listing_is_rejected (format_preview_check.FormatPreviewCheck.test_changed_source_during_listing_is_rejected) ... ok
+test_choices_report_constraints_without_directory_filtering (format_preview_check.FormatPreviewCheck.test_choices_report_constraints_without_directory_filtering) ... ok
+test_native_listing_path_without_adapter_snapshot_or_export (format_preview_check.FormatPreviewCheck.test_native_listing_path_without_adapter_snapshot_or_export) ... ok
+test_original_bytes_need_no_filesystem_and_detect_source_changes (format_preview_check.FormatPreviewCheck.test_original_bytes_need_no_filesystem_and_detect_source_changes) ... ok
+test_preview_uses_private_edits_and_preserves_session (format_preview_check.FormatPreviewCheck.test_preview_uses_private_edits_and_preserves_session) ... ok
+test_recorded_sides_exclude_whole_image_capacity_contradictions (format_preview_check.FormatPreviewCheck.test_recorded_sides_exclude_whole_image_capacity_contradictions) ... ok
+test_unopened_preview_does_not_create_or_replace_session (format_preview_check.FormatPreviewCheck.test_unopened_preview_does_not_create_or_replace_session) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 1.725s
+
+OK

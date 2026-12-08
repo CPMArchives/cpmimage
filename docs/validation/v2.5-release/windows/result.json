@@ -1,0 +1,481 @@
+{
+  "revision": "918aaa3891f51102ce95f1a24236094b305ee255",
+  "checks": [
+    {
+      "test": "build",
+      "returncode": 0,
+      "seconds": 102.85
+    },
+    {
+      "test": "windows-arm64-directMenuAccessAndTextEntry",
+      "returncode": 0,
+      "seconds": 1.11
+    },
+    {
+      "test": "windows-arm64-textEditorsKeepTypingAndStandardCommands",
+      "returncode": 0,
+      "seconds": 0.07
+    },
+    {
+      "test": "windows-arm64-fileMenuCommandAccessKeys",
+      "returncode": 0,
+      "seconds": 0.06
+    },
+    {
+      "test": "windows-arm64-editSystemTracksAccessSequence",
+      "returncode": 0,
+      "seconds": 0.04
+    },
+    {
+      "test": "windows-arm64-workspaceMenuMappingsAndFullScreen",
+      "returncode": 0,
+      "seconds": 0.26
+    },
+    {
+      "test": "windows-arm64-browserPaneFocus",
+      "returncode": 0,
+      "seconds": 1.0
+    },
+    {
+      "test": "windows-arm64-filePopupReusesActionsAndSelectionRules",
+      "returncode": 0,
+      "seconds": 0.79
+    },
+    {
+      "test": "windows-arm64-attributesMixedStatesPreserveUntouchedFlags",
+      "returncode": 0,
+      "seconds": 0.04
+    },
+    {
+      "test": "windows-arm64-physicalMapZoomScrollAndFilter",
+      "returncode": 0,
+      "seconds": 0.04
+    },
+    {
+      "test": "windows-arm64-physicalMapAxisLabelsDoNotOverlapSelectedTrack",
+      "returncode": 0,
+      "seconds": 0.04
+    },
+    {
+      "test": "windows-arm64-physicalDiskInspectorUsesActiveTab",
+      "returncode": 0,
+      "seconds": 2.31
+    },
+    {
+      "test": "windows-arm64-physicalComparisonPagesPreserveIndependentObservations",
+      "returncode": 0,
+      "seconds": 0.63
+    },
+    {
+      "test": "windows-arm64-physicalComparisonReadsOriginalCaptureEvidence",
+      "returncode": 0,
+      "seconds": 1.52
+    },
+    {
+      "test": "windows-arm64-allocationMapWholeDiskZoomAndMultipleExtents",
+      "returncode": 0,
+      "seconds": 0.1
+    },
+    {
+      "test": "windows-arm64-tabTransferWhileOpeningRebindsMenus",
+      "returncode": 0,
+      "seconds": 1.07
+    },
+    {
+      "test": "windows-arm64-tabDetachLastTabKeepsEditorDraft",
+      "returncode": 0,
+      "seconds": 0.24
+    },
+    {
+      "test": "windows-arm64-tabDragBetweenWindowsAndEscape",
+      "returncode": 0,
+      "seconds": 0.24
+    },
+    {
+      "test": "windows-arm64-workspaceCloseUnsavedTabs",
+      "returncode": 0,
+      "seconds": 0.03
+    },
+    {
+      "test": "windows-arm64-openImageMenuShortcut",
+      "returncode": 0,
+      "seconds": 0.33
+    },
+    {
+      "test": "windows-arm64-scopedFilesystemViewDisablesWriting",
+      "returncode": 0,
+      "seconds": 0.69
+    },
+    {
+      "test": "windows-arm64-saveWorkflow",
+      "returncode": 0,
+      "seconds": 1.04
+    },
+    {
+      "test": "windows-arm64-fileViewer",
+      "returncode": 0,
+      "seconds": 1.9
+    },
+    {
+      "test": "windows-arm64-archiveViewer",
+      "returncode": 0,
+      "seconds": 4.5
+    },
+    {
+      "test": "windows-arm64-wordStarViewer",
+      "returncode": 0,
+      "seconds": 0.76
+    },
+    {
+      "test": "windows-arm64-wordStarPagesPreview",
+      "returncode": 0,
+      "seconds": 0.03
+    },
+    {
+      "test": "windows-arm64-wordStarPageSettings",
+      "returncode": 0,
+      "seconds": 0.03
+    },
+    {
+      "test": "windows-arm64-wordStarPagesCancel",
+      "returncode": 0,
+      "seconds": 0.03
+    },
+    {
+      "test": "windows-arm64-diskFormatEditorReviewsComplementedInterpretation",
+      "returncode": 0,
+      "seconds": 0.05
+    },
+    {
+      "test": "windows-arm64-diskFormatEditorProtectsUnsavedClose",
+      "returncode": 0,
+      "seconds": 0.08
+    },
+    {
+      "test": "windows-arm64-incompatibleOpenRetainsOriginalPhysicalBytes",
+      "returncode": 0,
+      "seconds": 0.94
+    },
+    {
+      "test": "windows-arm64-directoryPreviewSupersedesStaleRepliesAndSurvivesClosure",
+      "returncode": 0,
+      "seconds": 0.16
+    },
+    {
+      "test": "windows-arm64-liveFormatPreviewKeepsSessionUntilApply",
+      "returncode": 0,
+      "seconds": 1.6
+    },
+    {
+      "test": "windows-arm64-reviewedBatchRecoveryExportsImportsAndCancels",
+      "returncode": 0,
+      "seconds": 2.76
+    },
+    {
+      "test": "windows-arm64-zoomShortcutsRouteToFocusedPane",
+      "returncode": 0,
+      "seconds": 0.04
+    },
+    {
+      "test": "windows-arm64-commandConsoleCompletionAndExecution",
+      "returncode": 0,
+      "seconds": 0.25
+    },
+    {
+      "test": "windows-arm64-commandConsolePhysicalArrowCompletion",
+      "returncode": 0,
+      "seconds": 0.04
+    },
+    {
+      "test": "windows-arm64-format_preview_check.py",
+      "returncode": 0,
+      "seconds": 1.8
+    },
+    {
+      "test": "windows-arm64-batch_recovery_check.py",
+      "returncode": 0,
+      "seconds": 1.98
+    },
+    {
+      "test": "windows-arm64-image_comparison_check.py",
+      "returncode": 0,
+      "seconds": 3.64
+    },
+    {
+      "test": "windows-arm64-command_console_check.py",
+      "returncode": 0,
+      "seconds": 2.07
+    },
+    {
+      "test": "windows-arm64-mixed_boot_check.py",
+      "returncode": 0,
+      "seconds": 21.16
+    },
+    {
+      "test": "windows-arm64-scoped_view_check.py",
+      "returncode": 0,
+      "seconds": 23.33
+    },
+    {
+      "test": "windows-arm64-edit_check.py",
+      "returncode": 0,
+      "seconds": 6.03
+    },
+    {
+      "test": "windows-arm64-publication_check.py",
+      "returncode": 0,
+      "seconds": 0.24
+    },
+    {
+      "test": "windows-arm64-container_save_check.py",
+      "returncode": 0,
+      "seconds": 7.87
+    },
+    {
+      "test": "windows-arm64-assemble",
+      "returncode": 0,
+      "seconds": 6.34
+    },
+    {
+      "test": "windows-arm64-package",
+      "returncode": 0,
+      "seconds": 8.07
+    },
+    {
+      "test": "windows-x86-64-directMenuAccessAndTextEntry",
+      "returncode": 0,
+      "seconds": 0.59
+    },
+    {
+      "test": "windows-x86-64-textEditorsKeepTypingAndStandardCommands",
+      "returncode": 0,
+      "seconds": 0.13
+    },
+    {
+      "test": "windows-x86-64-fileMenuCommandAccessKeys",
+      "returncode": 0,
+      "seconds": 0.11
+    },
+    {
+      "test": "windows-x86-64-editSystemTracksAccessSequence",
+      "returncode": 0,
+      "seconds": 0.07
+    },
+    {
+      "test": "windows-x86-64-workspaceMenuMappingsAndFullScreen",
+      "returncode": 0,
+      "seconds": 0.23
+    },
+    {
+      "test": "windows-x86-64-browserPaneFocus",
+      "returncode": 0,
+      "seconds": 1.58
+    },
+    {
+      "test": "windows-x86-64-filePopupReusesActionsAndSelectionRules",
+      "returncode": 0,
+      "seconds": 1.24
+    },
+    {
+      "test": "windows-x86-64-attributesMixedStatesPreserveUntouchedFlags",
+      "returncode": 0,
+      "seconds": 0.09
+    },
+    {
+      "test": "windows-x86-64-physicalMapZoomScrollAndFilter",
+      "returncode": 0,
+      "seconds": 0.07
+    },
+    {
+      "test": "windows-x86-64-physicalMapAxisLabelsDoNotOverlapSelectedTrack",
+      "returncode": 0,
+      "seconds": 0.07
+    },
+    {
+      "test": "windows-x86-64-physicalDiskInspectorUsesActiveTab",
+      "returncode": 0,
+      "seconds": 2.7
+    },
+    {
+      "test": "windows-x86-64-physicalComparisonPagesPreserveIndependentObservations",
+      "returncode": 0,
+      "seconds": 0.75
+    },
+    {
+      "test": "windows-x86-64-physicalComparisonReadsOriginalCaptureEvidence",
+      "returncode": 0,
+      "seconds": 2.01
+    },
+    {
+      "test": "windows-x86-64-allocationMapWholeDiskZoomAndMultipleExtents",
+      "returncode": 0,
+      "seconds": 0.15
+    },
+    {
+      "test": "windows-x86-64-tabTransferWhileOpeningRebindsMenus",
+      "returncode": 0,
+      "seconds": 1.5
+    },
+    {
+      "test": "windows-x86-64-tabDetachLastTabKeepsEditorDraft",
+      "returncode": 0,
+      "seconds": 0.39
+    },
+    {
+      "test": "windows-x86-64-tabDragBetweenWindowsAndEscape",
+      "returncode": 0,
+      "seconds": 0.37
+    },
+    {
+      "test": "windows-x86-64-workspaceCloseUnsavedTabs",
+      "returncode": 0,
+      "seconds": 0.06
+    },
+    {
+      "test": "windows-x86-64-openImageMenuShortcut",
+      "returncode": 0,
+      "seconds": 0.37
+    },
+    {
+      "test": "windows-x86-64-scopedFilesystemViewDisablesWriting",
+      "returncode": 0,
+      "seconds": 0.93
+    },
+    {
+      "test": "windows-x86-64-saveWorkflow",
+      "returncode": 0,
+      "seconds": 1.36
+    },
+    {
+      "test": "windows-x86-64-fileViewer",
+      "returncode": 0,
+      "seconds": 2.33
+    },
+    {
+      "test": "windows-x86-64-archiveViewer",
+      "returncode": 0,
+      "seconds": 5.1
+    },
+    {
+      "test": "windows-x86-64-wordStarViewer",
+      "returncode": 0,
+      "seconds": 1.0
+    },
+    {
+      "test": "windows-x86-64-wordStarPagesPreview",
+      "returncode": 0,
+      "seconds": 0.06
+    },
+    {
+      "test": "windows-x86-64-wordStarPageSettings",
+      "returncode": 0,
+      "seconds": 0.06
+    },
+    {
+      "test": "windows-x86-64-wordStarPagesCancel",
+      "returncode": 0,
+      "seconds": 0.06
+    },
+    {
+      "test": "windows-x86-64-diskFormatEditorReviewsComplementedInterpretation",
+      "returncode": 0,
+      "seconds": 0.09
+    },
+    {
+      "test": "windows-x86-64-diskFormatEditorProtectsUnsavedClose",
+      "returncode": 0,
+      "seconds": 0.13
+    },
+    {
+      "test": "windows-x86-64-incompatibleOpenRetainsOriginalPhysicalBytes",
+      "returncode": 0,
+      "seconds": 1.15
+    },
+    {
+      "test": "windows-x86-64-directoryPreviewSupersedesStaleRepliesAndSurvivesClosure",
+      "returncode": 0,
+      "seconds": 0.23
+    },
+    {
+      "test": "windows-x86-64-liveFormatPreviewKeepsSessionUntilApply",
+      "returncode": 0,
+      "seconds": 1.96
+    },
+    {
+      "test": "windows-x86-64-reviewedBatchRecoveryExportsImportsAndCancels",
+      "returncode": 0,
+      "seconds": 3.58
+    },
+    {
+      "test": "windows-x86-64-zoomShortcutsRouteToFocusedPane",
+      "returncode": 0,
+      "seconds": 0.08
+    },
+    {
+      "test": "windows-x86-64-commandConsoleCompletionAndExecution",
+      "returncode": 0,
+      "seconds": 0.31
+    },
+    {
+      "test": "windows-x86-64-commandConsolePhysicalArrowCompletion",
+      "returncode": 0,
+      "seconds": 0.09
+    },
+    {
+      "test": "windows-x86-64-format_preview_check.py",
+      "returncode": 0,
+      "seconds": 2.63
+    },
+    {
+      "test": "windows-x86-64-batch_recovery_check.py",
+      "returncode": 0,
+      "seconds": 3.04
+    },
+    {
+      "test": "windows-x86-64-image_comparison_check.py",
+      "returncode": 0,
+      "seconds": 5.2
+    },
+    {
+      "test": "windows-x86-64-command_console_check.py",
+      "returncode": 0,
+      "seconds": 3.66
+    },
+    {
+      "test": "windows-x86-64-mixed_boot_check.py",
+      "returncode": 0,
+      "seconds": 30.44
+    },
+    {
+      "test": "windows-x86-64-scoped_view_check.py",
+      "returncode": 0,
+      "seconds": 31.38
+    },
+    {
+      "test": "windows-x86-64-edit_check.py",
+      "returncode": 0,
+      "seconds": 8.22
+    },
+    {
+      "test": "windows-x86-64-publication_check.py",
+      "returncode": 0,
+      "seconds": 0.35
+    },
+    {
+      "test": "windows-x86-64-container_save_check.py",
+      "returncode": 0,
+      "seconds": 11.66
+    },
+    {
+      "test": "windows-x86-64-assemble",
+      "returncode": 0,
+      "seconds": 7.23
+    },
+    {
+      "test": "windows-x86-64-package",
+      "returncode": 0,
+      "seconds": 11.44
+    }
+  ],
+  "passed": true
+}

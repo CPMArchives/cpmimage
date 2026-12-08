@@ -1,0 +1,20 @@
+{
+  "file": "cpmwb-v2.5.0-windows-x86-64.exe",
+  "bytes": 33888661,
+  "sha256": "7ac78cd37a072c56e4fb7af6e4352a413acea10de2eb358ba768a4d6f23a900d",
+  "documentation_only_repack": true,
+  "diagnostics": {
+    "architecture": "x86_64",
+    "build_date_utc": "2026-12-08T03:42:12Z",
+    "channel": "Release",
+    "commit": "918aaa3891f51102ce95f1a24236094b305ee255",
+    "compiler": "MSVC 194435230",
+    "complete": true,
+    "helper": "C:/WINDOWS/system32/config/systemprofile/AppData/Local/CPMImage/packages/c3ed77375cb96cbc43180a36636358989b2a8b86819de95a35d8555062f54b4e/helpers/cpmimage-helper.exe",
+    "notices": "C:/WINDOWS/system32/config/systemprofile/AppData/Local/CPMImage/packages/c3ed77375cb96cbc43180a36636358989b2a8b86819de95a35d8555062f54b4e/notices",
+    "python": "C:/WINDOWS/system32/config/systemprofile/AppData/Local/CPMImage/packages/c3ed77375cb96cbc43180a36636358989b2a8b86819de95a35d8555062f54b4e/runtime/python.exe",
+    "qt": "6.12.0",
+    "root": "C:/WINDOWS/system32/config/systemprofile/AppData/Local/CPMImage/packages/c3ed77375cb96cbc43180a36636358989b2a8b86819de95a35d8555062f54b4e/resources/cpmimage",
+    "version": "2.5.0"
+  }
+}
