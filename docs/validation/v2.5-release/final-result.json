@@ -1,0 +1,24 @@
+{
+  "application_revision": "918aaa3891f51102ce95f1a24236094b305ee255",
+  "platforms": {
+    "linux": {
+      "passed": true,
+      "groups": 95,
+      "revision": "918aaa3891f51102ce95f1a24236094b305ee255"
+    },
+    "windows": {
+      "passed": true,
+      "groups": 95,
+      "revision": "918aaa3891f51102ce95f1a24236094b305ee255"
+    },
+    "macos-arm64": {
+      "passed": true,
+      "gui_backend_groups": 46,
+      "retained_evidence": "../v2.5-release-preparation",
+      "application_code_unchanged_between": "4869ed9..918aaa3",
+      "release_package_verified": true,
+      "native_menu_verified": true,
+      "dependency_audit_binaries": 86
+    }
+  }
+}

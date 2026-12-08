@@ -1,0 +1,10 @@
+test_compare_user_areas_full_contents_attributes_and_structure (image_comparison_check.ImageComparisonCheck.test_compare_user_areas_full_contents_attributes_and_structure) ... ok
+test_incomplete_extraction_publishes_nothing (image_comparison_check.ImageComparisonCheck.test_incomplete_extraction_publishes_nothing) ... ok
+test_recover_known_good_copy_when_other_copy_is_damaged (image_comparison_check.ImageComparisonCheck.test_recover_known_good_copy_when_other_copy_is_damaged) ... ok
+test_recover_selected_bytes_and_guard_destination (image_comparison_check.ImageComparisonCheck.test_recover_selected_bytes_and_guard_destination) ... ok
+test_unreadable_data_and_different_definitions (image_comparison_check.ImageComparisonCheck.test_unreadable_data_and_different_definitions) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 4.800s
+
+OK

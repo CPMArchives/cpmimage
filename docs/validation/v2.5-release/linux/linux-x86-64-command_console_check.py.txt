@@ -1,0 +1,18 @@
+test_catalogue_and_attached_output_paths (command_console_check.CommandConsoleCheck.test_catalogue_and_attached_output_paths) ... ok
+test_closed_image_can_be_modified_and_lock_is_released (command_console_check.CommandConsoleCheck.test_closed_image_can_be_modified_and_lock_is_released) ... ok
+test_confirmation_and_allowlist (command_console_check.CommandConsoleCheck.test_confirmation_and_allowlist) ... ok
+test_copy_destination_is_never_overwritten (command_console_check.CommandConsoleCheck.test_copy_destination_is_never_overwritten) ... ok
+test_direct_listing_and_export_with_quoted_path_values (command_console_check.CommandConsoleCheck.test_direct_listing_and_export_with_quoted_path_values) ... ok
+test_export_and_read_check_do_not_request_image_copy (command_console_check.CommandConsoleCheck.test_export_and_read_check_do_not_request_image_copy) ... ok
+test_export_directory_does_not_block_unrelated_open_image (command_console_check.CommandConsoleCheck.test_export_directory_does_not_block_unrelated_open_image) ... ok
+test_modifying_open_source_edits_new_copy_even_with_session_lock (command_console_check.CommandConsoleCheck.test_modifying_open_source_edits_new_copy_even_with_session_lock) ... ok
+test_native_failure_and_literal_shell_characters (command_console_check.CommandConsoleCheck.test_native_failure_and_literal_shell_characters) ... ok
+test_open_image_and_hardlink_are_protected (command_console_check.CommandConsoleCheck.test_open_image_and_hardlink_are_protected) ... ok
+test_other_session_ownership_prevents_modification (command_console_check.CommandConsoleCheck.test_other_session_ownership_prevents_modification) ... ok
+test_read_only_filesystem_check_accepts_open_source (command_console_check.CommandConsoleCheck.test_read_only_filesystem_check_accepts_open_source) ... ok
+test_effective_catalogue_includes_active_session_definition (command_console_check.ConsoleContextCheck.test_effective_catalogue_includes_active_session_definition) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 9.690s
+
+OK

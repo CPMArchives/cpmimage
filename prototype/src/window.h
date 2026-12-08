@@ -127,6 +127,9 @@ private:
     int preferredSide = -1;
     QJsonObject sideInspection;
     QString sideFingerprint;
+    QString physicalPath, physicalHash, physicalContainer;
+    void retainPhysicalImage();
+    void showOriginalBytes();
     void chooseExport();
     void chooseContextExport();
     void updateExportAction();

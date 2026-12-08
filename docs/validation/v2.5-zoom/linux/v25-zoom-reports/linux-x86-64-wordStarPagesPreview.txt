@@ -1,0 +1,10 @@
+********* Start testing of GuiCheck *********
+Config: Using QtTest library 6.8.2, Qt 6.8.2 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 14.2.0), debian 13
+PASS   : GuiCheck::initTestCase()
+FAIL!  : GuiCheck::wordStarPagesPreview() Compared QObject pointers are not the same
+   Actual   (QApplication::focusWidget()): QPushButton/"wordStarPageSettingsToggle"
+   Expected (pageArea)                   : QScrollArea/"wordStarPageScroll"
+   Loc: [/var/tmp/cpmwb-v241-qualification/source/prototype/tests/gui_check.cpp(4327)]
+PASS   : GuiCheck::cleanupTestCase()
+Totals: 2 passed, 1 failed, 0 skipped, 0 blacklisted, 19068ms
+********* Finished testing of GuiCheck *********

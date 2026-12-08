@@ -1,0 +1,55 @@
+test_declared_prefix_retains_bytes_and_rejects_wrong_offsets (mixed_boot_check.MixedBootCheck.test_declared_prefix_retains_bytes_and_rejects_wrong_offsets) ... ok
+test_explicit_prefix_keeps_reserved_logical_tracks_in_td0_and_imd (mixed_boot_check.MixedBootCheck.test_explicit_prefix_keeps_reserved_logical_tracks_in_td0_and_imd) ... 
+  test_explicit_prefix_keeps_reserved_logical_tracks_in_td0_and_imd (mixed_boot_check.MixedBootCheck.test_explicit_prefix_keeps_reserved_logical_tracks_in_td0_and_imd) (prefix_sizes=(256,), boot=1, container='td0') ... FAIL
+  test_explicit_prefix_keeps_reserved_logical_tracks_in_td0_and_imd (mixed_boot_check.MixedBootCheck.test_explicit_prefix_keeps_reserved_logical_tracks_in_td0_and_imd) (prefix_sizes=(256,), boot=1, container='imd') ... FAIL
+  test_explicit_prefix_keeps_reserved_logical_tracks_in_td0_and_imd (mixed_boot_check.MixedBootCheck.test_explicit_prefix_keeps_reserved_logical_tracks_in_td0_and_imd) (prefix_sizes=(512, 256), boot=2, container='td0') ... FAIL
+  test_explicit_prefix_keeps_reserved_logical_tracks_in_td0_and_imd (mixed_boot_check.MixedBootCheck.test_explicit_prefix_keeps_reserved_logical_tracks_in_td0_and_imd) (prefix_sizes=(512, 256), boot=2, container='imd') ... FAIL
+test_generated_prefix_definition_works_with_stock_cpmtools (mixed_boot_check.MixedBootCheck.test_generated_prefix_definition_works_with_stock_cpmtools) ... skipped 'Independent stock cpmtools binary not configured'
+test_large_but_fully_recorded_boot_tracks_are_preserved (mixed_boot_check.MixedBootCheck.test_large_but_fully_recorded_boot_tracks_are_preserved) ... ok
+test_mixed_prefix_keeps_all_identified_bytes_and_retains_unaddressed_observations (mixed_boot_check.MixedBootCheck.test_mixed_prefix_keeps_all_identified_bytes_and_retains_unaddressed_observations) ... ok
+test_mixed_prefix_near_search_uses_effective_definition_in_all_containers (mixed_boot_check.MixedBootCheck.test_mixed_prefix_near_search_uses_effective_definition_in_all_containers) ... ok
+test_no_padding_no_partial_boot_no_uncertain_bytes (mixed_boot_check.MixedBootCheck.test_no_padding_no_partial_boot_no_uncertain_bytes) ... ok
+test_qualified_mixed_boot_preserves_all_payload_bytes_and_files (mixed_boot_check.MixedBootCheck.test_qualified_mixed_boot_preserves_all_payload_bytes_and_files) ... ok
+test_record_spaced_sector_ids_preserve_mixed_track_payloads (mixed_boot_check.MixedBootCheck.test_record_spaced_sector_ids_preserve_mixed_track_payloads) ... ok
+test_uniform_head_view_rejects_incomplete_or_uncertain_mapping (mixed_boot_check.MixedBootCheck.test_uniform_head_view_rejects_incomplete_or_uncertain_mapping) ... ok
+
+======================================================================
+FAIL: test_explicit_prefix_keeps_reserved_logical_tracks_in_td0_and_imd (mixed_boot_check.MixedBootCheck.test_explicit_prefix_keeps_reserved_logical_tracks_in_td0_and_imd) (prefix_sizes=(256,), boot=1, container='td0')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/nathanael/.codex/worktrees/candidate-verification/cpmimage-review/prototype/tests/mixed_boot_check.py", line 116, in test_explicit_prefix_keeps_reserved_logical_tracks_in_td0_and_imd
+    reply=self.request('open',image=str(source),format='prefix-reserved',container=extension);self.assertTrue(reply['ok'],reply)
+                                                                                              ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : {'v': 1, 'id': 'test', 'ok': False, 'error': 'physical_mapping', 'message': 'prefix-1.td0.mapping.json: TeleDisk tracks do not match the selected RAW definition.', 'evaluation': {'layout': {'kind': 'physical_mapping', 'expected': {'tracks': 76, 'sectors_per_track': 26, 'sector_size': 128, 'offset': 1024}, 'observed': {'tracks': 77}, 'status': 'failed', 'code': 'physical_mapping', 'message': 'prefix-1.td0.mapping.json: TeleDisk tracks do not match the selected RAW definition.'}, 'directory': {'status': 'unavailable'}}}
+
+======================================================================
+FAIL: test_explicit_prefix_keeps_reserved_logical_tracks_in_td0_and_imd (mixed_boot_check.MixedBootCheck.test_explicit_prefix_keeps_reserved_logical_tracks_in_td0_and_imd) (prefix_sizes=(256,), boot=1, container='imd')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/nathanael/.codex/worktrees/candidate-verification/cpmimage-review/prototype/tests/mixed_boot_check.py", line 116, in test_explicit_prefix_keeps_reserved_logical_tracks_in_td0_and_imd
+    reply=self.request('open',image=str(source),format='prefix-reserved',container=extension);self.assertTrue(reply['ok'],reply)
+                                                                                              ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : {'v': 1, 'id': 'test', 'ok': False, 'error': 'physical_mapping', 'message': 'prefix-1.imd.mapping.json: Side-order trials require complete fixed geometry without a prefix.', 'evaluation': {'layout': {'kind': 'physical_mapping', 'expected': {'tracks': 76, 'sectors_per_track': 26, 'sector_size': 128, 'offset': 1024}, 'status': 'failed', 'code': 'mapping_profile_required', 'message': 'prefix-1.imd.mapping.json: Side-order trials require complete fixed geometry without a prefix.'}, 'directory': {'status': 'unavailable'}}}
+
+======================================================================
+FAIL: test_explicit_prefix_keeps_reserved_logical_tracks_in_td0_and_imd (mixed_boot_check.MixedBootCheck.test_explicit_prefix_keeps_reserved_logical_tracks_in_td0_and_imd) (prefix_sizes=(512, 256), boot=2, container='td0')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/nathanael/.codex/worktrees/candidate-verification/cpmimage-review/prototype/tests/mixed_boot_check.py", line 116, in test_explicit_prefix_keeps_reserved_logical_tracks_in_td0_and_imd
+    reply=self.request('open',image=str(source),format='prefix-reserved',container=extension);self.assertTrue(reply['ok'],reply)
+                                                                                              ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : {'v': 1, 'id': 'test', 'ok': False, 'error': 'physical_mapping', 'message': 'prefix-2.td0.mapping.json: TeleDisk tracks do not match the selected RAW definition.', 'evaluation': {'layout': {'kind': 'physical_mapping', 'expected': {'tracks': 77, 'sectors_per_track': 26, 'sector_size': 128, 'offset': 3072}, 'observed': {'tracks': 79}, 'status': 'failed', 'code': 'physical_mapping', 'message': 'prefix-2.td0.mapping.json: TeleDisk tracks do not match the selected RAW definition.'}, 'directory': {'status': 'unavailable'}}}
+
+======================================================================
+FAIL: test_explicit_prefix_keeps_reserved_logical_tracks_in_td0_and_imd (mixed_boot_check.MixedBootCheck.test_explicit_prefix_keeps_reserved_logical_tracks_in_td0_and_imd) (prefix_sizes=(512, 256), boot=2, container='imd')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/nathanael/.codex/worktrees/candidate-verification/cpmimage-review/prototype/tests/mixed_boot_check.py", line 116, in test_explicit_prefix_keeps_reserved_logical_tracks_in_td0_and_imd
+    reply=self.request('open',image=str(source),format='prefix-reserved',container=extension);self.assertTrue(reply['ok'],reply)
+                                                                                              ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : {'v': 1, 'id': 'test', 'ok': False, 'error': 'physical_mapping', 'message': 'prefix-2.imd.mapping.json: Side-order trials require complete fixed geometry without a prefix.', 'evaluation': {'layout': {'kind': 'physical_mapping', 'expected': {'tracks': 77, 'sectors_per_track': 26, 'sector_size': 128, 'offset': 3072}, 'status': 'failed', 'code': 'mapping_profile_required', 'message': 'prefix-2.imd.mapping.json: Side-order trials require complete fixed geometry without a prefix.'}, 'directory': {'status': 'unavailable'}}}
+
+----------------------------------------------------------------------
+Ran 10 tests in 13.436s
+
+FAILED (failures=4, skipped=1)

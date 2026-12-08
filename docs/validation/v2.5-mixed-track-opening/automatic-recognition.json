@@ -1,0 +1,36 @@
+{
+  "seconds": 3.118332333979197,
+  "ok": true,
+  "candidates": [
+    {
+      "id": "teletek-systemaster",
+      "evaluation": {
+        "layout": {
+          "kind": "read_only_filesystem_view",
+          "observed": {
+            "bytes": 509184
+          },
+          "expected": {
+            "bytes": 509184
+          },
+          "status": "passed",
+          "missing_bytes": 0,
+          "source_view": {
+            "kind": "mixed_boot_prefix",
+            "prefix_bytes": 3328,
+            "retained_source_bytes": 509184,
+            "order": "alternating"
+          }
+        },
+        "directory": {
+          "status": "passed",
+          "entries": 36
+        },
+        "consistency": {
+          "status": "clean",
+          "findings": 0
+        }
+      }
+    }
+  ]
+}

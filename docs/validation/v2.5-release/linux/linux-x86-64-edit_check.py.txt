@@ -1,0 +1,13 @@
+test_batch_text_and_dsk_roundtrip (edit_check.EditCheck.test_batch_text_and_dsk_roundtrip) ... ok
+test_competing_saves_to_shared_sidecar (edit_check.EditCheck.test_competing_saves_to_shared_sidecar) ... ok
+test_disk_hex_reads_private_working_bytes (edit_check.EditCheck.test_disk_hex_reads_private_working_bytes) ... ok
+test_edit_save_and_reopen (edit_check.EditCheck.test_edit_save_and_reopen) ... ok
+test_failed_transfer_batch_leaves_both_working_directories_unchanged (edit_check.EditCheck.test_failed_transfer_batch_leaves_both_working_directories_unchanged) ... ok
+test_masked_batch_attributes_preserve_every_other_directory_byte (edit_check.EditCheck.test_masked_batch_attributes_preserve_every_other_directory_byte) ... ok
+test_timestamp_survives_save_and_reopen (edit_check.EditCheck.test_timestamp_survives_save_and_reopen) ... skipped 'Requires unmodified cpmtools'
+test_two_sessions_share_read_access_and_exclude_alias_writes (edit_check.EditCheck.test_two_sessions_share_read_access_and_exclude_alias_writes) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 24.474s
+
+OK (skipped=1)

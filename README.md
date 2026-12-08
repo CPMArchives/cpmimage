@@ -4,15 +4,17 @@ CP/M Image Workbench is a graphical file manager for CP/M disk images on macOS, 
 
 Original app icon PNGs — [256 × 256](docs/assets/workbench-icons/cpm_workbench_256.png) · [512 × 512](docs/assets/workbench-icons/cpm_workbench_512.png) · [1024 × 1024](docs/assets/workbench-icons/cpm_workbench_1024.png)
 
-## Download v2.2
+## Download v2.5.0
 
-Get the five platform packages, corresponding source, and SHA-256 checksums from the [v2.4.1 release downloads](https://github.com/CPMArchives/cpmimage/releases/tag/v2.4.1#assets).
+Get the five platform packages, corresponding source, and SHA-256 checksums from the [v2.5.0 release downloads](https://github.com/CPMArchives/cpmimage/releases/tag/v2.5.0#assets).
 
 - **macOS ARM64 (Apple silicon)** — Open the DMG and drag **CPMImageWorkbench.app** to **Applications**.
 - **Windows ARM64 and x86-64** — Download and run the executable for your architecture.
 - **Linux ARM64 and x86-64** — Download the executable for your architecture and make it executable with `chmod +x`.
 
 ## What you can do
+
+- Run bundled utilities in the guided Command Console, preview directory interpretations before applying them, and recover explicitly reviewed batches from compared images.
 
 - Open RAW, IMD, JV3, DMK, and supported standard CPCEMU DSK images. Some structured layouts and conversions require a physical mapping profile.
 - Open supported TeleDisk (.TD0) images as unsaved RAW tabs. Save suggests the original basename with a .raw extension. Double-sided and noncanonical layouts require a verified physical mapping profile.
@@ -70,7 +72,7 @@ supply, outside the GUI’s Save and Discard workflow.
 
 ## Build and packaging
 
-CP/M Image Workbench uses Qt 6 Widgets and C++17, a separate Python broker, and a native helper built from pinned cpmtools 2.23 and LibDsk 1.5.22 sources in the v2.4.1 release. See the [build instructions](docs/BUILDING.md), [engineering specification](docs/ENGINEERING_SPEC.md), and [roadmap](docs/ROADMAP.md).
+CP/M Image Workbench uses Qt 6 Widgets and C++17, a separate Python broker, and a native helper built from pinned cpmtools 2.23 and LibDsk 1.5.22 sources in the v2.5.0 release. See the [build instructions](docs/BUILDING.md), [engineering specification](docs/ENGINEERING_SPEC.md), and [roadmap](docs/ROADMAP.md).
 
 The committed fixtures are independently generated test data. Private VM state, downloaded dependencies, toolchain binaries, and generated application packages are excluded from Git. Redistributable binary packages include corresponding source and third-party notices.
 

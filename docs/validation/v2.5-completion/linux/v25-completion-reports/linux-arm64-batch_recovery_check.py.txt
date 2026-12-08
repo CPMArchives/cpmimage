@@ -1,0 +1,8 @@
+test_batch_import_preserves_bytes_users_attributes_and_discard (batch_recovery_check.BatchRecoveryCheck.test_batch_import_preserves_bytes_users_attributes_and_discard) ... ok
+test_failed_import_and_stale_review_do_not_publish_partial_changes (batch_recovery_check.BatchRecoveryCheck.test_failed_import_and_stale_review_do_not_publish_partial_changes) ... ok
+test_reviewed_content_is_verified_before_publication (batch_recovery_check.BatchRecoveryCheck.test_reviewed_content_is_verified_before_publication) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 1.313s
+
+OK

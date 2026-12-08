@@ -86,3 +86,7 @@ The checker requires all listed inputs and the package contents to remain byte-f
 | Windows x86-64 | Passed using the extracted payload of the Windows 11 x86-64 single-file candidate and its native Windows Qt plugin. | Built the GUI test target. Packaged runtime checks ran through the native broker and helper. |
 
 The macOS assembly used the v1.3 packaging script. The Linux and Windows guest runs rebuilt the application and restaged the editor and pinned wheels into the existing target runtime bundles. The candidates execute with `jsonschema` 4.26.0, `attrs` 26.1.0, `referencing` 0.37.0, `jsonschema-specifications` 2025.9.1, and the target-specific `rpds-py` 2026.6.3 wheel. Each verified target passed both legacy-sidecar cases and all three negative cases. These checks qualify the local candidates for review. Release publication remains pending.
+
+## v2.5.0 final qualification
+
+The Release-identity application at `918aaa3` passes final qualification on macOS ARM64, Windows ARM64/x86-64 and Linux ARM64/x86-64. See [final evidence and exact scope](validation/v2.5-release/README.md), including portable package checks, retained unchanged baseline results and explicitly skipped optional external fixtures. Windows/Linux x86-64 use emulation.

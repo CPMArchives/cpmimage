@@ -1,0 +1,29 @@
+{
+  "directory_only_preview": true,
+  "original_byte_inspection": true,
+  "reviewed_recovery_hash": true,
+  "private_import_and_discard": true,
+  "diagnostics": {
+    "architecture": "arm64",
+    "build_date_utc": "2026-12-06T11:14:34Z",
+    "channel": "Preview",
+    "commit": "1437492a30967b4effc0a5c5d5396927cf016be4",
+    "compiler": "Apple LLVM 21.0.0 (clang-2100.3.34.2)",
+    "complete": true,
+    "helper": "/private/tmp/cpmwb-v25/combined-preview/macos-arm64/CPMImageWorkbench.app/Contents/MacOS/../Helpers/cpmimage-helper",
+    "notices": "/private/tmp/cpmwb-v25/combined-preview/macos-arm64/CPMImageWorkbench.app/Contents/MacOS/../Resources/notices",
+    "python": "/private/tmp/cpmwb-v25/combined-preview/macos-arm64/CPMImageWorkbench.app/Contents/MacOS/../Resources/runtime/bin/python3.13",
+    "qt": "6.12.0",
+    "root": "/private/tmp/cpmwb-v25/combined-preview/macos-arm64/CPMImageWorkbench.app/Contents/MacOS/../Resources/cpmimage",
+    "version": "2.5.0"
+  },
+  "bundled_listing": true,
+  "bundled_export_hash_verified": true,
+  "open_image_write_refused": true,
+  "effective_catalogue": true,
+  "separate_copy_modified": true,
+  "original_session_source_preserved": true,
+  "source_unchanged": true,
+  "package_unchanged": true,
+  "isolated_python_environment": true
+}

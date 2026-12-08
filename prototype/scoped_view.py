@@ -19,7 +19,9 @@ def candidates(data,container,geometry,definition,recorded=None,head_zero=False,
     if geometry.get('offset'):
         # A cpmtools RAW definition may locate a fully recorded mixed boot
         # prefix with an exact byte offset rather than nominal boot tracks.
-        if not recorded or geometry.get('boot_sectors'):return []
+        # The byte offset locates the uniform logical volume. Reserved boot
+        # sectors are relative to that volume and must remain in its definition.
+        if not recorded:return []
         size,spt=geometry['sector_size'],geometry['sectors_per_track']
         addresses=[(t['cylinder'],t['head']) for t in recorded]
         heads=sorted({h for c,h in addresses});cylinders=sorted({c for c,h in addresses})

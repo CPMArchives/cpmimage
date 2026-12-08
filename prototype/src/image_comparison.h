@@ -23,6 +23,8 @@ public:
         std::function<void(QJsonObject, Reply)> request;
         std::function<void()> cancel;
         std::function<void(QByteArray, QString, bool, QWidget *)> view;
+        std::function<void(QJsonArray, QString, Reply)> importFiles;
+        bool writable=false;
     };
 
     ImageComparison(Source left, QList<Source> targets, QSettings &settings, QWidget *parent);
@@ -49,6 +51,7 @@ private:
     void showFileDetails();
     void showSlotDetails();
     void recover(int side, bool preview);
+    void reviewBatch();
     void fail(const QString &message);
     const Source &source(int side) const;
 

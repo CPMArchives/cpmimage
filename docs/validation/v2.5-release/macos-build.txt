@@ -1,0 +1,58 @@
+-- The CXX compiler identification is AppleClang 21.0.0.21000334
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE
+-- Performing Test HAVE_STDATOMIC
+-- Performing Test HAVE_STDATOMIC - Success
+-- Found WrapAtomic: TRUE
+-- Found OpenGL: /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/Frameworks/OpenGL.framework
+-- Found WrapOpenGL: TRUE
+-- The OBJCXX compiler identification is AppleClang 21.0.0.21000334
+-- Detecting OBJCXX compiler ABI info
+-- Detecting OBJCXX compiler ABI info - done
+-- Check for working OBJCXX compiler: /usr/bin/c++ - skipped
+-- Configuring done (1.2s)
+-- Generating done (0.3s)
+-- Build files have been written to: /tmp/cpmwb-v25/build-release-macos
+[  0%] Built target cpmimage-review_autogen_timestamp_deps
+[  5%] Automatic MOC for target cpmimage-review
+[  5%] Built target cpmimage-review_autogen
+[ 11%] Automatic RCC for resources/icons.qrc
+[ 23%] Building CXX object CMakeFiles/cpmimage-review.dir/src/main.cpp.o
+[ 23%] Building CXX object CMakeFiles/cpmimage-review.dir/src/window.cpp.o
+[ 29%] Building CXX object CMakeFiles/cpmimage-review.dir/cpmimage-review_autogen/mocs_compilation.cpp.o
+[ 35%] Building CXX object CMakeFiles/cpmimage-review.dir/src/command_console.cpp.o
+[ 41%] Building CXX object CMakeFiles/cpmimage-review.dir/src/wordstar_pages.cpp.o
+/Users/nathanael/.codex/worktrees/candidate-verification/cpmimage-review/prototype/src/window.cpp:275:34: warning: 'paletteChanged' is deprecated: Handle QEvent::ApplicationPaletteChange instead [-Wdeprecated-declarations]
+  275 |     connect(qApp, &QApplication::paletteChanged, toolbarWidget, updateToolbarIcons, Qt::QueuedConnection);
+      |                                  ^
+/Users/nathanael/.codex/.chatgpt-projects/g-p-6a682f002be881918281554d644daf48/cpmimage-review/packaging/qt-macos/install/lib/QtGui.framework/Headers/qguiapplication.h:162:5: note: 'paletteChanged' has been explicitly marked deprecated here
+  162 |     QT_DEPRECATED_VERSION_X_6_0("Handle QEvent::ApplicationPaletteChange instead") void paletteChanged(const QPalette &pal);
+      |     ^
+/Users/nathanael/.codex/.chatgpt-projects/g-p-6a682f002be881918281554d644daf48/cpmimage-review/packaging/qt-macos/install/lib/QtCore.framework/Headers/qtdeprecationmarkers.h:148:44: note: expanded from macro 'QT_DEPRECATED_VERSION_X_6_0'
+  148 | # define QT_DEPRECATED_VERSION_X_6_0(text) QT_DEPRECATED_X(text)
+      |                                            ^
+/Users/nathanael/.codex/.chatgpt-projects/g-p-6a682f002be881918281554d644daf48/cpmimage-review/packaging/qt-macos/install/lib/QtCore.framework/Headers/qtdeprecationmarkers.h:32:33: note: expanded from macro 'QT_DEPRECATED_X'
+   32 | #  define QT_DEPRECATED_X(text) Q_DECL_DEPRECATED_X(text)
+      |                                 ^
+/Users/nathanael/.codex/.chatgpt-projects/g-p-6a682f002be881918281554d644daf48/cpmimage-review/packaging/qt-macos/install/lib/QtCore.framework/Headers/qcompilerdetection.h:1018:36: note: expanded from macro 'Q_DECL_DEPRECATED_X'
+ 1018 | #  define Q_DECL_DEPRECATED_X(x) [[deprecated(x)]]
+      |                                    ^
+[ 47%] Building CXX object CMakeFiles/cpmimage-review.dir/src/disk_format_editor.cpp.o
+[ 52%] Building CXX object CMakeFiles/cpmimage-review.dir/src/filesystem_inspector.cpp.o
+[ 58%] Building CXX object CMakeFiles/cpmimage-review.dir/src/allocation_map.cpp.o
+[ 64%] Building CXX object CMakeFiles/cpmimage-review.dir/src/filesystem_check.cpp.o
+[ 70%] Building CXX object CMakeFiles/cpmimage-review.dir/src/image_comparison.cpp.o
+[ 76%] Building CXX object CMakeFiles/cpmimage-review.dir/src/filename_policy.cpp.o
+[ 82%] Building CXX object CMakeFiles/cpmimage-review.dir/src/export_plan.cpp.o
+[ 88%] Building OBJCXX object CMakeFiles/cpmimage-review.dir/src/macos_menu.mm.o
+[ 94%] Building CXX object CMakeFiles/cpmimage-review.dir/cpmimage-review_autogen/3YJK5W5UP7/qrc_icons.cpp.o
+Copying OS X content cpmimage-review.app/Contents/Resources/cpmimage.icns
+1 warning generated.
+[100%] Linking CXX executable cpmimage-review.app/Contents/MacOS/cpmimage-review
+[100%] Built target cpmimage-review

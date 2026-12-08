@@ -1,0 +1,46 @@
+[
+  {
+    "test": "incompatibleOpenRetainsOriginalPhysicalBytes",
+    "returncode": 0
+  },
+  {
+    "test": "directoryPreviewSupersedesStaleRepliesAndSurvivesClosure",
+    "returncode": 0
+  },
+  {
+    "test": "liveFormatPreviewKeepsSessionUntilApply",
+    "returncode": 0
+  },
+  {
+    "test": "reviewedBatchRecoveryExportsImportsAndCancels",
+    "returncode": 0
+  },
+  {
+    "test": "zoomShortcutsRouteToFocusedPane",
+    "returncode": 0
+  },
+  {
+    "test": "commandConsoleCompletionAndExecution",
+    "returncode": 0
+  },
+  {
+    "test": "commandConsolePhysicalArrowCompletion",
+    "returncode": 0
+  },
+  {
+    "test": "format_preview_check.py",
+    "returncode": 0
+  },
+  {
+    "test": "batch_recovery_check.py",
+    "returncode": 0
+  },
+  {
+    "test": "image_comparison_check.py",
+    "returncode": 0
+  },
+  {
+    "test": "command_console_check.py",
+    "returncode": 0
+  }
+]

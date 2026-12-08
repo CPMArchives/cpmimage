@@ -3,6 +3,11 @@
 #include "filename_policy.h"
 
 #include <QDir>
+#include <QCheckBox>
+#include <QCloseEvent>
+#include <QLineEdit>
+#include <QCryptographicHash>
+#include <QTimer>
 #include <QFile>
 #include <QFileDialog>
 #include <QFileInfo>
@@ -170,6 +175,9 @@ ImageComparison::ImageComparison(Source left, QList<Source> targets, QSettings &
         connect(viewCopy[side], &QPushButton::clicked, this, [this, side] { recover(side, true); });
         connect(exportCopy[side], &QPushButton::clicked, this, [this, side] { recover(side, false); });
     }
+    auto *batch=new QPushButton("Review recovery batch…",files);batch->setObjectName("comparisonReviewBatch");
+    recovery->addWidget(batch);connect(batch,&QPushButton::clicked,this,&ImageComparison::reviewBatch);
+    fileTable->setSelectionMode(QAbstractItemView::ExtendedSelection);
     recovery->addStretch();
     fileLayout->addLayout(recovery);
     results->addTab(files, "Files");
@@ -591,4 +599,114 @@ void ImageComparison::showSlotDetails() {
         }
     }
     slotDetails->setPlainText(lines.join('\n'));
+}
+
+namespace {
+class RecoveryReview : public QDialog {
+public:
+    using QDialog::QDialog;
+    bool running=false;
+    std::function<void()> cancelBatch;
+    void reject() override {if(running){if(cancelBatch)cancelBatch();}else QDialog::reject();}
+protected:
+    void closeEvent(QCloseEvent *event) override {if(running){if(cancelBatch)cancelBatch();event->ignore();}else QDialog::closeEvent(event);}
+};
+}
+
+void ImageComparison::reviewBatch() {
+    if(pendingSide>=0 || !results->isVisible())return;
+    const auto selected=fileTable->selectionModel()->selectedRows();
+    QStringList names;
+    for(const auto &row:selected)if(row.row()<visibleFiles.size())names<<visibleFiles[row.row()];
+    if(names.isEmpty()){status->setText("Select files to review; Shift or Cmd/Ctrl selects several rows.");return;}
+    if(names.size()>256){status->setText("Review at most 256 files per batch.");return;}
+    auto *dialog=new RecoveryReview(this);dialog->setAttribute(Qt::WA_DeleteOnClose);dialog->setWindowModality(Qt::ApplicationModal);dialog->setObjectName("reviewedBatchRecovery");dialog->setWindowTitle("Review file recovery");dialog->resize(1150,680);
+    auto *layout=new QVBoxLayout(dialog);
+    auto *notice=new QLabel("Choose each source explicitly. Complete reads and fingerprints are checked before recovering each copy. Exports preserve stored bytes; imports change only the destination's private working image until Save. Unsupported attribute bits are shown but not transferred.");notice->setWordWrap(true);layout->addWidget(notice);
+    auto *mode=new QComboBox;mode->setObjectName("recoveryBatchDestination");mode->addItem("Export to a folder",-1);
+    for(int side=0;side<2;++side)if(source(side).importFiles && source(side).writable)mode->addItem("Import into "+source(side).label,side);
+    layout->addWidget(mode);
+    auto *folder=new QLineEdit(settings.value("exports/directory",QDir::homePath()).toString());folder->setObjectName("recoveryBatchFolder");auto *folderRow=new QHBoxLayout;folderRow->addWidget(new QLabel("Export folder:"));folderRow->addWidget(folder,1);auto *choose=new QPushButton("Choose…");choose->setAutoDefault(false);folderRow->addWidget(choose);layout->addLayout(folderRow);
+    connect(choose,&QPushButton::clicked,dialog,[=]{const auto path=QFileDialog::getExistingDirectory(dialog,"Recovery export folder",folder->text());if(!path.isEmpty())folder->setText(path);});
+    auto *table=new QTableWidget(names.size(),8);table->setObjectName("recoveryBatchReview");table->setHorizontalHeaderLabels({"User / file","Left copy","Right copy","Recover from","Export filename","Import CP/M name","Replace in image","Outcome"});table->horizontalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);table->horizontalHeader()->setStretchLastSection(true);layout->addWidget(table,1);
+    FilenamePolicy policy;policy.load(settings);
+    const auto description=[&](int side,const QString &name){const auto file=sides[side].files.value(name);return file.isEmpty()?QString("Absent"):QString("%1 bytes · %2\n%3").arg(file["size"].toInteger()).arg(attributes(file),file["sha256"].isString()?"Complete · SHA-256 "+file["sha256"].toString():file.contains("read_error")?"Unavailable / incomplete: "+file["read_error"].toString():QString("Complete read not checked yet"));};
+    for(int row=0;row<names.size();++row){
+        const auto name=names[row];auto *identity=new QTableWidgetItem(QString("User %1 · %2").arg(name.left(2).toInt()).arg(name.mid(2)));identity->setFlags(identity->flags()&~Qt::ItemIsEditable);table->setItem(row,0,identity);
+        for(int side=0;side<2;++side){auto *item=new QTableWidgetItem(source(side).label+"\n"+description(side,name));item->setFlags(item->flags()&~Qt::ItemIsEditable);table->setItem(row,side+1,item);}
+        auto *pick=new QComboBox;pick->addItem("Skip",-1);
+        for(int side=0;side<2;++side){const auto f=sides[side].files.value(name);if(!f.isEmpty() && !f.contains("read_error"))pick->addItem(source(side).label,side);}
+        table->setCellWidget(row,3,pick);
+        table->setItem(row,4,new QTableWidgetItem("U"+name.left(2)+"_"+policy.translate(name.mid(2))));table->setItem(row,5,new QTableWidgetItem(name));
+        auto *replace=new QCheckBox;replace->setAccessibleName("Replace an existing file in the destination image only");table->setCellWidget(row,6,replace);auto *outcome=new QTableWidgetItem("Not selected");outcome->setFlags(outcome->flags()&~Qt::ItemIsEditable);table->setItem(row,7,outcome);
+    }
+    auto *report=new QLabel("No source copies selected.");report->setObjectName("recoveryBatchStatus");report->setWordWrap(true);layout->addWidget(report);
+    auto *controls=new QDialogButtonBox(QDialogButtonBox::Close);auto *run=controls->addButton("Recover reviewed files",QDialogButtonBox::ActionRole);run->setObjectName("recoveryBatchRun");run->setAutoDefault(false);layout->addWidget(controls);connect(controls,&QDialogButtonBox::rejected,dialog,&QDialog::reject);
+    struct Item {int row,side;QString name,destination,hash;int attributes;bool replace;};
+    struct Job {QList<Item> items;int index=0,completed=0,pending=-1,target=-1;bool cancelled=false;QJsonArray imports;std::shared_ptr<QTemporaryDir> temporary;QString destinationRevision;};
+    auto job=std::make_shared<Job>();const auto sources=QList<Source>{source(0),source(1)};const auto snapshots=QList<Side>{sides[0],sides[1]};
+    connect(dialog,&QObject::destroyed,[job,sources]{job->cancelled=true;if(job->pending>=0)sources[job->pending].cancel();});
+    dialog->cancelBatch=[job,sources,report]{job->cancelled=true;if(job->pending>=0)sources[job->pending].cancel();report->setText("Cancelling; already completed exports will be retained.");};
+    connect(run,&QPushButton::clicked,dialog,[=]{
+        if(dialog->running)return;
+        job->items.clear();job->imports={};job->index=0;job->completed=0;job->cancelled=false;job->target=mode->currentData().toInt();
+        job->temporary=std::make_shared<QTemporaryDir>();if(!job->temporary->isValid()){report->setText("Cannot prepare private recovery files.");return;}
+        QSet<QString> destinations;
+        for(int row=0;row<names.size();++row){
+            auto *pick=qobject_cast<QComboBox *>(table->cellWidget(row,3));const int side=pick->currentData().toInt();if(side<0)continue;
+            const auto name=names[row];const auto file=snapshots[side].files.value(name);QString destination=table->item(row,job->target<0?4:5)->text();
+            const bool replace=qobject_cast<QCheckBox *>(table->cellWidget(row,6))->isChecked();
+            QString error;
+            if(job->target<0){error=FilenamePolicy::validateHostName(destination);if(!QDir(folder->text()).exists())error="Choose an existing export folder.";if(QFileInfo::exists(QDir(folder->text()).filePath(destination)))error="Export destination already exists; choose a new name or skip this row.";}
+            else{destination=destination.toUpper();table->item(row,5)->setText(destination);if(destination.size()<3)error="Enter a user-prefixed CP/M name, such as 00FILE.TXT.";if(snapshots[job->target].files.contains(destination)&&!replace)error="Destination file exists; explicitly enable Replace in image, rename it or skip.";}
+            const auto key=destination.toCaseFolded();if(destinations.contains(key))error="Two selected rows have the same destination.";
+            if(!error.isEmpty()){table->item(row,7)->setText(error);report->setText("Resolve the highlighted destination before running. No files were recovered by this attempt.");return;}
+            destinations.insert(key);job->items.append({row,side,name,destination,file["sha256"].toString(),file["attr"].toInt()&0x70f,replace});
+        }
+        if(job->items.isEmpty()){report->setText("Select a source copy for at least one row.");return;}
+        if(job->target>=0)job->destinationRevision=snapshots[job->target].manifest["revision"].toString();
+        dialog->running=true;run->setEnabled(false);table->setEnabled(false);mode->setEnabled(false);folder->setEnabled(false);choose->setEnabled(false);
+        const auto finish=[=](QString message){
+            dialog->running=false;job->pending=-1;run->setEnabled(true);table->setEnabled(true);mode->setEnabled(true);folder->setEnabled(true);choose->setEnabled(true);
+            for(int i=job->index;i<job->items.size();++i)table->item(job->items[i].row,7)->setText(job->cancelled?"Cancelled; not recovered":"Not recovered");
+            if(job->target>=0 && !job->completed)for(const auto &item:job->items)if(table->item(item.row,7)->text().startsWith("Complete copy prepared"))table->item(item.row,7)->setText("Prepared only; not imported");
+            report->setText(message+QString(" · %1 files completed.").arg(job->completed));
+        };
+        auto step=std::make_shared<std::function<void()>>();const std::weak_ptr<std::function<void()>> weakStep=step;
+        *step=[=]{
+            if(job->cancelled){finish("Cancelled; completed exports remain on disk. Prepared imports were not applied.");return;}
+            if(job->index==job->items.size()){
+                if(job->target<0){finish("Recovery exports complete. Source images are unchanged.");return;}
+                job->pending=job->target;
+                sources[job->target].importFiles(job->imports,job->destinationRevision,[guard=QPointer<RecoveryReview>(dialog),job,table,finish](QJsonObject,QString error){
+                    if(!guard)return;
+                    if(!error.isEmpty()){for(const auto &item:job->items)table->item(item.row,7)->setText("Not imported: "+error);job->completed=0;finish("Import was not applied: "+error);return;}
+                    job->completed=job->items.size();for(const auto &item:job->items)table->item(item.row,7)->setText("Imported into private image; Save or Discard");finish("Reviewed files imported. Save publishes changes; Discard reverses them.");
+                });return;
+            }
+            const auto item=job->items[job->index];
+            if(item.hash.isEmpty()){
+                job->pending=item.side;table->item(item.row,7)->setText("Verifying complete source bytes…");const auto keep=weakStep.lock();
+                sources[item.side].request({{"op","comparison_fingerprints"},{"names",QJsonArray{item.name}},{"revision",snapshots[item.side].manifest["revision"]}},
+                    [guard=QPointer<RecoveryReview>(dialog),job,table,item,finish,keep](QJsonObject result,QString error){
+                        if(!guard)return;job->pending=-1;const auto rows=result["rows"].toArray();const auto row=rows.size()==1?rows[0].toObject():QJsonObject{};
+                        if(!error.isEmpty() || !row["sha256"].isString()){table->item(item.row,7)->setText("Incomplete or unavailable; not recovered");++job->index;finish(error.isEmpty()?"Complete source bytes could not be verified.":error);return;}
+                        job->items[job->index].hash=row["sha256"].toString();if(keep)QTimer::singleShot(0,guard,[keep]{(*keep)();});
+                    });return;
+            }
+            const auto destination=job->target<0?QDir(folder->text()).filePath(item.destination):job->temporary->filePath(QString::number(job->index));
+            job->pending=item.side;table->item(item.row,7)->setText("Reading reviewed copy…");
+            const auto keep=weakStep.lock();
+            sources[item.side].request({{"op","comparison_recover"},{"name",item.name},{"destination",destination},{"revision",snapshots[item.side].manifest["revision"]},{"expected_sha256",item.hash}},
+                [guard=QPointer<RecoveryReview>(dialog),job,table,item,destination,finish,keep](QJsonObject,QString error){
+                    if(!guard)return;job->pending=-1;
+                    if(!error.isEmpty()){table->item(item.row,7)->setText("Failed: "+error);++job->index;finish("Recovery stopped: "+error);return;}
+                    if(job->target>=0){job->imports.append(QJsonObject{{"name",item.destination},{"path",destination},{"text",false},{"replace",item.replace},{"attributes",item.attributes}});table->item(item.row,7)->setText("Complete copy prepared; not yet imported");}
+                    else{++job->completed;table->item(item.row,7)->setText("Exported: "+destination);}
+                    ++job->index;if(keep)QTimer::singleShot(0,guard,[keep]{(*keep)();});
+                });
+        };
+        (*step)();
+    });
+    dialog->show();
 }

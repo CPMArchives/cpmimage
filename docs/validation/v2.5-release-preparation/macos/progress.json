@@ -1,0 +1,232 @@
+[
+  {
+    "test": "directMenuAccessAndTextEntry",
+    "returncode": 0,
+    "seconds": 0.56
+  },
+  {
+    "test": "textEditorsKeepTypingAndStandardCommands",
+    "returncode": 0,
+    "seconds": 0.13
+  },
+  {
+    "test": "fileMenuCommandAccessKeys",
+    "returncode": 0,
+    "seconds": 0.13
+  },
+  {
+    "test": "editSystemTracksAccessSequence",
+    "returncode": 0,
+    "seconds": 0.13
+  },
+  {
+    "test": "workspaceMenuMappingsAndFullScreen",
+    "returncode": 1,
+    "seconds": 0.13
+  },
+  {
+    "test": "browserPaneFocus",
+    "returncode": 0,
+    "seconds": 0.4
+  },
+  {
+    "test": "filePopupReusesActionsAndSelectionRules",
+    "returncode": 0,
+    "seconds": 0.56
+  },
+  {
+    "test": "attributesMixedStatesPreserveUntouchedFlags",
+    "returncode": 0,
+    "seconds": 0.13
+  },
+  {
+    "test": "physicalMapZoomScrollAndFilter",
+    "returncode": 0,
+    "seconds": 0.13
+  },
+  {
+    "test": "physicalMapAxisLabelsDoNotOverlapSelectedTrack",
+    "returncode": 0,
+    "seconds": 0.13
+  },
+  {
+    "test": "physicalDiskInspectorUsesActiveTab",
+    "returncode": 0,
+    "seconds": 1.66
+  },
+  {
+    "test": "physicalComparisonPagesPreserveIndependentObservations",
+    "returncode": 0,
+    "seconds": 0.35
+  },
+  {
+    "test": "physicalComparisonReadsOriginalCaptureEvidence",
+    "returncode": 0,
+    "seconds": 0.78
+  },
+  {
+    "test": "allocationMapWholeDiskZoomAndMultipleExtents",
+    "returncode": 0,
+    "seconds": 0.18
+  },
+  {
+    "test": "tabTransferWhileOpeningRebindsMenus",
+    "returncode": 0,
+    "seconds": 0.73
+  },
+  {
+    "test": "tabDetachLastTabKeepsEditorDraft",
+    "returncode": 0,
+    "seconds": 0.24
+  },
+  {
+    "test": "tabDragBetweenWindowsAndEscape",
+    "returncode": 0,
+    "seconds": 0.19
+  },
+  {
+    "test": "workspaceCloseUnsavedTabs",
+    "returncode": 0,
+    "seconds": 0.02
+  },
+  {
+    "test": "openImageMenuShortcut",
+    "returncode": 0,
+    "seconds": 0.24
+  },
+  {
+    "test": "scopedFilesystemViewDisablesWriting",
+    "returncode": 0,
+    "seconds": 0.56
+  },
+  {
+    "test": "saveWorkflow",
+    "returncode": 0,
+    "seconds": 0.84
+  },
+  {
+    "test": "fileViewer",
+    "returncode": 0,
+    "seconds": 1.32
+  },
+  {
+    "test": "archiveViewer",
+    "returncode": 0,
+    "seconds": 2.35
+  },
+  {
+    "test": "wordStarViewer",
+    "returncode": 0,
+    "seconds": 0.56
+  },
+  {
+    "test": "wordStarPagesPreview",
+    "returncode": 0,
+    "seconds": 0.24
+  },
+  {
+    "test": "wordStarPageSettings",
+    "returncode": 0,
+    "seconds": 0.67
+  },
+  {
+    "test": "wordStarPagesCancel",
+    "returncode": 0,
+    "seconds": 0.18
+  },
+  {
+    "test": "diskFormatEditorReviewsComplementedInterpretation",
+    "returncode": 0,
+    "seconds": 0.13
+  },
+  {
+    "test": "diskFormatEditorProtectsUnsavedClose",
+    "returncode": 0,
+    "seconds": 0.13
+  },
+  {
+    "test": "incompatibleOpenRetainsOriginalPhysicalBytes",
+    "returncode": 0,
+    "seconds": 0.68
+  },
+  {
+    "test": "directoryPreviewSupersedesStaleRepliesAndSurvivesClosure",
+    "returncode": 0,
+    "seconds": 0.29
+  },
+  {
+    "test": "liveFormatPreviewKeepsSessionUntilApply",
+    "returncode": 0,
+    "seconds": 1.38
+  },
+  {
+    "test": "reviewedBatchRecoveryExportsImportsAndCancels",
+    "returncode": 0,
+    "seconds": 2.23
+  },
+  {
+    "test": "zoomShortcutsRouteToFocusedPane",
+    "returncode": 0,
+    "seconds": 0.13
+  },
+  {
+    "test": "commandConsoleCompletionAndExecution",
+    "returncode": 0,
+    "seconds": 0.18
+  },
+  {
+    "test": "commandConsolePhysicalArrowCompletion",
+    "returncode": 0,
+    "seconds": 0.13
+  },
+  {
+    "test": "externalMixedTrackRecognizedChoiceOpens",
+    "returncode": 0,
+    "seconds": 3.51
+  },
+  {
+    "test": "format_preview_check.py",
+    "returncode": 0,
+    "seconds": 1.49
+  },
+  {
+    "test": "batch_recovery_check.py",
+    "returncode": 0,
+    "seconds": 1.85
+  },
+  {
+    "test": "image_comparison_check.py",
+    "returncode": 0,
+    "seconds": 4.08
+  },
+  {
+    "test": "command_console_check.py",
+    "returncode": 0,
+    "seconds": 1.0
+  },
+  {
+    "test": "mixed_boot_check.py",
+    "returncode": 0,
+    "seconds": 15.23
+  },
+  {
+    "test": "scoped_view_check.py",
+    "returncode": 0,
+    "seconds": 14.68
+  },
+  {
+    "test": "edit_check.py",
+    "returncode": 0,
+    "seconds": 4.52
+  },
+  {
+    "test": "publication_check.py",
+    "returncode": 0,
+    "seconds": 0.13
+  },
+  {
+    "test": "container_save_check.py",
+    "returncode": 0,
+    "seconds": 6.28
+  }
+]

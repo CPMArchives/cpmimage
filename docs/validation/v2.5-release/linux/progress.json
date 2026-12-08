@@ -1,0 +1,477 @@
+[
+  {
+    "test": "build",
+    "returncode": 0,
+    "seconds": 74.47
+  },
+  {
+    "test": "linux-arm64-directMenuAccessAndTextEntry",
+    "returncode": 0,
+    "seconds": 0.12
+  },
+  {
+    "test": "linux-arm64-textEditorsKeepTypingAndStandardCommands",
+    "returncode": 0,
+    "seconds": 0.06
+  },
+  {
+    "test": "linux-arm64-fileMenuCommandAccessKeys",
+    "returncode": 0,
+    "seconds": 0.12
+  },
+  {
+    "test": "linux-arm64-editSystemTracksAccessSequence",
+    "returncode": 0,
+    "seconds": 0.07
+  },
+  {
+    "test": "linux-arm64-workspaceMenuMappingsAndFullScreen",
+    "returncode": 0,
+    "seconds": 0.12
+  },
+  {
+    "test": "linux-arm64-browserPaneFocus",
+    "returncode": 0,
+    "seconds": 0.32
+  },
+  {
+    "test": "linux-arm64-filePopupReusesActionsAndSelectionRules",
+    "returncode": 0,
+    "seconds": 0.47
+  },
+  {
+    "test": "linux-arm64-attributesMixedStatesPreserveUntouchedFlags",
+    "returncode": 0,
+    "seconds": 0.06
+  },
+  {
+    "test": "linux-arm64-physicalMapZoomScrollAndFilter",
+    "returncode": 0,
+    "seconds": 0.06
+  },
+  {
+    "test": "linux-arm64-physicalMapAxisLabelsDoNotOverlapSelectedTrack",
+    "returncode": 0,
+    "seconds": 0.06
+  },
+  {
+    "test": "linux-arm64-physicalDiskInspectorUsesActiveTab",
+    "returncode": 0,
+    "seconds": 1.43
+  },
+  {
+    "test": "linux-arm64-physicalComparisonPagesPreserveIndependentObservations",
+    "returncode": 0,
+    "seconds": 0.32
+  },
+  {
+    "test": "linux-arm64-physicalComparisonReadsOriginalCaptureEvidence",
+    "returncode": 0,
+    "seconds": 0.67
+  },
+  {
+    "test": "linux-arm64-allocationMapWholeDiskZoomAndMultipleExtents",
+    "returncode": 0,
+    "seconds": 0.17
+  },
+  {
+    "test": "linux-arm64-tabTransferWhileOpeningRebindsMenus",
+    "returncode": 0,
+    "seconds": 0.52
+  },
+  {
+    "test": "linux-arm64-tabDetachLastTabKeepsEditorDraft",
+    "returncode": 0,
+    "seconds": 0.22
+  },
+  {
+    "test": "linux-arm64-tabDragBetweenWindowsAndEscape",
+    "returncode": 0,
+    "seconds": 0.12
+  },
+  {
+    "test": "linux-arm64-workspaceCloseUnsavedTabs",
+    "returncode": 0,
+    "seconds": 0.03
+  },
+  {
+    "test": "linux-arm64-openImageMenuShortcut",
+    "returncode": 0,
+    "seconds": 0.17
+  },
+  {
+    "test": "linux-arm64-scopedFilesystemViewDisablesWriting",
+    "returncode": 0,
+    "seconds": 0.42
+  },
+  {
+    "test": "linux-arm64-saveWorkflow",
+    "returncode": 0,
+    "seconds": 0.67
+  },
+  {
+    "test": "linux-arm64-fileViewer",
+    "returncode": 0,
+    "seconds": 1.02
+  },
+  {
+    "test": "linux-arm64-archiveViewer",
+    "returncode": 0,
+    "seconds": 2.38
+  },
+  {
+    "test": "linux-arm64-wordStarViewer",
+    "returncode": 0,
+    "seconds": 0.37
+  },
+  {
+    "test": "linux-arm64-wordStarPagesPreview",
+    "returncode": 0,
+    "seconds": 0.07
+  },
+  {
+    "test": "linux-arm64-wordStarPageSettings",
+    "returncode": 0,
+    "seconds": 0.06
+  },
+  {
+    "test": "linux-arm64-wordStarPagesCancel",
+    "returncode": 0,
+    "seconds": 0.06
+  },
+  {
+    "test": "linux-arm64-diskFormatEditorReviewsComplementedInterpretation",
+    "returncode": 0,
+    "seconds": 0.12
+  },
+  {
+    "test": "linux-arm64-diskFormatEditorProtectsUnsavedClose",
+    "returncode": 0,
+    "seconds": 0.12
+  },
+  {
+    "test": "linux-arm64-incompatibleOpenRetainsOriginalPhysicalBytes",
+    "returncode": 0,
+    "seconds": 0.52
+  },
+  {
+    "test": "linux-arm64-directoryPreviewSupersedesStaleRepliesAndSurvivesClosure",
+    "returncode": 0,
+    "seconds": 0.22
+  },
+  {
+    "test": "linux-arm64-liveFormatPreviewKeepsSessionUntilApply",
+    "returncode": 0,
+    "seconds": 1.08
+  },
+  {
+    "test": "linux-arm64-reviewedBatchRecoveryExportsImportsAndCancels",
+    "returncode": 0,
+    "seconds": 1.68
+  },
+  {
+    "test": "linux-arm64-zoomShortcutsRouteToFocusedPane",
+    "returncode": 0,
+    "seconds": 0.07
+  },
+  {
+    "test": "linux-arm64-commandConsoleCompletionAndExecution",
+    "returncode": 0,
+    "seconds": 0.17
+  },
+  {
+    "test": "linux-arm64-commandConsolePhysicalArrowCompletion",
+    "returncode": 0,
+    "seconds": 0.12
+  },
+  {
+    "test": "linux-arm64-format_preview_check.py",
+    "returncode": 0,
+    "seconds": 1.28
+  },
+  {
+    "test": "linux-arm64-batch_recovery_check.py",
+    "returncode": 0,
+    "seconds": 1.37
+  },
+  {
+    "test": "linux-arm64-image_comparison_check.py",
+    "returncode": 0,
+    "seconds": 2.48
+  },
+  {
+    "test": "linux-arm64-command_console_check.py",
+    "returncode": 0,
+    "seconds": 0.72
+  },
+  {
+    "test": "linux-arm64-mixed_boot_check.py",
+    "returncode": 0,
+    "seconds": 13.0
+  },
+  {
+    "test": "linux-arm64-scoped_view_check.py",
+    "returncode": 0,
+    "seconds": 11.51
+  },
+  {
+    "test": "linux-arm64-edit_check.py",
+    "returncode": 0,
+    "seconds": 3.64
+  },
+  {
+    "test": "linux-arm64-publication_check.py",
+    "returncode": 0,
+    "seconds": 0.12
+  },
+  {
+    "test": "linux-arm64-container_save_check.py",
+    "returncode": 0,
+    "seconds": 5.15
+  },
+  {
+    "test": "linux-arm64-assemble",
+    "returncode": 0,
+    "seconds": 3.58
+  },
+  {
+    "test": "linux-arm64-package",
+    "returncode": 0,
+    "seconds": 4.0
+  },
+  {
+    "test": "linux-x86-64-directMenuAccessAndTextEntry",
+    "returncode": 0,
+    "seconds": 0.67
+  },
+  {
+    "test": "linux-x86-64-textEditorsKeepTypingAndStandardCommands",
+    "returncode": 0,
+    "seconds": 0.62
+  },
+  {
+    "test": "linux-x86-64-fileMenuCommandAccessKeys",
+    "returncode": 0,
+    "seconds": 0.57
+  },
+  {
+    "test": "linux-x86-64-editSystemTracksAccessSequence",
+    "returncode": 0,
+    "seconds": 0.52
+  },
+  {
+    "test": "linux-x86-64-workspaceMenuMappingsAndFullScreen",
+    "returncode": 0,
+    "seconds": 0.82
+  },
+  {
+    "test": "linux-x86-64-browserPaneFocus",
+    "returncode": 0,
+    "seconds": 2.29
+  },
+  {
+    "test": "linux-x86-64-filePopupReusesActionsAndSelectionRules",
+    "returncode": 0,
+    "seconds": 3.09
+  },
+  {
+    "test": "linux-x86-64-attributesMixedStatesPreserveUntouchedFlags",
+    "returncode": 0,
+    "seconds": 0.57
+  },
+  {
+    "test": "linux-x86-64-physicalMapZoomScrollAndFilter",
+    "returncode": 0,
+    "seconds": 0.52
+  },
+  {
+    "test": "linux-x86-64-physicalMapAxisLabelsDoNotOverlapSelectedTrack",
+    "returncode": 0,
+    "seconds": 0.52
+  },
+  {
+    "test": "linux-x86-64-physicalDiskInspectorUsesActiveTab",
+    "returncode": 0,
+    "seconds": 6.92
+  },
+  {
+    "test": "linux-x86-64-physicalComparisonPagesPreserveIndependentObservations",
+    "returncode": 0,
+    "seconds": 2.87
+  },
+  {
+    "test": "linux-x86-64-physicalComparisonReadsOriginalCaptureEvidence",
+    "returncode": 0,
+    "seconds": 3.46
+  },
+  {
+    "test": "linux-x86-64-allocationMapWholeDiskZoomAndMultipleExtents",
+    "returncode": 0,
+    "seconds": 0.87
+  },
+  {
+    "test": "linux-x86-64-tabTransferWhileOpeningRebindsMenus",
+    "returncode": 0,
+    "seconds": 3.96
+  },
+  {
+    "test": "linux-x86-64-tabDetachLastTabKeepsEditorDraft",
+    "returncode": 0,
+    "seconds": 1.53
+  },
+  {
+    "test": "linux-x86-64-tabDragBetweenWindowsAndEscape",
+    "returncode": 0,
+    "seconds": 1.28
+  },
+  {
+    "test": "linux-x86-64-workspaceCloseUnsavedTabs",
+    "returncode": 0,
+    "seconds": 0.22
+  },
+  {
+    "test": "linux-x86-64-openImageMenuShortcut",
+    "returncode": 0,
+    "seconds": 1.08
+  },
+  {
+    "test": "linux-x86-64-scopedFilesystemViewDisablesWriting",
+    "returncode": 0,
+    "seconds": 3.14
+  },
+  {
+    "test": "linux-x86-64-saveWorkflow",
+    "returncode": 0,
+    "seconds": 3.7
+  },
+  {
+    "test": "linux-x86-64-fileViewer",
+    "returncode": 0,
+    "seconds": 7.73
+  },
+  {
+    "test": "linux-x86-64-archiveViewer",
+    "returncode": 0,
+    "seconds": 18.23
+  },
+  {
+    "test": "linux-x86-64-wordStarViewer",
+    "returncode": 0,
+    "seconds": 3.35
+  },
+  {
+    "test": "linux-x86-64-wordStarPagesPreview",
+    "returncode": 0,
+    "seconds": 0.27
+  },
+  {
+    "test": "linux-x86-64-wordStarPageSettings",
+    "returncode": 0,
+    "seconds": 0.27
+  },
+  {
+    "test": "linux-x86-64-wordStarPagesCancel",
+    "returncode": 0,
+    "seconds": 0.27
+  },
+  {
+    "test": "linux-x86-64-diskFormatEditorReviewsComplementedInterpretation",
+    "returncode": 0,
+    "seconds": 0.77
+  },
+  {
+    "test": "linux-x86-64-diskFormatEditorProtectsUnsavedClose",
+    "returncode": 0,
+    "seconds": 0.92
+  },
+  {
+    "test": "linux-x86-64-incompatibleOpenRetainsOriginalPhysicalBytes",
+    "returncode": 0,
+    "seconds": 3.39
+  },
+  {
+    "test": "linux-x86-64-directoryPreviewSupersedesStaleRepliesAndSurvivesClosure",
+    "returncode": 0,
+    "seconds": 0.67
+  },
+  {
+    "test": "linux-x86-64-liveFormatPreviewKeepsSessionUntilApply",
+    "returncode": 0,
+    "seconds": 5.93
+  },
+  {
+    "test": "linux-x86-64-reviewedBatchRecoveryExportsImportsAndCancels",
+    "returncode": 0,
+    "seconds": 10.44
+  },
+  {
+    "test": "linux-x86-64-zoomShortcutsRouteToFocusedPane",
+    "returncode": 0,
+    "seconds": 0.62
+  },
+  {
+    "test": "linux-x86-64-commandConsoleCompletionAndExecution",
+    "returncode": 0,
+    "seconds": 1.28
+  },
+  {
+    "test": "linux-x86-64-commandConsolePhysicalArrowCompletion",
+    "returncode": 0,
+    "seconds": 0.77
+  },
+  {
+    "test": "linux-x86-64-format_preview_check.py",
+    "returncode": 0,
+    "seconds": 10.07
+  },
+  {
+    "test": "linux-x86-64-batch_recovery_check.py",
+    "returncode": 0,
+    "seconds": 11.01
+  },
+  {
+    "test": "linux-x86-64-image_comparison_check.py",
+    "returncode": 0,
+    "seconds": 21.28
+  },
+  {
+    "test": "linux-x86-64-command_console_check.py",
+    "returncode": 0,
+    "seconds": 10.42
+  },
+  {
+    "test": "linux-x86-64-mixed_boot_check.py",
+    "returncode": 0,
+    "seconds": 116.14
+  },
+  {
+    "test": "linux-x86-64-scoped_view_check.py",
+    "returncode": 0,
+    "seconds": 83.07
+  },
+  {
+    "test": "linux-x86-64-edit_check.py",
+    "returncode": 0,
+    "seconds": 25.23
+  },
+  {
+    "test": "linux-x86-64-publication_check.py",
+    "returncode": 0,
+    "seconds": 1.23
+  },
+  {
+    "test": "linux-x86-64-container_save_check.py",
+    "returncode": 0,
+    "seconds": 48.7
+  },
+  {
+    "test": "linux-x86-64-assemble",
+    "returncode": 0,
+    "seconds": 2.37
+  },
+  {
+    "test": "linux-x86-64-package",
+    "returncode": 0,
+    "seconds": 26.18
+  }
+]
