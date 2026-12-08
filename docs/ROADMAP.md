@@ -622,3 +622,21 @@ and the converter in private scratch storage. Six DEC captures qualify with
 existing dec_pro geometry. Keep packaging runtime-module coverage synchronized
 with recognition dependencies; all top-level reader modules are now staged.
 See validation/v2.4-recognition/batch-176/README-unused-head-and-legacy.txt.
+
+## VDK-80 comparison — December 8, 2026
+
+The [technical gap analysis](research/VDK80_GAP_ANALYSIS.md) compares released
+v2.5.0 with pinned VDK-80 source. Existing ranking, DPB evidence, source
+preservation and reviewed recovery are retained. No release-blocking regression
+was established; this work does not alter the v2.5.0 release.
+
+Recommended v2.6 investigation candidates are tolerant read-only DMK/JV3
+observation inventories, consistent layer-specific recognition outcomes, and
+focused discovery/false-positive fixtures. These extend the existing mixed-layout
+increment; they are recommendations requiring implementation and qualification,
+not newly delivered capabilities. Broader parameter inference stays within the
+existing intelligent-investigation sequence. Positive foreign-filesystem
+identification is an unassigned pre-3.0 candidate pending documented positive and
+negative fixtures. Partial coverage remains under v2.8 and evidence persistence
+under v2.9/v3.0. No foreign modification, physical-drive or mounting scope changes
+are introduced. See [technical references](TECHNICAL_REFERENCES.md) for attribution.
