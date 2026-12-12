@@ -3215,6 +3215,45 @@ private slots:
         QVERIFY(file.open(QIODevice::ReadOnly)); QCOMPARE(file.readAll(),scan);
     }
 
+    void formatPickerRetainsRecognizedShortRaw() {
+        QTemporaryDir temp;
+        const auto root=qEnvironmentVariable("CPMIMAGE_ROOT");
+        const auto path=temp.filePath("short.raw");
+        QVERIFY(QFile::copy(root+"/fixtures/ibm3740-independent.raw",path));
+        QFile image(path);QVERIFY(image.open(QIODevice::ReadWrite));
+        QVERIFY(image.resize(image.size()-128));image.close();
+        Window window(root,qEnvironmentVariable("CPMIMAGE_PYTHON","python3"),
+                      qEnvironmentVariable("CPMIMAGE_HELPER"),30000,2000,{},temp.filePath("settings.ini"),temp.filePath("definitions"));
+        window.show();QSignalSpy done(&window,&Window::completed);
+        QFile catalogue(temp.filePath("diskdefs"));QVERIFY(catalogue.open(QIODevice::WriteOnly));
+        for(const auto &[id,tracks]:QList<QPair<QByteArray,int>>{{"ibm-3740",77},{"z-larger",80},{"too-small",70}})
+            catalogue.write("diskdef "+id+"\n seclen 128\n tracks "+QByteArray::number(tracks)
+                +"\n sectrk 26\n blocksize 1024\n maxdir 64\n skew 6\n bootsec 52\n os 2.2\nend\n");
+        catalogue.close();
+        window.loadCatalogue(catalogue.fileName());QVERIFY(done.wait(30000));QVERIFY2(done.takeFirst().first().toBool(),qPrintable(window.lastError()));
+        bool checked=false;QTimer poll;
+        connect(&poll,&QTimer::timeout,&window,[&] {
+            auto *dialog=qobject_cast<QDialog *>(QApplication::activeModalWidget());
+            if(!dialog || dialog->objectName()!="formatPicker")return;
+            auto *list=dialog->findChild<QListWidget *>("formatPickerList");
+            if(!list || !list->count())return;
+            // Wait for asynchronous compatibility results, not the initial catalogue.
+            if(!list->item(0)->data(Qt::UserRole).toJsonObject()["compatibility"].isObject())return;
+            poll.stop();const auto close=qScopeGuard([dialog]{dialog->reject();});
+            auto *group=dialog->findChild<QComboBox *>();QVERIFY(group);QCOMPARE(group->currentIndex(),0);
+            QVERIFY(list->currentItem());
+            QCOMPARE(list->currentItem()->data(Qt::UserRole).toJsonObject()["id"].toString(),QString("ibm-3740"));
+            const auto row=list->currentItem()->data(Qt::UserRole).toJsonObject();
+            QVERIFY(row["compatibility"].toObject()["reason"].toString().contains("nominal extent mismatch"));
+            for(int i=0;i<list->count();++i)
+                QVERIFY(list->item(i)->data(Qt::UserRole).toJsonObject()["id"]!="too-small");
+            checked=true;
+        });
+        poll.start(20);window.inspectImage(path);QVERIFY(done.wait(35000));poll.stop();QVERIFY(checked);
+        QVERIFY(!done.takeFirst().first().toBool());QCOMPARE(window.entryCount(),0);
+        QVERIFY(image.open(QIODevice::ReadOnly));QCOMPARE(image.size(),qint64(256128));
+    }
+
     void formatPickerExplainsRankAndRejection() {
         QTemporaryDir temp;
         QVERIFY(temp.isValid());

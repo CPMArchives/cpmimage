@@ -1577,9 +1577,25 @@ void Window::chooseFormat(const QJsonObject &inspection, bool switching) {
         const auto rows = mode == proposalsGroup ? proposals : previewing ? previewRows : mode == 0 ? candidates : catalogueRows;
         for (const auto &value : rows) {
             auto row = value.toObject();
-            if(previewing && mode==0 && row["compatibility"].isObject() && !row["compatibility"].toObject()["plausible"].toBool())continue;
-            if (inspection["raw_layout"].isObject()) row["raw_layout"] = inspection["raw_layout"];
             const auto id = row["id"].toString();
+            if (previewing && mode==0 && row["compatibility"].isObject()
+                    && !row["compatibility"].toObject()["plausible"].toBool()) {
+                // Nominal extent filtering must not hide a reading layout already
+                // accepted for these source bytes (for example a short RAW image).
+                if (findingsInvalidated || !candidatePositions.contains(id)) continue;
+                const auto candidate=candidates.at(candidatePositions.value(id)).toObject();
+                const auto evaluation=candidate["evaluation"].toObject();
+                if (candidate["definition_sha256"]!=row["definition_sha256"]
+                        || evaluation["layout"].toObject()["status"]!="passed"
+                        || evaluation["directory"].toObject()["status"]!="passed"
+                        || evaluation["directory"].toObject()["entries"].toInt()<=0) continue;
+                auto compatibility=row["compatibility"].toObject();
+                compatibility["plausible"]=true;
+                compatibility["reason"]=compatibility["reason"].toString()
+                    + " A populated directory was read under this interpretation; retained despite the nominal extent mismatch. Missing bytes and file contents remain subject to checks.";
+                row["compatibility"]=compatibility;
+            }
+            if (inspection["raw_layout"].isObject()) row["raw_layout"] = inspection["raw_layout"];
             if (mode == 4 && !favorites.contains(id)) continue;
             const auto maker = row["manufacturer"].toString().isEmpty() ? QString("Unclassified") : row["manufacturer"].toString();
             const auto model = row["model"].toString();
