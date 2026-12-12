@@ -535,6 +535,21 @@ A future design review must specify project storage/versioning, source identity 
 
 These items need separate scope and safety/design review before milestone assignment. Batch text-export conversion is already delivered and is not deferred work. Graphical filesystem checking, limited controlled repairs, filesystem comparison and candidate diskdefs are also delivered; future milestones extend them rather than reintroduce them.
 
+
+### Disk-definition catalogue persistence and CLI integration — milestone TBD
+
+Carry this proposal forward for milestone assignment after the v2.5 release. Workbench already supports external diskdefs catalogues; this item concerns making user-authored or imported definitions persistent and making the same effective catalogue available to bundled command-line tools.
+
+- Keep the bundled catalogue as the read-only baseline. Store user-added, edited, or imported definitions in a separate persistent user catalogue under the platform's application-data location.
+- Reuse the existing diskdefs parser and editor validation. Reject invalid changes before replacing the saved catalogue, and provide actionable diagnostics, including the offending definition and line where available.
+- Define deterministic resolution when a user definition has the same name as a bundled definition. The resolved catalogue must contain one effective definition per name; do not assume that concatenating files establishes the intended precedence.
+- Save changes through a temporary file and replacement. Preserve an invalid existing overlay for recovery; if it cannot be loaded, fall back to the bundled catalogue and show a clear, non-blocking repair/reset message.
+- Provide editor actions to save a definition to the user catalogue, remove an individual user override, and restore the bundled defaults. Preserve import/export of cpmtools-compatible diskdefs.
+- Make the bundled CLI use the same resolved catalogue by default. Define how explicit `/diskdefs=PATH` interacts with the user catalogue, and verify the cpmtools file-selection mechanism; `-f` selects a format name, not a catalogue path.
+- Qualify persistence, duplicate-name precedence, malformed-overlay recovery, reset, and GUI/CLI parity on all supported targets.
+
+Remote catalogue updates and upstream-submission shortcuts are optional follow-on ideas, not part of this minimum scope. Assign these features to milestones only after reviewing dependencies and release scope.
+
 ## Engineering controls
 
 - Maintain the Qt GUI → Python broker → isolated native helper architecture unless a consequential change is reviewed and approved.
