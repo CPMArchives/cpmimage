@@ -14,7 +14,9 @@ Get the five platform packages, corresponding source, and SHA-256 checksums from
 
 ## What you can do
 
-- Run bundled utilities in the guided Command Console, preview directory interpretations before applying them, and recover explicitly reviewed batches from compared images.
+- Run the bundled cpmtools, LibDsk, and ImageDisk utilities in the guided Command Console or from the shell through `cpmwb`.
+- Keep multiple disk images open in tabs, tear tabs off into separate windows, and drag files between images.
+- Preview directory interpretations before applying them, and recover explicitly reviewed batches from compared images.
 
 - Open RAW, IMD, JV3, DMK, and supported standard CPCEMU DSK images. Some structured layouts and conversions require a physical mapping profile.
 - Open supported TeleDisk (.TD0) images as unsaved RAW tabs. Save suggests the original basename with a .raw extension. Double-sided and noncanonical layouts require a verified physical mapping profile.
