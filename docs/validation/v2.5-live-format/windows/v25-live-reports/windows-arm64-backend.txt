@@ -1,0 +1,28 @@
+test_choices_report_constraints_without_directory_filtering (format_preview_check.FormatPreviewCheck.test_choices_report_constraints_without_directory_filtering) ... ok
+test_native_listing_path_without_adapter_snapshot_or_export (format_preview_check.FormatPreviewCheck.test_native_listing_path_without_adapter_snapshot_or_export) ... ERROR
+test_preview_uses_private_edits_and_preserves_session (format_preview_check.FormatPreviewCheck.test_preview_uses_private_edits_and_preserves_session) ... FAIL
+test_unopened_preview_does_not_create_or_replace_session (format_preview_check.FormatPreviewCheck.test_unopened_preview_does_not_create_or_replace_session) ... ok
+
+======================================================================
+ERROR: test_native_listing_path_without_adapter_snapshot_or_export (format_preview_check.FormatPreviewCheck.test_native_listing_path_without_adapter_snapshot_or_export)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\cpmwb-v241-qualification\source\prototype\tests\format_preview_check.py", line 65, in test_native_listing_path_without_adapter_snapshot_or_export
+    result = directory_preview(image, 'raw', 'ibm-3740', geometry, directory, NativeOnly(), Failure)
+  File "C:\cpmwb-v241-qualification\source\prototype\format_preview.py", line 67, in directory_preview
+    raise failure('source_changed', 'The image changed during directory preview; select the format again.')
+format_preview_check.FormatPreviewCheck.test_native_listing_path_without_adapter_snapshot_or_export.<locals>.Failure: ('source_changed', 'The image changed during directory preview; select the format again.')
+
+======================================================================
+FAIL: test_preview_uses_private_edits_and_preserves_session (format_preview_check.FormatPreviewCheck.test_preview_uses_private_edits_and_preserves_session)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\cpmwb-v241-qualification\source\prototype\tests\format_preview_check.py", line 33, in test_preview_uses_private_edits_and_preserves_session
+    self.assertTrue(result['ok'], result)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : {'v': 1, 'id': 'test', 'ok': False, 'error': 'source_changed', 'message': 'The image changed during directory preview; select the format again.'}
+
+----------------------------------------------------------------------
+Ran 4 tests in 1.795s
+
+FAILED (failures=1, errors=1)
