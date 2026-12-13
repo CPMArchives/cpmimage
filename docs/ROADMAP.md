@@ -425,6 +425,29 @@ User-confirmed December 6 (rename “Properties…” to “Attributes…” in 
 
 **Investigation acceptance:** Exercise real and synthetic mixed layouts with independent extracted-byte oracles, misleading parameter records and incomplete captures. Test preservation and any enabled inverse writes on all five targets; extend the unfamiliar-image holdout without tuning to individual samples.
 
+#### Track traversal and recorded addressing — Larry Kraemer’s layout notes
+
+**Provenance:** Larry Kraemer’s communication, supplied by the maintainer on December 13, 2026, cites his printed 22DISK v1.39 documentation. The historical meanings below are recorded as supplied; qualification against documentation and sample-image bytes is required before claiming additional support.
+
+| Layout terminology | Meaning reported by Larry | v2.6 treatment |
+| --- | --- | --- |
+| ALT / SIDES | Alternate sides before advancing the cylinder. | Retain and test existing alternating traversal. |
+| OUTOUT / EAGLE | Read all of side 0 from the outermost track inward, then side 1 in the same direction. | Retain and test existing ascending side-major traversal. |
+| OUTBACK / CYLINDERS | Read side 0 ascending, then side 1 descending back to cylinder zero. | Add explicit traversal selection and bounded investigation trials. |
+| COLUMBIA | Track numbering continues from side 0 onto side 1; for 40 cylinders, recorded track numbers span 0–79. | Investigate and qualify the recorded-address convention separately from traversal order. |
+| EVEN-ODD | Side 0 carries even-numbered tracks; side 1 carries odd-numbered tracks. | Investigate and qualify the recorded-address convention separately from alternating physical sides. |
+| SKIP | Skip the initial single-density track for filesystem interpretation. | Extend the mixed-prefix model where evidence supports it; retain the original track and distinguish filesystem exclusion from missing capture data. |
+
+- Keep container storage order, physical cylinder/head position, recorded sector-header addresses and CP/M logical mapping distinct. A traversal choice alone does not establish COLUMBIA or EVEN-ODD support. Show the mapping and its evidence explicitly.
+- Larry identifies LibDsk’s `rawoo` and `rawob` drivers as useful for OUTOUT and OUTBACK. These are available through bundled utilities; their availability does not establish equivalent automatic GUI recognition, editable mappings or support for literal imported directives.
+- Add OUTBACK to the existing layout workflow rather than creating a separate format engine. Test catalogue-independent hypotheses within existing work limits, retain competing interpretations and require review before persisting a profile.
+- Review import/interchange of Larry’s annotated definition syntax, especially `sides`, `datarate` and `fm`. Explain unsupported directives and offer an equivalent explicit profile or supported LibDsk configuration only where established. Do not silently drop significant fields or imply every 22DISK/LibDsk option is a cpmtools `diskdefs` directive.
+- Keep reserved CP/M system space distinct from an excluded physical prefix. State whether a track count describes physical tracks, cylinders or CP/M logical tracks; do not apply `tracks = cylinders × sides` blindly to layouts with logical track grouping.
+
+**Layout acceptance:** Use documented archival samples and synthetic fixtures with distinguishable track/sector payloads for each admitted traversal/address convention. Include mixed first-track density, misleading IDs, incomplete captures and wrong-order candidates. Compare complete extracted-file bytes with independent results, preserve original hashes/observations, and qualify on all five targets. Enable writes only after a complete inverse mapping independently passes round-trip, Save/reopen and Discard checks. Unqualified variants remain explicit hypotheses or read-only inspection cases.
+
+**Release boundary:** These additions belong to the existing v2.6 mixed-layout investigation increment. Keep v2.5.1 focused on regression fixes; do not add new layout coverage to that patch release. An independently demonstrated regression in already supported behavior is handled separately. This remains CP/M layout work, not foreign-filesystem support.
+
 ### v2.7 — Standalone Amstrad disk-definition interchange and reusable investigation results
 
 - Finish the deferred generation of standalone cpmtools-compatible definitions for supported boot-derived Amstrad layouts.
