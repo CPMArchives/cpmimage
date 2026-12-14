@@ -2,7 +2,16 @@
 
 December 14, 2026. Preview development and qualification.
 
-## Current master after the duplicate audit
+## Current master after layout consolidation
+
+The [layout review](LAYOUT-REVIEW.md) consolidated four pairs. The master
+contains 656 definitions with 365 executable layouts, 286 research holds
+and five unsupported entries. The picker has 657 rows including Amstrad.
+There are 22 image-verified definitions, 484 provisional definitions and
+150 without recorded verification. The four former identifiers retain
+their own source records and statuses in `layout_aliases`.
+
+## Previous master after the duplicate audit
 
 The [duplicate audit](DUPLICATES.md) moved one synthetic IBM 3740 alias into
 the GUI tests. The 660 remaining definitions include 369 executable entries,

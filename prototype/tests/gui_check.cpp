@@ -287,6 +287,25 @@ private slots:
             if(!list->item(0)->data(Qt::UserRole).toJsonObject()["compatibility"].isObject())return;
             auto *group=dialog->findChild<QComboBox *>();group->setCurrentIndex(1);
             auto *search=dialog->findChild<QLineEdit *>("formatPickerSearch");
+            for (const auto &pair : QList<QPair<QString, QString>>{
+                    {"zen9", "ibm-3740"}, {"Zenith Z-100", "ibm-3740"},
+                    {"22disk-trsc", "morsddd"}, {"Hurricane CP/M", "morsddd"},
+                    {"22disk-cas2", "22disk-fuj2"}, {"Casio FP-1100", "22disk-fuj2"},
+                    {"22disk-zeng", "22disk-osbb"}, {"Zenith Z-37 ED", "22disk-osbb"}}) {
+                search->setText(pair.first);
+                // A machine such as the Zenith Z-100 has other valid layouts.
+                int matches = 0;
+                for (int i=0; i<list->count(); ++i) {
+                    if (list->item(i)->data(Qt::UserRole).toJsonObject()["id"] == pair.second) {
+                        list->setCurrentRow(i);
+                        ++matches;
+                    }
+                }
+                if (matches!=1 || (!pair.first.contains(' ') && list->count()!=1)
+                    || !dialog->findChild<QPlainTextEdit *>("formatPickerDiagnostics")->toPlainText().contains("Layout alias")) {
+                    poll.stop();dialog->reject();QFAIL(qPrintable("Expected one shared layout for " + pair.first));
+                }
+            }
             search->setText("22disk-A1");
             bool matched=false;
             for(int i=0;i<list->count();++i)
@@ -3767,6 +3786,49 @@ private slots:
         QVERIFY(done.wait(60000));
         QVERIFY(checked);
         QVERIFY(!done.takeFirst().first().toBool());
+    }
+
+    void rememberedLayoutAlias() {
+        QTemporaryDir temp;
+        const auto root = qEnvironmentVariable("CPMIMAGE_ROOT");
+        const auto path = temp.filePath("legacy.raw");
+        QVERIFY(QFile::copy(root + "/fixtures/ibm3740-independent.raw", path));
+        QFile image(path);
+        QVERIFY(image.open(QIODevice::ReadOnly));
+        const auto fingerprint = QString::fromLatin1(QCryptographicHash::hash(image.readAll(), QCryptographicHash::Sha256).toHex());
+        image.close();
+        const auto key = "imageFormats/" + QString::fromLatin1(QCryptographicHash::hash(
+            (QDir::cleanPath(path) + '\n' + root + "/fixtures/diskdefs").toUtf8(), QCryptographicHash::Sha256).toHex());
+        QSettings saved(temp.filePath("settings.ini"), QSettings::IniFormat);
+        saved.setValue(key, QStringList{fingerprint, "zen9",
+            "61f4b95d3ec86e8369cdb22440abf7aa997cb7672695360bac12c8b9c8c259c8", "raw"});
+        saved.setValue("formatFavorites", QStringList{"zen9"});
+        saved.sync();
+        Window window(root, qEnvironmentVariable("CPMIMAGE_PYTHON","python3"), qEnvironmentVariable("CPMIMAGE_HELPER"),
+                      30000, 2000, {}, saved.fileName(), temp.filePath("definitions"));
+        window.show();
+        QSignalSpy done(&window, &Window::completed);
+        bool reopened = false, favorite = false;
+        QTimer poll;
+        connect(&poll, &QTimer::timeout, &window, [&] {
+            auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+            if (!dialog || dialog->objectName() != "formatPicker") return;
+            if (reopened) {
+                dialog->findChild<QComboBox *>()->setCurrentIndex(4);
+                auto *list = dialog->findChild<QListWidget *>("formatPickerList");
+                favorite = list->count() == 1 && list->item(0)->data(Qt::UserRole).toJsonObject()["id"] == "ibm-3740";
+            }
+            dialog->reject();
+        });
+        poll.start(20);
+        window.inspectImage(path);
+        QVERIFY(done.wait(30000));
+        QVERIFY2(done.takeFirst().first().toBool(), qPrintable(window.lastError()));
+        auto *format = window.findChild<QPushButton *>("chooseFormat");
+        QCOMPARE(format->text(), QString("zen9"));
+        reopened = true;
+        format->click();
+        QVERIFY(favorite);
     }
 
     void formatSelection() {

@@ -104,6 +104,16 @@ public:
     QHash<QString, QString> names;
 };
 
+// Only revision-checked identifiers from the active catalogue can restore a choice.
+// Historical source labels (22DISK, SCopy) are search terms only.
+static QJsonObject layoutAlias(const QJsonObject &row, const QString &name) {
+    for (const auto &value : row["catalogue_status"].toObject()["layout_aliases"].toArray()) {
+        const auto alias = value.toObject();
+        if (alias["id"].toString() == name) return alias;
+    }
+    return {};
+}
+
 Window::Window(QString root, QString python, QString helper, int deadlineMs, int graceMs, QString noticesPath, QString settingsFile, QString definitionStore)
     : root(root), python(python), helper(helper), deadlineMs(deadlineMs), graceMs(graceMs), definitionStore(definitionStore) {
 #ifndef Q_OS_WIN
@@ -148,7 +158,7 @@ Window::Window(QString root, QString python, QString helper, int deadlineMs, int
         entries.sort(Qt::CaseInsensitive);
         for (auto &entry : entries) {
             const bool available = std::any_of(catalogueRows.begin(), catalogueRows.end(), [&](const auto &row) {
-                return row.toObject()["id"].toString() == entry;
+                return row.toObject()["id"].toString() == entry || !layoutAlias(row.toObject(), entry).isEmpty();
             });
             if (!available) entry += " (unavailable in this catalogue)";
         }
@@ -1606,7 +1616,9 @@ void Window::chooseFormat(const QJsonObject &inspection, bool switching) {
                 row["compatibility"]=compatibility;
             }
             if (inspection["raw_layout"].isObject()) row["raw_layout"] = inspection["raw_layout"];
-            if (mode == 4 && !favorites.contains(id)) continue;
+            const bool isFavorite = favorites.contains(id) || std::any_of(favorites.cbegin(), favorites.cend(),
+                [&](const QString &name) { return !layoutAlias(row, name).isEmpty(); });
+            if (mode == 4 && !isFavorite) continue;
             const auto maker = row["manufacturer"].toString().isEmpty() ? QString("Unclassified") : row["manufacturer"].toString();
             const auto model = row["model"].toString();
             const auto family = row["family"].toString().isEmpty() ? QString("Unclassified") : row["family"].toString();
@@ -1620,6 +1632,11 @@ void Window::chooseFormat(const QJsonObject &inspection, bool switching) {
             for (const auto &value : catalogueStatus["scopy_aliases"].toArray())
                 aliases << "scopy-" + value.toString();
             QStringList aliasDescriptions;
+            for (const auto &value : catalogueStatus["layout_aliases"].toArray()) {
+                const auto alias = value.toObject();
+                aliases << alias["id"].toString();
+                aliasDescriptions << alias["display_name"].toString();
+            }
             if (row["research_only"].toBool()) {
                 for (const auto &note : catalogueStatus["source_notes"].toArray())
                     if (note.toString().startsWith("Source alias ")) aliasDescriptions << note.toString().section(" | ", 2);
@@ -1631,15 +1648,15 @@ void Window::chooseFormat(const QJsonObject &inspection, bool switching) {
             if (mode == 3) label = family + " — " + id;
             if (mode == 0 && row.contains("evidence")) label += " — " + row["evidence"].toString();
             if (mode == proposalsGroup) label = row["evidence"].toString();
-            if (!aliases.isEmpty()) label += " — " + aliases.join(", ");
             if (!catalogueStatus.isEmpty()) label += " — " + catalogueStatus["status"].toString().replace('_', ' ');
+            if (!aliases.isEmpty()) label += " — " + aliases.join(", ");
             if (row["research_only"].toBool()) label += " — research only";
             else if (row["executable"] == QJsonValue(false)) label += " — unsupported research entry";
             auto *item = new QListWidgetItem(label, list);
             item->setData(Qt::UserRole, row);
-            if (favorites.contains(id)) item->setToolTip("Favorite");
+            if (isFavorite) item->setToolTip("Favorite");
             if(previewing && row["compatibility"].isObject())item->setToolTip(row["compatibility"].toObject()["reason"].toString());
-            if (id == selected) list->setCurrentItem(item);
+            if (id == selected || !layoutAlias(row, selected).isEmpty()) list->setCurrentItem(item);
         }
         if (mode != 0 && mode != proposalsGroup) list->sortItems();
         if (!list->currentItem() && list->count()) list->setCurrentRow(0);
@@ -1652,8 +1669,11 @@ void Window::chooseFormat(const QJsonObject &inspection, bool switching) {
     connect(group, &QComboBox::currentIndexChanged, &dialog, populate);
     connect(search, &QLineEdit::textChanged, &dialog, populate);
     connect(favorite, &QPushButton::clicked, &dialog, [&] {
-        auto id = list->currentItem()->data(Qt::UserRole).toJsonObject()["id"].toString();
-        if (!favorites.removeAll(id)) favorites.append(id);
+        const auto row = list->currentItem()->data(Qt::UserRole).toJsonObject();
+        const auto id = row["id"].toString();
+        if (!favorites.removeIf([&](const QString &name) {
+            return name == id || !layoutAlias(row, name).isEmpty();
+        })) favorites.append(id);
         settings->setValue(favoritesKey, favorites);
         populate();
     });
@@ -3930,14 +3950,16 @@ void Window::readReply() {
         bool savedChoiceIsEmpty = false;
         for (const auto &value : result["candidates"].toArray()) {
             const auto candidate = value.toObject();
-            if (record.size() == 4 && candidate["id"].toString() == record[1] &&
+            if (record.size() == 4 && (candidate["id"].toString() == record[1]
+                || !layoutAlias(candidate, record[1]).isEmpty()) &&
                 candidate["evaluation"].toObject()["directory"].toObject()["entries"].toInt(-1) == 0)
                 savedChoiceIsEmpty = true;
         }
         if (!savedChoiceIsEmpty && record.size() == 4 && record[0] == inspectedHash && record[3] == inspectedContainer) {
             for (const auto &value : catalogueRows) {
                 auto row = value.toObject();
-                if (row["id"].toString() == record[1] && row["definition_sha256"].toString() == record[2]) {
+                if (row["id"].toString() != record[1]) row = layoutAlias(row, record[1]);
+                if (!row.isEmpty() && row["definition_sha256"].toString() == record[2]) {
                     openDefinition(row, false, false);
                     return;
                 }

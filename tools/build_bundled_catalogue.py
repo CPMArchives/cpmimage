@@ -9,6 +9,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'prototype'))
 import catalogue
+from compare_kraemer_catalogue import slots
+from layout_aliases import reviewed
 
 
 def active(text):
@@ -18,6 +20,11 @@ def active(text):
 
 def build(master, associations, helper):
     blocks = catalogue.definitions(master)
+    layout_aliases = reviewed(master, blocks)
+    # Apply the same provenance, hold and native checks to the archived revisions.
+    blocks.update({name: item['definition'] for name, item in layout_aliases.items()})
+    linked = set(layout_aliases) | {item['target'] for item in layout_aliases.values()}
+    geometries = {}
     crosswalk = json.loads((ROOT/'fixtures/diskdefs-kraemer.json').read_text(encoding='utf-8'))
     review = json.loads((ROOT/'fixtures/diskdefs-kraemer-review.json').read_text(encoding='utf-8'))
     matches = json.loads((ROOT/'fixtures/diskdefs-kraemer-matches.json').read_text(encoding='utf-8'))
@@ -47,6 +54,11 @@ def build(master, associations, helper):
                     geometry = json.loads(result.stdout)
                     if result.returncode or not geometry.get('ok'):
                         issues.append('Native engine rejected the definition.')
+                    elif name in linked:
+                        step = geometry.pop('skew')
+                        if not geometry['skew_table']:
+                            geometry['skew_table'] = slots(geometry['sectors_per_track'], step)
+                        geometries[name] = geometry
                 except ValueError:
                     issues.append('Native engine did not return a valid geometry.')
             evidence = []
@@ -131,12 +143,17 @@ def build(master, associations, helper):
                     notes.append('SCopy340 comparison from Larry Kraemer, DISKDEF — '
                                  + names + ' differs. Check the variant before use.')
                 entries[name]['scopy_notes'] = notes
-            if not issues:
+            if not issues and name not in layout_aliases:
                 executable[name] = text
+    for name, alias in layout_aliases.items():
+        target = alias['target']
+        if name not in geometries or geometries[name] != geometries.get(target):
+            raise ValueError(f'Incompatible or unavailable alias {name} for {target}.')
+        layout_aliases[name] = {**entries.pop(name), **alias}
     return ''.join(executable.values()), dict(schema_version=1,
         master_sha256=hashlib.sha256(master.encode()).hexdigest(),
         associations_sha256=hashlib.sha256(json.dumps(associations,sort_keys=True).encode()).hexdigest(),
-        upstream=upstream, entries=entries)
+        upstream=upstream, entries=entries, layout_aliases=layout_aliases)
 
 
 def main():

@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 import sys
 import unittest
-from catalogue_snapshot import before_test_cleanup
+from catalogue_snapshot import before_test_cleanup, historical_entries, before_layout_aliases
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT/'tools'))
@@ -56,7 +56,7 @@ class ReviewCheck(unittest.TestCase):
         self.assertEqual(review.allocation(dict(p, DSM=255))[0], 'possible byte pointer limit')
 
     def test_duplicate_audit_matches_surviving_groups(self):
-        master = review.catalogue.definitions((ROOT/'fixtures/diskdefs-master').read_text(encoding='utf-8'))
+        master = review.catalogue.definitions(before_layout_aliases().decode('utf-8'))
         groups = defaultdict(list)
         for r in rows('raw-groups.csv'):
             if r['Workbench'] in master:
@@ -88,7 +88,7 @@ class ReviewCheck(unittest.TestCase):
         data = rows('raw-groups.csv')
         master = before_test_cleanup()
         self.assertEqual(sha256(master).hexdigest(), review.MASTER)
-        meta = json.loads((ROOT/'fixtures/diskdefs-provenance.json').read_bytes())['entries']
+        meta = historical_entries()
         self.assertCountEqual([r['Workbench'] for r in data], list(review.catalogue.definitions(master.decode())))
         self.assertEqual({r['Workbench'] for r in data} - meta.keys(), {'ibm-3740-alias'})
         groups = Counter(r['RAW SHA-256'] for r in data if r['RAW SHA-256'])

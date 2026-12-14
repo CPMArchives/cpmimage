@@ -220,14 +220,35 @@ def main():
     definition_records = {}
     metadata = json.loads((args.root / 'fixtures/diskdefs-metadata.json').read_text(encoding='utf-8'))
     provenance_path = args.root / 'fixtures/diskdefs-provenance.json'
-    catalogue_provenance = json.loads(provenance_path.read_text())['entries'] if provenance_path.exists() else {}
+    provenance = json.loads(provenance_path.read_text()) if provenance_path.exists() else {}
+    catalogue_provenance = provenance.get('entries', {})
+    layout_aliases = provenance.get('layout_aliases', {})
+    # Keep old names out of all enumeration, recognition and ranking paths.
+    # An explicit lookup uses its own original text, hash and evidence.
+    def active_aliases(blocks, bundled):
+        if not bundled:
+            return {}
+        return {name: item for name, item in layout_aliases.items()
+                if name not in blocks and item['target'] in blocks
+                and catalogue.digest(blocks[item['target']]) == item['target_sha256']
+                and catalogue.digest(item['definition']) == item['definition_sha256']}
 
-    bundled_identifiers = set(definitions) | catalogue_provenance.keys()
+    def lookup(name):
+        if not isinstance(name, str):
+            return None
+        if name in definitions:
+            return definitions[name]
+        return active_aliases(definitions, bundled_active).get(name, {}).get('definition')
+
+    bundled_identifiers = set(definitions) | catalogue_provenance.keys() | layout_aliases.keys()
     bundled_identifiers.update('22disk-' + code.lower() for item in catalogue_provenance.values()
                                if item.get('research_only') for code in item.get('kraemer_aliases', ()))
 
-    def provenance_for(name, text, detailed=False):
-        record = catalogue.catalogue_status(text, catalogue_provenance.get(name))
+    def provenance_for(name, text, detailed=False, aliases=None):
+        if aliases is None:
+            aliases = active_aliases(definitions, bundled_active)
+        bundled = catalogue_provenance.get(name) or layout_aliases.get(name)
+        record = catalogue.catalogue_status(text, bundled)
         result = {key: record[key] for key in ('status','origin','summary','capability_findings','kraemer_aliases','scopy_aliases') if key in record}
         if record.get('evidence'):
             result['summary'] += f" {len(record['evidence'])} recorded image evidence item(s); machine associations are separate."
@@ -236,7 +257,18 @@ def main():
             result['source_notes'] = record.get('source_notes', [])
             result['evidence'] = record.get('evidence', [])
         result['source_notes'] = result['source_notes'] + record.get('scopy_notes', [])
-        bundled = catalogue_provenance.get(name)
+        if record is bundled:
+            for alias, item in aliases.items():
+                if item['target'] != name:
+                    continue
+                result.setdefault('layout_aliases', []).append(dict(
+                    id=alias, display_name=item['display_name'], status=item['status'],
+                    definition_sha256=item['definition_sha256']))
+                status = item['status'].replace('_', ' ')
+                result['source_notes'].append(f"Layout alias {alias} ({item['display_name']}) — {status}.")
+                result['source_notes'].extend(item.get('scopy_notes', []))
+            if name in aliases:
+                result['layout_target'] = aliases[name]['target']
         if bundled and bundled['definition_sha256'] != catalogue.digest(text):
             result['summary'] += ' This saved or external definition overrides a bundled identifier; bundled verification does not transfer.'
         return result
@@ -353,8 +385,9 @@ def main():
             descriptions[key] = adapter().native(directory, 'describe', fmt)
         return descriptions[key]
 
-    def validate_catalogue(blocks):
+    def validate_catalogue(blocks, bundled=None):
         rows = []
+        aliases = active_aliases(blocks, bundled_active if bundled is None else bundled)
         with tempfile.TemporaryDirectory(prefix='cpmimage-catalogue-') as temp:
             directory = Path(temp)
             (directory / 'diskdefs').write_text(''.join(blocks.values()), encoding='utf-8')
@@ -369,7 +402,7 @@ def main():
                     descriptions[fmt, digest] = geometry
                     manufacturer, model, family = metadata.get(fmt, ('', '', ''))
                     rows.append(dict(id=fmt, manufacturer=manufacturer, model=model, family=family,
-                                     definition_sha256=digest, geometry=geometry, catalogue_status=provenance_for(fmt, blocks[fmt])))
+                                     definition_sha256=digest, geometry=geometry, catalogue_status=provenance_for(fmt, blocks[fmt], aliases=aliases)))
         return sorted(rows, key=lambda row: (row['id'].casefold(), row['id']))
 
     def resolve_sidecar(source, directory):
@@ -1564,14 +1597,14 @@ def main():
                 working, definition = session['image'], session['definitions']
             else:
                 fmt = request.get('format')
-                if not isinstance(fmt, str) or fmt not in definitions:
+                definition = lookup(fmt)
+                if definition is None:
                     raise backend.Failure('unknown_format', 'Select an explicit definition from the active catalogue.')
                 if not isinstance(request.get('image'), str) or not request['image']:
                     raise backend.Failure('invalid_request', 'Choose an image to check.')
                 source = Path(request['image']).absolute()
                 data = read_image(source)
                 container = image_container(source, data, request.get('container'))
-                definition = definitions[fmt]
                 context = dict(mode='external', source_name=source.name, format=fmt,
                                container=container, source_sha256=hashlib.sha256(data).hexdigest(),
                                definition_sha256=catalogue.digest(definition))
@@ -1684,7 +1717,8 @@ def main():
         if op == 'definition_import':
             text = request.get('text')
             if 'catalogue_identifier' in request:
-                text = base_definitions.get(request['catalogue_identifier'])
+                identifier = request['catalogue_identifier']
+                text = lookup(identifier) if identifier in layout_aliases else base_definitions.get(identifier)
                 if not text:
                     text = catalogue_provenance.get(request['catalogue_identifier'], {}).get('definition')
                 if not text:
@@ -1838,6 +1872,9 @@ def main():
             elif op == 'console_context':
                 records, _ = store.records()
                 current = merged_definitions(base_definitions, records)
+                # cpmtools commands need literal diskdef blocks for legacy -f names.
+                console_aliases = active_aliases(current, bundled_active)
+                current.update({n: item['definition'] for n, item in console_aliases.items()})
                 if session:
                     current[session['format']] = session['definitions']
                 reply = dict(v=1, id=rid, ok=True, result=dict(
@@ -1857,7 +1894,7 @@ def main():
                     blocks['amstrad'] = ''
                 records, _ = store.records()
                 combined = merged_definitions(blocks, records)
-                rows = validate_catalogue(combined)
+                rows = validate_catalogue(combined, bundled=path == bundled_path)
                 names = {record['identifier']: record.get('display_name') for record in records}
                 for row in rows:
                     if names.get(row['id']):
@@ -2051,9 +2088,9 @@ def main():
                         scope='Current private filesystem view' if working else 'Original image; no changes are applied')
                 else:
                     fmt = request.get('format')
-                    if not isinstance(fmt, str) or fmt not in definitions:
+                    definition = lookup(fmt)
+                    if definition is None:
                         raise backend.Failure('unknown_format', 'Select a catalogued disk definition.')
-                    definition = definitions[fmt]
                     if request.get('definition_sha256', catalogue.digest(definition)) != catalogue.digest(definition):
                         raise backend.Failure('definition_changed', 'The definition changed; select it again.')
                     with tempfile.TemporaryDirectory(prefix='cpmimage-directory-preview-') as temporary:
@@ -2131,7 +2168,7 @@ def main():
                     try: raw_hypothesis=checked_layout(raw_hypothesis,len(data))
                     except ValueError as error: raise backend.Failure('raw_layout',str(error)) from error
                 explicit = request.get('explicit_format')
-                if explicit and explicit not in definitions:
+                if explicit and lookup(explicit) is None:
                     raise backend.Failure('unknown_format', f'{explicit} is absent from the selected catalogue.')
                 fingerprint = hashlib.sha256(data).hexdigest()
                 selected = None
@@ -2848,9 +2885,9 @@ def main():
                 if not session or request.get('session') != session['token']:
                     raise backend.Failure('stale_session', 'Open the image again.')
                 fmt = request.get('format')
-                if fmt not in definitions:
+                definition = lookup(fmt)
+                if definition is None:
                     raise backend.Failure('unknown_format', 'Select a catalogued disk definition.')
-                definition = definitions[fmt]
                 if request.get('definition_sha256', catalogue.digest(definition)) != catalogue.digest(definition):
                     raise backend.Failure('definition_changed', 'The definition changed; select it again.')
                 # Reinterpret the private working bytes, including unsaved edits.
@@ -2944,9 +2981,9 @@ def main():
                     if selected != fmt:
                         raise backend.Failure('invalid_sidecar', 'The matching FDF identifier changed.')
                 else:
-                    if fmt not in definitions:
+                    definition = lookup(fmt)
+                    if definition is None:
                         raise backend.Failure('unknown_format', f'{fmt} is absent from the selected catalogue.')
-                    definition = definitions[fmt]
                     geometry = describe(fmt, definition, directory)
                 if request.get('definition_sha256', catalogue.digest(definition)) != catalogue.digest(definition):
                     raise backend.Failure('definition_changed', 'The disk definition changed. Select it again.')
@@ -3111,7 +3148,7 @@ def main():
                 fmt = request['format'] if creating else session['format']
                 if fmt == 'amstrad':
                     raise backend.Failure('unsupported_backend', 'Formatting requires a standalone disk definition.')
-                definition = definitions.get(fmt) if creating else session['definitions']
+                definition = lookup(fmt) if creating else session['definitions']
                 if definition is None:
                     raise backend.Failure('unknown_format', 'Select a catalogued disk definition.')
                 revision = catalogue.digest(definition)

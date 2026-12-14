@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 import sys
 import unittest
-from catalogue_snapshot import before_test_cleanup
+from catalogue_snapshot import before_test_cleanup, historical_entries, before_layout_aliases
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT/'tools'))
@@ -77,7 +77,7 @@ END"""
         prefix, marker, _ = data.partition(b'\n# Workbench SCopy340 assembly 2026-12-14.')
         self.assertTrue(marker)
         blocks = compare.catalogue.definitions(prefix.decode('utf-8'))
-        metadata = json.loads((ROOT/'fixtures/diskdefs-provenance.json').read_text(encoding='utf-8'))['entries']
+        metadata = historical_entries()
         self.assertEqual(list(blocks), [row['Workbench'] for row in rows
                                        if row['22DISK ID'] not in aliases or row['Treatment']=='retained'])
         self.assertEqual(len(rows), 615)
@@ -131,12 +131,12 @@ END"""
         index = {row['Source ID']:row for row in rows}
         self.assertEqual(len(index), len(rows))
         self.assertEqual(len(index), 582)
-        master = compare.catalogue.definitions((ROOT/'fixtures/diskdefs-master').read_text(encoding='utf-8'))
+        master = compare.catalogue.definitions(before_layout_aliases().decode('utf-8'))
         baseline = {row['Workbench'] for row in read('master.csv')}
         self.assertEqual(len(baseline), 375)
         self.assertEqual(baseline - master.keys(), {'ibm-3740-alias'})
         ledger = json.loads((ROOT/'fixtures/diskdefs-kraemer.json').read_text(encoding='utf-8'))
-        provenance = json.loads((ROOT/'fixtures/diskdefs-provenance.json').read_text(encoding='utf-8'))
+        provenance = historical_entries()
         manifest = json.loads((folder/'assembly.json').read_text(encoding='utf-8'))
         self.assertEqual(ledger['master_sha256'], manifest['originals']['diskdefs-master'])
         self.assertEqual(ledger['source_sha256'], manifest['originals'][ledger['source']])
@@ -146,7 +146,7 @@ END"""
         for name, group in ledger['entries'].items():
             self.assertEqual(group['definition_sha256'], compare.catalogue.digest(master[name]))
             added = [code for d in (decisions, matches) for code in d.get(name, {}).get('aliases', [])]
-            self.assertEqual(sorted(group['aliases'] + added), provenance['entries'][name].get('kraemer_aliases', []))
+            self.assertEqual(sorted(group['aliases'] + added), provenance[name].get('kraemer_aliases', []))
             self.assertFalse(set(group['aliases']) & set(group['investigate']))
             for code in group['aliases']:
                 row = index[code]
@@ -176,7 +176,7 @@ END"""
             'identifier collision': 13, 'retain image correction': 1})
         crosswalk = fixture('diskdefs-kraemer.json')
         overlay = fixture('diskdefs-kraemer-review.json')
-        metadata = fixture('diskdefs-provenance.json')['entries']
+        metadata = historical_entries()
         self.assertEqual(overlay['source_sha256'], crosswalk['source_sha256'])
         self.assertEqual(overlay['comparison_sha256'], compare.sha256((folder/'comparison.csv').read_bytes()).hexdigest())
         entries = overlay['entries']
@@ -215,7 +215,7 @@ END"""
         rows = read('matches.csv')
         self.assertCountEqual([r['ID'] for r in rows], list(original))
         self.assertEqual(Counter(r['Original queue'] for r in rows), {'review':20, 'raw_only':48})
-        metadata = json.loads((ROOT/'fixtures/diskdefs-provenance.json').read_bytes())['entries']
+        metadata = historical_entries()
         overlay = json.loads((ROOT/'fixtures/diskdefs-kraemer-matches.json').read_bytes())
         self.assertEqual(overlay['comparison_sha256'], compare.sha256((folder/'comparison.csv').read_bytes()).hexdigest())
         links = {'JET1':'22disk-cal1', 'JET2':'22disk-jet2', 'TRSE':'22disk-haz2'}

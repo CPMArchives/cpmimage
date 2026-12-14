@@ -12,6 +12,7 @@ sys.path.insert(0,str(ROOT/'prototype'))
 import catalogue
 BEGIN='# BEGIN WORKBENCH ASSOCIATIONS'
 END='# END WORKBENCH ASSOCIATIONS'
+MANAGED=re.compile(r'^'+re.escape(BEGIN)+r'\n.*?^'+re.escape(END)+r'\n?',re.M|re.S)
 BLOCK=re.compile(r'^\s*diskdef\s+(\S+)[^\n]*\n.*?^\s*end\s*(?:[#;][^\n]*)?(?:\n|$)',re.M|re.S)
 sha=lambda data:hashlib.sha256(data).hexdigest()
 
@@ -49,17 +50,21 @@ def merge(master, curated, associations, date):
     added=sorted(set(updates)-set(original));changed=[]
     def replace(match):
         name=match[1];block=match[0]
-        block=re.sub(r'^'+re.escape(BEGIN)+r'\n.*?^'+re.escape(END)+r'\n?', '',block,flags=re.M|re.S)
+        # The bundled catalogue now includes the master's managed comments.
+        # Retain the original observations, never re-import the generated ledger.
+        managed=MANAGED.search(block)
+        observations=[c for c in comments(managed[0]) if c.startswith('Workbench observation: ')] if managed else []
+        block=MANAGED.sub('',block)
         current=updates.get(name)
         if current and fields(block)!=fields(current):
             changed.append(name);lines=block.splitlines(keepends=True);positions=[i for i,line in enumerate(lines) if syntax(line) and syntax(line)[0] not in ('diskdef','end')]
             history=noted('Previous active directives retained; verified Workbench correction '+date+':')+''.join(noted(lines[i].rstrip()) for i in positions)
             new=''.join('  '+' '.join(row)+'\n' for row in fields(current));first=positions[0] if positions else len(lines)-1
             block=''.join((history+new if i==first else '')+(line if i not in positions else '') for i,line in enumerate(lines))
-        observations=[]
         if current:
             existing=set(comments(block))
-            observations += ['Workbench observation: '+c for c in comments(current) if c and c not in existing]
+            observations += ['Workbench observation: '+c for c in comments(MANAGED.sub('', current))
+                             if c and c not in existing and 'Workbench observation: '+c not in observations]
         disks=associations.get(name,[])
         if disks:
             observations.append(f'Associated collection disk sets: {len(disks)}. Disk sets, ROM variants and hardware models are recorded separately.')

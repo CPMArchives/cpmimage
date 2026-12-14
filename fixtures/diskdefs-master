@@ -1512,19 +1512,21 @@ diskdef zen8
 end
 
 # ----------
-diskdef zen9
-# ----------
-# ZEN9  Zenith Z-100 - SSSD 8" - 128 x 26
-
-  seclen 128
-  tracks 77
-  sectrk 26
-  blocksize 1024
-  maxdir 64
-  skew 6
-  boottrk 2
-  os 2.2
-end
+# Workbench layout alias zen9 -> ibm-3740 | Zenith Z-100
+# Revisions 61f4b95d3ec86e8369cdb22440abf7aa997cb7672695360bac12c8b9c8c259c8 2cf021009de48e1a2fa5e96296db98d6e8fdd4bf67c80f0cbccbb824c804d175
+#|diskdef zen9
+#|# ----------
+#|# ZEN9  Zenith Z-100 - SSSD 8" - 128 x 26
+#|
+#|  seclen 128
+#|  tracks 77
+#|  sectrk 26
+#|  blocksize 1024
+#|  maxdir 64
+#|  skew 6
+#|  boottrk 2
+#|  os 2.2
+#|end
 
 # ----------
 diskdef zena
@@ -4506,35 +4508,37 @@ diskdef 22disk-cal1
 end
 
 # -----------------
-diskdef 22disk-cas2
-# -----------------
-# --------
-# 22disk-cas2 | Casio FP-1100/FP-1020 - DSDD 48 tpi 5.25"
-# Index 75; source offset 0xB306; source ID CAS2
-# SEE FUJ2 (resolved; metadata inherited)
-# Physical: 40 cylinders; 2 sides; 16 sectors/track; 256 bytes/sector; MFM,LOW; ORDER SIDES
-# DPB: BSH=4 BLM=15 EXM=1 DSM=151 DRM=127 AL0=192 AL1=0
-# Boot: boottrk=4; 22Disk physical formatting interleave SKEW=3
-# SIDE1: {"head": 0, "sectors": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]}
-# SIDE2: {"head": 1, "sectors": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]}
-# LibDsk: no verified built-in mapping
-# os 2.2 is a compatibility assumption; catalogue does not encode a definitive OS version.
-# Machines: Casio FP-1100/FP-1020
-# Sources: 22Disk 1.44 (converted catalogue)
-# Verification: Not yet tested against historical images.
-# --------
-
-  seclen 256
-  tracks 80
-  sectrk 16
-  blocksize 2048
-  maxdir 128
-  dirblks 2
-  boottrk 4
-  skewtab 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15
-  logicalextents 2
-  os 2.2
-end
+# Workbench layout alias 22disk-cas2 -> 22disk-fuj2 | Casio FP-1100/FP-1020
+# Revisions 6325523e734577057dbd355c6b9846a92c84783eaf85e98be3c4e22e2aa5fa5f 88675bc7b6fb057c79b7a053c994cd8ed38ea8016561b5cbfab9ca824bc5f14e
+#|diskdef 22disk-cas2
+#|# -----------------
+#|# --------
+#|# 22disk-cas2 | Casio FP-1100/FP-1020 - DSDD 48 tpi 5.25"
+#|# Index 75; source offset 0xB306; source ID CAS2
+#|# SEE FUJ2 (resolved; metadata inherited)
+#|# Physical: 40 cylinders; 2 sides; 16 sectors/track; 256 bytes/sector; MFM,LOW; ORDER SIDES
+#|# DPB: BSH=4 BLM=15 EXM=1 DSM=151 DRM=127 AL0=192 AL1=0
+#|# Boot: boottrk=4; 22Disk physical formatting interleave SKEW=3
+#|# SIDE1: {"head": 0, "sectors": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]}
+#|# SIDE2: {"head": 1, "sectors": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]}
+#|# LibDsk: no verified built-in mapping
+#|# os 2.2 is a compatibility assumption; catalogue does not encode a definitive OS version.
+#|# Machines: Casio FP-1100/FP-1020
+#|# Sources: 22Disk 1.44 (converted catalogue)
+#|# Verification: Not yet tested against historical images.
+#|# --------
+#|
+#|  seclen 256
+#|  tracks 80
+#|  sectrk 16
+#|  blocksize 2048
+#|  maxdir 128
+#|  dirblks 2
+#|  boottrk 4
+#|  skewtab 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15
+#|  logicalextents 2
+#|  os 2.2
+#|end
 
 # -----------------
 diskdef 22disk-ccs1
@@ -9229,36 +9233,38 @@ diskdef 22disk-trsb
 end
 
 # -----------------
-diskdef 22disk-trsc
-# -----------------
-# --------
-# 22disk-trsc | TRS-80 Model 3 - Hurricane CP/M - SSDD 48 tpi 5.25" - 1024 x 5
-# Index 425; source offset 0x136FE; source ID TRSC
-# SEE MOR1 (resolved; metadata inherited)
-# Physical: 40 cylinders; 1 sides; 5 sectors/track; 1024 bytes/sector; MFM,LOW; ORDER UNSPECIFIED
-# DPB: BSH=4 BLM=15 EXM=1 DSM=94 DRM=127 AL0=192 AL1=0
-# Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified
-# SIDE1: {"head": 0, "sectors": [1, 4, 2, 5, 3]}
-# LibDsk: no verified built-in mapping
-# os 2.2 is a compatibility assumption; catalogue does not encode a definitive OS version.
-# Formatting LABEL=MOR1; external label file not available
-# Machines: TRS-80 Model 3
-# Sources: 22Disk 1.44 (converted catalogue)
-# Verification: Not yet tested against historical images.
-# Equivalent normalized active parameters: morsddd; physical equivalence not established.
-# --------
-
-  seclen 1024
-  tracks 40
-  sectrk 5
-  blocksize 2048
-  maxdir 128
-  dirblks 2
-  boottrk 2
-  skewtab 0,3,1,4,2
-  logicalextents 2
-  os 2.2
-end
+# Workbench layout alias 22disk-trsc -> morsddd | TRS-80 Model 3 - Hurricane CP/M
+# Revisions cd60570445ceb52fb601f2668e291467672a2f101fdf0c16036468f3640a38aa 19b6c71847d388d3de78221f815c704eb44e3b5470b8113b6d6c0b388e2c8abc
+#|diskdef 22disk-trsc
+#|# -----------------
+#|# --------
+#|# 22disk-trsc | TRS-80 Model 3 - Hurricane CP/M - SSDD 48 tpi 5.25" - 1024 x 5
+#|# Index 425; source offset 0x136FE; source ID TRSC
+#|# SEE MOR1 (resolved; metadata inherited)
+#|# Physical: 40 cylinders; 1 sides; 5 sectors/track; 1024 bytes/sector; MFM,LOW; ORDER UNSPECIFIED
+#|# DPB: BSH=4 BLM=15 EXM=1 DSM=94 DRM=127 AL0=192 AL1=0
+#|# Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified
+#|# SIDE1: {"head": 0, "sectors": [1, 4, 2, 5, 3]}
+#|# LibDsk: no verified built-in mapping
+#|# os 2.2 is a compatibility assumption; catalogue does not encode a definitive OS version.
+#|# Formatting LABEL=MOR1; external label file not available
+#|# Machines: TRS-80 Model 3
+#|# Sources: 22Disk 1.44 (converted catalogue)
+#|# Verification: Not yet tested against historical images.
+#|# Equivalent normalized active parameters: morsddd; physical equivalence not established.
+#|# --------
+#|
+#|  seclen 1024
+#|  tracks 40
+#|  sectrk 5
+#|  blocksize 2048
+#|  maxdir 128
+#|  dirblks 2
+#|  boottrk 2
+#|  skewtab 0,3,1,4,2
+#|  logicalextents 2
+#|  os 2.2
+#|end
 
 # -----------------
 diskdef 22disk-trsd
@@ -9767,36 +9773,38 @@ diskdef 22disk-zen5
 end
 
 # -----------------
-diskdef 22disk-zeng
-# -----------------
-# --------
-# 22disk-zeng | Zenith Z-37 ED - DSDD 96 tpi 5.25" - 1024x 5
-# Index 480; source offset 0x14B9D; source ID ZENG
-# SEE OSBB (resolved; metadata inherited)
-# Physical: 80 cylinders; 2 sides; 5 sectors/track; 1024 bytes/sector; MFM,LOW; ORDER SIDES
-# DPB: BSH=4 BLM=15 EXM=0 DSM=394 DRM=255 AL0=240 AL1=0
-# Boot: boottrk=2; 22Disk physical formatting interleave SKEW=2
-# SIDE1: {"head": 0, "sectors": [1, 2, 3, 4, 5]}
-# SIDE2: {"head": 1, "sectors": [1, 2, 3, 4, 5]}
-# LibDsk: no verified built-in mapping
-# os 2.2 is a compatibility assumption; catalogue does not encode a definitive OS version.
-# Machines: Zenith Z-37 ED
-# Sources: 22Disk 1.44 (converted catalogue)
-# Verification: Not yet tested against historical images.
-# Equivalent normalized active parameters: amp4, amp6, ampro800; physical equivalence not established.
-# --------
-
-  seclen 1024
-  tracks 160
-  sectrk 5
-  blocksize 2048
-  maxdir 256
-  dirblks 4
-  boottrk 2
-  skewtab 0,1,2,3,4
-  logicalextents 1
-  os 2.2
-end
+# Workbench layout alias 22disk-zeng -> 22disk-osbb | Zenith Z-37 ED
+# Revisions 336e871f25c47bf420e009ecdd73a5d0c73f4716fcf55d5ab99d6ae57e449680 d5d09a422f44e594e29014e0088e334a1d045bafe9260541b71dd498fc9de74b
+#|diskdef 22disk-zeng
+#|# -----------------
+#|# --------
+#|# 22disk-zeng | Zenith Z-37 ED - DSDD 96 tpi 5.25" - 1024x 5
+#|# Index 480; source offset 0x14B9D; source ID ZENG
+#|# SEE OSBB (resolved; metadata inherited)
+#|# Physical: 80 cylinders; 2 sides; 5 sectors/track; 1024 bytes/sector; MFM,LOW; ORDER SIDES
+#|# DPB: BSH=4 BLM=15 EXM=0 DSM=394 DRM=255 AL0=240 AL1=0
+#|# Boot: boottrk=2; 22Disk physical formatting interleave SKEW=2
+#|# SIDE1: {"head": 0, "sectors": [1, 2, 3, 4, 5]}
+#|# SIDE2: {"head": 1, "sectors": [1, 2, 3, 4, 5]}
+#|# LibDsk: no verified built-in mapping
+#|# os 2.2 is a compatibility assumption; catalogue does not encode a definitive OS version.
+#|# Machines: Zenith Z-37 ED
+#|# Sources: 22Disk 1.44 (converted catalogue)
+#|# Verification: Not yet tested against historical images.
+#|# Equivalent normalized active parameters: amp4, amp6, ampro800; physical equivalence not established.
+#|# --------
+#|
+#|  seclen 1024
+#|  tracks 160
+#|  sectrk 5
+#|  blocksize 2048
+#|  maxdir 256
+#|  dirblks 4
+#|  boottrk 2
+#|  skewtab 0,1,2,3,4
+#|  logicalextents 1
+#|  os 2.2
+#|end
 
 # -----------------
 diskdef 22disk-zenh

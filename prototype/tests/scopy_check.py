@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 import sys
 import unittest
-from catalogue_snapshot import before_test_cleanup
+from catalogue_snapshot import before_test_cleanup, historical_entries
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT/'tools'))
@@ -59,7 +59,7 @@ class SCopyCheck(unittest.TestCase):
         self.assertEqual(sha256(prefix).hexdigest(), scopy.HASHES['diskdefs-master'])
         self.assertEqual(sha256(master).hexdigest(), manifest['master_sha256'])
         blocks = scopy.catalogue.definitions(master.decode())
-        meta = json.loads((ROOT/'fixtures/diskdefs-provenance.json').read_bytes())['entries']
+        meta = historical_entries()
         runtime = scopy.catalogue.definitions(scopy.catalogue.read_text(ROOT/'fixtures/diskdefs'))
         selected = {r['SCopy']: r for r in read_rows('comparison.csv')
                     if r['decision'] == 'unmatched' and not r['issues']}
@@ -104,7 +104,7 @@ class SCopyCheck(unittest.TestCase):
         ledger = json.loads((ROOT/'fixtures/diskdefs-scopy.json').read_text(encoding='utf-8'))
         self.assertEqual(ledger['inputs_sha256'], scopy.HASHES)
         self.assertEqual(ledger['comparison_sha256'], sha256((REPORT/'comparison.csv').read_bytes()).hexdigest())
-        meta = json.loads((ROOT/'fixtures/diskdefs-provenance.json').read_text(encoding='utf-8'))['entries']
+        meta = historical_entries()
         actual = set()
         for name, info in ledger['entries'].items():
             self.assertEqual(info['definition_sha256'], meta[name]['definition_sha256'])

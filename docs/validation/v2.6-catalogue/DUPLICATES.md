@@ -10,7 +10,10 @@ The preview test in `08816c1` uses the pair to check changing interpretations.
 It now loads a [private fixture](../../../prototype/tests/preview-alias.diskdefs).
 The original reason for adding it was never documented.
 
-## Result
+## Audit snapshot before the four layout aliases
+
+For the subsequent consolidation see the [layout review](LAYOUT-REVIEW.md).
+The counts and hashes below describe the original audit snapshot.
 
 The master and its tracked mirror contain 660 definitions. All 660 surviving
 definition blocks are byte-identical to their pre-cleanup versions. The

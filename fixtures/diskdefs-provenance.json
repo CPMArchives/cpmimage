@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "master_sha256": "41fbfc43c321151109109f26d1a58544a8c0e0466935189cffefb634f056b337",
+  "master_sha256": "d4eee6b29b11f4c876abba088b7c844d518142a914255f958c80a377d5548de6",
   "associations_sha256": "e80f8fcbbfef951d915b7c62d497a4bcec2f60e9cc8ca2cd722b51394ac460b8",
   "upstream": {
     "source": "cpmtools 2.23",
@@ -21666,18 +21666,6 @@
         "SCopy340 comparison from Larry Kraemer, DISKDEF — ZENITH (row 317) differs. Check the variant before use."
       ]
     },
-    "zen9": {
-      "definition_sha256": "61f4b95d3ec86e8369cdb22440abf7aa997cb7672695360bac12c8b9c8c259c8",
-      "status": "no_recorded_verification",
-      "origin": "cpmtools 2.23 identifier; master may include documented corrections",
-      "summary": "No recorded Workbench verification for this exact definition.",
-      "source_notes": [],
-      "evidence": [],
-      "related_image_evidence": [],
-      "executable": true,
-      "capability_findings": [],
-      "definition": null
-    },
     "zena": {
       "definition_sha256": "6b8331ce8ae803dac699622f12c3f2277d1ab68285b98be75331cf8037af08b3",
       "status": "provisional",
@@ -30432,31 +30420,6 @@
         "CAL1",
         "JET1",
         "PMC1"
-      ]
-    },
-    "22disk-cas2": {
-      "definition_sha256": "6325523e734577057dbd355c6b9846a92c84783eaf85e98be3c4e22e2aa5fa5f",
-      "status": "provisional",
-      "origin": "22DISK-derived or provisional research; see source notes",
-      "summary": "Provisional definition; source attribution is not verification.",
-      "source_notes": [
-        "Larry Kraemer 22DISK 1.45B equivalent definitions — CAS2.",
-        "22disk-cas2 | Casio FP-1100/FP-1020 - DSDD 48 tpi 5.25\"",
-        "Index 75; source offset 0xB306; source ID CAS2",
-        "Boot: boottrk=4; 22Disk physical formatting interleave SKEW=3",
-        "os 2.2 is a compatibility assumption; catalogue does not encode a definitive OS version.",
-        "Sources: 22Disk 1.44 (converted catalogue)"
-      ],
-      "evidence": [],
-      "related_image_evidence": [],
-      "executable": true,
-      "capability_findings": [],
-      "definition": null,
-      "kraemer_aliases": [
-        "CAS2"
-      ],
-      "scopy_notes": [
-        "SCopy340 comparison from Larry Kraemer, DISKDEF — CASIO (row 32) differs. Check the variant before use."
       ]
     },
     "22disk-ccs1": {
@@ -43539,28 +43502,6 @@
         "SCopy340 comparison from Larry Kraemer, DISKDEF — TRS-M4.5 (row 298) differs. Check the variant before use."
       ]
     },
-    "22disk-trsc": {
-      "definition_sha256": "cd60570445ceb52fb601f2668e291467672a2f101fdf0c16036468f3640a38aa",
-      "status": "provisional",
-      "origin": "22DISK-derived or provisional research; see source notes",
-      "summary": "Provisional definition; source attribution is not verification.",
-      "source_notes": [
-        "Larry Kraemer 22DISK 1.45B equivalent definitions — TRSC.",
-        "22disk-trsc | TRS-80 Model 3 - Hurricane CP/M - SSDD 48 tpi 5.25\" - 1024 x 5",
-        "Index 425; source offset 0x136FE; source ID TRSC",
-        "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified",
-        "os 2.2 is a compatibility assumption; catalogue does not encode a definitive OS version.",
-        "Sources: 22Disk 1.44 (converted catalogue)"
-      ],
-      "evidence": [],
-      "related_image_evidence": [],
-      "executable": true,
-      "capability_findings": [],
-      "definition": null,
-      "kraemer_aliases": [
-        "TRSC"
-      ]
-    },
     "22disk-trsd": {
       "definition_sha256": "1410d78d26c0c38aa647708f8ddf1392918a183449fc3a77ff2b5231ceaeb050",
       "status": "provisional",
@@ -43939,30 +43880,6 @@
       ],
       "scopy_notes": [
         "SCopy340 comparison from Larry Kraemer, DISKDEF — Z90 (row 316) differs. Check the variant before use."
-      ]
-    },
-    "22disk-zeng": {
-      "definition_sha256": "336e871f25c47bf420e009ecdd73a5d0c73f4716fcf55d5ab99d6ae57e449680",
-      "status": "provisional",
-      "origin": "22DISK-derived or provisional research; see source notes",
-      "summary": "Provisional definition; source attribution is not verification.",
-      "source_notes": [
-        "Larry Kraemer 22DISK 1.45B equivalent definitions — LSI1, ZENG.",
-        "Kraemer IMS4, PMC2 — RAW parameters agree. Physical equivalence remains unconfirmed.",
-        "22disk-zeng | Zenith Z-37 ED - DSDD 96 tpi 5.25\" - 1024x 5",
-        "Index 480; source offset 0x14B9D; source ID ZENG",
-        "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=2",
-        "os 2.2 is a compatibility assumption; catalogue does not encode a definitive OS version.",
-        "Sources: 22Disk 1.44 (converted catalogue)"
-      ],
-      "evidence": [],
-      "related_image_evidence": [],
-      "executable": true,
-      "capability_findings": [],
-      "definition": null,
-      "kraemer_aliases": [
-        "LSI1",
-        "ZENG"
       ]
     },
     "22disk-zenh": {
@@ -53931,6 +53848,103 @@
       "definition": "diskdef scopy-video5a\n# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 310, ID VIDEO5A\n# Source description Genie III(48tpi auf 96tpi-Disk)\n# Workbench research only. Provisional pending image qualification.\n# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.\n# Source row SHA-256 8f84e4d44955354eedd1b2028dbe6eb92d1f434e9a455eeed1e150c11c3e6147\n# Media 5.25\" DSDD 48tpi 96tpi 18x256 333KB OFFS=6T\n# Physical cylinders=40 sides=2 sectors=18 size=256 encoding=MFM rate=LOW complement=False skip=False order=SIDES interleave=1 reserved=108\n# DPB BSH=4 BLM=15 EXM=1 DSM=165 DRM=127 AL0=192 AL1=0\n# SIDE1 head=0 sectors=0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17\n# SIDE2 head=0 sectors=18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35\n# Review side 1 uses head ID 0 and sector IDs 0–17. Check the recorded addresses.\n# Review side 2 uses head ID 0 and sector IDs 18–35. Check the recorded addresses.\n# Matching primary parameters to review with VIDEO5\n  seclen 256\n  tracks 80\n  sectrk 18\n  blocksize 2048\n  maxdir 128\n  dirblks 2\n  logicalextents 2\n  skew 1\n  boottrk 6\n  os 2.2\nend\n",
       "research_only": true,
       "display_name": "Genie III(48tpi auf 96tpi-Disk)"
+    }
+  },
+  "layout_aliases": {
+    "zen9": {
+      "definition_sha256": "61f4b95d3ec86e8369cdb22440abf7aa997cb7672695360bac12c8b9c8c259c8",
+      "status": "no_recorded_verification",
+      "origin": "cpmtools 2.23 identifier; master may include documented corrections",
+      "summary": "No recorded Workbench verification for this exact definition.",
+      "source_notes": [],
+      "evidence": [],
+      "related_image_evidence": [],
+      "executable": true,
+      "capability_findings": [],
+      "definition": "diskdef zen9\n# ----------\n# ZEN9  Zenith Z-100 - SSSD 8\" - 128 x 26\n\n  seclen 128\n  tracks 77\n  sectrk 26\n  blocksize 1024\n  maxdir 64\n  skew 6\n  boottrk 2\n  os 2.2\nend\n",
+      "target": "ibm-3740",
+      "display_name": "Zenith Z-100",
+      "target_sha256": "2cf021009de48e1a2fa5e96296db98d6e8fdd4bf67c80f0cbccbb824c804d175"
+    },
+    "22disk-cas2": {
+      "definition_sha256": "6325523e734577057dbd355c6b9846a92c84783eaf85e98be3c4e22e2aa5fa5f",
+      "status": "provisional",
+      "origin": "22DISK-derived or provisional research; see source notes",
+      "summary": "Provisional definition; source attribution is not verification.",
+      "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — CAS2.",
+        "22disk-cas2 | Casio FP-1100/FP-1020 - DSDD 48 tpi 5.25\"",
+        "Index 75; source offset 0xB306; source ID CAS2",
+        "Boot: boottrk=4; 22Disk physical formatting interleave SKEW=3",
+        "os 2.2 is a compatibility assumption; catalogue does not encode a definitive OS version.",
+        "Sources: 22Disk 1.44 (converted catalogue)"
+      ],
+      "evidence": [],
+      "related_image_evidence": [],
+      "executable": true,
+      "capability_findings": [],
+      "definition": "diskdef 22disk-cas2\n# -----------------\n# --------\n# 22disk-cas2 | Casio FP-1100/FP-1020 - DSDD 48 tpi 5.25\"\n# Index 75; source offset 0xB306; source ID CAS2\n# SEE FUJ2 (resolved; metadata inherited)\n# Physical: 40 cylinders; 2 sides; 16 sectors/track; 256 bytes/sector; MFM,LOW; ORDER SIDES\n# DPB: BSH=4 BLM=15 EXM=1 DSM=151 DRM=127 AL0=192 AL1=0\n# Boot: boottrk=4; 22Disk physical formatting interleave SKEW=3\n# SIDE1: {\"head\": 0, \"sectors\": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]}\n# SIDE2: {\"head\": 1, \"sectors\": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]}\n# LibDsk: no verified built-in mapping\n# os 2.2 is a compatibility assumption; catalogue does not encode a definitive OS version.\n# Machines: Casio FP-1100/FP-1020\n# Sources: 22Disk 1.44 (converted catalogue)\n# Verification: Not yet tested against historical images.\n# --------\n\n  seclen 256\n  tracks 80\n  sectrk 16\n  blocksize 2048\n  maxdir 128\n  dirblks 2\n  boottrk 4\n  skewtab 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15\n  logicalextents 2\n  os 2.2\nend\n",
+      "kraemer_aliases": [
+        "CAS2"
+      ],
+      "scopy_notes": [
+        "SCopy340 comparison from Larry Kraemer, DISKDEF — CASIO (row 32) differs. Check the variant before use."
+      ],
+      "target": "22disk-fuj2",
+      "display_name": "Casio FP-1100/FP-1020",
+      "target_sha256": "88675bc7b6fb057c79b7a053c994cd8ed38ea8016561b5cbfab9ca824bc5f14e"
+    },
+    "22disk-trsc": {
+      "definition_sha256": "cd60570445ceb52fb601f2668e291467672a2f101fdf0c16036468f3640a38aa",
+      "status": "provisional",
+      "origin": "22DISK-derived or provisional research; see source notes",
+      "summary": "Provisional definition; source attribution is not verification.",
+      "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — TRSC.",
+        "22disk-trsc | TRS-80 Model 3 - Hurricane CP/M - SSDD 48 tpi 5.25\" - 1024 x 5",
+        "Index 425; source offset 0x136FE; source ID TRSC",
+        "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified",
+        "os 2.2 is a compatibility assumption; catalogue does not encode a definitive OS version.",
+        "Sources: 22Disk 1.44 (converted catalogue)"
+      ],
+      "evidence": [],
+      "related_image_evidence": [],
+      "executable": true,
+      "capability_findings": [],
+      "definition": "diskdef 22disk-trsc\n# -----------------\n# --------\n# 22disk-trsc | TRS-80 Model 3 - Hurricane CP/M - SSDD 48 tpi 5.25\" - 1024 x 5\n# Index 425; source offset 0x136FE; source ID TRSC\n# SEE MOR1 (resolved; metadata inherited)\n# Physical: 40 cylinders; 1 sides; 5 sectors/track; 1024 bytes/sector; MFM,LOW; ORDER UNSPECIFIED\n# DPB: BSH=4 BLM=15 EXM=1 DSM=94 DRM=127 AL0=192 AL1=0\n# Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified\n# SIDE1: {\"head\": 0, \"sectors\": [1, 4, 2, 5, 3]}\n# LibDsk: no verified built-in mapping\n# os 2.2 is a compatibility assumption; catalogue does not encode a definitive OS version.\n# Formatting LABEL=MOR1; external label file not available\n# Machines: TRS-80 Model 3\n# Sources: 22Disk 1.44 (converted catalogue)\n# Verification: Not yet tested against historical images.\n# Equivalent normalized active parameters: morsddd; physical equivalence not established.\n# --------\n\n  seclen 1024\n  tracks 40\n  sectrk 5\n  blocksize 2048\n  maxdir 128\n  dirblks 2\n  boottrk 2\n  skewtab 0,3,1,4,2\n  logicalextents 2\n  os 2.2\nend\n",
+      "kraemer_aliases": [
+        "TRSC"
+      ],
+      "target": "morsddd",
+      "display_name": "TRS-80 Model 3 - Hurricane CP/M",
+      "target_sha256": "19b6c71847d388d3de78221f815c704eb44e3b5470b8113b6d6c0b388e2c8abc"
+    },
+    "22disk-zeng": {
+      "definition_sha256": "336e871f25c47bf420e009ecdd73a5d0c73f4716fcf55d5ab99d6ae57e449680",
+      "status": "provisional",
+      "origin": "22DISK-derived or provisional research; see source notes",
+      "summary": "Provisional definition; source attribution is not verification.",
+      "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — LSI1, ZENG.",
+        "Kraemer IMS4, PMC2 — RAW parameters agree. Physical equivalence remains unconfirmed.",
+        "22disk-zeng | Zenith Z-37 ED - DSDD 96 tpi 5.25\" - 1024x 5",
+        "Index 480; source offset 0x14B9D; source ID ZENG",
+        "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=2",
+        "os 2.2 is a compatibility assumption; catalogue does not encode a definitive OS version.",
+        "Sources: 22Disk 1.44 (converted catalogue)"
+      ],
+      "evidence": [],
+      "related_image_evidence": [],
+      "executable": true,
+      "capability_findings": [],
+      "definition": "diskdef 22disk-zeng\n# -----------------\n# --------\n# 22disk-zeng | Zenith Z-37 ED - DSDD 96 tpi 5.25\" - 1024x 5\n# Index 480; source offset 0x14B9D; source ID ZENG\n# SEE OSBB (resolved; metadata inherited)\n# Physical: 80 cylinders; 2 sides; 5 sectors/track; 1024 bytes/sector; MFM,LOW; ORDER SIDES\n# DPB: BSH=4 BLM=15 EXM=0 DSM=394 DRM=255 AL0=240 AL1=0\n# Boot: boottrk=2; 22Disk physical formatting interleave SKEW=2\n# SIDE1: {\"head\": 0, \"sectors\": [1, 2, 3, 4, 5]}\n# SIDE2: {\"head\": 1, \"sectors\": [1, 2, 3, 4, 5]}\n# LibDsk: no verified built-in mapping\n# os 2.2 is a compatibility assumption; catalogue does not encode a definitive OS version.\n# Machines: Zenith Z-37 ED\n# Sources: 22Disk 1.44 (converted catalogue)\n# Verification: Not yet tested against historical images.\n# Equivalent normalized active parameters: amp4, amp6, ampro800; physical equivalence not established.\n# --------\n\n  seclen 1024\n  tracks 160\n  sectrk 5\n  blocksize 2048\n  maxdir 256\n  dirblks 4\n  boottrk 2\n  skewtab 0,1,2,3,4\n  logicalextents 1\n  os 2.2\nend\n",
+      "kraemer_aliases": [
+        "LSI1",
+        "ZENG"
+      ],
+      "target": "22disk-osbb",
+      "display_name": "Zenith Z-37 ED",
+      "target_sha256": "d5d09a422f44e594e29014e0088e334a1d045bafe9260541b71dd498fc9de74b"
     }
   }
 }

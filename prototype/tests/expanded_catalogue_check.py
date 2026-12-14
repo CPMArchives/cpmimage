@@ -9,7 +9,32 @@ import catalogue
 from build_bundled_catalogue import build
 import catalogue_check
 
+SHARED = {'zen9': 'ibm-3740', '22disk-trsc': 'morsddd',
+          '22disk-cas2': '22disk-fuj2', '22disk-zeng': '22disk-osbb'}
+
+
 class EvidenceCheck(unittest.TestCase):
+    def test_archived_revisions_and_sync(self):
+        from catalogue_snapshot import before_layout_aliases
+        from layout_aliases import reviewed
+        from sync_diskdefs_master import merge
+        self.assertEqual(hashlib.sha256(before_layout_aliases()).hexdigest(),
+                         '41fbfc43c321151109109f26d1a58544a8c0e0466935189cffefb634f056b337')
+        master = (ROOT/'fixtures/diskdefs-master').read_text(encoding='utf-8')
+        blocks = catalogue.definitions(master)
+        aliases = reviewed(master, blocks)
+        self.assertEqual({k:v['target'] for k,v in aliases.items()}, SHARED)
+        self.assertEqual(len(blocks), 656)
+        self.assertFalse(blocks.keys() & SHARED.keys())
+        runtime = catalogue.read_text(ROOT/'fixtures/diskdefs')
+        self.assertEqual(len(catalogue.definitions(runtime)), 365)
+        associations = json.loads((ROOT/'fixtures/diskdefs-associations.json').read_bytes())['associations']
+        self.assertEqual(merge(master, runtime, associations, '2026-12-14'), (master, [], []))
+        with self.assertRaises(ValueError):
+            reviewed(master, dict(blocks, morsddd=blocks['morsddd']+'# changed'))
+        with self.assertRaises(ValueError):
+            reviewed(master.replace('#|diskdef zen9', '#|diskdef zen9x'), blocks)
+
     def test_every_master_entry_accounted_for_and_overrides_invalidate_status(self):
         master=catalogue.definitions((ROOT/'fixtures/diskdefs-master').read_text(encoding='utf-8'))
         runtime=catalogue.definitions(catalogue.read_text(ROOT/'fixtures/diskdefs'))
@@ -33,11 +58,52 @@ class EvidenceCheck(unittest.TestCase):
         self.assertEqual(metadata,json.loads((ROOT/'fixtures/diskdefs-provenance.json').read_text(encoding='utf-8')))
 
 class ProtocolCheck(catalogue_check.CatalogueCheck):
+    def test_layout_aliases_are_explicit_and_revision_bound(self):
+        from catalogue_snapshot import before_layout_aliases
+        old = catalogue.definitions(before_layout_aliases().decode())
+        rows = {r['id']:r for r in self.request('catalogue')['result']['formats']}
+        console = catalogue.definitions(self.request('console_context')['result']['definitions'])
+        for name, target in SHARED.items():
+            self.assertNotIn(name, rows)
+            self.assertEqual(console[name], old[name])
+            status = 'no_recorded_verification' if name == 'zen9' else 'provisional'
+            alias, = rows[target]['catalogue_status']['layout_aliases']
+            self.assertEqual((alias['id'], alias['definition_sha256'], alias['status']),
+                             (name, catalogue.digest(old[name]), status))
+            imported = self.request('definition_import', catalogue_identifier=name)['result']
+            self.assertEqual(imported['record']['identifier'], name)
+            self.assertEqual(imported['catalogue_status']['layout_target'], target)
+            self.assertEqual(imported['catalogue_status']['status'], status)
+            self.assertFalse(imported['catalogue_status']['evidence'])
+            self.assertTrue(self.request('inspect', image=str(self.image), explicit_format=name)['ok'])
+        self.assertIn('CASIO (row 32)', ' '.join(rows['22disk-fuj2']['catalogue_status']['source_notes']))
+        self.assertFalse(self.request('inspect', image=str(self.image), explicit_format='22disk-A1')['ok'])
+        args = dict(image=str(self.image), format='zen9', container='raw')
+        stale = self.request('open', **args, definition_sha256=rows['ibm-3740']['definition_sha256'])
+        self.assertEqual(stale['error'], 'definition_changed')
+        revision = catalogue.digest(old['zen9'])
+        opened = self.request('open', **args, definition_sha256=revision)
+        self.assertTrue(opened['ok'], opened)
+        self.assertEqual(opened['result']['definition_sha256'], revision)
+        self.image.with_suffix('.FDF').write_bytes(old['zen9'].encode())
+        sidecar = self.request('inspect', image=str(self.image))['result']['sidecar']
+        self.assertEqual(sidecar, dict(id='zen9', definition_sha256=revision))
+        self.assertTrue(self.request('open', **args, sidecar=True, definition_sha256=revision)['ok'])
+        external = self.directory/'external'
+        external.write_bytes(old['ibm-3740'].encode())
+        row, = self.request('catalogue', path=str(external))['result']['formats']
+        self.assertNotIn('layout_aliases', row['catalogue_status'])
+        self.assertEqual(self.request('open', **args)['error'], 'unknown_format')
+        external.write_bytes(old['zen9'].replace('Zenith', 'External').encode())
+        row, = self.request('catalogue', path=str(external))['result']['formats']
+        self.assertNotIn('layout_target', row['catalogue_status'])
+        self.assertEqual(self.request('open', **args)['result']['definition_sha256'], row['definition_sha256'])
+
     # Reuse setup/protocol without rerunning the unrelated parent suite.
     def test_catalogue_status_research_and_external_override(self):
         response=self.request('catalogue');self.assertTrue(response['ok'],response)
         rows={row['id']:row for row in response['result']['formats']}
-        self.assertEqual(len(rows),661) # master + boot-derived Amstrad
+        self.assertEqual(len(rows),657) # master + boot-derived Amstrad
         held=[row for row in rows.values() if row.get('research_only')]
         self.assertEqual(len(held), 286)
         scopy = [row for row in held if row['id'].startswith('scopy-')]
@@ -94,5 +160,6 @@ class ProtocolCheck(catalogue_check.CatalogueCheck):
 if __name__=='__main__':
     suite=unittest.TestSuite(unittest.defaultTestLoader.loadTestsFromTestCase(EvidenceCheck))
     suite.addTest(ProtocolCheck('test_catalogue_status_research_and_external_override'))
+    suite.addTest(ProtocolCheck('test_layout_aliases_are_explicit_and_revision_bound'))
     result=unittest.TextTestRunner(verbosity=2).run(suite)
     sys.exit(not result.wasSuccessful())
