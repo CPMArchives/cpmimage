@@ -274,6 +274,9 @@ class InvestigationDialog : public QDialog {
                          : QString("%1 possible formats were found. Select each one to review what "
                                    "it can read before choosing a format.")
                                .arg(candidates);
+                 const auto numbering = result["observations"].toObject()["recorded_numbering"].toObject();
+                 if (!numbering.isEmpty())
+                     sourceSummary += "\n" + numbering["summary"].toString();
                  page(0);
              });
     }
@@ -315,6 +318,10 @@ class InvestigationDialog : public QDialog {
                              QString("Track %1/%2").arg(address[0].toInt()).arg(address[1].toInt());
                          evidence =
                              QString("%1 recorded sectors").arg(row["sector_ids_count"].toInt());
+                         const auto recorded = row["recorded_address"].toArray();
+                         if (recorded.size() == 2)
+                             evidence += QString(" · recorded as %1/%2")
+                                             .arg(recorded[0].toInt()).arg(recorded[1].toInt());
                          status = row["encoding"].toString("Encoding unavailable");
                      }
                      QStringList cells{name, evidence, status};

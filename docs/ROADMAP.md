@@ -3,7 +3,7 @@
 **Status:** v2.5.1 released; v2.6 catalogue and layout work in development\
 **Project:** CPMArchives/cpmimage\
 **Roadmap through:** v3.0, with Recovery Projects and linked visual investigation agreed as its direction\
-**Current reconciliation:** December 14, 2026 — v2.6 delivery order agreed\
+**Current reconciliation:** December 15, 2026 — v2.6 recorded numbering in Preview\
 **Original 1.0 roadmap date:** November 14, 2026
 
 This roadmap retains the historical development checkpoints, records the delivered v2.2 release work, and assigns the remaining backlog to milestones v2.3–v2.7. The [Engineering Specification](ENGINEERING_SPEC.md) governs product behavior and safety. Historical v1.4–v1.8 checkpoints were incorporated into v2.0 rather than implying separate releases. Later milestone implementation and release publication require their own review.
@@ -451,6 +451,8 @@ access when a lossless inverse has not been established.
 
 **Explicit OUTBACK, December 14.** The editor and RAW investigation support explicit OUTBACK. Five-target Preview checks cover order trials, synthetic cross-head reads and inverse writes, versioned Save As/reopen and editor behavior. Two historical Xerox 16/8 disks reproduce four independent file references on normalized copies. The macOS Preview also reads both original TD0s through a provisional XER7 view. Resolve the allocation limit before enabling writes. Automatic structured-capture trials remain ALT/OUTOUT pending handling of competing orders. See [historical evidence](validation/v2.6-outback/historical.md) and [platform results](validation/v2.6-outback/five-target/README.md).
 
+**Recorded numbering, December 15.** The Physical Disk Inspector and Format Investigation show COLUMBIA and EVEN-ODD sector-header patterns on consistent IMD and unambiguous TD0 observations. The [inspection checks](validation/v2.6-recorded-numbering.md) cover synthetic COLA, COLB and ARC2 geometries and four historical negative controls. Positive archival examples, traversal, file extraction and inverse writes remain open. While awaiting historical examples, continue mixed-prefix investigation.
+
 **Provenance:** Larry Kraemer’s communication, supplied by the maintainer on December 13, 2026, cites his printed 22DISK v1.39 documentation. The historical meanings below are recorded as supplied; qualification against documentation and sample-image bytes is required before claiming additional support.
 
 | Layout terminology | Meaning reported by Larry | v2.6 treatment |
@@ -458,8 +460,8 @@ access when a lossless inverse has not been established.
 | ALT / SIDES | Alternate sides before advancing the cylinder. | Retain and test existing alternating traversal. |
 | OUTOUT / EAGLE | Read all of side 0 from the outermost track inward, then side 1 in the same direction. | Retain and test existing ascending side-major traversal. |
 | OUTBACK / CYLINDERS | Read side 0 ascending, then side 1 descending back to cylinder zero. | Explicit traversal selection and bounded investigation trials are in Preview. |
-| COLUMBIA | Track numbering continues from side 0 onto side 1; for 40 cylinders, recorded track numbers span 0–79. | Investigate and qualify the recorded-address convention separately from traversal order. |
-| EVEN-ODD | Side 0 carries even-numbered tracks; side 1 carries odd-numbered tracks. | Investigate and qualify the recorded-address convention separately from alternating physical sides. |
+| COLUMBIA | Track numbering continues from side 0 onto side 1. For 40 cylinders, recorded track numbers span 0–79. | Inspection only. Check original COLA or COLB addresses, byte complementation and allocation limits independently. |
+| EVEN-ODD | Side 0 carries even-numbered tracks and side 1 carries odd-numbered tracks. | Inspection only. Seek an original ARC2 capture and test traversal separately. |
 | SKIP | Skip the initial single-density track for filesystem interpretation. | Extend the mixed-prefix model where evidence supports it; retain the original track and distinguish filesystem exclusion from missing capture data. |
 
 - Keep container storage order, physical cylinder/head position, recorded sector-header addresses and CP/M logical mapping distinct. A traversal choice alone does not establish COLUMBIA or EVEN-ODD support. Show the mapping and its evidence explicitly.
@@ -474,7 +476,7 @@ access when a lossless inverse has not been established.
 
 #### Expanded default catalogue — provenance and verification status
 
-**Expanded catalogue, December 14.** The [duplicate review](validation/v2.6-catalogue/kraemer/PEERS.md) reduced the [615-entry assembly](validation/v2.6-catalogue/kraemer/ASSEMBLY.md) to 605 definitions. All 240 Kraemer source IDs remain searchable across 230 provisional entries. The [review of 69 conflicts](validation/v2.6-catalogue/kraemer/CONFLICTS.md) added five exact links and retained 45 existing interpretations. Seek distinguishing images for 13 identifier collisions, six separate layouts and the six remaining peer comparisons. The [remaining review](validation/v2.6-catalogue/kraemer/MATCHES.md) added three exact aliases from the 20 uncertain matches and kept all 48 RAW-only matches separate. Start with the [six priority image requests](validation/v2.6-catalogue/kraemer/image-requests.csv). The 370 executable definitions and five earlier research entries retain their previous status. Five-target Preview checks covered the original 375-entry snapshot. Repeat platform qualification for the expanded metadata. Broader latency, cancellation and ambiguity checks remain, followed by the release-checkpoint corpus comparison. See [implementation evidence](validation/v2.6-catalogue/README.md).
+**Expanded catalogue, December 14.** The [Kraemer review](validation/v2.6-catalogue/kraemer/MATCHES.md), [SCopy assembly](validation/v2.6-catalogue/scopy/ASSEMBLY.md) and [layout review](validation/v2.6-catalogue/LAYOUT-REVIEW.md) leave 656 definitions including 365 executable entries. Four former names remain searchable as aliases. Four additional pairs share RAW settings and retain their own identities. Five-target Preview checks covered the original 375-entry snapshot. Repeat platform qualification for the expanded metadata. Broader latency, cancellation and ambiguity checks remain, followed by the release-checkpoint corpus comparison. See [implementation evidence](validation/v2.6-catalogue/README.md).
 
 **Scope approved December 13, 2026:** Make the expanded master catalogue the source of Workbench’s default bundled catalogue, including usable provisional definitions. This belongs to v2.6; keep v2.5.1 focused on regression fixes.
 

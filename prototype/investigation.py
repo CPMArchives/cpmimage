@@ -41,12 +41,21 @@ def proposals(known):
 def observations(data,container,tracks):
     result=dict(bytes=len(data),container=container,geometry_status='Unknown: file length alone does not establish track geometry.')
     if tracks is not None:
+        from physical_comparison import recorded_numbering
+        numbering = recorded_numbering(tracks)
+        if numbering:
+            result['recorded_numbering'] = numbering
         result.update(track_count=len(tracks),sector_count=sum(len(t['sectors']) for t in tracks),
                       tracks=[{k:v for k,v in track.items() if k!='sectors'}|dict(
                           sector_ids=[s['id'] for s in track['sectors']],sizes=sorted({s['size'] for s in track['sectors']}),
                           capture_findings=[dict(id=s['id'],findings=s['findings']) for s in track['sectors'] if s['findings']],
                           archive_checksum_findings=[dict(id=s['id'],status=s.get('archive_checksum')) for s in track['sectors'] if s.get('archive_checksum')=='Mismatch']) for track in tracks],
                       geometry_status='Recorded capture layout; CP/M allocation parameters remain hypotheses.')
+        if numbering:
+            # Use the original IDs before the report pager abbreviates the sector list.
+            # The pattern check established agreement across every header on a track.
+            for track in result['tracks']:
+                track['recorded_address'] = track['sector_ids'][0][:2]
     return result
 
 

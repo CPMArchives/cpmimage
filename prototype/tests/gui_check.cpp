@@ -1014,6 +1014,65 @@ private slots:
         QVERIFY(!information->isEnabled());QVERIFY(name->toolTip().isEmpty());
     }
 
+    void physicalInspectorsShowRecordedNumberingWithoutChangingScanOrder() {
+        QTemporaryDir temp;
+        Window window(qEnvironmentVariable("CPMIMAGE_ROOT"), qEnvironmentVariable("CPMIMAGE_PYTHON", "python3"),
+                      qEnvironmentVariable("CPMIMAGE_HELPER"), 30000, 2000, {}, temp.filePath("settings.ini"));
+        window.show();
+        window.findChild<QAction *>("physicalCompareAction")->trigger();
+        auto *dialog = window.findChild<QDialog *>("physicalComparison");
+        QVERIFY(dialog);
+        for (const auto &side : {QString("Left"), QString("Right")}) {
+            QByteArray imd("IMD 1.18: numbered tracks\x1a");
+            for (int c = 0; c < 4; ++c) {
+                for (int h = 0; h < 2; ++h) {
+                    const int recorded = side == "Left" ? c + h*4 : 2*c + h;
+                    for (int value : {5, c, 128+h, 2, 0, 2, 1, recorded, recorded, 2, 65+c*2+h, 2, 97+c*2+h})
+                        imd.append(char(value));
+                }
+            }
+            QFile file(temp.filePath(side + ".imd"));
+            QVERIFY(file.open(QIODevice::WriteOnly));
+            QCOMPARE(file.write(imd), imd.size());
+            file.close();
+            dialog->findChild<QLineEdit *>("physical" + side)->setText(file.fileName());
+        }
+        dialog->findChild<QPushButton *>("physicalCompareRun")->click();
+        QTRY_VERIFY_WITH_TIMEOUT(dialog->findChild<QTableWidget *>("physicalComparisonRows")->rowCount() > 0, 15000);
+        dialog->findChild<QTabBar *>("physicalComparisonPages")->setCurrentIndex(3);
+        QTRY_COMPARE_WITH_TIMEOUT(dialog->findChildren<QLabel *>("physicalDiskNumbering").size(), 2, 15000);
+        for (const auto &side : {QString("Left"), QString("Right")}) {
+            auto *inspector = dialog->findChild<QWidget *>("physical" + side + "Pane");
+            const QString type = side == "Left" ? "COLUMBIA" : "EVEN-ODD";
+            QCOMPARE(inspector->findChild<QLabel *>("physicalDiskNumbering")->text(), type + " numbering");
+            QVERIFY(inspector->findChild<QLabel *>("physicalDiskSource")->text().contains("16 sector headers"));
+            auto *picker = inspector->findChild<QComboBox *>("physicalDiskTrack");
+            QTRY_VERIFY(picker->isEnabled());
+            picker->setCurrentIndex(3);
+            auto *status = inspector->findChild<QLabel *>("physicalDiskByteStatus");
+            QTRY_VERIFY(status->text().contains(side == "Left" ? "Recorded 5/1" : "Recorded 3/1"));
+            QVERIFY(status->text().contains("Track 1/1"));
+            QVERIFY(status->text().contains("scan position 1 · Recorded"));
+            QVERIFY(status->text().contains("sector ID 2"));
+            QTRY_VERIFY(inspector->findChild<QPlainTextEdit *>("physicalDiskBytes")->toPlainText().contains("44 44"));
+        }
+        dialog->reject();
+        window.findChild<QAction *>("investigateFormatAction")->trigger();
+        auto *investigation = window.findChild<QDialog *>("formatInvestigation");
+        QVERIFY(investigation);
+        investigation->findChild<QLineEdit *>("investigationSource")->setText(temp.filePath("Left.imd"));
+        investigation->findChild<QLineEdit *>("known-tracks")->setText("8");
+        investigation->findChild<QPushButton *>("investigateRun")->click();
+        auto *summary = investigation->findChild<QLabel *>("investigationSummary");
+        QTRY_VERIFY_WITH_TIMEOUT(summary->text().contains("COLUMBIA numbering"), 15000);
+        investigation->findChild<QTabBar *>("investigationPages")->setCurrentIndex(2);
+        auto *tracks = investigation->findChild<QTableWidget *>("investigationRows");
+        QTRY_COMPARE(tracks->rowCount(), 8);
+        QCOMPARE(tracks->item(3, 0)->text(), QString("Track 1/1"));
+        QCOMPARE(tracks->item(3, 1)->text(), QString("2 recorded sectors · recorded as 5/1"));
+        QVERIFY(!investigation->findChild<QPushButton *>("reviewInvestigationHypothesis")->isEnabled());
+    }
+
     void physicalComparisonReadsOriginalCaptureEvidence() {
         QTemporaryDir temp;const auto root=qEnvironmentVariable("CPMIMAGE_ROOT");
         Window window(root,qEnvironmentVariable("CPMIMAGE_PYTHON","python3"),qEnvironmentVariable("CPMIMAGE_HELPER"),30000,2000,{},temp.filePath("settings.ini"));window.show();

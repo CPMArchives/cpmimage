@@ -102,7 +102,11 @@ For headless operation, use a utility selector such as `/cpmls -f ibm-3740 disk.
 
 Open **Workbench → Physical Disk Inspector**. The fitted map shows recorded tracks and scan positions; choose a head or click a cell to inspect that specific observation. Repeated sector IDs and track records remain separate. The inline read-only viewer shows hexadecimal bytes beside ASCII; selecting either highlights the matching byte in both. Nonprintable bytes appear as dots. Unavailable payloads are explicitly marked and never filled in. Recorded error flags remain visible alongside readable data.
 
-The inline viewer reads the original source and verifies its fingerprint. For a newly created image without a source it explicitly identifies working RAW bytes. **Source details** expands provenance and complete fingerprints. **Technical evidence** retains the full sector table and a separate working-byte viewer for mapped image sessions; the separate viewer can include unsaved changes. A RAW definition supplies logical slots, not inferred historical physical geometry.
+The inline viewer reads the original source and verifies its fingerprint. For a newly created image it identifies working RAW bytes. **Source details** expands provenance and complete fingerprints. **Technical evidence** replaces the sector table with JSON for the current selection. Mapped image sessions also offer a separate working-byte viewer that can include unsaved changes. RAW images show logical slots.
+
+For IMD and TD0 captures, compare **Track** (the physical cylinder/head) with **Recorded** (the address in the selected sector header). The latter appears when they differ. On a 40-cylinder disk, physical track 1/1 would record 41/1 under **COLUMBIA** numbering and 3/1 under **EVEN-ODD** numbering. The scan position still picks the same sector.
+
+When the sector headers consistently follow one of these patterns, the inspector shows its name beside **Source details**. Expand the details to see the range on each side. **Investigate Unknown Format → Recorded tracks** also shows the addresses side by side. Numbering alone cannot establish the order in which CP/M reads the tracks. Incomplete or ambiguous observations can leave the pattern unnamed.
 
 Choose **Edit → View Reserved System Tracks…** to inspect the reserved region defined by the current disk definition. Use **Previous Page** and **Next Page** to browse the bytes. The viewer includes private edits and never writes to the image.
 

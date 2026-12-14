@@ -187,10 +187,23 @@ public:
         if(embedded){layout->setContentsMargins(0,0,0,0);layout->setSpacing(4);}
         auto *metadata=new QWidget;metadata->setObjectName("physicalDiskMetadata");
         auto *metadataLayout=new QVBoxLayout(metadata);metadataLayout->setContentsMargins(0,0,0,0);metadataLayout->setSpacing(4);
-        if(true){
-            auto *toggle=new QCheckBox("Source details");toggle->setObjectName("physicalDiskMetadataToggle");layout->addWidget(toggle);
-            metadata->hide();connect(toggle,&QCheckBox::toggled,metadata,&QWidget::setVisible);
+        const auto numbering = result["recorded_numbering"].toObject();
+        auto *toggle = new QCheckBox("Source details");
+        toggle->setObjectName("physicalDiskMetadataToggle");
+        if (!numbering.isEmpty()) {
+            auto *bar = new QHBoxLayout;
+            bar->addWidget(toggle);
+            auto *pattern = new QLabel(numbering["pattern"].toString() + " numbering");
+            pattern->setObjectName("physicalDiskNumbering");
+            pattern->setToolTip(numbering["summary"].toString());
+            bar->addWidget(pattern);
+            bar->addStretch();
+            layout->addLayout(bar);
+        } else {
+            layout->addWidget(toggle);
         }
+        metadata->hide();
+        connect(toggle, &QCheckBox::toggled, metadata, &QWidget::setVisible);
         layout->addWidget(metadata);
         const auto provenance = result["source"].toObject();
         if (!embedded) {
@@ -212,6 +225,7 @@ public:
         }
         if(!embedded && !provenance["path"].toString().isEmpty())origin->setText(origin->text()+"\n"+provenance["path"].toString());
         if(result.contains("payload_interpretation"))origin->setText(origin->text()+"\n"+result["payload_interpretation"].toString());
+        if (!numbering.isEmpty()) origin->setText(origin->text() + "\n" + numbering["summary"].toString());
         metadataLayout->addWidget(origin);
 
         const auto imd = result["imd_summary"].toObject();
@@ -365,7 +379,7 @@ public:
                 const int trackGeneration=sectors->property("trackGeneration").toInt()+1;sectors->setProperty("trackGeneration",trackGeneration);
                 const auto track = tracks.at(index).toObject();
                 const QJsonArray address{track["cylinder"], track["head"]};
-                bytes->clear();bytes->setProperty("generation",bytes->property("generation").toInt()+1);bytesStatus->setText("Reading track…");
+                bytes->clear();evidence->clear();bytes->setProperty("generation",bytes->property("generation").toInt()+1);bytesStatus->setText("Reading track…");
                 trackPicker->setEnabled(false);
                 sectors->setRowCount(0);
                 trackStatus->setText("Reading track…");
@@ -404,6 +418,17 @@ public:
                             auto *item = new QTableWidgetItem(columns.at(column));
                             item->setToolTip(columns.at(column)); sectors->setItem(i, column, item);
                         }
+                        const auto recorded = sector["recorded_id"].toArray();
+                        QString recordedLabel;
+                        if (sector["missing_id"].toBool())
+                            recordedLabel = "No recorded sector ID";
+                        else if (recorded.size() == 3 && (recorded[0] != address[0] || recorded[1] != address[1]))
+                            recordedLabel = QString("Recorded %1/%2 · sector ID %3")
+                                .arg(recorded[0].toInt()).arg(recorded[1].toInt()).arg(recorded[2].toInt());
+                        if (!recordedLabel.isEmpty()) {
+                            sectors->item(i, 1)->setData(Qt::UserRole, recordedLabel);
+                            sectors->item(i, 1)->setToolTip(recordedLabel);
+                        }
                         for (const auto &entry : blockSectors) {
                             const auto linked = entry.toObject();
                             if (linked["cylinder"] == address[0] && linked["head"] == address[1] &&
@@ -434,8 +459,14 @@ public:
                 const auto selected=sectors->selectionModel()->selectedRows();const int row=selected.size()==1?selected.first().row():-1,index=trackPicker->currentIndex();
                 const int generation=bytes->property("generation").toInt()+1;bytes->setProperty("generation",generation);bytes->clear();
                 if(row<0||index<0){bytesStatus->setText("Select one recorded observation to inspect its bytes.");return;}
+                evidence->clear();
                 const auto track=tracks[index].toObject();const QJsonArray address{track["cylinder"],track["head"]};
-                bytesStatus->setText(QString("Track %1/%2 · scan position %3 · sector ID %4 · %5").arg(track["cylinder"].toInt()).arg(track["head"].toInt()).arg(row+1).arg(sectors->item(row,1)->text(),sectors->item(row,4)->text()));
+                const auto *id = sectors->item(row, 1);
+                auto label = id->data(Qt::UserRole).toString();
+                if (label.isEmpty()) label = "sector ID " + id->text();
+                bytesStatus->setText(QString("Track %1/%2 · scan position %3 · %4 · %5")
+                    .arg(track["cylinder"].toInt()).arg(track["head"].toInt()).arg(row+1)
+                    .arg(label, sectors->item(row,4)->text()));
                 map->setCurrentCell(index,row);
                 request({{"track",address},{"track_index",index},{"sector_index",row}},[guard=QPointer<QDialog>(dialog),bytes,bytesStatus,evidence,generation](QJsonObject result,QString error){
                     if(!guard||bytes->property("generation").toInt()!=generation)return;
