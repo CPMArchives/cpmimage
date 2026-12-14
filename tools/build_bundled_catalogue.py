@@ -18,7 +18,7 @@ def active(text):
 
 def build(master, associations, helper):
     blocks = catalogue.definitions(master)
-    upstream = json.loads((ROOT/'fixtures/diskdefs-upstream-index.json').read_text())
+    upstream = json.loads((ROOT/'fixtures/diskdefs-upstream-index.json').read_text(encoding='utf-8'))
     entries, executable = {}, {}
     with tempfile.TemporaryDirectory(prefix='cpmwb-catalogue-') as temporary:
         directory = Path(temporary)
@@ -26,7 +26,7 @@ def build(master, associations, helper):
             imported = catalogue.import_definition(text)
             issues = [d.message for d in imported.diagnostics if d.code != 'noncanonical_offset']
             if not issues:
-                (directory / 'diskdefs').write_text(text)
+                (directory / 'diskdefs').write_bytes(text.encode('utf-8'))
                 result = subprocess.run([str(helper), 'describe', name], cwd=directory,
                                         capture_output=True, text=True, timeout=10)
                 try:
@@ -84,16 +84,16 @@ def main():
     parser.add_argument('--helper', required=True, type=Path)
     parser.add_argument('--check', action='store_true')
     args = parser.parse_args()
-    runtime, metadata = build((ROOT/'fixtures/diskdefs-master').read_text(),
-        json.loads((ROOT/'fixtures/diskdefs-associations.json').read_text())['associations'], args.helper.resolve())
+    runtime, metadata = build((ROOT/'fixtures/diskdefs-master').read_text(encoding='utf-8'),
+        json.loads((ROOT/'fixtures/diskdefs-associations.json').read_text(encoding='utf-8'))['associations'], args.helper.resolve())
     outputs = {'diskdefs': runtime, 'diskdefs-provenance.json': json.dumps(metadata, indent=2, ensure_ascii=False)+'\n'}
     for name, text in outputs.items():
         path = ROOT/'fixtures'/name
         if args.check:
-            if not path.exists() or path.read_text() != text:
+            if not path.exists() or path.read_bytes() != text.encode('utf-8'):
                 raise SystemExit('Regenerate '+str(path))
         else:
-            path.write_text(text)
+            path.write_bytes(text.encode('utf-8'))
     counts = {status: sum(e['status']==status for e in metadata['entries'].values())
               for status in ('image_verified','provisional','no_recorded_verification')}
     print(json.dumps(dict(entries=len(metadata['entries']), executable=sum(e['executable'] for e in metadata['entries'].values()), statuses=counts)))

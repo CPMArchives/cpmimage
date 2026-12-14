@@ -11,9 +11,9 @@ import catalogue_check
 
 class EvidenceCheck(unittest.TestCase):
     def test_every_master_entry_accounted_for_and_overrides_invalidate_status(self):
-        master=catalogue.definitions((ROOT/'fixtures/diskdefs-master').read_text())
+        master=catalogue.definitions((ROOT/'fixtures/diskdefs-master').read_text(encoding='utf-8'))
         runtime=catalogue.definitions(catalogue.read_text(ROOT/'fixtures/diskdefs'))
-        metadata=json.loads((ROOT/'fixtures/diskdefs-provenance.json').read_text())
+        metadata=json.loads((ROOT/'fixtures/diskdefs-provenance.json').read_text(encoding='utf-8'))
         self.assertEqual(set(master),set(metadata['entries']))
         self.assertEqual(set(runtime),{k for k,v in metadata['entries'].items() if v['executable']})
         for name,record in metadata['entries'].items():
@@ -25,11 +25,12 @@ class EvidenceCheck(unittest.TestCase):
                 self.assertTrue(record['capability_findings']);self.assertEqual(record['definition'],master[name])
 
     def test_generator_is_reproducible_and_native_accepts_every_runtime_definition(self):
-        runtime,metadata=build((ROOT/'fixtures/diskdefs-master').read_text(),
-            json.loads((ROOT/'fixtures/diskdefs-associations.json').read_text())['associations'],
+        runtime,metadata=build((ROOT/'fixtures/diskdefs-master').read_text(encoding='utf-8'),
+            json.loads((ROOT/'fixtures/diskdefs-associations.json').read_text(encoding='utf-8'))['associations'],
             Path(os.environ['CPMIMAGE_HELPER']))
-        self.assertEqual(runtime,(ROOT/'fixtures/diskdefs').read_text())
-        self.assertEqual(metadata,json.loads((ROOT/'fixtures/diskdefs-provenance.json').read_text()))
+        self.assertEqual(runtime.encode('utf-8'), (ROOT/'fixtures/diskdefs').read_bytes())
+        self.assertEqual(metadata['master_sha256'], hashlib.sha256((ROOT/'fixtures/diskdefs-master').read_bytes()).hexdigest())
+        self.assertEqual(metadata,json.loads((ROOT/'fixtures/diskdefs-provenance.json').read_text(encoding='utf-8')))
 
 class ProtocolCheck(catalogue_check.CatalogueCheck):
     # Reuse setup/protocol without rerunning the unrelated parent suite.
