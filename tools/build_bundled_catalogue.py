@@ -73,7 +73,9 @@ def build(master, associations, helper):
             origins = []
             if name in upstream['identifiers']:
                 origins.append('cpmtools 2.23 identifier; master may include documented corrections')
-            if provisional:
+            if held and any(note.startswith('Source Larry Kraemer, SCopy340,') for note in sources):
+                origins.append('SCopy340 worksheet supplied by Larry Kraemer. Provisional Workbench conversion.')
+            elif provisional:
                 origins.append('22DISK-derived or provisional research; see source notes')
             if not origins:
                 origins.append('Workbench master addition; see source/evidence comments')

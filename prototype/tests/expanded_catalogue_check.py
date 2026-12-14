@@ -37,9 +37,15 @@ class ProtocolCheck(catalogue_check.CatalogueCheck):
     def test_catalogue_status_research_and_external_override(self):
         response=self.request('catalogue');self.assertTrue(response['ok'],response)
         rows={row['id']:row for row in response['result']['formats']}
-        self.assertEqual(len(rows),606) # master + boot-derived Amstrad
+        self.assertEqual(len(rows),662) # master + boot-derived Amstrad
         held=[row for row in rows.values() if row.get('research_only')]
-        self.assertEqual(len(held), 230)
+        self.assertEqual(len(held), 286)
+        scopy = [row for row in held if row['id'].startswith('scopy-')]
+        self.assertEqual(len(scopy), 56)
+        self.assertEqual(rows['scopy-video5']['display_name'], 'Video Genie III Format 5')
+        self.assertTrue(all('SCopy340' in row['catalogue_status']['origin'] for row in scopy))
+        self.assertEqual(self.request('open', image=str(self.image), format='scopy-adtec',
+                                      container='raw')['error'], 'unknown_format')
         self.assertIn('VT180', rows['vt180']['catalogue_status']['scopy_aliases'])
         xerox = rows['22disk-xer7']['catalogue_status']
         self.assertNotIn('scopy_aliases', xerox)

@@ -15730,3 +15730,1305 @@ diskdef 22disk-zor2
   boottrk 0
   os 2.2
 end
+
+# Workbench SCopy340 assembly 2026-12-14. The preceding 605 definitions are unchanged.
+# Original diskdefs-master SHA-256 8f999e21d97bf13d1c7d5ef88d2d400f051a922b6152d8f57ce959453da8be5c
+# Larry Kraemer supplied german_formatdefinitionen.zip on 2026-12-14. Original authorship unconfirmed.
+# Archive SHA-256 c35578feab530ab8132e847ee998edcb2fb55ba932f493f7c8da0c736ef5f29b
+# scopy_diskdefs.ods SHA-256 911deb0dbed2ed5809f2569a57986ce1e9ac560692cd062f56f0bcdb47215be3
+# Appended 56 unmatched SCopy340 rows with no consistency findings as provisional research.
+# Workbench generated the cpmtools projections. No image verification or machine links added.
+# See diskdefs-sources/2026-12-14-scopy-import/ for assembly.csv and assembly.json.
+
+diskdef scopy-adtec
+# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 9, ID ADTEC
+# Source description ADTEC IDS-7000
+# Workbench research only. Provisional pending image qualification.
+# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.
+# Source row SHA-256 5b59af683235cff9bd7201d1e6c076df00c74e8a2021a30395f3868b61b544fa
+# Media 5.25" DSDD 96tpi 16x256 616KB OFFS=6T
+# Physical cylinders=80 sides=2 sectors=16 size=256 encoding=MFM rate=LOW complement=False skip=False order=SIDES interleave=1 reserved=96
+# DPB BSH=4 BLM=15 EXM=0 DSM=307 DRM=63 AL0=128 AL1=0
+# SIDE1 head=0 sectors=1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16
+# SIDE2 head=1 sectors=1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16
+  seclen 256
+  tracks 160
+  sectrk 16
+  blocksize 2048
+  maxdir 64
+  dirblks 1
+  logicalextents 1
+  skew 1
+  boottrk 6
+  os 2.2
+end
+
+diskdef scopy-adv
+# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 10, ID ADV
+# Source description ADV System 1
+# Workbench research only. Provisional pending image qualification.
+# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.
+# Source row SHA-256 bb9aec3699c9da480cc467577d8dc135d93cfc3d79e1afc4321203ae715e3ed0
+# Media 5.25" DSDD 96tpi 10x512 780KB OFFS=4T
+# Physical cylinders=80 sides=2 sectors=10 size=512 encoding=MFM rate=LOW complement=False skip=False order=SIDES interleave=1 reserved=40
+# DPB BSH=5 BLM=31 EXM=3 DSM=194 DRM=255 AL0=192 AL1=0
+# SIDE1 head=0 sectors=1,5,9,3,7,2,6,10,4,8
+# SIDE2 head=1 sectors=1,5,9,3,7,2,6,10,4,8
+  seclen 512
+  tracks 160
+  sectrk 10
+  blocksize 4096
+  maxdir 256
+  dirblks 2
+  logicalextents 4
+  skewtab 0,4,8,2,6,1,5,9,3,7
+  boottrk 4
+  os 2.2
+end
+
+diskdef scopy-alphai-6
+# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 11, ID ALPHAI-6
+# Source description Alpha-I Format 6
+# Workbench research only. Provisional pending image qualification.
+# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.
+# Source row SHA-256 8c207433d6623ef1a5ae064a3d448c851efcd754cf6a31277d89b13c14507280
+# Media 5.25" DSDD 48tpi 18x256 342KB OFFS=4T
+# Physical cylinders=40 sides=2 sectors=18 size=256 encoding=MFM rate=LOW complement=False skip=False order=SIDES interleave=1 reserved=72
+# DPB BSH=5 BLM=31 EXM=3 DSM=84 DRM=127 AL0=128 AL1=0
+# SIDE1 head=0 sectors=1,5,9,13,17,3,7,11,15,2,6,10,14,18,4,8,12,16
+# SIDE2 head=1 sectors=1,5,9,13,17,3,7,11,15,2,6,10,14,18,4,8,12,16
+  seclen 256
+  tracks 80
+  sectrk 18
+  blocksize 4096
+  maxdir 128
+  dirblks 1
+  logicalextents 4
+  skewtab 0,4,8,12,16,2,6,10,14,1,5,9,13,17,3,7,11,15
+  boottrk 4
+  os 2.2
+end
+
+diskdef scopy-alphai-8
+# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 12, ID ALPHAI-8
+# Source description Alpha-I Format 8
+# Workbench research only. Provisional pending image qualification.
+# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.
+# Source row SHA-256 67b19d634b9ceb3f05bbf01c3dc93061be9c09d95b1908057e9f446c78f166fe
+# Media 5.25" DSDD 96tpi 10x512 780KB OFFS=4T
+# Physical cylinders=80 sides=2 sectors=10 size=512 encoding=MFM rate=LOW complement=False skip=False order=SIDES interleave=1 reserved=40
+# DPB BSH=5 BLM=31 EXM=3 DSM=194 DRM=127 AL0=128 AL1=0
+# SIDE1 head=0 sectors=1,5,9,3,7,2,6,10,4,8
+# SIDE2 head=1 sectors=1,5,9,3,7,2,6,10,4,8
+  seclen 512
+  tracks 160
+  sectrk 10
+  blocksize 4096
+  maxdir 128
+  dirblks 1
+  logicalextents 4
+  skewtab 0,4,8,2,6,1,5,9,3,7
+  boottrk 4
+  os 2.2
+end
+
+diskdef scopy-basisdt2
+# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 21, ID BASISDT2
+# Source description BASIS 208 (4k- Blockung)
+# Workbench research only. Provisional pending image qualification.
+# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.
+# Source row SHA-256 890c93abee82d51caec3fe6476b283c925638d824626bd3e9e06d41891e2436e
+# Media 5.25" DSDD 96tpi 10x512 790KB OFFS=2T
+# Physical cylinders=80 sides=2 sectors=10 size=512 encoding=MFM rate=LOW complement=False skip=False order=SIDES interleave=1 reserved=20
+# DPB BSH=5 BLM=31 EXM=3 DSM=196 DRM=127 AL0=128 AL1=0
+# SIDE1 head=0 sectors=1,4,7,10,3,6,9,2,5,8
+# SIDE2 head=1 sectors=1,4,7,10,3,6,9,2,5,8
+  seclen 512
+  tracks 160
+  sectrk 10
+  blocksize 4096
+  maxdir 128
+  dirblks 1
+  logicalextents 4
+  skewtab 0,3,6,9,2,5,8,1,4,7
+  boottrk 2
+  os 2.2
+end
+
+diskdef scopy-basisst
+# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 23, ID BASISST
+# Source description BASIS 208 SS
+# Workbench research only. Provisional pending image qualification.
+# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.
+# Source row SHA-256 5bd481477633f543390c4375add0fe64e55afd8961e1ea4cb8b073224375c23f
+# Media 5.25" SSDD 48tpi 9x512 166KB OFFS=3T
+# Physical cylinders=40 sides=1 sectors=9 size=512 encoding=MFM rate=LOW complement=False skip=False order=single interleave=1 reserved=27
+# DPB BSH=4 BLM=15 EXM=1 DSM=82 DRM=127 AL0=192 AL1=0
+# SIDE1 head=0 sectors=1,4,7,3,6,9,2,5,8
+  seclen 512
+  tracks 40
+  sectrk 9
+  blocksize 2048
+  maxdir 128
+  dirblks 2
+  logicalextents 2
+  skewtab 0,3,6,2,5,8,1,4,7
+  boottrk 3
+  os 2.2
+end
+
+diskdef scopy-comulady
+# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 37, ID COMULADY
+# Source description Comulady Type IV
+# Workbench research only. Provisional pending image qualification.
+# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.
+# Source row SHA-256 a513555365c9771c17b115e0af36a9d2d85d6fc57c9c69eb7fbffe3f67461c86
+# Media 5.25" DSHD 96tpi 15x512 1,1MB OFFS=4T
+# Physical cylinders=80 sides=2 sectors=15 size=512 encoding=MFM rate=HIGH complement=False skip=False order=SIDES interleave=1 reserved=60
+# DPB BSH=4 BLM=15 EXM=0 DSM=584 DRM=127 AL0=192 AL1=0
+# SIDE1 head=0 sectors=1,6,11,2,7,12,3,8,13,4,9,14,5,10,15
+# SIDE2 head=1 sectors=1,6,11,2,7,12,3,8,13,4,9,14,5,10,15
+  seclen 512
+  tracks 160
+  sectrk 15
+  blocksize 2048
+  maxdir 128
+  dirblks 2
+  logicalextents 1
+  skewtab 0,5,10,1,6,11,2,7,12,3,8,13,4,9,14
+  boottrk 4
+  os 2.2
+end
+
+diskdef scopy-conitec
+# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 38, ID CONITEC
+# Source description Conitec
+# Workbench research only. Provisional pending image qualification.
+# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.
+# Source row SHA-256 cf0234f151d3719afb5d01477959e48d8fc26ad5a84bf87d9b8608e99e9f465a
+# Media 5.25" DSDD 96tpi 10x512 770KB OFFS=6T
+# Physical cylinders=80 sides=2 sectors=10 size=512 encoding=MFM rate=LOW complement=False skip=False order=SIDES interleave=1 reserved=60
+# DPB BSH=4 BLM=15 EXM=0 DSM=384 DRM=127 AL0=192 AL1=0
+# SIDE1 head=0 sectors=1,3,5,7,9,2,4,6,8,10
+# SIDE2 head=1 sectors=1,3,5,7,9,2,4,6,8,10
+# Matching primary parameters to review with PROF80-4
+  seclen 512
+  tracks 160
+  sectrk 10
+  blocksize 2048
+  maxdir 128
+  dirblks 2
+  logicalextents 1
+  skewtab 0,2,4,6,8,1,3,5,7,9
+  boottrk 6
+  os 2.2
+end
+
+diskdef scopy-conitec2
+# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 39, ID CONITEC2
+# Source description Conitec Format 2
+# Workbench research only. Provisional pending image qualification.
+# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.
+# Source row SHA-256 5b3fce7c794668a91da96ae310cc8cafeb4578b80f83491674c1344c053d89ce
+# Media 5.25" SSDD 96tpi 5x1024 385KB OFFS=3T
+# Physical cylinders=80 sides=1 sectors=5 size=1024 encoding=MFM rate=LOW complement=False skip=False order=single interleave=1 reserved=15
+# DPB BSH=4 BLM=15 EXM=1 DSM=191 DRM=127 AL0=192 AL1=0
+# SIDE1 head=0 sectors=1,2,3,4,5
+# Matching primary parameters to review with PROF80-3, SCP-2
+  seclen 1024
+  tracks 80
+  sectrk 5
+  blocksize 2048
+  maxdir 128
+  dirblks 2
+  logicalextents 2
+  skew 1
+  boottrk 3
+  os 2.2
+end
+
+diskdef scopy-cosi
+# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 40, ID COSI
+# Source description Cosicomp-81
+# Workbench research only. Provisional pending image qualification.
+# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.
+# Source row SHA-256 e7d5216b05d036fbf3283edfcb620af9e523716ebc885a3e6ff02ac2719bc618
+# Media 5.25" DSDD 96tpi 10x512 770KB OFFS=6T
+# Physical cylinders=80 sides=2 sectors=10 size=512 encoding=MFM rate=LOW complement=False skip=False order=SIDES interleave=1 reserved=60
+# DPB BSH=5 BLM=31 EXM=3 DSM=191 DRM=127 AL0=128 AL1=0
+# SIDE1 head=0 sectors=1,3,5,7,9,2,4,6,8,10
+# SIDE2 head=1 sectors=1,3,5,7,9,2,4,6,8,10
+  seclen 512
+  tracks 160
+  sectrk 10
+  blocksize 4096
+  maxdir 128
+  dirblks 1
+  logicalextents 4
+  skewtab 0,2,4,6,8,1,3,5,7,9
+  boottrk 6
+  os 2.2
+end
+
+diskdef scopy-dima-s
+# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 50, ID DIMA-S
+# Source description Dima (S) Apple
+# Workbench research only. Provisional pending image qualification.
+# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.
+# Source row SHA-256 c6f2ce5d010d06de5d37a9969c97cf289a315e4bc9fd1d1ba15cc8eeb0b052bf
+# Media 5.25" DSDD 96tpi 16x256 628KB OFFS=3T
+# Physical cylinders=80 sides=2 sectors=16 size=256 encoding=MFM rate=LOW complement=False skip=False order=SIDES interleave=1 reserved=48
+# DPB BSH=4 BLM=15 EXM=0 DSM=313 DRM=127 AL0=192 AL1=0
+# SIDE1 head=0 sectors=1,4,7,10,13,16,3,6,9,12,15,2,5,8,11,14
+# SIDE2 head=1 sectors=1,4,7,10,13,16,3,6,9,12,15,2,5,8,11,14
+  seclen 256
+  tracks 160
+  sectrk 16
+  blocksize 2048
+  maxdir 128
+  dirblks 2
+  logicalextents 1
+  skewtab 0,3,6,9,12,15,2,5,8,11,14,1,4,7,10,13
+  boottrk 3
+  os 2.2
+end
+
+diskdef scopy-ds2069
+# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 57, ID DS2069
+# Source description DS 2069 DISCO - Format
+# Workbench research only. Provisional pending image qualification.
+# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.
+# Source row SHA-256 4dd25652133679f5040d4e4a9cf0d6f7835e72542f6a6c2d5f726cfb3b8ff4b3
+# Media 5.25" SSDD 48tpi 16x256 152KB OFFS=2T
+# Physical cylinders=40 sides=1 sectors=16 size=256 encoding=MFM rate=LOW complement=False skip=False order=single interleave=1 reserved=32
+# DPB BSH=3 BLM=7 EXM=0 DSM=151 DRM=255 AL0=255 AL1=0
+# SIDE1 head=0 sectors=1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16
+  seclen 256
+  tracks 40
+  sectrk 16
+  blocksize 1024
+  maxdir 256
+  dirblks 8
+  logicalextents 1
+  skew 1
+  boottrk 2
+  os 2.2
+end
+
+diskdef scopy-dtw-3
+# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 60, ID DTW-3
+# Source description DeTeWe IMS 5000 Format 3
+# Workbench research only. Provisional pending image qualification.
+# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.
+# Source row SHA-256 2877eee0f819b6da6dd737c3fa30867ee8bfb7f8e7c976fac57c7f3355cf201e
+# Media 5.25" SSDD 48tpi 16x256 152KB OFFS=2T
+# Physical cylinders=40 sides=1 sectors=16 size=256 encoding=MFM rate=LOW complement=False skip=False order=single interleave=1 reserved=32
+# DPB BSH=3 BLM=7 EXM=0 DSM=151 DRM=63 AL0=192 AL1=0
+# SIDE1 head=0 sectors=1,9,2,10,3,11,4,12,5,13,6,14,7,15,8,16
+  seclen 256
+  tracks 40
+  sectrk 16
+  blocksize 1024
+  maxdir 64
+  dirblks 2
+  logicalextents 1
+  skewtab 0,8,1,9,2,10,3,11,4,12,5,13,6,14,7,15
+  boottrk 2
+  os 2.2
+end
+
+diskdef scopy-ecma70
+# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 61, ID ECMA70
+# Source description ECMA 70, MC CP/M-Format
+# Workbench research only. Provisional pending image qualification.
+# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.
+# Source row SHA-256 e79da849b873e71b9509a00c75587a251fed09087c6ea2682351a16762eed2d2
+# Media 5.25" SSDD 48tpi 16x256 144KB OFFS=4T
+# Physical cylinders=40 sides=1 sectors=16 size=256 encoding=MFM rate=LOW complement=False skip=False order=single interleave=1 reserved=64
+# DPB BSH=3 BLM=7 EXM=0 DSM=143 DRM=63 AL0=192 AL1=0
+# SIDE1 head=0 sectors=1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16
+  seclen 256
+  tracks 40
+  sectrk 16
+  blocksize 1024
+  maxdir 64
+  dirblks 2
+  logicalextents 1
+  skew 1
+  boottrk 4
+  os 2.2
+end
+
+diskdef scopy-elab-1
+# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 63, ID ELAB-1
+# Source description ELAB Format 1
+# Workbench research only. Provisional pending image qualification.
+# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.
+# Source row SHA-256 9c61f8fd294174379467779b4d363da733110b4ea1283bd677d896b3b0875545
+# Media 5.25" DSDD 48tpi 18x256 342KB OFFS=4T
+# Physical cylinders=40 sides=2 sectors=18 size=256 encoding=MFM rate=LOW complement=False skip=False order=SIDES interleave=1 reserved=72
+# DPB BSH=5 BLM=31 EXM=3 DSM=84 DRM=63 AL0=128 AL1=0
+# SIDE1 head=0 sectors=1,5,9,13,17,2,6,10,14,18,3,7,11,15,4,8,12,16
+# SIDE2 head=1 sectors=1,5,9,13,17,2,6,10,14,18,3,7,11,15,4,8,12,16
+  seclen 256
+  tracks 80
+  sectrk 18
+  blocksize 4096
+  maxdir 64
+  dirblks 1
+  logicalextents 4
+  skewtab 0,4,8,12,16,1,5,9,13,17,2,6,10,14,3,7,11,15
+  boottrk 4
+  os 2.2
+end
+
+diskdef scopy-elsa3
+# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 67, ID ELSA3
+# Source description ELSA Format 3 (SD)
+# Workbench research only. Provisional pending image qualification.
+# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.
+# Source row SHA-256 2a1e002b3a5b7c60d4559c7b7ec62e811c60835661fba2fe2c5e5228bc58ff45
+# Media 5.25" DSSD 48tpi 18x128 166KB OFFS=6T
+# Physical cylinders=40 sides=2 sectors=18 size=128 encoding=FM rate=LOW complement=False skip=False order=SIDES interleave=1 reserved=108
+# DPB BSH=3 BLM=7 EXM=0 DSM=165 DRM=63 AL0=192 AL1=0
+# SIDE1 head=0 sectors=1,3,5,7,9,11,13,15,17,2,4,6,8,10,12,14,16,18
+# SIDE2 head=1 sectors=1,3,5,7,9,11,13,15,17,2,4,6,8,10,12,14,16,18
+  seclen 128
+  tracks 80
+  sectrk 18
+  blocksize 1024
+  maxdir 64
+  dirblks 2
+  logicalextents 1
+  skewtab 0,2,4,6,8,10,12,14,16,1,3,5,7,9,11,13,15,17
+  boottrk 6
+  os 2.2
+end
+
+diskdef scopy-eurocom1
+# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 78, ID EUROCOM1
+# Source description Eurocom II Format 1
+# Workbench research only. Provisional pending image qualification.
+# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.
+# Source row SHA-256 d7103291d0509eedd165c63e2faef725334b882cb4c720258fa1a310eb781dbb
+# Media 5.25" SSDD 48tpi 16x256 148KB OFFS=3T
+# Physical cylinders=40 sides=1 sectors=16 size=256 encoding=MFM rate=LOW complement=False skip=False order=single interleave=1 reserved=48
+# DPB BSH=3 BLM=7 EXM=0 DSM=147 DRM=63 AL0=192 AL1=0
+# SIDE1 head=0 sectors=1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16
+  seclen 256
+  tracks 40
+  sectrk 16
+  blocksize 1024
+  maxdir 64
+  dirblks 2
+  logicalextents 1
+  skew 1
+  boottrk 3
+  os 2.2
+end
+
+diskdef scopy-eurocom2
+# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 79, ID EUROCOM2
+# Source description Eurocom II Format 2
+# Workbench research only. Provisional pending image qualification.
+# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.
+# Source row SHA-256 7a83a20bf2b440d9593389edb765ace951843386473e41a75add0c6effe0a578
+# Media 5.25" DSDD 48tpi 16x256 296KB OFFS=6T
+# Physical cylinders=40 sides=2 sectors=16 size=256 encoding=MFM rate=LOW complement=False skip=False order=SIDES interleave=1 reserved=96
+# DPB BSH=4 BLM=15 EXM=1 DSM=147 DRM=63 AL0=128 AL1=0
+# SIDE1 head=0 sectors=1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16
+# SIDE2 head=1 sectors=1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16
+  seclen 256
+  tracks 80
+  sectrk 16
+  blocksize 2048
+  maxdir 64
+  dirblks 1
+  logicalextents 2
+  skew 1
+  boottrk 6
+  os 2.2
+end
+
+diskdef scopy-exidy
+# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 83, ID EXIDY
+# Source description Exidy Sorcerer
+# Workbench research only. Provisional pending image qualification.
+# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.
+# Source row SHA-256 06f5c50e13e885073ba6032a9185609a8be681d202c95538f3251b3dd48b2c1a
+# Media 5.25" DSDD 96tpi 10x512 780KB OFFS=4T
+# Physical cylinders=80 sides=2 sectors=10 size=512 encoding=MFM rate=LOW complement=False skip=False order=SIDES interleave=1 reserved=40
+# DPB BSH=4 BLM=15 EXM=0 DSM=389 DRM=127 AL0=192 AL1=0
+# SIDE1 head=0 sectors=2,4,6,8,10,1,3,5,7,9
+# SIDE2 head=1 sectors=2,4,6,8,10,1,3,5,7,9
+  seclen 512
+  tracks 160
+  sectrk 10
+  blocksize 2048
+  maxdir 128
+  dirblks 2
+  logicalextents 1
+  skewtab 1,3,5,7,9,0,2,4,6,8
+  boottrk 4
+  os 2.2
+end
+
+diskdef scopy-exidy3
+# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 85, ID EXIDY3
+# Source description Exidy Sorcerer CP/M 2.2
+# Workbench research only. Provisional pending image qualification.
+# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.
+# Source row SHA-256 a0758e4e8ea2ce53aa7952f4f63b9d2380583f711359657a26f33465704fa465
+# Media 5.25" DSDD 48tpi 10x512 390KB OFFS=2T
+# Physical cylinders=40 sides=2 sectors=10 size=512 encoding=MFM rate=LOW complement=False skip=False order=SIDES interleave=1 reserved=20
+# DPB BSH=4 BLM=15 EXM=1 DSM=194 DRM=127 AL0=192 AL1=0
+# SIDE1 head=0 sectors=2,4,6,8,10,1,3,5,7,9
+# SIDE2 head=1 sectors=2,4,6,8,10,1,3,5,7,9
+  seclen 512
+  tracks 80
+  sectrk 10
+  blocksize 2048
+  maxdir 128
+  dirblks 2
+  logicalextents 2
+  skewtab 1,3,5,7,9,0,2,4,6,8
+  boottrk 2
+  os 2.2
+end
+
+diskdef scopy-feltron
+# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 86, ID FELTRON
+# Source description Feltron
+# Workbench research only. Provisional pending image qualification.
+# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.
+# Source row SHA-256 4c67a397e35e9b2053fcdade0e5ed77029a7eaadefdb72ae1cf7ab0f8a155aab
+# Media 5.25" DSDD 96tpi 16x256 624KB OFFS=4T
+# Physical cylinders=80 sides=2 sectors=16 size=256 encoding=MFM rate=LOW complement=False skip=False order=SIDES interleave=1 reserved=64
+# DPB BSH=4 BLM=15 EXM=0 DSM=311 DRM=63 AL0=128 AL1=0
+# SIDE1 head=0 sectors=1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16
+# SIDE2 head=1 sectors=1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16
+  seclen 256
+  tracks 160
+  sectrk 16
+  blocksize 2048
+  maxdir 64
+  dirblks 1
+  logicalextents 1
+  skew 1
+  boottrk 4
+  os 2.2
+end
+
+diskdef scopy-gemini
+# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 91, ID GEMINI
+# Source description Gemini Microcomputers CP/M 2.2
+# Workbench research only. Provisional pending image qualification.
+# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.
+# Source row SHA-256 bc38e6f86b4679ce6af9c24bd3c762a57b67f941404dcff85ecd2aae7d9433e4
+# Media 5.25" DSDD 48tpi 10x512 340KB OFFS=2T
+# Physical cylinders=35 sides=2 sectors=10 size=512 encoding=MFM rate=LOW complement=False skip=False order=SIDES interleave=1 reserved=20
+# DPB BSH=4 BLM=15 EXM=1 DSM=169 DRM=127 AL0=192 AL1=0
+# SIDE1 head=0 sectors=0,1,2,3,4,5,6,7,8,9
+# SIDE2 head=1 sectors=0,1,2,3,4,5,6,7,8,9
+# Review side 1 uses head ID 0 and sector IDs 0–9. Check the recorded addresses.
+# Review side 2 uses head ID 1 and sector IDs 0–9. Check the recorded addresses.
+  seclen 512
+  tracks 70
+  sectrk 10
+  blocksize 2048
+  maxdir 128
+  dirblks 2
+  logicalextents 2
+  skew 1
+  boottrk 2
+  os 2.2
+end
+
+diskdef scopy-icl-2
+# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 106, ID ICL-2
+# Source description ICL Format 2 (HD)
+# Workbench research only. Provisional pending image qualification.
+# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.
+# Source row SHA-256 51b86d400b7028e9c7613401579cf0e0719d027a401098e6ac07a9753130b65c
+# Media 5.25" DSHD 96tpi 9x1024 1,4MB OFFS=1T
+# Physical cylinders=80 sides=2 sectors=9 size=1024 encoding=MFM rate=HIGH complement=False skip=False order=SIDES interleave=1 reserved=9
+# DPB BSH=5 BLM=31 EXM=1 DSM=356 DRM=255 AL0=192 AL1=0
+# SIDE1 head=0 sectors=1,2,3,4,5,6,7,8,9
+# SIDE2 head=1 sectors=1,2,3,4,5,6,7,8,9
+  seclen 1024
+  tracks 160
+  sectrk 9
+  blocksize 4096
+  maxdir 256
+  dirblks 2
+  logicalextents 2
+  skew 1
+  boottrk 1
+  os 2.2
+end
+
+diskdef scopy-kontron3
+# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 126, ID KONTRON3
+# Source description Kontron PSI 80
+# Workbench research only. Provisional pending image qualification.
+# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.
+# Source row SHA-256 aa5841f297c8a4044f8db154d7f5f0bb618b3cafef74126454b5caed6dea03cf
+# Media 5.25" SSDD 96tpi 16x256 292KB OFFS=4T
+# Physical cylinders=77 sides=1 sectors=16 size=256 encoding=MFM rate=LOW complement=False skip=False order=single interleave=1 reserved=64
+# DPB BSH=4 BLM=15 EXM=1 DSM=145 DRM=127 AL0=192 AL1=0
+# SIDE1 head=0 sectors=1,4,7,10,13,16,3,6,9,12,15,2,5,8,11,14
+  seclen 256
+  tracks 77
+  sectrk 16
+  blocksize 2048
+  maxdir 128
+  dirblks 2
+  logicalextents 2
+  skewtab 0,3,6,9,12,15,2,5,8,11,14,1,4,7,10,13
+  boottrk 4
+  os 2.2
+end
+
+diskdef scopy-mc-flo3
+# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 141, ID MC-FLO3
+# Source description MC - Flo 3
+# Workbench research only. Provisional pending image qualification.
+# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.
+# Source row SHA-256 c547e7eb8545e7ffecfe93033915d6c9ae5c09f3e37654b02d19395685c105cf
+# Media 5.25" DSDD 48tpi 5x1024 385KB OFFS=3T
+# Physical cylinders=40 sides=2 sectors=5 size=1024 encoding=MFM rate=LOW complement=False skip=False order=SIDES interleave=1 reserved=15
+# DPB BSH=4 BLM=15 EXM=1 DSM=191 DRM=127 AL0=192 AL1=0
+# SIDE1 head=0 sectors=1,2,3,4,5
+# SIDE2 head=1 sectors=1,2,3,4,5
+  seclen 1024
+  tracks 80
+  sectrk 5
+  blocksize 2048
+  maxdir 128
+  dirblks 2
+  logicalextents 2
+  skew 1
+  boottrk 3
+  os 2.2
+end
+
+diskdef scopy-mercator
+# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 149, ID MERCATOR
+# Source description Olivetti Mercator-Kasse
+# Workbench research only. Provisional pending image qualification.
+# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.
+# Source row SHA-256 e705bf1dcfa92e7d782265869307072e6ab98ff60368dbae16b178856d3c6ace
+# Media 5.25" DSDD 48tpi 18x256 333KB OFFS=6T
+# Physical cylinders=40 sides=2 sectors=18 size=256 encoding=MFM rate=LOW complement=False skip=False order=SIDES interleave=1 reserved=108
+# DPB BSH=4 BLM=15 EXM=1 DSM=165 DRM=63 AL0=128 AL1=0
+# SIDE1 head=0 sectors=1,3,5,7,9,11,13,15,17,2,4,6,8,10,12,14,16,18
+# SIDE2 head=1 sectors=1,3,5,7,9,11,13,15,17,2,4,6,8,10,12,14,16,18
+  seclen 256
+  tracks 80
+  sectrk 18
+  blocksize 2048
+  maxdir 64
+  dirblks 1
+  logicalextents 2
+  skewtab 0,2,4,6,8,10,12,14,16,1,3,5,7,9,11,13,15,17
+  boottrk 6
+  os 2.2
+end
+
+diskdef scopy-neuhaus1
+# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 174, ID NEUHAUS1
+# Source description Neuhaus
+# Workbench research only. Provisional pending image qualification.
+# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.
+# Source row SHA-256 a9c969aed4919240c68a0bf4251c520d9fb4809e073f0c3e0d023e91f51a97aa
+# Media 5.25" DSDD 48tpi 18x256 342KB OFFS=4T
+# Physical cylinders=40 sides=2 sectors=18 size=256 encoding=MFM rate=LOW complement=False skip=False order=SIDES interleave=1 reserved=72
+# DPB BSH=5 BLM=31 EXM=3 DSM=84 DRM=255 AL0=192 AL1=0
+# SIDE1 head=0 sectors=1,5,9,13,17,3,7,11,15,2,6,10,14,18,4,8,12,16
+# SIDE2 head=1 sectors=1,5,9,13,17,3,7,11,15,2,6,10,14,18,4,8,12,16
+  seclen 256
+  tracks 80
+  sectrk 18
+  blocksize 4096
+  maxdir 256
+  dirblks 2
+  logicalextents 4
+  skewtab 0,4,8,12,16,2,6,10,14,1,5,9,13,17,3,7,11,15
+  boottrk 4
+  os 2.2
+end
+
+diskdef scopy-neuhaus2
+# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 175, ID NEUHAUS2
+# Source description Neuhaus
+# Workbench research only. Provisional pending image qualification.
+# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.
+# Source row SHA-256 570bd23df6b64dae7c49907b402e8dc3d65ecceb98e005c31f829d18b72949c7
+# Media 5.25" DSDD 96tpi 18x256 702KB OFFS=4T
+# Physical cylinders=80 sides=2 sectors=18 size=256 encoding=MFM rate=LOW complement=False skip=False order=SIDES interleave=1 reserved=72
+# DPB BSH=5 BLM=31 EXM=3 DSM=174 DRM=255 AL0=192 AL1=0
+# SIDE1 head=0 sectors=1,5,9,13,17,3,7,11,15,2,6,10,14,18,4,8,12,16
+# SIDE2 head=1 sectors=1,5,9,13,17,3,7,11,15,2,6,10,14,18,4,8,12,16
+  seclen 256
+  tracks 160
+  sectrk 18
+  blocksize 4096
+  maxdir 256
+  dirblks 2
+  logicalextents 4
+  skewtab 0,4,8,12,16,2,6,10,14,1,5,9,13,17,3,7,11,15
+  boottrk 4
+  os 2.2
+end
+
+diskdef scopy-nokia
+# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 181, ID NOKIA
+# Source description Nokia "Mikromikko" M6
+# Workbench research only. Provisional pending image qualification.
+# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.
+# Source row SHA-256 c268f79ec5213a17479d27c4c73668664d773493c3a6ca5f1f9ae9b3035d9af2
+# Media 5.25" DSDD 96tpi 8x512 632KB OFFS=2T
+# Physical cylinders=80 sides=2 sectors=8 size=512 encoding=MFM rate=LOW complement=False skip=False order=SIDES interleave=1 reserved=16
+# DPB BSH=4 BLM=15 EXM=0 DSM=315 DRM=127 AL0=192 AL1=0
+# SIDE1 head=0 sectors=1,4,7,2,5,8,3,6
+# SIDE2 head=1 sectors=1,4,7,2,5,8,3,6
+  seclen 512
+  tracks 160
+  sectrk 8
+  blocksize 2048
+  maxdir 128
+  dirblks 2
+  logicalextents 1
+  skewtab 0,3,6,1,4,7,2,5
+  boottrk 2
+  os 2.2
+end
+
+diskdef scopy-oettle-1
+# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 182, ID OETTLE-1
+# Source description Oettle & Reichler HD
+# Workbench research only. Provisional pending image qualification.
+# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.
+# Source row SHA-256 f3a847dd4f8da68873c79606fe3a21c964b06fba4ce3767916d673e286dd20d3
+# Media 5.25" DSHD 96tpi 9x1024 1,4MB OFFS=2T
+# Physical cylinders=80 sides=2 sectors=9 size=1024 encoding=MFM rate=HIGH complement=False skip=False order=SIDES interleave=1 reserved=18
+# DPB BSH=5 BLM=31 EXM=1 DSM=354 DRM=255 AL0=192 AL1=0
+# SIDE1 head=0 sectors=1,2,3,4,5,6,7,8,9
+# SIDE2 head=1 sectors=1,2,3,4,5,6,7,8,9
+  seclen 1024
+  tracks 160
+  sectrk 9
+  blocksize 4096
+  maxdir 256
+  dirblks 2
+  logicalextents 2
+  skew 1
+  boottrk 2
+  os 2.2
+end
+
+diskdef scopy-olympdt
+# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 183, ID OLYMPDT
+# Source description Olympia Boss C
+# Workbench research only. Provisional pending image qualification.
+# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.
+# Source row SHA-256 e6682c40f9ed332f92b05d625e2ddd7bd9eae32994e558eabaa80895c98107bf
+# Media 5.25" DSDD 96tpi 9x512 706KB OFFS=3T
+# Physical cylinders=80 sides=2 sectors=9 size=512 encoding=MFM rate=LOW complement=False skip=False order=SIDES interleave=1 reserved=27
+# DPB BSH=4 BLM=15 EXM=0 DSM=352 DRM=255 AL0=240 AL1=0
+# SIDE1 head=0 sectors=1,2,3,4,5,6,7,8,9
+# SIDE2 head=1 sectors=1,2,3,4,5,6,7,8,9
+  seclen 512
+  tracks 160
+  sectrk 9
+  blocksize 2048
+  maxdir 256
+  dirblks 4
+  logicalextents 1
+  skew 1
+  boottrk 3
+  os 2.2
+end
+
+diskdef scopy-olympst2
+# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 186, ID OLYMPST2
+# Source description Olympia Boss (ST) Format 2
+# Workbench research only. Provisional pending image qualification.
+# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.
+# Source row SHA-256 67705f0e99cc0c069f6539d852ac5153222d33445b861ce807686bfcad4a9b09
+# Media 5.25" SSDD 48tpi 9x512 166KB OFFS=3T
+# Physical cylinders=40 sides=1 sectors=9 size=512 encoding=MFM rate=LOW complement=False skip=False order=single interleave=1 reserved=27
+# DPB BSH=4 BLM=15 EXM=1 DSM=82 DRM=63 AL0=128 AL1=0
+# SIDE1 head=0 sectors=1,2,3,4,5,6,7,8,9
+  seclen 512
+  tracks 40
+  sectrk 9
+  blocksize 2048
+  maxdir 64
+  dirblks 1
+  logicalextents 2
+  skew 1
+  boottrk 3
+  os 2.2
+end
+
+diskdef scopy-olympst3
+# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 187, ID OLYMPST3
+# Source description Olympia Boss (ST) Format 3
+# Workbench research only. Provisional pending image qualification.
+# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.
+# Source row SHA-256 1dd6f66356292121c8c75c04f42e4e4cbbadfb07f7321805a07f1d47c7a1c4d0
+# Media 5.25" DSDD 48tpi 9x512 302KB OFFS=3T
+# Physical cylinders=35 sides=2 sectors=9 size=512 encoding=MFM rate=LOW complement=False skip=False order=SIDES interleave=1 reserved=27
+# DPB BSH=4 BLM=15 EXM=1 DSM=149 DRM=127 AL0=192 AL1=0
+# SIDE1 head=0 sectors=1,2,3,4,5,6,7,8,9
+# SIDE2 head=1 sectors=1,2,3,4,5,6,7,8,9
+  seclen 512
+  tracks 70
+  sectrk 9
+  blocksize 2048
+  maxdir 128
+  dirblks 2
+  logicalextents 2
+  skew 1
+  boottrk 3
+  os 2.2
+end
+
+diskdef scopy-olympst4
+# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 188, ID OLYMPST4
+# Source description Olympia Boss (ST) Format 4
+# Workbench research only. Provisional pending image qualification.
+# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.
+# Source row SHA-256 022bc21e65eaede501a2e3c20730b634669e1cbbf1e859f601859dc7cc782ee7
+# Media 5.25" DSDD 48tpi 9x512 310KB OFFS=3T
+# Physical cylinders=36 sides=2 sectors=9 size=512 encoding=MFM rate=LOW complement=False skip=False order=SIDES interleave=1 reserved=27
+# DPB BSH=4 BLM=15 EXM=1 DSM=154 DRM=127 AL0=192 AL1=0
+# SIDE1 head=0 sectors=1,2,3,4,5,6,7,8,9
+# SIDE2 head=1 sectors=1,2,3,4,5,6,7,8,9
+  seclen 512
+  tracks 72
+  sectrk 9
+  blocksize 2048
+  maxdir 128
+  dirblks 2
+  logicalextents 2
+  skew 1
+  boottrk 3
+  os 2.2
+end
+
+diskdef scopy-p2l
+# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 204, ID P2L
+# Source description Alphatronic P2L
+# Workbench research only. Provisional pending image qualification.
+# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.
+# Source row SHA-256 0b30cfb6f6095b4667896105e37d89ef161421642ef3c7a6aaca2c306c880eef
+# Media 5.25" DSDD 48tpi 5x1024 385KB OFFS=3T
+# Physical cylinders=40 sides=2 sectors=5 size=1024 encoding=MFM rate=LOW complement=False skip=False order=SIDES interleave=1 reserved=15
+# DPB BSH=4 BLM=15 EXM=1 DSM=191 DRM=63 AL0=128 AL1=0
+# SIDE1 head=0 sectors=1,2,3,4,5
+# SIDE2 head=1 sectors=1,2,3,4,5
+  seclen 1024
+  tracks 80
+  sectrk 5
+  blocksize 2048
+  maxdir 64
+  dirblks 1
+  logicalextents 2
+  skew 1
+  boottrk 3
+  os 2.2
+end
+
+diskdef scopy-pc-96
+# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 213, ID PC-96
+# Source description Alphatronic PC
+# Workbench research only. Provisional pending image qualification.
+# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.
+# Source row SHA-256 9bce1ce1c01104af66ca703ddf7bc3038968a9e59a71badd3f200a8f154cf6af
+# Media 5.25" DSDD 96tpi 16x256 648KB OFFS=2T
+# Physical cylinders=82 sides=2 sectors=16 size=256 encoding=MFM rate=LOW complement=False skip=False order=SIDES interleave=1 reserved=32
+# DPB BSH=4 BLM=15 EXM=0 DSM=323 DRM=127 AL0=192 AL1=0
+# SIDE1 head=0 sectors=1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16
+# SIDE2 head=1 sectors=1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16
+  seclen 256
+  tracks 164
+  sectrk 16
+  blocksize 2048
+  maxdir 128
+  dirblks 2
+  logicalextents 1
+  skew 1
+  boottrk 2
+  os 2.2
+end
+
+diskdef scopy-pc8000-2
+# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 217, ID PC8000-2
+# Source description Oettle+Reichler PC 8000 Form. 2
+# Workbench research only. Provisional pending image qualification.
+# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.
+# Source row SHA-256 dc631868f703eee7bd9258290a0cf3b4f9f57d53bc933ba78a1e7cac4a285a92
+# Media 5.25" DSDD 96tpi 9x512 702KB OFFS=4T
+# Physical cylinders=80 sides=2 sectors=9 size=512 encoding=MFM rate=LOW complement=False skip=False order=SIDES interleave=1 reserved=36
+# DPB BSH=4 BLM=15 EXM=0 DSM=350 DRM=127 AL0=192 AL1=0
+# SIDE1 head=0 sectors=1,4,7,2,5,8,3,6,9
+# SIDE2 head=1 sectors=1,4,7,2,5,8,3,6,9
+  seclen 512
+  tracks 160
+  sectrk 9
+  blocksize 2048
+  maxdir 128
+  dirblks 2
+  logicalextents 1
+  skewtab 0,3,6,1,4,7,2,5,8
+  boottrk 4
+  os 2.2
+end
+
+diskdef scopy-pms
+# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 221, ID PMS
+# Source description Siemens PMS T88 D
+# Workbench research only. Provisional pending image qualification.
+# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.
+# Source row SHA-256 c5ea12c403ea580b6c4230679cf5da5374c618c3766e9a1119f29ba940967f3d
+# Media 5.25" SSDD 96tpi 9x512 346KB OFFS=3T
+# Physical cylinders=80 sides=1 sectors=9 size=512 encoding=MFM rate=LOW complement=False skip=False order=single interleave=1 reserved=27
+# DPB BSH=4 BLM=15 EXM=1 DSM=172 DRM=127 AL0=192 AL1=0
+# SIDE1 head=0 sectors=1,2,3,4,5,6,7,8,9
+# Matching primary parameters to review with SIEMENS2
+  seclen 512
+  tracks 80
+  sectrk 9
+  blocksize 2048
+  maxdir 128
+  dirblks 2
+  logicalextents 2
+  skew 1
+  boottrk 3
+  os 2.2
+end
+
+diskdef scopy-prof80-3
+# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 224, ID PROF80-3
+# Source description Prof-80 Format 3 (SS)
+# Workbench research only. Provisional pending image qualification.
+# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.
+# Source row SHA-256 b7949ee7b80f7bba9ba33cedfd781bdc1f88a46744f0a5eb83df7877833c3e3e
+# Media 5.25" SSDD 96tpi 5x1024 385KB OFFS=3T
+# Physical cylinders=80 sides=1 sectors=5 size=1024 encoding=MFM rate=LOW complement=False skip=False order=single interleave=1 reserved=15
+# DPB BSH=4 BLM=15 EXM=1 DSM=191 DRM=127 AL0=192 AL1=0
+# SIDE1 head=0 sectors=1,2,3,4,5
+# Matching primary parameters to review with CONITEC2, SCP-2
+  seclen 1024
+  tracks 80
+  sectrk 5
+  blocksize 2048
+  maxdir 128
+  dirblks 2
+  logicalextents 2
+  skew 1
+  boottrk 3
+  os 2.2
+end
+
+diskdef scopy-prof80-4
+# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 225, ID PROF80-4
+# Source description Prof-80 Format 4
+# Workbench research only. Provisional pending image qualification.
+# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.
+# Source row SHA-256 8fcaa19d77758ea8250c4a2111994ed2834e9860775161c126b8c652bfceec56
+# Media 5.25" DSDD 96tpi 10x512 770KB OFFS=6T
+# Physical cylinders=80 sides=2 sectors=10 size=512 encoding=MFM rate=LOW complement=False skip=False order=SIDES interleave=1 reserved=60
+# DPB BSH=4 BLM=15 EXM=0 DSM=384 DRM=127 AL0=192 AL1=0
+# SIDE1 head=0 sectors=1,3,5,7,9,2,4,6,8,10
+# SIDE2 head=1 sectors=1,3,5,7,9,2,4,6,8,10
+# Matching primary parameters to review with CONITEC
+  seclen 512
+  tracks 160
+  sectrk 10
+  blocksize 2048
+  maxdir 128
+  dirblks 2
+  logicalextents 1
+  skewtab 0,2,4,6,8,1,3,5,7,9
+  boottrk 6
+  os 2.2
+end
+
+diskdef scopy-robot-1
+# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 238, ID ROBOT-1
+# Source description Robotron Format 1 (148k)
+# Workbench research only. Provisional pending image qualification.
+# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.
+# Source row SHA-256 35eb8bf207969bd637791732f95da77c2a46f688480c267b53a3b01a375bda3e
+# Media 5.25" SSDD 48tpi 16x256 148KB OFFS=3T
+# Physical cylinders=40 sides=1 sectors=16 size=256 encoding=MFM rate=LOW complement=False skip=False order=single interleave=1 reserved=48
+# DPB BSH=4 BLM=15 EXM=1 DSM=73 DRM=63 AL0=128 AL1=0
+# SIDE1 head=0 sectors=1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16
+# Matching primary parameters to review with SCP-6
+  seclen 256
+  tracks 40
+  sectrk 16
+  blocksize 2048
+  maxdir 64
+  dirblks 1
+  logicalextents 2
+  skew 1
+  boottrk 3
+  os 2.2
+end
+
+diskdef scopy-scp-2
+# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 250, ID SCP-2
+# Source description Robotron SCP Format 2
+# Workbench research only. Provisional pending image qualification.
+# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.
+# Source row SHA-256 9875d9f50a8e57b7eabd4dcfee7be3eca60cbab287b74c545b2b86cd4e2baaba
+# Media 5.25" SSDD 96tpi 5x1024 385KB OFFS=3T
+# Physical cylinders=80 sides=1 sectors=5 size=1024 encoding=MFM rate=LOW complement=False skip=False order=single interleave=1 reserved=15
+# DPB BSH=4 BLM=15 EXM=1 DSM=191 DRM=127 AL0=192 AL1=0
+# SIDE1 head=0 sectors=1,2,3,4,5
+# Matching primary parameters to review with CONITEC2, PROF80-3
+  seclen 1024
+  tracks 80
+  sectrk 5
+  blocksize 2048
+  maxdir 128
+  dirblks 2
+  logicalextents 2
+  skew 1
+  boottrk 3
+  os 2.2
+end
+
+diskdef scopy-scp-3
+# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 251, ID SCP-3
+# Source description Robotron SCP Format 3
+# Workbench research only. Provisional pending image qualification.
+# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.
+# Source row SHA-256 22770e0b10921a68fd3c58b762c88166b635566ab7502f6ce1e782ae4a35fa12
+# Media 5.25" SSDD 48tpi 5x1024 185KB OFFS=3T
+# Physical cylinders=40 sides=1 sectors=5 size=1024 encoding=MFM rate=LOW complement=False skip=False order=single interleave=1 reserved=15
+# DPB BSH=4 BLM=15 EXM=1 DSM=91 DRM=63 AL0=128 AL1=0
+# SIDE1 head=0 sectors=1,2,3,4,5
+  seclen 1024
+  tracks 40
+  sectrk 5
+  blocksize 2048
+  maxdir 64
+  dirblks 1
+  logicalextents 2
+  skew 1
+  boottrk 3
+  os 2.2
+end
+
+diskdef scopy-scp-5
+# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 253, ID SCP-5
+# Source description Robotron SCP Format 5
+# Workbench research only. Provisional pending image qualification.
+# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.
+# Source row SHA-256 1ffe631e8b70301245f8dfdbbac54e3f72ca98933ece2bb77521d8ab742ea86d
+# Media 5.25" SSDD 96tpi 16x256 308KB OFFS=3T
+# Physical cylinders=80 sides=1 sectors=16 size=256 encoding=MFM rate=LOW complement=False skip=False order=single interleave=1 reserved=48
+# DPB BSH=4 BLM=15 EXM=1 DSM=153 DRM=63 AL0=128 AL1=0
+# SIDE1 head=0 sectors=1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16
+  seclen 256
+  tracks 80
+  sectrk 16
+  blocksize 2048
+  maxdir 64
+  dirblks 1
+  logicalextents 2
+  skew 1
+  boottrk 3
+  os 2.2
+end
+
+diskdef scopy-scp-6
+# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 254, ID SCP-6
+# Source description Robotron SCP Format 6
+# Workbench research only. Provisional pending image qualification.
+# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.
+# Source row SHA-256 44389d349c6eeaec51d8f92cc532a401cd9860433b57ab1c418eecb60cb9e7d4
+# Media 5.25" SSDD 48tpi 16x256 148KB OFFS=3T
+# Physical cylinders=40 sides=1 sectors=16 size=256 encoding=MFM rate=LOW complement=False skip=False order=single interleave=1 reserved=48
+# DPB BSH=4 BLM=15 EXM=1 DSM=73 DRM=63 AL0=128 AL1=0
+# SIDE1 head=0 sectors=1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16
+# Matching primary parameters to review with ROBOT-1
+  seclen 256
+  tracks 40
+  sectrk 16
+  blocksize 2048
+  maxdir 64
+  dirblks 1
+  logicalextents 2
+  skew 1
+  boottrk 3
+  os 2.2
+end
+
+diskdef scopy-siemens2
+# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 264, ID SIEMENS2
+# Source description Siemens PMS-E342, PMS 85D
+# Workbench research only. Provisional pending image qualification.
+# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.
+# Source row SHA-256 3e150565735c6c0d60730d8f3f230b0cf45541e8d8a4abc218d4215227e18456
+# Media 5.25" SSDD 96tpi 9x512 346KB OFFS=3T
+# Physical cylinders=80 sides=1 sectors=9 size=512 encoding=MFM rate=LOW complement=False skip=False order=single interleave=1 reserved=27
+# DPB BSH=4 BLM=15 EXM=1 DSM=172 DRM=127 AL0=192 AL1=0
+# SIDE1 head=0 sectors=1,2,3,4,5,6,7,8,9
+# Matching primary parameters to review with PMS
+  seclen 512
+  tracks 80
+  sectrk 9
+  blocksize 2048
+  maxdir 128
+  dirblks 2
+  logicalextents 2
+  skew 1
+  boottrk 3
+  os 2.2
+end
+
+diskdef scopy-siemens5
+# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 267, ID SIEMENS5
+# Source description Siemens PMS T85D, SMP-SYS 900
+# Workbench research only. Provisional pending image qualification.
+# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.
+# Source row SHA-256 dc8103f030be5ade73438ed27dc9ae508c0a384cdb683ef98e845d602531284e
+# Media 5.25" DSDD 96tpi 9x512 693KB OFFS=6T
+# Physical cylinders=80 sides=2 sectors=9 size=512 encoding=MFM rate=LOW complement=False skip=False order=SIDES interleave=1 reserved=54
+# DPB BSH=4 BLM=15 EXM=0 DSM=345 DRM=127 AL0=192 AL1=0
+# SIDE1 head=0 sectors=1,2,3,4,5,6,7,8,9
+# SIDE2 head=1 sectors=1,2,3,4,5,6,7,8,9
+  seclen 512
+  tracks 160
+  sectrk 9
+  blocksize 2048
+  maxdir 128
+  dirblks 2
+  logicalextents 1
+  skew 1
+  boottrk 6
+  os 2.2
+end
+
+diskdef scopy-siemens6
+# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 268, ID SIEMENS6
+# Source description Siemens SMP-SYS 900 Format 2
+# Workbench research only. Provisional pending image qualification.
+# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.
+# Source row SHA-256 e0a299ee5f9560446adfa4b95d796dece45edc509e9e8e4d57b33fcecc60a87f
+# Media 5.25" DSDD 96tpi 9x512 693KB OFFS=6T
+# Physical cylinders=80 sides=2 sectors=9 size=512 encoding=MFM rate=LOW complement=False skip=False order=SIDES interleave=1 reserved=54
+# DPB BSH=4 BLM=15 EXM=0 DSM=345 DRM=127 AL0=192 AL1=0
+# SIDE1 head=0 sectors=1,2,3,4,5,6,7,8,9
+# SIDE2 head=2 sectors=1,2,3,4,5,6,7,8,9
+# Review side 2 uses head ID 2 and sector IDs 1–9. Check the recorded addresses.
+  seclen 512
+  tracks 160
+  sectrk 9
+  blocksize 2048
+  maxdir 128
+  dirblks 2
+  logicalextents 1
+  skew 1
+  boottrk 6
+  os 2.2
+end
+
+diskdef scopy-taylorix
+# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 288, ID TAYLORIX
+# Source description Taylorix
+# Workbench research only. Provisional pending image qualification.
+# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.
+# Source row SHA-256 4ab76b61c2f3701fe39c05b4c7b354d32b9e6066117442c88df2c08a1f83cfcd
+# Media 5.25" DSHD 96tpi 26x256 1,0MB OFFS=2T
+# Physical cylinders=80 sides=2 sectors=26 size=256 encoding=MFM rate=HIGH complement=False skip=False order=SIDES interleave=1 reserved=52
+# DPB BSH=4 BLM=15 EXM=0 DSM=512 DRM=127 AL0=192 AL1=0
+# SIDE1 head=0 sectors=1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26
+# SIDE2 head=1 sectors=1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26
+  seclen 256
+  tracks 160
+  sectrk 26
+  blocksize 2048
+  maxdir 128
+  dirblks 2
+  logicalextents 1
+  skew 1
+  boottrk 2
+  os 2.2
+end
+
+diskdef scopy-te703
+# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 289, ID TE703
+# Source description TE 703 (Tekelec Chameleon II)
+# Workbench research only. Provisional pending image qualification.
+# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.
+# Source row SHA-256 9d11e52178e288b8c7475b35df9175dba6f459c5d91f62a19ec851c1f249b2ad
+# Media 5.25" SSDD 96tpi 5x1024 390KB OFFS=2T
+# Physical cylinders=80 sides=1 sectors=5 size=1024 encoding=MFM rate=LOW complement=False skip=False order=single interleave=1 reserved=10
+# DPB BSH=5 BLM=31 EXM=3 DSM=96 DRM=127 AL0=128 AL1=0
+# SIDE1 head=0 sectors=0,1,2,3,4
+# Review side 1 uses head ID 0 and sector IDs 0–4. Check the recorded addresses.
+  seclen 1024
+  tracks 80
+  sectrk 5
+  blocksize 4096
+  maxdir 128
+  dirblks 1
+  logicalextents 4
+  skew 1
+  boottrk 2
+  os 2.2
+end
+
+diskdef scopy-trs-m4.2
+# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 295, ID TRS-M4.2
+# Source description TRS-M4
+# Workbench research only. Provisional pending image qualification.
+# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.
+# Source row SHA-256 9315d0fac07bd4e660e672ddf2d778f46dcae919d84e734ccb6559a5ef979a19
+# Media 5.25" SSDD 48tpi 18x256 166KB OFFS=3T
+# Physical cylinders=40 sides=1 sectors=18 size=256 encoding=MFM rate=LOW complement=False skip=False order=single interleave=1 reserved=54
+# DPB BSH=4 BLM=15 EXM=1 DSM=82 DRM=63 AL0=128 AL1=0
+# SIDE1 head=0 sectors=1,3,5,7,9,11,13,15,17,2,4,6,8,10,12,14,16,18
+  seclen 256
+  tracks 40
+  sectrk 18
+  blocksize 2048
+  maxdir 64
+  dirblks 1
+  logicalextents 2
+  skewtab 0,2,4,6,8,10,12,14,16,1,3,5,7,9,11,13,15,17
+  boottrk 3
+  os 2.2
+end
+
+diskdef scopy-trs-m4.3
+# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 296, ID TRS-M4.3
+# Source description TRS-M4
+# Workbench research only. Provisional pending image qualification.
+# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.
+# Source row SHA-256 d0c3f5bba5dcbe08c6fb968090b6f23d81fd13783b0d26db60cbe1f2650f5d6e
+# Media 5.25" DSDD 96tpi 18x256 706KB OFFS=3T
+# Physical cylinders=80 sides=2 sectors=18 size=256 encoding=MFM rate=LOW complement=False skip=False order=SIDES interleave=1 reserved=54
+# DPB BSH=4 BLM=15 EXM=0 DSM=352 DRM=191 AL0=224 AL1=0
+# SIDE1 head=0 sectors=1,3,5,7,9,11,13,15,17,2,4,6,8,10,12,14,16,18
+# SIDE2 head=1 sectors=1,3,5,7,9,11,13,15,17,2,4,6,8,10,12,14,16,18
+  seclen 256
+  tracks 160
+  sectrk 18
+  blocksize 2048
+  maxdir 192
+  dirblks 3
+  logicalextents 1
+  skewtab 0,2,4,6,8,10,12,14,16,1,3,5,7,9,11,13,15,17
+  boottrk 3
+  os 2.2
+end
+
+diskdef scopy-video2
+# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 305, ID VIDEO2
+# Source description Video Genie 3 Version B
+# Workbench research only. Provisional pending image qualification.
+# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.
+# Source row SHA-256 a756ccab66b6579f3db94fe0fdfb535dfa7689e9dbf3ac62f7cd63ae50ac2999
+# Media 5.25" DSDD 96tpi 10x512 790KB OFFS=2T
+# Physical cylinders=80 sides=2 sectors=10 size=512 encoding=MFM rate=LOW complement=False skip=False order=SIDES interleave=1 reserved=20
+# DPB BSH=4 BLM=15 EXM=0 DSM=394 DRM=191 AL0=224 AL1=0
+# SIDE1 head=0 sectors=0,1,2,3,4,5,6,7,8,9
+# SIDE2 head=1 sectors=0,1,2,3,4,5,6,7,8,9
+# Review side 1 uses head ID 0 and sector IDs 0–9. Check the recorded addresses.
+# Review side 2 uses head ID 1 and sector IDs 0–9. Check the recorded addresses.
+  seclen 512
+  tracks 160
+  sectrk 10
+  blocksize 2048
+  maxdir 192
+  dirblks 3
+  logicalextents 1
+  skew 1
+  boottrk 2
+  os 2.2
+end
+
+diskdef scopy-video4
+# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 308, ID VIDEO4
+# Source description Video Genie III S
+# Workbench research only. Provisional pending image qualification.
+# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.
+# Source row SHA-256 f8429b49e58e35a8d9b1464a1b3d497d131aa20dc2ff2889c60b14fff97ca001
+# Media 5.25" DSDD 96tpi 5x1024 770KB OFFS=6T
+# Physical cylinders=80 sides=2 sectors=5 size=1024 encoding=MFM rate=LOW complement=False skip=False order=SIDES interleave=1 reserved=30
+# DPB BSH=5 BLM=31 EXM=3 DSM=191 DRM=255 AL0=192 AL1=0
+# SIDE1 head=0 sectors=0,1,2,3,4
+# SIDE2 head=1 sectors=0,1,2,3,4
+# Review side 1 uses head ID 0 and sector IDs 0–4. Check the recorded addresses.
+# Review side 2 uses head ID 1 and sector IDs 0–4. Check the recorded addresses.
+  seclen 1024
+  tracks 160
+  sectrk 5
+  blocksize 4096
+  maxdir 256
+  dirblks 2
+  logicalextents 4
+  skew 1
+  boottrk 6
+  os 2.2
+end
+
+diskdef scopy-video5
+# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 309, ID VIDEO5
+# Source description Video Genie III Format 5
+# Workbench research only. Provisional pending image qualification.
+# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.
+# Source row SHA-256 4bb3774f6d38b17004030e1c11187238585adbc1d10a67872dee4f85d0aa6124
+# Media 5.25" DSDD 48tpi 18x256 333KB OFFS=6T
+# Physical cylinders=40 sides=2 sectors=18 size=256 encoding=MFM rate=LOW complement=False skip=False order=SIDES interleave=1 reserved=108
+# DPB BSH=4 BLM=15 EXM=1 DSM=165 DRM=127 AL0=192 AL1=0
+# SIDE1 head=0 sectors=0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17
+# SIDE2 head=0 sectors=18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35
+# Review side 1 uses head ID 0 and sector IDs 0–17. Check the recorded addresses.
+# Review side 2 uses head ID 0 and sector IDs 18–35. Check the recorded addresses.
+# Matching primary parameters to review with VIDEO5A
+  seclen 256
+  tracks 80
+  sectrk 18
+  blocksize 2048
+  maxdir 128
+  dirblks 2
+  logicalextents 2
+  skew 1
+  boottrk 6
+  os 2.2
+end
+
+diskdef scopy-video5a
+# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 310, ID VIDEO5A
+# Source description Genie III(48tpi auf 96tpi-Disk)
+# Workbench research only. Provisional pending image qualification.
+# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.
+# Source row SHA-256 8f84e4d44955354eedd1b2028dbe6eb92d1f434e9a455eeed1e150c11c3e6147
+# Media 5.25" DSDD 48tpi 96tpi 18x256 333KB OFFS=6T
+# Physical cylinders=40 sides=2 sectors=18 size=256 encoding=MFM rate=LOW complement=False skip=False order=SIDES interleave=1 reserved=108
+# DPB BSH=4 BLM=15 EXM=1 DSM=165 DRM=127 AL0=192 AL1=0
+# SIDE1 head=0 sectors=0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17
+# SIDE2 head=0 sectors=18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35
+# Review side 1 uses head ID 0 and sector IDs 0–17. Check the recorded addresses.
+# Review side 2 uses head ID 0 and sector IDs 18–35. Check the recorded addresses.
+# Matching primary parameters to review with VIDEO5
+  seclen 256
+  tracks 80
+  sectrk 18
+  blocksize 2048
+  maxdir 128
+  dirblks 2
+  logicalextents 2
+  skew 1
+  boottrk 6
+  os 2.2
+end

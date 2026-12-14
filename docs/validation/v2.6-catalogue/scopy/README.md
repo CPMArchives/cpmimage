@@ -4,6 +4,10 @@
 
 [All 313 decisions](comparison.csv) · [94 conflicts and open comparisons](investigate.csv) · [Master candidates](candidates.csv) · [Kraemer cross-check](kraemer.csv)
 
+The [subsequent assembly](ASSEMBLY.md) added 56 provisional research
+definitions and brought the master to 661. The comparison below records
+the decisions against the original 605-entry snapshot.
+
 | Decision | SCopy IDs | Treatment |
 | --- | ---: | --- |
 | Merged | 26 | Searchable layout aliases on 20 existing definitions |

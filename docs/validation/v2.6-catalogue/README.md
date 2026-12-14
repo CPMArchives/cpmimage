@@ -2,10 +2,17 @@
 
 December 14, 2026. Preview development and qualification.
 
-## Current master after the Kraemer import
+## Current master after the SCopy import
+
+The [SCopy assembly](scopy/ASSEMBLY.md) added 56 provisional research
+definitions to the previous 605. The master now holds 661 definitions.
+The picker lists 662 options including boot-derived Amstrad. The 370
+executable definitions remain byte-identical.
+
+## Previous master after the Kraemer import
 
 The [duplicate review](kraemer/PEERS.md) reconciled the 11 groups from the
-[615-entry assembly](kraemer/ASSEMBLY.md). The current 605 definitions
+[615-entry assembly](kraemer/ASSEMBLY.md). Those 605 definitions
 include 431 provisional, 22 image-verified and 152 without recorded verification.
 The picker has 606 rows including boot-derived Amstrad.
 The 370 executable definitions are byte-identical to the first increment.

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "master_sha256": "8f999e21d97bf13d1c7d5ef88d2d400f051a922b6152d8f57ce959453da8be5c",
+  "master_sha256": "d5a52aa641e9b20fa10886971314e6b1942a854334b0b467afcda597e6d4991c",
   "associations_sha256": "e80f8fcbbfef951d915b7c62d497a4bcec2f60e9cc8ca2cd722b51394ac460b8",
   "upstream": {
     "source": "cpmtools 2.23",
@@ -52688,6 +52688,1261 @@
       "definition": "diskdef 22disk-zor2\n# Source Larry Kraemer, 22DISK 1.45B, LKREGCPM2017145-exp-comp.txt line 26939, ID ZOR2\n# Source description Zorba - DSDD 96 tpi 5.25\" - 512 x 10\n# Workbench research only. Provisional pending image qualification.\n# Physical cylinders=80 sides=2 sectors=10 size=512 encoding=MFM rate=LOW order=SIDES interleave=2 skip=False complement=False\n# DPB BSH=5 BLM=31 EXM=3 DSM=194 DRM=127 AL0=128 AL1=0 OFS=2\n# SIDE1 head=0 sectors=1,2,3,4,5,6,7,8,9,10\n# SIDE2 head=0 sectors=11,12,13,14,15,16,17,18,19,20\n# Review SIDE1 differs from RAW skew\n# Review SIDE2 differs from RAW skew\n# Review sectors_per_track differs from 22DISK\n# Review tracks differs from 22DISK\n# Review offset differs from 22DISK\n# Review boot_sectors differs from 22DISK\n# Review DSM gives 195 blocks, RAW gives 200\n# Secondary projection LibDsk cylinders=160, primary=80\n# Secondary projection FlashFloppy cyls=160, primary=80\n  seclen 512\n  tracks 80\n  sectrk 20\n  blocksize 4096\n  maxdir 128\n  skew 1\n  offset 10240\n  boottrk 0\n  os 2.2\nend\n",
       "research_only": true,
       "display_name": "Zorba - DSDD 96 tpi 5.25\" - 512 x 10"
+    },
+    "scopy-adtec": {
+      "definition_sha256": "6aedcd939e85a20f5550f65e0727de207b98a76c168b99f333940f4e44b5d495",
+      "status": "provisional",
+      "origin": "SCopy340 worksheet supplied by Larry Kraemer. Provisional Workbench conversion.",
+      "summary": "Provisional definition; source attribution is not verification.",
+      "source_notes": [
+        "Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 9, ID ADTEC",
+        "Source description ADTEC IDS-7000",
+        "Workbench research only. Provisional pending image qualification.",
+        "Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.",
+        "Source row SHA-256 5b59af683235cff9bd7201d1e6c076df00c74e8a2021a30395f3868b61b544fa"
+      ],
+      "evidence": [],
+      "related_image_evidence": [],
+      "executable": false,
+      "capability_findings": [
+        "Research only pending image qualification."
+      ],
+      "definition": "diskdef scopy-adtec\n# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 9, ID ADTEC\n# Source description ADTEC IDS-7000\n# Workbench research only. Provisional pending image qualification.\n# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.\n# Source row SHA-256 5b59af683235cff9bd7201d1e6c076df00c74e8a2021a30395f3868b61b544fa\n# Media 5.25\" DSDD 96tpi 16x256 616KB OFFS=6T\n# Physical cylinders=80 sides=2 sectors=16 size=256 encoding=MFM rate=LOW complement=False skip=False order=SIDES interleave=1 reserved=96\n# DPB BSH=4 BLM=15 EXM=0 DSM=307 DRM=63 AL0=128 AL1=0\n# SIDE1 head=0 sectors=1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16\n# SIDE2 head=1 sectors=1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16\n  seclen 256\n  tracks 160\n  sectrk 16\n  blocksize 2048\n  maxdir 64\n  dirblks 1\n  logicalextents 1\n  skew 1\n  boottrk 6\n  os 2.2\nend\n",
+      "research_only": true,
+      "display_name": "ADTEC IDS-7000"
+    },
+    "scopy-adv": {
+      "definition_sha256": "1cd5a4fda0f192990f8b9ad77fc2b37a8d3956de8cc9ad66699759a39344fc4e",
+      "status": "provisional",
+      "origin": "SCopy340 worksheet supplied by Larry Kraemer. Provisional Workbench conversion.",
+      "summary": "Provisional definition; source attribution is not verification.",
+      "source_notes": [
+        "Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 10, ID ADV",
+        "Source description ADV System 1",
+        "Workbench research only. Provisional pending image qualification.",
+        "Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.",
+        "Source row SHA-256 bb9aec3699c9da480cc467577d8dc135d93cfc3d79e1afc4321203ae715e3ed0"
+      ],
+      "evidence": [],
+      "related_image_evidence": [],
+      "executable": false,
+      "capability_findings": [
+        "Research only pending image qualification."
+      ],
+      "definition": "diskdef scopy-adv\n# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 10, ID ADV\n# Source description ADV System 1\n# Workbench research only. Provisional pending image qualification.\n# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.\n# Source row SHA-256 bb9aec3699c9da480cc467577d8dc135d93cfc3d79e1afc4321203ae715e3ed0\n# Media 5.25\" DSDD 96tpi 10x512 780KB OFFS=4T\n# Physical cylinders=80 sides=2 sectors=10 size=512 encoding=MFM rate=LOW complement=False skip=False order=SIDES interleave=1 reserved=40\n# DPB BSH=5 BLM=31 EXM=3 DSM=194 DRM=255 AL0=192 AL1=0\n# SIDE1 head=0 sectors=1,5,9,3,7,2,6,10,4,8\n# SIDE2 head=1 sectors=1,5,9,3,7,2,6,10,4,8\n  seclen 512\n  tracks 160\n  sectrk 10\n  blocksize 4096\n  maxdir 256\n  dirblks 2\n  logicalextents 4\n  skewtab 0,4,8,2,6,1,5,9,3,7\n  boottrk 4\n  os 2.2\nend\n",
+      "research_only": true,
+      "display_name": "ADV System 1"
+    },
+    "scopy-alphai-6": {
+      "definition_sha256": "b27a1206d72e7e6f7dff2090830bf4fb00a9530a6d02e5002f5792be680ee2ce",
+      "status": "provisional",
+      "origin": "SCopy340 worksheet supplied by Larry Kraemer. Provisional Workbench conversion.",
+      "summary": "Provisional definition; source attribution is not verification.",
+      "source_notes": [
+        "Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 11, ID ALPHAI-6",
+        "Source description Alpha-I Format 6",
+        "Workbench research only. Provisional pending image qualification.",
+        "Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.",
+        "Source row SHA-256 8c207433d6623ef1a5ae064a3d448c851efcd754cf6a31277d89b13c14507280"
+      ],
+      "evidence": [],
+      "related_image_evidence": [],
+      "executable": false,
+      "capability_findings": [
+        "Research only pending image qualification."
+      ],
+      "definition": "diskdef scopy-alphai-6\n# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 11, ID ALPHAI-6\n# Source description Alpha-I Format 6\n# Workbench research only. Provisional pending image qualification.\n# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.\n# Source row SHA-256 8c207433d6623ef1a5ae064a3d448c851efcd754cf6a31277d89b13c14507280\n# Media 5.25\" DSDD 48tpi 18x256 342KB OFFS=4T\n# Physical cylinders=40 sides=2 sectors=18 size=256 encoding=MFM rate=LOW complement=False skip=False order=SIDES interleave=1 reserved=72\n# DPB BSH=5 BLM=31 EXM=3 DSM=84 DRM=127 AL0=128 AL1=0\n# SIDE1 head=0 sectors=1,5,9,13,17,3,7,11,15,2,6,10,14,18,4,8,12,16\n# SIDE2 head=1 sectors=1,5,9,13,17,3,7,11,15,2,6,10,14,18,4,8,12,16\n  seclen 256\n  tracks 80\n  sectrk 18\n  blocksize 4096\n  maxdir 128\n  dirblks 1\n  logicalextents 4\n  skewtab 0,4,8,12,16,2,6,10,14,1,5,9,13,17,3,7,11,15\n  boottrk 4\n  os 2.2\nend\n",
+      "research_only": true,
+      "display_name": "Alpha-I Format 6"
+    },
+    "scopy-alphai-8": {
+      "definition_sha256": "0bd5c858a1f7347abcb529ff86607b36a0507972b3623259ebaa2520979f5ef2",
+      "status": "provisional",
+      "origin": "SCopy340 worksheet supplied by Larry Kraemer. Provisional Workbench conversion.",
+      "summary": "Provisional definition; source attribution is not verification.",
+      "source_notes": [
+        "Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 12, ID ALPHAI-8",
+        "Source description Alpha-I Format 8",
+        "Workbench research only. Provisional pending image qualification.",
+        "Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.",
+        "Source row SHA-256 67b19d634b9ceb3f05bbf01c3dc93061be9c09d95b1908057e9f446c78f166fe"
+      ],
+      "evidence": [],
+      "related_image_evidence": [],
+      "executable": false,
+      "capability_findings": [
+        "Research only pending image qualification."
+      ],
+      "definition": "diskdef scopy-alphai-8\n# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 12, ID ALPHAI-8\n# Source description Alpha-I Format 8\n# Workbench research only. Provisional pending image qualification.\n# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.\n# Source row SHA-256 67b19d634b9ceb3f05bbf01c3dc93061be9c09d95b1908057e9f446c78f166fe\n# Media 5.25\" DSDD 96tpi 10x512 780KB OFFS=4T\n# Physical cylinders=80 sides=2 sectors=10 size=512 encoding=MFM rate=LOW complement=False skip=False order=SIDES interleave=1 reserved=40\n# DPB BSH=5 BLM=31 EXM=3 DSM=194 DRM=127 AL0=128 AL1=0\n# SIDE1 head=0 sectors=1,5,9,3,7,2,6,10,4,8\n# SIDE2 head=1 sectors=1,5,9,3,7,2,6,10,4,8\n  seclen 512\n  tracks 160\n  sectrk 10\n  blocksize 4096\n  maxdir 128\n  dirblks 1\n  logicalextents 4\n  skewtab 0,4,8,2,6,1,5,9,3,7\n  boottrk 4\n  os 2.2\nend\n",
+      "research_only": true,
+      "display_name": "Alpha-I Format 8"
+    },
+    "scopy-basisdt2": {
+      "definition_sha256": "224c6282a2548f9ad1d1ac928f3302f5a09b91c75feac0c7c121295617dd0880",
+      "status": "provisional",
+      "origin": "SCopy340 worksheet supplied by Larry Kraemer. Provisional Workbench conversion.",
+      "summary": "Provisional definition; source attribution is not verification.",
+      "source_notes": [
+        "Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 21, ID BASISDT2",
+        "Source description BASIS 208 (4k- Blockung)",
+        "Workbench research only. Provisional pending image qualification.",
+        "Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.",
+        "Source row SHA-256 890c93abee82d51caec3fe6476b283c925638d824626bd3e9e06d41891e2436e"
+      ],
+      "evidence": [],
+      "related_image_evidence": [],
+      "executable": false,
+      "capability_findings": [
+        "Research only pending image qualification."
+      ],
+      "definition": "diskdef scopy-basisdt2\n# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 21, ID BASISDT2\n# Source description BASIS 208 (4k- Blockung)\n# Workbench research only. Provisional pending image qualification.\n# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.\n# Source row SHA-256 890c93abee82d51caec3fe6476b283c925638d824626bd3e9e06d41891e2436e\n# Media 5.25\" DSDD 96tpi 10x512 790KB OFFS=2T\n# Physical cylinders=80 sides=2 sectors=10 size=512 encoding=MFM rate=LOW complement=False skip=False order=SIDES interleave=1 reserved=20\n# DPB BSH=5 BLM=31 EXM=3 DSM=196 DRM=127 AL0=128 AL1=0\n# SIDE1 head=0 sectors=1,4,7,10,3,6,9,2,5,8\n# SIDE2 head=1 sectors=1,4,7,10,3,6,9,2,5,8\n  seclen 512\n  tracks 160\n  sectrk 10\n  blocksize 4096\n  maxdir 128\n  dirblks 1\n  logicalextents 4\n  skewtab 0,3,6,9,2,5,8,1,4,7\n  boottrk 2\n  os 2.2\nend\n",
+      "research_only": true,
+      "display_name": "BASIS 208 (4k- Blockung)"
+    },
+    "scopy-basisst": {
+      "definition_sha256": "d660afa644c71ce8194febeef02dd4bd4ce0e145ae6ef5f7717dba51a25484bf",
+      "status": "provisional",
+      "origin": "SCopy340 worksheet supplied by Larry Kraemer. Provisional Workbench conversion.",
+      "summary": "Provisional definition; source attribution is not verification.",
+      "source_notes": [
+        "Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 23, ID BASISST",
+        "Source description BASIS 208 SS",
+        "Workbench research only. Provisional pending image qualification.",
+        "Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.",
+        "Source row SHA-256 5bd481477633f543390c4375add0fe64e55afd8961e1ea4cb8b073224375c23f"
+      ],
+      "evidence": [],
+      "related_image_evidence": [],
+      "executable": false,
+      "capability_findings": [
+        "Research only pending image qualification."
+      ],
+      "definition": "diskdef scopy-basisst\n# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 23, ID BASISST\n# Source description BASIS 208 SS\n# Workbench research only. Provisional pending image qualification.\n# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.\n# Source row SHA-256 5bd481477633f543390c4375add0fe64e55afd8961e1ea4cb8b073224375c23f\n# Media 5.25\" SSDD 48tpi 9x512 166KB OFFS=3T\n# Physical cylinders=40 sides=1 sectors=9 size=512 encoding=MFM rate=LOW complement=False skip=False order=single interleave=1 reserved=27\n# DPB BSH=4 BLM=15 EXM=1 DSM=82 DRM=127 AL0=192 AL1=0\n# SIDE1 head=0 sectors=1,4,7,3,6,9,2,5,8\n  seclen 512\n  tracks 40\n  sectrk 9\n  blocksize 2048\n  maxdir 128\n  dirblks 2\n  logicalextents 2\n  skewtab 0,3,6,2,5,8,1,4,7\n  boottrk 3\n  os 2.2\nend\n",
+      "research_only": true,
+      "display_name": "BASIS 208 SS"
+    },
+    "scopy-comulady": {
+      "definition_sha256": "b25eb5d9623e46b8855646adacb4e2a97149d4409bc6d0c600ca42ce26bbde6b",
+      "status": "provisional",
+      "origin": "SCopy340 worksheet supplied by Larry Kraemer. Provisional Workbench conversion.",
+      "summary": "Provisional definition; source attribution is not verification.",
+      "source_notes": [
+        "Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 37, ID COMULADY",
+        "Source description Comulady Type IV",
+        "Workbench research only. Provisional pending image qualification.",
+        "Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.",
+        "Source row SHA-256 a513555365c9771c17b115e0af36a9d2d85d6fc57c9c69eb7fbffe3f67461c86"
+      ],
+      "evidence": [],
+      "related_image_evidence": [],
+      "executable": false,
+      "capability_findings": [
+        "Research only pending image qualification."
+      ],
+      "definition": "diskdef scopy-comulady\n# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 37, ID COMULADY\n# Source description Comulady Type IV\n# Workbench research only. Provisional pending image qualification.\n# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.\n# Source row SHA-256 a513555365c9771c17b115e0af36a9d2d85d6fc57c9c69eb7fbffe3f67461c86\n# Media 5.25\" DSHD 96tpi 15x512 1,1MB OFFS=4T\n# Physical cylinders=80 sides=2 sectors=15 size=512 encoding=MFM rate=HIGH complement=False skip=False order=SIDES interleave=1 reserved=60\n# DPB BSH=4 BLM=15 EXM=0 DSM=584 DRM=127 AL0=192 AL1=0\n# SIDE1 head=0 sectors=1,6,11,2,7,12,3,8,13,4,9,14,5,10,15\n# SIDE2 head=1 sectors=1,6,11,2,7,12,3,8,13,4,9,14,5,10,15\n  seclen 512\n  tracks 160\n  sectrk 15\n  blocksize 2048\n  maxdir 128\n  dirblks 2\n  logicalextents 1\n  skewtab 0,5,10,1,6,11,2,7,12,3,8,13,4,9,14\n  boottrk 4\n  os 2.2\nend\n",
+      "research_only": true,
+      "display_name": "Comulady Type IV"
+    },
+    "scopy-conitec": {
+      "definition_sha256": "e21acff0ce0bed904a6bf46cb2191fb68ff6234b19ae1f33048fadabd0ce37ff",
+      "status": "provisional",
+      "origin": "SCopy340 worksheet supplied by Larry Kraemer. Provisional Workbench conversion.",
+      "summary": "Provisional definition; source attribution is not verification.",
+      "source_notes": [
+        "Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 38, ID CONITEC",
+        "Source description Conitec",
+        "Workbench research only. Provisional pending image qualification.",
+        "Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.",
+        "Source row SHA-256 cf0234f151d3719afb5d01477959e48d8fc26ad5a84bf87d9b8608e99e9f465a"
+      ],
+      "evidence": [],
+      "related_image_evidence": [],
+      "executable": false,
+      "capability_findings": [
+        "Research only pending image qualification.",
+        "Matching primary parameters to review with PROF80-4"
+      ],
+      "definition": "diskdef scopy-conitec\n# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 38, ID CONITEC\n# Source description Conitec\n# Workbench research only. Provisional pending image qualification.\n# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.\n# Source row SHA-256 cf0234f151d3719afb5d01477959e48d8fc26ad5a84bf87d9b8608e99e9f465a\n# Media 5.25\" DSDD 96tpi 10x512 770KB OFFS=6T\n# Physical cylinders=80 sides=2 sectors=10 size=512 encoding=MFM rate=LOW complement=False skip=False order=SIDES interleave=1 reserved=60\n# DPB BSH=4 BLM=15 EXM=0 DSM=384 DRM=127 AL0=192 AL1=0\n# SIDE1 head=0 sectors=1,3,5,7,9,2,4,6,8,10\n# SIDE2 head=1 sectors=1,3,5,7,9,2,4,6,8,10\n# Matching primary parameters to review with PROF80-4\n  seclen 512\n  tracks 160\n  sectrk 10\n  blocksize 2048\n  maxdir 128\n  dirblks 2\n  logicalextents 1\n  skewtab 0,2,4,6,8,1,3,5,7,9\n  boottrk 6\n  os 2.2\nend\n",
+      "research_only": true,
+      "display_name": "Conitec"
+    },
+    "scopy-conitec2": {
+      "definition_sha256": "9808c663185387717ca79adc91999974dc9212eb690d43e483ccedbaeaf9c9f0",
+      "status": "provisional",
+      "origin": "SCopy340 worksheet supplied by Larry Kraemer. Provisional Workbench conversion.",
+      "summary": "Provisional definition; source attribution is not verification.",
+      "source_notes": [
+        "Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 39, ID CONITEC2",
+        "Source description Conitec Format 2",
+        "Workbench research only. Provisional pending image qualification.",
+        "Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.",
+        "Source row SHA-256 5b3fce7c794668a91da96ae310cc8cafeb4578b80f83491674c1344c053d89ce"
+      ],
+      "evidence": [],
+      "related_image_evidence": [],
+      "executable": false,
+      "capability_findings": [
+        "Research only pending image qualification.",
+        "Matching primary parameters to review with PROF80-3, SCP-2"
+      ],
+      "definition": "diskdef scopy-conitec2\n# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 39, ID CONITEC2\n# Source description Conitec Format 2\n# Workbench research only. Provisional pending image qualification.\n# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.\n# Source row SHA-256 5b3fce7c794668a91da96ae310cc8cafeb4578b80f83491674c1344c053d89ce\n# Media 5.25\" SSDD 96tpi 5x1024 385KB OFFS=3T\n# Physical cylinders=80 sides=1 sectors=5 size=1024 encoding=MFM rate=LOW complement=False skip=False order=single interleave=1 reserved=15\n# DPB BSH=4 BLM=15 EXM=1 DSM=191 DRM=127 AL0=192 AL1=0\n# SIDE1 head=0 sectors=1,2,3,4,5\n# Matching primary parameters to review with PROF80-3, SCP-2\n  seclen 1024\n  tracks 80\n  sectrk 5\n  blocksize 2048\n  maxdir 128\n  dirblks 2\n  logicalextents 2\n  skew 1\n  boottrk 3\n  os 2.2\nend\n",
+      "research_only": true,
+      "display_name": "Conitec Format 2"
+    },
+    "scopy-cosi": {
+      "definition_sha256": "3717d6880bfd9688ce14b632499f60b870e692cea4923d9989bfe6c267db7991",
+      "status": "provisional",
+      "origin": "SCopy340 worksheet supplied by Larry Kraemer. Provisional Workbench conversion.",
+      "summary": "Provisional definition; source attribution is not verification.",
+      "source_notes": [
+        "Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 40, ID COSI",
+        "Source description Cosicomp-81",
+        "Workbench research only. Provisional pending image qualification.",
+        "Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.",
+        "Source row SHA-256 e7d5216b05d036fbf3283edfcb620af9e523716ebc885a3e6ff02ac2719bc618"
+      ],
+      "evidence": [],
+      "related_image_evidence": [],
+      "executable": false,
+      "capability_findings": [
+        "Research only pending image qualification."
+      ],
+      "definition": "diskdef scopy-cosi\n# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 40, ID COSI\n# Source description Cosicomp-81\n# Workbench research only. Provisional pending image qualification.\n# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.\n# Source row SHA-256 e7d5216b05d036fbf3283edfcb620af9e523716ebc885a3e6ff02ac2719bc618\n# Media 5.25\" DSDD 96tpi 10x512 770KB OFFS=6T\n# Physical cylinders=80 sides=2 sectors=10 size=512 encoding=MFM rate=LOW complement=False skip=False order=SIDES interleave=1 reserved=60\n# DPB BSH=5 BLM=31 EXM=3 DSM=191 DRM=127 AL0=128 AL1=0\n# SIDE1 head=0 sectors=1,3,5,7,9,2,4,6,8,10\n# SIDE2 head=1 sectors=1,3,5,7,9,2,4,6,8,10\n  seclen 512\n  tracks 160\n  sectrk 10\n  blocksize 4096\n  maxdir 128\n  dirblks 1\n  logicalextents 4\n  skewtab 0,2,4,6,8,1,3,5,7,9\n  boottrk 6\n  os 2.2\nend\n",
+      "research_only": true,
+      "display_name": "Cosicomp-81"
+    },
+    "scopy-dima-s": {
+      "definition_sha256": "0cc299b6496301a8f2d0ff1c35dcc2b97bec0db2db29ea3a446239d048a561d3",
+      "status": "provisional",
+      "origin": "SCopy340 worksheet supplied by Larry Kraemer. Provisional Workbench conversion.",
+      "summary": "Provisional definition; source attribution is not verification.",
+      "source_notes": [
+        "Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 50, ID DIMA-S",
+        "Source description Dima (S) Apple",
+        "Workbench research only. Provisional pending image qualification.",
+        "Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.",
+        "Source row SHA-256 c6f2ce5d010d06de5d37a9969c97cf289a315e4bc9fd1d1ba15cc8eeb0b052bf"
+      ],
+      "evidence": [],
+      "related_image_evidence": [],
+      "executable": false,
+      "capability_findings": [
+        "Research only pending image qualification."
+      ],
+      "definition": "diskdef scopy-dima-s\n# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 50, ID DIMA-S\n# Source description Dima (S) Apple\n# Workbench research only. Provisional pending image qualification.\n# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.\n# Source row SHA-256 c6f2ce5d010d06de5d37a9969c97cf289a315e4bc9fd1d1ba15cc8eeb0b052bf\n# Media 5.25\" DSDD 96tpi 16x256 628KB OFFS=3T\n# Physical cylinders=80 sides=2 sectors=16 size=256 encoding=MFM rate=LOW complement=False skip=False order=SIDES interleave=1 reserved=48\n# DPB BSH=4 BLM=15 EXM=0 DSM=313 DRM=127 AL0=192 AL1=0\n# SIDE1 head=0 sectors=1,4,7,10,13,16,3,6,9,12,15,2,5,8,11,14\n# SIDE2 head=1 sectors=1,4,7,10,13,16,3,6,9,12,15,2,5,8,11,14\n  seclen 256\n  tracks 160\n  sectrk 16\n  blocksize 2048\n  maxdir 128\n  dirblks 2\n  logicalextents 1\n  skewtab 0,3,6,9,12,15,2,5,8,11,14,1,4,7,10,13\n  boottrk 3\n  os 2.2\nend\n",
+      "research_only": true,
+      "display_name": "Dima (S) Apple"
+    },
+    "scopy-ds2069": {
+      "definition_sha256": "9737a1fdff61485a64d091c5181b4ecc7e2adcda21c22194b03d491473bcd515",
+      "status": "provisional",
+      "origin": "SCopy340 worksheet supplied by Larry Kraemer. Provisional Workbench conversion.",
+      "summary": "Provisional definition; source attribution is not verification.",
+      "source_notes": [
+        "Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 57, ID DS2069",
+        "Source description DS 2069 DISCO - Format",
+        "Workbench research only. Provisional pending image qualification.",
+        "Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.",
+        "Source row SHA-256 4dd25652133679f5040d4e4a9cf0d6f7835e72542f6a6c2d5f726cfb3b8ff4b3"
+      ],
+      "evidence": [],
+      "related_image_evidence": [],
+      "executable": false,
+      "capability_findings": [
+        "Research only pending image qualification."
+      ],
+      "definition": "diskdef scopy-ds2069\n# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 57, ID DS2069\n# Source description DS 2069 DISCO - Format\n# Workbench research only. Provisional pending image qualification.\n# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.\n# Source row SHA-256 4dd25652133679f5040d4e4a9cf0d6f7835e72542f6a6c2d5f726cfb3b8ff4b3\n# Media 5.25\" SSDD 48tpi 16x256 152KB OFFS=2T\n# Physical cylinders=40 sides=1 sectors=16 size=256 encoding=MFM rate=LOW complement=False skip=False order=single interleave=1 reserved=32\n# DPB BSH=3 BLM=7 EXM=0 DSM=151 DRM=255 AL0=255 AL1=0\n# SIDE1 head=0 sectors=1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16\n  seclen 256\n  tracks 40\n  sectrk 16\n  blocksize 1024\n  maxdir 256\n  dirblks 8\n  logicalextents 1\n  skew 1\n  boottrk 2\n  os 2.2\nend\n",
+      "research_only": true,
+      "display_name": "DS 2069 DISCO - Format"
+    },
+    "scopy-dtw-3": {
+      "definition_sha256": "bc38af58d7fbfb3d206da7b5762ae7eccfcc689a994b9fe7c4d653b202bdfb1e",
+      "status": "provisional",
+      "origin": "SCopy340 worksheet supplied by Larry Kraemer. Provisional Workbench conversion.",
+      "summary": "Provisional definition; source attribution is not verification.",
+      "source_notes": [
+        "Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 60, ID DTW-3",
+        "Source description DeTeWe IMS 5000 Format 3",
+        "Workbench research only. Provisional pending image qualification.",
+        "Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.",
+        "Source row SHA-256 2877eee0f819b6da6dd737c3fa30867ee8bfb7f8e7c976fac57c7f3355cf201e"
+      ],
+      "evidence": [],
+      "related_image_evidence": [],
+      "executable": false,
+      "capability_findings": [
+        "Research only pending image qualification."
+      ],
+      "definition": "diskdef scopy-dtw-3\n# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 60, ID DTW-3\n# Source description DeTeWe IMS 5000 Format 3\n# Workbench research only. Provisional pending image qualification.\n# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.\n# Source row SHA-256 2877eee0f819b6da6dd737c3fa30867ee8bfb7f8e7c976fac57c7f3355cf201e\n# Media 5.25\" SSDD 48tpi 16x256 152KB OFFS=2T\n# Physical cylinders=40 sides=1 sectors=16 size=256 encoding=MFM rate=LOW complement=False skip=False order=single interleave=1 reserved=32\n# DPB BSH=3 BLM=7 EXM=0 DSM=151 DRM=63 AL0=192 AL1=0\n# SIDE1 head=0 sectors=1,9,2,10,3,11,4,12,5,13,6,14,7,15,8,16\n  seclen 256\n  tracks 40\n  sectrk 16\n  blocksize 1024\n  maxdir 64\n  dirblks 2\n  logicalextents 1\n  skewtab 0,8,1,9,2,10,3,11,4,12,5,13,6,14,7,15\n  boottrk 2\n  os 2.2\nend\n",
+      "research_only": true,
+      "display_name": "DeTeWe IMS 5000 Format 3"
+    },
+    "scopy-ecma70": {
+      "definition_sha256": "a42f4dceee57717beb1cdcb6bf2e0c8953ab9f798aa038b7beb9f2f14d0b1e19",
+      "status": "provisional",
+      "origin": "SCopy340 worksheet supplied by Larry Kraemer. Provisional Workbench conversion.",
+      "summary": "Provisional definition; source attribution is not verification.",
+      "source_notes": [
+        "Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 61, ID ECMA70",
+        "Source description ECMA 70, MC CP/M-Format",
+        "Workbench research only. Provisional pending image qualification.",
+        "Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.",
+        "Source row SHA-256 e79da849b873e71b9509a00c75587a251fed09087c6ea2682351a16762eed2d2"
+      ],
+      "evidence": [],
+      "related_image_evidence": [],
+      "executable": false,
+      "capability_findings": [
+        "Research only pending image qualification."
+      ],
+      "definition": "diskdef scopy-ecma70\n# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 61, ID ECMA70\n# Source description ECMA 70, MC CP/M-Format\n# Workbench research only. Provisional pending image qualification.\n# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.\n# Source row SHA-256 e79da849b873e71b9509a00c75587a251fed09087c6ea2682351a16762eed2d2\n# Media 5.25\" SSDD 48tpi 16x256 144KB OFFS=4T\n# Physical cylinders=40 sides=1 sectors=16 size=256 encoding=MFM rate=LOW complement=False skip=False order=single interleave=1 reserved=64\n# DPB BSH=3 BLM=7 EXM=0 DSM=143 DRM=63 AL0=192 AL1=0\n# SIDE1 head=0 sectors=1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16\n  seclen 256\n  tracks 40\n  sectrk 16\n  blocksize 1024\n  maxdir 64\n  dirblks 2\n  logicalextents 1\n  skew 1\n  boottrk 4\n  os 2.2\nend\n",
+      "research_only": true,
+      "display_name": "ECMA 70, MC CP/M-Format"
+    },
+    "scopy-elab-1": {
+      "definition_sha256": "3a1d1163c55791d99e676d872838ab760c45222baa6be9e0529564044d5d604f",
+      "status": "provisional",
+      "origin": "SCopy340 worksheet supplied by Larry Kraemer. Provisional Workbench conversion.",
+      "summary": "Provisional definition; source attribution is not verification.",
+      "source_notes": [
+        "Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 63, ID ELAB-1",
+        "Source description ELAB Format 1",
+        "Workbench research only. Provisional pending image qualification.",
+        "Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.",
+        "Source row SHA-256 9c61f8fd294174379467779b4d363da733110b4ea1283bd677d896b3b0875545"
+      ],
+      "evidence": [],
+      "related_image_evidence": [],
+      "executable": false,
+      "capability_findings": [
+        "Research only pending image qualification."
+      ],
+      "definition": "diskdef scopy-elab-1\n# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 63, ID ELAB-1\n# Source description ELAB Format 1\n# Workbench research only. Provisional pending image qualification.\n# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.\n# Source row SHA-256 9c61f8fd294174379467779b4d363da733110b4ea1283bd677d896b3b0875545\n# Media 5.25\" DSDD 48tpi 18x256 342KB OFFS=4T\n# Physical cylinders=40 sides=2 sectors=18 size=256 encoding=MFM rate=LOW complement=False skip=False order=SIDES interleave=1 reserved=72\n# DPB BSH=5 BLM=31 EXM=3 DSM=84 DRM=63 AL0=128 AL1=0\n# SIDE1 head=0 sectors=1,5,9,13,17,2,6,10,14,18,3,7,11,15,4,8,12,16\n# SIDE2 head=1 sectors=1,5,9,13,17,2,6,10,14,18,3,7,11,15,4,8,12,16\n  seclen 256\n  tracks 80\n  sectrk 18\n  blocksize 4096\n  maxdir 64\n  dirblks 1\n  logicalextents 4\n  skewtab 0,4,8,12,16,1,5,9,13,17,2,6,10,14,3,7,11,15\n  boottrk 4\n  os 2.2\nend\n",
+      "research_only": true,
+      "display_name": "ELAB Format 1"
+    },
+    "scopy-elsa3": {
+      "definition_sha256": "c1714665dd8038344c5cfb64ee125e697f719ddb13add75fbf0d1a355f1cd514",
+      "status": "provisional",
+      "origin": "SCopy340 worksheet supplied by Larry Kraemer. Provisional Workbench conversion.",
+      "summary": "Provisional definition; source attribution is not verification.",
+      "source_notes": [
+        "Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 67, ID ELSA3",
+        "Source description ELSA Format 3 (SD)",
+        "Workbench research only. Provisional pending image qualification.",
+        "Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.",
+        "Source row SHA-256 2a1e002b3a5b7c60d4559c7b7ec62e811c60835661fba2fe2c5e5228bc58ff45"
+      ],
+      "evidence": [],
+      "related_image_evidence": [],
+      "executable": false,
+      "capability_findings": [
+        "Research only pending image qualification."
+      ],
+      "definition": "diskdef scopy-elsa3\n# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 67, ID ELSA3\n# Source description ELSA Format 3 (SD)\n# Workbench research only. Provisional pending image qualification.\n# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.\n# Source row SHA-256 2a1e002b3a5b7c60d4559c7b7ec62e811c60835661fba2fe2c5e5228bc58ff45\n# Media 5.25\" DSSD 48tpi 18x128 166KB OFFS=6T\n# Physical cylinders=40 sides=2 sectors=18 size=128 encoding=FM rate=LOW complement=False skip=False order=SIDES interleave=1 reserved=108\n# DPB BSH=3 BLM=7 EXM=0 DSM=165 DRM=63 AL0=192 AL1=0\n# SIDE1 head=0 sectors=1,3,5,7,9,11,13,15,17,2,4,6,8,10,12,14,16,18\n# SIDE2 head=1 sectors=1,3,5,7,9,11,13,15,17,2,4,6,8,10,12,14,16,18\n  seclen 128\n  tracks 80\n  sectrk 18\n  blocksize 1024\n  maxdir 64\n  dirblks 2\n  logicalextents 1\n  skewtab 0,2,4,6,8,10,12,14,16,1,3,5,7,9,11,13,15,17\n  boottrk 6\n  os 2.2\nend\n",
+      "research_only": true,
+      "display_name": "ELSA Format 3 (SD)"
+    },
+    "scopy-eurocom1": {
+      "definition_sha256": "20dbdf32ccf55398a03e02476a7b6ee4e9e4731399e366758b1da04947608c8e",
+      "status": "provisional",
+      "origin": "SCopy340 worksheet supplied by Larry Kraemer. Provisional Workbench conversion.",
+      "summary": "Provisional definition; source attribution is not verification.",
+      "source_notes": [
+        "Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 78, ID EUROCOM1",
+        "Source description Eurocom II Format 1",
+        "Workbench research only. Provisional pending image qualification.",
+        "Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.",
+        "Source row SHA-256 d7103291d0509eedd165c63e2faef725334b882cb4c720258fa1a310eb781dbb"
+      ],
+      "evidence": [],
+      "related_image_evidence": [],
+      "executable": false,
+      "capability_findings": [
+        "Research only pending image qualification."
+      ],
+      "definition": "diskdef scopy-eurocom1\n# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 78, ID EUROCOM1\n# Source description Eurocom II Format 1\n# Workbench research only. Provisional pending image qualification.\n# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.\n# Source row SHA-256 d7103291d0509eedd165c63e2faef725334b882cb4c720258fa1a310eb781dbb\n# Media 5.25\" SSDD 48tpi 16x256 148KB OFFS=3T\n# Physical cylinders=40 sides=1 sectors=16 size=256 encoding=MFM rate=LOW complement=False skip=False order=single interleave=1 reserved=48\n# DPB BSH=3 BLM=7 EXM=0 DSM=147 DRM=63 AL0=192 AL1=0\n# SIDE1 head=0 sectors=1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16\n  seclen 256\n  tracks 40\n  sectrk 16\n  blocksize 1024\n  maxdir 64\n  dirblks 2\n  logicalextents 1\n  skew 1\n  boottrk 3\n  os 2.2\nend\n",
+      "research_only": true,
+      "display_name": "Eurocom II Format 1"
+    },
+    "scopy-eurocom2": {
+      "definition_sha256": "ab937793e8fae1bc89359c83d3cbb1569d9354b2dae361e73189471f734300f1",
+      "status": "provisional",
+      "origin": "SCopy340 worksheet supplied by Larry Kraemer. Provisional Workbench conversion.",
+      "summary": "Provisional definition; source attribution is not verification.",
+      "source_notes": [
+        "Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 79, ID EUROCOM2",
+        "Source description Eurocom II Format 2",
+        "Workbench research only. Provisional pending image qualification.",
+        "Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.",
+        "Source row SHA-256 7a83a20bf2b440d9593389edb765ace951843386473e41a75add0c6effe0a578"
+      ],
+      "evidence": [],
+      "related_image_evidence": [],
+      "executable": false,
+      "capability_findings": [
+        "Research only pending image qualification."
+      ],
+      "definition": "diskdef scopy-eurocom2\n# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 79, ID EUROCOM2\n# Source description Eurocom II Format 2\n# Workbench research only. Provisional pending image qualification.\n# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.\n# Source row SHA-256 7a83a20bf2b440d9593389edb765ace951843386473e41a75add0c6effe0a578\n# Media 5.25\" DSDD 48tpi 16x256 296KB OFFS=6T\n# Physical cylinders=40 sides=2 sectors=16 size=256 encoding=MFM rate=LOW complement=False skip=False order=SIDES interleave=1 reserved=96\n# DPB BSH=4 BLM=15 EXM=1 DSM=147 DRM=63 AL0=128 AL1=0\n# SIDE1 head=0 sectors=1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16\n# SIDE2 head=1 sectors=1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16\n  seclen 256\n  tracks 80\n  sectrk 16\n  blocksize 2048\n  maxdir 64\n  dirblks 1\n  logicalextents 2\n  skew 1\n  boottrk 6\n  os 2.2\nend\n",
+      "research_only": true,
+      "display_name": "Eurocom II Format 2"
+    },
+    "scopy-exidy": {
+      "definition_sha256": "8e401b217c1d557114a96c0634876c0c4f1ded20205b756f402e657d2cb899ca",
+      "status": "provisional",
+      "origin": "SCopy340 worksheet supplied by Larry Kraemer. Provisional Workbench conversion.",
+      "summary": "Provisional definition; source attribution is not verification.",
+      "source_notes": [
+        "Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 83, ID EXIDY",
+        "Source description Exidy Sorcerer",
+        "Workbench research only. Provisional pending image qualification.",
+        "Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.",
+        "Source row SHA-256 06f5c50e13e885073ba6032a9185609a8be681d202c95538f3251b3dd48b2c1a"
+      ],
+      "evidence": [],
+      "related_image_evidence": [],
+      "executable": false,
+      "capability_findings": [
+        "Research only pending image qualification."
+      ],
+      "definition": "diskdef scopy-exidy\n# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 83, ID EXIDY\n# Source description Exidy Sorcerer\n# Workbench research only. Provisional pending image qualification.\n# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.\n# Source row SHA-256 06f5c50e13e885073ba6032a9185609a8be681d202c95538f3251b3dd48b2c1a\n# Media 5.25\" DSDD 96tpi 10x512 780KB OFFS=4T\n# Physical cylinders=80 sides=2 sectors=10 size=512 encoding=MFM rate=LOW complement=False skip=False order=SIDES interleave=1 reserved=40\n# DPB BSH=4 BLM=15 EXM=0 DSM=389 DRM=127 AL0=192 AL1=0\n# SIDE1 head=0 sectors=2,4,6,8,10,1,3,5,7,9\n# SIDE2 head=1 sectors=2,4,6,8,10,1,3,5,7,9\n  seclen 512\n  tracks 160\n  sectrk 10\n  blocksize 2048\n  maxdir 128\n  dirblks 2\n  logicalextents 1\n  skewtab 1,3,5,7,9,0,2,4,6,8\n  boottrk 4\n  os 2.2\nend\n",
+      "research_only": true,
+      "display_name": "Exidy Sorcerer"
+    },
+    "scopy-exidy3": {
+      "definition_sha256": "a5e950343ab25d4145539b9a42caecb1f2b40788c3e4dae025a268862012ba89",
+      "status": "provisional",
+      "origin": "SCopy340 worksheet supplied by Larry Kraemer. Provisional Workbench conversion.",
+      "summary": "Provisional definition; source attribution is not verification.",
+      "source_notes": [
+        "Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 85, ID EXIDY3",
+        "Source description Exidy Sorcerer CP/M 2.2",
+        "Workbench research only. Provisional pending image qualification.",
+        "Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.",
+        "Source row SHA-256 a0758e4e8ea2ce53aa7952f4f63b9d2380583f711359657a26f33465704fa465"
+      ],
+      "evidence": [],
+      "related_image_evidence": [],
+      "executable": false,
+      "capability_findings": [
+        "Research only pending image qualification."
+      ],
+      "definition": "diskdef scopy-exidy3\n# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 85, ID EXIDY3\n# Source description Exidy Sorcerer CP/M 2.2\n# Workbench research only. Provisional pending image qualification.\n# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.\n# Source row SHA-256 a0758e4e8ea2ce53aa7952f4f63b9d2380583f711359657a26f33465704fa465\n# Media 5.25\" DSDD 48tpi 10x512 390KB OFFS=2T\n# Physical cylinders=40 sides=2 sectors=10 size=512 encoding=MFM rate=LOW complement=False skip=False order=SIDES interleave=1 reserved=20\n# DPB BSH=4 BLM=15 EXM=1 DSM=194 DRM=127 AL0=192 AL1=0\n# SIDE1 head=0 sectors=2,4,6,8,10,1,3,5,7,9\n# SIDE2 head=1 sectors=2,4,6,8,10,1,3,5,7,9\n  seclen 512\n  tracks 80\n  sectrk 10\n  blocksize 2048\n  maxdir 128\n  dirblks 2\n  logicalextents 2\n  skewtab 1,3,5,7,9,0,2,4,6,8\n  boottrk 2\n  os 2.2\nend\n",
+      "research_only": true,
+      "display_name": "Exidy Sorcerer CP/M 2.2"
+    },
+    "scopy-feltron": {
+      "definition_sha256": "a058aed450c65b7cdbd6136605b8ae638eaf64577ca2d4919d6d0008c3e48b7e",
+      "status": "provisional",
+      "origin": "SCopy340 worksheet supplied by Larry Kraemer. Provisional Workbench conversion.",
+      "summary": "Provisional definition; source attribution is not verification.",
+      "source_notes": [
+        "Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 86, ID FELTRON",
+        "Source description Feltron",
+        "Workbench research only. Provisional pending image qualification.",
+        "Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.",
+        "Source row SHA-256 4c67a397e35e9b2053fcdade0e5ed77029a7eaadefdb72ae1cf7ab0f8a155aab"
+      ],
+      "evidence": [],
+      "related_image_evidence": [],
+      "executable": false,
+      "capability_findings": [
+        "Research only pending image qualification."
+      ],
+      "definition": "diskdef scopy-feltron\n# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 86, ID FELTRON\n# Source description Feltron\n# Workbench research only. Provisional pending image qualification.\n# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.\n# Source row SHA-256 4c67a397e35e9b2053fcdade0e5ed77029a7eaadefdb72ae1cf7ab0f8a155aab\n# Media 5.25\" DSDD 96tpi 16x256 624KB OFFS=4T\n# Physical cylinders=80 sides=2 sectors=16 size=256 encoding=MFM rate=LOW complement=False skip=False order=SIDES interleave=1 reserved=64\n# DPB BSH=4 BLM=15 EXM=0 DSM=311 DRM=63 AL0=128 AL1=0\n# SIDE1 head=0 sectors=1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16\n# SIDE2 head=1 sectors=1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16\n  seclen 256\n  tracks 160\n  sectrk 16\n  blocksize 2048\n  maxdir 64\n  dirblks 1\n  logicalextents 1\n  skew 1\n  boottrk 4\n  os 2.2\nend\n",
+      "research_only": true,
+      "display_name": "Feltron"
+    },
+    "scopy-gemini": {
+      "definition_sha256": "16f479b187072e9210290c7bb70ff8a0e705ad4bba96ca91f6d01fba32f4b611",
+      "status": "provisional",
+      "origin": "SCopy340 worksheet supplied by Larry Kraemer. Provisional Workbench conversion.",
+      "summary": "Provisional definition; source attribution is not verification.",
+      "source_notes": [
+        "Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 91, ID GEMINI",
+        "Source description Gemini Microcomputers CP/M 2.2",
+        "Workbench research only. Provisional pending image qualification.",
+        "Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.",
+        "Source row SHA-256 bc38e6f86b4679ce6af9c24bd3c762a57b67f941404dcff85ecd2aae7d9433e4"
+      ],
+      "evidence": [],
+      "related_image_evidence": [],
+      "executable": false,
+      "capability_findings": [
+        "Research only pending image qualification.",
+        "Review side 1 uses head ID 0 and sector IDs 0–9. Check the recorded addresses.",
+        "Review side 2 uses head ID 1 and sector IDs 0–9. Check the recorded addresses."
+      ],
+      "definition": "diskdef scopy-gemini\n# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 91, ID GEMINI\n# Source description Gemini Microcomputers CP/M 2.2\n# Workbench research only. Provisional pending image qualification.\n# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.\n# Source row SHA-256 bc38e6f86b4679ce6af9c24bd3c762a57b67f941404dcff85ecd2aae7d9433e4\n# Media 5.25\" DSDD 48tpi 10x512 340KB OFFS=2T\n# Physical cylinders=35 sides=2 sectors=10 size=512 encoding=MFM rate=LOW complement=False skip=False order=SIDES interleave=1 reserved=20\n# DPB BSH=4 BLM=15 EXM=1 DSM=169 DRM=127 AL0=192 AL1=0\n# SIDE1 head=0 sectors=0,1,2,3,4,5,6,7,8,9\n# SIDE2 head=1 sectors=0,1,2,3,4,5,6,7,8,9\n# Review side 1 uses head ID 0 and sector IDs 0–9. Check the recorded addresses.\n# Review side 2 uses head ID 1 and sector IDs 0–9. Check the recorded addresses.\n  seclen 512\n  tracks 70\n  sectrk 10\n  blocksize 2048\n  maxdir 128\n  dirblks 2\n  logicalextents 2\n  skew 1\n  boottrk 2\n  os 2.2\nend\n",
+      "research_only": true,
+      "display_name": "Gemini Microcomputers CP/M 2.2"
+    },
+    "scopy-icl-2": {
+      "definition_sha256": "104c155cdec8b0ba93a33d10ff20d098942ae8953e78234edd5fe71a31c45285",
+      "status": "provisional",
+      "origin": "SCopy340 worksheet supplied by Larry Kraemer. Provisional Workbench conversion.",
+      "summary": "Provisional definition; source attribution is not verification.",
+      "source_notes": [
+        "Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 106, ID ICL-2",
+        "Source description ICL Format 2 (HD)",
+        "Workbench research only. Provisional pending image qualification.",
+        "Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.",
+        "Source row SHA-256 51b86d400b7028e9c7613401579cf0e0719d027a401098e6ac07a9753130b65c"
+      ],
+      "evidence": [],
+      "related_image_evidence": [],
+      "executable": false,
+      "capability_findings": [
+        "Research only pending image qualification."
+      ],
+      "definition": "diskdef scopy-icl-2\n# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 106, ID ICL-2\n# Source description ICL Format 2 (HD)\n# Workbench research only. Provisional pending image qualification.\n# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.\n# Source row SHA-256 51b86d400b7028e9c7613401579cf0e0719d027a401098e6ac07a9753130b65c\n# Media 5.25\" DSHD 96tpi 9x1024 1,4MB OFFS=1T\n# Physical cylinders=80 sides=2 sectors=9 size=1024 encoding=MFM rate=HIGH complement=False skip=False order=SIDES interleave=1 reserved=9\n# DPB BSH=5 BLM=31 EXM=1 DSM=356 DRM=255 AL0=192 AL1=0\n# SIDE1 head=0 sectors=1,2,3,4,5,6,7,8,9\n# SIDE2 head=1 sectors=1,2,3,4,5,6,7,8,9\n  seclen 1024\n  tracks 160\n  sectrk 9\n  blocksize 4096\n  maxdir 256\n  dirblks 2\n  logicalextents 2\n  skew 1\n  boottrk 1\n  os 2.2\nend\n",
+      "research_only": true,
+      "display_name": "ICL Format 2 (HD)"
+    },
+    "scopy-kontron3": {
+      "definition_sha256": "824dde70eccf44f8a879f1767eb99efe33bd40de31f8f1f7a3b5a1f7686e1d58",
+      "status": "provisional",
+      "origin": "SCopy340 worksheet supplied by Larry Kraemer. Provisional Workbench conversion.",
+      "summary": "Provisional definition; source attribution is not verification.",
+      "source_notes": [
+        "Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 126, ID KONTRON3",
+        "Source description Kontron PSI 80",
+        "Workbench research only. Provisional pending image qualification.",
+        "Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.",
+        "Source row SHA-256 aa5841f297c8a4044f8db154d7f5f0bb618b3cafef74126454b5caed6dea03cf"
+      ],
+      "evidence": [],
+      "related_image_evidence": [],
+      "executable": false,
+      "capability_findings": [
+        "Research only pending image qualification."
+      ],
+      "definition": "diskdef scopy-kontron3\n# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 126, ID KONTRON3\n# Source description Kontron PSI 80\n# Workbench research only. Provisional pending image qualification.\n# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.\n# Source row SHA-256 aa5841f297c8a4044f8db154d7f5f0bb618b3cafef74126454b5caed6dea03cf\n# Media 5.25\" SSDD 96tpi 16x256 292KB OFFS=4T\n# Physical cylinders=77 sides=1 sectors=16 size=256 encoding=MFM rate=LOW complement=False skip=False order=single interleave=1 reserved=64\n# DPB BSH=4 BLM=15 EXM=1 DSM=145 DRM=127 AL0=192 AL1=0\n# SIDE1 head=0 sectors=1,4,7,10,13,16,3,6,9,12,15,2,5,8,11,14\n  seclen 256\n  tracks 77\n  sectrk 16\n  blocksize 2048\n  maxdir 128\n  dirblks 2\n  logicalextents 2\n  skewtab 0,3,6,9,12,15,2,5,8,11,14,1,4,7,10,13\n  boottrk 4\n  os 2.2\nend\n",
+      "research_only": true,
+      "display_name": "Kontron PSI 80"
+    },
+    "scopy-mc-flo3": {
+      "definition_sha256": "762d56a799d5c34ff4bbc55918e9a89459554caf637cfaa2f1fa1abf9b4d8c49",
+      "status": "provisional",
+      "origin": "SCopy340 worksheet supplied by Larry Kraemer. Provisional Workbench conversion.",
+      "summary": "Provisional definition; source attribution is not verification.",
+      "source_notes": [
+        "Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 141, ID MC-FLO3",
+        "Source description MC - Flo 3",
+        "Workbench research only. Provisional pending image qualification.",
+        "Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.",
+        "Source row SHA-256 c547e7eb8545e7ffecfe93033915d6c9ae5c09f3e37654b02d19395685c105cf"
+      ],
+      "evidence": [],
+      "related_image_evidence": [],
+      "executable": false,
+      "capability_findings": [
+        "Research only pending image qualification."
+      ],
+      "definition": "diskdef scopy-mc-flo3\n# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 141, ID MC-FLO3\n# Source description MC - Flo 3\n# Workbench research only. Provisional pending image qualification.\n# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.\n# Source row SHA-256 c547e7eb8545e7ffecfe93033915d6c9ae5c09f3e37654b02d19395685c105cf\n# Media 5.25\" DSDD 48tpi 5x1024 385KB OFFS=3T\n# Physical cylinders=40 sides=2 sectors=5 size=1024 encoding=MFM rate=LOW complement=False skip=False order=SIDES interleave=1 reserved=15\n# DPB BSH=4 BLM=15 EXM=1 DSM=191 DRM=127 AL0=192 AL1=0\n# SIDE1 head=0 sectors=1,2,3,4,5\n# SIDE2 head=1 sectors=1,2,3,4,5\n  seclen 1024\n  tracks 80\n  sectrk 5\n  blocksize 2048\n  maxdir 128\n  dirblks 2\n  logicalextents 2\n  skew 1\n  boottrk 3\n  os 2.2\nend\n",
+      "research_only": true,
+      "display_name": "MC - Flo 3"
+    },
+    "scopy-mercator": {
+      "definition_sha256": "00399270338544e9d4729280181f050c6dc685e1ba3eb149db91bde06c4a57f8",
+      "status": "provisional",
+      "origin": "SCopy340 worksheet supplied by Larry Kraemer. Provisional Workbench conversion.",
+      "summary": "Provisional definition; source attribution is not verification.",
+      "source_notes": [
+        "Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 149, ID MERCATOR",
+        "Source description Olivetti Mercator-Kasse",
+        "Workbench research only. Provisional pending image qualification.",
+        "Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.",
+        "Source row SHA-256 e705bf1dcfa92e7d782265869307072e6ab98ff60368dbae16b178856d3c6ace"
+      ],
+      "evidence": [],
+      "related_image_evidence": [],
+      "executable": false,
+      "capability_findings": [
+        "Research only pending image qualification."
+      ],
+      "definition": "diskdef scopy-mercator\n# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 149, ID MERCATOR\n# Source description Olivetti Mercator-Kasse\n# Workbench research only. Provisional pending image qualification.\n# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.\n# Source row SHA-256 e705bf1dcfa92e7d782265869307072e6ab98ff60368dbae16b178856d3c6ace\n# Media 5.25\" DSDD 48tpi 18x256 333KB OFFS=6T\n# Physical cylinders=40 sides=2 sectors=18 size=256 encoding=MFM rate=LOW complement=False skip=False order=SIDES interleave=1 reserved=108\n# DPB BSH=4 BLM=15 EXM=1 DSM=165 DRM=63 AL0=128 AL1=0\n# SIDE1 head=0 sectors=1,3,5,7,9,11,13,15,17,2,4,6,8,10,12,14,16,18\n# SIDE2 head=1 sectors=1,3,5,7,9,11,13,15,17,2,4,6,8,10,12,14,16,18\n  seclen 256\n  tracks 80\n  sectrk 18\n  blocksize 2048\n  maxdir 64\n  dirblks 1\n  logicalextents 2\n  skewtab 0,2,4,6,8,10,12,14,16,1,3,5,7,9,11,13,15,17\n  boottrk 6\n  os 2.2\nend\n",
+      "research_only": true,
+      "display_name": "Olivetti Mercator-Kasse"
+    },
+    "scopy-neuhaus1": {
+      "definition_sha256": "d80a554e5135292ce0924953f9792a07b2fd638fc009c739fef2f030fa56d721",
+      "status": "provisional",
+      "origin": "SCopy340 worksheet supplied by Larry Kraemer. Provisional Workbench conversion.",
+      "summary": "Provisional definition; source attribution is not verification.",
+      "source_notes": [
+        "Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 174, ID NEUHAUS1",
+        "Source description Neuhaus",
+        "Workbench research only. Provisional pending image qualification.",
+        "Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.",
+        "Source row SHA-256 a9c969aed4919240c68a0bf4251c520d9fb4809e073f0c3e0d023e91f51a97aa"
+      ],
+      "evidence": [],
+      "related_image_evidence": [],
+      "executable": false,
+      "capability_findings": [
+        "Research only pending image qualification."
+      ],
+      "definition": "diskdef scopy-neuhaus1\n# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 174, ID NEUHAUS1\n# Source description Neuhaus\n# Workbench research only. Provisional pending image qualification.\n# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.\n# Source row SHA-256 a9c969aed4919240c68a0bf4251c520d9fb4809e073f0c3e0d023e91f51a97aa\n# Media 5.25\" DSDD 48tpi 18x256 342KB OFFS=4T\n# Physical cylinders=40 sides=2 sectors=18 size=256 encoding=MFM rate=LOW complement=False skip=False order=SIDES interleave=1 reserved=72\n# DPB BSH=5 BLM=31 EXM=3 DSM=84 DRM=255 AL0=192 AL1=0\n# SIDE1 head=0 sectors=1,5,9,13,17,3,7,11,15,2,6,10,14,18,4,8,12,16\n# SIDE2 head=1 sectors=1,5,9,13,17,3,7,11,15,2,6,10,14,18,4,8,12,16\n  seclen 256\n  tracks 80\n  sectrk 18\n  blocksize 4096\n  maxdir 256\n  dirblks 2\n  logicalextents 4\n  skewtab 0,4,8,12,16,2,6,10,14,1,5,9,13,17,3,7,11,15\n  boottrk 4\n  os 2.2\nend\n",
+      "research_only": true,
+      "display_name": "Neuhaus"
+    },
+    "scopy-neuhaus2": {
+      "definition_sha256": "d07e565cee74c78ef2c125a47426642d3d34642d5702e6455a7f0d1181274c26",
+      "status": "provisional",
+      "origin": "SCopy340 worksheet supplied by Larry Kraemer. Provisional Workbench conversion.",
+      "summary": "Provisional definition; source attribution is not verification.",
+      "source_notes": [
+        "Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 175, ID NEUHAUS2",
+        "Source description Neuhaus",
+        "Workbench research only. Provisional pending image qualification.",
+        "Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.",
+        "Source row SHA-256 570bd23df6b64dae7c49907b402e8dc3d65ecceb98e005c31f829d18b72949c7"
+      ],
+      "evidence": [],
+      "related_image_evidence": [],
+      "executable": false,
+      "capability_findings": [
+        "Research only pending image qualification."
+      ],
+      "definition": "diskdef scopy-neuhaus2\n# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 175, ID NEUHAUS2\n# Source description Neuhaus\n# Workbench research only. Provisional pending image qualification.\n# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.\n# Source row SHA-256 570bd23df6b64dae7c49907b402e8dc3d65ecceb98e005c31f829d18b72949c7\n# Media 5.25\" DSDD 96tpi 18x256 702KB OFFS=4T\n# Physical cylinders=80 sides=2 sectors=18 size=256 encoding=MFM rate=LOW complement=False skip=False order=SIDES interleave=1 reserved=72\n# DPB BSH=5 BLM=31 EXM=3 DSM=174 DRM=255 AL0=192 AL1=0\n# SIDE1 head=0 sectors=1,5,9,13,17,3,7,11,15,2,6,10,14,18,4,8,12,16\n# SIDE2 head=1 sectors=1,5,9,13,17,3,7,11,15,2,6,10,14,18,4,8,12,16\n  seclen 256\n  tracks 160\n  sectrk 18\n  blocksize 4096\n  maxdir 256\n  dirblks 2\n  logicalextents 4\n  skewtab 0,4,8,12,16,2,6,10,14,1,5,9,13,17,3,7,11,15\n  boottrk 4\n  os 2.2\nend\n",
+      "research_only": true,
+      "display_name": "Neuhaus"
+    },
+    "scopy-nokia": {
+      "definition_sha256": "44809ee00bf736c6e04e2ef66beaaa63149c2af9d0d45db6dccc3fcf3dc1728f",
+      "status": "provisional",
+      "origin": "SCopy340 worksheet supplied by Larry Kraemer. Provisional Workbench conversion.",
+      "summary": "Provisional definition; source attribution is not verification.",
+      "source_notes": [
+        "Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 181, ID NOKIA",
+        "Source description Nokia \"Mikromikko\" M6",
+        "Workbench research only. Provisional pending image qualification.",
+        "Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.",
+        "Source row SHA-256 c268f79ec5213a17479d27c4c73668664d773493c3a6ca5f1f9ae9b3035d9af2"
+      ],
+      "evidence": [],
+      "related_image_evidence": [],
+      "executable": false,
+      "capability_findings": [
+        "Research only pending image qualification."
+      ],
+      "definition": "diskdef scopy-nokia\n# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 181, ID NOKIA\n# Source description Nokia \"Mikromikko\" M6\n# Workbench research only. Provisional pending image qualification.\n# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.\n# Source row SHA-256 c268f79ec5213a17479d27c4c73668664d773493c3a6ca5f1f9ae9b3035d9af2\n# Media 5.25\" DSDD 96tpi 8x512 632KB OFFS=2T\n# Physical cylinders=80 sides=2 sectors=8 size=512 encoding=MFM rate=LOW complement=False skip=False order=SIDES interleave=1 reserved=16\n# DPB BSH=4 BLM=15 EXM=0 DSM=315 DRM=127 AL0=192 AL1=0\n# SIDE1 head=0 sectors=1,4,7,2,5,8,3,6\n# SIDE2 head=1 sectors=1,4,7,2,5,8,3,6\n  seclen 512\n  tracks 160\n  sectrk 8\n  blocksize 2048\n  maxdir 128\n  dirblks 2\n  logicalextents 1\n  skewtab 0,3,6,1,4,7,2,5\n  boottrk 2\n  os 2.2\nend\n",
+      "research_only": true,
+      "display_name": "Nokia \"Mikromikko\" M6"
+    },
+    "scopy-oettle-1": {
+      "definition_sha256": "992504601777a18d1f74ea9d0e298d4c9687ee1c1524af948c4ae0de6914a21a",
+      "status": "provisional",
+      "origin": "SCopy340 worksheet supplied by Larry Kraemer. Provisional Workbench conversion.",
+      "summary": "Provisional definition; source attribution is not verification.",
+      "source_notes": [
+        "Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 182, ID OETTLE-1",
+        "Source description Oettle & Reichler HD",
+        "Workbench research only. Provisional pending image qualification.",
+        "Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.",
+        "Source row SHA-256 f3a847dd4f8da68873c79606fe3a21c964b06fba4ce3767916d673e286dd20d3"
+      ],
+      "evidence": [],
+      "related_image_evidence": [],
+      "executable": false,
+      "capability_findings": [
+        "Research only pending image qualification."
+      ],
+      "definition": "diskdef scopy-oettle-1\n# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 182, ID OETTLE-1\n# Source description Oettle & Reichler HD\n# Workbench research only. Provisional pending image qualification.\n# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.\n# Source row SHA-256 f3a847dd4f8da68873c79606fe3a21c964b06fba4ce3767916d673e286dd20d3\n# Media 5.25\" DSHD 96tpi 9x1024 1,4MB OFFS=2T\n# Physical cylinders=80 sides=2 sectors=9 size=1024 encoding=MFM rate=HIGH complement=False skip=False order=SIDES interleave=1 reserved=18\n# DPB BSH=5 BLM=31 EXM=1 DSM=354 DRM=255 AL0=192 AL1=0\n# SIDE1 head=0 sectors=1,2,3,4,5,6,7,8,9\n# SIDE2 head=1 sectors=1,2,3,4,5,6,7,8,9\n  seclen 1024\n  tracks 160\n  sectrk 9\n  blocksize 4096\n  maxdir 256\n  dirblks 2\n  logicalextents 2\n  skew 1\n  boottrk 2\n  os 2.2\nend\n",
+      "research_only": true,
+      "display_name": "Oettle & Reichler HD"
+    },
+    "scopy-olympdt": {
+      "definition_sha256": "e21e3b04bec4eab967e0191a89bdb45fb881a00652391a15ed53b310f7303f51",
+      "status": "provisional",
+      "origin": "SCopy340 worksheet supplied by Larry Kraemer. Provisional Workbench conversion.",
+      "summary": "Provisional definition; source attribution is not verification.",
+      "source_notes": [
+        "Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 183, ID OLYMPDT",
+        "Source description Olympia Boss C",
+        "Workbench research only. Provisional pending image qualification.",
+        "Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.",
+        "Source row SHA-256 e6682c40f9ed332f92b05d625e2ddd7bd9eae32994e558eabaa80895c98107bf"
+      ],
+      "evidence": [],
+      "related_image_evidence": [],
+      "executable": false,
+      "capability_findings": [
+        "Research only pending image qualification."
+      ],
+      "definition": "diskdef scopy-olympdt\n# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 183, ID OLYMPDT\n# Source description Olympia Boss C\n# Workbench research only. Provisional pending image qualification.\n# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.\n# Source row SHA-256 e6682c40f9ed332f92b05d625e2ddd7bd9eae32994e558eabaa80895c98107bf\n# Media 5.25\" DSDD 96tpi 9x512 706KB OFFS=3T\n# Physical cylinders=80 sides=2 sectors=9 size=512 encoding=MFM rate=LOW complement=False skip=False order=SIDES interleave=1 reserved=27\n# DPB BSH=4 BLM=15 EXM=0 DSM=352 DRM=255 AL0=240 AL1=0\n# SIDE1 head=0 sectors=1,2,3,4,5,6,7,8,9\n# SIDE2 head=1 sectors=1,2,3,4,5,6,7,8,9\n  seclen 512\n  tracks 160\n  sectrk 9\n  blocksize 2048\n  maxdir 256\n  dirblks 4\n  logicalextents 1\n  skew 1\n  boottrk 3\n  os 2.2\nend\n",
+      "research_only": true,
+      "display_name": "Olympia Boss C"
+    },
+    "scopy-olympst2": {
+      "definition_sha256": "99e1794b8f276c820d60b66bbbbecf96e10491a67ad686a99b2b81cd3da45cf9",
+      "status": "provisional",
+      "origin": "SCopy340 worksheet supplied by Larry Kraemer. Provisional Workbench conversion.",
+      "summary": "Provisional definition; source attribution is not verification.",
+      "source_notes": [
+        "Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 186, ID OLYMPST2",
+        "Source description Olympia Boss (ST) Format 2",
+        "Workbench research only. Provisional pending image qualification.",
+        "Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.",
+        "Source row SHA-256 67705f0e99cc0c069f6539d852ac5153222d33445b861ce807686bfcad4a9b09"
+      ],
+      "evidence": [],
+      "related_image_evidence": [],
+      "executable": false,
+      "capability_findings": [
+        "Research only pending image qualification."
+      ],
+      "definition": "diskdef scopy-olympst2\n# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 186, ID OLYMPST2\n# Source description Olympia Boss (ST) Format 2\n# Workbench research only. Provisional pending image qualification.\n# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.\n# Source row SHA-256 67705f0e99cc0c069f6539d852ac5153222d33445b861ce807686bfcad4a9b09\n# Media 5.25\" SSDD 48tpi 9x512 166KB OFFS=3T\n# Physical cylinders=40 sides=1 sectors=9 size=512 encoding=MFM rate=LOW complement=False skip=False order=single interleave=1 reserved=27\n# DPB BSH=4 BLM=15 EXM=1 DSM=82 DRM=63 AL0=128 AL1=0\n# SIDE1 head=0 sectors=1,2,3,4,5,6,7,8,9\n  seclen 512\n  tracks 40\n  sectrk 9\n  blocksize 2048\n  maxdir 64\n  dirblks 1\n  logicalextents 2\n  skew 1\n  boottrk 3\n  os 2.2\nend\n",
+      "research_only": true,
+      "display_name": "Olympia Boss (ST) Format 2"
+    },
+    "scopy-olympst3": {
+      "definition_sha256": "8f0a3d0348c8d9f0a5bf1e8c705add647f9b42ddee35c89b478b7b96305cd25b",
+      "status": "provisional",
+      "origin": "SCopy340 worksheet supplied by Larry Kraemer. Provisional Workbench conversion.",
+      "summary": "Provisional definition; source attribution is not verification.",
+      "source_notes": [
+        "Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 187, ID OLYMPST3",
+        "Source description Olympia Boss (ST) Format 3",
+        "Workbench research only. Provisional pending image qualification.",
+        "Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.",
+        "Source row SHA-256 1dd6f66356292121c8c75c04f42e4e4cbbadfb07f7321805a07f1d47c7a1c4d0"
+      ],
+      "evidence": [],
+      "related_image_evidence": [],
+      "executable": false,
+      "capability_findings": [
+        "Research only pending image qualification."
+      ],
+      "definition": "diskdef scopy-olympst3\n# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 187, ID OLYMPST3\n# Source description Olympia Boss (ST) Format 3\n# Workbench research only. Provisional pending image qualification.\n# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.\n# Source row SHA-256 1dd6f66356292121c8c75c04f42e4e4cbbadfb07f7321805a07f1d47c7a1c4d0\n# Media 5.25\" DSDD 48tpi 9x512 302KB OFFS=3T\n# Physical cylinders=35 sides=2 sectors=9 size=512 encoding=MFM rate=LOW complement=False skip=False order=SIDES interleave=1 reserved=27\n# DPB BSH=4 BLM=15 EXM=1 DSM=149 DRM=127 AL0=192 AL1=0\n# SIDE1 head=0 sectors=1,2,3,4,5,6,7,8,9\n# SIDE2 head=1 sectors=1,2,3,4,5,6,7,8,9\n  seclen 512\n  tracks 70\n  sectrk 9\n  blocksize 2048\n  maxdir 128\n  dirblks 2\n  logicalextents 2\n  skew 1\n  boottrk 3\n  os 2.2\nend\n",
+      "research_only": true,
+      "display_name": "Olympia Boss (ST) Format 3"
+    },
+    "scopy-olympst4": {
+      "definition_sha256": "af94ec70dea253cf7adbd8e20c7af900a2a1fef32e0182c163d01e6f0b528e60",
+      "status": "provisional",
+      "origin": "SCopy340 worksheet supplied by Larry Kraemer. Provisional Workbench conversion.",
+      "summary": "Provisional definition; source attribution is not verification.",
+      "source_notes": [
+        "Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 188, ID OLYMPST4",
+        "Source description Olympia Boss (ST) Format 4",
+        "Workbench research only. Provisional pending image qualification.",
+        "Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.",
+        "Source row SHA-256 022bc21e65eaede501a2e3c20730b634669e1cbbf1e859f601859dc7cc782ee7"
+      ],
+      "evidence": [],
+      "related_image_evidence": [],
+      "executable": false,
+      "capability_findings": [
+        "Research only pending image qualification."
+      ],
+      "definition": "diskdef scopy-olympst4\n# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 188, ID OLYMPST4\n# Source description Olympia Boss (ST) Format 4\n# Workbench research only. Provisional pending image qualification.\n# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.\n# Source row SHA-256 022bc21e65eaede501a2e3c20730b634669e1cbbf1e859f601859dc7cc782ee7\n# Media 5.25\" DSDD 48tpi 9x512 310KB OFFS=3T\n# Physical cylinders=36 sides=2 sectors=9 size=512 encoding=MFM rate=LOW complement=False skip=False order=SIDES interleave=1 reserved=27\n# DPB BSH=4 BLM=15 EXM=1 DSM=154 DRM=127 AL0=192 AL1=0\n# SIDE1 head=0 sectors=1,2,3,4,5,6,7,8,9\n# SIDE2 head=1 sectors=1,2,3,4,5,6,7,8,9\n  seclen 512\n  tracks 72\n  sectrk 9\n  blocksize 2048\n  maxdir 128\n  dirblks 2\n  logicalextents 2\n  skew 1\n  boottrk 3\n  os 2.2\nend\n",
+      "research_only": true,
+      "display_name": "Olympia Boss (ST) Format 4"
+    },
+    "scopy-p2l": {
+      "definition_sha256": "b9e948d69bb65e7cf2fe517edc32ced307974e1f376ba7e1320a7047391505c9",
+      "status": "provisional",
+      "origin": "SCopy340 worksheet supplied by Larry Kraemer. Provisional Workbench conversion.",
+      "summary": "Provisional definition; source attribution is not verification.",
+      "source_notes": [
+        "Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 204, ID P2L",
+        "Source description Alphatronic P2L",
+        "Workbench research only. Provisional pending image qualification.",
+        "Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.",
+        "Source row SHA-256 0b30cfb6f6095b4667896105e37d89ef161421642ef3c7a6aaca2c306c880eef"
+      ],
+      "evidence": [],
+      "related_image_evidence": [],
+      "executable": false,
+      "capability_findings": [
+        "Research only pending image qualification."
+      ],
+      "definition": "diskdef scopy-p2l\n# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 204, ID P2L\n# Source description Alphatronic P2L\n# Workbench research only. Provisional pending image qualification.\n# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.\n# Source row SHA-256 0b30cfb6f6095b4667896105e37d89ef161421642ef3c7a6aaca2c306c880eef\n# Media 5.25\" DSDD 48tpi 5x1024 385KB OFFS=3T\n# Physical cylinders=40 sides=2 sectors=5 size=1024 encoding=MFM rate=LOW complement=False skip=False order=SIDES interleave=1 reserved=15\n# DPB BSH=4 BLM=15 EXM=1 DSM=191 DRM=63 AL0=128 AL1=0\n# SIDE1 head=0 sectors=1,2,3,4,5\n# SIDE2 head=1 sectors=1,2,3,4,5\n  seclen 1024\n  tracks 80\n  sectrk 5\n  blocksize 2048\n  maxdir 64\n  dirblks 1\n  logicalextents 2\n  skew 1\n  boottrk 3\n  os 2.2\nend\n",
+      "research_only": true,
+      "display_name": "Alphatronic P2L"
+    },
+    "scopy-pc-96": {
+      "definition_sha256": "2f7bcd9e577a4fb03a65cf31aefb8b98f8529ee5ef384a4cfe131311fd3445ce",
+      "status": "provisional",
+      "origin": "SCopy340 worksheet supplied by Larry Kraemer. Provisional Workbench conversion.",
+      "summary": "Provisional definition; source attribution is not verification.",
+      "source_notes": [
+        "Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 213, ID PC-96",
+        "Source description Alphatronic PC",
+        "Workbench research only. Provisional pending image qualification.",
+        "Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.",
+        "Source row SHA-256 9bce1ce1c01104af66ca703ddf7bc3038968a9e59a71badd3f200a8f154cf6af"
+      ],
+      "evidence": [],
+      "related_image_evidence": [],
+      "executable": false,
+      "capability_findings": [
+        "Research only pending image qualification."
+      ],
+      "definition": "diskdef scopy-pc-96\n# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 213, ID PC-96\n# Source description Alphatronic PC\n# Workbench research only. Provisional pending image qualification.\n# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.\n# Source row SHA-256 9bce1ce1c01104af66ca703ddf7bc3038968a9e59a71badd3f200a8f154cf6af\n# Media 5.25\" DSDD 96tpi 16x256 648KB OFFS=2T\n# Physical cylinders=82 sides=2 sectors=16 size=256 encoding=MFM rate=LOW complement=False skip=False order=SIDES interleave=1 reserved=32\n# DPB BSH=4 BLM=15 EXM=0 DSM=323 DRM=127 AL0=192 AL1=0\n# SIDE1 head=0 sectors=1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16\n# SIDE2 head=1 sectors=1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16\n  seclen 256\n  tracks 164\n  sectrk 16\n  blocksize 2048\n  maxdir 128\n  dirblks 2\n  logicalextents 1\n  skew 1\n  boottrk 2\n  os 2.2\nend\n",
+      "research_only": true,
+      "display_name": "Alphatronic PC"
+    },
+    "scopy-pc8000-2": {
+      "definition_sha256": "25141d872e9ec053748e734ee39f5cf6d9acf883f44e9b13767a3473e63e7fd2",
+      "status": "provisional",
+      "origin": "SCopy340 worksheet supplied by Larry Kraemer. Provisional Workbench conversion.",
+      "summary": "Provisional definition; source attribution is not verification.",
+      "source_notes": [
+        "Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 217, ID PC8000-2",
+        "Source description Oettle+Reichler PC 8000 Form. 2",
+        "Workbench research only. Provisional pending image qualification.",
+        "Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.",
+        "Source row SHA-256 dc631868f703eee7bd9258290a0cf3b4f9f57d53bc933ba78a1e7cac4a285a92"
+      ],
+      "evidence": [],
+      "related_image_evidence": [],
+      "executable": false,
+      "capability_findings": [
+        "Research only pending image qualification."
+      ],
+      "definition": "diskdef scopy-pc8000-2\n# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 217, ID PC8000-2\n# Source description Oettle+Reichler PC 8000 Form. 2\n# Workbench research only. Provisional pending image qualification.\n# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.\n# Source row SHA-256 dc631868f703eee7bd9258290a0cf3b4f9f57d53bc933ba78a1e7cac4a285a92\n# Media 5.25\" DSDD 96tpi 9x512 702KB OFFS=4T\n# Physical cylinders=80 sides=2 sectors=9 size=512 encoding=MFM rate=LOW complement=False skip=False order=SIDES interleave=1 reserved=36\n# DPB BSH=4 BLM=15 EXM=0 DSM=350 DRM=127 AL0=192 AL1=0\n# SIDE1 head=0 sectors=1,4,7,2,5,8,3,6,9\n# SIDE2 head=1 sectors=1,4,7,2,5,8,3,6,9\n  seclen 512\n  tracks 160\n  sectrk 9\n  blocksize 2048\n  maxdir 128\n  dirblks 2\n  logicalextents 1\n  skewtab 0,3,6,1,4,7,2,5,8\n  boottrk 4\n  os 2.2\nend\n",
+      "research_only": true,
+      "display_name": "Oettle+Reichler PC 8000 Form. 2"
+    },
+    "scopy-pms": {
+      "definition_sha256": "bf480f86a9362a9243fad8466f754824bf4c1bf51fb3bf2ac58e2d2b6f42e165",
+      "status": "provisional",
+      "origin": "SCopy340 worksheet supplied by Larry Kraemer. Provisional Workbench conversion.",
+      "summary": "Provisional definition; source attribution is not verification.",
+      "source_notes": [
+        "Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 221, ID PMS",
+        "Source description Siemens PMS T88 D",
+        "Workbench research only. Provisional pending image qualification.",
+        "Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.",
+        "Source row SHA-256 c5ea12c403ea580b6c4230679cf5da5374c618c3766e9a1119f29ba940967f3d"
+      ],
+      "evidence": [],
+      "related_image_evidence": [],
+      "executable": false,
+      "capability_findings": [
+        "Research only pending image qualification.",
+        "Matching primary parameters to review with SIEMENS2"
+      ],
+      "definition": "diskdef scopy-pms\n# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 221, ID PMS\n# Source description Siemens PMS T88 D\n# Workbench research only. Provisional pending image qualification.\n# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.\n# Source row SHA-256 c5ea12c403ea580b6c4230679cf5da5374c618c3766e9a1119f29ba940967f3d\n# Media 5.25\" SSDD 96tpi 9x512 346KB OFFS=3T\n# Physical cylinders=80 sides=1 sectors=9 size=512 encoding=MFM rate=LOW complement=False skip=False order=single interleave=1 reserved=27\n# DPB BSH=4 BLM=15 EXM=1 DSM=172 DRM=127 AL0=192 AL1=0\n# SIDE1 head=0 sectors=1,2,3,4,5,6,7,8,9\n# Matching primary parameters to review with SIEMENS2\n  seclen 512\n  tracks 80\n  sectrk 9\n  blocksize 2048\n  maxdir 128\n  dirblks 2\n  logicalextents 2\n  skew 1\n  boottrk 3\n  os 2.2\nend\n",
+      "research_only": true,
+      "display_name": "Siemens PMS T88 D"
+    },
+    "scopy-prof80-3": {
+      "definition_sha256": "749fa4cd2a0ddee48e7b15915d37b3efa8f51df4cb2b6018953b8f0138c6479c",
+      "status": "provisional",
+      "origin": "SCopy340 worksheet supplied by Larry Kraemer. Provisional Workbench conversion.",
+      "summary": "Provisional definition; source attribution is not verification.",
+      "source_notes": [
+        "Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 224, ID PROF80-3",
+        "Source description Prof-80 Format 3 (SS)",
+        "Workbench research only. Provisional pending image qualification.",
+        "Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.",
+        "Source row SHA-256 b7949ee7b80f7bba9ba33cedfd781bdc1f88a46744f0a5eb83df7877833c3e3e"
+      ],
+      "evidence": [],
+      "related_image_evidence": [],
+      "executable": false,
+      "capability_findings": [
+        "Research only pending image qualification.",
+        "Matching primary parameters to review with CONITEC2, SCP-2"
+      ],
+      "definition": "diskdef scopy-prof80-3\n# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 224, ID PROF80-3\n# Source description Prof-80 Format 3 (SS)\n# Workbench research only. Provisional pending image qualification.\n# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.\n# Source row SHA-256 b7949ee7b80f7bba9ba33cedfd781bdc1f88a46744f0a5eb83df7877833c3e3e\n# Media 5.25\" SSDD 96tpi 5x1024 385KB OFFS=3T\n# Physical cylinders=80 sides=1 sectors=5 size=1024 encoding=MFM rate=LOW complement=False skip=False order=single interleave=1 reserved=15\n# DPB BSH=4 BLM=15 EXM=1 DSM=191 DRM=127 AL0=192 AL1=0\n# SIDE1 head=0 sectors=1,2,3,4,5\n# Matching primary parameters to review with CONITEC2, SCP-2\n  seclen 1024\n  tracks 80\n  sectrk 5\n  blocksize 2048\n  maxdir 128\n  dirblks 2\n  logicalextents 2\n  skew 1\n  boottrk 3\n  os 2.2\nend\n",
+      "research_only": true,
+      "display_name": "Prof-80 Format 3 (SS)"
+    },
+    "scopy-prof80-4": {
+      "definition_sha256": "363d557c1608bb5e83b7c211b35d263441dcaae3515730399e95529b24471c38",
+      "status": "provisional",
+      "origin": "SCopy340 worksheet supplied by Larry Kraemer. Provisional Workbench conversion.",
+      "summary": "Provisional definition; source attribution is not verification.",
+      "source_notes": [
+        "Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 225, ID PROF80-4",
+        "Source description Prof-80 Format 4",
+        "Workbench research only. Provisional pending image qualification.",
+        "Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.",
+        "Source row SHA-256 8fcaa19d77758ea8250c4a2111994ed2834e9860775161c126b8c652bfceec56"
+      ],
+      "evidence": [],
+      "related_image_evidence": [],
+      "executable": false,
+      "capability_findings": [
+        "Research only pending image qualification.",
+        "Matching primary parameters to review with CONITEC"
+      ],
+      "definition": "diskdef scopy-prof80-4\n# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 225, ID PROF80-4\n# Source description Prof-80 Format 4\n# Workbench research only. Provisional pending image qualification.\n# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.\n# Source row SHA-256 8fcaa19d77758ea8250c4a2111994ed2834e9860775161c126b8c652bfceec56\n# Media 5.25\" DSDD 96tpi 10x512 770KB OFFS=6T\n# Physical cylinders=80 sides=2 sectors=10 size=512 encoding=MFM rate=LOW complement=False skip=False order=SIDES interleave=1 reserved=60\n# DPB BSH=4 BLM=15 EXM=0 DSM=384 DRM=127 AL0=192 AL1=0\n# SIDE1 head=0 sectors=1,3,5,7,9,2,4,6,8,10\n# SIDE2 head=1 sectors=1,3,5,7,9,2,4,6,8,10\n# Matching primary parameters to review with CONITEC\n  seclen 512\n  tracks 160\n  sectrk 10\n  blocksize 2048\n  maxdir 128\n  dirblks 2\n  logicalextents 1\n  skewtab 0,2,4,6,8,1,3,5,7,9\n  boottrk 6\n  os 2.2\nend\n",
+      "research_only": true,
+      "display_name": "Prof-80 Format 4"
+    },
+    "scopy-robot-1": {
+      "definition_sha256": "d6f32588e826e420f2288565b5c6fa44c0d7277766b45b9fd11387b197c90c29",
+      "status": "provisional",
+      "origin": "SCopy340 worksheet supplied by Larry Kraemer. Provisional Workbench conversion.",
+      "summary": "Provisional definition; source attribution is not verification.",
+      "source_notes": [
+        "Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 238, ID ROBOT-1",
+        "Source description Robotron Format 1 (148k)",
+        "Workbench research only. Provisional pending image qualification.",
+        "Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.",
+        "Source row SHA-256 35eb8bf207969bd637791732f95da77c2a46f688480c267b53a3b01a375bda3e"
+      ],
+      "evidence": [],
+      "related_image_evidence": [],
+      "executable": false,
+      "capability_findings": [
+        "Research only pending image qualification.",
+        "Matching primary parameters to review with SCP-6"
+      ],
+      "definition": "diskdef scopy-robot-1\n# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 238, ID ROBOT-1\n# Source description Robotron Format 1 (148k)\n# Workbench research only. Provisional pending image qualification.\n# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.\n# Source row SHA-256 35eb8bf207969bd637791732f95da77c2a46f688480c267b53a3b01a375bda3e\n# Media 5.25\" SSDD 48tpi 16x256 148KB OFFS=3T\n# Physical cylinders=40 sides=1 sectors=16 size=256 encoding=MFM rate=LOW complement=False skip=False order=single interleave=1 reserved=48\n# DPB BSH=4 BLM=15 EXM=1 DSM=73 DRM=63 AL0=128 AL1=0\n# SIDE1 head=0 sectors=1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16\n# Matching primary parameters to review with SCP-6\n  seclen 256\n  tracks 40\n  sectrk 16\n  blocksize 2048\n  maxdir 64\n  dirblks 1\n  logicalextents 2\n  skew 1\n  boottrk 3\n  os 2.2\nend\n",
+      "research_only": true,
+      "display_name": "Robotron Format 1 (148k)"
+    },
+    "scopy-scp-2": {
+      "definition_sha256": "4b03f2295e372807e0fc5d442d2c10d9021d524947fd35dd1f4a0d81c2228a61",
+      "status": "provisional",
+      "origin": "SCopy340 worksheet supplied by Larry Kraemer. Provisional Workbench conversion.",
+      "summary": "Provisional definition; source attribution is not verification.",
+      "source_notes": [
+        "Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 250, ID SCP-2",
+        "Source description Robotron SCP Format 2",
+        "Workbench research only. Provisional pending image qualification.",
+        "Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.",
+        "Source row SHA-256 9875d9f50a8e57b7eabd4dcfee7be3eca60cbab287b74c545b2b86cd4e2baaba"
+      ],
+      "evidence": [],
+      "related_image_evidence": [],
+      "executable": false,
+      "capability_findings": [
+        "Research only pending image qualification.",
+        "Matching primary parameters to review with CONITEC2, PROF80-3"
+      ],
+      "definition": "diskdef scopy-scp-2\n# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 250, ID SCP-2\n# Source description Robotron SCP Format 2\n# Workbench research only. Provisional pending image qualification.\n# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.\n# Source row SHA-256 9875d9f50a8e57b7eabd4dcfee7be3eca60cbab287b74c545b2b86cd4e2baaba\n# Media 5.25\" SSDD 96tpi 5x1024 385KB OFFS=3T\n# Physical cylinders=80 sides=1 sectors=5 size=1024 encoding=MFM rate=LOW complement=False skip=False order=single interleave=1 reserved=15\n# DPB BSH=4 BLM=15 EXM=1 DSM=191 DRM=127 AL0=192 AL1=0\n# SIDE1 head=0 sectors=1,2,3,4,5\n# Matching primary parameters to review with CONITEC2, PROF80-3\n  seclen 1024\n  tracks 80\n  sectrk 5\n  blocksize 2048\n  maxdir 128\n  dirblks 2\n  logicalextents 2\n  skew 1\n  boottrk 3\n  os 2.2\nend\n",
+      "research_only": true,
+      "display_name": "Robotron SCP Format 2"
+    },
+    "scopy-scp-3": {
+      "definition_sha256": "6bd506cd82eb604a21e58988076763239c3709056646e1eaff9bb7812d2bd87e",
+      "status": "provisional",
+      "origin": "SCopy340 worksheet supplied by Larry Kraemer. Provisional Workbench conversion.",
+      "summary": "Provisional definition; source attribution is not verification.",
+      "source_notes": [
+        "Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 251, ID SCP-3",
+        "Source description Robotron SCP Format 3",
+        "Workbench research only. Provisional pending image qualification.",
+        "Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.",
+        "Source row SHA-256 22770e0b10921a68fd3c58b762c88166b635566ab7502f6ce1e782ae4a35fa12"
+      ],
+      "evidence": [],
+      "related_image_evidence": [],
+      "executable": false,
+      "capability_findings": [
+        "Research only pending image qualification."
+      ],
+      "definition": "diskdef scopy-scp-3\n# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 251, ID SCP-3\n# Source description Robotron SCP Format 3\n# Workbench research only. Provisional pending image qualification.\n# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.\n# Source row SHA-256 22770e0b10921a68fd3c58b762c88166b635566ab7502f6ce1e782ae4a35fa12\n# Media 5.25\" SSDD 48tpi 5x1024 185KB OFFS=3T\n# Physical cylinders=40 sides=1 sectors=5 size=1024 encoding=MFM rate=LOW complement=False skip=False order=single interleave=1 reserved=15\n# DPB BSH=4 BLM=15 EXM=1 DSM=91 DRM=63 AL0=128 AL1=0\n# SIDE1 head=0 sectors=1,2,3,4,5\n  seclen 1024\n  tracks 40\n  sectrk 5\n  blocksize 2048\n  maxdir 64\n  dirblks 1\n  logicalextents 2\n  skew 1\n  boottrk 3\n  os 2.2\nend\n",
+      "research_only": true,
+      "display_name": "Robotron SCP Format 3"
+    },
+    "scopy-scp-5": {
+      "definition_sha256": "08d19247e557f02bf750fc69f0e726f9b87b07c0d5f2d19604acba2230d7b15b",
+      "status": "provisional",
+      "origin": "SCopy340 worksheet supplied by Larry Kraemer. Provisional Workbench conversion.",
+      "summary": "Provisional definition; source attribution is not verification.",
+      "source_notes": [
+        "Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 253, ID SCP-5",
+        "Source description Robotron SCP Format 5",
+        "Workbench research only. Provisional pending image qualification.",
+        "Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.",
+        "Source row SHA-256 1ffe631e8b70301245f8dfdbbac54e3f72ca98933ece2bb77521d8ab742ea86d"
+      ],
+      "evidence": [],
+      "related_image_evidence": [],
+      "executable": false,
+      "capability_findings": [
+        "Research only pending image qualification."
+      ],
+      "definition": "diskdef scopy-scp-5\n# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 253, ID SCP-5\n# Source description Robotron SCP Format 5\n# Workbench research only. Provisional pending image qualification.\n# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.\n# Source row SHA-256 1ffe631e8b70301245f8dfdbbac54e3f72ca98933ece2bb77521d8ab742ea86d\n# Media 5.25\" SSDD 96tpi 16x256 308KB OFFS=3T\n# Physical cylinders=80 sides=1 sectors=16 size=256 encoding=MFM rate=LOW complement=False skip=False order=single interleave=1 reserved=48\n# DPB BSH=4 BLM=15 EXM=1 DSM=153 DRM=63 AL0=128 AL1=0\n# SIDE1 head=0 sectors=1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16\n  seclen 256\n  tracks 80\n  sectrk 16\n  blocksize 2048\n  maxdir 64\n  dirblks 1\n  logicalextents 2\n  skew 1\n  boottrk 3\n  os 2.2\nend\n",
+      "research_only": true,
+      "display_name": "Robotron SCP Format 5"
+    },
+    "scopy-scp-6": {
+      "definition_sha256": "3a7c386526b77e63afbd174379670d92fc8b9f3b048d6f533c25451970399c77",
+      "status": "provisional",
+      "origin": "SCopy340 worksheet supplied by Larry Kraemer. Provisional Workbench conversion.",
+      "summary": "Provisional definition; source attribution is not verification.",
+      "source_notes": [
+        "Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 254, ID SCP-6",
+        "Source description Robotron SCP Format 6",
+        "Workbench research only. Provisional pending image qualification.",
+        "Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.",
+        "Source row SHA-256 44389d349c6eeaec51d8f92cc532a401cd9860433b57ab1c418eecb60cb9e7d4"
+      ],
+      "evidence": [],
+      "related_image_evidence": [],
+      "executable": false,
+      "capability_findings": [
+        "Research only pending image qualification.",
+        "Matching primary parameters to review with ROBOT-1"
+      ],
+      "definition": "diskdef scopy-scp-6\n# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 254, ID SCP-6\n# Source description Robotron SCP Format 6\n# Workbench research only. Provisional pending image qualification.\n# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.\n# Source row SHA-256 44389d349c6eeaec51d8f92cc532a401cd9860433b57ab1c418eecb60cb9e7d4\n# Media 5.25\" SSDD 48tpi 16x256 148KB OFFS=3T\n# Physical cylinders=40 sides=1 sectors=16 size=256 encoding=MFM rate=LOW complement=False skip=False order=single interleave=1 reserved=48\n# DPB BSH=4 BLM=15 EXM=1 DSM=73 DRM=63 AL0=128 AL1=0\n# SIDE1 head=0 sectors=1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16\n# Matching primary parameters to review with ROBOT-1\n  seclen 256\n  tracks 40\n  sectrk 16\n  blocksize 2048\n  maxdir 64\n  dirblks 1\n  logicalextents 2\n  skew 1\n  boottrk 3\n  os 2.2\nend\n",
+      "research_only": true,
+      "display_name": "Robotron SCP Format 6"
+    },
+    "scopy-siemens2": {
+      "definition_sha256": "964422220d3d6aabf1ec9c25f88f22bc7631185293bf1d769c4fb1126da6ce2c",
+      "status": "provisional",
+      "origin": "SCopy340 worksheet supplied by Larry Kraemer. Provisional Workbench conversion.",
+      "summary": "Provisional definition; source attribution is not verification.",
+      "source_notes": [
+        "Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 264, ID SIEMENS2",
+        "Source description Siemens PMS-E342, PMS 85D",
+        "Workbench research only. Provisional pending image qualification.",
+        "Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.",
+        "Source row SHA-256 3e150565735c6c0d60730d8f3f230b0cf45541e8d8a4abc218d4215227e18456"
+      ],
+      "evidence": [],
+      "related_image_evidence": [],
+      "executable": false,
+      "capability_findings": [
+        "Research only pending image qualification.",
+        "Matching primary parameters to review with PMS"
+      ],
+      "definition": "diskdef scopy-siemens2\n# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 264, ID SIEMENS2\n# Source description Siemens PMS-E342, PMS 85D\n# Workbench research only. Provisional pending image qualification.\n# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.\n# Source row SHA-256 3e150565735c6c0d60730d8f3f230b0cf45541e8d8a4abc218d4215227e18456\n# Media 5.25\" SSDD 96tpi 9x512 346KB OFFS=3T\n# Physical cylinders=80 sides=1 sectors=9 size=512 encoding=MFM rate=LOW complement=False skip=False order=single interleave=1 reserved=27\n# DPB BSH=4 BLM=15 EXM=1 DSM=172 DRM=127 AL0=192 AL1=0\n# SIDE1 head=0 sectors=1,2,3,4,5,6,7,8,9\n# Matching primary parameters to review with PMS\n  seclen 512\n  tracks 80\n  sectrk 9\n  blocksize 2048\n  maxdir 128\n  dirblks 2\n  logicalextents 2\n  skew 1\n  boottrk 3\n  os 2.2\nend\n",
+      "research_only": true,
+      "display_name": "Siemens PMS-E342, PMS 85D"
+    },
+    "scopy-siemens5": {
+      "definition_sha256": "3ce519e96cf7e22f976711bb2116b868e474da6f7557568e824a991ac9f4c288",
+      "status": "provisional",
+      "origin": "SCopy340 worksheet supplied by Larry Kraemer. Provisional Workbench conversion.",
+      "summary": "Provisional definition; source attribution is not verification.",
+      "source_notes": [
+        "Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 267, ID SIEMENS5",
+        "Source description Siemens PMS T85D, SMP-SYS 900",
+        "Workbench research only. Provisional pending image qualification.",
+        "Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.",
+        "Source row SHA-256 dc8103f030be5ade73438ed27dc9ae508c0a384cdb683ef98e845d602531284e"
+      ],
+      "evidence": [],
+      "related_image_evidence": [],
+      "executable": false,
+      "capability_findings": [
+        "Research only pending image qualification."
+      ],
+      "definition": "diskdef scopy-siemens5\n# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 267, ID SIEMENS5\n# Source description Siemens PMS T85D, SMP-SYS 900\n# Workbench research only. Provisional pending image qualification.\n# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.\n# Source row SHA-256 dc8103f030be5ade73438ed27dc9ae508c0a384cdb683ef98e845d602531284e\n# Media 5.25\" DSDD 96tpi 9x512 693KB OFFS=6T\n# Physical cylinders=80 sides=2 sectors=9 size=512 encoding=MFM rate=LOW complement=False skip=False order=SIDES interleave=1 reserved=54\n# DPB BSH=4 BLM=15 EXM=0 DSM=345 DRM=127 AL0=192 AL1=0\n# SIDE1 head=0 sectors=1,2,3,4,5,6,7,8,9\n# SIDE2 head=1 sectors=1,2,3,4,5,6,7,8,9\n  seclen 512\n  tracks 160\n  sectrk 9\n  blocksize 2048\n  maxdir 128\n  dirblks 2\n  logicalextents 1\n  skew 1\n  boottrk 6\n  os 2.2\nend\n",
+      "research_only": true,
+      "display_name": "Siemens PMS T85D, SMP-SYS 900"
+    },
+    "scopy-siemens6": {
+      "definition_sha256": "c4b1209ad8e688ef86d6c56644213350e58e349c1ab65ec1b0b83179613e352f",
+      "status": "provisional",
+      "origin": "SCopy340 worksheet supplied by Larry Kraemer. Provisional Workbench conversion.",
+      "summary": "Provisional definition; source attribution is not verification.",
+      "source_notes": [
+        "Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 268, ID SIEMENS6",
+        "Source description Siemens SMP-SYS 900 Format 2",
+        "Workbench research only. Provisional pending image qualification.",
+        "Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.",
+        "Source row SHA-256 e0a299ee5f9560446adfa4b95d796dece45edc509e9e8e4d57b33fcecc60a87f"
+      ],
+      "evidence": [],
+      "related_image_evidence": [],
+      "executable": false,
+      "capability_findings": [
+        "Research only pending image qualification.",
+        "Review side 2 uses head ID 2 and sector IDs 1–9. Check the recorded addresses."
+      ],
+      "definition": "diskdef scopy-siemens6\n# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 268, ID SIEMENS6\n# Source description Siemens SMP-SYS 900 Format 2\n# Workbench research only. Provisional pending image qualification.\n# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.\n# Source row SHA-256 e0a299ee5f9560446adfa4b95d796dece45edc509e9e8e4d57b33fcecc60a87f\n# Media 5.25\" DSDD 96tpi 9x512 693KB OFFS=6T\n# Physical cylinders=80 sides=2 sectors=9 size=512 encoding=MFM rate=LOW complement=False skip=False order=SIDES interleave=1 reserved=54\n# DPB BSH=4 BLM=15 EXM=0 DSM=345 DRM=127 AL0=192 AL1=0\n# SIDE1 head=0 sectors=1,2,3,4,5,6,7,8,9\n# SIDE2 head=2 sectors=1,2,3,4,5,6,7,8,9\n# Review side 2 uses head ID 2 and sector IDs 1–9. Check the recorded addresses.\n  seclen 512\n  tracks 160\n  sectrk 9\n  blocksize 2048\n  maxdir 128\n  dirblks 2\n  logicalextents 1\n  skew 1\n  boottrk 6\n  os 2.2\nend\n",
+      "research_only": true,
+      "display_name": "Siemens SMP-SYS 900 Format 2"
+    },
+    "scopy-taylorix": {
+      "definition_sha256": "1bdfcda2c5d03df0e2412f65f26a080a5c8e7f70ed66728420314878ab9b8645",
+      "status": "provisional",
+      "origin": "SCopy340 worksheet supplied by Larry Kraemer. Provisional Workbench conversion.",
+      "summary": "Provisional definition; source attribution is not verification.",
+      "source_notes": [
+        "Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 288, ID TAYLORIX",
+        "Source description Taylorix",
+        "Workbench research only. Provisional pending image qualification.",
+        "Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.",
+        "Source row SHA-256 4ab76b61c2f3701fe39c05b4c7b354d32b9e6066117442c88df2c08a1f83cfcd"
+      ],
+      "evidence": [],
+      "related_image_evidence": [],
+      "executable": false,
+      "capability_findings": [
+        "Research only pending image qualification."
+      ],
+      "definition": "diskdef scopy-taylorix\n# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 288, ID TAYLORIX\n# Source description Taylorix\n# Workbench research only. Provisional pending image qualification.\n# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.\n# Source row SHA-256 4ab76b61c2f3701fe39c05b4c7b354d32b9e6066117442c88df2c08a1f83cfcd\n# Media 5.25\" DSHD 96tpi 26x256 1,0MB OFFS=2T\n# Physical cylinders=80 sides=2 sectors=26 size=256 encoding=MFM rate=HIGH complement=False skip=False order=SIDES interleave=1 reserved=52\n# DPB BSH=4 BLM=15 EXM=0 DSM=512 DRM=127 AL0=192 AL1=0\n# SIDE1 head=0 sectors=1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26\n# SIDE2 head=1 sectors=1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26\n  seclen 256\n  tracks 160\n  sectrk 26\n  blocksize 2048\n  maxdir 128\n  dirblks 2\n  logicalextents 1\n  skew 1\n  boottrk 2\n  os 2.2\nend\n",
+      "research_only": true,
+      "display_name": "Taylorix"
+    },
+    "scopy-te703": {
+      "definition_sha256": "1614852c0f7c3e85fd845271086b5b11f84dc8c5584d114bce8bc80cdefdd636",
+      "status": "provisional",
+      "origin": "SCopy340 worksheet supplied by Larry Kraemer. Provisional Workbench conversion.",
+      "summary": "Provisional definition; source attribution is not verification.",
+      "source_notes": [
+        "Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 289, ID TE703",
+        "Source description TE 703 (Tekelec Chameleon II)",
+        "Workbench research only. Provisional pending image qualification.",
+        "Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.",
+        "Source row SHA-256 9d11e52178e288b8c7475b35df9175dba6f459c5d91f62a19ec851c1f249b2ad"
+      ],
+      "evidence": [],
+      "related_image_evidence": [],
+      "executable": false,
+      "capability_findings": [
+        "Research only pending image qualification.",
+        "Review side 1 uses head ID 0 and sector IDs 0–4. Check the recorded addresses."
+      ],
+      "definition": "diskdef scopy-te703\n# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 289, ID TE703\n# Source description TE 703 (Tekelec Chameleon II)\n# Workbench research only. Provisional pending image qualification.\n# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.\n# Source row SHA-256 9d11e52178e288b8c7475b35df9175dba6f459c5d91f62a19ec851c1f249b2ad\n# Media 5.25\" SSDD 96tpi 5x1024 390KB OFFS=2T\n# Physical cylinders=80 sides=1 sectors=5 size=1024 encoding=MFM rate=LOW complement=False skip=False order=single interleave=1 reserved=10\n# DPB BSH=5 BLM=31 EXM=3 DSM=96 DRM=127 AL0=128 AL1=0\n# SIDE1 head=0 sectors=0,1,2,3,4\n# Review side 1 uses head ID 0 and sector IDs 0–4. Check the recorded addresses.\n  seclen 1024\n  tracks 80\n  sectrk 5\n  blocksize 4096\n  maxdir 128\n  dirblks 1\n  logicalextents 4\n  skew 1\n  boottrk 2\n  os 2.2\nend\n",
+      "research_only": true,
+      "display_name": "TE 703 (Tekelec Chameleon II)"
+    },
+    "scopy-trs-m4.2": {
+      "definition_sha256": "cda0481d0019829a8e9ba3df55f306068f7c7c4ae37cd0394e373faf36e0600d",
+      "status": "provisional",
+      "origin": "SCopy340 worksheet supplied by Larry Kraemer. Provisional Workbench conversion.",
+      "summary": "Provisional definition; source attribution is not verification.",
+      "source_notes": [
+        "Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 295, ID TRS-M4.2",
+        "Source description TRS-M4",
+        "Workbench research only. Provisional pending image qualification.",
+        "Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.",
+        "Source row SHA-256 9315d0fac07bd4e660e672ddf2d778f46dcae919d84e734ccb6559a5ef979a19"
+      ],
+      "evidence": [],
+      "related_image_evidence": [],
+      "executable": false,
+      "capability_findings": [
+        "Research only pending image qualification."
+      ],
+      "definition": "diskdef scopy-trs-m4.2\n# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 295, ID TRS-M4.2\n# Source description TRS-M4\n# Workbench research only. Provisional pending image qualification.\n# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.\n# Source row SHA-256 9315d0fac07bd4e660e672ddf2d778f46dcae919d84e734ccb6559a5ef979a19\n# Media 5.25\" SSDD 48tpi 18x256 166KB OFFS=3T\n# Physical cylinders=40 sides=1 sectors=18 size=256 encoding=MFM rate=LOW complement=False skip=False order=single interleave=1 reserved=54\n# DPB BSH=4 BLM=15 EXM=1 DSM=82 DRM=63 AL0=128 AL1=0\n# SIDE1 head=0 sectors=1,3,5,7,9,11,13,15,17,2,4,6,8,10,12,14,16,18\n  seclen 256\n  tracks 40\n  sectrk 18\n  blocksize 2048\n  maxdir 64\n  dirblks 1\n  logicalextents 2\n  skewtab 0,2,4,6,8,10,12,14,16,1,3,5,7,9,11,13,15,17\n  boottrk 3\n  os 2.2\nend\n",
+      "research_only": true,
+      "display_name": "TRS-M4"
+    },
+    "scopy-trs-m4.3": {
+      "definition_sha256": "c251546b42b1fcbad670e4a05e2b529ef0ba784ca971927c8942fe53754ed11d",
+      "status": "provisional",
+      "origin": "SCopy340 worksheet supplied by Larry Kraemer. Provisional Workbench conversion.",
+      "summary": "Provisional definition; source attribution is not verification.",
+      "source_notes": [
+        "Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 296, ID TRS-M4.3",
+        "Source description TRS-M4",
+        "Workbench research only. Provisional pending image qualification.",
+        "Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.",
+        "Source row SHA-256 d0c3f5bba5dcbe08c6fb968090b6f23d81fd13783b0d26db60cbe1f2650f5d6e"
+      ],
+      "evidence": [],
+      "related_image_evidence": [],
+      "executable": false,
+      "capability_findings": [
+        "Research only pending image qualification."
+      ],
+      "definition": "diskdef scopy-trs-m4.3\n# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 296, ID TRS-M4.3\n# Source description TRS-M4\n# Workbench research only. Provisional pending image qualification.\n# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.\n# Source row SHA-256 d0c3f5bba5dcbe08c6fb968090b6f23d81fd13783b0d26db60cbe1f2650f5d6e\n# Media 5.25\" DSDD 96tpi 18x256 706KB OFFS=3T\n# Physical cylinders=80 sides=2 sectors=18 size=256 encoding=MFM rate=LOW complement=False skip=False order=SIDES interleave=1 reserved=54\n# DPB BSH=4 BLM=15 EXM=0 DSM=352 DRM=191 AL0=224 AL1=0\n# SIDE1 head=0 sectors=1,3,5,7,9,11,13,15,17,2,4,6,8,10,12,14,16,18\n# SIDE2 head=1 sectors=1,3,5,7,9,11,13,15,17,2,4,6,8,10,12,14,16,18\n  seclen 256\n  tracks 160\n  sectrk 18\n  blocksize 2048\n  maxdir 192\n  dirblks 3\n  logicalextents 1\n  skewtab 0,2,4,6,8,10,12,14,16,1,3,5,7,9,11,13,15,17\n  boottrk 3\n  os 2.2\nend\n",
+      "research_only": true,
+      "display_name": "TRS-M4"
+    },
+    "scopy-video2": {
+      "definition_sha256": "a928c196a5f99bd4bd2c55eb18cfd6b2aa02ad3904d798403d205bfc324d7b1f",
+      "status": "provisional",
+      "origin": "SCopy340 worksheet supplied by Larry Kraemer. Provisional Workbench conversion.",
+      "summary": "Provisional definition; source attribution is not verification.",
+      "source_notes": [
+        "Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 305, ID VIDEO2",
+        "Source description Video Genie 3 Version B",
+        "Workbench research only. Provisional pending image qualification.",
+        "Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.",
+        "Source row SHA-256 a756ccab66b6579f3db94fe0fdfb535dfa7689e9dbf3ac62f7cd63ae50ac2999"
+      ],
+      "evidence": [],
+      "related_image_evidence": [],
+      "executable": false,
+      "capability_findings": [
+        "Research only pending image qualification.",
+        "Review side 1 uses head ID 0 and sector IDs 0–9. Check the recorded addresses.",
+        "Review side 2 uses head ID 1 and sector IDs 0–9. Check the recorded addresses."
+      ],
+      "definition": "diskdef scopy-video2\n# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 305, ID VIDEO2\n# Source description Video Genie 3 Version B\n# Workbench research only. Provisional pending image qualification.\n# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.\n# Source row SHA-256 a756ccab66b6579f3db94fe0fdfb535dfa7689e9dbf3ac62f7cd63ae50ac2999\n# Media 5.25\" DSDD 96tpi 10x512 790KB OFFS=2T\n# Physical cylinders=80 sides=2 sectors=10 size=512 encoding=MFM rate=LOW complement=False skip=False order=SIDES interleave=1 reserved=20\n# DPB BSH=4 BLM=15 EXM=0 DSM=394 DRM=191 AL0=224 AL1=0\n# SIDE1 head=0 sectors=0,1,2,3,4,5,6,7,8,9\n# SIDE2 head=1 sectors=0,1,2,3,4,5,6,7,8,9\n# Review side 1 uses head ID 0 and sector IDs 0–9. Check the recorded addresses.\n# Review side 2 uses head ID 1 and sector IDs 0–9. Check the recorded addresses.\n  seclen 512\n  tracks 160\n  sectrk 10\n  blocksize 2048\n  maxdir 192\n  dirblks 3\n  logicalextents 1\n  skew 1\n  boottrk 2\n  os 2.2\nend\n",
+      "research_only": true,
+      "display_name": "Video Genie 3 Version B"
+    },
+    "scopy-video4": {
+      "definition_sha256": "fa569818a1cc991188f6557f2388926bb040cdcd43f1defc91ff14f577d818e6",
+      "status": "provisional",
+      "origin": "SCopy340 worksheet supplied by Larry Kraemer. Provisional Workbench conversion.",
+      "summary": "Provisional definition; source attribution is not verification.",
+      "source_notes": [
+        "Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 308, ID VIDEO4",
+        "Source description Video Genie III S",
+        "Workbench research only. Provisional pending image qualification.",
+        "Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.",
+        "Source row SHA-256 f8429b49e58e35a8d9b1464a1b3d497d131aa20dc2ff2889c60b14fff97ca001"
+      ],
+      "evidence": [],
+      "related_image_evidence": [],
+      "executable": false,
+      "capability_findings": [
+        "Research only pending image qualification.",
+        "Review side 1 uses head ID 0 and sector IDs 0–4. Check the recorded addresses.",
+        "Review side 2 uses head ID 1 and sector IDs 0–4. Check the recorded addresses."
+      ],
+      "definition": "diskdef scopy-video4\n# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 308, ID VIDEO4\n# Source description Video Genie III S\n# Workbench research only. Provisional pending image qualification.\n# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.\n# Source row SHA-256 f8429b49e58e35a8d9b1464a1b3d497d131aa20dc2ff2889c60b14fff97ca001\n# Media 5.25\" DSDD 96tpi 5x1024 770KB OFFS=6T\n# Physical cylinders=80 sides=2 sectors=5 size=1024 encoding=MFM rate=LOW complement=False skip=False order=SIDES interleave=1 reserved=30\n# DPB BSH=5 BLM=31 EXM=3 DSM=191 DRM=255 AL0=192 AL1=0\n# SIDE1 head=0 sectors=0,1,2,3,4\n# SIDE2 head=1 sectors=0,1,2,3,4\n# Review side 1 uses head ID 0 and sector IDs 0–4. Check the recorded addresses.\n# Review side 2 uses head ID 1 and sector IDs 0–4. Check the recorded addresses.\n  seclen 1024\n  tracks 160\n  sectrk 5\n  blocksize 4096\n  maxdir 256\n  dirblks 2\n  logicalextents 4\n  skew 1\n  boottrk 6\n  os 2.2\nend\n",
+      "research_only": true,
+      "display_name": "Video Genie III S"
+    },
+    "scopy-video5": {
+      "definition_sha256": "2c0dbd7b0a87fd906858ed9a622acd43b87f7fba6ee35e09f3a3d416701d85a9",
+      "status": "provisional",
+      "origin": "SCopy340 worksheet supplied by Larry Kraemer. Provisional Workbench conversion.",
+      "summary": "Provisional definition; source attribution is not verification.",
+      "source_notes": [
+        "Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 309, ID VIDEO5",
+        "Source description Video Genie III Format 5",
+        "Workbench research only. Provisional pending image qualification.",
+        "Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.",
+        "Source row SHA-256 4bb3774f6d38b17004030e1c11187238585adbc1d10a67872dee4f85d0aa6124"
+      ],
+      "evidence": [],
+      "related_image_evidence": [],
+      "executable": false,
+      "capability_findings": [
+        "Research only pending image qualification.",
+        "Review side 1 uses head ID 0 and sector IDs 0–17. Check the recorded addresses.",
+        "Review side 2 uses head ID 0 and sector IDs 18–35. Check the recorded addresses.",
+        "Matching primary parameters to review with VIDEO5A"
+      ],
+      "definition": "diskdef scopy-video5\n# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 309, ID VIDEO5\n# Source description Video Genie III Format 5\n# Workbench research only. Provisional pending image qualification.\n# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.\n# Source row SHA-256 4bb3774f6d38b17004030e1c11187238585adbc1d10a67872dee4f85d0aa6124\n# Media 5.25\" DSDD 48tpi 18x256 333KB OFFS=6T\n# Physical cylinders=40 sides=2 sectors=18 size=256 encoding=MFM rate=LOW complement=False skip=False order=SIDES interleave=1 reserved=108\n# DPB BSH=4 BLM=15 EXM=1 DSM=165 DRM=127 AL0=192 AL1=0\n# SIDE1 head=0 sectors=0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17\n# SIDE2 head=0 sectors=18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35\n# Review side 1 uses head ID 0 and sector IDs 0–17. Check the recorded addresses.\n# Review side 2 uses head ID 0 and sector IDs 18–35. Check the recorded addresses.\n# Matching primary parameters to review with VIDEO5A\n  seclen 256\n  tracks 80\n  sectrk 18\n  blocksize 2048\n  maxdir 128\n  dirblks 2\n  logicalextents 2\n  skew 1\n  boottrk 6\n  os 2.2\nend\n",
+      "research_only": true,
+      "display_name": "Video Genie III Format 5"
+    },
+    "scopy-video5a": {
+      "definition_sha256": "38a32b47e9aa99bc8a20e0b93c16d962d060641bdbb6e430bf2ed0843d27ca83",
+      "status": "provisional",
+      "origin": "SCopy340 worksheet supplied by Larry Kraemer. Provisional Workbench conversion.",
+      "summary": "Provisional definition; source attribution is not verification.",
+      "source_notes": [
+        "Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 310, ID VIDEO5A",
+        "Source description Genie III(48tpi auf 96tpi-Disk)",
+        "Workbench research only. Provisional pending image qualification.",
+        "Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.",
+        "Source row SHA-256 8f84e4d44955354eedd1b2028dbe6eb92d1f434e9a455eeed1e150c11c3e6147"
+      ],
+      "evidence": [],
+      "related_image_evidence": [],
+      "executable": false,
+      "capability_findings": [
+        "Research only pending image qualification.",
+        "Review side 1 uses head ID 0 and sector IDs 0–17. Check the recorded addresses.",
+        "Review side 2 uses head ID 0 and sector IDs 18–35. Check the recorded addresses.",
+        "Matching primary parameters to review with VIDEO5"
+      ],
+      "definition": "diskdef scopy-video5a\n# Source Larry Kraemer, SCopy340, scopy_diskdefs.ods, DISKDEF row 310, ID VIDEO5A\n# Source description Genie III(48tpi auf 96tpi-Disk)\n# Workbench research only. Provisional pending image qualification.\n# Assumption CP/M 2.2 with uniform tracks in logical order. Physical IDs are preserved below.\n# Source row SHA-256 8f84e4d44955354eedd1b2028dbe6eb92d1f434e9a455eeed1e150c11c3e6147\n# Media 5.25\" DSDD 48tpi 96tpi 18x256 333KB OFFS=6T\n# Physical cylinders=40 sides=2 sectors=18 size=256 encoding=MFM rate=LOW complement=False skip=False order=SIDES interleave=1 reserved=108\n# DPB BSH=4 BLM=15 EXM=1 DSM=165 DRM=127 AL0=192 AL1=0\n# SIDE1 head=0 sectors=0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17\n# SIDE2 head=0 sectors=18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35\n# Review side 1 uses head ID 0 and sector IDs 0–17. Check the recorded addresses.\n# Review side 2 uses head ID 0 and sector IDs 18–35. Check the recorded addresses.\n# Matching primary parameters to review with VIDEO5\n  seclen 256\n  tracks 80\n  sectrk 18\n  blocksize 2048\n  maxdir 128\n  dirblks 2\n  logicalextents 2\n  skew 1\n  boottrk 6\n  os 2.2\nend\n",
+      "research_only": true,
+      "display_name": "Genie III(48tpi auf 96tpi-Disk)"
     }
   }
 }

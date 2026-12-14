@@ -10,6 +10,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT/'tools'))
+import assemble_scopy_master as assembly
 import reconcile_scopy as scopy
 
 REPORT = ROOT/'docs/validation/v2.6-catalogue/scopy'
@@ -44,6 +45,51 @@ class SCopyCheck(unittest.TestCase):
         for ids in ('1,2,3,4,5,6,7,8,2', '1,3,2,4,5,6,7,8,9'):
             row[17] = ids
             self.assertFalse(scopy.project(scopy.decode(row), '')[0])
+
+    def test_research_appendix_preserves_source_selection_and_holds(self):
+        manifest = json.loads((REPORT/'assembly.json').read_bytes())
+        self.assertEqual(manifest['inputs_sha256'], scopy.HASHES)
+        self.assertEqual(manifest['research_sha256'], assembly.RESEARCH)
+        for key in ('comparison', 'assembly'):
+            self.assertEqual(sha256((REPORT/(key+'.csv')).read_bytes()).hexdigest(), manifest[key+'_sha256'])
+        master = (ROOT/'fixtures/diskdefs-master').read_bytes()
+        prefix, marker, _ = master.partition(assembly.MARKER.encode())
+        self.assertTrue(marker)
+        self.assertEqual(sha256(prefix).hexdigest(), scopy.HASHES['diskdefs-master'])
+        self.assertEqual(sha256(master).hexdigest(), manifest['master_sha256'])
+        blocks = scopy.catalogue.definitions(master.decode())
+        meta = json.loads((ROOT/'fixtures/diskdefs-provenance.json').read_bytes())['entries']
+        runtime = scopy.catalogue.definitions(scopy.catalogue.read_text(ROOT/'fixtures/diskdefs'))
+        selected = {r['SCopy']: r for r in read_rows('comparison.csv')
+                    if r['decision'] == 'unmatched' and not r['issues']}
+        index = read_rows('assembly.csv')
+        self.assertEqual(len(index), 56)
+        self.assertEqual([r['SCopy'] for r in index], list(selected))
+        self.assertEqual([r['Workbench'] for r in index], list(blocks)[605:])
+        lines = master.decode().splitlines()
+        for row in index:
+            code, name = row['SCopy'], row['Workbench']
+            source, block, item = selected[code], blocks[name], meta[name]
+            self.assertEqual(name, 'scopy-' + code.lower())
+            self.assertEqual(lines[int(row['Master line'])-1], 'diskdef ' + name)
+            self.assertEqual(row['DISKDEF row'], source['row'])
+            self.assertEqual(row['Row SHA-256'], source['row_sha256'])
+            self.assertEqual(row['Definition SHA-256'], scopy.catalogue.digest(block))
+            self.assertIn(f"DISKDEF row {source['row']}, ID {code}", block)
+            self.assertIn(source['row_sha256'], block)
+            self.assertEqual(row['Possible peers'], source['peers'])
+            if source['peers']:
+                self.assertIn('Matching primary parameters to review with ' + source['peers'], block)
+            self.assertIn(scopy.catalogue.RESEARCH_HOLD, block)
+            self.assertEqual(item['definition'], block)
+            self.assertEqual(item['display_name'], source['description'])
+            self.assertEqual(item['status'], 'provisional')
+            self.assertTrue(item['research_only'])
+            self.assertFalse(item['executable'] or item['evidence'] or item['related_image_evidence'])
+            self.assertNotIn(name, runtime)
+        self.assertIn('SIDE2 head=0 sectors=18,19,20', blocks['scopy-video5'])
+        self.assertIn('SIDE2 head=2 sectors=1,2,3', blocks['scopy-siemens6'])
+        self.assertIn('skewtab 1,3,5,7,9,0,2,4,6,8', blocks['scopy-exidy'])
 
     def test_links_are_exhaustive_revision_bound_and_conservative(self):
         data = read_rows('comparison.csv')

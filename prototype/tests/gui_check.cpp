@@ -307,6 +307,15 @@ private slots:
                     poll.stop();dialog->reject();QFAIL("Research aliases must keep the source name searchable and opening disabled");
                 }
             }
+            search->setText("scopy-siemens6");
+            const auto scopyFindings=dialog->findChild<QPlainTextEdit *>("formatPickerDiagnostics")->toPlainText();
+            if (list->count()!=1 || !list->item(0)->text().contains("research only")
+                || !list->item(0)->text().contains("Siemens SMP-SYS 900 Format 2")
+                || !scopyFindings.contains("DISKDEF row 268") || !scopyFindings.contains("head ID 2")
+                || scopyFindings.contains("available for a directory-only trial")
+                || dialog->findChild<QDialogButtonBox *>()->button(QDialogButtonBox::Open)->isEnabled()) {
+                poll.stop();dialog->reject();QFAIL("SCopy research must retain source and head labels with opening disabled");
+            }
             search->setText("22disk-XER7");
             const auto findings=dialog->findChild<QPlainTextEdit *>("formatPickerDiagnostics")->toPlainText();
             if(list->count()!=1 || !list->item(0)->text().contains("research only")

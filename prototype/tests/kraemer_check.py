@@ -72,7 +72,10 @@ END"""
         self.assertEqual((len(aliases),len(set(aliases.values()))), (10,8))
         self.assertEqual(decisions['AMA1']['Decision'], 'separate')
         self.assertIn('bps=512', decisions['AMA1']['Remaining question'])
-        blocks = compare.catalogue.definitions(data.decode('utf-8'))
+        # Check the historical Kraemer snapshot, before the SCopy appendix.
+        prefix, marker, _ = data.partition(b'\n# Workbench SCopy340 assembly 2026-12-14.')
+        self.assertTrue(marker)
+        blocks = compare.catalogue.definitions(prefix.decode('utf-8'))
         metadata = json.loads((ROOT/'fixtures/diskdefs-provenance.json').read_text(encoding='utf-8'))['entries']
         self.assertEqual(list(blocks), [row['Workbench'] for row in rows
                                        if row['22DISK ID'] not in aliases or row['Treatment']=='retained'])
