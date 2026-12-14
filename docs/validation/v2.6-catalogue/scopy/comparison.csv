@@ -1,0 +1,314 @@
+SCopy,row,description,decision,linked,conflicts,named,primary,raw,partial,kraemer,peers,media_review,issues,offset,reserved,order,blocks,row_sha256
+ABC-24,6,ABC - 24 SG,merged,22disk-sie2,,,22disk-sie2,22disk-sie2,,SIE2,SIEMENS1,,,4T,36,SIDES,171,d8523ce6552a969263a3016a505f72bed0daa947c2e6d28eb8382d5a491b1c74
+ACORN,7,Acorn B CP/M,conflict,,"22disk-acn1, 22disk-acn2","22disk-acn1, 22disk-acn2",,,,,,,Review traversal CYLINDERS,3T,30,CYLINDERS,196,f807502f2187f33ed07ad97969e5de4b6761f3ad9243ab97168882916f8954b8
+ADPS,8,ADPS,raw_only,,,,,22disk-xerd,,,,,,2T,16,single,152,a03ae774f7cd2757799f532a1d93dd4b67ac34ab8a6bf26af3bed12f27898886
+ADTEC,9,ADTEC IDS-7000,unmatched,,,,,,,,,,,6T,96,SIDES,308,5b59af683235cff9bd7201d1e6c076df00c74e8a2021a30395f3868b61b544fa
+ADV,10,ADV System 1,unmatched,,,,,,,,,,,4T,40,SIDES,195,bb9aec3699c9da480cc467577d8dc135d93cfc3d79e1afc4321203ae715e3ed0
+ALPHAI-6,11,Alpha-I Format 6,unmatched,,,,,,,,,,,4T,72,SIDES,85,8c207433d6623ef1a5ae064a3d448c851efcd754cf6a31277d89b13c14507280
+ALPHAI-8,12,Alpha-I Format 8,unmatched,,,,,,,,,,,4T,40,SIDES,195,67b19d634b9ceb3f05bbf01c3dc93061be9c09d95b1908057e9f446c78f166fe
+ALTOS,13,Altos,conflict,,22disk-alt5,22disk-alt5,,,,,,,,2T,18,SIDES,177,994f71d045c49ac1f08aaec872fb2af70473123d1741b05980f96572aeaa08f3
+ATARIDS,14,Atari 260 ST/520 ST Format 1,raw_only,,,,,22disk-tel5,,,TV1603,,,2T,18,SIDES,355,02f214c590203bc4b5b31981419b00c7ea2ee0b5d3c78364a0559bc79d2145c3
+ATARIDS2,15,Atari 260 ST/520 ST Format 2,unmatched,,,,,,,,,,Review traversal CYLINDERS,0T,0,CYLINDERS,360,91d1163d6630a28e4cf07634f3c4d6278164909e4b757a7bff406f860acf2a02
+ATARISS,16,Atari 260ST/520ST Format 3,raw_only,,,,,22disk-oly1,,,MSX,,,2T,18,single,175,e4b7d650422ca8c86f81601b0c6753069cf79b82935a08da16164c479994529e
+AVL,17,AVL Eagle II,conflict,,22disk-eag1,22disk-eag1,,22disk-eag1,,,,,"DSM gives 194 blocks, uniform layout gives 195",2T,10,single,194,8037531e9dfc021edcf79dd484e3697292f1bd54cfabe5ae283a69a00a69f83f
+BASF1,18,BASF 7120 Format 1,unmatched,,,,,,,,,,"DSM gives 79 blocks, uniform layout gives 80",3T,15,single,79,7fb3cd0dfa2ed61b95bb42f883ead403b311a0b54bccb1bdc19e395c663f6040
+BASF2,19,BASF 7120 Format 2,review,,,,22disk-dig1,22disk-dig1,,DIG1,,,Review traversal EAGLE,3T,15,EAGLE,167,b5d9b0343a1ae29a2f757f278ca70ae60af53e4f01ef091c77846987d34063aa
+BASISDT,20,BASIS 208 (2k- Blockung),raw_only,,,,,22disk-per2,"22disk-bee6, 22disk-vid1",,,,,2T,20,SIDES,395,3b2ccf7a91680df50ee00c39bef1f251194c701a236922d01175759f7376ef78
+BASISDT2,21,BASIS 208 (4k- Blockung),unmatched,,,,,,,,,,,2T,20,SIDES,197,890c93abee82d51caec3fe6476b283c925638d824626bd3e9e06d41891e2436e
+BASISSD,22,BASIS 208 SS/SD,raw_only,,,,,22disk-cro1,,,,,,3T,54,single,83,4e3381beb2f63a3d2be0744f689464299cd846fc223a7d1416aa9208bdacb174
+BASISST,23,BASIS 208 SS,unmatched,,,,,,,,,,,3T,27,single,83,5bd481477633f543390c4375add0fe64e55afd8961e1ea4cb8b073224375c23f
+BASISST2,24,BASIS 208 DS,raw_only,,,,,22disk-cro7,,,,,,2T,20,SIDES,195,005ab06694ef2a0d52974ef9e8a512d7460056b91a73e8e61556a93c2503883a
+BITSCH,25,Bitsch Computertechnik,raw_only,,,,,22disk-sie4,,,RTS-80,,Review traversal EAGLE,2T,32,EAGLE,156,2aad13e8f1a64cf1e272cecfa01a82af0dade940c30661f9d9fb697916e33eed
+BITSCH2,26,Bitsch Computertechnik,merged,22disk-nec5,,,22disk-nec5,"22disk-nec5, wavemate-bullet-ssdd",,NEC5,"FELTRON2, NEC8001A, P2",,,2T,32,single,152,00b7078b3a0949d0f81f60f24401953b271a899d014d3d7150e638b09c1333b8
+BONDW-12,27,Bondwell - 12,conflict,,22disk-bon1,22disk-bon1,,22disk-bon1,,,,,,2T,36,single,85,8f0ff079765a455d07e7793e5f0c0b39518e24bbec45d12625899475d4876ed8
+BONDW-14,28,Bondwell - 14,conflict,,"Kraemer/BON2, bw14",bw14,,22disk-bon3,,,,,Review traversal EAGLE,2T,36,EAGLE,175,fd3a448dbcdba6dc6ff00516dd8c39430d8f514853f8ce288e4d1fdbff7f7a1a
+BONDW-2,29,Bondwell 2,conflict,,22disk-bon3,22disk-bon3,,22disk-bon3,,,,,,2T,36,single,175,da2527edcd196015d52cbd544b3da258936131cbc30f0e6158ff0190ae4854a6
+CADCOM,30,Cadcom,raw_only,,,,,"22disk-osbb, 22disk-zeng, amp4, amp6, ampro800",,,,,"DSM gives 394 blocks, uniform layout gives 395",2T,10,SIDES,394,91eca5728b667bcde2f1341972c364d3dc3a98738a1c3c264ef57b37596261b1
+CANON,31,Canon AS-100,unmatched,,,,,,,,,,Different side permutations,4T,32,SIDES,312,6526b1e69d4e51421be947620cf0b38eb7b59e508fdb9b08cf3b40f4f358b54b
+CASIO,32,Casio FP 1100,conflict,,22disk-cas2,22disk-cas2,22disk-roy1,"22disk-cas2, 22disk-fuj2, 22disk-neca, 22disk-roy1",,ROY1,"FM7, NEC8800, PC, QX10-2",,,4T,64,SIDES,152,a30395d76be2c9679892360fcaaf82af8b4558f3a2b16ce8e53e9ef715ae9984
+CETIS,33,Cetis Biomec 1,unmatched,,,,,,,,,,Complemented bytes | Review traversal EAGLE,2T,20,EAGLE,395,d06480d1bc086bacaf718a5509cc707c97b98f4a9565ca5ec23dd9d3f911cb54
+CHRIST,34,Christiani,unmatched,,,,,,,,,,Review traversal WRAP | Noncontiguous sector IDs on side 1 | Noncontiguous sector IDs on side 2,4T,64,WRAP,152,3f360508e4ac3ebabec0026f98dfc658e2215165e06e777c86ed316a1edd33ba
+COLIBRI,35,Colibri System II,raw_only,,,,,22disk-amsc,22disk-ams8,,"CPC-2, MODULAR2",,,2T,18,SIDES,177,0216f8a2e3ab0a23f78657533c2941157b7e3cbb769ed616c79688f66ae62ba0
+COMTES,36,Comtes,raw_only,,,,,22disk-mol2,,,,,,4T,40,SIDES,390,2f29dbe7308c89faa1f3ee97d360ffb1210d13b071fdf39d7f4ae95645e0ba21
+COMULADY,37,Comulady Type IV,unmatched,,,,,,,,,,,4T,60,SIDES,585,a513555365c9771c17b115e0af36a9d2d85d6fc57c9c69eb7fbffe3f67461c86
+CONITEC,38,Conitec,unmatched,,,,,,,,PROF80-4,,,6T,60,SIDES,385,cf0234f151d3719afb5d01477959e48d8fc26ad5a84bf87d9b8608e99e9f465a
+CONITEC2,39,Conitec Format 2,unmatched,,,,,,,,"PROF80-3, SCP-2",,,3T,15,single,192,5b3fce7c794668a91da96ae310cc8cafeb4578b80f83491674c1344c053d89ce
+COSI,40,Cosicomp-81,unmatched,,,,,,,,,,,6T,60,SIDES,192,e7d5216b05d036fbf3283edfcb620af9e523716ebc885a3e6ff02ac2719bc618
+COSI2,41,Cosicomp-81,raw_only,,,,,22disk-osb6,,,PROF80-5,,,6T,60,SIDES,185,cf73f6c1356aa30947fe1c330f7149191e0b6343e6aed8929133488f3cc7a9ed
+COSTEC,42,Costec CP/M 3.0,unmatched,,,,,,,,,,"Check OS variant | DSM gives 393 blocks, uniform layout gives 395 | Check directory allocation mask",2T,10,SIDES,393,88db8c1f64411926e9f90b65a49f59aa128facf97ff674aa783dfa69ac59ce43
+CPC-1,43,Schneider CPC 128/464,conflict,,22disk-sch1,22disk-sch1,,22disk-xerc,,,,,,2T,18,single,171,7df6f54aebbd7ae624bcb047ac6a2af3c6bb8c8fd481fda17531accc4aa2de90
+CPC-2,44,Schneider CPC (Vortex-Format),conflict,,22disk-amsc,22disk-amsc,,22disk-amsc,22disk-ams8,,"COLIBRI, MODULAR2",,,2T,18,SIDES,177,172ecd23ddab1ad8b3ba042db5eee60f9ef1408a8756d98b9e6c5341b6578aa7
+CPC-3,45,Schneider CPC 128/464 Format 2,conflict,,22disk-sch1,22disk-sch1,,,22disk-sch1,,,,,0T,0,single,180,785a642dfb828b2cbb85ca54d4ed8796028760739ddb2dafe53a57d07362568a
+CROMEMC2,46,Cromemco CDOS,conflict,,22disk-cro3,22disk-cro3,,22disk-cro3,,,,,Check OS variant,2T,20,single,190,676de1879ee180741ff3924e8aa94fc6688fd974d852385e36a6058b758785c2
+CROMEMCO,47,Cromemco CDOS (DS),conflict,,22disk-cro4,22disk-cro4,,22disk-clx1,,,LE-80,,Check OS variant,2T,20,SIDES,195,80e2c62c73cdca32a4f5742d81d8a7b80a456deb8e3ac1533a1740fd6342426c
+CT-HSP,48,C't 68000 HSP-Format,unmatched,,,,,,,,,,"DSM gives 199 blocks, uniform layout gives 200",0T,0,SIDES,199,cda2eaf1fa2cee053ba12c662ca851bc59e39bdaec59544eab804d2c2f9d63ef
+DEC,49,DEC Rainbow,conflict,,Kraemer/DEC2,dec_pro,,"dec_pro, trsp, trsq",,,,,,2T,20,single,195,63d25e71ccc329e758b2fb960e90a27c4db3edff46d914526ae058947fff6bc6
+DIMA-S,50,Dima (S) Apple,unmatched,,,,,,,,,,,3T,48,SIDES,314,c6f2ce5d010d06de5d37a9969c97cf289a315e4bc9fd1d1ba15cc8eeb0b052bf
+DISYS40,51,Disys,unmatched,,,,,,,,,,"Review traversal EAGLE | DSM gives 194 blocks, uniform layout gives 195",2T,10,EAGLE,194,4f40448bcda45f37f6f949a475ac4aa0ea715d9e13f4ea3b67298233b92bb03a
+DISYS80,52,Disys,unmatched,,,,,,,,,,"Review traversal EAGLE | DSM gives 394 blocks, uniform layout gives 395",2T,10,EAGLE,394,e021f6058db509f23b76bbde29f00c1a537f92420b58d788509e4f6bd1fd1091
+DOLCH,53,Dolch Colt 300 (Atlas MP/M II),unmatched,,,,,,,,,,Review traversal CYLINDERS | Check directory allocation mask,3T,48,CYLINDERS,154,84947803a71c61a788587347a5e4277d28252886da4f366fff717e6c9eda14a4
+DOLCH-2,54,Dolch Colt Format 2,raw_only,,,,,"22disk-ama1, 22disk-ims2, 22disk-kc85",22disk-ast1,,"MC-FLO4, ROBOT-4, SCP-1",,"DSM gives 389 blocks, uniform layout gives 390",4T,20,SIDES,389,b6a316262251363962cf2f837f291a9fcb6718dabd4ff97cc8d023609b3689bd
+DRS20,55,ICL System DRS20,conflict,,22disk-icl1,22disk-icl1,,22disk-icl1,,,,,,2T,32,SIDES,158,6fd84e6bb8a9c5006986b809d61c77cd7e13bccef5112eeaf2eae85030f5f624
+DRS300,56,ICL System DRS300 (ICL7C310),merged,22disk-icl2,,22disk-icl2,22disk-icl2,22disk-icl2,,ICL2,,,,4T,36,SIDES,351,f9b0eb95c2a2fafae7790de0f2df9693ed167b9c38d73660356bcb9d65692c38
+DS2069,57,DS 2069 DISCO - Format,unmatched,,,,,,,,,,,2T,32,single,152,4dd25652133679f5040d4e4a9cf0d6f7835e72542f6a6c2d5f726cfb3b8ff4b3
+DTW-1,58,DeTeWe IMS 5000 Format 1,unmatched,,,,,,,,,,Review traversal WRAP | Noncontiguous sector IDs on side 1 | Noncontiguous sector IDs on side 2,4T,64,WRAP,76,5ec679202017703106f7ceffcd9fc54fbb2123a1dccb59d6d5a5b06331c1292e
+DTW-2,59,DeTeWe IMS 5000 Format 2,unmatched,,,,,,,,,,Review traversal WRAP | Noncontiguous sector IDs on side 1 | Noncontiguous sector IDs on side 2,4T,64,WRAP,156,7a4952f98f424e14973ce0b30daa09e5fdc055292fb4aab563456bc9a1cf3142
+DTW-3,60,DeTeWe IMS 5000 Format 3,unmatched,,,,,,,,,,,2T,32,single,152,2877eee0f819b6da6dd737c3fa30867ee8bfb7f8e7c976fac57c7f3355cf201e
+ECMA70,61,"ECMA 70, MC CP/M-Format",unmatched,,,,,,,,,,,4T,64,single,144,e79da849b873e71b9509a00c75587a251fed09087c6ea2682351a16762eed2d2
+ECMA70-2,62,"ECMA 70, MC CP/M-Format",unmatched,,,,,,,,,,"DSM gives 256 blocks, uniform layout gives 304",4T,64,single,256,3b3ccf62869a0c72b45c182e97b24c2dca1c4247545f48801253480cef1c759e
+ELAB-1,63,ELAB Format 1,unmatched,,,,,,,,,,,4T,72,SIDES,85,9c61f8fd294174379467779b4d363da733110b4ea1283bd677d896b3b0875545
+ELAB-2,64,ELAB Format 2 (CP/M 3),unmatched,,,,,,,,,,Check OS variant | Review traversal WRAP | Noncontiguous sector IDs on side 1 | Noncontiguous sector IDs on side 2,4T,40,WRAP,190,5971dbc689cd1c14b1757e79fe66e599cbd592d60eff7b57616b8d1edbfb3314
+ELSA,65,"Elsa 3,5""-Format",unmatched,,,,,,,,,,"DSM gives 389 blocks, uniform layout gives 390",4T,20,SIDES,389,48ad6b7dd67591d7183d84d25b1dc1aea771202a9ca92fe3af743b23ed2fc117
+ELSA2,66,ELSA Format 2,raw_only,,,,,22disk-sil1,,,,,"DSM gives 189 blocks, uniform layout gives 190",4T,20,SIDES,189,b74a76ef94654c4f6a80af0a4aa138656f276bfe5a0d6aff553dbfe590f6341b
+ELSA3,67,ELSA Format 3 (SD),unmatched,,,,,,,,,,,6T,108,SIDES,166,2a1e002b3a5b7c60d4559c7b7ec62e811c60835661fba2fe2c5e5228bc58ff45
+ELTRON1,68,Eltronix Compu Profi,raw_only,,,,,"22disk-tra1, 22disk-zor1",,,MAYON,,,2T,20,single,195,297651b09c122f9be4d3fcaf857a5f263100367ac4540c6167446bd3fd47ce13
+ELTRON2,69,Eltronix Compu Profi,unmatched,,,,,,,,MAYON-RS,,Review traversal EAGLE,82T,820,EAGLE,195,05dc1b2944d0b651945531a7bf4900c2b80685e8a48aa5a9c63220beb4b4c7c8
+ELZET-80,70,"Elzet-80, Giesler & Danne",raw_only,,,,,"22disk-ama1, 22disk-ims2, 22disk-kc85",22disk-ast1,,WEE,,"DSM gives 389 blocks, uniform layout gives 390",4T,20,SIDES,389,f297298aa79b71025d798db05f2dca92affd10ea4384538366681874b5668114
+ELZET-HD,71,"Elzet-HD, Giesler & Danne",unmatched,,,,,,,,,,"DSM gives 623 blocks, uniform layout gives 624",4T,32,SIDES,623,78d9d10b9c69e01252c81af9d76c34153de3f9b716f7c93c9a15af4d77c36143
+ELZET-SS,72,"Elzet-80, Giesler & Danne",raw_only,,,,,"1715, 22disk-osb2, osborne1",,,OSBORNE,,"DSM gives 184 blocks, uniform layout gives 185",3T,15,single,184,1dd58cb84e29151c4c28da0f3464f8df48be76e5bde3b3ca8750ef17ee9ae26a
+ETV250,73,Olivetti ETV 250,conflict,,22disk-oli3,22disk-oli3,22disk-oli3,22disk-oli3,,"OLI3, TEL8",,22disk-oli3,,1T,16,single,158,c11e86a4a5289fd54bf9e33ebd953aa487e4a24c6a494e73158a7c5f77ff61f3
+ETV250-2,74,Olivetti ETV 250 Format 2,conflict,,22disk-oli6,22disk-oli6,,,,,,,,2T,36,single,175,2d31c1e4af94e888b1f2c8f013c9b111214956ae327d9e385b7d8964416bf504
+ETV300,75,Olivetti ETV 300,conflict,,22disk-oli1,22disk-oli1,,22disk-oli1,,,,,,2T,36,single,171,aa47bb563da8e8dd22d1e13af8f31905c6fb96366653e6a5a896448bcc915eab
+ETXII-1,76,"Olympia ETX-II, Philips P-2000",merged,22disk-phi1,,,22disk-phi1,22disk-phi1,,PHI1,P2000,,,2T,32,single,152,a572ca797ca338244054512ee78e4e615ac02949ae274ff3ffc1fc732b5df05f
+ETXII-2,77,Olympia ETX-II,raw_only,,,,,22disk-oly3,,,"OLYTEXT, PEOPLE, ROBOT-5, SCP-4",,,4T,64,SIDES,312,fe2aa4ce7fe8716382fd2822516ec411c70bea107fae50ce83036df749a860f2
+EUROCOM1,78,Eurocom II Format 1,unmatched,,,,,,,,,,,3T,48,single,148,d7103291d0509eedd165c63e2faef725334b882cb4c720258fa1a310eb781dbb
+EUROCOM2,79,Eurocom II Format 2,unmatched,,,,,,,,,,,6T,96,SIDES,148,7a83a20bf2b440d9593389edb765ace951843386473e41a75add0c6effe0a578
+EUROCOM3,80,"Eurocom III CP/M-68k, Wavemate",raw_only,,,,,"22disk-jet2, korvet, scp780",,,"MIRO, P2-96, SIEMENS3",,"Check OS variant | DSM gives 394 blocks, uniform layout gives 395",2T,10,SIDES,394,ec512db546e328332ba21b370c026594fc3c26aeaeee32821bc98d8f102bdb3a
+EUROCOM4,81,Eurocom TurboDOS (Multi User),unmatched,,,,,,,,,,"Check OS variant | DSM gives 639 blocks, uniform layout gives 640",0T,0,SIDES,639,627d032d6056fe2db640b0988e1dcdcda94f0aeb92f0b1b654a9f6638efe5225
+EX-100,82,Olympia EX-100,conflict,,22disk-oly1,22disk-oly1,,22disk-oly1,,,,,,2T,18,SIDES,175,e940c62e5b6ea9a8826bbae03f5f5c393bed964ff3005609f810ea5987f37da6
+EXIDY,83,Exidy Sorcerer,unmatched,,,,,,,,,,,4T,40,SIDES,390,06f5c50e13e885073ba6032a9185609a8be681d202c95538f3251b3dd48b2c1a
+EXIDY2,84,Exidy Sorcerer CP/M 1.42/3,conflict,,22disk-exi1,22disk-exi1,,,,,,,Check OS variant | Invalid or repeated ID on side 1,2T,32,single,76,246cfe1beded47f4bd9d1613926ee67baa417c02d4c1665fc513360d643db50c
+EXIDY3,85,Exidy Sorcerer CP/M 2.2,unmatched,,,,,,,,,,,2T,20,SIDES,195,a0758e4e8ea2ce53aa7952f4f63b9d2380583f711359657a26f33465704fa465
+FELTRON,86,Feltron,unmatched,,,,,,,,,,,4T,64,SIDES,312,4c67a397e35e9b2053fcdade0e5ed77029a7eaadefdb72ae1cf7ab0f8a155aab
+FELTRON2,87,Feltron 5080 Format 2,merged,22disk-nec5,,,22disk-nec5,"22disk-nec5, wavemate-bullet-ssdd",,NEC5,"BITSCH2, NEC8001A, P2",,,2T,32,single,152,252c6cf9de9de3f17670f0845b373f34baff29554456f0e975bd5cf260b4ed97
+FM7,88,Fujitsu Micro 7,conflict,,22disk-fuj4,22disk-fuj4,22disk-roy1,"22disk-cas2, 22disk-fuj2, 22disk-neca, 22disk-roy1",,ROY1,"CASIO, NEC8800, PC, QX10-2",,,4T,64,SIDES,152,35be986d34531d397035e6a8023457162ad3a78910e162692215fc84873b9556
+FMC,89,FMC Turbo-DOS,raw_only,,,,,"22disk-osb9, 22disk-per1",,,,,"Check OS variant | Review traversal EAGLE | DSM gives 394 blocks, uniform layout gives 395",2T,10,EAGLE,394,9cb58b75a6d1e73edba77ed4df334cce5fb9c561a9c65d9f051b731c9038d6c2
+FORMULA,90,Formula - 80,merged,22disk-for1,,,22disk-for1,22disk-for1,,FOR1,,,,3T,54,SIDES,173,365c41b692ccecbb9911860b528657a58b7bc9fb3cb99c344c201181aad61c4a
+GEMINI,91,Gemini Microcomputers CP/M 2.2,unmatched,,,,,,,,,,,2T,20,SIDES,170,bc38e6f86b4679ce6af9c24bd3c762a57b67f941404dcff85ecd2aae7d9433e4
+GEORG,92,"System Fa. Georg 3.5""",raw_only,,,,,scp640,,,,,,0T,0,SIDES,320,b08f0dc186d5734a0162f8cdd285f5fe788191407a2c38126a18d9ccc62d72de
+HECKLER,93,Heckler & Koch MT4,unmatched,,,,,,,,,,Review traversal EAGLE,3T,15,EAGLE,192,4c81e957accc24a378a80300a9daad0ccd5aacdc6e48afa22d570c03c2360f08
+HKM-1,94,H.K.M. - ZDOS,raw_only,,,,,22disk-shl2,,,,,Check OS variant | Complemented bytes | Review traversal EAGLE,2T,20,EAGLE,195,ca4ef9ad8a683730c025609ed020f6cf18ed605fb9f50aa8a9b1565cb9edab9c
+HKM-2,95,H.K.M. - ZDOS 5.B,review,,,,,trsr,,"FG1, MIC7","SPECTRO, SUPERBR2",,Check OS variant | Complemented bytes | Review traversal EAGLE,2T,20,EAGLE,395,dc5f72d6f87807af5fd67149acead85d4351fcc04fbdb888a4ee8eb0212a5d04
+HONEYWEL,96,Honeywell,raw_only,,,,,22disk-dir1,,,,,,3T,48,SIDES,154,d2e7bfede555959818810af89d2737d36aae9348b7267b276d6effe174e7a8fc
+HOOKSTAR,97,Hookstar 24,review,,,,22disk-neca,"22disk-cas2, 22disk-fuj2, 22disk-neca, 22disk-roy1",,NECA,NEC8434B,22disk-neca,,4T,64,single,152,0faa4ceed59227d5dc6d69f3e6d96ba297d0b92eab0e362be505ffc7b19fe336
+HP125,98,HP125 / HP86 / HP87,conflict,,22disk-hew1,22disk-hew1,,,,,,,"DSM gives 256 blocks, uniform layout gives 268",3T,48,SIDES,256,b45c4b855ae01bf2ff9e1f2d1f471bdff47f14e52ef94993ca46810cb121d4db
+HP125-SS,99,HP125 / HP86 / HP87,unmatched,,,,,,,,,,"DSM gives 256 blocks, uniform layout gives 548",3T,48,SIDES,256,46e11767460fa7d3b2fc1520fca7157dac274bab08498cc7beaea5cdc6c8697a
+IBC,100,IBC dIMA (S) System,raw_only,,,,,korvet1,,,,,,1T,5,SIDES,397,357ee5a3fc8082844407fab91babdd321ac83120c8bb4e6c5b26bdba42cccb89
+IBC-HD,101,IBC dIMA(S) System High-Density,unmatched,,,,,,,,,,"DSM gives 631 blocks, uniform layout gives 632",2T,16,SIDES,631,808a26bdf509d87540ec85b5555cbbf7353d542792f8df84e35c2cc8178898f4
+IBM3740,102,"8""-Standardformat SS SD",merged,ibm-3740,,ibm-3740,ibm-3740,"ibm-3740, ibm-3740-alias, zen9",,"A1, ALT1, ZEN9",SYSTEK1,,,2T,52,single,243,516d9255e2ce2846399ac16c30faf7282b85dc8c1d1e2666408ef58fc84bebc3
+IBMDS,103,IBM PC,review,,,22disk-ibm2,22disk-ibm2,"22disk-bio1, 22disk-ele1, 22disk-hou1, 22disk-ibm2, 22disk-tek1",,"FUJ1, IBM2, SEE2",SHARP5,,Review traversal CYLINDERS,1T,8,CYLINDERS,158,6d7ae85d47e2a7faea7ca16307cf20be0ed83ae919c03801b46616e7d983437c
+IBMSS,104,IBM PC,merged,22disk-ibm1,,22disk-ibm1,"22disk-ibm1, 22disk-xera","22disk-ibm1, 22disk-trsb, 22disk-xera, ibm-8ds, ibm-8ss",,"IBM1, SEE1, TI1, XERA",TRS-M4.5,,,1T,8,single,156,8b5440ec57a9d4ce28186879723475b3396e69af8469bdda0bf52a7c0a71b12c
+ICL-1,105,"ICL, RAIR CCP/M 3.2",conflict,,22disk-icl3,22disk-icl3,,,,,,,Check OS variant,36,36,SIDES,391,0247d5b5c72eb4d3de21004772c6a0cd338f3bd755910b8a0369c58dff132c04
+ICL-2,106,ICL Format 2 (HD),unmatched,,,,,,,,,,,1T,9,SIDES,357,51b86d400b7028e9c7613401579cf0e0719d027a401098e6ac07a9753130b65c
+IF800,107,BMC IF 800,conflict,,22disk-bmc1,22disk-bmc1,,,,,,,Noncontiguous sector IDs on side 1 | Noncontiguous sector IDs on side 2,3T,30,SIDES,192,a08565d70d6361ecbb26447eea4b31438d50b8c0077788eba4ad2a67710cc516
+IMA-77,108,IMA-77,unmatched,,,,,,,,,,Review traversal EAGLE,2T,32,EAGLE,304,faa37e7f1ecb9754f0a600126596352f9397d6f708b11e6716ed95ff6896497b
+ITTDT,109,ITT 3030,review,,,,22disk-itt3,"22disk-itt2, 22disk-itt3",,ITT3,,,Review traversal EAGLE,4T,64,EAGLE,272,53cc6a8ea81c874c8ea5b3301da41b9918c89e4c93c0d598221a8b2f4ce8f622
+ITTST,110,ITT 3030,conflict,,22disk-itt1,22disk-itt1,,22disk-itt1,,,,,"Review traversal EAGLE | DSM gives 256 blocks, uniform layout gives 264",4T,64,EAGLE,256,bc061c39a21de95f0093086cd0b893e53f85e74d8f57ba1a05e8dc634e722521
+JAMES,111,James 800k,review,,,,22disk-gem1,22disk-new3,"22disk-gem1, 22disk-mar1",GEM1,,,Review traversal EAGLE,2T,20,EAGLE,197,abb452b19fad0954689b1baa3abe5c44626a4372ecd000ba29332bbed123295f
+JK82,112,"Janich & Klaas jk82 3,5"" 'fast'",unmatched,,,,,,,,,,"DSM gives 394 blocks, uniform layout gives 395",2T,10,SIDES,394,8a91a5410bbb8f30fc9aca357876df390e12d111c759680ea5b99790060bcbe3
+JK82-2,113,Janich & Klaas jk82 Format 2,raw_only,,,,,"22disk-osb9, 22disk-per1",,,,,"DSM gives 394 blocks, uniform layout gives 395",2T,10,SIDES,394,447611042e15a408ceabf737fada1e0175c92c2edc3be6f3cda13f454f5e65cc
+JK82-3,114,Janich & Klass jk82 Format 3,unmatched,,,,,,,,,,Review traversal EAGLE,1T,5,EAGLE,197,7031b6aa25e28908b25f1f77f48a0061de495ba5244d3a5929030a51fb16d283
+JOYCE,115,Schneider Joyce,conflict,,"22disk-ams0, 22disk-ams4","22disk-ams0, 22disk-ams4",,"22disk-ams0, 22disk-ams4",,,,,,1T,9,single,175,707285b149fe5243b51cdf5e01e07c3c4ceb8c5fdf83737a92dcd76e5d0e8b7a
+JOYCE-2,116,Schneider Joyce Format 2,conflict,,22disk-ams1,22disk-ams1,,"22disk-ams1, 22disk-amsd",,,,,,1T,9,SIDES,357,a07dcc66102ebee3b64220afe860b2f157bf8ac1405f73bfad620fda709146d1
+KAYPRO8,117,Kaypro Pro 8 (Micro Cornucopia),conflict,,22disk-kay4,22disk-kay4,,22disk-new3,"22disk-gem1, 22disk-mar1",,,,,2T,20,SIDES,197,c6b098cf72372e845ee85ea27906842d1a654265dd78b16e52e4482d7ff98741
+KAYPROII,118,Kaypro II,conflict,,"Kraemer/KAY1, kpii",kpii,,,,,,,"DSM gives 193 blocks, uniform layout gives 195 | Check directory allocation mask",1T,10,single,193,bdf352e463a3038de5bff6b1a7432edf29cabac6dc6f6511625893f24f6660f4
+KAYPROIV,119,"Kaypro IV, Kaypro 10",conflict,,"22disk-kay2, 22disk-kay3","22disk-kay2, 22disk-kay3",,,22disk-spe6,,,,,1T,10,SIDES,197,8be4bcb16a24f66810f03cd21111b1923d07d7d6cea5a4f1675f59351b4ecde7
+KD-TURBO,120,Kneiser & Doering TurboDOS,review,,,,,22disk-osb5,nkcmini,"HCL1, JCI1, MC1, NDR1","MC-FLO2, MC68000, MISTRAL",,"Check OS variant | DSM gives 389 blocks, uniform layout gives 390",4T,20,SIDES,389,38d4ad7382b3336c49dd59a033292f4cdbf2d15c6677c75d72267cac574f8ba9
+KISS,121,KISS 3248,unmatched,,,,,,,,,,"Review traversal EAGLE | DSM gives 256 blocks, uniform layout gives 272",2T,32,EAGLE,256,4339ce8289c0fce8af41803da62439070e75982e2303fff40e4e8bec63fa9bc6
+KISS2K,122,KISS 3464/ 2k Blocklaenge,unmatched,,,,,,,,,,Review traversal EAGLE,2T,32,EAGLE,136,e67ef44340380e4159db2cb6366bbe5096a6e2067baa27a9fe9d30c26d83799e
+KOCH,123,T. Koch CP/M 3.0,unmatched,,,,,,,,,,"Check OS variant | DSM gives 701 blocks, uniform layout gives 702",4T,36,SIDES,701,4b73a597696b0a4007f54031a7b51f81482130a67334753c30bb91b5e595b6da
+KONTRON1,124,Kontron SMR,review,,,,22disk-kon3,22disk-kon3,,KON3,,,Review traversal EAGLE,4T,64,EAGLE,300,d5f408f3315fa00f3e93c4b925f0ba85f5a5113d7297aeec7558b7ca799a838b
+KONTRON2,125,Kontron CP/M 2.2 V5.42,unmatched,,,,,,,,,,Review traversal EAGLE,4T,64,EAGLE,152,17d7973a867bc24791dbe3befa2d139c87b382e2ea47744e3f836da718ffab5b
+KONTRON3,126,Kontron PSI 80,unmatched,,,,,,,,,,,4T,64,single,146,aa5841f297c8a4044f8db154d7f5f0bb618b3cafef74126454b5caed6dea03cf
+KONTRON4,127,Kontron PSI 80 DD,unmatched,,,,,,,,,,Review traversal EAGLE,4T,64,EAGLE,300,7086c9c55c8851400905f585e5c65e9a946730352bd9d56bd199467c11d0e721
+KRAUSE,128,Krause Format 1,unmatched,,,,,,,,,,Complemented bytes | Review traversal EAGLE,2T,20,EAGLE,380,bd1fa829687d1119f8d158de721bbc1da10edf4872f71f1dadf802f3edba2065
+KRAUSE2,129,Krause Format 2,review,,,,"22disk-sup2, 22disk-wre1","22disk-sup2, 22disk-wre1",,"SHL1, SUP2, WRE1",,,Complemented bytes,2T,20,single,95,98e9b5513645913ebf1be6ae21e08376a74f0fa93935452633746c390c96a6e4
+KRAUSE3,130,Krause Format 3,unmatched,,,,,,,,,,Complemented bytes | Review traversal EAGLE,2T,30,EAGLE,570,4c2c88a2807930590f8d69790a249524ba0e9c73d26b258e4b26875007a6a9fe
+LANIER,131,Lanier,conflict,,22disk-lan1,22disk-lan1,,"22disk-com1x, 22disk-lan1, 22disk-tos2",all1,,,,,1T,8,SIDES,318,874bebc8ea707d046062d40559f735f1b80994a31b496ab864db15a52835e609
+LE-80,132,LE-80/3 (Langer Elektronik),raw_only,,,,,22disk-clx1,,,CROMEMCO,,,2T,20,SIDES,195,eaa2e818cf75122950abc4f8695e2ad9b3d888413368f5d080aea45c7afec874
+LOS-25,133,"LOS-25 (""Apothekencomputer"")",unmatched,,,,,,,,PROTOTEC,,Complemented bytes,4T,64,SIDES,156,b01089adef02f4bf416aa56d179420337187311431973c3e3c8fc89dbbbe0648
+M8820,134,Monroe 8820,merged,22disk-mon1,,,22disk-mon1,22disk-mon1,,MON1,,,,3T,48,single,154,37a8a194a3383e8365d892d22f7b374ae55a56cfe0e359b827a4ae0ddb09bc33
+MAYON,135,Mayon,raw_only,,,,,"22disk-tra1, 22disk-zor1",,,ELTRON1,,,2T,20,single,195,6130e0f216ef9619d4f24da3e79b084c3096e371b7718c9c27f069e173354fa4
+MAYON-RS,136,Mayon-Rueckseite,unmatched,,,,,,,,ELTRON2,,Review traversal EAGLE,82T,820,EAGLE,195,568e148a2690ec97b771f9a89c69e456060822ad0ffd8f9a7e70597a9ee1b890
+MAYON2,137,Mayon Phoenix 8,raw_only,,,,,22disk-tel5,,,,,Review traversal EAGLE,2T,18,EAGLE,355,c71b790b1ff3ca863dc86207972b6dd59e2b552fcaa9923c1979b5ae221a7b06
+MBC2000,138,MBC2000,conflict,,22disk-san3,22disk-san3,,,,,,,,4T,64,single,152,ef65abe163cc41e88f82944b099b5e42bd5fbb5049365062bd3ee1a2cf1208d5
+MC-FLO,139,MC CP/M - Computer Format 1,unmatched,,,,,,,,"PC8000, SHARP4",,"DSM gives 194 blocks, uniform layout gives 195",4T,20,SIDES,194,ecbdfae7fa8d3d65a9a4c49591060edb741f0f674acf373cc25bf05aae0a3934
+MC-FLO2,140,"MC - Flo 2, NDR- Kleincomputer",review,,,nkcmini,,22disk-osb5,nkcmini,"HCL1, JCI1, MC1, NDR1","KD-TURBO, MC68000, MISTRAL",,"DSM gives 389 blocks, uniform layout gives 390",4T,20,SIDES,389,0b0ca10bdb1470afc2fcbbbc32c361e8d6e508f00164b06b0e9a54ec54e84a2c
+MC-FLO3,141,MC - Flo 3,unmatched,,,,,,,,,,,3T,15,SIDES,192,c547e7eb8545e7ffecfe93033915d6c9ae5c09f3e37654b02d19395685c105cf
+MC-FLO4,142,MC CP/M Format 4,raw_only,,,,,"22disk-ama1, 22disk-ims2, 22disk-kc85",22disk-ast1,,"DOLCH-2, ROBOT-4, SCP-1",,"DSM gives 389 blocks, uniform layout gives 390",4T,20,SIDES,389,9c19f7217998b9e8005513e4d06045d4a3b6e9bc29d3e98d9dddecda3309c689
+MC-FLO5,143,"MC CP/M Format 5 (8"")",unmatched,,,,,,,,,,"DSM gives 687 blocks, uniform layout gives 688",1T,9,SIDES,687,85575f1c3e00b746eab1ddf12527a42fbadb4807d65e73bef6fe8c067a0323b3
+MC-FLO6,144,MC CP/M Format 6,review,,,,,,22disk-otr2,,,,Review traversal EAGLE,3T,30,EAGLE,392,9db5cc68e95adeb60f80c09423fd75c5ff80852aa0be1a1975c28cda8e96c7db
+MC68000,145,MC 68000- Computer,review,,,,,22disk-osb5,nkcmini,"HCL1, JCI1, MC1, NDR1","KD-TURBO, MC-FLO2, MISTRAL",,"DSM gives 389 blocks, uniform layout gives 390",4T,20,SIDES,389,840ea2c5728f3a3fda1a75ce35f6cd2d4a9d86def0bc19cf0a5740edc97508e1
+MEDACO1,146,medacomp System 1,raw_only,,,,,22disk-ims9,,,,,,2T,32,SIDES,316,40071feca8ae9d0215e82c697ed464dff5fd4aff674721501289e4b8cab7af73
+MEDACO2,147,medacomp System 2,unmatched,,,,,,,,,,Review traversal CYLINDERS,2T,52,CYLINDERS,513,b7c4d1ffca0649d2d495a762356c57e1301bf9e6464aa59756cd5b09dea43c4e
+MEMOTECH,148,Memotech,conflict,,22disk-mem2,22disk-mem2,,,,,,,,26,26,SIDES,156,1b7f9330f62a09767270165ada4a623dfa0c5bb233310dc21a3b276c54a29d39
+MERCATOR,149,Olivetti Mercator-Kasse,unmatched,,,,,,,,,,,6T,108,SIDES,166,e705bf1dcfa92e7d782265869307072e6ab98ff60368dbae16b178856d3c6ace
+MES03,150,MES03,merged,22disk-osm1,,,22disk-osm1,22disk-osm1,,OSM1,,,,4T,32,SIDES,312,a2de7d8d9a7bee0cf3d7b8266371619887d0a8c5693c2c1b0247853ad9067e06
+MIRO,151,"Miro 3,5""",raw_only,,,,,"22disk-jet2, korvet, scp780",,,"EUROCOM3, P2-96, SIEMENS3",,"DSM gives 394 blocks, uniform layout gives 395",2T,10,SIDES,394,25ba78e122a86ee0c8243b6b3e4eee82c857745085a5ca00bfef4bff461d075d
+MISTRAL,152,Mistral-II,review,,,,,22disk-osb5,nkcmini,"HCL1, JCI1, MC1, NDR1","KD-TURBO, MC-FLO2, MC68000",,"DSM gives 389 blocks, uniform layout gives 390",4T,20,SIDES,389,736ed8c2d4046f7ec0ffce92c1f9b50cf7132cc03ef60c00d8862227e9fb0d25
+MODULAR1,153,Computer Modular,raw_only,,,,,"22disk-sag1, 22disk-xerf",,,,,,2T,16,SIDES,156,9d1aa81a3183a9358c1af808362d074e986a994ef6f121bb7fb35fd9efc8017d
+MODULAR2,154,Computer Modular,raw_only,,,,,22disk-amsc,22disk-ams8,,"COLIBRI, CPC-2",,,2T,18,SIDES,177,33d6d0a62c52dc63bface8b2812ad3d542ca5d31cc751c03b204205e0a3ee703
+MOLECUL,155,Molecular (USA),conflict,,22disk-mol1,22disk-mol1,,22disk-mol1,,,NEUHAUS4,,,4T,36,SIDES,171,93dac14a59c8477280bb3dba710e15481200cf42935ca83ed8d1a083a4eced78
+MOPPEL,156,Moppel CP/M,unmatched,,,,,,,,,,"Review traversal EAGLE | DSM gives 256 blocks, uniform layout gives 624",4T,64,EAGLE,256,5db9b4ad2b9d891a842fef8c8a4a91b3741ed34cff0187e90eabbea27a59c019
+MOPPEL-2,157,Moppel CP/M Format 2,raw_only,,,,,22disk-oly3,,,,,Review traversal EAGLE,4T,64,EAGLE,312,b328dd270036631a8c3a84cb3a088746d3671f79c2f6567c7817c5f35102e098
+MOPPEL-3,158,Moppel CP/M Format 2,unmatched,,,,,,,,,,Review traversal EAGLE,4T,64,EAGLE,156,4136cd6e5a0e9c35a57cd349db16bf0855815a4f7b50519794af087f0114a481
+MORROW-1,159,Morrow Design,conflict,,"Kraemer/MOR1, morsddd",morsddd,,"22disk-trsc, morsddd",,,,,"DSM gives 94 blocks, uniform layout gives 95",2T,10,single,94,e2dc2396bab12e43fa1a47ad240b02d239ebfe36cf9882e134f6386cdd0bbc68
+MORROW-2,160,Morrow Design,conflict,,22disk-mor2,22disk-mor2,,22disk-mor2,,,,,"DSM gives 194 blocks, uniform layout gives 195",2T,10,SIDES,194,6d99602e468cfd97ad137fbfa1a609bc04e864e75fd67cfb9f103fb860e676a8
+MORROW-3,161,Morrow Design CP/M 2.2E,unmatched,,,,,,,,,,Review traversal CYLINDERS,3T,54,CYLINDERS,173,9a86298e4fce4cc1846bdf704386b6d8394a2f9e5ddf39412c5dcf0a9231fd11
+MPA,162,MPA,review,,,,,,22disk-phy1,,,,Review traversal EAGLE,3T,54,EAGLE,173,871e50135c9aff01e975dfbe92f7fc9c869a29f173cd1bae6e0c3efd9771b176
+MSX,163,MSX II CP/M 3.0,raw_only,,,,,22disk-oly1,,,ATARISS,,Check OS variant,2T,18,single,175,10d58f90c271690ea7941fca5452b83b9bf9bfc06ffb50bebeaba1504bf81357
+MULTI,164,Multitron,raw_only,,,,,22disk-int1,,,,,,6T,96,SIDES,308,23707f5f6370c9caad8c4b74b11e2f2be58b92dce12213ab6407fffda5165a7e
+MUPID,165,Mupid,unmatched,,,,,,,,,,Review traversal EAGLE,3T,30,EAGLE,196,2bd046937b61646a366caecf6b7ae82518e2b818ae5424917eab3d3be1b79a7d
+NASCOM,166,Nascom,review,,,,22disk-new2,"22disk-est1, 22disk-new2, 22disk-pro1",,NEW2,PC+2,22disk-new2,,2T,20,SIDES,395,252fda352d9a4ddaf476d0fceef6bfff077efcf774bc0cd2d427eef3c786a0d9
+NCR1,167,NCR Decision Mate V,conflict,,"Kraemer/NCR1, ncr-dmv-cpm80",ncr-dmv-cpm80,,,,,,,Review traversal EAGLE,3T,24,EAGLE,154,b22a87e01ec2db7a21096f984f8c57e6a599125080dc705b0bdd76e2716db997
+NCR2,168,NCR Decision Mate V,unmatched,,,,,,,,,,Review traversal EAGLE,3T,15,EAGLE,196,630eef585e26c9ab1231deb3707bb8e5b8dd53571643824cb827cd2ead4ba696
+NCR3,169,NCR Decision Mate V,raw_only,,,,,22disk-dis1,,,,,Review traversal EAGLE,3T,24,EAGLE,314,0fa30d07df6afe1a711ad8860152a7194882d49c09af3c028e43fda675d2570d
+NEC8000,170,Nec - 8000,conflict,,Kraemer/NEC6,,22disk-ins1,22disk-ins1,,INS1,,,,2T,32,SIDES,156,99e4103adacc8ccd77cb6180847366e19538c0d3dd463ba9f05d05c09127b03b
+NEC8001A,171,NEC 8001 A,merged,22disk-nec5,,,22disk-nec5,"22disk-nec5, wavemate-bullet-ssdd",,NEC5,"BITSCH2, FELTRON2, P2",,,2T,32,single,152,f1bfc6687325efe94b4af0cb5129bc7ae39e5c1a958e2f856631c1cf4bb3c0a3
+NEC8434B,172,"NEC PC-8434 B (3,5"")",merged,22disk-neca,,,22disk-neca,"22disk-cas2, 22disk-fuj2, 22disk-neca, 22disk-roy1",,NECA,HOOKSTAR,,,4T,64,single,152,c290482c5b076dca80de80faa45e030cd53cdf39b90473a96e095feb0ca917e6
+NEC8800,173,Nec - 8800,conflict,,Kraemer/NEC7,,22disk-roy1,"22disk-cas2, 22disk-fuj2, 22disk-neca, 22disk-roy1",,ROY1,"CASIO, FM7, PC, QX10-2",,,4T,64,SIDES,152,e019dc9c6f914d2b7e1dd217cfb5a5641b8e69a61eef84e7a766f6dedb773e65
+NEUHAUS1,174,Neuhaus,unmatched,,,,,,,,,,,4T,72,SIDES,85,a9c969aed4919240c68a0bf4251c520d9fb4809e073f0c3e0d023e91f51a97aa
+NEUHAUS2,175,Neuhaus,unmatched,,,,,,,,,,,4T,72,SIDES,175,570bd23df6b64dae7c49907b402e8dc3d65ecceb98e005c31f829d18b72949c7
+NEUHAUS3,176,Neuhaus Format 3 (CPYFURY),raw_only,,,,,22disk-zei1,,,P2-2,,,4T,64,SIDES,312,6c83977475b2d043de4ff68073529e5af10a50ae6015666c9e54e61260c923da
+NEUHAUS4,177,Neuhaus Format 4 (CPYMOLY),raw_only,,,,,22disk-mol1,,,MOLECUL,,,4T,36,SIDES,171,a08c0f679a85570a420dc2cd285705a297d76b426bf4c4d22cc98978f11d7b8c
+NEVES,178,Lear Siegler ADM-3A,raw_only,,,,,"22disk-bee1, 22disk-vis1, amp2, bettercpm-ampro-little-board-ds",,,,,Review traversal EAGLE,2T,20,EAGLE,195,4baad3ccc88fcb60ca4d556211fa61c76b78fc1603dd918df3c2d49af842c540
+NEWBRAIN,179,"Newbrain, Mayon",conflict,,"22disk-new2, 22disk-new3","22disk-new2, 22disk-new3",,"22disk-oem1, amp1, bettercpm-ampro-little-board",,,,,,2T,20,single,95,fbd22591d0fa9a9d61884182293ad5d1f3b0268329f14599caea55e1c7007d36
+NIXDORF,180,Nixdorf PC 8810,merged,22disk-nix1,,,22disk-nix1,22disk-nix1,,NIX1,,,,6T,60,SIDES,385,ec5b62030f9158c45c9520870e56ba7dc8bcb8b3f1cd38d8a56cc6af88a4bd0f
+NOKIA,181,"Nokia ""Mikromikko"" M6",unmatched,,,,,,,,,,,2T,16,SIDES,316,c268f79ec5213a17479d27c4c73668664d773493c3a6ca5f1f9ae9b3035d9af2
+OETTLE-1,182,Oettle & Reichler HD,unmatched,,,,,,,,,,,2T,18,SIDES,355,f3a847dd4f8da68873c79606fe3a21c964b06fba4ce3767916d673e286dd20d3
+OLYMPDT,183,Olympia Boss C,unmatched,,,,,,,,,,,3T,27,SIDES,353,e6682c40f9ed332f92b05d625e2ddd7bd9eae32994e558eabaa80895c98107bf
+OLYMPDT2,184,Olympia Boss C Format 2,raw_only,,,,,22disk-shl3,,,,,Review traversal EAGLE,2T,20,EAGLE,395,3a8450324e257e9e7f8d62634cd601a0e3aeb3967e0aaadf3bf58e98bf4fdea4
+OLYMPST1,185,Olympia Boss (ST) Format 1,unmatched,,,,,,,,,,"DSM gives 256 blocks, uniform layout gives 268",3T,48,SIDES,256,d203b1bd6201a8f84851a6a2cfa23a0531c702fa4838f96b127508b2e10cb49a
+OLYMPST2,186,Olympia Boss (ST) Format 2,unmatched,,,,,,,,,,,3T,27,single,83,67705f0e99cc0c069f6539d852ac5153222d33445b861ce807686bfcad4a9b09
+OLYMPST3,187,Olympia Boss (ST) Format 3,unmatched,,,,,,,,,,,3T,27,SIDES,150,1dd6f66356292121c8c75c04f42e4e4cbbadfb07f7321805a07f1d47c7a1c4d0
+OLYMPST4,188,Olympia Boss (ST) Format 4,unmatched,,,,,,,,,,,3T,27,SIDES,155,022bc21e65eaede501a2e3c20730b634669e1cbbf1e859f601859dc7cc782ee7
+OLYTEXT,189,Olytest 20,conflict,,22disk-oly3,22disk-oly3,,22disk-oly3,,,"ETXII-2, PEOPLE, ROBOT-5, SCP-4",,,4T,64,SIDES,312,e43d9fffa7dd4304d3813f5b05960d993d97d91fc029646bf0c66627af02b6fb
+ORION,190,Orion CSP 5.2,raw_only,,,,,"22disk-atr2, 22disk-nec9, 22disk-tim1",,,,,"DSM gives 189 blocks, uniform layout gives 190",4T,20,SIDES,189,0c80d162032a789d0d6822fa8bf7c37afec315e3a05b63010eec983b56152cda
+OSBORNE,191,Osborne (Executive),raw_only,,,,,"1715, 22disk-osb2, osborne1",,,ELZET-SS,,"DSM gives 184 blocks, uniform layout gives 185",3T,15,single,184,8404cc32c0546e7b005cecef98e0f0b64f4529564d7012e948ada562b7d53046
+OSBORNE2,192,Osborne Single Density,merged,osb1sssd,,,osb1sssd,osb1sssd,,OSB1,,,,3T,30,single,46,9810282cd6f4a43efbfec1b21126c62426b0e03ea26eb387505ac7641432d6bb
+OSBORNE3,193,Osborne (Executive),conflict,,22disk-osb9,22disk-osb9,,,,,,,"System side OSBORNE3 | DSM gives 391 blocks, uniform layout gives 392",3T,15,SIDES,391,2285b86536370f1ceb3f5431413e3b3fe80ee7f70f6599910b42a4743da5c20f
+OSBORNE4,194,Osborne Mega Disk,conflict,,22disk-osb5,22disk-osb5,,"22disk-osbb, 22disk-zeng, amp4, amp6, ampro800",,,,,"DSM gives 394 blocks, uniform layout gives 395",2T,10,SIDES,394,2722163b1bdb51729a5c00827efc01c51828a6e36498adee20cdddd801904cc9
+P2,195,Alphatronic P2 (Vorderseite),merged,22disk-nec5,,,22disk-nec5,"22disk-nec5, wavemate-bullet-ssdd",,NEC5,"BITSCH2, FELTRON2, NEC8001A",,,2T,32,single,152,7b6296d9bf9a13045c6a2401790fe1effa1ffcd9b7f132e80334c72697fccd8c
+P2-2,196,Alphatronic P2 96tpi Format 2,raw_only,,,,,22disk-zei1,,,NEUHAUS3,,,4T,64,SIDES,312,4e63745053afc96b1265257e2379fe886b10cd5e0186d84c8eb0b7a92fd3cb4a
+P2-96,197,Triumph Adler P2 96tpi,raw_only,,,,,"22disk-jet2, korvet, scp780",,,"EUROCOM3, MIRO, SIEMENS3",,"DSM gives 394 blocks, uniform layout gives 395",2T,10,SIDES,394,c54480a48d753b364b87d4e6d822da33f96ca14d37029f419500e005890358a6
+P2-RS,198,Alphatronic P2 Rueckseite,unmatched,,,,,,,,P2-RS2,,Review traversal EAGLE,42T,672,EAGLE,152,086d5c8e88e9b4306ffe27ec0aa1f117505e23b2bf1088228fe0c268e9766282
+P2-RS2,199,Alphatronic P2 Rueckseite (F2),unmatched,,,,,,,,P2-RS,,Review traversal EAGLE,42T,672,EAGLE,152,b23d172db593474cfc8d8ee411d5bbf78b3155161de85558f6063498f729577b
+P2000,200,Philips P2000,merged,22disk-phi1,,,22disk-phi1,22disk-phi1,,PHI1,ETXII-1,,,2T,32,single,152,7a13e270c0ff46bbfa63a1307d64c68cfab1deb48773fb02580cbb8cb03d3590
+P2012,201,Philips P2012,merged,22disk-phi2,,,22disk-phi2,22disk-phi2,,PHI2,,,,2T,32,SIDES,158,6675b1d03bd066b34163386384cd21eb86f3a734723843bc2150f2b93784620d
+P2500/1,202,Philips P2500 300K,unmatched,,,,,,,,,,Track ID offset 1,2T,32,single,156,d61a89dc0c3d5c2e004c82ab7d3a626cfe631471e89cd20cf61a06be1516a8d5
+P2500/2,203,Philips P2500 600K,raw_only,,,,,22disk-phi2,,,,,Track ID offset 1,2T,32,SIDES,158,8708535ea8e15ed8cce736ec89262fb16a2e3c16d37d404e304b510bcd3aaf35
+P2L,204,Alphatronic P2L,unmatched,,,,,,,,,,,3T,15,SIDES,192,0b30cfb6f6095b4667896105e37d89ef161421642ef3c7a6aaca2c306c880eef
+P3,205,Alphatronic P3,raw_only,,,,,"22disk-jet2, korvet, scp780",,,,,"System side SIDE1 | DSM gives 394 blocks, uniform layout gives 395",2T,10,SIDES,394,92da82771792b05f1097925a69e478ab23e92f71d66aaa8bb8a9872c042e24d0
+P3-2,206,Alphatronic P3 (Texass),raw_only,,,,,"22disk-osbb, 22disk-zeng, amp4, amp6, ampro800",,,,,"System side SIDE1 | DSM gives 392 blocks, uniform layout gives 395 | Check directory allocation mask",2T,10,SIDES,392,408f3fc68c920e69379b0e3b0d4a555a4cf2af1ce5e3a7406435027d1f9a005d
+P3500,207,Philips P3000/P3500/P3800,conflict,,22disk-phi4,22disk-phi4,,22disk-phi4,,,,,,0T,0,SIDES,320,38b8e20129665e9bfe59589597767105bfbae191be61b4aec6ff6e6a0b98158e
+P3500-2,208,Philips P3500 Format 2,unmatched,,,,,,,,,,"Review traversal EAGLE | DSM gives 256 blocks, uniform layout gives 320",0T,0,EAGLE,256,2a7d8721e31424a20df5a48f1e86ebffc98aa066f420bfa0d967ced495a86872
+P5020,209,Philips P5020,unmatched,,,,,,,,,,"DSM gives 256 blocks, uniform layout gives 314",3T,48,SIDES,256,aa95513d2543d5e74abf677842bf03825bef6a9bc0a2f6fa2ccc147c4d58cf7a
+PC,210,Alphatronic PC,merged,22disk-roy1,,,22disk-roy1,"22disk-cas2, 22disk-fuj2, 22disk-neca, 22disk-roy1",,ROY1,"CASIO, FM7, NEC8800, QX10-2",,,4T,64,SIDES,152,d2c39138765605436c71d5bb8a276d831238decdca71d7fa7e8ed6d1a5deca53
+PC+2,211,PC+ (Uni Karlsr.) 2k- Blockung,review,,,,22disk-new2,"22disk-est1, 22disk-new2, 22disk-pro1",,NEW2,NASCOM,22disk-new2,,2T,20,SIDES,395,cac6a2f6d77cb2b05360d3d08f36e799767c16f254d01e9e241da10f06aa4b07
+PC+4,212,PC+ (Uni Karlsr.) 4k- Blockung,raw_only,,,,,22disk-colb,,,,,,2T,20,SIDES,197,12222c0bbddc91118ded2c5bf65fce8039425d8f003deee02a66d5cdc3b56296
+PC-96,213,Alphatronic PC,unmatched,,,,,,,,,,,2T,32,SIDES,324,9bce1ce1c01104af66ca703ddf7bc3038968a9e59a71badd3f200a8f154cf6af
+PC3201-1,214,Sharp PC3201,unmatched,,,,,,,,,,"Review traversal WRAP | DSM gives 189 blocks, uniform layout gives 190 | Noncontiguous sector IDs on side 1 | Noncontiguous sector IDs on side 2",4T,20,WRAP,189,dedb760f553d1a4f772c82ed0d31cef511dc808b99a9cb3f39f0aeaf4fba6306
+PC3201-2,215,Sharp PC3201 (Micro Techn.),unmatched,,,,,,,,,,Review traversal WRAP | Noncontiguous sector IDs on side 1 | Noncontiguous sector IDs on side 2,6T,96,WRAP,128,edaca5de71de987faf8fe8212d94f249a79cf9b604d64e56ca7fdb802f656cef
+PC8000,216,Oettle+Reichler System PC8000,unmatched,,,,,,,,"MC-FLO, SHARP4",,"DSM gives 194 blocks, uniform layout gives 195",4T,20,SIDES,194,2ff3314139eb3ea9f628b155a702250b5d4a67ba440e4eb6caa33df905de5d00
+PC8000-2,217,Oettle+Reichler PC 8000 Form. 2,unmatched,,,,,,,,,,,4T,36,SIDES,351,dc631868f703eee7bd9258290a0cf3b4f9f57d53bc933ba78a1e7cac4a285a92
+PEOPLE,218,Olympia People,conflict,,Kraemer/OLY4,,,22disk-oly3,,,"ETXII-2, OLYTEXT, ROBOT-5, SCP-4",,,4T,64,SIDES,312,f6bb48313e4aea0fd38fd1a9ac0e6aeb7704b352efe1c2daf5181a0d0d8b1c69
+PEP1,219,PEP Elektronik-Systeme,unmatched,,,,,,,,,,Review traversal EAGLE,2T,32,EAGLE,156,f1ccadf424b767b3873f60a4f124bedd1b9038412a6c9f7e0b86b301e490a5a5
+PEP2,220,PEP Elektronik-Systeme,unmatched,,,,,,,,,,Review traversal EAGLE,2T,32,EAGLE,316,7a6109a69a12164d3bfe060f78f918c1818f5b13b0b82a2cf2ed90748430c585
+PMS,221,Siemens PMS T88 D,unmatched,,,,,,,,SIEMENS2,,,3T,27,single,173,c5ea12c403ea580b6c4230679cf5da5374c618c3766e9a1119f29ba940967f3d
+PROF-4A,222,Prof-80 Format 4 (Variante),raw_only,,,,,22disk-nix1,,,,,,6T,60,SIDES,385,240e525f11083beb959dc3a90547aeeb0cf00e3161845f68eb5377383e86fc9c
+PROF80-2,223,Prof-80 Format 2 (DS),unmatched,,,,,,,,,,"DSM gives 384 blocks, uniform layout gives 385",6T,30,SIDES,384,12769d1daccadcb9542d60f956becf9e39997f29ad41bba381abc60ece0d06ec
+PROF80-3,224,Prof-80 Format 3 (SS),unmatched,,,,,,,,"CONITEC2, SCP-2",,,3T,15,single,192,b7949ee7b80f7bba9ba33cedfd781bdc1f88a46744f0a5eb83df7877833c3e3e
+PROF80-4,225,Prof-80 Format 4,unmatched,,,,,,,,CONITEC,,,6T,60,SIDES,385,8fcaa19d77758ea8250c4a2111994ed2834e9860775161c126b8c652bfceec56
+PROF80-5,226,Prof-80 Format 5 (48 tpi),raw_only,,,,,22disk-osb6,,,COSI2,,,6T,60,SIDES,185,587d530639755f92673beda8270acde7d908b0b16502421170768376b5afeaf2
+PROF80-6,227,Prof-80 Format 6,unmatched,,,,,,,,,,Different side permutations,4T,40,SIDES,390,51fbed95db624624637002d7b6d80420f6f225c3cb6fb1bf74a7687f86847c87
+PROF80-8,228,Prof-80 Format 8 (HD),review,,,,22disk-comd,22disk-comd,,COMD,,22disk-comd,,4T,60,SIDES,562,713900755898ed253df0454d40eb7659837f1ccc1805e715bc92d2e15a022af8
+PROTOTEC,229,Prototec,unmatched,,,,,,,,LOS-25,,Complemented bytes,4T,64,SIDES,156,0b928fe16bd6f7a5544f6a6103585ce973dc2275e928bc54d5961256d8b53f2c
+PX-8,230,Epson PX-8 (Laufwerk PF-10),conflict,,22disk-eps3,22disk-eps3,,,,,,,,8T,64,SIDES,140,ab5ddc3e5815608d51bc4682a187ccfd5c226d5ef1796e24d9e10e48f9f13701
+QX10,231,Epson QX-10 (TF-20),conflict,,22disk-eps2,22disk-eps2,,22disk-eps2,,,,,,8T,128,SIDES,144,9ee6a666be88946afeaec46114ec4658b87b54f7737744575f90fc9fefd101ac
+QX10-2,232,Epson QX-10 Format 2,conflict,,22disk-eps2,22disk-eps2,22disk-roy1,"22disk-cas2, 22disk-fuj2, 22disk-neca, 22disk-roy1",,ROY1,"CASIO, FM7, NEC8800, PC",,,4T,64,SIDES,152,df15bc213edb0302048ff6a0f7a4a36d8114cca5f0fa9d353ab1500527b39f7e
+QX10-V,233,Epson QX-10 Valdocs,conflict,,22disk-eps1,22disk-eps1,,,,,,,"DSM gives 189 blocks, uniform layout gives 190 | Check directory allocation mask",4T,40,SIDES,189,1559653a8f878a3c39f90319c02d22fe8b79a1f75a036ebc9c57b7f64c963a83
+QX16,234,Epson QX-16,conflict,,22disk-eps4,22disk-eps4,22disk-eps4,22disk-eps4,,EPS4,,22disk-eps4,"DSM gives 305 blocks, uniform layout gives 304",8T,128,SIDES,305,6c5871188ad018a4cfe5eca4508a396b3dd4b30d82c4a88cffe52c21b9b8fd35
+QX20,235,Epson QX20,unmatched,,,,,,,,,,"DSM gives 256 blocks, uniform layout gives 304",8T,128,SIDES,256,4f6ddfdb096eb7749d5ca245a25f55a724e00f0121f358eb503b523e2c7eaf74
+RC-750,236,RC - 750,unmatched,,,,,,,,,,"DSM gives 619 blocks, uniform layout gives 624 | Check directory allocation mask",4T,32,SIDES,619,c7d87931c5e412c9d4d213e9d0557508e7733d5975b7458830f31a2d4c6e2765
+RENTIKI,237,Rentiki,raw_only,,,,,22disk-ami1,,,,,,2T,20,single,190,08393b7a398356a4d6b3126d331efd922d7218307bd8d89133edb8464769a9ee
+ROBOT-1,238,Robotron Format 1 (148k),unmatched,,,,,,,,SCP-6,,,3T,48,single,74,35eb8bf207969bd637791732f95da77c2a46f688480c267b53a3b01a375bda3e
+ROBOT-2,239,Robotron Format 2 (200k),unmatched,,,,,,,,,,"DSM gives 199 blocks, uniform layout gives 200",0T,0,single,199,c1714ed6c434c11baf4a51ff1a5176f3c97573198f541b42126a7bf4b67c54c1
+ROBOT-3,240,Robotron Format 3 (800k),review,,,z9001,,z9001,,,,,"DSM gives 399 blocks, uniform layout gives 400",0T,0,SIDES,399,d7e75de48bc9d409c97a22f5f56b0dcb3fd1e2da8fa1dae2b8ef4f3b1a1be785
+ROBOT-4,241,Robotron SCP 0.5,conflict,,scp780,scp780,,"22disk-ama1, 22disk-ims2, 22disk-kc85",22disk-ast1,,"DOLCH-2, MC-FLO4, SCP-1",,"DSM gives 389 blocks, uniform layout gives 390",4T,20,SIDES,389,23565af127ca29bf710dbdf46dcd6b65ae66281562ffb2440d72635a0698765a
+ROBOT-5,242,Robotron CP/A (624k Standard),conflict,,scp624,scp624,,22disk-oly3,,,"ETXII-2, OLYTEXT, PEOPLE, SCP-4",,,4T,64,SIDES,312,2a611ce83591c2067a72ebb57a62dcff82e62441dce46c6f72f12bebdc10408b
+RTS-80,243,Mico Systems RTS-80,raw_only,,,,,22disk-sie4,,,BITSCH,,Review traversal EAGLE,2T,32,EAGLE,156,7c044d6037302ca339c27412055f80e7b39c500f71398595d2b19b64ab196b66
+SAGE,244,Sage II CP/M-68k,review,,,,22disk-sag2,22disk-sag2,,SAG2,,,Check OS variant,2T,16,SIDES,316,f464f0d3dc6a4be05259b776cf0b8ebd9b0df45b2a3a8f5c551b63ce9e7c0407
+SAN1000,245,Sanyo 1000,merged,22disk-san1,,,22disk-san1,"22disk-san1, sanyo-mbc1000",,SAN1,,,,2T,32,SIDES,156,edbc177f17009dd2dae02c6f680cf453813d57cfeee86d6d68515c3cc5877d9a
+SAN1160,246,Sanyo 1160,merged,22disk-san2,,,"22disk-bar1, 22disk-san2","22disk-bar1, 22disk-san2, sanyo-mbc1200",,"BAR1, SAN2",,22disk-bar1,,4T,64,SIDES,156,fe7b425381f14172a75f59ab6339ad047b60dad91c8d6381704f695fb4496c0f
+SANCO1,247,Sanco-Ibex 2100,unmatched,,,,,,,,,,"DSM gives 194 blocks, uniform layout gives 195",2T,10,SIDES,194,b65ebaadaa594a42b51ada41afcaa327c6df2512334b15fc189012f56767b8ec
+SANCO2,248,Sanco-Ibex 7102/2,unmatched,,,,,,,,,,"DSM gives 257 blocks, uniform layout gives 312 | Check extent packing",2T,32,SIDES,257,93be0584efe86568850344959cc78e826bd30e1ec1c5fb9f8a0f48ad8c5be513
+SCP-1,249,Robotron SCP Format 1,conflict,,scp780,scp780,,"22disk-ama1, 22disk-ims2, 22disk-kc85",22disk-ast1,,"DOLCH-2, MC-FLO4, ROBOT-4",,"DSM gives 389 blocks, uniform layout gives 390",4T,20,SIDES,389,de2a212e223348c611f96473795a319bae34a3c504405307299d8232162b204c
+SCP-2,250,Robotron SCP Format 2,unmatched,,,,,,,,"CONITEC2, PROF80-3",,,3T,15,single,192,9875d9f50a8e57b7eabd4dcfee7be3eca60cbab287b74c545b2b86cd4e2baaba
+SCP-3,251,Robotron SCP Format 3,unmatched,,,,,,,,,,,3T,15,single,92,22770e0b10921a68fd3c58b762c88166b635566ab7502f6ce1e782ae4a35fa12
+SCP-4,252,Robotron SCP Format 4,conflict,,scp624,scp624,,22disk-oly3,,,"ETXII-2, OLYTEXT, PEOPLE, ROBOT-5",,,4T,64,SIDES,312,87246c003632604fdfd5207ffc596b028dd87cb73f3df611d895f6b46dbc5ac5
+SCP-5,253,Robotron SCP Format 5,unmatched,,,,,,,,,,,3T,48,single,154,1ffe631e8b70301245f8dfdbbac54e3f72ca98933ece2bb77521d8ab742ea86d
+SCP-6,254,Robotron SCP Format 6,unmatched,,,,,,,,ROBOT-1,,,3T,48,single,74,44389d349c6eeaec51d8f92cc532a401cd9860433b57ab1c418eecb60cb9e7d4
+SCREENT,255,Screentyper,raw_only,,,,,"22disk-tra1, 22disk-zor1",,,,,"Review traversal EAGLE | DSM gives 194 blocks, uniform layout gives 195 | Check directory allocation mask",2T,20,EAGLE,194,ba499b741c2a3ea92a12b10ae93dc8aa1df78902547903aac5ccd7f9ad8d775d
+SET,256,SET Skiba,unmatched,,,,,,,,,,"DSM gives 389 blocks, uniform layout gives 390",4T,20,SIDES,389,678a65736f9c4de093ade0b017bcb94b2e37da262f02bbb448fb458ac1b0fd5f
+SHA3541,257,Sharp-3541 EOS,conflict,,22disk-sha5,22disk-sha5,,,,,,,"Review traversal WRAP | DSM gives 147 blocks, uniform layout gives 148 | Check directory allocation mask | Noncontiguous sector IDs on side 1 | Noncontiguous sector IDs on side 2",6T,96,WRAP,147,ed94ea8797bf942b82d1f52a061957a8ca1d93d3b5926e15e5a8afe87b4c154a
+SHARP,258,Sharp MZ80B,conflict,,Kraemer/SHA2,,,,,,,,Complemented bytes,2T,20,SIDES,170,d665c0060b02bb492a2892cabeda715f6ef3e6b988df447ac1ef9af20c6c919d
+SHARP2,259,Sharp EOS,unmatched,,,,,,,,,,"Review traversal WRAP | DSM gives 194 blocks, uniform layout gives 195 | Noncontiguous sector IDs on side 1 | Noncontiguous sector IDs on side 2",2T,10,WRAP,194,d4f1500f7c2281981b06f17edf2e495b87cc14d9307740975ad6a0051bbd77d6
+SHARP3,260,Sharp EOS V3Q Format 1,unmatched,,,,,,,,,,Review traversal WRAP | Noncontiguous sector IDs on side 1 | Noncontiguous sector IDs on side 2,2T,10,WRAP,197,5ce15f3dde6cd40aef1de656274cde671e2b299891687d9a72e071109bff52c6
+SHARP4,261,Sharp EOS V3Q Format 2,unmatched,,,,,,,,"MC-FLO, PC8000",,"DSM gives 194 blocks, uniform layout gives 195",4T,20,SIDES,194,b5799c7f4bef60b1eb938c10caf935a79e0b713911bcdb41b43ec9d7fcd27488
+SHARP5,262,Sharp MZ-800,review,,,,22disk-ibm2,"22disk-bio1, 22disk-ele1, 22disk-hou1, 22disk-ibm2, 22disk-tek1",,"FUJ1, IBM2, SEE2",IBMDS,,Review traversal CYLINDERS,1T,8,CYLINDERS,158,e586ce9297cbeaf35903a6a9f3d18c6fd24286b21e500242f382828466690dc6
+SIEMENS1,263,Siemens PC 16-10 (PGS675),merged,22disk-sie2,,,22disk-sie2,22disk-sie2,,SIE2,ABC-24,,,4T,36,SIDES,171,d71185dc9b8f6336ca45248b1a578eb7881da528f0511fc57229ee250c54582a
+SIEMENS2,264,"Siemens PMS-E342, PMS 85D",unmatched,,,,,,,,PMS,,,3T,27,single,173,3e150565735c6c0d60730d8f3f230b0cf45541e8d8a4abc218d4215227e18456
+SIEMENS3,265,Siemens 96tpi/DS,raw_only,,,,,"22disk-jet2, korvet, scp780",,,"EUROCOM3, MIRO, P2-96",,"DSM gives 394 blocks, uniform layout gives 395",2T,10,SIDES,394,9c10a278d31af0452b5599f5741f07b618a6bcd7df140377d24a8da6d4ab1f69
+SIEMENS4,266,"Siemens PC16-11, PG635,685,695",merged,22disk-sie1,,,"22disk-sie1, 22disk-sie3","22disk-sie1, 22disk-sie3",,"SIE1, SIE3",,22disk-sie3,,4T,36,SIDES,351,0f74a09e1d20fa2c96f6a764e54cb83e1f6162768b9bfbf22e6c8210086ff8ee
+SIEMENS5,267,"Siemens PMS T85D, SMP-SYS 900",unmatched,,,,,,,,,,,6T,54,SIDES,346,dc8103f030be5ade73438ed27dc9ae508c0a384cdb683ef98e845d602531284e
+SIEMENS6,268,Siemens SMP-SYS 900 Format 2,unmatched,,,,,,,,,,,6T,54,SIDES,346,e0a299ee5f9560446adfa4b95d796dece45edc509e9e8e4d57b33fcecc60a87f
+SIEMENS7,269,PMS T85D Format 2,unmatched,,,,,,,,,,"DSM gives 256 blocks, uniform layout gives 353",3T,27,SIDES,256,7ee9ae68d241b61ca84dac5e84497b56cf95e909383fec5d4fa76fcc40e16a39
+SKSNANO,270,SKS Portable CP/M V2.2-6.2 DT,raw_only,,,,,"22disk-ama1, 22disk-ims2, 22disk-kc85",22disk-ast1,,,,"Review traversal EAGLE | DSM gives 389 blocks, uniform layout gives 390",4T,20,EAGLE,389,6683b6422808157806e9ae7b3c60bb02145b4398033190a64379f1a058de7179
+SONY,271,Sony Serie 35,unmatched,,,,,,,,,,"DSM gives 389 blocks, uniform layout gives 390",4T,20,SIDES,389,4fe74db3cf2dc5fa7fd3b0fab9fbdf7596d53150bbe4f44865781c9b1f2f91c3
+SPECTRO,272,Spectro Test M,review,,,,,trsr,,"FG1, MIC7","HKM-2, SUPERBR2",,Complemented bytes | Review traversal EAGLE,2T,20,EAGLE,395,d9cbcb8e02a2e4030f07e8aeb7c651ccd27de18bf66b722f3bef742bb7da321d
+SPERRY,273,Sperry UTS 30 CP/M+,conflict,,22disk-spe2-2,22disk-spe2-2,,,,,,,"Check OS variant | DSM gives 353 blocks, uniform layout gives 355 | Check directory allocation mask",2T,18,SIDES,353,7e3d6f1d6bf601a390d6abca75e24eb29d317f285530dc57d68a5a3afd674f95
+SUPERBR,274,Superbrain,conflict,,22disk-sup1,22disk-sup1,,,,,,,Complemented bytes,2T,20,single,82,8271b5f0121dfa832212181581d2668835d9b2f0e046992dcd06cff30b951071
+SUPERBR2,275,Superbrain Format 2,conflict,,22disk-sup4,22disk-sup4,,trsr,,"FG1, MIC7","HKM-2, SPECTRO",,Complemented bytes | Review traversal EAGLE,2T,20,EAGLE,395,a5448558708869ef2b830300dfed4511f34654b08f00a6d43a6cd0095cf039ed
+SV328,276,Spectra Video 328,conflict,,22disk-spe1,22disk-spe1,,"22disk-spe1, 22disk-xer3, 22disk-xerb",,,,,,3T,51,single,157,d0bf9d92b0d395603e7e432e7e61ef0a001c80903f38d18d4e09ba5631681a89
+SV328D,277,Spectra Video 328 Super Exp.,conflict,,22disk-spe5,22disk-spe5,,"22disk-spe5, 22disk-xer4, 22disk-xer9, 22disk-xere, 22disk-xerg",,,,,Review traversal EAGLE,3T,51,EAGLE,163,8f685045bd8a0b89e7d07397c49076a721520eee9389e510e842df433141ee7d
+SVI738,278,SVI X'PRESS,conflict,,22disk-spe7,22disk-spe7,,22disk-spe7,,,,,,3T,27,single,173,e0211459bdf9cb72ea81d8ae2a9b073c44428c3dcdbd387e8b542669998f1fcd
+SYNELEC,279,Synelec,merged,22disk-sei1,,,"22disk-mit2, 22disk-sei1","22disk-mit2, 22disk-sei1, scp624",,"MIT2, NECB, SEI1, WAL2",,22disk-mit2,,2T,32,SIDES,316,dfc53e2daf5e64d881941daa579a9f31bc1f7674123ffac1841cc1e8e4191a10
+SYSTEK1,280,"Systek SS/SD (8"")",merged,ibm-3740,,,ibm-3740,"ibm-3740, ibm-3740-alias, zen9",,"A1, ALT1, ZEN9",IBM3740,,,2T,52,single,243,382144af726c64867ef2d4af579afe05d36aa13e23b00cd98a2154f2332abb16
+SYSTEK2,281,"Systek-HD (8"")",unmatched,,,,,,,,,,"DSM gives 343 blocks, uniform layout gives 344",1T,9,SIDES,343,9db3b6e415255568d2d79c8ab28070f5ed307d0db26b8dcc3feff5a2873f5b8e
+SYSTEK3,282,"Systek 3 (5,25"", HD)",unmatched,,,,,,,,,,"DSM gives 343 blocks, uniform layout gives 344",1T,9,SIDES,343,a783ce9d81f5f6dbd4c64012a81e65c92cb5ddd312398fd820f8e593ab751043
+SYSTEK4,283,"Systek-HD (8"") Format 2",unmatched,,,,,,,,,,"DSM gives 606 blocks, uniform layout gives 616 | Check directory allocation mask",0T,0,SIDES,606,f2e893ead8b632b278ccdf85a7f88a21fd960888dd9bf45d1f4488bffabfe316
+SYSTEK5,284,"Systek 5 (3,5"" DD)",unmatched,,,,,,,,,,Check directory allocation mask,6T,60,SIDES,192,8ad12ec6f212f16a7bcf7c29f189123d5328a016d8ddecbb371d3477fda77f89
+SYSTRON,285,Systron S800 TurboDos,raw_only,,,,,22disk-ibs1,,,,,"Check OS variant | DSM gives 399 blocks, uniform layout gives 400",0T,0,SIDES,399,ae78aa171b85927a6a72898661ad3d1469f860969e0f9f2ef86d604b5367fcb6
+TANDY,286,Tandy Radio Shack Model IV,merged,22disk-trs9,,,22disk-trs9,"22disk-trs9, bettercpm-mm-standard-system, trsg",,"TRS9, TRSI",,,,2T,36,single,85,7a4877bce63e01b8916ae9eccd777ca62226bddde0093c538601c78f4721b53e
+TAYLOR-2,287,Taylorix,unmatched,,,,,,,,,,"DSM gives 511 blocks, uniform layout gives 513 | Check directory allocation mask",2T,52,SIDES,511,2cdadf8061a95b6a594287b0398c8881958c89cd5e835b0b2d34b00f067789ab
+TAYLORIX,288,Taylorix,unmatched,,,,,,,,,,,2T,52,SIDES,513,4ab76b61c2f3701fe39c05b4c7b354d32b9e6066117442c88df2c08a1f83cfcd
+TE703,289,TE 703 (Tekelec Chameleon II),unmatched,,,,,,,,,,,2T,10,single,97,9d11e52178e288b8c7475b35df9175dba6f459c5d91f62a19ec851c1f249b2ad
+TEXASS,290,Alphatronic P2 TexAss - Format,unmatched,,,,,,,,,,"DSM gives 156 blocks, uniform layout gives 152",2T,32,single,156,82d61188ce887eb54588c19f40b72339e831d4f2d0d1952bdbe3baa95d4cf9de
+TOPPER,291,Topper Beehive,conflict,,22disk-bee1,22disk-bee1,,"22disk-bee1, 22disk-vis1, amp2, bettercpm-ampro-little-board-ds",,,,,,2T,20,SIDES,195,f37cd72144417f288f5236986bbdf2993d68429850dc304454dda93dc30a1f37
+TOSHIBA,292,Toshiba T100,conflict,,"22disk-tos1, 22disk-tos4","22disk-tos1, 22disk-tos4",,,,,,,,6T,96,SIDES,256,bef0280e6bf3ebfe6a02ee67af7fa883ef55119f75caba0894f96a2ca6d12bd5
+TRS-M3,293,TRS 80 MIII / FEC CP/M,unmatched,,,,,,,,,,"DSM gives 167 blocks, uniform layout gives 166",3T,54,single,167,080a24fa69224a85a4f45c1a0a57c92aaead4a2bdd5499c492164198ae8b0ea3
+TRS-M4.1,294,TRS-M4,conflict,,22disk-trs9,22disk-trs9,,,,,,,,2T,36,single,85,9760a816dbe0e30e796c4f7df39eb9f95159ebde144e15c83b402860e66ac0ea
+TRS-M4.2,295,TRS-M4,unmatched,,,,,,,,,,,3T,54,single,83,9315d0fac07bd4e660e672ddf2d778f46dcae919d84e734ccb6559a5ef979a19
+TRS-M4.3,296,TRS-M4,unmatched,,,,,,,,,,,3T,54,SIDES,353,d0c3f5bba5dcbe08c6fb968090b6f23d81fd13783b0d26db60cbe1f2650f5d6e
+TRS-M4.4,297,TRS-M4,review,,,trsm,,trsm,,TRSN,,,,2T,36,SIDES,355,7951cf87108b9082b5e3349271fecb9371dea9bdfad873dd13b3bc68375b64e9
+TRS-M4.5,298,TRS 80 M4P,conflict,,22disk-trsb,22disk-trsb,"22disk-ibm1, 22disk-xera","22disk-ibm1, 22disk-trsb, 22disk-xera, ibm-8ds, ibm-8ss",,"IBM1, SEE1, TI1, XERA",IBMSS,,,1T,8,single,156,f0f144dcbe5101ab151902981d4ef0078245f7a5bc3099c4ff32106a4cfe517a
+TV1603,299,Televideo 1603,conflict,,22disk-tel5,22disk-tel5,,22disk-tel5,,,ATARIDS,,,2T,18,SIDES,355,95f2f26b0fe4781eaa4c8fe058e8065dc0bf7edee0ac481c5148a66a65778256
+TV803,300,Televideo 803,conflict,,22disk-tel4,22disk-tel4,,22disk-tel7,,,,,,4T,72,SIDES,171,1b35251272a447fe6b4e1a9733cd7e82773e2a79cc53ae20ba73f9f60e2b31a6
+TYCOM,301,Tycom CP/M86,unmatched,,,,,,,,,,Check OS variant,42,42,SIDES,349,018d0c40336535fdf1dfda4d33ced5b13ca8099fa6b8fd48aadb1b5fabe20aec
+UNI-SB,302,Uni-SB 3,unmatched,,,,,,,,,,"DSM gives 639 blocks, uniform layout gives 640",0T,0,SIDES,639,3ceee2acd7e1dda7821468a54502ea51daa06a082b42848989c3e60d7d6e713d
+UNICOM,303,Unicom,unmatched,,,,,,,,,,Review traversal EAGLE,3T,48,EAGLE,157,6fc1fba63c0b32015a5fe61ce25477570fe21e1ea6ee969aee7ed2550b10628f
+VIDEO1,304,Video Genie III Format 1,unmatched,,,,,,,,,,"DSM gives 194 blocks, uniform layout gives 195",4T,20,SIDES,194,cc87c491b3a700d3186b458622fb119b9bd69a3c35d8c3e25c053a6b9375acf0
+VIDEO2,305,Video Genie 3 Version B,unmatched,,,,,,,,,,,2T,20,SIDES,395,a756ccab66b6579f3db94fe0fdfb535dfa7689e9dbf3ac62f7cd63ae50ac2999
+VIDEO3,306,Video Genie III,unmatched,,,,,,,,,,"DSM gives 199 blocks, uniform layout gives 200",0T,0,SIDES,199,2cb11720511603485060c216e93f1e36049ba1626a2036f0b2129264530ca1bb
+VIDEO3A,307,Video Genie III (Vers. 2),unmatched,,,,,,,,,,"DSM gives 199 blocks, uniform layout gives 200",0T,0,SIDES,199,555be13882b58985cd7243a3690a13cef462fb8167728fb338063bceed9406b0
+VIDEO4,308,Video Genie III S,unmatched,,,,,,,,,,,6T,30,SIDES,192,f8429b49e58e35a8d9b1464a1b3d497d131aa20dc2ff2889c60b14fff97ca001
+VIDEO5,309,Video Genie III Format 5,unmatched,,,,,,,,VIDEO5A,,,6T,108,SIDES,166,4bb3774f6d38b17004030e1c11187238585adbc1d10a67872dee4f85d0aa6124
+VIDEO5A,310,Genie III(48tpi auf 96tpi-Disk),unmatched,,,,,,,,VIDEO5,,,6T,108,SIDES,166,8f84e4d44955354eedd1b2028dbe6eb92d1f434e9a455eeed1e150c11c3e6147
+VT180,311,DEC VT 180,merged,vt180,,vt180,vt180,vt180,,DEC3,,,,2T,18,single,171,bf587f48923f1d12b9fe9e5228a834417a932bc628186a6398b80ba874195664
+WEE,312,"WEE CP/M 3,5""",raw_only,,,,,"22disk-ama1, 22disk-ims2, 22disk-kc85",22disk-ast1,,ELZET-80,,"DSM gives 389 blocks, uniform layout gives 390",4T,20,SIDES,389,843f57a55a266f26199e7a1af55da5bfbe668643c44523bb13b175d3091f9080
+WEMPE,313,Wempe,unmatched,,,,,,,,,,"DSM gives 607 blocks, uniform layout gives 608",2T,16,SIDES,607,dc1a0a178013ee96775ff681d442417a39be24c32b7354e67a7f26b71574efc5
+XEROX,314,XEROX 16/8 (820 II),conflict,,22disk-xer7,22disk-xer7,,"22disk-otf1, 22disk-xer7",,,,,Review traversal CYLINDERS,2T,18,CYLINDERS,175,641a10888a41a184094d3b0124f747b8a8c69df7a0c57ee176936d3a5747fa2a
+XEROX-2,315,XEROX 3700,conflict,,"22disk-xer9, 22disk-xerg","22disk-xer9, 22disk-xerg",,,,,,,Review traversal EAGLE,3T,51,EAGLE,163,60db8a679fafe8361ec7426cd966421cc46434f268726577688d553c5d4cc889
+Z90,316,Zenith Z90,conflict,,22disk-zen5,22disk-zen5,,22disk-zen5,,,,,,2T,32,single,152,0ad3725f53245e09059fc4deedb2d0a534efd2e935a4f6d39b1db9bf0e153d02
+ZENITH,317,Zenith,conflict,,zen8,zen8,zen8,,,ZEN8,,,,2T,16,SIDES,156,da40c091b48733bcc9e92cf41ea6d24d72cd7947dff09d6193b193250e83ed8c
+ZENITH2,318,Zenith Z90,conflict,,22disk-zen2,22disk-zen2,,22disk-zen2,,,,,,2T,32,SIDES,316,0590f1572416781233d6e51d2674106fe1a13d056803227ffd1473e6d4aca404

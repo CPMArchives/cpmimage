@@ -283,6 +283,12 @@ private slots:
                 if(list->item(i)->data(Qt::UserRole).toJsonObject()["id"]=="ibm-3740")
                     matched=list->item(i)->text().contains("22disk-A1");
             if(!matched){poll.stop();dialog->reject();QFAIL("Missing A1 alias for ibm-3740");}
+            search->setText("scopy-IBM3740");
+            if (list->count()!=1 || list->item(0)->data(Qt::UserRole).toJsonObject()["id"]!="ibm-3740"
+                || !list->item(0)->text().contains("scopy-IBM3740")
+                || !dialog->findChild<QPlainTextEdit *>("formatPickerDiagnostics")->toPlainText().contains("row 102")) {
+                poll.stop();dialog->reject();QFAIL("SCopy must find IBM 3740 and identify its worksheet row");
+            }
             search->setText("22disk-JET1");
             if (list->count()!=1 || list->item(0)->data(Qt::UserRole).toJsonObject()["id"]!="22disk-cal1"
                 || !dialog->findChild<QPlainTextEdit *>("formatPickerDiagnostics")->toPlainText().contains("ORDER SIDES")) {

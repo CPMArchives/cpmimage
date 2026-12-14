@@ -708,6 +708,13 @@
         "A1",
         "ALT1",
         "ZEN9"
+      ],
+      "scopy_aliases": [
+        "IBM3740",
+        "SYSTEK1"
+      ],
+      "scopy_notes": [
+        "SCopy340 layout aliases from Larry Kraemer, DISKDEF — IBM3740 (8\"-Standardformat SS SD, row 102), SYSTEK1 (Systek SS/SD (8\"), row 280). Machine associations remain unverified by this comparison."
       ]
     },
     "4mb-hd": {
@@ -2514,7 +2521,10 @@
       ],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "scopy_notes": [
+        "SCopy340 comparison from Larry Kraemer, DISKDEF — KAYPROII (row 118) differs. Check the variant before use."
+      ]
     },
     "kpiv": {
       "definition_sha256": "1aef9d5b0eadbcac8c24243ab3abb6350ec6799a570b3760ceb79519b568ba32",
@@ -4163,7 +4173,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "scopy_notes": [
+        "SCopy340 comparison from Larry Kraemer, DISKDEF — ROBOT-5 (row 242), SCP-4 (row 252) differs. Check the variant before use."
+      ]
     },
     "scp640": {
       "definition_sha256": "cf5527e2004c0e3e64fdface286cc5f064ab43e17302af17853af5e9dea90c74",
@@ -4187,7 +4200,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "scopy_notes": [
+        "SCopy340 comparison from Larry Kraemer, DISKDEF — ROBOT-4 (row 241), SCP-1 (row 249) differs. Check the variant before use."
+      ]
     },
     "scp800": {
       "definition_sha256": "16bb9631c12cc812339f1f0cd05a93ec10d236494603fd9fb890c9f13dce1dfb",
@@ -4472,7 +4488,10 @@
       ],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "scopy_notes": [
+        "SCopy340 comparison from Larry Kraemer, DISKDEF — BONDW-14 (row 28) differs. Check the variant before use."
+      ]
     },
     "nsfd": {
       "definition_sha256": "1297f5f5422f3cbb0eed6637ee03651204c8733498d7f291192e129266353755",
@@ -21642,7 +21661,10 @@
       ],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "scopy_notes": [
+        "SCopy340 comparison from Larry Kraemer, DISKDEF — ZENITH (row 317) differs. Check the variant before use."
+      ]
     },
     "zen9": {
       "definition_sha256": "61f4b95d3ec86e8369cdb22440abf7aa997cb7672695360bac12c8b9c8c259c8",
@@ -23724,6 +23746,9 @@
       "definition": null,
       "kraemer_aliases": [
         "MOR1"
+      ],
+      "scopy_notes": [
+        "SCopy340 comparison from Larry Kraemer, DISKDEF — MORROW-1 (row 159) differs. Check the variant before use."
       ]
     },
     "osb1sssd": {
@@ -23761,6 +23786,12 @@
       "definition": null,
       "kraemer_aliases": [
         "OSB1"
+      ],
+      "scopy_aliases": [
+        "OSBORNE2"
+      ],
+      "scopy_notes": [
+        "SCopy340 layout aliases from Larry Kraemer, DISKDEF — OSBORNE2 (Osborne Single Density, row 192). Machine associations remain unverified by this comparison."
       ]
     },
     "altdsdd": {
@@ -29693,6 +29724,12 @@
       "definition": null,
       "kraemer_aliases": [
         "DEC3"
+      ],
+      "scopy_aliases": [
+        "VT180"
+      ],
+      "scopy_notes": [
+        "SCopy340 layout aliases from Larry Kraemer, DISKDEF — VT180 (DEC VT 180, row 311). Machine associations remain unverified by this comparison."
       ]
     },
     "22disk-abc1": {
@@ -29946,6 +29983,9 @@
       "definition": null,
       "kraemer_aliases": [
         "ALT5"
+      ],
+      "scopy_notes": [
+        "SCopy340 comparison from Larry Kraemer, DISKDEF — ALTOS (row 13) differs. Check the variant before use."
       ]
     },
     "22disk-ami1": {
@@ -30014,6 +30054,9 @@
         "AMS1",
         "AMS6",
         "SIN1"
+      ],
+      "scopy_notes": [
+        "SCopy340 comparison from Larry Kraemer, DISKDEF — JOYCE-2 (row 116) differs. Check the variant before use."
       ]
     },
     "22disk-amsd": {
@@ -30158,6 +30201,9 @@
       "kraemer_aliases": [
         "BEE1",
         "TIK2"
+      ],
+      "scopy_notes": [
+        "SCopy340 comparison from Larry Kraemer, DISKDEF — TOPPER (row 291) differs. Check the variant before use."
       ]
     },
     "22disk-bee2": {
@@ -30297,6 +30343,9 @@
       "definition": null,
       "kraemer_aliases": [
         "BON1"
+      ],
+      "scopy_notes": [
+        "SCopy340 comparison from Larry Kraemer, DISKDEF — BONDW-12 (row 27) differs. Check the variant before use."
       ]
     },
     "22disk-bon3": {
@@ -30321,6 +30370,9 @@
       "definition": null,
       "kraemer_aliases": [
         "BON3"
+      ],
+      "scopy_notes": [
+        "SCopy340 comparison from Larry Kraemer, DISKDEF — BONDW-2 (row 29) differs. Check the variant before use."
       ]
     },
     "22disk-bur1": {
@@ -30402,6 +30454,9 @@
       "definition": null,
       "kraemer_aliases": [
         "CAS2"
+      ],
+      "scopy_notes": [
+        "SCopy340 comparison from Larry Kraemer, DISKDEF — CASIO (row 32) differs. Check the variant before use."
       ]
     },
     "22disk-ccs1": {
@@ -31092,7 +31147,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "scopy_notes": [
+        "SCopy340 comparison from Larry Kraemer, DISKDEF — CROMEMC2 (row 46) differs. Check the variant before use."
+      ]
     },
     "22disk-cro4": {
       "definition_sha256": "3fe90bb477d65353942de8a5702291889f7f9352ee0a4a06e1e691c7c28d9316",
@@ -31112,7 +31170,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "scopy_notes": [
+        "SCopy340 comparison from Larry Kraemer, DISKDEF — CROMEMCO (row 47) differs. Check the variant before use."
+      ]
     },
     "22disk-cro6": {
       "definition_sha256": "84d8809e5da4fe48f724227adf919d62785fe08f316e056ec1c3c1a53c352f8a",
@@ -31355,6 +31416,9 @@
       "definition": null,
       "kraemer_aliases": [
         "EAG1"
+      ],
+      "scopy_notes": [
+        "SCopy340 comparison from Larry Kraemer, DISKDEF — AVL (row 17) differs. Check the variant before use."
       ]
     },
     "22disk-eps1": {
@@ -31377,6 +31441,9 @@
       "definition": null,
       "kraemer_aliases": [
         "EPS1"
+      ],
+      "scopy_notes": [
+        "SCopy340 comparison from Larry Kraemer, DISKDEF — QX10-V (row 233) differs. Check the variant before use."
       ]
     },
     "22disk-eps5": {
@@ -31549,7 +31616,13 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "scopy_aliases": [
+        "FORMULA"
+      ],
+      "scopy_notes": [
+        "SCopy340 layout aliases from Larry Kraemer, DISKDEF — FORMULA (Formula - 80, row 90). Machine associations remain unverified by this comparison."
+      ]
     },
     "22disk-fuj2": {
       "definition_sha256": "88675bc7b6fb057c79b7a053c994cd8ed38ea8016561b5cbfab9ca824bc5f14e",
@@ -31888,6 +31961,12 @@
         "IBM1",
         "SEE1",
         "TI1"
+      ],
+      "scopy_aliases": [
+        "IBMSS"
+      ],
+      "scopy_notes": [
+        "SCopy340 layout aliases from Larry Kraemer, DISKDEF — IBMSS (IBM PC, row 104). Machine associations remain unverified by this comparison."
       ]
     },
     "22disk-ibx2": {
@@ -32023,6 +32102,12 @@
       "definition": null,
       "kraemer_aliases": [
         "ICL2"
+      ],
+      "scopy_aliases": [
+        "DRS300"
+      ],
+      "scopy_notes": [
+        "SCopy340 layout aliases from Larry Kraemer, DISKDEF — DRS300 (ICL System DRS300 (ICL7C310), row 56). Machine associations remain unverified by this comparison."
       ]
     },
     "22disk-ims1": {
@@ -32429,7 +32514,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "scopy_notes": [
+        "SCopy340 comparison from Larry Kraemer, DISKDEF — KAYPROIV (row 119) differs. Check the variant before use."
+      ]
     },
     "22disk-kay3": {
       "definition_sha256": "0b961958c8298bc26d56eca4ac037136d884613e89525837692cbbc5d7b1e241",
@@ -32448,7 +32536,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "scopy_notes": [
+        "SCopy340 comparison from Larry Kraemer, DISKDEF — KAYPROIV (row 119) differs. Check the variant before use."
+      ]
     },
     "22disk-kay4": {
       "definition_sha256": "1524be9384a5aff4745954a1fa7a3ba2eec0ba9bef0e502ee3ed7f6aa782813c",
@@ -32467,7 +32558,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "scopy_notes": [
+        "SCopy340 comparison from Larry Kraemer, DISKDEF — KAYPRO8 (row 117) differs. Check the variant before use."
+      ]
     },
     "22disk-lob1": {
       "definition_sha256": "2561dcb738c6a8e128af9d8811b67c7c8570ee01422445e6f9b58046f9e95649",
@@ -32891,6 +32985,12 @@
       "definition": null,
       "kraemer_aliases": [
         "MON1"
+      ],
+      "scopy_aliases": [
+        "M8820"
+      ],
+      "scopy_notes": [
+        "SCopy340 layout aliases from Larry Kraemer, DISKDEF — M8820 (Monroe 8820, row 134). Machine associations remain unverified by this comparison."
       ]
     },
     "22disk-mon2": {
@@ -32935,6 +33035,9 @@
       "definition": null,
       "kraemer_aliases": [
         "MOR2"
+      ],
+      "scopy_notes": [
+        "SCopy340 comparison from Larry Kraemer, DISKDEF — MORROW-2 (row 160) differs. Check the variant before use."
       ]
     },
     "22disk-mor6": {
@@ -33063,6 +33166,15 @@
       "definition": null,
       "kraemer_aliases": [
         "NEC5"
+      ],
+      "scopy_aliases": [
+        "BITSCH2",
+        "FELTRON2",
+        "NEC8001A",
+        "P2"
+      ],
+      "scopy_notes": [
+        "SCopy340 layout aliases from Larry Kraemer, DISKDEF — BITSCH2 (Bitsch Computertechnik, row 26), FELTRON2 (Feltron 5080 Format 2, row 87), NEC8001A (NEC 8001 A, row 171), P2 (Alphatronic P2 (Vorderseite), row 195). Machine associations remain unverified by this comparison."
       ]
     },
     "22disk-nec8": {
@@ -33127,6 +33239,12 @@
       "definition": null,
       "kraemer_aliases": [
         "NECA"
+      ],
+      "scopy_aliases": [
+        "NEC8434B"
+      ],
+      "scopy_notes": [
+        "SCopy340 layout aliases from Larry Kraemer, DISKDEF — NEC8434B (NEC PC-8434 B (3,5\"), row 172). Machine associations remain unverified by this comparison."
       ]
     },
     "22disk-nix1": {
@@ -33149,6 +33267,12 @@
       "definition": null,
       "kraemer_aliases": [
         "NIX1"
+      ],
+      "scopy_aliases": [
+        "NIXDORF"
+      ],
+      "scopy_notes": [
+        "SCopy340 layout aliases from Larry Kraemer, DISKDEF — NIXDORF (Nixdorf PC 8810, row 180). Machine associations remain unverified by this comparison."
       ]
     },
     "22disk-nor1": {
@@ -33229,7 +33353,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "scopy_notes": [
+        "SCopy340 comparison from Larry Kraemer, DISKDEF — ETV300 (row 75) differs. Check the variant before use."
+      ]
     },
     "22disk-oli3": {
       "definition_sha256": "c44f06f021d82ed27e57bcce2850bdf4784e8958c302b020fe351ee2b68e216a",
@@ -33252,6 +33379,9 @@
       "kraemer_aliases": [
         "OLI3",
         "TEL8"
+      ],
+      "scopy_notes": [
+        "SCopy340 comparison from Larry Kraemer, DISKDEF — ETV250 (row 73) differs. Check the variant before use."
       ]
     },
     "22disk-oli6": {
@@ -33363,7 +33493,10 @@
       ],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "scopy_notes": [
+        "SCopy340 comparison from Larry Kraemer, DISKDEF — ETV250-2 (row 74) differs. Check the variant before use."
+      ]
     },
     "22disk-oly1": {
       "definition_sha256": "246d83a412bd3bd147c89e0083a65ff40e7f10af9a40b977c54bd3f1d8652b8a",
@@ -33394,6 +33527,9 @@
       "kraemer_aliases": [
         "OLY1",
         "SYS3"
+      ],
+      "scopy_notes": [
+        "SCopy340 comparison from Larry Kraemer, DISKDEF — EX-100 (row 82) differs. Check the variant before use."
       ]
     },
     "22disk-oly2": {
@@ -33493,7 +33629,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "scopy_notes": [
+        "SCopy340 comparison from Larry Kraemer, DISKDEF — OSBORNE4 (row 194) differs. Check the variant before use."
+      ]
     },
     "22disk-osb7": {
       "definition_sha256": "05c12befe78173175e80aff3776c4d1e2cdcf9b440a6fb0c5ecc90e18765b0d6",
@@ -33607,6 +33746,12 @@
       "definition": null,
       "kraemer_aliases": [
         "OSM1"
+      ],
+      "scopy_aliases": [
+        "MES03"
+      ],
+      "scopy_notes": [
+        "SCopy340 layout aliases from Larry Kraemer, DISKDEF — MES03 (MES03, row 150). Machine associations remain unverified by this comparison."
       ]
     },
     "22disk-phi1": {
@@ -33629,6 +33774,13 @@
       "definition": null,
       "kraemer_aliases": [
         "PHI1"
+      ],
+      "scopy_aliases": [
+        "ETXII-1",
+        "P2000"
+      ],
+      "scopy_notes": [
+        "SCopy340 layout aliases from Larry Kraemer, DISKDEF — ETXII-1 (Olympia ETX-II, Philips P-2000, row 76), P2000 (Philips P2000, row 200). Machine associations remain unverified by this comparison."
       ]
     },
     "22disk-phi2": {
@@ -33651,6 +33803,12 @@
       "definition": null,
       "kraemer_aliases": [
         "PHI2"
+      ],
+      "scopy_aliases": [
+        "P2012"
+      ],
+      "scopy_notes": [
+        "SCopy340 layout aliases from Larry Kraemer, DISKDEF — P2012 (Philips P2012, row 201). Machine associations remain unverified by this comparison."
       ]
     },
     "22disk-pie1": {
@@ -33717,6 +33875,12 @@
       "definition": null,
       "kraemer_aliases": [
         "ROY1"
+      ],
+      "scopy_aliases": [
+        "PC"
+      ],
+      "scopy_notes": [
+        "SCopy340 layout aliases from Larry Kraemer, DISKDEF — PC (Alphatronic PC, row 210). Machine associations remain unverified by this comparison."
       ]
     },
     "22disk-sag2": {
@@ -33761,6 +33925,12 @@
       "definition": null,
       "kraemer_aliases": [
         "SAN1"
+      ],
+      "scopy_aliases": [
+        "SAN1000"
+      ],
+      "scopy_notes": [
+        "SCopy340 layout aliases from Larry Kraemer, DISKDEF — SAN1000 (Sanyo 1000, row 245). Machine associations remain unverified by this comparison."
       ]
     },
     "22disk-san2": {
@@ -33783,6 +33953,12 @@
       "definition": null,
       "kraemer_aliases": [
         "SAN2"
+      ],
+      "scopy_aliases": [
+        "SAN1160"
+      ],
+      "scopy_notes": [
+        "SCopy340 layout aliases from Larry Kraemer, DISKDEF — SAN1160 (Sanyo 1160, row 246). Machine associations remain unverified by this comparison."
       ]
     },
     "22disk-san5": {
@@ -33845,6 +34021,12 @@
       "kraemer_aliases": [
         "SEI1",
         "WAL2"
+      ],
+      "scopy_aliases": [
+        "SYNELEC"
+      ],
+      "scopy_notes": [
+        "SCopy340 layout aliases from Larry Kraemer, DISKDEF — SYNELEC (Synelec, row 279). Machine associations remain unverified by this comparison."
       ]
     },
     "22disk-sha3": {
@@ -33889,6 +34071,12 @@
       "definition": null,
       "kraemer_aliases": [
         "SIE1"
+      ],
+      "scopy_aliases": [
+        "SIEMENS4"
+      ],
+      "scopy_notes": [
+        "SCopy340 layout aliases from Larry Kraemer, DISKDEF — SIEMENS4 (Siemens PC16-11, PG635,685,695, row 266). Machine associations remain unverified by this comparison."
       ]
     },
     "22disk-sie2": {
@@ -34296,6 +34484,13 @@
       "definition": null,
       "kraemer_aliases": [
         "SIE2"
+      ],
+      "scopy_aliases": [
+        "ABC-24",
+        "SIEMENS1"
+      ],
+      "scopy_notes": [
+        "SCopy340 layout aliases from Larry Kraemer, DISKDEF — ABC-24 (ABC - 24 SG, row 6), SIEMENS1 (Siemens PC 16-10 (PGS675), row 263). Machine associations remain unverified by this comparison."
       ]
     },
     "22disk-sie3": {
@@ -34438,6 +34633,9 @@
       "definition": null,
       "kraemer_aliases": [
         "SPE1"
+      ],
+      "scopy_notes": [
+        "SCopy340 comparison from Larry Kraemer, DISKDEF — SV328 (row 276) differs. Check the variant before use."
       ]
     },
     "22disk-spe2-2": {
@@ -34461,6 +34659,9 @@
       "definition": null,
       "kraemer_aliases": [
         "SPE3"
+      ],
+      "scopy_notes": [
+        "SCopy340 comparison from Larry Kraemer, DISKDEF — SPERRY (row 273) differs. Check the variant before use."
       ]
     },
     "22disk-sys1": {
@@ -42980,7 +43181,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "scopy_notes": [
+        "SCopy340 comparison from Larry Kraemer, DISKDEF — TV803 (row 300) differs. Check the variant before use."
+      ]
     },
     "22disk-tel5": {
       "definition_sha256": "ce1e8c3bae9ba487bbc9916df4e3decc41a399e394b554af4728ee802c6f3c2d",
@@ -43095,6 +43299,9 @@
       "definition": null,
       "kraemer_aliases": [
         "TEL5"
+      ],
+      "scopy_notes": [
+        "SCopy340 comparison from Larry Kraemer, DISKDEF — TV1603 (row 299) differs. Check the variant before use."
       ]
     },
     "22disk-tel7": {
@@ -43276,6 +43483,13 @@
       "kraemer_aliases": [
         "TRS9",
         "TRSI"
+      ],
+      "scopy_aliases": [
+        "TANDY"
+      ],
+      "scopy_notes": [
+        "SCopy340 layout aliases from Larry Kraemer, DISKDEF — TANDY (Tandy Radio Shack Model IV, row 286). Machine associations remain unverified by this comparison.",
+        "SCopy340 comparison from Larry Kraemer, DISKDEF — TRS-M4.1 (row 294) differs. Check the variant before use."
       ]
     },
     "22disk-trsa": {
@@ -43320,6 +43534,9 @@
       "definition": null,
       "kraemer_aliases": [
         "TRSB"
+      ],
+      "scopy_notes": [
+        "SCopy340 comparison from Larry Kraemer, DISKDEF — TRS-M4.5 (row 298) differs. Check the variant before use."
       ]
     },
     "22disk-trsc": {
@@ -43666,6 +43883,9 @@
       "kraemer_aliases": [
         "ZEN2",
         "ZEN4"
+      ],
+      "scopy_notes": [
+        "SCopy340 comparison from Larry Kraemer, DISKDEF — ZENITH2 (row 318) differs. Check the variant before use."
       ]
     },
     "22disk-zen3": {
@@ -43716,6 +43936,9 @@
       "definition": null,
       "kraemer_aliases": [
         "ZEN5"
+      ],
+      "scopy_notes": [
+        "SCopy340 comparison from Larry Kraemer, DISKDEF — Z90 (row 316) differs. Check the variant before use."
       ]
     },
     "22disk-zeng": {
@@ -44908,7 +45131,10 @@
       ],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "scopy_notes": [
+        "SCopy340 comparison from Larry Kraemer, DISKDEF — NCR1 (row 167) differs. Check the variant before use."
+      ]
     },
     "nec-apc-turbodos": {
       "definition_sha256": "d2bdba6c1410b7ae90268176db313b2e05f46582b78f2b1892c4d851b9fc832e",
@@ -46864,7 +47090,10 @@
       ],
       "definition": "diskdef 22disk-acn1\n# Source Larry Kraemer, 22DISK 1.45B, LKREGCPM2017145-exp-comp.txt line 239, ID ACN1\n# Source description Acorn CP/M on Acorn Z80 second processor. - 256 x 10\n# Workbench research only. Provisional pending image qualification.\n# Physical cylinders=80 sides=2 sectors=10 size=256 encoding=FM rate=LOW order=CYLINDERS interleave=unspecified skip=False complement=False\n# DPB BSH=4 BLM=15 EXM=1 DSM=195 DRM=127 AL0=192 AL1=0 OFS=3\n# SIDE1 head=0 sectors=0,1,4,5,8,9,2,3,6,7\n# SIDE2 head=128 sectors=0,1,4,5,8,9,2,3,6,7\n# Review Requires explicit layout or transform\n# Review SIDE1 differs from RAW skew\n# Review SIDE2 differs from RAW skew\n# Secondary projection LibDsk cylinders=160, primary=80\n# Secondary projection FlashFloppy cyls=160, primary=80\n# Import diagnostic Unknown directive secbase.\n  seclen 256\n  tracks 160\n  sectrk 10\n  secbase 0\n  blocksize 2048\n  maxdir 128\n  skew 1\n  boottrk 3\n  os 2.2\nend\n",
       "research_only": true,
-      "display_name": "Acorn CP/M on Acorn Z80 second processor. - 256 x 10"
+      "display_name": "Acorn CP/M on Acorn Z80 second processor. - 256 x 10",
+      "scopy_notes": [
+        "SCopy340 comparison from Larry Kraemer, DISKDEF — ACORN (row 7) differs. Check the variant before use."
+      ]
     },
     "22disk-acn2": {
       "definition_sha256": "51e7b20b6ca640f7b27c52f2da1c7af947a62a23020721f5158d2156d818f538",
@@ -46890,7 +47119,10 @@
       ],
       "definition": "diskdef 22disk-acn2\n# Source Larry Kraemer, 22DISK 1.45B, LKREGCPM2017145-exp-comp.txt line 288, ID ACN2\n# Source description Acorn CP/M on Acorn Z80 second processor (Alternate). - 256 x 10\n# Workbench research only. Provisional pending image qualification.\n# Physical cylinders=80 sides=2 sectors=10 size=256 encoding=FM rate=LOW order=CYLINDERS interleave=unspecified skip=False complement=False\n# DPB BSH=4 BLM=15 EXM=1 DSM=195 DRM=127 AL0=192 AL1=0 OFS=3\n# SIDE1 head=128 sectors=0,1,4,5,8,9,2,3,6,7\n# SIDE2 head=129 sectors=0,1,4,5,8,9,2,3,6,7\n# Review Requires explicit layout or transform\n# Review SIDE1 differs from RAW skew\n# Review SIDE2 differs from RAW skew\n# Secondary projection LibDsk cylinders=160, primary=80\n# Secondary projection FlashFloppy cyls=160, primary=80\n# Import diagnostic Unknown directive secbase.\n  seclen 256\n  tracks 160\n  sectrk 10\n  secbase 0\n  blocksize 2048\n  maxdir 128\n  skew 1\n  boottrk 3\n  os 2.2\nend\n",
       "research_only": true,
-      "display_name": "Acorn CP/M on Acorn Z80 second processor (Alternate). - 256 x 10"
+      "display_name": "Acorn CP/M on Acorn Z80 second processor (Alternate). - 256 x 10",
+      "scopy_notes": [
+        "SCopy340 comparison from Larry Kraemer, DISKDEF — ACORN (row 7) differs. Check the variant before use."
+      ]
     },
     "22disk-acn3": {
       "definition_sha256": "a737e57ab0a793997a1e73a39b8ad9927ab6000311c95a9bb9d9f232532fb951",
@@ -47079,7 +47311,10 @@
       ],
       "definition": "diskdef 22disk-ams0\n# Source Larry Kraemer, 22DISK 1.45B, LKREGCPM2017145-exp-comp.txt line 1719, ID AMS0\n# Source description Amstrad PCW 8256 - SSDD 48 tpi 3.50\" - 512 x 9\n# Workbench research only. Provisional pending image qualification.\n# Physical cylinders=40 sides=1 sectors=9 size=512 encoding=MFM rate=LOW order=UNSPECIFIED interleave=unspecified skip=False complement=False\n# DPB BSH=3 BLM=7 EXM=0 DSM=175 DRM=63 AL0=192 AL1=0 OFS=1\n# SIDE1 head=0 sectors=1,2,3,4,5,6,7,8,9\n# Review DSM gives 176 blocks, RAW gives 175\n# Review AMS0 and AMS4 describe different media and lack an older cross-reference. Check the PCW boot parameters.\n  seclen 512\n  tracks 40\n  sectrk 9\n  blocksize 1024\n  maxdir 64\n  skew 1\n  boottrk 1\n  os 2.2\nend\n",
       "research_only": true,
-      "display_name": "Amstrad PCW 8256 - SSDD 48 tpi 3.50\" - 512 x 9"
+      "display_name": "Amstrad PCW 8256 - SSDD 48 tpi 3.50\" - 512 x 9",
+      "scopy_notes": [
+        "SCopy340 comparison from Larry Kraemer, DISKDEF — JOYCE (row 115) differs. Check the variant before use."
+      ]
     },
     "22disk-ams3": {
       "definition_sha256": "de4d2eda5593c878d347f0cf25e587e055baaeba95e500056a7e3f31dcf5e377",
@@ -47123,7 +47358,10 @@
       ],
       "definition": "diskdef 22disk-ams4\n# Source Larry Kraemer, 22DISK 1.45B, LKREGCPM2017145-exp-comp.txt line 1900, ID AMS4\n# Source description Amstrad PCW 8512 - SSDD 48 tpi 5.25\"/3\" - 512 x 9\n# Workbench research only. Provisional pending image qualification.\n# Physical cylinders=40 sides=1 sectors=9 size=512 encoding=MFM rate=LOW order=UNSPECIFIED interleave=unspecified skip=False complement=False\n# DPB BSH=3 BLM=7 EXM=0 DSM=175 DRM=63 AL0=192 AL1=0 OFS=1\n# SIDE1 head=0 sectors=1,2,3,4,5,6,7,8,9\n# Review DSM gives 176 blocks, RAW gives 175\n# Review AMS0 and AMS4 describe different media and lack an older cross-reference. Check the PCW boot parameters.\n  seclen 512\n  tracks 40\n  sectrk 9\n  blocksize 1024\n  maxdir 64\n  skew 1\n  boottrk 1\n  os 2.2\nend\n",
       "research_only": true,
-      "display_name": "Amstrad PCW 8512 - SSDD 48 tpi 5.25\"/3\" - 512 x 9"
+      "display_name": "Amstrad PCW 8512 - SSDD 48 tpi 5.25\"/3\" - 512 x 9",
+      "scopy_notes": [
+        "SCopy340 comparison from Larry Kraemer, DISKDEF — JOYCE (row 115) differs. Check the variant before use."
+      ]
     },
     "22disk-ams5": {
       "definition_sha256": "6584d90d0028f042480e23a73ec258a327d22c63a7e1ce5afa040ad9d8f099f6",
@@ -47265,7 +47503,10 @@
       ],
       "definition": "diskdef 22disk-amsc\n# Source Larry Kraemer, 22DISK 1.45B, LKREGCPM2017145-exp-comp.txt line 2274, ID AMSC\n# Source description Amstrad CPC 6128 Vortex - DSDD 3.5\"/96 tpi 5.25\" - 512 x 9\n# Workbench research only. Provisional pending image qualification.\n# Physical cylinders=80 sides=2 sectors=9 size=512 encoding=MFM rate=LOW order=SIDES interleave=2 skip=False complement=False\n# DPB BSH=5 BLM=31 EXM=3 DSM=178 DRM=127 AL0=128 AL1=0 OFS=2\n# SIDE1 head=0 sectors=1,2,3,4,5,6,7,8,9\n# SIDE2 head=1 sectors=1,2,3,4,5,6,7,8,9\n# Review DSM gives 179 blocks, RAW gives 177\n# Secondary projection LibDsk cylinders=160, primary=80\n# Secondary projection FlashFloppy cyls=160, primary=80\n  seclen 512\n  tracks 160\n  sectrk 9\n  blocksize 4096\n  maxdir 128\n  skew 1\n  boottrk 2\n  os 2.2\nend\n",
       "research_only": true,
-      "display_name": "Amstrad CPC 6128 Vortex - DSDD 3.5\"/96 tpi 5.25\" - 512 x 9"
+      "display_name": "Amstrad CPC 6128 Vortex - DSDD 3.5\"/96 tpi 5.25\" - 512 x 9",
+      "scopy_notes": [
+        "SCopy340 comparison from Larry Kraemer, DISKDEF — CPC-2 (row 44) differs. Check the variant before use."
+      ]
     },
     "22disk-arc2": {
       "definition_sha256": "2b53aa25169970aef7248e3ff4ddae1468496bd00364da6bb4b1310b4181baa0",
@@ -47601,6 +47842,9 @@
       "display_name": "BMC IF800 Model 20 - DSDD 48 tpi 5.25\" - 512 x 10",
       "kraemer_aliases": [
         "OKI1"
+      ],
+      "scopy_notes": [
+        "SCopy340 comparison from Larry Kraemer, DISKDEF — IF800 (row 107) differs. Check the variant before use."
       ]
     },
     "22disk-bos1": {
@@ -48445,7 +48689,10 @@
       ],
       "definition": "diskdef 22disk-eps2\n# Source Larry Kraemer, 22DISK 1.45B, LKREGCPM2017145-exp-comp.txt line 7824, ID EPS2\n# Source description Epson QX-10 - DSDD 48 tpi 5.25\" - 256 x 16\n# Workbench research only. Provisional pending image qualification.\n# Physical cylinders=40 sides=2 sectors=16 size=256 encoding=MFM rate=LOW order=SIDES interleave=unspecified skip=False complement=False\n# DPB BSH=4 BLM=15 EXM=1 DSM=139 DRM=63 AL0=128 AL1=0 OFS=8\n# SIDE1 head=0 sectors=1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16\n# SIDE2 head=1 sectors=1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16\n# Review DSM gives 140 blocks, RAW gives 144\n# Secondary projection LibDsk cylinders=80, primary=40\n# Secondary projection FlashFloppy cyls=80, primary=40\n  seclen 256\n  tracks 80\n  sectrk 16\n  blocksize 2048\n  maxdir 64\n  skew 1\n  boottrk 8\n  os 2.2\nend\n",
       "research_only": true,
-      "display_name": "Epson QX-10 - DSDD 48 tpi 5.25\" - 256 x 16"
+      "display_name": "Epson QX-10 - DSDD 48 tpi 5.25\" - 256 x 16",
+      "scopy_notes": [
+        "SCopy340 comparison from Larry Kraemer, DISKDEF — QX10 (row 231), QX10-2 (row 232) differs. Check the variant before use."
+      ]
     },
     "22disk-eps3": {
       "definition_sha256": "90935d6118dee8e2e945a455ff1737b8cebcf59412c2b9de8cb5be47aa6a883a",
@@ -48468,7 +48715,10 @@
       ],
       "definition": "diskdef 22disk-eps3\n# Source Larry Kraemer, 22DISK 1.45B, LKREGCPM2017145-exp-comp.txt line 7871, ID EPS3\n# Source description Epson PX-10/8 - DSDD 3.5\" - 512 x 8\n# Workbench research only. Provisional pending image qualification.\n# Physical cylinders=40 sides=2 sectors=8 size=512 encoding=MFM rate=LOW order=SIDES interleave=unspecified skip=False complement=False\n# DPB BSH=4 BLM=15 EXM=1 DSM=139 DRM=63 AL0=128 AL1=0 OFS=8\n# SIDE1 head=0 sectors=1,2,3,4,5,6,7,8\n# SIDE2 head=1 sectors=1,2,3,4,5,6,7,8\n# Review DSM gives 140 blocks, RAW gives 144\n# Secondary projection LibDsk cylinders=80, primary=40\n# Secondary projection FlashFloppy cyls=80, primary=40\n  seclen 512\n  tracks 80\n  sectrk 8\n  blocksize 2048\n  maxdir 64\n  skew 1\n  boottrk 8\n  os 2.2\nend\n",
       "research_only": true,
-      "display_name": "Epson PX-10/8 - DSDD 3.5\" - 512 x 8"
+      "display_name": "Epson PX-10/8 - DSDD 3.5\" - 512 x 8",
+      "scopy_notes": [
+        "SCopy340 comparison from Larry Kraemer, DISKDEF — PX-8 (row 230) differs. Check the variant before use."
+      ]
     },
     "22disk-eps4": {
       "definition_sha256": "4444eca3ef6505dcd5338d498f08266d9aee8936c3063a52a03c5fc6c9afa677",
@@ -48491,7 +48741,10 @@
       ],
       "definition": "diskdef 22disk-eps4\n# Source Larry Kraemer, 22DISK 1.45B, LKREGCPM2017145-exp-comp.txt line 7918, ID EPS4\n# Source description Epson QX-16 640K - DSDD 3.5\" - 256 x 16\n# Workbench research only. Provisional pending image qualification.\n# Physical cylinders=80 sides=2 sectors=16 size=256 encoding=MFM rate=LOW order=SIDES interleave=unspecified skip=False complement=False\n# DPB BSH=4 BLM=15 EXM=0 DSM=304 DRM=127 AL0=192 AL1=0 OFS=8\n# SIDE1 head=0 sectors=1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16\n# SIDE2 head=1 sectors=1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16\n# Review DSM gives 305 blocks, RAW gives 304\n# Secondary projection LibDsk cylinders=160, primary=80\n# Secondary projection FlashFloppy cyls=160, primary=80\n  seclen 256\n  tracks 160\n  sectrk 16\n  blocksize 2048\n  maxdir 128\n  skew 1\n  boottrk 8\n  os 2.2\nend\n",
       "research_only": true,
-      "display_name": "Epson QX-16 640K - DSDD 3.5\" - 256 x 16"
+      "display_name": "Epson QX-16 640K - DSDD 3.5\" - 256 x 16",
+      "scopy_notes": [
+        "SCopy340 comparison from Larry Kraemer, DISKDEF — QX16 (row 234) differs. Check the variant before use."
+      ]
     },
     "22disk-eri2": {
       "definition_sha256": "84c70e7012cde7b654d9ee4d0f41e9e5933b6250f4a117759820e448c4c9406e",
@@ -48569,7 +48822,10 @@
       ],
       "definition": "diskdef 22disk-exi1\n# Source Larry Kraemer, 22DISK 1.45B, LKREGCPM2017145-exp-comp.txt line 8340, ID EXI1\n# Source description Exidy Sorcerer - SSDD 48 tpi 5.25\" - 256 x 16\n# Workbench research only. Provisional pending image qualification.\n# Physical cylinders=40 sides=1 sectors=16 size=256 encoding=MFM rate=LOW order=UNSPECIFIED interleave=unspecified skip=False complement=False\n# DPB BSH=4 BLM=15 EXM=0 DSM=76 DRM=63 AL0=192 AL1=0 SOFS=33\n# SIDE1 head=0 sectors=1,6,11,16,5,10,15,4,9,14,3,8,13,2,7,12\n# Review Requires explicit layout or transform\n# Review extent_factor differs from 22DISK\n# Review offset differs from 22DISK\n# Review DSM gives 77 blocks, RAW gives 80\n# Review Directory allocation mask differs\n  seclen 256\n  tracks 40\n  sectrk 16\n  blocksize 2048\n  maxdir 64\n  skew 5\n  offset 8448\n  boottrk 0\n  os 2.2\nend\n",
       "research_only": true,
-      "display_name": "Exidy Sorcerer - SSDD 48 tpi 5.25\" - 256 x 16"
+      "display_name": "Exidy Sorcerer - SSDD 48 tpi 5.25\" - 256 x 16",
+      "scopy_notes": [
+        "SCopy340 comparison from Larry Kraemer, DISKDEF — EXIDY2 (row 84) differs. Check the variant before use."
+      ]
     },
     "22disk-exo2": {
       "definition_sha256": "c01d75ea7cb3f69a27b43fbb146691ee47ddd2fa951a6a27dc30d822960279c0",
@@ -48658,7 +48914,10 @@
       ],
       "definition": "diskdef 22disk-fuj4\n# Source Larry Kraemer, 22DISK 1.45B, LKREGCPM2017145-exp-comp.txt line 8989, ID FUJ4\n# Source description Fujitsu FM7, Z80 processor\t- DSDD 48 tpi 5.25\" - 256 x 16\n# Workbench research only. Provisional pending image qualification.\n# Physical cylinders=40 sides=2 sectors=16 size=256 encoding=MFM rate=LOW order=SIDES interleave=unspecified skip=False complement=False\n# DPB BSH=4 BLM=15 EXM=1 DSM=160 DRM=127 AL0=192 AL1=0 OFS=0\n# SIDE1 head=0 sectors=1,4,7,10,13,16,3,6,9,12,15,2,5,8,11,14\n# SIDE2 head=1 sectors=1,4,7,10,13,16,3,6,9,12,15,2,5,8,11,14\n# Review DSM gives 161 blocks, RAW gives 160\n# Secondary projection LibDsk cylinders=80, primary=40\n# Secondary projection FlashFloppy cyls=80, primary=40\n  seclen 256\n  tracks 80\n  sectrk 16\n  blocksize 2048\n  maxdir 128\n  skew 3\n  boottrk 0\n  os 2.2\nend\n",
       "research_only": true,
-      "display_name": "Fujitsu FM7, Z80 processor\t- DSDD 48 tpi 5.25\" - 256 x 16"
+      "display_name": "Fujitsu FM7, Z80 processor\t- DSDD 48 tpi 5.25\" - 256 x 16",
+      "scopy_notes": [
+        "SCopy340 comparison from Larry Kraemer, DISKDEF — FM7 (row 88) differs. Check the variant before use."
+      ]
     },
     "22disk-gem1": {
       "definition_sha256": "8da4dca6922a6364c08dbc899c3dcb142a52609e73d4a4c66f813de0aec18975",
@@ -48846,7 +49105,10 @@
       ],
       "definition": "diskdef 22disk-hew1\n# Source Larry Kraemer, 22DISK 1.45B, LKREGCPM2017145-exp-comp.txt line 9747, ID HEW1\n# Source description Hewlett-Packard HP86/87/120/125 - DSDD 48 tpi 5.25\" - 256 x 16\n# Workbench research only. Provisional pending image qualification.\n# Physical cylinders=40 sides=2 sectors=16 size=256 encoding=MFM rate=LOW order=SIDES interleave=4 skip=False complement=False\n# DPB BSH=3 BLM=7 EXM=0 DSM=251 DRM=127 AL0=240 AL1=0 OFS=3\n# SIDE1 head=0 sectors=0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15\n# SIDE2 head=1 sectors=0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15\n# Review DSM gives 252 blocks, RAW gives 308\n# Secondary projection LibDsk cylinders=80, primary=40\n# Secondary projection FlashFloppy cyls=80, primary=40\n# Import diagnostic Unknown directive secbase.\n  seclen 256\n  tracks 80\n  sectrk 16\n  secbase 0\n  blocksize 1024\n  maxdir 128\n  skew 1\n  boottrk 3\n  os 2.2\nend\n",
       "research_only": true,
-      "display_name": "Hewlett-Packard HP86/87/120/125 - DSDD 48 tpi 5.25\" - 256 x 16"
+      "display_name": "Hewlett-Packard HP86/87/120/125 - DSDD 48 tpi 5.25\" - 256 x 16",
+      "scopy_notes": [
+        "SCopy340 comparison from Larry Kraemer, DISKDEF — HP125 (row 98) differs. Check the variant before use."
+      ]
     },
     "22disk-hit2": {
       "definition_sha256": "8efb65a5a9851962ce4a544aa5ee9b1b065383d07895eba49e421defecb9c760",
@@ -49081,7 +49343,10 @@
       ],
       "definition": "diskdef 22disk-icl1\n# Source Larry Kraemer, 22DISK 1.45B, LKREGCPM2017145-exp-comp.txt line 10403, ID ICL1\n# Source description ICL DRS 20 - DSDD 96 tpi 5.25\" - 256 x 16\n# Workbench research only. Provisional pending image qualification.\n# Physical cylinders=80 sides=2 sectors=16 size=256 encoding=MFM rate=LOW order=SIDES interleave=unspecified skip=False complement=False\n# DPB BSH=5 BLM=31 EXM=3 DSM=158 DRM=255 AL0=192 AL1=0 OFS=2\n# SIDE1 head=0 sectors=1,6,11,16,5,10,15,4,9,14,3,8,13,2,7,12\n# SIDE2 head=1 sectors=1,6,11,16,5,10,15,4,9,14,3,8,13,2,7,12\n# Review DSM gives 159 blocks, RAW gives 158\n# Secondary projection LibDsk cylinders=160, primary=80\n# Secondary projection FlashFloppy cyls=160, primary=80\n  seclen 256\n  tracks 160\n  sectrk 16\n  blocksize 4096\n  maxdir 256\n  skew 5\n  boottrk 2\n  os 2.2\nend\n",
       "research_only": true,
-      "display_name": "ICL DRS 20 - DSDD 96 tpi 5.25\" - 256 x 16"
+      "display_name": "ICL DRS 20 - DSDD 96 tpi 5.25\" - 256 x 16",
+      "scopy_notes": [
+        "SCopy340 comparison from Larry Kraemer, DISKDEF — DRS20 (row 55) differs. Check the variant before use."
+      ]
     },
     "22disk-icl3": {
       "definition_sha256": "c40f59d473622fec0de9715895f867fc39d97ed8ab5887568b2a4c89b83fa491",
@@ -49107,7 +49372,10 @@
       ],
       "definition": "diskdef 22disk-icl3\n# Source Larry Kraemer, 22DISK 1.45B, LKREGCPM2017145-exp-comp.txt line 10497, ID ICL3\n# Source description ICL Model 35/36 - DSDD 5.25\" 96 tpi - 512 x 10\n# Workbench research only. Provisional pending image qualification.\n# Physical cylinders=80 sides=2 sectors=10 size=512 encoding=MFM rate=LOW order=SIDES interleave=unspecified skip=False complement=False\n# DPB BSH=4 BLM=15 EXM=0 DSM=391 DRM=127 AL0=192 AL1=0 SOFS=36\n# SIDE1 head=0 sectors=1,2,3,4,5,6,7,8,9,10\n# SIDE2 head=1 sectors=1,2,3,4,5,6,7,8,9,10\n# Review Requires explicit layout or transform\n# Review offset differs from 22DISK\n# Review DSM gives 392 blocks, RAW gives 400\n# Secondary projection LibDsk cylinders=160, primary=80\n# Secondary projection FlashFloppy cyls=160, primary=80\n  seclen 512\n  tracks 160\n  sectrk 10\n  blocksize 2048\n  maxdir 128\n  skew 1\n  offset 18432\n  boottrk 0\n  os 2.2\nend\n",
       "research_only": true,
-      "display_name": "ICL Model 35/36 - DSDD 5.25\" 96 tpi - 512 x 10"
+      "display_name": "ICL Model 35/36 - DSDD 5.25\" 96 tpi - 512 x 10",
+      "scopy_notes": [
+        "SCopy340 comparison from Larry Kraemer, DISKDEF — ICL-1 (row 105) differs. Check the variant before use."
+      ]
     },
     "22disk-icl4": {
       "definition_sha256": "c8f97a81baaeaa52cf2a0bdf078bc4beda2573f98afd56097de2643f7376cd9f",
@@ -49364,7 +49632,10 @@
       ],
       "definition": "diskdef 22disk-itt1\n# Source Larry Kraemer, 22DISK 1.45B, LKREGCPM2017145-exp-comp.txt line 11318, ID ITT1\n# Source description ITT 3030 - DSDD 48 tpi 5.25\" - 256 x 16\n# Workbench research only. Provisional pending image qualification.\n# Physical cylinders=35 sides=2 sectors=16 size=256 encoding=MFM rate=LOW order=CYLINDERS interleave=unspecified skip=False complement=False\n# DPB BSH=3 BLM=7 EXM=0 DSM=247 DRM=63 AL0=192 AL1=0 OFS=4\n# SIDE1 head=0 sectors=1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16\n# SIDE2 head=1 sectors=1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16\n# Review Requires explicit layout or transform\n# Review DSM gives 248 blocks, RAW gives 264\n# Secondary projection LibDsk cylinders=70, primary=35\n# Secondary projection FlashFloppy cyls=70, primary=35\n  seclen 256\n  tracks 70\n  sectrk 16\n  blocksize 1024\n  maxdir 64\n  skew 1\n  boottrk 4\n  os 2.2\nend\n",
       "research_only": true,
-      "display_name": "ITT 3030 - DSDD 48 tpi 5.25\" - 256 x 16"
+      "display_name": "ITT 3030 - DSDD 48 tpi 5.25\" - 256 x 16",
+      "scopy_notes": [
+        "SCopy340 comparison from Larry Kraemer, DISKDEF — ITTST (row 110) differs. Check the variant before use."
+      ]
     },
     "22disk-itt2": {
       "definition_sha256": "fffebe29fab193252217c79711518669555e925b2ff9d901cd3fcbcb1cf890ee",
@@ -49683,7 +49954,10 @@
       ],
       "definition": "diskdef 22disk-lan1\n# Source Larry Kraemer, 22DISK 1.45B, LKREGCPM2017145-exp-comp.txt line 12299, ID LAN1\n# Source description Lanier LTD READ-ONLY - DSDD 96 tpi 5.25\" - 512 x 8\n# Workbench research only. Provisional pending image qualification.\n# Physical cylinders=80 sides=2 sectors=8 size=512 encoding=MFM rate=LOW order=SIDES interleave=3 skip=False complement=False\n# DPB BSH=4 BLM=15 EXM=0 DSM=318 DRM=127 AL0=192 AL1=0 OFS=1\n# SIDE1 head=0 sectors=1,2,3,4,5,6,7,8\n# SIDE2 head=1 sectors=1,2,3,4,5,6,7,8\n# Review DSM gives 319 blocks, RAW gives 318\n# Secondary projection LibDsk cylinders=160, primary=80\n# Secondary projection FlashFloppy cyls=160, primary=80\n  seclen 512\n  tracks 160\n  sectrk 8\n  blocksize 2048\n  maxdir 128\n  skew 1\n  boottrk 1\n  os 2.2\nend\n",
       "research_only": true,
-      "display_name": "Lanier LTD READ-ONLY - DSDD 96 tpi 5.25\" - 512 x 8"
+      "display_name": "Lanier LTD READ-ONLY - DSDD 96 tpi 5.25\" - 512 x 8",
+      "scopy_notes": [
+        "SCopy340 comparison from Larry Kraemer, DISKDEF — LANIER (row 131) differs. Check the variant before use."
+      ]
     },
     "22disk-lex2": {
       "definition_sha256": "74c3e0c1ebc7595f726524bfda8f1495309eb33e06a803c48e0fa020a98d315f",
@@ -49806,7 +50080,10 @@
       ],
       "definition": "diskdef 22disk-mem2\n# Source Larry Kraemer, 22DISK 1.45B, LKREGCPM2017145-exp-comp.txt line 13179, ID MEM2\n# Source description Memotech FDX/MTX 03 Format - DSDD 48 tpi 5.25\" - 256 x 16\n# Workbench research only. Provisional pending image qualification.\n# Physical cylinders=40 sides=2 sectors=16 size=256 encoding=MFM rate=LOW order=SIDES interleave=2 skip=False complement=False\n# DPB BSH=4 BLM=15 EXM=1 DSM=155 DRM=63 AL0=128 AL1=0 SOFS=26\n# SIDE1 head=0 sectors=1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16\n# SIDE2 head=1 sectors=1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16\n# Review Requires explicit layout or transform\n# Review offset differs from 22DISK\n# Review DSM gives 156 blocks, RAW gives 160\n# Secondary projection LibDsk cylinders=80, primary=40\n# Secondary projection FlashFloppy cyls=80, primary=40\n  seclen 256\n  tracks 80\n  sectrk 16\n  blocksize 2048\n  maxdir 64\n  skew 1\n  offset 6656\n  boottrk 0\n  os 2.2\nend\n",
       "research_only": true,
-      "display_name": "Memotech FDX/MTX 03 Format - DSDD 48 tpi 5.25\" - 256 x 16"
+      "display_name": "Memotech FDX/MTX 03 Format - DSDD 48 tpi 5.25\" - 256 x 16",
+      "scopy_notes": [
+        "SCopy340 comparison from Larry Kraemer, DISKDEF — MEMOTECH (row 148) differs. Check the variant before use."
+      ]
     },
     "22disk-mem4": {
       "definition_sha256": "2c0effe04e5956b59d60a0521114aec907a644a57a7d60d249a7bed131252347",
@@ -49903,7 +50180,10 @@
       ],
       "definition": "diskdef 22disk-mol1\n# Source Larry Kraemer, 22DISK 1.45B, LKREGCPM2017145-exp-comp.txt line 13888, ID MOL1\n# Source description Molecular Series 9 - DSDD 48 tpi 5.25\" - 512 x 9\n# Workbench research only. Provisional pending image qualification.\n# Physical cylinders=40 sides=2 sectors=9 size=512 encoding=MFM rate=LOW order=SIDES interleave=2 skip=False complement=False\n# DPB BSH=4 BLM=15 EXM=1 DSM=179 DRM=127 AL0=192 AL1=0 OFS=4\n# SIDE1 head=240 sectors=1,2,3,4,5,6,7,8,9\n# SIDE2 head=242 sectors=1,2,3,4,5,6,7,8,9\n# Review DSM gives 180 blocks, RAW gives 171\n# Secondary projection LibDsk cylinders=80, primary=40\n# Secondary projection FlashFloppy cyls=80, primary=40\n  seclen 512\n  tracks 80\n  sectrk 9\n  blocksize 2048\n  maxdir 128\n  skew 1\n  boottrk 4\n  os 2.2\nend\n",
       "research_only": true,
-      "display_name": "Molecular Series 9 - DSDD 48 tpi 5.25\" - 512 x 9"
+      "display_name": "Molecular Series 9 - DSDD 48 tpi 5.25\" - 512 x 9",
+      "scopy_notes": [
+        "SCopy340 comparison from Larry Kraemer, DISKDEF — MOLECUL (row 155) differs. Check the variant before use."
+      ]
     },
     "22disk-mor8": {
       "definition_sha256": "b1a46df25e9d76bf5f3d660d178763ad73f53dcbcd90f9fdb3d04b3fbfa3de97",
@@ -50175,7 +50455,10 @@
       ],
       "definition": "diskdef 22disk-new2\n# Source Larry Kraemer, 22DISK 1.45B, LKREGCPM2017145-exp-comp.txt line 15632, ID NEW2\n# Source description New Brain 3.5\" - 512 x 10\n# Workbench research only. Provisional pending image qualification.\n# Physical cylinders=80 sides=2 sectors=10 size=512 encoding=MFM rate=LOW order=SIDES interleave=unspecified skip=False complement=False\n# DPB BSH=4 BLM=15 EXM=0 DSM=394 DRM=255 AL0=240 AL1=0 OFS=2\n# SIDE1 head=0 sectors=1,2,3,4,5,6,7,8,9,10\n# SIDE2 head=1 sectors=1,2,3,4,5,6,7,8,9,10\n# Secondary projection LibDsk cylinders=160, primary=80\n# Secondary projection FlashFloppy cyls=160, primary=80\n  seclen 512\n  tracks 160\n  sectrk 10\n  blocksize 2048\n  maxdir 256\n  skew 1\n  boottrk 2\n  os 2.2\nend\n",
       "research_only": true,
-      "display_name": "New Brain 3.5\" - 512 x 10"
+      "display_name": "New Brain 3.5\" - 512 x 10",
+      "scopy_notes": [
+        "SCopy340 comparison from Larry Kraemer, DISKDEF — NEWBRAIN (row 179) differs. Check the variant before use."
+      ]
     },
     "22disk-new3": {
       "definition_sha256": "faff84ab71b72e1729a03137492a4a1920c4269992231cfa111de760b7ef960e",
@@ -50197,7 +50480,10 @@
       ],
       "definition": "diskdef 22disk-new3\n# Source Larry Kraemer, 22DISK 1.45B, LKREGCPM2017145-exp-comp.txt line 15679, ID NEW3\n# Source description New Brain - DSDD 96 tpi 5.25\" - 512 x 10\n# Workbench research only. Provisional pending image qualification.\n# Physical cylinders=80 sides=2 sectors=10 size=512 encoding=MFM rate=LOW order=SIDES interleave=2 skip=False complement=False\n# DPB BSH=5 BLM=31 EXM=3 DSM=196 DRM=127 AL0=128 AL1=0 OFS=2\n# SIDE1 head=0 sectors=1,2,3,4,5,6,7,8,9,10\n# SIDE2 head=1 sectors=1,2,3,4,5,6,7,8,9,10\n# Secondary projection LibDsk cylinders=160, primary=80\n# Secondary projection FlashFloppy cyls=160, primary=80\n  seclen 512\n  tracks 160\n  sectrk 10\n  blocksize 4096\n  maxdir 128\n  skew 1\n  boottrk 2\n  os 2.2\nend\n",
       "research_only": true,
-      "display_name": "New Brain - DSDD 96 tpi 5.25\" - 512 x 10"
+      "display_name": "New Brain - DSDD 96 tpi 5.25\" - 512 x 10",
+      "scopy_notes": [
+        "SCopy340 comparison from Larry Kraemer, DISKDEF — NEWBRAIN (row 179) differs. Check the variant before use."
+      ]
     },
     "22disk-nia1": {
       "definition_sha256": "2f79b5154ee0795c7dbfe8bd802f9de6692e8c60027f31e609b9cbf9110dcb17",
@@ -50362,6 +50648,9 @@
       "display_name": "Olympia Olytext 20 - DSDD 3.5\" - 256 x 16",
       "kraemer_aliases": [
         "OLY4"
+      ],
+      "scopy_notes": [
+        "SCopy340 comparison from Larry Kraemer, DISKDEF — OLYTEXT (row 189) differs. Check the variant before use."
       ]
     },
     "22disk-osb6": {
@@ -50411,7 +50700,10 @@
       ],
       "definition": "diskdef 22disk-osb9\n# Source Larry Kraemer, 22DISK 1.45B, LKREGCPM2017145-exp-comp.txt line 16883, ID OSB9\n# Source description Osborne Executive w/Z3 - DSDD 96 tpi 5.25\" - 1024 x 5\n# Workbench research only. Provisional pending image qualification.\n# Physical cylinders=80 sides=2 sectors=5 size=1024 encoding=MFM rate=LOW order=SIDES interleave=unspecified skip=False complement=False\n# DPB BSH=4 BLM=15 EXM=0 DSM=395 DRM=127 AL0=248 AL1=0 OFS=2\n# SIDE1 head=0 sectors=1,3,5,2,4\n# SIDE2 head=1 sectors=1,3,5,2,4\n# Review DSM gives 396 blocks, RAW gives 395\n# Review Directory allocation mask differs\n# Secondary projection LibDsk cylinders=160, primary=80\n# Secondary projection FlashFloppy cyls=160, primary=80\n  seclen 1024\n  tracks 160\n  sectrk 5\n  blocksize 2048\n  maxdir 128\n  skew 2\n  boottrk 2\n  os 2.2\nend\n",
       "research_only": true,
-      "display_name": "Osborne Executive w/Z3 - DSDD 96 tpi 5.25\" - 1024 x 5"
+      "display_name": "Osborne Executive w/Z3 - DSDD 96 tpi 5.25\" - 1024 x 5",
+      "scopy_notes": [
+        "SCopy340 comparison from Larry Kraemer, DISKDEF — OSBORNE3 (row 193) differs. Check the variant before use."
+      ]
     },
     "22disk-otf1": {
       "definition_sha256": "76732496bce6ea924dbf76b2aaa97a2fb324903ce846248b8d7df683ac08d69d",
@@ -50723,7 +51015,10 @@
       ],
       "definition": "diskdef 22disk-phi4\n# Source Larry Kraemer, 22DISK 1.45B, LKREGCPM2017145-exp-comp.txt line 17961, ID PHI4\n# Source description Philips PC-3800 TurboDOS - DSDD 96 tpi 5.25\" - 256 x 16\n# Workbench research only. Provisional pending image qualification.\n# Physical cylinders=80 sides=2 sectors=16 size=256 encoding=MFM rate=LOW order=SIDES interleave=unspecified skip=False complement=False\n# DPB BSH=4 BLM=15 EXM=0 DSM=320 DRM=255 AL0=240 AL1=0 OFS=0\n# SIDE1 head=0 sectors=1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16\n# SIDE2 head=1 sectors=1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16\n# Review DSM gives 321 blocks, RAW gives 320\n# Secondary projection LibDsk cylinders=160, primary=80\n# Secondary projection FlashFloppy cyls=160, primary=80\n  seclen 256\n  tracks 160\n  sectrk 16\n  blocksize 2048\n  maxdir 256\n  skew 1\n  boottrk 0\n  os 2.2\nend\n",
       "research_only": true,
-      "display_name": "Philips PC-3800 TurboDOS - DSDD 96 tpi 5.25\" - 256 x 16"
+      "display_name": "Philips PC-3800 TurboDOS - DSDD 96 tpi 5.25\" - 256 x 16",
+      "scopy_notes": [
+        "SCopy340 comparison from Larry Kraemer, DISKDEF — P3500 (row 207) differs. Check the variant before use."
+      ]
     },
     "22disk-phy1": {
       "definition_sha256": "5cc2500ca9de3b03e668a8970424e091128785ea7fd5a7cf89109e157d4ae5e5",
@@ -50989,7 +51284,10 @@
       ],
       "definition": "diskdef 22disk-san3\n# Source Larry Kraemer, 22DISK 1.45B, LKREGCPM2017145-exp-comp.txt line 19042, ID SAN3\n# Source description Sanyo MBC-2000 - SSDD 96 tpi 5.25\" - 256 x 16\n# Workbench research only. Provisional pending image qualification.\n# Physical cylinders=80 sides=1 sectors=16 size=256 encoding=MFM rate=LOW order=UNSPECIFIED interleave=unspecified skip=False complement=False\n# DPB BSH=4 BLM=15 EXM=1 DSM=152 DRM=63 AL0=128 AL1=0 OFS=4\n# SIDE1 head=0 sectors=1,6,11,16,5,10,15,4,9,14,3,8,13,2,7,12\n# Review DSM gives 153 blocks, RAW gives 152\n  seclen 256\n  tracks 80\n  sectrk 16\n  blocksize 2048\n  maxdir 64\n  skew 5\n  boottrk 4\n  os 2.2\nend\n",
       "research_only": true,
-      "display_name": "Sanyo MBC-2000 - SSDD 96 tpi 5.25\" - 256 x 16"
+      "display_name": "Sanyo MBC-2000 - SSDD 96 tpi 5.25\" - 256 x 16",
+      "scopy_notes": [
+        "SCopy340 comparison from Larry Kraemer, DISKDEF — MBC2000 (row 138) differs. Check the variant before use."
+      ]
     },
     "22disk-san4": {
       "definition_sha256": "01e1a6bd91323d92f0a9ee3b51990d35e9985ca084297ccd1f0b22970b101d9f",
@@ -51034,7 +51332,10 @@
       ],
       "definition": "diskdef 22disk-sch1\n# Source Larry Kraemer, 22DISK 1.45B, LKREGCPM2017145-exp-comp.txt line 19180, ID SCH1\n# Source description Schneider CPC 6128 Side 1 - DSDD 5.25\" - 512 x 9\n# Workbench research only. Provisional pending image qualification.\n# Physical cylinders=40 sides=1 sectors=9 size=512 encoding=MFM rate=LOW order=UNSPECIFIED interleave=unspecified skip=False complement=False\n# DPB BSH=3 BLM=7 EXM=0 DSM=180 DRM=63 AL0=192 AL1=0 OFS=0\n# SIDE1 head=0 sectors=193,194,195,196,197,198,199,200,201\n# Review DSM gives 181 blocks, RAW gives 180\n# Import diagnostic Unknown directive secbase.\n  seclen 512\n  tracks 40\n  sectrk 9\n  secbase 193\n  blocksize 1024\n  maxdir 64\n  skew 1\n  boottrk 0\n  os 2.2\nend\n",
       "research_only": true,
-      "display_name": "Schneider CPC 6128 Side 1 - DSDD 5.25\" - 512 x 9"
+      "display_name": "Schneider CPC 6128 Side 1 - DSDD 5.25\" - 512 x 9",
+      "scopy_notes": [
+        "SCopy340 comparison from Larry Kraemer, DISKDEF — CPC-1 (row 43), CPC-3 (row 45) differs. Check the variant before use."
+      ]
     },
     "22disk-sch2": {
       "definition_sha256": "d3ef212ca3f63858dfba94894f38d4e248e607ec0b50e8bdeb797559594383ec",
@@ -51184,7 +51485,10 @@
       ],
       "definition": "diskdef 22disk-sha5\n# Source Larry Kraemer, 22DISK 1.45B, LKREGCPM2017145-exp-comp.txt line 19978, ID SHA5\n# Source description Sharp MZ 3541 - DSDD 48 tpi 5.25\" - 1024 x 5\n# Workbench research only. Provisional pending image qualification.\n# Physical cylinders=40 sides=2 sectors=5 size=1024 encoding=MFM rate=LOW order=SIDES interleave=unspecified skip=False complement=False\n# DPB BSH=4 BLM=15 EXM=1 DSM=194 DRM=127 AL0=192 AL1=0 OFS=2\n# SIDE1 head=16 sectors=1,3,5,2,4\n# SIDE2 head=17 sectors=2,4,1,3,5\n# Review SIDE1 differs from RAW skew\n# Review SIDE2 differs from RAW skew\n# Review sectors_per_track differs from 22DISK\n# Review tracks differs from 22DISK\n# Review offset differs from 22DISK\n# Review boot_sectors differs from 22DISK\n# Review DSM gives 195 blocks, RAW gives 200\n# Secondary projection LibDsk cylinders=80, primary=40\n# Secondary projection FlashFloppy cyls=80, primary=40\n  seclen 1024\n  tracks 40\n  sectrk 10\n  blocksize 2048\n  maxdir 128\n  skew 2\n  offset 10240\n  boottrk 0\n  os 2.2\nend\n",
       "research_only": true,
-      "display_name": "Sharp MZ 3541 - DSDD 48 tpi 5.25\" - 1024 x 5"
+      "display_name": "Sharp MZ 3541 - DSDD 48 tpi 5.25\" - 1024 x 5",
+      "scopy_notes": [
+        "SCopy340 comparison from Larry Kraemer, DISKDEF — SHA3541 (row 257) differs. Check the variant before use."
+      ]
     },
     "22disk-shl2": {
       "definition_sha256": "aa8217de753da208f731b8db7f6bd34c2ab523ee61986882064fdb7b933a5c89",
@@ -51346,7 +51650,10 @@
       ],
       "definition": "diskdef 22disk-spe5\n# Source Larry Kraemer, 22DISK 1.45B, LKREGCPM2017145-exp-comp.txt line 21047, ID SPE5\n# Source description Spectravideo - DSDD 48 tpi 5.25\" - 256 x 17\n# Workbench research only. Provisional pending image qualification.\n# Physical cylinders=40 sides=2 sectors=17 size=256 encoding=MFM rate=LOW order=CYLINDERS interleave=unspecified skip=False complement=False\n# DPB BSH=4 BLM=15 EXM=1 DSM=163 DRM=63 AL0=128 AL1=0 OFS=3\n# SIDE1 head=0 sectors=1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17\n# SIDE2 head=1 sectors=1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17\n# Review Requires explicit layout or transform\n# Review DSM gives 164 blocks, RAW gives 163\n# Secondary projection LibDsk cylinders=80, primary=40\n# Secondary projection FlashFloppy cyls=80, primary=40\n  seclen 256\n  tracks 80\n  sectrk 17\n  blocksize 2048\n  maxdir 64\n  skew 1\n  boottrk 3\n  os 2.2\nend\n",
       "research_only": true,
-      "display_name": "Spectravideo - DSDD 48 tpi 5.25\" - 256 x 17"
+      "display_name": "Spectravideo - DSDD 48 tpi 5.25\" - 256 x 17",
+      "scopy_notes": [
+        "SCopy340 comparison from Larry Kraemer, DISKDEF — SV328D (row 277) differs. Check the variant before use."
+      ]
     },
     "22disk-spe6": {
       "definition_sha256": "76e1463368587454f653afa429e3db9789242f57844b33a6f713ff173e7cdb7c",
@@ -51391,7 +51698,10 @@
       ],
       "definition": "diskdef 22disk-spe7\n# Source Larry Kraemer, 22DISK 1.45B, LKREGCPM2017145-exp-comp.txt line 21143, ID SPE7\n# Source description Spectravideo - SSDD 3.5\" - 512 x 9\n# Workbench research only. Provisional pending image qualification.\n# Physical cylinders=80 sides=1 sectors=9 size=512 encoding=MFM rate=LOW order=UNSPECIFIED interleave=unspecified skip=False complement=False\n# DPB BSH=4 BLM=15 EXM=1 DSM=163 DRM=63 AL0=128 AL1=0 OFS=3\n# SIDE1 head=0 sectors=1,2,3,4,5,6,7,8,9\n# Review DSM gives 164 blocks, RAW gives 173\n  seclen 512\n  tracks 80\n  sectrk 9\n  blocksize 2048\n  maxdir 64\n  skew 1\n  boottrk 3\n  os 2.2\nend\n",
       "research_only": true,
-      "display_name": "Spectravideo - SSDD 3.5\" - 512 x 9"
+      "display_name": "Spectravideo - SSDD 3.5\" - 512 x 9",
+      "scopy_notes": [
+        "SCopy340 comparison from Larry Kraemer, DISKDEF — SVI738 (row 278) differs. Check the variant before use."
+      ]
     },
     "22disk-sup1": {
       "definition_sha256": "a305c2c9b5238e643a2cbfd8e4a5b3fbb0a5bc6527756073a8a2941728748aef",
@@ -51412,7 +51722,10 @@
       ],
       "definition": "diskdef 22disk-sup1\n# Source Larry Kraemer, 22DISK 1.45B, LKREGCPM2017145-exp-comp.txt line 21187, ID SUP1\n# Source description Superbrain JR - SSDD 48 tpi 5.25\" - 512 x 10\n# Workbench research only. Provisional pending image qualification.\n# Physical cylinders=35 sides=1 sectors=10 size=512 encoding=MFM rate=LOW order=UNSPECIFIED interleave=unspecified skip=False complement=True\n# DPB BSH=4 BLM=15 EXM=1 DSM=81 DRM=63 AL0=128 AL1=0 OFS=2\n# SIDE1 head=0 sectors=1,3,5,7,9,2,4,6,8,10\n# Review Requires explicit layout or transform\n  seclen 512\n  tracks 35\n  sectrk 10\n  blocksize 2048\n  maxdir 64\n  skew 2\n  boottrk 2\n# data should be complemented\n# libdsk doesn't do that yet\n  os 2.2\nend\n",
       "research_only": true,
-      "display_name": "Superbrain JR - SSDD 48 tpi 5.25\" - 512 x 10"
+      "display_name": "Superbrain JR - SSDD 48 tpi 5.25\" - 512 x 10",
+      "scopy_notes": [
+        "SCopy340 comparison from Larry Kraemer, DISKDEF — SUPERBR (row 274) differs. Check the variant before use."
+      ]
     },
     "22disk-sup2": {
       "definition_sha256": "cc5bf632a8a218d128f3441c6276c060d787614f0a2686e9f98ef4aec0d502b8",
@@ -51487,7 +51800,10 @@
       ],
       "definition": "diskdef 22disk-sup4\n# Source Larry Kraemer, 22DISK 1.45B, LKREGCPM2017145-exp-comp.txt line 21331, ID SUP4\n# Source description Superbrain II - DSDD 96 tpi 5.25\" - 512 x 10\n# Workbench research only. Provisional pending image qualification.\n# Physical cylinders=80 sides=2 sectors=10 size=512 encoding=MFM rate=LOW order=CYLINDERS interleave=unspecified skip=False complement=True\n# DPB BSH=5 BLM=31 EXM=3 DSM=196 DRM=127 AL0=192 AL1=0 OFS=3\n# SIDE1 head=0 sectors=1,3,5,7,9,2,4,6,8,10\n# SIDE2 head=1 sectors=1,3,5,7,9,2,4,6,8,10\n# Review Requires explicit layout or transform\n# Review DSM gives 197 blocks, RAW gives 196\n# Review Directory allocation mask differs\n# Secondary projection LibDsk cylinders=160, primary=80\n# Secondary projection FlashFloppy cyls=160, primary=80\n  seclen 512\n  tracks 160\n  sectrk 10\n  blocksize 4096\n  maxdir 128\n  skew 2\n  boottrk 3\n# data should be complemented\n# libdsk doesn't do that yet\n  os 2.2\nend\n",
       "research_only": true,
-      "display_name": "Superbrain II - DSDD 96 tpi 5.25\" - 512 x 10"
+      "display_name": "Superbrain II - DSDD 96 tpi 5.25\" - 512 x 10",
+      "scopy_notes": [
+        "SCopy340 comparison from Larry Kraemer, DISKDEF — SUPERBR2 (row 275) differs. Check the variant before use."
+      ]
     },
     "22disk-sup5": {
       "definition_sha256": "478d3fd09226ccf57b3c1e8d6f083b3d742321779eebe71d83cc4a5b407fb864",
@@ -51744,7 +52060,10 @@
       ],
       "definition": "diskdef 22disk-tos1\n# Source Larry Kraemer, 22DISK 1.45B, LKREGCPM2017145-exp-comp.txt line 22495, ID TOS1\n# Source description Toshiba T100, T200 - DSDD 48 tpi 5.25\" - 256 x 16\n# Workbench research only. Provisional pending image qualification.\n# Physical cylinders=40 sides=2 sectors=16 size=256 encoding=MFM rate=LOW order=SIDES interleave=unspecified skip=False complement=False\n# DPB BSH=3 BLM=7 EXM=0 DSM=255 DRM=63 AL0=192 AL1=0 OFS=6\n# SIDE1 head=0 sectors=1,5,9,13,2,6,10,14,3,7,11,15,4,8,12,16\n# SIDE2 head=1 sectors=1,5,9,13,2,6,10,14,3,7,11,15,4,8,12,16\n# Review DSM gives 256 blocks, RAW gives 296\n# Secondary projection LibDsk cylinders=80, primary=40\n# Secondary projection FlashFloppy cyls=80, primary=40\n  seclen 256\n  tracks 80\n  sectrk 16\n  blocksize 1024\n  maxdir 64\n  skew 4\n  boottrk 6\n  os 2.2\nend\n",
       "research_only": true,
-      "display_name": "Toshiba T100, T200 - DSDD 48 tpi 5.25\" - 256 x 16"
+      "display_name": "Toshiba T100, T200 - DSDD 48 tpi 5.25\" - 256 x 16",
+      "scopy_notes": [
+        "SCopy340 comparison from Larry Kraemer, DISKDEF — TOSHIBA (row 292) differs. Check the variant before use."
+      ]
     },
     "22disk-tos2": {
       "definition_sha256": "2cdca9f874f93727036120edf8cee915b029da5d33992eaa9f989119641d1b8c",
@@ -51813,7 +52132,10 @@
       ],
       "definition": "diskdef 22disk-tos4\n# Source Larry Kraemer, 22DISK 1.45B, LKREGCPM2017145-exp-comp.txt line 22636, ID TOS4\n# Source description Toshiba T100, T200 (old format) - DSDD 48 tpi 5.25\" - 256 x 16\n# Workbench research only. Provisional pending image qualification.\n# Physical cylinders=40 sides=2 sectors=16 size=256 encoding=MFM rate=LOW order=SIDES interleave=unspecified skip=False complement=False\n# DPB BSH=3 BLM=7 EXM=0 DSM=255 DRM=63 AL0=192 AL1=0 OFS=6\n# SIDE1 head=0 sectors=1,5,9,13,2,6,10,14,3,7,11,15,4,8,12,16\n# SIDE2 head=0 sectors=1,5,9,13,2,6,10,14,3,7,11,15,4,8,12,16\n# Review DSM gives 256 blocks, RAW gives 296\n# Secondary projection LibDsk cylinders=80, primary=40\n# Secondary projection FlashFloppy cyls=80, primary=40\n  seclen 256\n  tracks 80\n  sectrk 16\n  blocksize 1024\n  maxdir 64\n  skew 4\n  boottrk 6\n  os 2.2\nend\n",
       "research_only": true,
-      "display_name": "Toshiba T100, T200 (old format) - DSDD 48 tpi 5.25\" - 256 x 16"
+      "display_name": "Toshiba T100, T200 (old format) - DSDD 48 tpi 5.25\" - 256 x 16",
+      "scopy_notes": [
+        "SCopy340 comparison from Larry Kraemer, DISKDEF — TOSHIBA (row 292) differs. Check the variant before use."
+      ]
     },
     "22disk-trs2": {
       "definition_sha256": "71699cacf3835781fadd58b326ed68d2b932666db8b059a9c0f3cfc7dd6e7e68",
@@ -52124,7 +52446,10 @@
       ],
       "definition": "diskdef 22disk-xer7\n# Source Larry Kraemer, 22DISK 1.45B, LKREGCPM2017145-exp-comp.txt line 25188, ID XER7\n# Source description XEROX 16/8 - DSDD 48 tpi 5.25\" - 512 x 9\n# Workbench research only. Provisional pending image qualification.\n# Physical cylinders=40 sides=2 sectors=9 size=512 encoding=MFM rate=LOW order=CYLINDERS interleave=2 skip=False complement=False\n# DPB BSH=4 BLM=15 EXM=1 DSM=162 DRM=63 AL0=128 AL1=0 OFS=2\n# SIDE1 head=240 sectors=1,2,3,4,5,6,7,8,9\n# SIDE2 head=242 sectors=1,2,3,4,5,6,7,8,9\n# Review Requires explicit layout or transform\n# Review DSM gives 163 blocks, RAW gives 175\n# Secondary projection LibDsk cylinders=80, primary=40\n# Secondary projection FlashFloppy cyls=80, primary=40\n  seclen 512\n  tracks 80\n  sectrk 9\n  blocksize 2048\n  maxdir 64\n  skew 1\n  boottrk 2\n  os 2.2\nend\n",
       "research_only": true,
-      "display_name": "XEROX 16/8 - DSDD 48 tpi 5.25\" - 512 x 9"
+      "display_name": "XEROX 16/8 - DSDD 48 tpi 5.25\" - 512 x 9",
+      "scopy_notes": [
+        "SCopy340 comparison from Larry Kraemer, DISKDEF — XEROX (row 314) differs. Check the variant before use."
+      ]
     },
     "22disk-xer9": {
       "definition_sha256": "753e4a8000a53086116d6ebc1c8cdd812918b89ba025d935ce40c8e64aa151e9",
@@ -52148,7 +52473,10 @@
       ],
       "definition": "diskdef 22disk-xer9\n# Source Larry Kraemer, 22DISK 1.45B, LKREGCPM2017145-exp-comp.txt line 25280, ID XER9\n# Source description Xerox 3700 Laser Printer - DSDD 48 tpi 5.25\" - 256 x 17\n# Workbench research only. Provisional pending image qualification.\n# Physical cylinders=40 sides=2 sectors=17 size=256 encoding=MFM rate=LOW order=CYLINDERS interleave=3 skip=False complement=False\n# DPB BSH=4 BLM=15 EXM=1 DSM=162 DRM=63 AL0=192 AL1=0 OFS=3\n# SIDE1 head=240 sectors=1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17\n# SIDE2 head=242 sectors=1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17\n# Review Requires explicit layout or transform\n# Review Directory allocation mask differs\n# Secondary projection LibDsk cylinders=80, primary=40\n# Secondary projection FlashFloppy cyls=80, primary=40\n  seclen 256\n  tracks 80\n  sectrk 17\n  blocksize 2048\n  maxdir 64\n  skew 1\n  boottrk 3\n  os 2.2\nend\n",
       "research_only": true,
-      "display_name": "Xerox 3700 Laser Printer - DSDD 48 tpi 5.25\" - 256 x 17"
+      "display_name": "Xerox 3700 Laser Printer - DSDD 48 tpi 5.25\" - 256 x 17",
+      "scopy_notes": [
+        "SCopy340 comparison from Larry Kraemer, DISKDEF — XEROX-2 (row 315) differs. Check the variant before use."
+      ]
     },
     "22disk-xere": {
       "definition_sha256": "c6f5a24aa4ad648b6d8d48c3e360f75b9ef7184547dc3924a2c518288e969263",
@@ -52218,7 +52546,10 @@
       ],
       "definition": "diskdef 22disk-xerg\n# Source Larry Kraemer, 22DISK 1.45B, LKREGCPM2017145-exp-comp.txt line 25599, ID XERG\n# Source description Xerox 3700 Laser Printer - DSDD 48 tpi 5.25\" - 256 x 17\n# Workbench research only. Provisional pending image qualification.\n# Physical cylinders=40 sides=2 sectors=17 size=256 encoding=MFM rate=LOW order=CYLINDERS interleave=3 skip=False complement=False\n# DPB BSH=4 BLM=15 EXM=1 DSM=162 DRM=63 AL0=192 AL1=0 OFS=3\n# SIDE1 head=0 sectors=1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17\n# SIDE2 head=1 sectors=1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17\n# Review Requires explicit layout or transform\n# Review Directory allocation mask differs\n# Secondary projection LibDsk cylinders=80, primary=40\n# Secondary projection FlashFloppy cyls=80, primary=40\n  seclen 256\n  tracks 80\n  sectrk 17\n  blocksize 2048\n  maxdir 64\n  skew 1\n  boottrk 3\n  os 2.2\nend\n",
       "research_only": true,
-      "display_name": "Xerox 3700 Laser Printer - DSDD 48 tpi 5.25\" - 256 x 17"
+      "display_name": "Xerox 3700 Laser Printer - DSDD 48 tpi 5.25\" - 256 x 17",
+      "scopy_notes": [
+        "SCopy340 comparison from Larry Kraemer, DISKDEF — XEROX-2 (row 315) differs. Check the variant before use."
+      ]
     },
     "22disk-xyz1": {
       "definition_sha256": "960820ebbe6812475dbb900f4d5a519ba4923713287b6e1b1cb8b8e6f28a7b6e",

@@ -40,6 +40,10 @@ class ProtocolCheck(catalogue_check.CatalogueCheck):
         self.assertEqual(len(rows),606) # master + boot-derived Amstrad
         held=[row for row in rows.values() if row.get('research_only')]
         self.assertEqual(len(held), 230)
+        self.assertIn('VT180', rows['vt180']['catalogue_status']['scopy_aliases'])
+        xerox = rows['22disk-xer7']['catalogue_status']
+        self.assertNotIn('scopy_aliases', xerox)
+        self.assertIn('XEROX (row 314)', ' '.join(xerox['source_notes']))
         aliases={alias: row['id'] for row in held for alias in row['catalogue_status'].get('kraemer_aliases', [])}
         self.assertEqual(len(aliases), 10)
         self.assertEqual(aliases['SEE2'], '22disk-ibm2')
@@ -73,6 +77,8 @@ class ProtocolCheck(catalogue_check.CatalogueCheck):
         migrated=self.request('catalogue');self.assertTrue(migrated['ok'],migrated)
         override=next(r for r in migrated['result']['formats'] if r['id']=='vt180')
         self.assertEqual(override['catalogue_status']['status'],'no_recorded_verification')
+        self.assertNotIn('scopy_aliases', override['catalogue_status'])
+        self.assertNotIn('SCopy340', ' '.join(override['catalogue_status']['source_notes']))
         self.assertIn('overrides a bundled identifier',override['catalogue_status']['summary'])
         # A user override with the same identifier cannot inherit verification.
         custom=self.directory/'custom';custom.write_text('diskdef ibm-3740\n seclen 128\n tracks 77\n sectrk 26\n blocksize 2048\n maxdir 64\n boottrk 2\n os 2.2\nend\n')

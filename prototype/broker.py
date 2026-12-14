@@ -228,13 +228,14 @@ def main():
 
     def provenance_for(name, text, detailed=False):
         record = catalogue.catalogue_status(text, catalogue_provenance.get(name))
-        result = {key: record[key] for key in ('status','origin','summary','capability_findings','kraemer_aliases') if key in record}
+        result = {key: record[key] for key in ('status','origin','summary','capability_findings','kraemer_aliases','scopy_aliases') if key in record}
         if record.get('evidence'):
             result['summary'] += f" {len(record['evidence'])} recorded image evidence item(s); machine associations are separate."
         result['source_notes'] = record.get('source_notes', [])[:4]
         if detailed:
             result['source_notes'] = record.get('source_notes', [])
             result['evidence'] = record.get('evidence', [])
+        result['source_notes'] = result['source_notes'] + record.get('scopy_notes', [])
         bundled = catalogue_provenance.get(name)
         if bundled and bundled['definition_sha256'] != catalogue.digest(text):
             result['summary'] += ' This saved or external definition overrides a bundled identifier; bundled verification does not transfer.'

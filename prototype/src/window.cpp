@@ -1617,6 +1617,8 @@ void Window::chooseFormat(const QJsonObject &inspection, bool switching) {
                 const auto alias = "22disk-" + value.toString();
                 if (alias.compare(id, Qt::CaseInsensitive) != 0) aliases << alias;
             }
+            for (const auto &value : catalogueStatus["scopy_aliases"].toArray())
+                aliases << "scopy-" + value.toString();
             QStringList aliasDescriptions;
             if (row["research_only"].toBool()) {
                 for (const auto &note : catalogueStatus["source_notes"].toArray())

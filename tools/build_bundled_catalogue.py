@@ -24,6 +24,9 @@ def build(master, associations, helper):
     if (review['source_sha256'] != crosswalk['source_sha256'] or
             any(review[k] != matches[k] for k in ('source_sha256','master_sha256','comparison_sha256'))):
         raise ValueError('Kraemer decisions refer to different inputs')
+    scopy = json.loads((ROOT/'fixtures/diskdefs-scopy.json').read_text(encoding='utf-8'))
+    if scopy['inputs_sha256'].get(crosswalk['source']) != crosswalk['source_sha256']:
+        raise ValueError('SCopy and Kraemer decisions refer to different inputs')
     upstream = json.loads((ROOT/'fixtures/diskdefs-upstream-index.json').read_text(encoding='utf-8'))
     entries, executable = {}, {}
     with tempfile.TemporaryDirectory(prefix='cpmwb-catalogue-') as temporary:
@@ -111,6 +114,21 @@ def build(master, associations, helper):
                     notes.append('Review before use. Larry Kraemer 22DISK 1.45B differs for '
                                  + ', '.join(pending) + '.')
                 entries[name]['source_notes'] = notes + [n for r in records for n in r.get('notes', [])] + sources
+            scopy_record = scopy['entries'].get(name, {})
+            if scopy_record.get('definition_sha256') == revision:
+                aliases = scopy_record['aliases']
+                pending = scopy_record['investigate']
+                notes = []
+                if aliases:
+                    entries[name]['scopy_aliases'] = [item['id'] for item in aliases]
+                    names = ', '.join(f"{a['id']} ({a['description']}, row {a['row']})" for a in aliases)
+                    notes.append('SCopy340 layout aliases from Larry Kraemer, DISKDEF — ' + names
+                                 + '. Machine associations remain unverified by this comparison.')
+                if pending:
+                    names = ', '.join(f"{a['id']} (row {a['row']})" for a in pending)
+                    notes.append('SCopy340 comparison from Larry Kraemer, DISKDEF — '
+                                 + names + ' differs. Check the variant before use.')
+                entries[name]['scopy_notes'] = notes
             if not issues:
                 executable[name] = text
     return ''.join(executable.values()), dict(schema_version=1,

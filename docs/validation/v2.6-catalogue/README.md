@@ -14,6 +14,10 @@ explains the remaining discrepancies in the picker. The five-target
 evidence below applies to the earlier increment. The [remaining match review](kraemer/MATCHES.md)
 adds three more source links and prioritizes six sample requests.
 
+The [SCopy comparison](scopy/README.md) reconciles 313 additional source
+records. It adds 26 searchable layout aliases on 20 master entries. It
+leaves the 605 definitions and their verification statuses unchanged.
+
 ## First increment
 
 The generated default catalogue accounts for all 375 master definitions:
