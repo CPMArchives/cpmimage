@@ -427,9 +427,29 @@ User-confirmed December 6 (rename “Properties…” to “Attributes…” in 
 
 **Investigation acceptance:** Exercise real and synthetic mixed layouts with independent extracted-byte oracles, misleading parameter records and incomplete captures. Test preservation and any enabled inverse writes on all five targets; extend the unfamiliar-image holdout without tuning to individual samples.
 
+#### RAW and IMD read/write coverage
+
+The long-term target is read/write access to every CP/M format representable
+in RAW or IMD. Track read and write evidence separately for each format and
+container. Keep TD0 interpretation and archive publication separate.
+
+The [December comparison](validation/v2.6-catalogue/kraemer/README.md)
+joins the expanded master with Larry Kraemer’s 1.45B source. Investigate
+disputed definitions against independent samples. Prioritize mixed-prefix
+and recorded-address cases. Keep provisional entries distinct from
+image-verified definitions and distinguish both from write qualification.
+
+For each RAW and IMD interpretation, compare extracted files and reserved
+bytes with independent references. Exercise edits on private copies, save,
+reopen and verify changed and unrelated files. Check that the inverse mapping
+preserves every unaffected sector, boot prefix, recorded address, error marker
+and relevant container metadata. Require explicit mappings where evidence is
+ambiguous. Report unsupported combinations and retain inspection or read-only
+access when a lossless inverse has not been established.
+
 #### Track traversal and recorded addressing — Larry Kraemer’s layout notes
 
-**Explicit OUTBACK, December 14.** The editor and RAW investigation support explicit OUTBACK. Five-target Preview checks cover order trials, synthetic cross-head reads and inverse writes, versioned Save As/reopen and editor behavior. Two historical Xerox 16/8 disks reproduce four independent file references on address-normalized copies. Direct Xerox TD0 interpretation and writes remain unqualified. Automatic structured-capture trials remain ALT/OUTOUT pending handling of competing orders. See [historical evidence](validation/v2.6-outback/historical.md) and [platform results](validation/v2.6-outback/five-target/README.md).
+**Explicit OUTBACK, December 14.** The editor and RAW investigation support explicit OUTBACK. Five-target Preview checks cover order trials, synthetic cross-head reads and inverse writes, versioned Save As/reopen and editor behavior. Two historical Xerox 16/8 disks reproduce four independent file references on normalized copies. The macOS Preview also reads both original TD0s through a provisional XER7 view. Resolve the allocation limit before enabling writes. Automatic structured-capture trials remain ALT/OUTOUT pending handling of competing orders. See [historical evidence](validation/v2.6-outback/historical.md) and [platform results](validation/v2.6-outback/five-target/README.md).
 
 **Provenance:** Larry Kraemer’s communication, supplied by the maintainer on December 13, 2026, cites his printed 22DISK v1.39 documentation. The historical meanings below are recorded as supplied; qualification against documentation and sample-image bytes is required before claiming additional support.
 

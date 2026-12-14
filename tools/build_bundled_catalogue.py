@@ -18,6 +18,7 @@ def active(text):
 
 def build(master, associations, helper):
     blocks = catalogue.definitions(master)
+    crosswalk = json.loads((ROOT/'fixtures/diskdefs-kraemer.json').read_text(encoding='utf-8'))
     upstream = json.loads((ROOT/'fixtures/diskdefs-upstream-index.json').read_text(encoding='utf-8'))
     entries, executable = {}, {}
     with tempfile.TemporaryDirectory(prefix='cpmwb-catalogue-') as temporary:
@@ -71,6 +72,19 @@ def build(master, associations, helper):
                 origin=origin, summary=summary, source_notes=sources, evidence=evidence,
                 related_image_evidence=related, executable=not issues, capability_findings=issues,
                 definition=text if issues else None)
+            # Cross-catalogue equivalence adds provenance only. A revision
+            # change invalidates both the aliases and the comparison findings.
+            link = crosswalk['entries'].get(name)
+            if link and link['definition_sha256'] == catalogue.digest(text):
+                notes = []
+                if link['aliases']:
+                    entries[name]['kraemer_aliases'] = link['aliases']
+                    notes.append('Larry Kraemer 22DISK 1.45B equivalent definitions — '
+                                 + ', '.join(link['aliases']) + '.')
+                if link['investigate']:
+                    notes.append('Review before use. Larry Kraemer 22DISK 1.45B differs for '
+                                 + ', '.join(link['investigate']) + '.')
+                entries[name]['source_notes'] = notes + sources
             if not issues:
                 executable[name] = text
     return ''.join(executable.values()), dict(schema_version=1,

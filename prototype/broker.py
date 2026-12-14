@@ -225,7 +225,7 @@ def main():
 
     def provenance_for(name, text, detailed=False):
         record = catalogue.catalogue_status(text, catalogue_provenance.get(name))
-        result = {key: record[key] for key in ('status','origin','summary','capability_findings') if key in record}
+        result = {key: record[key] for key in ('status','origin','summary','capability_findings','kraemer_aliases') if key in record}
         if record.get('evidence'):
             result['summary'] += f" {len(record['evidence'])} recorded image evidence item(s); machine associations are separate."
         result['source_notes'] = record.get('source_notes', [])[:4]

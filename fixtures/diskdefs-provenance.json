@@ -155,6 +155,7 @@
       "origin": "cpmtools 2.23 identifier; master may include documented corrections; 22DISK-derived or provisional research; see source notes",
       "summary": "Image-verified for the recorded exact definition and evidence scope.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — A1, ALT1, ZEN9.",
         "Source remains _UNVERIFIED/ac-85 because two entries share allocation block 169.",
         "Aliases: 22disk-a1, 22disk-alt1, 22disk-zen9",
         "Sources: 22Disk 1.44 (converted catalogue); associations provisional until image verified.",
@@ -702,7 +703,12 @@
       ],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "A1",
+        "ALT1",
+        "ZEN9"
+      ]
     },
     "4mb-hd": {
       "definition_sha256": "ad01896a1b4bb775c9ec89cec3025df8818edb47f200330c9d43a3cb875c94df",
@@ -1406,6 +1412,7 @@
       "origin": "cpmtools 2.23 identifier; master may include documented corrections; 22DISK-derived or provisional research; see source notes",
       "summary": "Image-verified for the recorded exact definition and evidence scope.",
       "source_notes": [
+        "Review before use. Larry Kraemer 22DISK 1.45B differs for KAY1.",
         "Aliases: 22disk-kay1",
         "Sources: 22Disk 1.44 (converted catalogue); associations provisional until image verified.",
         "Alternate source record: 22disk-kay1",
@@ -21576,6 +21583,7 @@
       "origin": "cpmtools 2.23 identifier; master may include documented corrections; 22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — ZEN7.",
         "Aliases: 22disk-zen7",
         "Sources: 22Disk 1.44 (converted catalogue); associations provisional until image verified.",
         "Alternate source record: 22disk-zen7",
@@ -21588,7 +21596,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "ZEN7"
+      ]
     },
     "zen8": {
       "definition_sha256": "b4b4296137f1cffac8f127997c60dd053cab5362c3cf34dca383e328ef3cfefd",
@@ -21596,6 +21607,7 @@
       "origin": "cpmtools 2.23 identifier; master may include documented corrections; 22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Review before use. Larry Kraemer 22DISK 1.45B differs for ZEN8.",
         "Aliases: 22disk-zen8",
         "Sources: 22Disk 1.44 (converted catalogue); associations provisional until image verified.",
         "Alternate source record: 22disk-zen8",
@@ -21641,6 +21653,7 @@
       "origin": "cpmtools 2.23 identifier; master may include documented corrections; 22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — ZENA.",
         "Aliases: 22disk-zena",
         "Sources: 22Disk 1.44 (converted catalogue); associations provisional until image verified.",
         "Alternate source record: 22disk-zena",
@@ -21653,7 +21666,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "ZENA"
+      ]
     },
     "mordsdd": {
       "definition_sha256": "87bf40d5ced83b1ce35943aabcb7c166040501f92ed459ab74c5dd5222fca7d1",
@@ -21661,6 +21677,7 @@
       "origin": "cpmtools 2.23 identifier; master may include documented corrections; 22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — MOR7.",
         "Aliases: 22disk-mor7",
         "Sources: 22Disk 1.44 (converted catalogue); associations provisional until image verified.",
         "Alternate source record: 22disk-mor7",
@@ -21686,7 +21703,10 @@
       ],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "MOR7"
+      ]
     },
     "morsddd": {
       "definition_sha256": "19b6c71847d388d3de78221f815c704eb44e3b5470b8113b6d6c0b388e2c8abc",
@@ -21694,6 +21714,7 @@
       "origin": "cpmtools 2.23 identifier; master may include documented corrections; 22DISK-derived or provisional research; see source notes",
       "summary": "Image-verified for the recorded exact definition and evidence scope.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — MOR1.",
         "Aliases: 22disk-mor1",
         "Sources: 22Disk 1.44 (converted catalogue); associations provisional until image verified.",
         "Alternate source record: 22disk-mor1",
@@ -23691,7 +23712,10 @@
       ],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "MOR1"
+      ]
     },
     "osb1sssd": {
       "definition_sha256": "8004244150289794e809cf892147188b0850e9703d113e2db8e3ef6621733a39",
@@ -23699,6 +23723,7 @@
       "origin": "cpmtools 2.23 identifier; master may include documented corrections; 22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — OSB1.",
         "Aliases: 22disk-osb1",
         "Sources: 22Disk 1.44 (converted catalogue); associations provisional until image verified.",
         "Alternate source record: 22disk-osb1",
@@ -23724,7 +23749,10 @@
       ],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "OSB1"
+      ]
     },
     "altdsdd": {
       "definition_sha256": "473fea8427811b1254af2756358b65dfd78d2d51d23ccb41d407342f15c4202b",
@@ -23828,6 +23856,7 @@
       "origin": "cpmtools 2.23 identifier; master may include documented corrections",
       "summary": "No recorded Workbench verification for this exact definition.",
       "source_notes": [
+        "Review before use. Larry Kraemer 22DISK 1.45B differs for TRSG.",
         "Maintained by tools/sync_diskdefs_master.py. Source evidence is recorded in diskdefs-associations.json."
       ],
       "evidence": [],
@@ -23853,7 +23882,9 @@
       "status": "no_recorded_verification",
       "origin": "cpmtools 2.23 identifier; master may include documented corrections",
       "summary": "No recorded Workbench verification for this exact definition.",
-      "source_notes": [],
+      "source_notes": [
+        "Review before use. Larry Kraemer 22DISK 1.45B differs for TRSH."
+      ],
       "evidence": [],
       "related_image_evidence": [],
       "executable": true,
@@ -23865,7 +23896,9 @@
       "status": "no_recorded_verification",
       "origin": "cpmtools 2.23 identifier; master may include documented corrections",
       "summary": "No recorded Workbench verification for this exact definition.",
-      "source_notes": [],
+      "source_notes": [
+        "Review before use. Larry Kraemer 22DISK 1.45B differs for TRSI."
+      ],
       "evidence": [],
       "related_image_evidence": [],
       "executable": true,
@@ -23877,7 +23910,9 @@
       "status": "no_recorded_verification",
       "origin": "cpmtools 2.23 identifier; master may include documented corrections",
       "summary": "No recorded Workbench verification for this exact definition.",
-      "source_notes": [],
+      "source_notes": [
+        "Review before use. Larry Kraemer 22DISK 1.45B differs for TRSJ."
+      ],
       "evidence": [],
       "related_image_evidence": [],
       "executable": true,
@@ -23889,7 +23924,9 @@
       "status": "no_recorded_verification",
       "origin": "cpmtools 2.23 identifier; master may include documented corrections",
       "summary": "No recorded Workbench verification for this exact definition.",
-      "source_notes": [],
+      "source_notes": [
+        "Review before use. Larry Kraemer 22DISK 1.45B differs for TRSK."
+      ],
       "evidence": [],
       "related_image_evidence": [],
       "executable": true,
@@ -23901,7 +23938,9 @@
       "status": "no_recorded_verification",
       "origin": "cpmtools 2.23 identifier; master may include documented corrections",
       "summary": "No recorded Workbench verification for this exact definition.",
-      "source_notes": [],
+      "source_notes": [
+        "Review before use. Larry Kraemer 22DISK 1.45B differs for TRSL."
+      ],
       "evidence": [],
       "related_image_evidence": [],
       "executable": true,
@@ -23913,7 +23952,9 @@
       "status": "no_recorded_verification",
       "origin": "cpmtools 2.23 identifier; master may include documented corrections",
       "summary": "No recorded Workbench verification for this exact definition.",
-      "source_notes": [],
+      "source_notes": [
+        "Review before use. Larry Kraemer 22DISK 1.45B differs for TRSM."
+      ],
       "evidence": [],
       "related_image_evidence": [],
       "executable": true,
@@ -23925,7 +23966,9 @@
       "status": "no_recorded_verification",
       "origin": "cpmtools 2.23 identifier; master may include documented corrections",
       "summary": "No recorded Workbench verification for this exact definition.",
-      "source_notes": [],
+      "source_notes": [
+        "Review before use. Larry Kraemer 22DISK 1.45B differs for TRSN."
+      ],
       "evidence": [],
       "related_image_evidence": [],
       "executable": true,
@@ -23937,7 +23980,9 @@
       "status": "no_recorded_verification",
       "origin": "cpmtools 2.23 identifier; master may include documented corrections",
       "summary": "No recorded Workbench verification for this exact definition.",
-      "source_notes": [],
+      "source_notes": [
+        "Review before use. Larry Kraemer 22DISK 1.45B differs for TRSO."
+      ],
       "evidence": [],
       "related_image_evidence": [],
       "executable": true,
@@ -23949,7 +23994,9 @@
       "status": "no_recorded_verification",
       "origin": "cpmtools 2.23 identifier; master may include documented corrections",
       "summary": "No recorded Workbench verification for this exact definition.",
-      "source_notes": [],
+      "source_notes": [
+        "Review before use. Larry Kraemer 22DISK 1.45B differs for TRSP."
+      ],
       "evidence": [],
       "related_image_evidence": [],
       "executable": true,
@@ -23973,7 +24020,9 @@
       "status": "no_recorded_verification",
       "origin": "cpmtools 2.23 identifier; master may include documented corrections",
       "summary": "No recorded Workbench verification for this exact definition.",
-      "source_notes": [],
+      "source_notes": [
+        "Review before use. Larry Kraemer 22DISK 1.45B differs for TRSR."
+      ],
       "evidence": [],
       "related_image_evidence": [],
       "executable": true,
@@ -23985,7 +24034,9 @@
       "status": "no_recorded_verification",
       "origin": "cpmtools 2.23 identifier; master may include documented corrections",
       "summary": "No recorded Workbench verification for this exact definition.",
-      "source_notes": [],
+      "source_notes": [
+        "Review before use. Larry Kraemer 22DISK 1.45B differs for TRSS."
+      ],
       "evidence": [],
       "related_image_evidence": [],
       "executable": true,
@@ -23997,7 +24048,9 @@
       "status": "no_recorded_verification",
       "origin": "cpmtools 2.23 identifier; master may include documented corrections",
       "summary": "No recorded Workbench verification for this exact definition.",
-      "source_notes": [],
+      "source_notes": [
+        "Review before use. Larry Kraemer 22DISK 1.45B differs for TRST."
+      ],
       "evidence": [],
       "related_image_evidence": [],
       "executable": true,
@@ -24021,7 +24074,9 @@
       "status": "no_recorded_verification",
       "origin": "cpmtools 2.23 identifier; master may include documented corrections",
       "summary": "No recorded Workbench verification for this exact definition.",
-      "source_notes": [],
+      "source_notes": [
+        "Review before use. Larry Kraemer 22DISK 1.45B differs for TRSV."
+      ],
       "evidence": [],
       "related_image_evidence": [],
       "executable": true,
@@ -24033,7 +24088,9 @@
       "status": "no_recorded_verification",
       "origin": "cpmtools 2.23 identifier; master may include documented corrections",
       "summary": "No recorded Workbench verification for this exact definition.",
-      "source_notes": [],
+      "source_notes": [
+        "Review before use. Larry Kraemer 22DISK 1.45B differs for TRSW."
+      ],
       "evidence": [],
       "related_image_evidence": [],
       "executable": true,
@@ -24075,6 +24132,7 @@
       "origin": "cpmtools 2.23 identifier; master may include documented corrections",
       "summary": "No recorded Workbench verification for this exact definition.",
       "source_notes": [
+        "Review before use. Larry Kraemer 22DISK 1.45B differs for TRS5.",
         "Maintained by tools/sync_diskdefs_master.py. Source evidence is recorded in diskdefs-associations.json.",
         "Archive machine/source headings: COMPUPRO"
       ],
@@ -24450,6 +24508,7 @@
       "origin": "cpmtools 2.23 identifier; master may include documented corrections; 22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — AMP1, MM3, YAS1.",
         "Aliases: 22disk-amp1, 22disk-mm3, 22disk-yas1",
         "Sources: 22Disk 1.44 (converted catalogue); associations provisional until image verified.",
         "Alternate source record: 22disk-amp1",
@@ -24496,7 +24555,12 @@
       ],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "AMP1",
+        "MM3",
+        "YAS1"
+      ]
     },
     "amp2": {
       "definition_sha256": "236cdeba22ab8c6ed5f5fc225cb5182cd4fd7e88cd4e071932e100e79d398c10",
@@ -24504,6 +24568,7 @@
       "origin": "cpmtools 2.23 identifier; master may include documented corrections; 22DISK-derived or provisional research; see source notes",
       "summary": "Image-verified for the recorded exact definition and evidence scope.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — AMP2, MM1, SEM1, YAS2.",
         "Aliases: 22disk-amp2, 22disk-mm1, 22disk-sem1, 22disk-yas2",
         "Sources: 22Disk 1.44 (converted catalogue); associations provisional until image verified.",
         "Alternate source record: 22disk-amp2",
@@ -25098,7 +25163,13 @@
       ],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "AMP2",
+        "MM1",
+        "SEM1",
+        "YAS2"
+      ]
     },
     "amp3": {
       "definition_sha256": "806cc70e9dacfbfd2a82e297bdeba746faaac4cddbbd91cf36c781f1fba2c52f",
@@ -25106,6 +25177,7 @@
       "origin": "cpmtools 2.23 identifier; master may include documented corrections; 22DISK-derived or provisional research; see source notes",
       "summary": "Image-verified for the recorded exact definition and evidence scope.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — AMP3, MM4, YAS3.",
         "Aliases: 22disk-amp3, 22disk-mm4, 22disk-yas3",
         "Sources: 22Disk 1.44 (converted catalogue); associations provisional until image verified.",
         "Alternate source record: 22disk-amp3",
@@ -25655,7 +25727,12 @@
       ],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "AMP3",
+        "MM4",
+        "YAS3"
+      ]
     },
     "amp4": {
       "definition_sha256": "e6930901198c959d95215722f2d00376203741ce4d92577a513281da6ca97eb0",
@@ -25663,6 +25740,7 @@
       "origin": "cpmtools 2.23 identifier; master may include documented corrections; 22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — AMP4, MM2, ROB1, SEM2, YAS4.",
         "Aliases: 22disk-amp4, 22disk-mm2, 22disk-sem2, 22disk-yas4",
         "Sources: 22Disk 1.44 (converted catalogue); associations provisional until image verified.",
         "Alternate source record: 22disk-amp4",
@@ -25690,7 +25768,14 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "AMP4",
+        "MM2",
+        "ROB1",
+        "SEM2",
+        "YAS4"
+      ]
     },
     "amp5": {
       "definition_sha256": "d2bc2f4723445f1d2d601f17e79dd4f11313d682113d7b0f5c81aa1088691e8e",
@@ -25698,6 +25783,7 @@
       "origin": "cpmtools 2.23 identifier; master may include documented corrections; 22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — AMP5, MM5, YAS5.",
         "Aliases: 22disk-amp5, 22disk-mm5, 22disk-yas5",
         "Sources: 22Disk 1.44 (converted catalogue); associations provisional until image verified.",
         "Alternate source record: 22disk-amp5",
@@ -25720,7 +25806,12 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "AMP5",
+        "MM5",
+        "YAS5"
+      ]
     },
     "amp6": {
       "definition_sha256": "e1c3f38403db5997ffc82b7b416609ea3cb68b15a9969c01a32cd78dcbb96d2d",
@@ -25728,6 +25819,7 @@
       "origin": "cpmtools 2.23 identifier; master may include documented corrections; 22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — AMP6, MM6, ROB1, YAS6.",
         "Aliases: 22disk-amp6, 22disk-mm6, 22disk-yas6",
         "Sources: 22Disk 1.44 (converted catalogue); associations provisional until image verified.",
         "Alternate source record: 22disk-amp6",
@@ -25750,7 +25842,13 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "AMP6",
+        "MM6",
+        "ROB1",
+        "YAS6"
+      ]
     },
     "ampro800": {
       "definition_sha256": "b3dd6f63731d72bada15ae5e57213daf36385c9b4f54cc94e40b57552c15a7a7",
@@ -29475,6 +29573,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — DEC3.",
         "Aliases: 22disk-dec3",
         "Sources: 22Disk 1.44 (converted catalogue); associations provisional until image verified.",
         "Alternate source record: 22disk-dec3",
@@ -29557,7 +29656,10 @@
       ],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "DEC3"
+      ]
     },
     "22disk-abc1": {
       "definition_sha256": "471ab56d2c23bb9bfb8625c13c982e6ce0bd3da46c097f5ec817db8d54da5a99",
@@ -29565,6 +29667,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — ABC1, FAC3.",
         "22disk-abc1 | ABC-80 - SSDD 48 tpi 5.25\" - 256 x 16",
         "Index 2; source offset 0x988B; source ID ABC1",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified",
@@ -29582,7 +29685,11 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "ABC1",
+        "FAC3"
+      ]
     },
     "22disk-act1": {
       "definition_sha256": "d31765b87446f4f8432994bc16f63ea1a85722cb269aa9d454b07f50fc21673c",
@@ -29590,6 +29697,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — ACT1.",
         "22disk-act1 | Actrix (Access Matrix) - SSDD 48 tpi 5.25\" - 512 x 9",
         "Index 4; source offset 0x9981; source ID ACT1",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified",
@@ -29600,7 +29708,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "ACT1"
+      ]
     },
     "22disk-act2": {
       "definition_sha256": "a63c36badf1ad56bc2cf095167a41c9d0f312186a815889a66391bcf025f6a4b",
@@ -29608,6 +29719,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — ACT2.",
         "22disk-act2 | Actrix (Access Matrix) - DSDD 48 tpi 5.25\" - 512 x 9",
         "Index 5; source offset 0x99C9; source ID ACT2",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified",
@@ -29618,7 +29730,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "ACT2"
+      ]
     },
     "22disk-adl1": {
       "definition_sha256": "9cb74e229abfa201083d662a3b5be06e22c30b99b64c77bbc638ee909770afd5",
@@ -29626,6 +29741,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — ADL1, LEX1, SIN3.",
         "22disk-adl1 | Adler Textriter - SSDD 48 tpi 5.25\" - 256 x 16",
         "Index 6; source offset 0x9A2A; source ID ADL1",
         "Boot: boottrk=0; 22Disk physical formatting interleave SKEW=unspecified",
@@ -29643,7 +29759,12 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "ADL1",
+        "LEX1",
+        "SIN3"
+      ]
     },
     "22disk-adv1": {
       "definition_sha256": "28ce7c333b7e34d09c9d3f1978357ff73ac9e53753445711f7ee51ca7ff27c5d",
@@ -29651,6 +29772,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Review before use. Larry Kraemer 22DISK 1.45B differs for ADV1.",
         "22disk-adv1 | Advanced Digital Super 6 - SSDD 48 tpi 5.25\" - 1024 x 4",
         "Index 7; source offset 0x9A88; source ID ADV1",
         "Boot: boottrk=1; 22Disk physical formatting interleave SKEW=unspecified",
@@ -29669,6 +29791,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Review before use. Larry Kraemer 22DISK 1.45B differs for ADV2.",
         "22disk-adv2 | Advanced Digital Super 6 - DSDD 48 tpi 5.25\" - 1024 x 4",
         "Index 8; source offset 0x9AC7; source ID ADV2",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified",
@@ -29687,6 +29810,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — ADV5.",
         "22disk-adv5 | Advanced Digital TurboDOS 312K - DSDD 48 tpi 5.25\" - 1024 x 4",
         "Index 11; source offset 0x9BCA; source ID ADV5",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified",
@@ -29697,7 +29821,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "ADV5"
+      ]
     },
     "22disk-alt2": {
       "definition_sha256": "18c22206a7a6ee8e56f65c267534ee6075fee4abaeebd41e13b60e996083f485",
@@ -29705,6 +29832,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — ALT2.",
         "22disk-alt2 | Altos - DSSD 8\" - 128 x 26",
         "Index 17; source offset 0x9DE4; source ID ALT2",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified",
@@ -29715,7 +29843,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "ALT2"
+      ]
     },
     "22disk-alt3": {
       "definition_sha256": "235e284a16fb4b77038bf4c0f8163195be204ae98afc920d7a1938ec424c3c8d",
@@ -29723,6 +29854,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — ALT3.",
         "22disk-alt3 | Altos - SSDD 8\" - 512 x 15",
         "Index 18; source offset 0x9EAD; source ID ALT3",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=5",
@@ -29733,7 +29865,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "ALT3"
+      ]
     },
     "22disk-alt4": {
       "definition_sha256": "4fc3c2962d0749f03a4f161f1bc7871abf8894c0e44200d25c52c68e89a90735",
@@ -29741,6 +29876,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — ALT4.",
         "22disk-alt4 | Altos - DSDD 8\" - 512 x 15",
         "Index 19; source offset 0x9F0D; source ID ALT4",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=5",
@@ -29751,7 +29887,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "ALT4"
+      ]
     },
     "22disk-alt5": {
       "definition_sha256": "1ea1215caad2764ccdb34043cbdadfd5b14e5025e47687da00ad77c3a6663367",
@@ -29759,6 +29898,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — ALT5.",
         "22disk-alt5 | Altos Series 5 - DSDD 96 tpi 5.25\" - 512 x 9",
         "Index 20; source offset 0x9F97; source ID ALT5",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=2",
@@ -29769,7 +29909,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "ALT5"
+      ]
     },
     "22disk-ami1": {
       "definition_sha256": "c2a7f6d8b14d1396b9f48dec7466393ed7bb231ef72a29e32755e57c1aa32105",
@@ -29777,6 +29920,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — AMI1, CWP1, TIK1.",
         "22disk-ami1 | Amigo - SSDD 48 tpi 5.25\" - 512 x 10",
         "Index 22; source offset 0xA002; source ID AMI1",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=3",
@@ -29799,7 +29943,12 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "AMI1",
+        "CWP1",
+        "TIK1"
+      ]
     },
     "22disk-ams1": {
       "definition_sha256": "eea69c5dc19abaa8302e25698072bc7c3c4321b4517cf032e0f1d9bd9b705ba1",
@@ -29807,6 +29956,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — AMS1, AMS6, SIN1.",
         "22disk-ams1 | Amstrad PCW 8256 - DSDD 96 tpi 5.25\" - 512 x 9",
         "Index 31; source offset 0xA28C; source ID AMS1",
         "Boot: boottrk=1; 22Disk physical formatting interleave SKEW=2",
@@ -29824,7 +29974,12 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "AMS1",
+        "AMS6",
+        "SIN1"
+      ]
     },
     "22disk-amsd": {
       "definition_sha256": "51a446b9a3c74c7896b44965296004098aa85ca08a2258a734af1ce161c23e22",
@@ -29832,6 +29987,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — AMSD, SIN1.",
         "22disk-amsd | Amstrad PCW 9256, 9512 Disckit - DSDD 3.5\" - 512 x 9",
         "Index 43; source offset 0xA6E3; source ID AMSD",
         "Boot: boottrk=1; 22Disk physical formatting interleave SKEW=2",
@@ -29842,7 +29998,11 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "AMSD",
+        "SIN1"
+      ]
     },
     "22disk-arc1": {
       "definition_sha256": "1c18a38b74e559d7227902b3862f1a8d31709b0fad2043c68453e2ffe247b900",
@@ -29850,6 +30010,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — ARC1.",
         "22disk-arc1 | Archive I - SSDD 96 tpi 5.25\" - 1024 x 5",
         "Index 44; source offset 0xA6E9; source ID ARC1",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified",
@@ -29860,7 +30021,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "ARC1"
+      ]
     },
     "22disk-atr1": {
       "definition_sha256": "7c51bf0835ac85ebcd3db7c4580d3005906bf8dae148cc6834d3b6ad6c9980b1",
@@ -29868,6 +30032,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — ATR1.",
         "22disk-atr1 | ATR-8000 - SSDD 48 tpi 5.25\" - 1024 x 5",
         "Index 49; source offset 0xA8AD; source ID ATR1",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=3",
@@ -29878,7 +30043,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "ATR1"
+      ]
     },
     "22disk-atr2": {
       "definition_sha256": "609aaf92de08118fe623b29a548d65bdc480262739ee5355eb3e25121347f107",
@@ -29886,6 +30054,8 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — ATR2.",
+        "Review before use. Larry Kraemer 22DISK 1.45B differs for ATR3.",
         "22disk-atr2 | ATR-8000 - DSDD 48 tpi 5.25\" - 1024 x 5",
         "Index 50; source offset 0xA8F1; source ID ATR2",
         "Boot: boottrk=4; 22Disk physical formatting interleave SKEW=3",
@@ -29896,7 +30066,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "ATR2"
+      ]
     },
     "22disk-bar1": {
       "definition_sha256": "d397a058c96e05e268a66ed9e533368db3add9036e36b4c05c73c60611ee881f",
@@ -29904,6 +30077,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — BAR1.",
         "22disk-bar1 | Barudan - DSDD 3.5\" - 256 x 16",
         "Index 54; source offset 0xAA9C; source ID BAR1",
         "Boot: boottrk=4; 22Disk physical formatting interleave SKEW=unspecified",
@@ -29914,7 +30088,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "BAR1"
+      ]
     },
     "22disk-bee1": {
       "definition_sha256": "bfe9de5857a0d0be4097b4a585e9c64d8974d43327b88d5dd2ac3fbcb4757d0b",
@@ -29922,6 +30099,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — BEE1, TIK2.",
         "22disk-bee1 | Beehive - DSDD 48 tpi 5.25\" - 512 x 10",
         "Index 55; source offset 0xAB29; source ID BEE1",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=2",
@@ -29939,7 +30117,11 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "BEE1",
+        "TIK2"
+      ]
     },
     "22disk-bee2": {
       "definition_sha256": "fa3d5b228c951adc953c7e113f299a7f5736fc7fe8372788249e510363c115e3",
@@ -29947,6 +30129,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Review before use. Larry Kraemer 22DISK 1.45B differs for BEE2.",
         "22disk-bee2 | Beehive Microbee - DSDD 48 tpi 5.25\" - 512 x 10",
         "Index 56; source offset 0xAB95; source ID BEE2",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified",
@@ -29965,6 +30148,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Review before use. Larry Kraemer 22DISK 1.45B differs for BEE3.",
         "22disk-bee3 | Beehive Microbee - SSDD 3.5\" - 512 x 10",
         "Index 57; source offset 0xABFE; source ID BEE3",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified",
@@ -29983,6 +30167,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Review before use. Larry Kraemer 22DISK 1.45B differs for BEE4.",
         "22disk-bee4 | Microbee Systems - DSDD 3.5\" - 512 x 10",
         "Index 58; source offset 0xAC4C; source ID BEE4",
         "Boot: boottrk=4; 22Disk physical formatting interleave SKEW=unspecified",
@@ -30001,6 +30186,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — BIG1.",
         "22disk-big1 | Big Board (512 bytes/sector) - SSDD 8\" - 512 x 15",
         "Index 61; source offset 0xAD97; source ID BIG1",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified",
@@ -30011,7 +30197,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "BIG1"
+      ]
     },
     "22disk-big3": {
       "definition_sha256": "3aa99a901f2c2b02614b9cc423035a9bc24507e42ede8b7f3181f76b8dc711e2",
@@ -30055,6 +30244,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — BON1.",
         "22disk-bon1 | Bondwell 12 - SSDD 48 tpi 5.25\" - 256 x 10",
         "Index 67; source offset 0xAF9C; source ID BON1",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=2",
@@ -30065,7 +30255,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "BON1"
+      ]
     },
     "22disk-bon3": {
       "definition_sha256": "ef1e2ec53fec5b73a9cf3d1d44e7e57d2839239ffa108d7f0f5c5d8ca2a56790",
@@ -30073,6 +30266,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — BON3.",
         "22disk-bon3 | Bondwell 2 - SSDD 3.5\" - 256 x 18",
         "Index 69; source offset 0xB09D; source ID BON3",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=2",
@@ -30083,7 +30277,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "BON3"
+      ]
     },
     "22disk-bur1": {
       "definition_sha256": "d00a169c5c5ad783474864e2a502e8f4bc4a24ac0e5ebacbb19327bf2d4c5adb",
@@ -30091,6 +30288,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — BUR1.",
         "22disk-bur1 | Burr-Brown - DSDD 48 tpi 5.25\" - 256 x 18",
         "Index 72; source offset 0xB1CC; source ID BUR1",
         "Boot: boottrk=4; 22Disk physical formatting interleave SKEW=unspecified",
@@ -30101,7 +30299,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "BUR1"
+      ]
     },
     "22disk-cal1": {
       "definition_sha256": "be244941e58930f7e5f6e0702c6ebd38c980c8f0b4d0af858bf8ce363a3e3a16",
@@ -30109,6 +30310,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — CAL1, PMC1.",
         "22disk-cal1 | Cal-PC - DSDD 48 tpi 5.25\" - 1024 x 5",
         "Index 73; source offset 0xB264; source ID CAL1",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified",
@@ -30131,7 +30333,11 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "CAL1",
+        "PMC1"
+      ]
     },
     "22disk-cas2": {
       "definition_sha256": "6325523e734577057dbd355c6b9846a92c84783eaf85e98be3c4e22e2aa5fa5f",
@@ -30139,6 +30345,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — CAS2.",
         "22disk-cas2 | Casio FP-1100/FP-1020 - DSDD 48 tpi 5.25\"",
         "Index 75; source offset 0xB306; source ID CAS2",
         "Boot: boottrk=4; 22Disk physical formatting interleave SKEW=3",
@@ -30149,7 +30356,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "CAS2"
+      ]
     },
     "22disk-ccs1": {
       "definition_sha256": "1942b31ac24cf941b3962dadece67422b787b442e34c27ee8859cce9b6292a38",
@@ -30157,6 +30367,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — CCS1.",
         "22disk-ccs1 | CCS (256 bytes/sector) - DSDD 48 tpi 5.25\" - 256 x 18",
         "Index 77; source offset 0xB375; source ID CCS1",
         "Boot: boottrk=6; 22Disk physical formatting interleave SKEW=unspecified",
@@ -30167,7 +30378,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "CCS1"
+      ]
     },
     "22disk-ccs2": {
       "definition_sha256": "1273565588e7934f5f14fc71de44c48c49715d8081507546f78e9ab5ff7c1416",
@@ -30175,6 +30389,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — CCS2.",
         "22disk-ccs2 | CCS (512 bytes/sector) - DSDD 48 tpi 5.25\" - 512 x 10",
         "Index 78; source offset 0xB40D; source ID CCS2",
         "Boot: boottrk=6; 22Disk physical formatting interleave SKEW=unspecified",
@@ -30185,7 +30400,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "CCS2"
+      ]
     },
     "22disk-ccs3": {
       "definition_sha256": "b866152b0418011325d463e9e403a8d7a95885386dc8cdd7bfe2adf1894f8c71",
@@ -30193,6 +30411,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — CCS3.",
         "22disk-ccs3 | CCS (1024 bytes/sector) - DSDD 48 tpi 5.25\" - 1024 x 5",
         "Index 79; source offset 0xB475; source ID CCS3",
         "Boot: boottrk=6; 22Disk physical formatting interleave SKEW=unspecified",
@@ -30203,7 +30422,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "CCS3"
+      ]
     },
     "22disk-ccs4": {
       "definition_sha256": "6b4de06f831f23e8f5f35448ada4805ad2c40988641c4c1fb655450c80763c8c",
@@ -30211,6 +30433,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — CCS4.",
         "22disk-ccs4 | CCS 8 - DSDD 8\" - 1024 x 8",
         "Index 80; source offset 0xB4C7; source ID CCS4",
         "Boot: boottrk=4; 22Disk physical formatting interleave SKEW=unspecified",
@@ -30221,7 +30444,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "CCS4"
+      ]
     },
     "22disk-ccs5": {
       "definition_sha256": "293062e6a9346ed9ce0effba2dbe194ca64cdd3978b860c60f58bd9ef8d23f6d",
@@ -30229,6 +30455,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — CCS5.",
         "22disk-ccs5 | CCS 2442 - SSDD 8\" - 512 x 15",
         "Index 81; source offset 0xB526; source ID CCS5",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified",
@@ -30322,7 +30549,10 @@
       ],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "CCS5"
+      ]
     },
     "22disk-ccs6": {
       "definition_sha256": "914f6af863359a25c5cec499577f00e4c681223cc9b7688f4361cbda6e287e7f",
@@ -30330,6 +30560,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — CCS6.",
         "22disk-ccs6 | CCS (1024 bytes alternate) - DSDD 48 tpi 5.25\" - 1024 x 5",
         "Index 82; source offset 0xB583; source ID CCS6",
         "Boot: boottrk=6; 22Disk physical formatting interleave SKEW=unspecified",
@@ -30340,7 +30571,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "CCS6"
+      ]
     },
     "22disk-cdi1": {
       "definition_sha256": "3d9d78f48d79a5add1683f43bfda52eb848f8a55db3eaf231df5c6705510b161",
@@ -30348,6 +30582,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — CDI1.",
         "22disk-cdi1 | CDI-5000 - DSDD 48 tpi 5.25\" - 1024 x 5",
         "Index 84; source offset 0xB660; source ID CDI1",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified",
@@ -30358,7 +30593,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "CDI1"
+      ]
     },
     "22disk-clx1": {
       "definition_sha256": "5b6dbc14490d01053973c0a337bc3f93d100c499e05852d5ca05e49b77ec12ba",
@@ -30366,6 +30604,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — CLX1.",
         "22disk-clx1 | COLEX 850 - SSDD 96 tpi 5.25\" - 512 x 10",
         "Index 85; source offset 0xB6B2; source ID CLX1",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified",
@@ -30376,7 +30615,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "CLX1"
+      ]
     },
     "22disk-clx2": {
       "definition_sha256": "4cbe4ba1f5df3620241ea6a583532e601bdeb30a441dcb8cb3136372b14b07ac",
@@ -30384,6 +30626,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Review before use. Larry Kraemer 22DISK 1.45B differs for CLX2.",
         "22disk-clx2 | COLEX 850 - DSDD 96 tpi 5.25\" - 512 x 10",
         "Index 86; source offset 0xB700; source ID CLX2",
         "Boot: boottrk=4; 22Disk physical formatting interleave SKEW=unspecified",
@@ -30402,6 +30645,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — CMC1.",
         "22disk-cmc1 | CMC Supersystem 2 - DSDD 96 tpi 5.25\" - 1024 x 5",
         "Index 87; source offset 0xB772; source ID CMC1",
         "Boot: boottrk=3; 22Disk physical formatting interleave SKEW=unspecified",
@@ -30412,7 +30656,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "CMC1"
+      ]
     },
     "22disk-com2": {
       "definition_sha256": "29fa4249e444c8c2b4652bff5bc672fbe408a2f6cb8d25bc76768a62c9d0c9e3",
@@ -30420,6 +30667,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — COM2X.",
         "22disk-com2 | Compugraphic MCS-5 - SSDD 48 tpi 5.25\" - 256 x 16",
         "Index 102; source offset 0xBD1B; source ID COM2",
         "Boot: boottrk=1; 22Disk physical formatting interleave SKEW=unspecified",
@@ -30430,7 +30678,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "COM2X"
+      ]
     },
     "22disk-com7": {
       "definition_sha256": "d508087e7c489b79066cf02e969294cb04a10f5e07a51e845c3cb102054886eb",
@@ -30438,6 +30689,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — COM7X.",
         "22disk-com7 | Compupro (Viasyn) - DSDD 96 tpi 5.25\" - 1024 x 5",
         "Index 105; source offset 0xBE4C; source ID COM7",
         "Boot: boottrk=4; 22Disk physical formatting interleave SKEW=unspecified",
@@ -30448,7 +30700,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "COM7X"
+      ]
     },
     "22disk-com8": {
       "definition_sha256": "861131945ca3b8f676f6419326a42ac2498e262f25b2b49f73db4d301872ca40",
@@ -30456,6 +30711,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — COM8X, IMS5, MOR4.",
         "22disk-com8 | Compupro (Viasyn) 8/16 - SSDD 8\" - 1024 x 8",
         "Index 106; source offset 0xBE9F; source ID COM8",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified",
@@ -30483,7 +30739,12 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "COM8X",
+        "IMS5",
+        "MOR4"
+      ]
     },
     "22disk-com9": {
       "definition_sha256": "82f0d74a74ae7f0138c259991ec5bd832c88813cde7546e77da915aaefdcec00",
@@ -30491,6 +30752,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — COM9X, DAV2, MOR5.",
         "22disk-com9 | Compupro (Viasyn) 8/16 - DSDD 8\" - 1024 x 8",
         "Index 107; source offset 0xBEE8; source ID COM9",
         "Boot: boottrk=4; 22Disk physical formatting interleave SKEW=unspecified",
@@ -30661,7 +30923,12 @@
       ],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "COM9X",
+        "DAV2",
+        "MOR5"
+      ]
     },
     "22disk-coma": {
       "definition_sha256": "150b6b6964463cd01a329780880ed3c93398c6e1cb4e5ee125a90f6f857adfa0",
@@ -30669,6 +30936,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — COMA, MOR3.",
         "22disk-coma | Compupro (Viasyn) - SSDD 8\" - 512 x 15",
         "Index 108; source offset 0xBF47; source ID COMA",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified",
@@ -30686,7 +30954,11 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "COMA",
+        "MOR3"
+      ]
     },
     "22disk-comb": {
       "definition_sha256": "403633aa6137697074fcc3c64dd3bcbaaa6aacfbb40dfde5a5fe27256990db07",
@@ -30694,6 +30966,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Review before use. Larry Kraemer 22DISK 1.45B differs for COMB, TRS4.",
         "22disk-comb | Compupro (Viasyn) - SSDD 8\" - 256 x 26",
         "Index 109; source offset 0xBFA4; source ID COMB",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified",
@@ -30776,6 +31049,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Review before use. Larry Kraemer 22DISK 1.45B differs for CRO4.",
         "22disk-cro4 | Cromemco CDOS - DSDD 48 tpi 5.25\" - 512 x 10",
         "Index 116; source offset 0xC30A; source ID CRO4",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified",
@@ -30833,6 +31107,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Review before use. Larry Kraemer 22DISK 1.45B differs for CYK1.",
         "22disk-cyk1 | Cykey - DSDD 48 tpi 5.25\" - 256 x 16",
         "Index 121; source offset 0xC512; source ID CYK1",
         "Boot: boottrk=3; 22Disk physical formatting interleave SKEW=unspecified",
@@ -30851,6 +31126,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — DAT1.",
         "22disk-dat1 | Datavue DV80 - DSDD 48 tpi 5.25\" - 512 x 10",
         "Index 122; source offset 0xC59E; source ID DAT1",
         "Boot: boottrk=4; 22Disk physical formatting interleave SKEW=3",
@@ -30861,7 +31137,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "DAT1"
+      ]
     },
     "22disk-dat2": {
       "definition_sha256": "4685a9be14fdea6cc1980b0156e6e427a248d1d0691cbd79aeed5350a8c34039",
@@ -30869,6 +31148,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — DAT2.",
         "22disk-dat2 | Datavue DV80 - DSDD 96 tpi 5.25\" - 512 x 10",
         "Index 123; source offset 0xC62F; source ID DAT2",
         "Boot: boottrk=4; 22Disk physical formatting interleave SKEW=3",
@@ -30879,7 +31159,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "DAT2"
+      ]
     },
     "22disk-dav1": {
       "definition_sha256": "e0fe9d02aa7ed0f3d31f3a08f05b8d317f79c427390f3a3eeb3df2e631efeab6",
@@ -30887,6 +31170,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — DAV1.",
         "22disk-dav1 | Davidge - DSDD 96 tpi 5.25\" - 1024 x 5",
         "Index 124; source offset 0xC6C1; source ID DAV1",
         "Boot: boottrk=6; 22Disk physical formatting interleave SKEW=unspecified",
@@ -30897,7 +31181,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "DAV1"
+      ]
     },
     "22disk-dic1": {
       "definition_sha256": "87018e7174c7affbcd95c413cbee18ac45d09766c517121aa531c1f5672cb281",
@@ -30905,6 +31192,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Review before use. Larry Kraemer 22DISK 1.45B differs for DIC2.",
         "22disk-dic1 | Dictaphone 6000 CP/M - DSDD 96 tpi 5.25\" - 512 x 9",
         "Index 129; source offset 0xC7B7; source ID DIC1",
         "Boot: boottrk=3; 22Disk physical formatting interleave SKEW=unspecified",
@@ -30923,6 +31211,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Review before use. Larry Kraemer 22DISK 1.45B differs for DIC1.",
         "22disk-dic2 | Dictaphone 6000 CP/M - DSDD 96 tpi 5.25\" - 512 x 9",
         "Index 130; source offset 0xC819; source ID DIC2",
         "Boot: boottrk=6; 22Disk physical formatting interleave SKEW=unspecified",
@@ -30941,6 +31230,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — DIG3.",
         "22disk-dig3 | Digitech 500 series - SSDD 3.5\" - 512 x 10",
         "Index 133; source offset 0xC920; source ID DIG3",
         "Boot: boottrk=0; 22Disk physical formatting interleave SKEW=unspecified",
@@ -30951,7 +31241,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "DIG3"
+      ]
     },
     "22disk-dis1": {
       "definition_sha256": "047dce1bdab84d32b4154a23b5dad3f5577b1ea237c9e817c219997c28c8aa0b",
@@ -30959,6 +31252,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — DIS1.",
         "22disk-dis1 | Discovery - DSDD 96 tpi 5.25\" - 512 x 8",
         "Index 139; source offset 0xCB1C; source ID DIS1",
         "Boot: boottrk=3; 22Disk physical formatting interleave SKEW=2",
@@ -30969,7 +31263,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "DIS1"
+      ]
     },
     "22disk-eag1": {
       "definition_sha256": "4ebaebda96bb855a96e3876c7139a3b236add3af14544bec359737f366af6417",
@@ -30977,6 +31274,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — EAG1.",
         "22disk-eag1 | Eagle I, II - SSDD 96 tpi 5.25\" - 1024 x 5",
         "Index 142; source offset 0xCBE4; source ID EAG1",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified",
@@ -30989,7 +31287,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "EAG1"
+      ]
     },
     "22disk-eps1": {
       "definition_sha256": "90ff822c039c05d6a023f9476cf2b7747849c982d351f1428b0a2943697bab61",
@@ -30997,6 +31298,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — EPS1.",
         "22disk-eps1 | Epson QX-10 - DSDD 48 tpi 5.25\" - 512 x 10",
         "Index 146; source offset 0xCD4E; source ID EPS1",
         "Boot: boottrk=4; 22Disk physical formatting interleave SKEW=5",
@@ -31007,7 +31309,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "EPS1"
+      ]
     },
     "22disk-eps5": {
       "definition_sha256": "30bc9edcce1f9d723a4848ca2f822c80529588cd6af5ca4aea01ea1f5f3ab4a4",
@@ -31015,6 +31320,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Review before use. Larry Kraemer 22DISK 1.45B differs for EPS5.",
         "22disk-eps5 | Epson QX-16 - DSDD 96 tpi 5.25\" - 512 x 10",
         "Index 150; source offset 0xCF30; source ID EPS5",
         "Boot: boottrk=4; 22Disk physical formatting interleave SKEW=2",
@@ -31033,6 +31339,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — ERI1, FAC1.",
         "22disk-eri1 | Ericsson DTC - SSDD 96 tpi 5.25\" - 256 x 16",
         "Index 151; source offset 0xCF9C; source ID ERI1",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified",
@@ -31050,7 +31357,11 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "ERI1",
+        "FAC1"
+      ]
     },
     "22disk-eri3": {
       "definition_sha256": "f2da2796c65109f074bf046ce3aaeb3c22804e06af9760ec4b81858cb11fedd1",
@@ -31058,6 +31369,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — ERI3.",
         "22disk-eri3 | Ericsson Step One - DSDD 96 tpi 5.25\" - 512 x 9",
         "Index 153; source offset 0xD088; source ID ERI3",
         "Boot: boottrk=4; 22Disk physical formatting interleave SKEW=unspecified",
@@ -31068,7 +31380,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "ERI3"
+      ]
     },
     "22disk-eve1": {
       "definition_sha256": "c2d0b317e68179cfc04288049514dbb496d81af910a3161740be77cd736ad1dd",
@@ -31076,6 +31391,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Review before use. Larry Kraemer 22DISK 1.45B differs for EVE1.",
         "22disk-eve1 | Everett/Charles Kryterion 165 - DSDD 8\" - 1024 x 8",
         "Index 156; source offset 0xD159; source ID EVE1",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified",
@@ -31094,6 +31410,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Review before use. Larry Kraemer 22DISK 1.45B differs for EUR1.",
         "22disk-eur1 | Eureka A4 - DSDD 3.5\" - 512 x 10",
         "Index 157; source offset 0xD1B8; source ID EUR1",
         "Boot: boottrk=0; 22Disk physical formatting interleave SKEW=unspecified",
@@ -31112,6 +31429,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — EXO1.",
         "22disk-exo1 | EXO - SSDD 8\" - 512 x 16",
         "Index 159; source offset 0xD27E; source ID EXO1",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=3",
@@ -31122,7 +31440,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "EXO1"
+      ]
     },
     "22disk-flo1": {
       "definition_sha256": "aa8646eec76ffd401ad5edd689bc539308a96765dac5e449211271eac09a2510",
@@ -31130,6 +31451,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — FLO1.",
         "22disk-flo1 | Florida Graphics - DSDD 96 tpi 5.25\" - 256 x 16",
         "Index 165; source offset 0xD383; source ID FLO1",
         "Boot: boottrk=12; 22Disk physical formatting interleave SKEW=2",
@@ -31140,7 +31462,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "FLO1"
+      ]
     },
     "22disk-for1": {
       "definition_sha256": "4d31a8c97ad9480f49e70de0c1152f21e920bcceabdbdabd363f2504c1f57762",
@@ -31148,6 +31473,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Review before use. Larry Kraemer 22DISK 1.45B differs for FOR1.",
         "22disk-for1 | Formula 1 - DSDD 48 tpi 5.25\" - 256 x 18",
         "Index 166; source offset 0xD414; source ID FOR1",
         "Boot: boottrk=3; 22Disk physical formatting interleave SKEW=unspecified",
@@ -31166,6 +31492,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — FUJ2, NEC7, PAN1.",
         "22disk-fuj2 | Fujitsu Micro 8 - DSDD 48 tpi 5.25\" - 256 x 16",
         "Index 168; source offset 0xD4B3; source ID FUJ2",
         "Boot: boottrk=4; 22Disk physical formatting interleave SKEW=3",
@@ -31188,7 +31515,12 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "FUJ2",
+        "NEC7",
+        "PAN1"
+      ]
     },
     "22disk-fut1": {
       "definition_sha256": "2862e7a220e4ad77f5a5b4caa88169050e4cc10e092003a97433d637c33108fc",
@@ -31196,6 +31528,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — FUT1.",
         "22disk-fut1 | Future FX-20 - DSDD 96 tpi 5.25\" - 512 x 10",
         "Index 169; source offset 0xD543; source ID FUT1",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified",
@@ -31206,7 +31539,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "FUT1"
+      ]
     },
     "22disk-gna1": {
       "definition_sha256": "63254f5b57fb9d6f939575e7c8224fd2a39eba1abd2b276e933a950fa864f35c",
@@ -31214,6 +31550,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Review before use. Larry Kraemer 22DISK 1.45B differs for GNA1.",
         "22disk-gna1 | Gnat System 10 - DSDD 48 tpi 5.25\" - 512 x 10",
         "Index 172; source offset 0xD674; source ID GNA1",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=2",
@@ -31232,6 +31569,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — HAG1.",
         "22disk-hag1 | Hagiwara HPU 801 CP/M 68K - DSDD 3.5\" Special - 256 x 26",
         "Index 174; source offset 0xD7B7; source ID HAG1",
         "Boot: boottrk=4; 22Disk physical formatting interleave SKEW=unspecified",
@@ -31242,7 +31580,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "HAG1"
+      ]
     },
     "22disk-haz1": {
       "definition_sha256": "17cbfa5cf050ee15bad62655e81c90fa0f1897f3f7a14312b231999d49bcfd23",
@@ -31250,6 +31591,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — HAZ1.",
         "22disk-haz1 | Hazeltine - DSDD 96 tpi 5.25\" - 512 x 10",
         "Index 175; source offset 0xD880; source ID HAZ1",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=5",
@@ -31260,7 +31602,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "HAZ1"
+      ]
     },
     "22disk-haz2": {
       "definition_sha256": "dff62b0e1d3ea3ad8c46ee44d0c20ad1fd9f108d78a85ebca7ccddf501955f12",
@@ -31268,6 +31613,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — HAZ2.",
         "22disk-haz2 | Hollister, Inc. Hazel - SSHD 8\" - 1024 x 8",
         "Index 176; source offset 0xD8EC; source ID HAZ2",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified",
@@ -31285,7 +31631,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "HAZ2"
+      ]
     },
     "22disk-hea1": {
       "definition_sha256": "9757cf41a1640fb3b0246f06f300b25069cedc2e11ce3b8d1a02049c8c6b95e8",
@@ -31293,6 +31642,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Image-verified for the recorded exact definition and evidence scope.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — HEA1.",
         "22disk-hea1 | Heath H89, Magnolia CP/M - SSDD 48 tpi 5.25\" - 512 x 9",
         "Index 178; source offset 0xD945; source ID HEA1",
         "Boot: boottrk=3; 22Disk physical formatting interleave SKEW=4",
@@ -31346,7 +31696,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "HEA1"
+      ]
     },
     "22disk-heu1": {
       "definition_sha256": "2c3d9ce24a59c3baf649c2c3b1060c596f1dd5b3350f5dc00f5c76ea3bde71f7",
@@ -31354,6 +31707,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Review before use. Larry Kraemer 22DISK 1.45B differs for HEU1.",
         "22disk-heu1 | Heurikon MLZ-91A - DSDD 96 tpi 5.25\" - 256 x 16",
         "Index 181; source offset 0xDA59; source ID HEU1",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified",
@@ -31372,6 +31726,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — HEW2.",
         "22disk-hew2 | Hewlett Packard HP 125 - SSSD 8\" - 256 x 16",
         "Index 184; source offset 0xDBBC; source ID HEW2",
         "Boot: boottrk=3; 22Disk physical formatting interleave SKEW=6",
@@ -31382,7 +31737,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "HEW2"
+      ]
     },
     "22disk-hew3": {
       "definition_sha256": "b463ef8a0789456fc521dd42489593c57c6e7dcd2a3f6d6a1529b931843e5007",
@@ -31390,6 +31748,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — HEW3.",
         "22disk-hew3 | Hewlett Packard HP 125 - SSDD 3.5\" - 256 x 16",
         "Index 185; source offset 0xDC1D; source ID HEW3",
         "Boot: boottrk=3; 22Disk physical formatting interleave SKEW=6",
@@ -31400,7 +31759,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "HEW3"
+      ]
     },
     "22disk-hit1": {
       "definition_sha256": "1363b52628c8e4cd7e9f56f825190b58f4e1d94d1cab022502163c3cdbad396f",
@@ -31408,6 +31770,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — HIT1, SOR1.",
         "22disk-hit1 | Hitachi HPC-6000 CP/M 68K - DSHD 1.2M 3.5\" - 256 x 26",
         "Index 186; source offset 0xDC7E; source ID HIT1",
         "Boot: boottrk=4; 22Disk physical formatting interleave SKEW=unspecified",
@@ -31418,7 +31781,11 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "HIT1",
+        "SOR1"
+      ]
     },
     "22disk-ibm1": {
       "definition_sha256": "12e144aeeaafdad344f8d6307d43dded1493cc59e045aa430ef2f8e4ab5f5451",
@@ -31426,6 +31793,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — IBM1, SEE1, TI1.",
         "22disk-ibm1 | IBM PC, CP/M-86 - SSDD 48 tpi 5.25\" - 512 x 8",
         "Index 189; source offset 0xDE6D; source ID IBM1",
         "Boot: boottrk=1; 22Disk physical formatting interleave SKEW=unspecified",
@@ -31448,7 +31816,12 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "IBM1",
+        "SEE1",
+        "TI1"
+      ]
     },
     "22disk-ibx2": {
       "definition_sha256": "7beb3aa72d51339454b6ffc15e87b6532a146e6848fd48597e3c1b98e0064824",
@@ -31456,6 +31829,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Review before use. Larry Kraemer 22DISK 1.45B differs for IBX2.",
         "22disk-ibx2 | IBEX 7301 - DSDD 8\" - 256 x 26",
         "Index 193; source offset 0xE03E; source ID IBX2",
         "Boot: boottrk=4; 22Disk physical formatting interleave SKEW=unspecified",
@@ -31568,6 +31942,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — ICL2.",
         "22disk-icl2 | ICL DRS 300 - DSDD 96 tpi 5.25\" - 512 x 9",
         "Index 195; source offset 0xE193; source ID ICL2",
         "Boot: boottrk=4; 22Disk physical formatting interleave SKEW=unspecified",
@@ -31578,7 +31953,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "ICL2"
+      ]
     },
     "22disk-ims1": {
       "definition_sha256": "9165cb0361e05af4c8992a8184eb3785dc464b7b333154066ebf138ef05041c7",
@@ -31586,6 +31964,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Review before use. Larry Kraemer 22DISK 1.45B differs for IMS1.",
         "22disk-ims1 | IMS 5000 - SSDD 48 tpi 5.25\" - 256 x 16",
         "Index 197; source offset 0xE25D; source ID IMS1",
         "Boot: boottrk=3; 22Disk physical formatting interleave SKEW=unspecified",
@@ -31604,6 +31983,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — INT1.",
         "22disk-int1 | Intel iPDS 100 - DSDD 96 tpi 5.25\" - 256 x 16",
         "Index 202; source offset 0xE3F9; source ID INT1",
         "Boot: boottrk=6; 22Disk physical formatting interleave SKEW=4",
@@ -31614,7 +31994,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "INT1"
+      ]
     },
     "22disk-ins1": {
       "definition_sha256": "6f1f082e7912aa644d4d2e68e288e0cdbf8533484b0c6fbd91f4bb48d9b3a823",
@@ -31622,6 +32005,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — INS1.",
         "22disk-ins1 | Insight Enterprises - DSDD 48 tpi 5.25\" - 256 x 16",
         "Index 204; source offset 0xE4CB; source ID INS1",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified",
@@ -31632,7 +32016,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "INS1"
+      ]
     },
     "22disk-ith1": {
       "definition_sha256": "e517674290650aff39c7fcf2c0c42f06bd31b4e4d9dad49334e5a21b1b5d6b0d",
@@ -31640,6 +32027,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Review before use. Larry Kraemer 22DISK 1.45B differs for ITH1.",
         "22disk-ith1 | Ithaca Intersystems - SSDD 96 tpi 5.25\" - 256 x 18",
         "Index 205; source offset 0xE557; source ID ITH1",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=2",
@@ -31658,6 +32046,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — ITH2.",
         "22disk-ith2 | Ithaca Intersystems - SSDD 8\" - 512 x 15",
         "Index 206; source offset 0xE5C0; source ID ITH2",
         "Boot: boottrk=1; 22Disk physical formatting interleave SKEW=unspecified",
@@ -31668,7 +32057,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "ITH2"
+      ]
     },
     "22disk-jet2": {
       "definition_sha256": "8f1c5e9f95f3a77968eadc076c22dfb3af64b9cf7e057097264d09e414ac131f",
@@ -31676,6 +32068,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — WAV2.",
         "22disk-jet2 | Jet-80 - DSDD 96 tpi 5.25\" - 1024 x 5",
         "Index 214; source offset 0xE8B1; source ID JET2",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified",
@@ -31693,7 +32086,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "WAV2"
+      ]
     },
     "22disk-jon1": {
       "definition_sha256": "174d7403f2736e1073fe32a72c269c58e17fb1b1387686be94afa622fcd56e29",
@@ -31701,6 +32097,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — JON1.",
         "22disk-jon1 | Jonos - SSDD 3.5\" - 512 x 9",
         "Index 215; source offset 0xE8B7; source ID JON1",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified",
@@ -31939,7 +32336,10 @@
       ],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "JON1"
+      ]
     },
     "22disk-kay2": {
       "definition_sha256": "2d7f4dde1a4ed6b66500fa35c1ee3b80c627ad0f18bf981ba3b76dff7b7e457c",
@@ -31947,6 +32347,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Review before use. Larry Kraemer 22DISK 1.45B differs for KAY2.",
         "22disk-kay2 | Kaypro 2X/4/10 - DSDD 48 tpi 5.25\" - 512 x 10",
         "Index 217; source offset 0xE94D; source ID KAY2",
         "Boot: boottrk=1; 22Disk physical formatting interleave SKEW=4",
@@ -31965,6 +32366,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Review before use. Larry Kraemer 22DISK 1.45B differs for KAY3.",
         "22disk-kay3 | Kaypro 2X/4/10 (Alternate) - DSDD 48 tpi 5.25\" - 512 x 10",
         "Index 218; source offset 0xE9C0; source ID KAY3",
         "Boot: boottrk=1; 22Disk physical formatting interleave SKEW=4",
@@ -31983,6 +32385,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Review before use. Larry Kraemer 22DISK 1.45B differs for KAY4.",
         "22disk-kay4 | Kaypro, Pro-8 ROM - DSDD 96 tpi 5.25\" - 512 x 10",
         "Index 219; source offset 0xEA33; source ID KAY4",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=4",
@@ -32001,6 +32404,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — LOB1.",
         "22disk-lob1 | Lobo Max-80 - SSDD 48 tpi 5.25\" - 256 x 18",
         "Index 229; source offset 0xEEC8; source ID LOB1",
         "Boot: boottrk=3; 22Disk physical formatting interleave SKEW=2",
@@ -32011,7 +32415,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "LOB1"
+      ]
     },
     "22disk-lob2": {
       "definition_sha256": "44368c5639c5da71445ad02d039a9af3236071358b3beab7a90177d6bf1e747c",
@@ -32019,6 +32426,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Review before use. Larry Kraemer 22DISK 1.45B differs for LOB2.",
         "22disk-lob2 | Lobo Max-80 (256) - DSDD 48 tpi 5.25\" - 256 x 18",
         "Index 230; source offset 0xEF2E; source ID LOB2",
         "Boot: boottrk=3; 22Disk physical formatting interleave SKEW=2",
@@ -32037,6 +32445,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Review before use. Larry Kraemer 22DISK 1.45B differs for LOB3.",
         "22disk-lob3 | Lobo Max-80 - DSDD 48 tpi 5.25\" - 512 x 10",
         "Index 231; source offset 0xEFC8; source ID LOB3",
         "Boot: boottrk=3; 22Disk physical formatting interleave SKEW=2",
@@ -32055,6 +32464,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — LOB4.",
         "22disk-lob4 | Lobo Max-80 - DSDD 96 tpi 5.25\" - 512 x 10",
         "Index 232; source offset 0xF032; source ID LOB4",
         "Boot: boottrk=3; 22Disk physical formatting interleave SKEW=2",
@@ -32065,7 +32475,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "LOB4"
+      ]
     },
     "22disk-lob5": {
       "definition_sha256": "5ff0c3a70e3a95644bdef42bd0cc586c985bf46d9df7563254ea3714b29d3a10",
@@ -32073,6 +32486,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — LOB5.",
         "22disk-lob5 | Lobo CP/M 2.2 - SSHD 8\" - 256 x 30",
         "Index 233; source offset 0xF09C; source ID LOB5",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=3",
@@ -32083,7 +32497,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "LOB5"
+      ]
     },
     "22disk-lnw1": {
       "definition_sha256": "e7b2d41becbd1715e23709da64aefab3434d566d39d3d7fcb6df7276bafbf4d1",
@@ -32091,6 +32508,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — LNW1.",
         "22disk-lnw1 | LNW 2 - SSDD 48 tpi 5.25\" - 256 x 18",
         "Index 234; source offset 0xF12A; source ID LNW1",
         "Boot: boottrk=3; 22Disk physical formatting interleave SKEW=unspecified",
@@ -32101,7 +32519,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "LNW1"
+      ]
     },
     "22disk-loc1": {
       "definition_sha256": "e66145baf4687a22f4ce56acf71726ffec77643d94fc4400f337e65e31296698",
@@ -32109,6 +32530,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — CPI1, LOC1.",
         "22disk-loc1 | Lockheed-Martin Wire Harness Tester - DSDD 3.5\" - 1024 x 5",
         "Index 235; source offset 0xF18E; source ID LOC1",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified",
@@ -32119,7 +32541,11 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "CPI1",
+        "LOC1"
+      ]
     },
     "22disk-mac1": {
       "definition_sha256": "5023403644cf7b8da37bd77f3b102f23a2a8e43c4fbfd462780d76536f9d8ac1",
@@ -32127,6 +32553,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — MAC1.",
         "22disk-mac1 | Macsym 150 - SSDD 96 tpi 5.25\" - 512 x 8",
         "Index 236; source offset 0xF1E1; source ID MAC1",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified",
@@ -32137,7 +32564,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "MAC1"
+      ]
     },
     "22disk-mem1": {
       "definition_sha256": "dbb8f0ad82d711a3a4391f6cb74fcf62c05097c60789e54d88eedfb668ece11e",
@@ -32145,6 +32575,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — MEM1.",
         "22disk-mem1 | Memotech MaxBP - DSDD 3.5\" - 1024 x 5",
         "Index 241; source offset 0xF32C; source ID MEM1",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified",
@@ -32155,7 +32586,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "MEM1"
+      ]
     },
     "22disk-mic5": {
       "definition_sha256": "5d1efa3912fa44732e8c3e20054ea04477a459f80ea282774f00708be9552b13",
@@ -32163,6 +32597,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Review before use. Larry Kraemer 22DISK 1.45B differs for MIC5, MOR6.",
         "22disk-mic5 | Micron Quark - DSDD 48 tpi 5.25\" - 512 x 10",
         "Index 243; source offset 0xF40F; source ID MIC5",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified",
@@ -32181,6 +32616,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Review before use. Larry Kraemer 22DISK 1.45B differs for MIC6.",
         "22disk-mic6 | Micro Source M6000 - DSDD 48 tpi 5.25\" - 512 x 10",
         "Index 244; source offset 0xF415; source ID MIC6",
         "Boot: boottrk=4; 22Disk physical formatting interleave SKEW=unspecified",
@@ -32200,6 +32636,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — MIT2, NECB, WAL2.",
         "22disk-mit2 | Mitsubishi PLC - DSDD 3.5\" - 256 x 16",
         "Index 247; source offset 0xF55A; source ID MIT2",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified",
@@ -32217,7 +32654,12 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "MIT2",
+        "NECB",
+        "WAL2"
+      ]
     },
     "22disk-mol2": {
       "definition_sha256": "517ca74b5555c1d0632e3fe41ad5853f3da5d388ea3ed8895b3c7dcb9ebcf8b3",
@@ -32225,6 +32667,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Review before use. Larry Kraemer 22DISK 1.45B differs for MOL2.",
         "22disk-mol2 | Molecular/Durango Poppy 54 - DSDD 96 tpi 5.25\" - 512 x 10",
         "Index 256; source offset 0xF668; source ID MOL2",
         "Boot: boottrk=4; 22Disk physical formatting interleave SKEW=3",
@@ -32243,6 +32686,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — MOL3.",
         "22disk-mol3 | Molecular - SSDD 8\" - 256 x 26",
         "Index 257; source offset 0xF6FA; source ID MOL3",
         "Boot: boottrk=0; 22Disk physical formatting interleave SKEW=unspecified",
@@ -32253,7 +32697,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "MOL3"
+      ]
     },
     "22disk-mon1": {
       "definition_sha256": "a3d3e65a5c357a9e4538a03f43b3b5aebae6017e3fc6f07af7b32899623e762b",
@@ -32261,6 +32708,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Image-verified for the recorded exact definition and evidence scope.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — MON1.",
         "22disk-mon1 | Monroe 8800 Series - SSDD 96 tpi 5.25\" - 256 x 16",
         "Index 258; source offset 0xF77A; source ID MON1",
         "Boot: boottrk=3; 22Disk physical formatting interleave SKEW=unspecified",
@@ -32367,7 +32815,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "MON1"
+      ]
     },
     "22disk-mon2": {
       "definition_sha256": "0d774c7e38dba939e6df198cfed1b76710feff4f4b8ab983d4c7923cb8c5daa8",
@@ -32375,6 +32826,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — MON2.",
         "22disk-mon2 | Monroe System 2000 - DSDD 96 tpi 5.25\" - 512 x 8",
         "Index 259; source offset 0xF7D9; source ID MON2",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified",
@@ -32385,7 +32837,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "MON2"
+      ]
     },
     "22disk-mor2": {
       "definition_sha256": "348c2ea3b7298eae70390db624d451b69285a34ec78f7e74457529017586371a",
@@ -32393,6 +32848,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — MOR2.",
         "22disk-mor2 | Morrow MD3, 5, 11, 16, 34 - DSDD 48 tpi 5.25\" - 1024 x 5",
         "Index 261; source offset 0xF87F; source ID MOR2",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified",
@@ -32403,7 +32859,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "MOR2"
+      ]
     },
     "22disk-mor6": {
       "definition_sha256": "1f40b7b85a1496d4df659237f6b03a7eb32ee0a52786881d11d613c1223ffabe",
@@ -32411,6 +32870,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Review before use. Larry Kraemer 22DISK 1.45B differs for MIC5, MOR6.",
         "22disk-mor6 | Morrow TurboDOS - DSDD 48 tpi 5.25\" - 1024 x 4",
         "Index 265; source offset 0xF941; source ID MOR6",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified",
@@ -32429,6 +32889,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Review before use. Larry Kraemer 22DISK 1.45B differs for MOS1.",
         "22disk-mos1 | MOS 80 - DSDD 8\" - 256 x 26",
         "Index 268; source offset 0xFA25; source ID MOS1",
         "Boot: boottrk=3; 22Disk physical formatting interleave SKEW=unspecified",
@@ -32447,6 +32908,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — NEC2.",
         "22disk-nec2 | NEC PC-8801A - DSDD 8\" - 256 x 26",
         "Index 277; source offset 0xFDFF; source ID NEC2",
         "Boot: boottrk=4; 22Disk physical formatting interleave SKEW=6",
@@ -32457,7 +32919,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "NEC2"
+      ]
     },
     "22disk-nec3": {
       "definition_sha256": "d34fd36408254ca7b44abcc494d4f7113eb92a3278b21065fb7f5a443428d206",
@@ -32465,6 +32930,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — NEC3.",
         "22disk-nec3 | NEC PC-8801A - DSDD 8\" - 512 x 15",
         "Index 278; source offset 0xFECB; source ID NEC3",
         "Boot: boottrk=4; 22Disk physical formatting interleave SKEW=6",
@@ -32475,7 +32941,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "NEC3"
+      ]
     },
     "22disk-nec4": {
       "definition_sha256": "b4f87baff7b9187abcefecd44a3fb0d1a7e04bcd382ddeeef505eaa0a27a5614",
@@ -32483,6 +32952,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — NEC4.",
         "22disk-nec4 | NEC PC-8801A - DSDD 8\" - 1024 x 8",
         "Index 279; source offset 0xFF55; source ID NEC4",
         "Boot: boottrk=4; 22Disk physical formatting interleave SKEW=3",
@@ -32493,7 +32963,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "NEC4"
+      ]
     },
     "22disk-nec5": {
       "definition_sha256": "0ec8bbecbb68d3df26ec8837a4cd6a708398e0f95de8e39909f561381ff4bf8e",
@@ -32501,6 +32974,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — NEC5.",
         "22disk-nec5 | NEC PC-8001A - SSDD 48 tpi 5.25\" - 256 x 16",
         "Index 280; source offset 0xFFB7; source ID NEC5",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified",
@@ -32511,7 +32985,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "NEC5"
+      ]
     },
     "22disk-nec8": {
       "definition_sha256": "4b663130569c12ec9f2d5a0ecb7b0346f1425c26acee2df31a5714d377c067c5",
@@ -32519,6 +32996,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — NEC8.",
         "22disk-nec8 | NEC PC 8801A - DSDD 48 tpi 5.25\" - 512 x 8",
         "Index 283; source offset 0x10134; source ID NEC8",
         "Boot: boottrk=4; 22Disk physical formatting interleave SKEW=3",
@@ -32529,7 +33007,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "NEC8"
+      ]
     },
     "22disk-nec9": {
       "definition_sha256": "9125be815c99aacf1b5d4ee2de3fe56bcca980b204ae9b66564198f1ccfd4383",
@@ -32556,6 +33037,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — NECA.",
         "22disk-neca | NEC PC 8500/8431A, Starlet - DSDD 3.5\" - 256 x 16",
         "Index 285; source offset 0x101EC; source ID NECA",
         "Boot: boottrk=4; 22Disk physical formatting interleave SKEW=unspecified",
@@ -32566,7 +33048,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "NECA"
+      ]
     },
     "22disk-nix1": {
       "definition_sha256": "2e49aa5b7e3a4185821f33ac6a0f3a9fe612f9e27385f6d2bcf0f6a171b4a571",
@@ -32574,6 +33059,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — NIX1.",
         "22disk-nix1 | Nixdorf 8810/30 - DSDD 96 tpi 5.25\" - 512 x 10",
         "Index 291; source offset 0x1043E; source ID NIX1",
         "Boot: boottrk=6; 22Disk physical formatting interleave SKEW=unspecified",
@@ -32584,7 +33070,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "NIX1"
+      ]
     },
     "22disk-nor1": {
       "definition_sha256": "71e06e31c8a31eabe69015e4d2c9e62077505e3a9b81101d81e8a899f87fad3f",
@@ -32592,6 +33081,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Review before use. Larry Kraemer 22DISK 1.45B differs for NOR1.",
         "22disk-nor1 | Norsonic 830/836 - DSDD 3.5\" - 1024 x 5",
         "Index 292; source offset 0x104A7; source ID NOR1",
         "Boot: boottrk=0; 22Disk physical formatting interleave SKEW=unspecified",
@@ -32610,6 +33100,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Review before use. Larry Kraemer 22DISK 1.45B differs for OCT1.",
         "22disk-oct1 | Octagon 8/16 - SSDD 8\" - 1024 x 9",
         "Index 294; source offset 0x105D0; source ID OCT1",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=3",
@@ -32628,6 +33119,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — OEM1.",
         "22disk-oem1 | OEM Screen Typist - SSDD 3.5\" - 512 x 10",
         "Index 295; source offset 0x1061E; source ID OEM1",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified",
@@ -32638,7 +33130,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "OEM1"
+      ]
     },
     "22disk-oli1": {
       "definition_sha256": "26ae23730d9c9c1a13b054a5bf9b25bf25dd24abe987906b83623fd8b79dd878",
@@ -32665,6 +33160,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — OLI3, TEL8.",
         "22disk-oli3 | Olivetti 250, CWP1 -  SSDD 3.5\" - 256 x 16",
         "Index 299; source offset 0x10763; source ID OLI3",
         "Boot: boottrk=1; 22Disk physical formatting interleave SKEW=unspecified",
@@ -32675,7 +33171,11 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "OLI3",
+        "TEL8"
+      ]
     },
     "22disk-oli6": {
       "definition_sha256": "ed551a2a6bd7e0aee7265b4a4ad52a29289482895e8c567a5d30e66cfd37d0b1",
@@ -32683,6 +33183,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Review before use. Larry Kraemer 22DISK 1.45B differs for OLI6.",
         "22disk-oli6 | Olivetti ETV 112 -  SSDD 3.5\" - 256 x 18",
         "Index 302; source offset 0x108C2; source ID OLI6",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified",
@@ -32793,6 +33294,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — OLY1, SYS3.",
         "22disk-oly1 | Olympia EX-100 - DSDD 48 tpi 5.25\" - 512 x 9",
         "Index 303; source offset 0x10928; source ID OLY1",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=2",
@@ -32810,7 +33312,11 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "OLY1",
+        "SYS3"
+      ]
     },
     "22disk-oly2": {
       "definition_sha256": "dd426e995fb823da47bb0fd0bb0da0b52550162130297bb747f8aafd90d119f5",
@@ -32818,6 +33324,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — OLY2, SYS2.",
         "22disk-oly2 | Olympia ETX II - SSDD 48 tpi 5.25\" - 512 x 9",
         "Index 304; source offset 0x1098D; source ID OLY2",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=2",
@@ -32835,7 +33342,11 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "OLY2",
+        "SYS2"
+      ]
     },
     "22disk-osb2": {
       "definition_sha256": "98ce942a7d5884c94e4a199d716d7e376726f31c41a78c7f2d9e64d38540251f",
@@ -32843,6 +33354,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — OSB2, OSB3.",
         "22disk-osb2 | Osborne 1 - SSDD 48 tpi 5.25\" - 1024 x 5",
         "Index 308; source offset 0x10AB8; source ID OSB2",
         "Boot: boottrk=3; 22Disk physical formatting interleave SKEW=unspecified",
@@ -32860,7 +33372,11 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "OSB2",
+        "OSB3"
+      ]
     },
     "22disk-osb4": {
       "definition_sha256": "a0d87e59efc0c3fef17894108f6e6749d05c5700e8f61d5cfaa2218c980cc3a5",
@@ -32868,6 +33384,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Review before use. Larry Kraemer 22DISK 1.45B differs for OSB4.",
         "22disk-osb4 | Osborne G2 System - DSDD 48 tpi 5.25\" - 1024 x 5",
         "Index 310; source offset 0x10B00; source ID OSB4",
         "Boot: boottrk=4; 22Disk physical formatting interleave SKEW=unspecified",
@@ -32886,6 +33403,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Review before use. Larry Kraemer 22DISK 1.45B differs for OSB5.",
         "22disk-osb5 | Osborne G2 System - DSDD 96 tpi 5.25\" - 1024 x 5",
         "Index 311; source offset 0x10B54; source ID OSB5",
         "Boot: boottrk=4; 22Disk physical formatting interleave SKEW=unspecified",
@@ -32904,6 +33422,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Review before use. Larry Kraemer 22DISK 1.45B differs for OSB7.",
         "22disk-osb7 | Osborne Nuevo - DSDD 48 tpi 5.25\" - 1024 x 5",
         "Index 313; source offset 0x10C11; source ID OSB7",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified",
@@ -32922,6 +33441,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — OSB8.",
         "22disk-osb8 | Osborne Vixen - DSDD 48 tpi 5.25\" - 1024 x 5",
         "Index 314; source offset 0x10C65; source ID OSB8",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified",
@@ -32932,7 +33452,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "OSB8"
+      ]
     },
     "22disk-osba": {
       "definition_sha256": "ebfc68f0e01ca1602d70169181850142bdb563bdf9a95bc8df08ce3923bada6d",
@@ -32940,6 +33463,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Review before use. Larry Kraemer 22DISK 1.45B differs for OSBA.",
         "22disk-osba | Osborne Executive Dig. Arts - DSDD 48 tpi 5.25\" - 1024 x 5",
         "Index 316; source offset 0x10D0B; source ID OSBA",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified",
@@ -32958,6 +33482,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — LSI1, OSBB, PRI1.",
         "22disk-osbb | Osborne Nuevo 2.1 - DSDD 96 tpi 5.25\" - 1024 x 5",
         "Index 317; source offset 0x10D5E; source ID OSBB",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=2",
@@ -32975,7 +33500,12 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "LSI1",
+        "OSBB",
+        "PRI1"
+      ]
     },
     "22disk-osm1": {
       "definition_sha256": "92d6d0482e7519f59132a70c399c32551288425401cf4d18868c0f68b0450e78",
@@ -32983,6 +33513,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — OSM1.",
         "22disk-osm1 | OSM Zeus 4 - DSDD 96 tpi 5.25\" - 512 x 8",
         "Index 318; source offset 0x10DB4; source ID OSM1",
         "Boot: boottrk=4; 22Disk physical formatting interleave SKEW=unspecified",
@@ -32993,7 +33524,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "OSM1"
+      ]
     },
     "22disk-phi1": {
       "definition_sha256": "f9ec84f32abcb227e74015613a961e55e20db06fea48685f3d75c6e9f40151a7",
@@ -33001,6 +33535,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — PHI1.",
         "22disk-phi1 | Philips PC-2010 - SSDD 48 tpi 5.25\" - 256 x 16",
         "Index 328; source offset 0x11142; source ID PHI1",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified",
@@ -33011,7 +33546,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "PHI1"
+      ]
     },
     "22disk-phi2": {
       "definition_sha256": "fb65e0b6767964d128429189c2ab1df4062d438d5ff49eef651bd72da798bebe",
@@ -33019,6 +33557,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — PHI2.",
         "22disk-phi2 | Philips PC-2012 - DSDD 96 tpi 5.25\" - 256 x 16",
         "Index 329; source offset 0x111A0; source ID PHI2",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified",
@@ -33029,7 +33568,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "PHI2"
+      ]
     },
     "22disk-pie1": {
       "definition_sha256": "083b2c9e7b21de94e6ea79f9869cb521c99a258b3120bd812d81199e7c537908",
@@ -33037,6 +33579,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — PIE1.",
         "22disk-pie1 | Pied Piper - DSDD 96 tpi 5.25\" - 512 x 10",
         "Index 332; source offset 0x11326; source ID PIE1",
         "Boot: boottrk=3; 22Disk physical formatting interleave SKEW=unspecified",
@@ -33047,7 +33590,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "PIE1"
+      ]
     },
     "22disk-pul1": {
       "definition_sha256": "b9ca48130b7aa9c47a77bd288d9da89f0a96afc3690c7ca5c13f32ff932e5ea4",
@@ -33055,6 +33601,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — PUL1.",
         "22disk-pul1 | Pulsar LBB - SSHD 8\" - 512 x 17",
         "Index 336; source offset 0x11451; source ID PUL1",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified",
@@ -33065,7 +33612,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "PUL1"
+      ]
     },
     "22disk-roy1": {
       "definition_sha256": "19a448582dd489ef1554c0934d52d2297b84264f21853617573e3b88a95eb890",
@@ -33073,6 +33623,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — ROY1.",
         "22disk-roy1 | Royal Alphatronic - DSDD 48 tpi 5.25\" - 256 x 16",
         "Index 341; source offset 0x115C8; source ID ROY1",
         "Boot: boottrk=4; 22Disk physical formatting interleave SKEW=unspecified",
@@ -33083,7 +33634,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "ROY1"
+      ]
     },
     "22disk-sag2": {
       "definition_sha256": "a6e9dec8d15031781504f4511b4e35b402e1f0fa46af2b74a3dddfd6ad6c8168",
@@ -33091,6 +33645,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — SAG2.",
         "22disk-sag2 | Sage IV - DSDD 96 tpi 5.25\" - 512 x 8",
         "Index 343; source offset 0x116B2; source ID SAG2",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified",
@@ -33101,7 +33656,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "SAG2"
+      ]
     },
     "22disk-san1": {
       "definition_sha256": "9752c48f129c66edb001996b579d779312b999bcb400ccfda3e001af56c0ee8f",
@@ -33109,6 +33667,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — SAN1.",
         "22disk-san1 | Sanyo MBC-1000, MBC-1150 - DSDD 48 tpi 5.25\" - 256 x 16",
         "Index 344; source offset 0x1170F; source ID SAN1",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified",
@@ -33119,7 +33678,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "SAN1"
+      ]
     },
     "22disk-san2": {
       "definition_sha256": "182df813f056195ce93ac61bbd32b36c10c7e4bef213a89419ab02f65c08648b",
@@ -33127,6 +33689,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — SAN2.",
         "22disk-san2 | Sanyo  MBC-1250 - DSDD 96 tpi 5.25\" - 256 x 16",
         "Index 345; source offset 0x1179B; source ID SAN2",
         "Boot: boottrk=4; 22Disk physical formatting interleave SKEW=unspecified",
@@ -33137,7 +33700,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "SAN2"
+      ]
     },
     "22disk-san5": {
       "definition_sha256": "e3ffaf3aef4238566e46b777e3fa2cc7018fafc24417172f9572815e433f61e9",
@@ -33145,6 +33711,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Review before use. Larry Kraemer 22DISK 1.45B differs for SAN5.",
         "22disk-san5 | Sanco 8001 - DSDD 48 tpi 5.25\" - 1024 x 5",
         "Index 348; source offset 0x11954; source ID SAN5",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified",
@@ -33164,6 +33731,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Review before use. Larry Kraemer 22DISK 1.45B differs for SDS2.",
         "22disk-sds2 | S.D. Systems 80 track - DSDD 3.5\" - 256 x 18",
         "Index 352; source offset 0x11AED; source ID SDS2",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified",
@@ -33182,6 +33750,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — SEI1, WAL2.",
         "22disk-sei1 | Seiko - DSDD 96 tpi 5.25\" - 256 x 16",
         "Index 357; source offset 0x11CC2; source ID SEI1",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified",
@@ -33192,7 +33761,11 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "SEI1",
+        "WAL2"
+      ]
     },
     "22disk-sha3": {
       "definition_sha256": "53bcf04877b5fe4604dde8b580277a9cc17aaaf07c3097c8b09c515f69c46d60",
@@ -33200,6 +33773,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — SHA3.",
         "22disk-sha3 | Sharp 3500/5500 - DSDD 48 tpi 5.25\" - 256 x 16",
         "Index 363; source offset 0x11EC5; source ID SHA3",
         "Boot: boottrk=4; 22Disk physical formatting interleave SKEW=unspecified",
@@ -33210,7 +33784,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "SHA3"
+      ]
     },
     "22disk-sie1": {
       "definition_sha256": "121ec7f94e0882d5bb37b1681e7a0008308cd7251cca77da4e3bd9668927db05",
@@ -33218,6 +33795,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — SIE1.",
         "22disk-sie1 | Siemens PG-685 DSDD 96 tpi 5.25\" - 512 x 9",
         "Index 369; source offset 0x1210D; source ID SIE1",
         "Boot: boottrk=4; 22Disk physical formatting interleave SKEW=unspecified",
@@ -33228,7 +33806,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "SIE1"
+      ]
     },
     "22disk-sie2": {
       "definition_sha256": "cace4d418a2b1e213bb95b52b310e81c601e8c7a500c91bd83db0fcbab08ccff",
@@ -33236,6 +33817,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — SIE2.",
         "22disk-sie2 | Siemens PG-675 DSDD 48 tpi 5.25\" - 512 x 9",
         "Index 370; source offset 0x12174; source ID SIE2",
         "Boot: boottrk=4; 22Disk physical formatting interleave SKEW=unspecified",
@@ -33631,7 +34213,10 @@
       ],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "SIE2"
+      ]
     },
     "22disk-sie3": {
       "definition_sha256": "1ee47d3339ed05b64428b006bfad494557707a19efa15402085d25fbde5b8961",
@@ -33639,6 +34224,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — SIE3.",
         "22disk-sie3 | Siemens PG-635 - DSDD 3.5\" - 512 x 9",
         "Index 371; source offset 0x121DA; source ID SIE3",
         "Boot: boottrk=4; 22Disk physical formatting interleave SKEW=unspecified",
@@ -33649,7 +34235,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "SIE3"
+      ]
     },
     "22disk-sie4": {
       "definition_sha256": "3ab3f16626b46261ec7075ee0da7acceb757a1caf2535f5aeecdcb6199bf7273",
@@ -33657,6 +34246,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — SIE4, WAN1.",
         "22disk-sie4 | Siemens PG-3101A - DSDD 48 tpi 5.25\" - 256 x 16",
         "Index 372; source offset 0x12241; source ID SIE4",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified",
@@ -33674,7 +34264,11 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "SIE4",
+        "WAN1"
+      ]
     },
     "22disk-sil1": {
       "definition_sha256": "5398e925fe721a58922600883e0a7894eaada9cdeb171f824fd5a7fd38ed961f",
@@ -33682,6 +34276,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — SIL1.",
         "22disk-sil1 | Silver-Reed WP System - DSDD 3.5\" - 1024 x 5",
         "Index 373; source offset 0x12247; source ID SIL1",
         "Boot: boottrk=4; 22Disk physical formatting interleave SKEW=unspecified",
@@ -33692,7 +34287,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "SIL1"
+      ]
     },
     "22disk-sma1": {
       "definition_sha256": "97dc18aec6fe2bc6894df4e67343ef51d816519048cb9621bac47f4b3a37f488",
@@ -33700,6 +34298,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — SMA1.",
         "22disk-sma1 | Smart Aleck - SSDD 48 tpi 5.25\" - 256 x 18",
         "Index 374; source offset 0x1229A; source ID SMA1",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=3",
@@ -33710,7 +34309,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "SMA1"
+      ]
     },
     "22disk-son1": {
       "definition_sha256": "40c9941245948ae76c5f6e7f71739d13baff1cac63599d94cb53fa69b1ebeade",
@@ -33718,6 +34320,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — SON1.",
         "22disk-son1 | Sony SMC-70 - SSDD 3.5\" - 256 x 16",
         "Index 376; source offset 0x12360; source ID SON1",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified",
@@ -33728,7 +34331,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "SON1"
+      ]
     },
     "22disk-spe1": {
       "definition_sha256": "e4fcec1b290614f0ea516fbf5d72d7f0e5cdb29bfa7d79722c8f8d69fe2787fd",
@@ -33736,6 +34342,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — SPE1.",
         "22disk-spe1 | Spectravideo 318/328 - SSDD 48 tpi 5.25\" - 256 x 17",
         "Index 377; source offset 0x123C0; source ID SPE1",
         "Boot: boottrk=3; 22Disk physical formatting interleave SKEW=2",
@@ -33746,7 +34353,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "SPE1"
+      ]
     },
     "22disk-spe2-2": {
       "definition_sha256": "4128e07661044240bad7b0294c29b627269dcac409d91257e9832373919b176c",
@@ -33754,6 +34364,8 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — SPE3.",
+        "Review before use. Larry Kraemer 22DISK 1.45B differs for SPE2.",
         "22disk-spe2-2 | Sperry UTS 30, UTS 5000 - DSDD 96 tpi 5.25\" - 512 x 9",
         "Index 379; source offset 0x124B9; source ID SPE2",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=2",
@@ -33764,7 +34376,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "SPE3"
+      ]
     },
     "22disk-sys1": {
       "definition_sha256": "a60308901e7104a8c0f10d29d7d6f402fa9ab8fc5950870ab006414e0559b1fb",
@@ -33772,6 +34387,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — SYS1.",
         "22disk-sys1 | System Group 2800 - DSDD 8\" - 1024 x 8",
         "Index 389; source offset 0x128B8; source ID SYS1",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=2",
@@ -33782,7 +34398,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "SYS1"
+      ]
     },
     "22disk-tec1": {
       "definition_sha256": "2da30e114808c87e8cc0b589e4ee1f8fbfa47c8b8015bf4b4411bb3bf11f6ed2",
@@ -33790,6 +34409,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — TEC1.",
         "22disk-tec1 | Techron TEF 10 - DSDD 96 tpi 5.25\" - 512 x 10",
         "Index 394; source offset 0x12AB9; source ID TEC1",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified",
@@ -42234,7 +42854,10 @@
       ],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "TEC1"
+      ]
     },
     "22disk-tel1": {
       "definition_sha256": "f3dcdd482fa7e47d5f07c819c9d63903fb5eae9d916edf45d5205d6a5f5ae51e",
@@ -42242,6 +42865,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — TEL1.",
         "22disk-tel1 | Teletek - SSDD 8\" - 256 x 26",
         "Index 397; source offset 0x12C13; source ID TEL1",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified",
@@ -42252,7 +42876,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "TEL1"
+      ]
     },
     "22disk-tel4": {
       "definition_sha256": "c2c01838224d8c934188aea1f0b5ac4eae4f9c41285c24792a3a16ffb663a08b",
@@ -42260,6 +42887,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Review before use. Larry Kraemer 22DISK 1.45B differs for TEL4.",
         "22disk-tel4 | TeleVideo 8nn/TPC-1 CP/M - DSDD 48 tpi 5.25\" - 256 x 18",
         "Index 400; source offset 0x12DC5; source ID TEL4",
         "Boot: boottrk=4; 22Disk physical formatting interleave SKEW=6",
@@ -42278,6 +42906,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — TEL5.",
         "22disk-tel5 | TeleVideo 1603 - DSDD 96 tpi 5.25\" - 512 x 9",
         "Index 401; source offset 0x12E60; source ID TEL5",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=3",
@@ -42380,7 +43009,10 @@
       ],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "TEL5"
+      ]
     },
     "22disk-tel7": {
       "definition_sha256": "8caf8265a43b2ba82ee1019087588b03c02fa8b8e4ca0111111c9a0d03f191d3",
@@ -42388,6 +43020,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — TEL7.",
         "22disk-tel7 | TeleVideo 8nn TurboDOS - DSDD 48 tpi 5.25\" - 256 x 18",
         "Index 403; source offset 0x12F1B; source ID TEL7",
         "Boot: boottrk=4; 22Disk physical formatting interleave SKEW=6",
@@ -42398,7 +43031,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "TEL7"
+      ]
     },
     "22disk-tim1": {
       "definition_sha256": "671ebb720a216148d7aa7158f697a191d8d85eb67baa4b1357b789f5056b683b",
@@ -42406,6 +43042,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — TIM1.",
         "22disk-tim1 | Timex/Sinclair 2068+AERCO FD-68 RP/M - DSDD 48 tpi 5.25\" -1024 x 5",
         "Index 408; source offset 0x1300E; source ID TIM1",
         "Boot: boottrk=4; 22Disk physical formatting interleave SKEW=3",
@@ -42416,7 +43053,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "TIM1"
+      ]
     },
     "22disk-tra1": {
       "definition_sha256": "66225d7814d707805c9cacb96a9c012d161e4cb04bf89d388c23ccd8abb8ad32",
@@ -42424,6 +43064,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — NAS1, TRA1.",
         "22disk-tra1 | Transtec - SSDD 96 tpi 5.25\" - 512 x 10",
         "Index 413; source offset 0x13275; source ID TRA1",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=3",
@@ -42434,7 +43075,11 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "NAS1",
+        "TRA1"
+      ]
     },
     "22disk-trs1": {
       "definition_sha256": "3142cc50c1b2cc94d81eb287288ac1e315c2078498c4ca32953b11170708bc9d",
@@ -42442,6 +43087,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — TRS1.",
         "22disk-trs1 | TRS-80 Model 1, Omikron CP/M - SSSD 48 tpi 5.25\" - 128 x 18",
         "Index 414; source offset 0x132C5; source ID TRS1",
         "Boot: boottrk=3; 22Disk physical formatting interleave SKEW=unspecified",
@@ -42452,7 +43098,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "TRS1"
+      ]
     },
     "22disk-trs3": {
       "definition_sha256": "2e4abdeb4c32625aa3b68223582cc5ba846514da774a66c6d1fa6f6669b388b9",
@@ -42460,6 +43109,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — TRS3.",
         "22disk-trs3 | TRS-80 Model 1, ColorPower II - SSDD 48 tpi 5.25\" - 256 x 18",
         "Index 416; source offset 0x133A7; source ID TRS3",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=5",
@@ -42470,7 +43120,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "TRS3"
+      ]
     },
     "22disk-trs6": {
       "definition_sha256": "a22e2db8f9eecc3616c04c072ac5df90fd396ce9553fa150ae8075f2bdd1ad29",
@@ -42478,6 +43131,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — TRS6.",
         "22disk-trs6 | TRS-80, Pickles & Trout CP/M - SSDD 8\" - 512 x 16",
         "Index 419; source offset 0x13494; source ID TRS6",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=4",
@@ -42488,7 +43142,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "TRS6"
+      ]
     },
     "22disk-trs8": {
       "definition_sha256": "1fb1bbd16d8e59afe707d03f1ba1109951da6248649697c71703477243fa1a63",
@@ -42496,6 +43153,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — TRS8.",
         "22disk-trs8 | TRS-80, MM CP/M - SSDD 48 tpi 5.25\" - 512 x 10",
         "Index 421; source offset 0x1356A; source ID TRS8",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified",
@@ -42506,7 +43164,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "TRS8"
+      ]
     },
     "22disk-trs9": {
       "definition_sha256": "8fd43652fd0579b8fb3a42f5e3bad0fd12c35dbf64889ce9039b0ed6b7d1feb5",
@@ -42514,6 +43175,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — TRS9.",
         "22disk-trs9 | TRS-80 Model 4, 4P; MT CP/M - SSDD 48 tpi 5.25\" - 256 x 18",
         "Index 422; source offset 0x135B7; source ID TRS9",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified",
@@ -42524,7 +43186,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "TRS9"
+      ]
     },
     "22disk-trsa": {
       "definition_sha256": "9bab043f1911a15af84a22417bbde4ae4a3831771e71ffc13285433f7fd63477",
@@ -42532,6 +43197,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — TRSA.",
         "22disk-trsa | TRS-80 Model 4, 4P; MT CP/M - DSDD 48 tpi 5.25\" - 256 x 18",
         "Index 423; source offset 0x1361C; source ID TRSA",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified",
@@ -42542,7 +43208,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "TRSA"
+      ]
     },
     "22disk-trsb": {
       "definition_sha256": "b93efe4c8d0c7115441fe437b7b2d05f6ba8e8a2d4f7c0a7aed7de1957ea6586",
@@ -42550,6 +43219,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — TRSB.",
         "22disk-trsb | TRS-80 Model 4, 4P - SSDD 48 tpi 5.25\" - 512 x 8",
         "Index 424; source offset 0x136B5; source ID TRSB",
         "Boot: boottrk=1; 22Disk physical formatting interleave SKEW=4",
@@ -42560,7 +43230,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "TRSB"
+      ]
     },
     "22disk-trsc": {
       "definition_sha256": "cd60570445ceb52fb601f2668e291467672a2f101fdf0c16036468f3640a38aa",
@@ -42568,6 +43241,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — TRSC.",
         "22disk-trsc | TRS-80 Model 3 - Hurricane CP/M - SSDD 48 tpi 5.25\" - 1024 x 5",
         "Index 425; source offset 0x136FE; source ID TRSC",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified",
@@ -42578,7 +43252,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "TRSC"
+      ]
     },
     "22disk-trsd": {
       "definition_sha256": "1410d78d26c0c38aa647708f8ddf1392918a183449fc3a77ff2b5231ceaeb050",
@@ -42586,6 +43263,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — TRSD.",
         "22disk-trsd | TRS-80 Model 4P-Montezuma800K - DSDD 96tpi 5.25\" - 512 x 10",
         "Index 426; source offset 0x13704; source ID TRSD",
         "Boot: boottrk=0; 22Disk physical formatting interleave SKEW=unspecified",
@@ -42596,7 +43274,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "TRSD"
+      ]
     },
     "22disk-vis1": {
       "definition_sha256": "4bc8ba3791f218feaa77c0deb8fff77753fe6f00827efe130d6eac59cb87f8ed",
@@ -42604,6 +43285,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — VIS1.",
         "22disk-vis1 | Visual 1050 - SSDD 96 tpi 5.25\" - 512 x 10",
         "Index 434; source offset 0x13A30; source ID VIS1",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=3",
@@ -42614,7 +43296,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "VIS1"
+      ]
     },
     "22disk-wav1": {
       "definition_sha256": "5861caa9b67a97c6ecdd953304b16ccf2c33e8711bd63382ca600a1802919592",
@@ -42622,6 +43307,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — WAV1.",
         "22disk-wav1 | Wave Mate Bullet - SSDD 48 tpi 5.25\" - 1024 x 5",
         "Index 436; source offset 0x13B0E; source ID WAV1",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified",
@@ -42632,7 +43318,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "WAV1"
+      ]
     },
     "22disk-wav3": {
       "definition_sha256": "95bf13c67d6aea9e3619d244a2c0ebf080046bd5175fc05259f67bea3f5b8aa6",
@@ -42640,6 +43329,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — MEM3, WAV3.",
         "22disk-wav3 | Wave Mate Bullet - DSDD 48 tpi 5.25\" - 1024 x 5",
         "Index 438; source offset 0x13BA2; source ID WAV3",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified",
@@ -42650,7 +43340,11 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "MEM3",
+        "WAV3"
+      ]
     },
     "22disk-wav4": {
       "definition_sha256": "bbbb1b6a5d7894f1ddd2c9e70af5404c4d58bda0b5a942ead6616f2465a047da",
@@ -42658,6 +43352,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — WAV4.",
         "22disk-wav4 | Wave Mate Bullet - SSHD 8\" - 1024 x 9",
         "Index 439; source offset 0x13BF4; source ID WAV4",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified",
@@ -42668,7 +43363,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "WAV4"
+      ]
     },
     "22disk-xer3": {
       "definition_sha256": "508dd3c74cc2788cd92de7b877f777d92295c0fbe11e6909b3882adc1df294dd",
@@ -42676,6 +43374,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — XER3.",
         "22disk-xer3 | Xerox 820 II - SSDD 48 tpi 5.25\" - 256 x 17",
         "Index 442; source offset 0x13D0B; source ID XER3",
         "Boot: boottrk=3; 22Disk physical formatting interleave SKEW=3",
@@ -42686,7 +43385,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "XER3"
+      ]
     },
     "22disk-xer5": {
       "definition_sha256": "a80dae5f0befecdd814013d59f98bf2399c291000faa36bd4ac23234dd7abfc6",
@@ -42694,6 +43396,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — XER5.",
         "22disk-xer5 | Xerox 16/8 - SSDD 8\" - 256 x 26",
         "Index 444; source offset 0x13E0A; source ID XER5",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=5",
@@ -42704,7 +43407,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "XER5"
+      ]
     },
     "22disk-xera": {
       "definition_sha256": "60558152fc650ca207e20e4e7c1123c002e68bc0b2ab058b34bc6ed604e36209",
@@ -42712,6 +43418,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — XERA.",
         "22disk-xera | Xerox 1800 - DSDD 96 tpi 3.5\"/5.25\" - 256 x 17",
         "Index 449; source offset 0x140C7; source ID XERA",
         "Boot: boottrk=1; 22Disk physical formatting interleave SKEW=unspecified",
@@ -42722,7 +43429,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "XERA"
+      ]
     },
     "22disk-xerb": {
       "definition_sha256": "6dc344ce911944e7fa0ca1c4a8697fc1942382e43fd0b45c4ab5045aa7ab539c",
@@ -42730,6 +43440,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — XERB.",
         "22disk-xerb | Xerox 16/8, 820 II - SSDD 48 tpi 5.25\"",
         "Index 450; source offset 0x140CD; source ID XERB",
         "Boot: boottrk=3; 22Disk physical formatting interleave SKEW=3",
@@ -42740,7 +43451,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "XERB"
+      ]
     },
     "22disk-xerc": {
       "definition_sha256": "392358b993a6c1e70419334dde3bde19433f8148fdab08222837499f6c9d1e8b",
@@ -42748,6 +43462,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — XERC.",
         "22disk-xerc | Xerox 16/8 - SSDD 48 tpi 5.25\" - 512 x 9",
         "Index 451; source offset 0x14133; source ID XERC",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=3",
@@ -42758,7 +43473,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "XERC"
+      ]
     },
     "22disk-xerd": {
       "definition_sha256": "a469940c6be5bc97fa8e381203a69f66ede67e759b8ab1b229f0d98a42da3628",
@@ -42766,6 +43484,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — XERD.",
         "22disk-xerd | Xerox 16/8 Special - SSDD 48 tpi 5.25\" - 512 x 8",
         "Index 452; source offset 0x14180; source ID XERD",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=3",
@@ -42776,7 +43495,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "XERD"
+      ]
     },
     "22disk-xor1": {
       "definition_sha256": "c92be91f8afa55b1705595d1db0e785e1f584e5ebd739966375c71909a9e92c3",
@@ -42784,6 +43506,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — XOR1.",
         "22disk-xor1 | Xor 5 - DSDD 48 tpi 5.25\" - 512 x 10",
         "Index 456; source offset 0x1435D; source ID XOR1",
         "Boot: boottrk=3; 22Disk physical formatting interleave SKEW=unspecified",
@@ -42794,7 +43517,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "XOR1"
+      ]
     },
     "22disk-zen1": {
       "definition_sha256": "bd1f94c1497e1483ccd2862df7a8254932d87945ca9426de36f5a946253924d8",
@@ -42802,6 +43528,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — ZEN1.",
         "22disk-zen1 | Zenith Z-37 Disk - SSSD 48 tpi 5.25\" - 256 x 10",
         "Index 465; source offset 0x144E9; source ID ZEN1",
         "Boot: boottrk=3; 22Disk physical formatting interleave SKEW=3",
@@ -42812,7 +43539,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "ZEN1"
+      ]
     },
     "22disk-zen2": {
       "definition_sha256": "1c8b4f6771c7afc7f58875225837db3dd8fce8deb11e915cd417b26540204f02",
@@ -42820,6 +43550,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — ZEN2, ZEN4.",
         "22disk-zen2 | Zenith Z-37 Disk - DSDD 96 tpi 5.25\" - 256 x 16",
         "Index 466; source offset 0x14537; source ID ZEN2",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=3",
@@ -42837,7 +43568,11 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "ZEN2",
+        "ZEN4"
+      ]
     },
     "22disk-zen3": {
       "definition_sha256": "bdcdab80a262c40fd1283f08f9a480fa8c3d3a5dbcf58b1d2dfd3b4f02abdc8f",
@@ -42845,6 +43580,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Review before use. Larry Kraemer 22DISK 1.45B differs for ZEN3, ZEN6, ZENI.",
         "22disk-zen3 | Zenith Z89, Heath H89 - DSDD 48 tpi 5.25\" - 256 x 16",
         "Index 467; source offset 0x145CC; source ID ZEN3",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=3",
@@ -42870,6 +43606,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — ZEN5.",
         "22disk-zen5 | Zenith Z90 - SSDD 48 tpi 5.25\" - 256 x 16",
         "Index 469; source offset 0x146F6; source ID ZEN5",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=3",
@@ -42880,7 +43617,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "ZEN5"
+      ]
     },
     "22disk-zeng": {
       "definition_sha256": "336e871f25c47bf420e009ecdd73a5d0c73f4716fcf55d5ab99d6ae57e449680",
@@ -42888,6 +43628,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — LSI1, ZENG.",
         "22disk-zeng | Zenith Z-37 ED - DSDD 96 tpi 5.25\" - 1024x 5",
         "Index 480; source offset 0x14B9D; source ID ZENG",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=2",
@@ -42898,7 +43639,11 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "LSI1",
+        "ZENG"
+      ]
     },
     "22disk-zenh": {
       "definition_sha256": "bb4c906478c780ca8d4ff3e5b7843e8d68a077522294ecfab5f1c3dac7042eda",
@@ -42906,6 +43651,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — ZENH.",
         "22disk-zenh | Zenith/Heath H89/H90 Magnolia 7736 - SSHD 8\" - 512 x 16",
         "Index 481; source offset 0x14BA3; source ID ZENH",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=3",
@@ -42916,7 +43662,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "ZENH"
+      ]
     },
     "22disk-zor1": {
       "definition_sha256": "20e049ede4b42ef21c80d48a1ce05a983905ccbfa78159d43a7848435fcad6da",
@@ -42924,6 +43673,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Review before use. Larry Kraemer 22DISK 1.45B differs for ZOR1.",
         "22disk-zor1 | Zorba - DSDD 48 tpi 5.25\" - 512 x 10",
         "Index 482; source offset 0x14C06; source ID ZOR1",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=2",
@@ -42942,6 +43692,7 @@
       "origin": "Workbench master addition; see source/evidence comments",
       "summary": "No recorded Workbench verification for this exact definition.",
       "source_notes": [
+        "Review before use. Larry Kraemer 22DISK 1.45B differs for ALS1.",
         "Source SHA-256: 42c63adb9980bb42744348d62586c95abc49966a844944b84caae5bff0598464",
         "Maintained by tools/sync_diskdefs_master.py. Source evidence is recorded in diskdefs-associations.json.",
         "Archive machine/source headings: ALSPA"
@@ -43953,6 +44704,7 @@
       "origin": "Workbench master addition; see source/evidence comments",
       "summary": "Image-verified for the recorded exact definition and evidence scope.",
       "source_notes": [
+        "Review before use. Larry Kraemer 22DISK 1.45B differs for MUL1.",
         "Source SHA-256: d2049b22c20e5d82fe80b4377e7bab16b55b0959af13f6b8022cd8a4463363f2",
         "Maintained by tools/sync_diskdefs_master.py. Source evidence is recorded in diskdefs-associations.json.",
         "Archive machine/source headings: Multitech"
@@ -43998,6 +44750,7 @@
       "origin": "Workbench master addition; see source/evidence comments",
       "summary": "No recorded Workbench verification for this exact definition.",
       "source_notes": [
+        "Review before use. Larry Kraemer 22DISK 1.45B differs for NCR1.",
         "Source SHA-256: f3f71d9b5e4f145cc5571804703a333aaf3b34317e64055c9669dc468c88ab2c",
         "Maintained by tools/sync_diskdefs_master.py. Source evidence is recorded in diskdefs-associations.json.",
         "Archive machine/source headings: NCR"
@@ -44338,7 +45091,9 @@
       "status": "no_recorded_verification",
       "origin": "Workbench master addition; see source/evidence comments",
       "summary": "No recorded Workbench verification for this exact definition.",
-      "source_notes": [],
+      "source_notes": [
+        "Review before use. Larry Kraemer 22DISK 1.45B differs for TEL1."
+      ],
       "evidence": [],
       "related_image_evidence": [],
       "executable": true,
@@ -44351,6 +45106,7 @@
       "origin": "Workbench master addition; see source/evidence comments",
       "summary": "No recorded Workbench verification for this exact definition.",
       "source_notes": [
+        "Review before use. Larry Kraemer 22DISK 1.45B differs for TEL4.",
         "Source SHA-256: 451e194e43b468462d699dda3fd667e5e5d66e0e331b4d27b1687cf2e13eb1a9",
         "Maintained by tools/sync_diskdefs_master.py. Source evidence is recorded in diskdefs-associations.json.",
         "Archive machine/source headings: TELEVIDEO"
@@ -44896,6 +45652,7 @@
       "origin": "Workbench master addition; see source/evidence comments",
       "summary": "No recorded Workbench verification for this exact definition.",
       "source_notes": [
+        "Review before use. Larry Kraemer 22DISK 1.45B differs for XER3.",
         "Source SHA-256: 40d2788291b0af17bdd6cbf95abf5b678fad4a1868e08004d97ffeb22f4e68d9",
         "Maintained by tools/sync_diskdefs_master.py. Source evidence is recorded in diskdefs-associations.json.",
         "Archive machine/source headings: XEROX 820"
@@ -44960,6 +45717,7 @@
       "origin": "Workbench master addition; see source/evidence comments",
       "summary": "Image-verified for the recorded exact definition and evidence scope.",
       "source_notes": [
+        "Review before use. Larry Kraemer 22DISK 1.45B differs for ZOR1.",
         "Source SHA-256: e3d0c21a0ac0fe2f4d213c413c9123cf7ce251352475444d8d5dece7b141c6da",
         "Maintained by tools/sync_diskdefs_master.py. Source evidence is recorded in diskdefs-associations.json.",
         "Archive machine/source headings: DIMENSION 68000; ZORBA"
@@ -45450,6 +46208,7 @@
       "origin": "Workbench master addition; see source/evidence comments",
       "summary": "No recorded Workbench verification for this exact definition.",
       "source_notes": [
+        "Review before use. Larry Kraemer 22DISK 1.45B differs for OTR1.",
         "Maintained by tools/sync_diskdefs_master.py. Source evidence is recorded in diskdefs-associations.json.",
         "Archive machine/source headings: OTRONA Attache'"
       ],

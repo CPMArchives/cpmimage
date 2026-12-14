@@ -1611,13 +1611,19 @@ void Window::chooseFormat(const QJsonObject &inspection, bool switching) {
             const auto model = row["model"].toString();
             const auto family = row["family"].toString().isEmpty() ? QString("Unclassified") : row["family"].toString();
             const auto display = row["display_name"].toString(id);
-            if (!(id + " " + display + " " + maker + " " + model + " " + family).contains(search->text(), Qt::CaseInsensitive)) continue;
+            const auto catalogueStatus=row["catalogue_status"].toObject();
+            QStringList aliases;
+            for (const auto &value : catalogueStatus["kraemer_aliases"].toArray()) {
+                const auto alias = "22disk-" + value.toString();
+                if (alias.compare(id, Qt::CaseInsensitive) != 0) aliases << alias;
+            }
+            if (!(id + " " + display + " " + maker + " " + model + " " + family + " " + aliases.join(' ')).contains(search->text(), Qt::CaseInsensitive)) continue;
             QString label = display == id ? id : display + " — " + id;
             if (mode == 2) label = maker + " / " + model + " — " + id;
             if (mode == 3) label = family + " — " + id;
             if (mode == 0 && row.contains("evidence")) label += " — " + row["evidence"].toString();
             if (mode == proposalsGroup) label = row["evidence"].toString();
-            const auto catalogueStatus=row["catalogue_status"].toObject();
+            if (!aliases.isEmpty()) label += " — " + aliases.join(", ");
             if (!catalogueStatus.isEmpty()) label += " — " + catalogueStatus["status"].toString().replace('_', ' ');
             if (row["executable"] == QJsonValue(false)) label += " — unsupported research entry";
             auto *item = new QListWidgetItem(label, list);

@@ -276,6 +276,14 @@ private slots:
             auto *list=dialog->findChild<QListWidget *>("formatPickerList");if(!list || !list->count())return;
             if(!list->item(0)->data(Qt::UserRole).toJsonObject()["compatibility"].isObject())return;
             auto *group=dialog->findChild<QComboBox *>();group->setCurrentIndex(1);
+            auto *search=dialog->findChild<QLineEdit *>("formatPickerSearch");
+            search->setText("22disk-A1");
+            bool matched=false;
+            for(int i=0;i<list->count();++i)
+                if(list->item(i)->data(Qt::UserRole).toJsonObject()["id"]=="ibm-3740")
+                    matched=list->item(i)->text().contains("22disk-A1");
+            search->clear();
+            if(!matched){poll.stop();dialog->reject();QFAIL("Missing A1 alias for ibm-3740");}
             for(int i=0;i<list->count();++i)if(list->item(i)->data(Qt::UserRole).toJsonObject()["id"]=="trsf") {
                 list->setCurrentRow(i);poll.stop();const auto close=qScopeGuard([dialog]{dialog->reject();});
                 QVERIFY(list->item(i)->text().contains("unsupported research entry"));

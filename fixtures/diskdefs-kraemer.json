@@ -1,0 +1,1632 @@
+{
+  "schema_version": 1,
+  "source": "LKREGCPM2017145-exp-comp.txt",
+  "source_sha256": "0c1803f56f6fdd10548becbe5d0bccddb5251e41a13bf58e3a3e5f7f90fe1481",
+  "master_sha256": "198cc66546500eec760a6f227fc5e5f641dd61bb10b35d026b45b3cc3fecb52d",
+  "entries": {
+    "22disk-abc1": {
+      "definition_sha256": "471ab56d2c23bb9bfb8625c13c982e6ce0bd3da46c097f5ec817db8d54da5a99",
+      "aliases": [
+        "ABC1",
+        "FAC3"
+      ],
+      "investigate": []
+    },
+    "22disk-act1": {
+      "definition_sha256": "d31765b87446f4f8432994bc16f63ea1a85722cb269aa9d454b07f50fc21673c",
+      "aliases": [
+        "ACT1"
+      ],
+      "investigate": []
+    },
+    "22disk-act2": {
+      "definition_sha256": "a63c36badf1ad56bc2cf095167a41c9d0f312186a815889a66391bcf025f6a4b",
+      "aliases": [
+        "ACT2"
+      ],
+      "investigate": []
+    },
+    "22disk-adl1": {
+      "definition_sha256": "9cb74e229abfa201083d662a3b5be06e22c30b99b64c77bbc638ee909770afd5",
+      "aliases": [
+        "ADL1",
+        "LEX1",
+        "SIN3"
+      ],
+      "investigate": []
+    },
+    "22disk-adv1": {
+      "definition_sha256": "28ce7c333b7e34d09c9d3f1978357ff73ac9e53753445711f7ee51ca7ff27c5d",
+      "aliases": [],
+      "investigate": [
+        "ADV1"
+      ]
+    },
+    "22disk-adv2": {
+      "definition_sha256": "862b1573688bd763d57dbd81e0297b2b984383fbcf70e79d2dfb83bddc987f3a",
+      "aliases": [],
+      "investigate": [
+        "ADV2"
+      ]
+    },
+    "22disk-adv5": {
+      "definition_sha256": "5b0fa1fad0bb708d5b5321c885bf84bc4c13110e183ed1c714a61979cb3e51f8",
+      "aliases": [
+        "ADV5"
+      ],
+      "investigate": []
+    },
+    "22disk-alt2": {
+      "definition_sha256": "18c22206a7a6ee8e56f65c267534ee6075fee4abaeebd41e13b60e996083f485",
+      "aliases": [
+        "ALT2"
+      ],
+      "investigate": []
+    },
+    "22disk-alt3": {
+      "definition_sha256": "235e284a16fb4b77038bf4c0f8163195be204ae98afc920d7a1938ec424c3c8d",
+      "aliases": [
+        "ALT3"
+      ],
+      "investigate": []
+    },
+    "22disk-alt4": {
+      "definition_sha256": "4fc3c2962d0749f03a4f161f1bc7871abf8894c0e44200d25c52c68e89a90735",
+      "aliases": [
+        "ALT4"
+      ],
+      "investigate": []
+    },
+    "22disk-alt5": {
+      "definition_sha256": "1ea1215caad2764ccdb34043cbdadfd5b14e5025e47687da00ad77c3a6663367",
+      "aliases": [
+        "ALT5"
+      ],
+      "investigate": []
+    },
+    "22disk-ami1": {
+      "definition_sha256": "c2a7f6d8b14d1396b9f48dec7466393ed7bb231ef72a29e32755e57c1aa32105",
+      "aliases": [
+        "AMI1",
+        "CWP1",
+        "TIK1"
+      ],
+      "investigate": []
+    },
+    "22disk-ams1": {
+      "definition_sha256": "eea69c5dc19abaa8302e25698072bc7c3c4321b4517cf032e0f1d9bd9b705ba1",
+      "aliases": [
+        "AMS1",
+        "AMS6",
+        "SIN1"
+      ],
+      "investigate": []
+    },
+    "22disk-amsd": {
+      "definition_sha256": "51a446b9a3c74c7896b44965296004098aa85ca08a2258a734af1ce161c23e22",
+      "aliases": [
+        "AMSD",
+        "SIN1"
+      ],
+      "investigate": []
+    },
+    "22disk-arc1": {
+      "definition_sha256": "1c18a38b74e559d7227902b3862f1a8d31709b0fad2043c68453e2ffe247b900",
+      "aliases": [
+        "ARC1"
+      ],
+      "investigate": []
+    },
+    "22disk-atr1": {
+      "definition_sha256": "7c51bf0835ac85ebcd3db7c4580d3005906bf8dae148cc6834d3b6ad6c9980b1",
+      "aliases": [
+        "ATR1"
+      ],
+      "investigate": []
+    },
+    "22disk-atr2": {
+      "definition_sha256": "609aaf92de08118fe623b29a548d65bdc480262739ee5355eb3e25121347f107",
+      "aliases": [
+        "ATR2"
+      ],
+      "investigate": [
+        "ATR3"
+      ]
+    },
+    "22disk-bar1": {
+      "definition_sha256": "d397a058c96e05e268a66ed9e533368db3add9036e36b4c05c73c60611ee881f",
+      "aliases": [
+        "BAR1"
+      ],
+      "investigate": []
+    },
+    "22disk-bee1": {
+      "definition_sha256": "bfe9de5857a0d0be4097b4a585e9c64d8974d43327b88d5dd2ac3fbcb4757d0b",
+      "aliases": [
+        "BEE1",
+        "TIK2"
+      ],
+      "investigate": []
+    },
+    "22disk-bee2": {
+      "definition_sha256": "fa3d5b228c951adc953c7e113f299a7f5736fc7fe8372788249e510363c115e3",
+      "aliases": [],
+      "investigate": [
+        "BEE2"
+      ]
+    },
+    "22disk-bee3": {
+      "definition_sha256": "fb1eef5d0c55a2685624ba82b82781a7a165115061bd9c92abad57647862edc6",
+      "aliases": [],
+      "investigate": [
+        "BEE3"
+      ]
+    },
+    "22disk-bee4": {
+      "definition_sha256": "6ccb74cee1fd3a386d7be4860b7bf65c7db62ed97a3a2b2fc17bb18cf0d51fd0",
+      "aliases": [],
+      "investigate": [
+        "BEE4"
+      ]
+    },
+    "22disk-big1": {
+      "definition_sha256": "e82516c2c199b5d7be66ace98dc99a89e98a890ac459670fe9314824f9d68bec",
+      "aliases": [
+        "BIG1"
+      ],
+      "investigate": []
+    },
+    "22disk-bon1": {
+      "definition_sha256": "5f8c81fcc5be2569f4743b82cfb133b06f287f3ff339f5055941ec48a38d7bc6",
+      "aliases": [
+        "BON1"
+      ],
+      "investigate": []
+    },
+    "22disk-bon3": {
+      "definition_sha256": "ef1e2ec53fec5b73a9cf3d1d44e7e57d2839239ffa108d7f0f5c5d8ca2a56790",
+      "aliases": [
+        "BON3"
+      ],
+      "investigate": []
+    },
+    "22disk-bur1": {
+      "definition_sha256": "d00a169c5c5ad783474864e2a502e8f4bc4a24ac0e5ebacbb19327bf2d4c5adb",
+      "aliases": [
+        "BUR1"
+      ],
+      "investigate": []
+    },
+    "22disk-cal1": {
+      "definition_sha256": "be244941e58930f7e5f6e0702c6ebd38c980c8f0b4d0af858bf8ce363a3e3a16",
+      "aliases": [
+        "CAL1",
+        "PMC1"
+      ],
+      "investigate": []
+    },
+    "22disk-cas2": {
+      "definition_sha256": "6325523e734577057dbd355c6b9846a92c84783eaf85e98be3c4e22e2aa5fa5f",
+      "aliases": [
+        "CAS2"
+      ],
+      "investigate": []
+    },
+    "22disk-ccs1": {
+      "definition_sha256": "1942b31ac24cf941b3962dadece67422b787b442e34c27ee8859cce9b6292a38",
+      "aliases": [
+        "CCS1"
+      ],
+      "investigate": []
+    },
+    "22disk-ccs2": {
+      "definition_sha256": "1273565588e7934f5f14fc71de44c48c49715d8081507546f78e9ab5ff7c1416",
+      "aliases": [
+        "CCS2"
+      ],
+      "investigate": []
+    },
+    "22disk-ccs3": {
+      "definition_sha256": "b866152b0418011325d463e9e403a8d7a95885386dc8cdd7bfe2adf1894f8c71",
+      "aliases": [
+        "CCS3"
+      ],
+      "investigate": []
+    },
+    "22disk-ccs4": {
+      "definition_sha256": "6b4de06f831f23e8f5f35448ada4805ad2c40988641c4c1fb655450c80763c8c",
+      "aliases": [
+        "CCS4"
+      ],
+      "investigate": []
+    },
+    "22disk-ccs5": {
+      "definition_sha256": "293062e6a9346ed9ce0effba2dbe194ca64cdd3978b860c60f58bd9ef8d23f6d",
+      "aliases": [
+        "CCS5"
+      ],
+      "investigate": []
+    },
+    "22disk-ccs6": {
+      "definition_sha256": "914f6af863359a25c5cec499577f00e4c681223cc9b7688f4361cbda6e287e7f",
+      "aliases": [
+        "CCS6"
+      ],
+      "investigate": []
+    },
+    "22disk-cdi1": {
+      "definition_sha256": "3d9d78f48d79a5add1683f43bfda52eb848f8a55db3eaf231df5c6705510b161",
+      "aliases": [
+        "CDI1"
+      ],
+      "investigate": []
+    },
+    "22disk-clx1": {
+      "definition_sha256": "5b6dbc14490d01053973c0a337bc3f93d100c499e05852d5ca05e49b77ec12ba",
+      "aliases": [
+        "CLX1"
+      ],
+      "investigate": []
+    },
+    "22disk-clx2": {
+      "definition_sha256": "4cbe4ba1f5df3620241ea6a583532e601bdeb30a441dcb8cb3136372b14b07ac",
+      "aliases": [],
+      "investigate": [
+        "CLX2"
+      ]
+    },
+    "22disk-cmc1": {
+      "definition_sha256": "31c56a5eddde4c4b188a670aa063a0291ceb5c160cff43b930d870ee55fa51df",
+      "aliases": [
+        "CMC1"
+      ],
+      "investigate": []
+    },
+    "22disk-com2": {
+      "definition_sha256": "29fa4249e444c8c2b4652bff5bc672fbe408a2f6cb8d25bc76768a62c9d0c9e3",
+      "aliases": [
+        "COM2X"
+      ],
+      "investigate": []
+    },
+    "22disk-com7": {
+      "definition_sha256": "d508087e7c489b79066cf02e969294cb04a10f5e07a51e845c3cb102054886eb",
+      "aliases": [
+        "COM7X"
+      ],
+      "investigate": []
+    },
+    "22disk-com8": {
+      "definition_sha256": "861131945ca3b8f676f6419326a42ac2498e262f25b2b49f73db4d301872ca40",
+      "aliases": [
+        "COM8X",
+        "IMS5",
+        "MOR4"
+      ],
+      "investigate": []
+    },
+    "22disk-com9": {
+      "definition_sha256": "82f0d74a74ae7f0138c259991ec5bd832c88813cde7546e77da915aaefdcec00",
+      "aliases": [
+        "COM9X",
+        "DAV2",
+        "MOR5"
+      ],
+      "investigate": []
+    },
+    "22disk-coma": {
+      "definition_sha256": "150b6b6964463cd01a329780880ed3c93398c6e1cb4e5ee125a90f6f857adfa0",
+      "aliases": [
+        "COMA",
+        "MOR3"
+      ],
+      "investigate": []
+    },
+    "22disk-comb": {
+      "definition_sha256": "403633aa6137697074fcc3c64dd3bcbaaa6aacfbb40dfde5a5fe27256990db07",
+      "aliases": [],
+      "investigate": [
+        "COMB",
+        "TRS4"
+      ]
+    },
+    "22disk-cro4": {
+      "definition_sha256": "3fe90bb477d65353942de8a5702291889f7f9352ee0a4a06e1e691c7c28d9316",
+      "aliases": [],
+      "investigate": [
+        "CRO4"
+      ]
+    },
+    "22disk-cyk1": {
+      "definition_sha256": "85f4bcb797a3082c8a41c5e4d0eb1f170cc7e45b5b9cff07e5ca7f53ceca38bb",
+      "aliases": [],
+      "investigate": [
+        "CYK1"
+      ]
+    },
+    "22disk-dat1": {
+      "definition_sha256": "48922aacf237d082712e30f5807a2b1dfed135a1711fc0fdaeebe2436c0cee4b",
+      "aliases": [
+        "DAT1"
+      ],
+      "investigate": []
+    },
+    "22disk-dat2": {
+      "definition_sha256": "4685a9be14fdea6cc1980b0156e6e427a248d1d0691cbd79aeed5350a8c34039",
+      "aliases": [
+        "DAT2"
+      ],
+      "investigate": []
+    },
+    "22disk-dav1": {
+      "definition_sha256": "e0fe9d02aa7ed0f3d31f3a08f05b8d317f79c427390f3a3eeb3df2e631efeab6",
+      "aliases": [
+        "DAV1"
+      ],
+      "investigate": []
+    },
+    "22disk-dic1": {
+      "definition_sha256": "87018e7174c7affbcd95c413cbee18ac45d09766c517121aa531c1f5672cb281",
+      "aliases": [],
+      "investigate": [
+        "DIC2"
+      ]
+    },
+    "22disk-dic2": {
+      "definition_sha256": "b80b3beecf4ba953f142e3fb54a1846ebfca027a920224c1a0c2c5d148ebe97e",
+      "aliases": [],
+      "investigate": [
+        "DIC1"
+      ]
+    },
+    "22disk-dig3": {
+      "definition_sha256": "9c2ad83e4c98765c25dd35b5cf3bcd5974cff770e4c0c82d4d1f55b9b05304a8",
+      "aliases": [
+        "DIG3"
+      ],
+      "investigate": []
+    },
+    "22disk-dis1": {
+      "definition_sha256": "047dce1bdab84d32b4154a23b5dad3f5577b1ea237c9e817c219997c28c8aa0b",
+      "aliases": [
+        "DIS1"
+      ],
+      "investigate": []
+    },
+    "22disk-eag1": {
+      "definition_sha256": "4ebaebda96bb855a96e3876c7139a3b236add3af14544bec359737f366af6417",
+      "aliases": [
+        "EAG1"
+      ],
+      "investigate": []
+    },
+    "22disk-eps1": {
+      "definition_sha256": "90ff822c039c05d6a023f9476cf2b7747849c982d351f1428b0a2943697bab61",
+      "aliases": [
+        "EPS1"
+      ],
+      "investigate": []
+    },
+    "22disk-eps5": {
+      "definition_sha256": "30bc9edcce1f9d723a4848ca2f822c80529588cd6af5ca4aea01ea1f5f3ab4a4",
+      "aliases": [],
+      "investigate": [
+        "EPS5"
+      ]
+    },
+    "22disk-eri1": {
+      "definition_sha256": "c2e3de06bafc65e703bb20416ff8f82510e8366cc3e1065fcc32cd5ff55a583c",
+      "aliases": [
+        "ERI1",
+        "FAC1"
+      ],
+      "investigate": []
+    },
+    "22disk-eri3": {
+      "definition_sha256": "f2da2796c65109f074bf046ce3aaeb3c22804e06af9760ec4b81858cb11fedd1",
+      "aliases": [
+        "ERI3"
+      ],
+      "investigate": []
+    },
+    "22disk-eur1": {
+      "definition_sha256": "29e4e65de36221eff1177e5994da65b2c0433c2ececf8b42fb1403728d45ef8d",
+      "aliases": [],
+      "investigate": [
+        "EUR1"
+      ]
+    },
+    "22disk-eve1": {
+      "definition_sha256": "c2d0b317e68179cfc04288049514dbb496d81af910a3161740be77cd736ad1dd",
+      "aliases": [],
+      "investigate": [
+        "EVE1"
+      ]
+    },
+    "22disk-exo1": {
+      "definition_sha256": "3510df9ab66a4cd1edeb6a2a66685f588afb5bfdf18b20dd2e566a978e5820a1",
+      "aliases": [
+        "EXO1"
+      ],
+      "investigate": []
+    },
+    "22disk-flo1": {
+      "definition_sha256": "aa8646eec76ffd401ad5edd689bc539308a96765dac5e449211271eac09a2510",
+      "aliases": [
+        "FLO1"
+      ],
+      "investigate": []
+    },
+    "22disk-for1": {
+      "definition_sha256": "4d31a8c97ad9480f49e70de0c1152f21e920bcceabdbdabd363f2504c1f57762",
+      "aliases": [],
+      "investigate": [
+        "FOR1"
+      ]
+    },
+    "22disk-fuj2": {
+      "definition_sha256": "88675bc7b6fb057c79b7a053c994cd8ed38ea8016561b5cbfab9ca824bc5f14e",
+      "aliases": [
+        "FUJ2",
+        "NEC7",
+        "PAN1"
+      ],
+      "investigate": []
+    },
+    "22disk-fut1": {
+      "definition_sha256": "2862e7a220e4ad77f5a5b4caa88169050e4cc10e092003a97433d637c33108fc",
+      "aliases": [
+        "FUT1"
+      ],
+      "investigate": []
+    },
+    "22disk-gna1": {
+      "definition_sha256": "63254f5b57fb9d6f939575e7c8224fd2a39eba1abd2b276e933a950fa864f35c",
+      "aliases": [],
+      "investigate": [
+        "GNA1"
+      ]
+    },
+    "22disk-hag1": {
+      "definition_sha256": "b3059543b6d3d3ac9007fb241423e9550c3cef260b5943193f2427756c58864d",
+      "aliases": [
+        "HAG1"
+      ],
+      "investigate": []
+    },
+    "22disk-haz1": {
+      "definition_sha256": "17cbfa5cf050ee15bad62655e81c90fa0f1897f3f7a14312b231999d49bcfd23",
+      "aliases": [
+        "HAZ1"
+      ],
+      "investigate": []
+    },
+    "22disk-haz2": {
+      "definition_sha256": "dff62b0e1d3ea3ad8c46ee44d0c20ad1fd9f108d78a85ebca7ccddf501955f12",
+      "aliases": [
+        "HAZ2"
+      ],
+      "investigate": []
+    },
+    "22disk-hea1": {
+      "definition_sha256": "9757cf41a1640fb3b0246f06f300b25069cedc2e11ce3b8d1a02049c8c6b95e8",
+      "aliases": [
+        "HEA1"
+      ],
+      "investigate": []
+    },
+    "22disk-heu1": {
+      "definition_sha256": "2c3d9ce24a59c3baf649c2c3b1060c596f1dd5b3350f5dc00f5c76ea3bde71f7",
+      "aliases": [],
+      "investigate": [
+        "HEU1"
+      ]
+    },
+    "22disk-hew2": {
+      "definition_sha256": "ec0feff4833dfef764c606695fbb0a3fbc94d27675b7004f51645e7e20aaf663",
+      "aliases": [
+        "HEW2"
+      ],
+      "investigate": []
+    },
+    "22disk-hew3": {
+      "definition_sha256": "b463ef8a0789456fc521dd42489593c57c6e7dcd2a3f6d6a1529b931843e5007",
+      "aliases": [
+        "HEW3"
+      ],
+      "investigate": []
+    },
+    "22disk-hit1": {
+      "definition_sha256": "1363b52628c8e4cd7e9f56f825190b58f4e1d94d1cab022502163c3cdbad396f",
+      "aliases": [
+        "HIT1",
+        "SOR1"
+      ],
+      "investigate": []
+    },
+    "22disk-ibm1": {
+      "definition_sha256": "12e144aeeaafdad344f8d6307d43dded1493cc59e045aa430ef2f8e4ab5f5451",
+      "aliases": [
+        "IBM1",
+        "SEE1",
+        "TI1"
+      ],
+      "investigate": []
+    },
+    "22disk-ibx2": {
+      "definition_sha256": "7beb3aa72d51339454b6ffc15e87b6532a146e6848fd48597e3c1b98e0064824",
+      "aliases": [],
+      "investigate": [
+        "IBX2"
+      ]
+    },
+    "22disk-icl2": {
+      "definition_sha256": "9a437a8949c7d5a359416d88c180cc3b7b2a1d1cd37ff0370024087da61a4cb9",
+      "aliases": [
+        "ICL2"
+      ],
+      "investigate": []
+    },
+    "22disk-ims1": {
+      "definition_sha256": "9165cb0361e05af4c8992a8184eb3785dc464b7b333154066ebf138ef05041c7",
+      "aliases": [],
+      "investigate": [
+        "IMS1"
+      ]
+    },
+    "22disk-ins1": {
+      "definition_sha256": "6f1f082e7912aa644d4d2e68e288e0cdbf8533484b0c6fbd91f4bb48d9b3a823",
+      "aliases": [
+        "INS1"
+      ],
+      "investigate": []
+    },
+    "22disk-int1": {
+      "definition_sha256": "15e9822c5a06d41484e641acde47f115b747a49a05ec32cd75445046db5dc713",
+      "aliases": [
+        "INT1"
+      ],
+      "investigate": []
+    },
+    "22disk-ith1": {
+      "definition_sha256": "e517674290650aff39c7fcf2c0c42f06bd31b4e4d9dad49334e5a21b1b5d6b0d",
+      "aliases": [],
+      "investigate": [
+        "ITH1"
+      ]
+    },
+    "22disk-ith2": {
+      "definition_sha256": "9066562b3f536e944e2299abff4452a84dc60b8d9b6a0d2e4606ffbf89306713",
+      "aliases": [
+        "ITH2"
+      ],
+      "investigate": []
+    },
+    "22disk-jet2": {
+      "definition_sha256": "8f1c5e9f95f3a77968eadc076c22dfb3af64b9cf7e057097264d09e414ac131f",
+      "aliases": [
+        "WAV2"
+      ],
+      "investigate": []
+    },
+    "22disk-jon1": {
+      "definition_sha256": "174d7403f2736e1073fe32a72c269c58e17fb1b1387686be94afa622fcd56e29",
+      "aliases": [
+        "JON1"
+      ],
+      "investigate": []
+    },
+    "22disk-kay2": {
+      "definition_sha256": "2d7f4dde1a4ed6b66500fa35c1ee3b80c627ad0f18bf981ba3b76dff7b7e457c",
+      "aliases": [],
+      "investigate": [
+        "KAY2"
+      ]
+    },
+    "22disk-kay3": {
+      "definition_sha256": "0b961958c8298bc26d56eca4ac037136d884613e89525837692cbbc5d7b1e241",
+      "aliases": [],
+      "investigate": [
+        "KAY3"
+      ]
+    },
+    "22disk-kay4": {
+      "definition_sha256": "1524be9384a5aff4745954a1fa7a3ba2eec0ba9bef0e502ee3ed7f6aa782813c",
+      "aliases": [],
+      "investigate": [
+        "KAY4"
+      ]
+    },
+    "22disk-lnw1": {
+      "definition_sha256": "e7b2d41becbd1715e23709da64aefab3434d566d39d3d7fcb6df7276bafbf4d1",
+      "aliases": [
+        "LNW1"
+      ],
+      "investigate": []
+    },
+    "22disk-lob1": {
+      "definition_sha256": "2561dcb738c6a8e128af9d8811b67c7c8570ee01422445e6f9b58046f9e95649",
+      "aliases": [
+        "LOB1"
+      ],
+      "investigate": []
+    },
+    "22disk-lob2": {
+      "definition_sha256": "44368c5639c5da71445ad02d039a9af3236071358b3beab7a90177d6bf1e747c",
+      "aliases": [],
+      "investigate": [
+        "LOB2"
+      ]
+    },
+    "22disk-lob3": {
+      "definition_sha256": "dac627b22942f630a46342c32242f6964a98092d6a5c63e8bc51db521a465d74",
+      "aliases": [],
+      "investigate": [
+        "LOB3"
+      ]
+    },
+    "22disk-lob4": {
+      "definition_sha256": "c22f24b7165821117a84d6dab8a4938165637a581c72bbc6e2b9f428eabdb4b3",
+      "aliases": [
+        "LOB4"
+      ],
+      "investigate": []
+    },
+    "22disk-lob5": {
+      "definition_sha256": "5ff0c3a70e3a95644bdef42bd0cc586c985bf46d9df7563254ea3714b29d3a10",
+      "aliases": [
+        "LOB5"
+      ],
+      "investigate": []
+    },
+    "22disk-loc1": {
+      "definition_sha256": "e66145baf4687a22f4ce56acf71726ffec77643d94fc4400f337e65e31296698",
+      "aliases": [
+        "CPI1",
+        "LOC1"
+      ],
+      "investigate": []
+    },
+    "22disk-mac1": {
+      "definition_sha256": "5023403644cf7b8da37bd77f3b102f23a2a8e43c4fbfd462780d76536f9d8ac1",
+      "aliases": [
+        "MAC1"
+      ],
+      "investigate": []
+    },
+    "22disk-mem1": {
+      "definition_sha256": "dbb8f0ad82d711a3a4391f6cb74fcf62c05097c60789e54d88eedfb668ece11e",
+      "aliases": [
+        "MEM1"
+      ],
+      "investigate": []
+    },
+    "22disk-mic5": {
+      "definition_sha256": "5d1efa3912fa44732e8c3e20054ea04477a459f80ea282774f00708be9552b13",
+      "aliases": [],
+      "investigate": [
+        "MIC5",
+        "MOR6"
+      ]
+    },
+    "22disk-mic6": {
+      "definition_sha256": "6b35ef2f07f699a2a46f955a637532db1282a8161ef2642c155b94de76056e56",
+      "aliases": [],
+      "investigate": [
+        "MIC6"
+      ]
+    },
+    "22disk-mit2": {
+      "definition_sha256": "4d3eb68daea7300888c931a81d2db838724baa24b8f10551217d5f557e1ae5f3",
+      "aliases": [
+        "MIT2",
+        "NECB",
+        "WAL2"
+      ],
+      "investigate": []
+    },
+    "22disk-mol2": {
+      "definition_sha256": "517ca74b5555c1d0632e3fe41ad5853f3da5d388ea3ed8895b3c7dcb9ebcf8b3",
+      "aliases": [],
+      "investigate": [
+        "MOL2"
+      ]
+    },
+    "22disk-mol3": {
+      "definition_sha256": "f2780b3e724659b90dbce81f6fc4c21692fb1c46a017866fcaf16ce1dde69018",
+      "aliases": [
+        "MOL3"
+      ],
+      "investigate": []
+    },
+    "22disk-mon1": {
+      "definition_sha256": "a3d3e65a5c357a9e4538a03f43b3b5aebae6017e3fc6f07af7b32899623e762b",
+      "aliases": [
+        "MON1"
+      ],
+      "investigate": []
+    },
+    "22disk-mon2": {
+      "definition_sha256": "0d774c7e38dba939e6df198cfed1b76710feff4f4b8ab983d4c7923cb8c5daa8",
+      "aliases": [
+        "MON2"
+      ],
+      "investigate": []
+    },
+    "22disk-mor2": {
+      "definition_sha256": "348c2ea3b7298eae70390db624d451b69285a34ec78f7e74457529017586371a",
+      "aliases": [
+        "MOR2"
+      ],
+      "investigate": []
+    },
+    "22disk-mor6": {
+      "definition_sha256": "1f40b7b85a1496d4df659237f6b03a7eb32ee0a52786881d11d613c1223ffabe",
+      "aliases": [],
+      "investigate": [
+        "MIC5",
+        "MOR6"
+      ]
+    },
+    "22disk-mos1": {
+      "definition_sha256": "fcca7575f5b4f8c800002c8f4b9e169684f887b796c901bf8750b239b183f3a4",
+      "aliases": [],
+      "investigate": [
+        "MOS1"
+      ]
+    },
+    "22disk-nec2": {
+      "definition_sha256": "5c3a3d8605ba3a72462f9c1e770dd88b6a5362639a83de1b80571a75be796e7b",
+      "aliases": [
+        "NEC2"
+      ],
+      "investigate": []
+    },
+    "22disk-nec3": {
+      "definition_sha256": "d34fd36408254ca7b44abcc494d4f7113eb92a3278b21065fb7f5a443428d206",
+      "aliases": [
+        "NEC3"
+      ],
+      "investigate": []
+    },
+    "22disk-nec4": {
+      "definition_sha256": "b4f87baff7b9187abcefecd44a3fb0d1a7e04bcd382ddeeef505eaa0a27a5614",
+      "aliases": [
+        "NEC4"
+      ],
+      "investigate": []
+    },
+    "22disk-nec5": {
+      "definition_sha256": "0ec8bbecbb68d3df26ec8837a4cd6a708398e0f95de8e39909f561381ff4bf8e",
+      "aliases": [
+        "NEC5"
+      ],
+      "investigate": []
+    },
+    "22disk-nec8": {
+      "definition_sha256": "4b663130569c12ec9f2d5a0ecb7b0346f1425c26acee2df31a5714d377c067c5",
+      "aliases": [
+        "NEC8"
+      ],
+      "investigate": []
+    },
+    "22disk-neca": {
+      "definition_sha256": "1440c97ce7cc7848fc00c06934e0e394a4a5d18795fd7842d91fd54050b3934d",
+      "aliases": [
+        "NECA"
+      ],
+      "investigate": []
+    },
+    "22disk-nix1": {
+      "definition_sha256": "2e49aa5b7e3a4185821f33ac6a0f3a9fe612f9e27385f6d2bcf0f6a171b4a571",
+      "aliases": [
+        "NIX1"
+      ],
+      "investigate": []
+    },
+    "22disk-nor1": {
+      "definition_sha256": "71e06e31c8a31eabe69015e4d2c9e62077505e3a9b81101d81e8a899f87fad3f",
+      "aliases": [],
+      "investigate": [
+        "NOR1"
+      ]
+    },
+    "22disk-oct1": {
+      "definition_sha256": "8f438c750d95936905216f806d5903ee3b11a779892b7ccaa603d6acecea8790",
+      "aliases": [],
+      "investigate": [
+        "OCT1"
+      ]
+    },
+    "22disk-oem1": {
+      "definition_sha256": "e8c653a881e49e2183dbae5ff85b0f4856393deca9828330f27e41bb7f085ab3",
+      "aliases": [
+        "OEM1"
+      ],
+      "investigate": []
+    },
+    "22disk-oli3": {
+      "definition_sha256": "c44f06f021d82ed27e57bcce2850bdf4784e8958c302b020fe351ee2b68e216a",
+      "aliases": [
+        "OLI3",
+        "TEL8"
+      ],
+      "investigate": []
+    },
+    "22disk-oli6": {
+      "definition_sha256": "ed551a2a6bd7e0aee7265b4a4ad52a29289482895e8c567a5d30e66cfd37d0b1",
+      "aliases": [],
+      "investigate": [
+        "OLI6"
+      ]
+    },
+    "22disk-oly1": {
+      "definition_sha256": "246d83a412bd3bd147c89e0083a65ff40e7f10af9a40b977c54bd3f1d8652b8a",
+      "aliases": [
+        "OLY1",
+        "SYS3"
+      ],
+      "investigate": []
+    },
+    "22disk-oly2": {
+      "definition_sha256": "dd426e995fb823da47bb0fd0bb0da0b52550162130297bb747f8aafd90d119f5",
+      "aliases": [
+        "OLY2",
+        "SYS2"
+      ],
+      "investigate": []
+    },
+    "22disk-osb2": {
+      "definition_sha256": "98ce942a7d5884c94e4a199d716d7e376726f31c41a78c7f2d9e64d38540251f",
+      "aliases": [
+        "OSB2",
+        "OSB3"
+      ],
+      "investigate": []
+    },
+    "22disk-osb4": {
+      "definition_sha256": "a0d87e59efc0c3fef17894108f6e6749d05c5700e8f61d5cfaa2218c980cc3a5",
+      "aliases": [],
+      "investigate": [
+        "OSB4"
+      ]
+    },
+    "22disk-osb5": {
+      "definition_sha256": "0364514570f7a48531d99e234a315a40259e29a71f7e62f69fb2cc02db68cc3b",
+      "aliases": [],
+      "investigate": [
+        "OSB5"
+      ]
+    },
+    "22disk-osb7": {
+      "definition_sha256": "05c12befe78173175e80aff3776c4d1e2cdcf9b440a6fb0c5ecc90e18765b0d6",
+      "aliases": [],
+      "investigate": [
+        "OSB7"
+      ]
+    },
+    "22disk-osb8": {
+      "definition_sha256": "aa831d2d5e42c4416aabdbbc632b9c9cc1e8ba99df029307101b5f24845b8046",
+      "aliases": [
+        "OSB8"
+      ],
+      "investigate": []
+    },
+    "22disk-osba": {
+      "definition_sha256": "ebfc68f0e01ca1602d70169181850142bdb563bdf9a95bc8df08ce3923bada6d",
+      "aliases": [],
+      "investigate": [
+        "OSBA"
+      ]
+    },
+    "22disk-osbb": {
+      "definition_sha256": "d5d09a422f44e594e29014e0088e334a1d045bafe9260541b71dd498fc9de74b",
+      "aliases": [
+        "LSI1",
+        "OSBB",
+        "PRI1"
+      ],
+      "investigate": []
+    },
+    "22disk-osm1": {
+      "definition_sha256": "92d6d0482e7519f59132a70c399c32551288425401cf4d18868c0f68b0450e78",
+      "aliases": [
+        "OSM1"
+      ],
+      "investigate": []
+    },
+    "22disk-phi1": {
+      "definition_sha256": "f9ec84f32abcb227e74015613a961e55e20db06fea48685f3d75c6e9f40151a7",
+      "aliases": [
+        "PHI1"
+      ],
+      "investigate": []
+    },
+    "22disk-phi2": {
+      "definition_sha256": "fb65e0b6767964d128429189c2ab1df4062d438d5ff49eef651bd72da798bebe",
+      "aliases": [
+        "PHI2"
+      ],
+      "investigate": []
+    },
+    "22disk-pie1": {
+      "definition_sha256": "083b2c9e7b21de94e6ea79f9869cb521c99a258b3120bd812d81199e7c537908",
+      "aliases": [
+        "PIE1"
+      ],
+      "investigate": []
+    },
+    "22disk-pul1": {
+      "definition_sha256": "b9ca48130b7aa9c47a77bd288d9da89f0a96afc3690c7ca5c13f32ff932e5ea4",
+      "aliases": [
+        "PUL1"
+      ],
+      "investigate": []
+    },
+    "22disk-roy1": {
+      "definition_sha256": "19a448582dd489ef1554c0934d52d2297b84264f21853617573e3b88a95eb890",
+      "aliases": [
+        "ROY1"
+      ],
+      "investigate": []
+    },
+    "22disk-sag2": {
+      "definition_sha256": "a6e9dec8d15031781504f4511b4e35b402e1f0fa46af2b74a3dddfd6ad6c8168",
+      "aliases": [
+        "SAG2"
+      ],
+      "investigate": []
+    },
+    "22disk-san1": {
+      "definition_sha256": "9752c48f129c66edb001996b579d779312b999bcb400ccfda3e001af56c0ee8f",
+      "aliases": [
+        "SAN1"
+      ],
+      "investigate": []
+    },
+    "22disk-san2": {
+      "definition_sha256": "182df813f056195ce93ac61bbd32b36c10c7e4bef213a89419ab02f65c08648b",
+      "aliases": [
+        "SAN2"
+      ],
+      "investigate": []
+    },
+    "22disk-san5": {
+      "definition_sha256": "e3ffaf3aef4238566e46b777e3fa2cc7018fafc24417172f9572815e433f61e9",
+      "aliases": [],
+      "investigate": [
+        "SAN5"
+      ]
+    },
+    "22disk-sds2": {
+      "definition_sha256": "c3d891d9b1544f4bf7da57e9718b9b5e302fc937bd08ccdf5622a3c6648ddd81",
+      "aliases": [],
+      "investigate": [
+        "SDS2"
+      ]
+    },
+    "22disk-sei1": {
+      "definition_sha256": "e2d3e0c8aaf4ecda6d1da39e75bce2153774be5f82c37299b0676a56d603e880",
+      "aliases": [
+        "SEI1",
+        "WAL2"
+      ],
+      "investigate": []
+    },
+    "22disk-sha3": {
+      "definition_sha256": "53bcf04877b5fe4604dde8b580277a9cc17aaaf07c3097c8b09c515f69c46d60",
+      "aliases": [
+        "SHA3"
+      ],
+      "investigate": []
+    },
+    "22disk-sie1": {
+      "definition_sha256": "121ec7f94e0882d5bb37b1681e7a0008308cd7251cca77da4e3bd9668927db05",
+      "aliases": [
+        "SIE1"
+      ],
+      "investigate": []
+    },
+    "22disk-sie2": {
+      "definition_sha256": "cace4d418a2b1e213bb95b52b310e81c601e8c7a500c91bd83db0fcbab08ccff",
+      "aliases": [
+        "SIE2"
+      ],
+      "investigate": []
+    },
+    "22disk-sie3": {
+      "definition_sha256": "1ee47d3339ed05b64428b006bfad494557707a19efa15402085d25fbde5b8961",
+      "aliases": [
+        "SIE3"
+      ],
+      "investigate": []
+    },
+    "22disk-sie4": {
+      "definition_sha256": "3ab3f16626b46261ec7075ee0da7acceb757a1caf2535f5aeecdcb6199bf7273",
+      "aliases": [
+        "SIE4",
+        "WAN1"
+      ],
+      "investigate": []
+    },
+    "22disk-sil1": {
+      "definition_sha256": "5398e925fe721a58922600883e0a7894eaada9cdeb171f824fd5a7fd38ed961f",
+      "aliases": [
+        "SIL1"
+      ],
+      "investigate": []
+    },
+    "22disk-sma1": {
+      "definition_sha256": "97dc18aec6fe2bc6894df4e67343ef51d816519048cb9621bac47f4b3a37f488",
+      "aliases": [
+        "SMA1"
+      ],
+      "investigate": []
+    },
+    "22disk-son1": {
+      "definition_sha256": "40c9941245948ae76c5f6e7f71739d13baff1cac63599d94cb53fa69b1ebeade",
+      "aliases": [
+        "SON1"
+      ],
+      "investigate": []
+    },
+    "22disk-spe1": {
+      "definition_sha256": "e4fcec1b290614f0ea516fbf5d72d7f0e5cdb29bfa7d79722c8f8d69fe2787fd",
+      "aliases": [
+        "SPE1"
+      ],
+      "investigate": []
+    },
+    "22disk-spe2-2": {
+      "definition_sha256": "4128e07661044240bad7b0294c29b627269dcac409d91257e9832373919b176c",
+      "aliases": [
+        "SPE3"
+      ],
+      "investigate": [
+        "SPE2"
+      ]
+    },
+    "22disk-sys1": {
+      "definition_sha256": "a60308901e7104a8c0f10d29d7d6f402fa9ab8fc5950870ab006414e0559b1fb",
+      "aliases": [
+        "SYS1"
+      ],
+      "investigate": []
+    },
+    "22disk-tec1": {
+      "definition_sha256": "2da30e114808c87e8cc0b589e4ee1f8fbfa47c8b8015bf4b4411bb3bf11f6ed2",
+      "aliases": [
+        "TEC1"
+      ],
+      "investigate": []
+    },
+    "22disk-tel1": {
+      "definition_sha256": "f3dcdd482fa7e47d5f07c819c9d63903fb5eae9d916edf45d5205d6a5f5ae51e",
+      "aliases": [
+        "TEL1"
+      ],
+      "investigate": []
+    },
+    "22disk-tel4": {
+      "definition_sha256": "c2c01838224d8c934188aea1f0b5ac4eae4f9c41285c24792a3a16ffb663a08b",
+      "aliases": [],
+      "investigate": [
+        "TEL4"
+      ]
+    },
+    "22disk-tel5": {
+      "definition_sha256": "ce1e8c3bae9ba487bbc9916df4e3decc41a399e394b554af4728ee802c6f3c2d",
+      "aliases": [
+        "TEL5"
+      ],
+      "investigate": []
+    },
+    "22disk-tel7": {
+      "definition_sha256": "8caf8265a43b2ba82ee1019087588b03c02fa8b8e4ca0111111c9a0d03f191d3",
+      "aliases": [
+        "TEL7"
+      ],
+      "investigate": []
+    },
+    "22disk-tim1": {
+      "definition_sha256": "671ebb720a216148d7aa7158f697a191d8d85eb67baa4b1357b789f5056b683b",
+      "aliases": [
+        "TIM1"
+      ],
+      "investigate": []
+    },
+    "22disk-tra1": {
+      "definition_sha256": "66225d7814d707805c9cacb96a9c012d161e4cb04bf89d388c23ccd8abb8ad32",
+      "aliases": [
+        "NAS1",
+        "TRA1"
+      ],
+      "investigate": []
+    },
+    "22disk-trs1": {
+      "definition_sha256": "3142cc50c1b2cc94d81eb287288ac1e315c2078498c4ca32953b11170708bc9d",
+      "aliases": [
+        "TRS1"
+      ],
+      "investigate": []
+    },
+    "22disk-trs3": {
+      "definition_sha256": "2e4abdeb4c32625aa3b68223582cc5ba846514da774a66c6d1fa6f6669b388b9",
+      "aliases": [
+        "TRS3"
+      ],
+      "investigate": []
+    },
+    "22disk-trs6": {
+      "definition_sha256": "a22e2db8f9eecc3616c04c072ac5df90fd396ce9553fa150ae8075f2bdd1ad29",
+      "aliases": [
+        "TRS6"
+      ],
+      "investigate": []
+    },
+    "22disk-trs8": {
+      "definition_sha256": "1fb1bbd16d8e59afe707d03f1ba1109951da6248649697c71703477243fa1a63",
+      "aliases": [
+        "TRS8"
+      ],
+      "investigate": []
+    },
+    "22disk-trs9": {
+      "definition_sha256": "8fd43652fd0579b8fb3a42f5e3bad0fd12c35dbf64889ce9039b0ed6b7d1feb5",
+      "aliases": [
+        "TRS9"
+      ],
+      "investigate": []
+    },
+    "22disk-trsa": {
+      "definition_sha256": "9bab043f1911a15af84a22417bbde4ae4a3831771e71ffc13285433f7fd63477",
+      "aliases": [
+        "TRSA"
+      ],
+      "investigate": []
+    },
+    "22disk-trsb": {
+      "definition_sha256": "b93efe4c8d0c7115441fe437b7b2d05f6ba8e8a2d4f7c0a7aed7de1957ea6586",
+      "aliases": [
+        "TRSB"
+      ],
+      "investigate": []
+    },
+    "22disk-trsc": {
+      "definition_sha256": "cd60570445ceb52fb601f2668e291467672a2f101fdf0c16036468f3640a38aa",
+      "aliases": [
+        "TRSC"
+      ],
+      "investigate": []
+    },
+    "22disk-trsd": {
+      "definition_sha256": "1410d78d26c0c38aa647708f8ddf1392918a183449fc3a77ff2b5231ceaeb050",
+      "aliases": [
+        "TRSD"
+      ],
+      "investigate": []
+    },
+    "22disk-vis1": {
+      "definition_sha256": "4bc8ba3791f218feaa77c0deb8fff77753fe6f00827efe130d6eac59cb87f8ed",
+      "aliases": [
+        "VIS1"
+      ],
+      "investigate": []
+    },
+    "22disk-wav1": {
+      "definition_sha256": "5861caa9b67a97c6ecdd953304b16ccf2c33e8711bd63382ca600a1802919592",
+      "aliases": [
+        "WAV1"
+      ],
+      "investigate": []
+    },
+    "22disk-wav3": {
+      "definition_sha256": "95bf13c67d6aea9e3619d244a2c0ebf080046bd5175fc05259f67bea3f5b8aa6",
+      "aliases": [
+        "MEM3",
+        "WAV3"
+      ],
+      "investigate": []
+    },
+    "22disk-wav4": {
+      "definition_sha256": "bbbb1b6a5d7894f1ddd2c9e70af5404c4d58bda0b5a942ead6616f2465a047da",
+      "aliases": [
+        "WAV4"
+      ],
+      "investigate": []
+    },
+    "22disk-xer3": {
+      "definition_sha256": "508dd3c74cc2788cd92de7b877f777d92295c0fbe11e6909b3882adc1df294dd",
+      "aliases": [
+        "XER3"
+      ],
+      "investigate": []
+    },
+    "22disk-xer5": {
+      "definition_sha256": "a80dae5f0befecdd814013d59f98bf2399c291000faa36bd4ac23234dd7abfc6",
+      "aliases": [
+        "XER5"
+      ],
+      "investigate": []
+    },
+    "22disk-xera": {
+      "definition_sha256": "60558152fc650ca207e20e4e7c1123c002e68bc0b2ab058b34bc6ed604e36209",
+      "aliases": [
+        "XERA"
+      ],
+      "investigate": []
+    },
+    "22disk-xerb": {
+      "definition_sha256": "6dc344ce911944e7fa0ca1c4a8697fc1942382e43fd0b45c4ab5045aa7ab539c",
+      "aliases": [
+        "XERB"
+      ],
+      "investigate": []
+    },
+    "22disk-xerc": {
+      "definition_sha256": "392358b993a6c1e70419334dde3bde19433f8148fdab08222837499f6c9d1e8b",
+      "aliases": [
+        "XERC"
+      ],
+      "investigate": []
+    },
+    "22disk-xerd": {
+      "definition_sha256": "a469940c6be5bc97fa8e381203a69f66ede67e759b8ab1b229f0d98a42da3628",
+      "aliases": [
+        "XERD"
+      ],
+      "investigate": []
+    },
+    "22disk-xor1": {
+      "definition_sha256": "c92be91f8afa55b1705595d1db0e785e1f584e5ebd739966375c71909a9e92c3",
+      "aliases": [
+        "XOR1"
+      ],
+      "investigate": []
+    },
+    "22disk-zen1": {
+      "definition_sha256": "bd1f94c1497e1483ccd2862df7a8254932d87945ca9426de36f5a946253924d8",
+      "aliases": [
+        "ZEN1"
+      ],
+      "investigate": []
+    },
+    "22disk-zen2": {
+      "definition_sha256": "1c8b4f6771c7afc7f58875225837db3dd8fce8deb11e915cd417b26540204f02",
+      "aliases": [
+        "ZEN2",
+        "ZEN4"
+      ],
+      "investigate": []
+    },
+    "22disk-zen3": {
+      "definition_sha256": "bdcdab80a262c40fd1283f08f9a480fa8c3d3a5dbcf58b1d2dfd3b4f02abdc8f",
+      "aliases": [],
+      "investigate": [
+        "ZEN3",
+        "ZEN6",
+        "ZENI"
+      ]
+    },
+    "22disk-zen5": {
+      "definition_sha256": "3cf065025f07e7f5a4cef7c0a5c8693f032ee887707ad27300cd644ec9d7cd60",
+      "aliases": [
+        "ZEN5"
+      ],
+      "investigate": []
+    },
+    "22disk-zeng": {
+      "definition_sha256": "336e871f25c47bf420e009ecdd73a5d0c73f4716fcf55d5ab99d6ae57e449680",
+      "aliases": [
+        "LSI1",
+        "ZENG"
+      ],
+      "investigate": []
+    },
+    "22disk-zenh": {
+      "definition_sha256": "bb4c906478c780ca8d4ff3e5b7843e8d68a077522294ecfab5f1c3dac7042eda",
+      "aliases": [
+        "ZENH"
+      ],
+      "investigate": []
+    },
+    "22disk-zor1": {
+      "definition_sha256": "20e049ede4b42ef21c80d48a1ce05a983905ccbfa78159d43a7848435fcad6da",
+      "aliases": [],
+      "investigate": [
+        "ZOR1"
+      ]
+    },
+    "alspa-acidos": {
+      "definition_sha256": "3b00e41e4d28244e46802d950e7dc796c6832dda2500503c19900023350e40c7",
+      "aliases": [],
+      "investigate": [
+        "ALS1"
+      ]
+    },
+    "amp1": {
+      "definition_sha256": "5c07669034a6aec71bb52465429507f911d57a3dd97db8995e1f34e99f8ec3e2",
+      "aliases": [
+        "AMP1",
+        "MM3",
+        "YAS1"
+      ],
+      "investigate": []
+    },
+    "amp2": {
+      "definition_sha256": "236cdeba22ab8c6ed5f5fc225cb5182cd4fd7e88cd4e071932e100e79d398c10",
+      "aliases": [
+        "AMP2",
+        "MM1",
+        "SEM1",
+        "YAS2"
+      ],
+      "investigate": []
+    },
+    "amp3": {
+      "definition_sha256": "806cc70e9dacfbfd2a82e297bdeba746faaac4cddbbd91cf36c781f1fba2c52f",
+      "aliases": [
+        "AMP3",
+        "MM4",
+        "YAS3"
+      ],
+      "investigate": []
+    },
+    "amp4": {
+      "definition_sha256": "e6930901198c959d95215722f2d00376203741ce4d92577a513281da6ca97eb0",
+      "aliases": [
+        "AMP4",
+        "MM2",
+        "ROB1",
+        "SEM2",
+        "YAS4"
+      ],
+      "investigate": []
+    },
+    "amp5": {
+      "definition_sha256": "d2bc2f4723445f1d2d601f17e79dd4f11313d682113d7b0f5c81aa1088691e8e",
+      "aliases": [
+        "AMP5",
+        "MM5",
+        "YAS5"
+      ],
+      "investigate": []
+    },
+    "amp6": {
+      "definition_sha256": "e1c3f38403db5997ffc82b7b416609ea3cb68b15a9969c01a32cd78dcbb96d2d",
+      "aliases": [
+        "AMP6",
+        "MM6",
+        "ROB1",
+        "YAS6"
+      ],
+      "investigate": []
+    },
+    "ibm-3740": {
+      "definition_sha256": "2cf021009de48e1a2fa5e96296db98d6e8fdd4bf67c80f0cbccbb824c804d175",
+      "aliases": [
+        "A1",
+        "ALT1",
+        "ZEN9"
+      ],
+      "investigate": []
+    },
+    "kpii": {
+      "definition_sha256": "f56ff475fdd7d044ff6287aa333896244896a60675db084faac3bfac64d2dba7",
+      "aliases": [],
+      "investigate": [
+        "KAY1"
+      ]
+    },
+    "mordsdd": {
+      "definition_sha256": "87bf40d5ced83b1ce35943aabcb7c166040501f92ed459ab74c5dd5222fca7d1",
+      "aliases": [
+        "MOR7"
+      ],
+      "investigate": []
+    },
+    "morsddd": {
+      "definition_sha256": "19b6c71847d388d3de78221f815c704eb44e3b5470b8113b6d6c0b388e2c8abc",
+      "aliases": [
+        "MOR1"
+      ],
+      "investigate": []
+    },
+    "multitech-mic540": {
+      "definition_sha256": "a24c8347df46569bebcef7d7c952cadb2ca3a80f175a8eaf763533ffb07365a5",
+      "aliases": [],
+      "investigate": [
+        "MUL1"
+      ]
+    },
+    "ncr-dmv-cpm80": {
+      "definition_sha256": "a3fa3ee16094396488d64752aa730842f2060ba875199bc1e52712107e335372",
+      "aliases": [],
+      "investigate": [
+        "NCR1"
+      ]
+    },
+    "osb1sssd": {
+      "definition_sha256": "8004244150289794e809cf892147188b0850e9703d113e2db8e3ef6621733a39",
+      "aliases": [
+        "OSB1"
+      ],
+      "investigate": []
+    },
+    "otrona-attache-380": {
+      "definition_sha256": "b8cae22336d853c30b2cdae05587ce12d671f62a16038b47f2ec60b584581623",
+      "aliases": [],
+      "investigate": [
+        "OTR1"
+      ]
+    },
+    "teletek-systemaster": {
+      "definition_sha256": "4bc36d8a6364be018010de0ce624c4aaad56939ee35540e5a07335bfa6bdfa52",
+      "aliases": [],
+      "investigate": [
+        "TEL1"
+      ]
+    },
+    "televideo-802": {
+      "definition_sha256": "9465a4d0013f822b9ca05a1fdae9225206439e8a486aa25d593129a3150a9efe",
+      "aliases": [],
+      "investigate": [
+        "TEL4"
+      ]
+    },
+    "trs5": {
+      "definition_sha256": "46cdb62c55f90c4eccd1fd86227063d1583fa9559849b55aa72d78cdd37db0b4",
+      "aliases": [],
+      "investigate": [
+        "TRS5"
+      ]
+    },
+    "trsg": {
+      "definition_sha256": "12ff94b547e1b7511be14156ef7ce5915a5b6b3458ab44b577c8c1f87c29e0af",
+      "aliases": [],
+      "investigate": [
+        "TRSG"
+      ]
+    },
+    "trsh": {
+      "definition_sha256": "f67b79d0334c91ac09307138e317e9f280c927a77bdd250ae13b354b9a91060a",
+      "aliases": [],
+      "investigate": [
+        "TRSH"
+      ]
+    },
+    "trsi": {
+      "definition_sha256": "4dd7281101b4baeecd434345f6358367362c8ce34ff5374673e38745d4a0cd7a",
+      "aliases": [],
+      "investigate": [
+        "TRSI"
+      ]
+    },
+    "trsj": {
+      "definition_sha256": "81a1df39981bddbaef845e5b3e752dd489a7bad93e8f89ed09f8b390bc42d8ec",
+      "aliases": [],
+      "investigate": [
+        "TRSJ"
+      ]
+    },
+    "trsk": {
+      "definition_sha256": "2b47f4d729b4872ad3a931f434cdccf6fc93ec993c9bcb2998e6a134e40230c6",
+      "aliases": [],
+      "investigate": [
+        "TRSK"
+      ]
+    },
+    "trsl": {
+      "definition_sha256": "65b4901d4e379a07fe68450c30cf2168d07f5124a4d788bc77097fc490243fc6",
+      "aliases": [],
+      "investigate": [
+        "TRSL"
+      ]
+    },
+    "trsm": {
+      "definition_sha256": "1a4239dc4ecef26447601020d12a636c2fa676f50a4ec1034b93d04fbd192521",
+      "aliases": [],
+      "investigate": [
+        "TRSM"
+      ]
+    },
+    "trsn": {
+      "definition_sha256": "16bf0391fd83da2e533da07b0c10b3c4de280ace2814e14ec9c2912b58c37776",
+      "aliases": [],
+      "investigate": [
+        "TRSN"
+      ]
+    },
+    "trso": {
+      "definition_sha256": "c0c01dd5faa0146722f56444ec3bba41b6e408389bd54993a9a9bc0d3e4c0736",
+      "aliases": [],
+      "investigate": [
+        "TRSO"
+      ]
+    },
+    "trsp": {
+      "definition_sha256": "fd9d00fd1b2c5f726314aa7e0a04f7419d54cf7c9e7970583a1d82bd42525d33",
+      "aliases": [],
+      "investigate": [
+        "TRSP"
+      ]
+    },
+    "trsr": {
+      "definition_sha256": "f571688245023216cf9e75f6b260e5b198be50488ca9e444cb492de696ee44ce",
+      "aliases": [],
+      "investigate": [
+        "TRSR"
+      ]
+    },
+    "trss": {
+      "definition_sha256": "9b13c877ecf7006e158d7f564347c89f699b3a388d99f584d26be5108674c95c",
+      "aliases": [],
+      "investigate": [
+        "TRSS"
+      ]
+    },
+    "trst": {
+      "definition_sha256": "fa7ad8d8d38bef0da4dfd7aa9e506972f5e70719eef457df06eb90c3feb1da7d",
+      "aliases": [],
+      "investigate": [
+        "TRST"
+      ]
+    },
+    "trsv": {
+      "definition_sha256": "61f45117629d2c2214fa631250870566218ce8855b6353d444412bdaf71b27c1",
+      "aliases": [],
+      "investigate": [
+        "TRSV"
+      ]
+    },
+    "trsw": {
+      "definition_sha256": "c1398fea6cc3abf914435ce86aa93420f5dd48c19daec74894c834046c081d60",
+      "aliases": [],
+      "investigate": [
+        "TRSW"
+      ]
+    },
+    "vt180": {
+      "definition_sha256": "0e399fb1b96e1c7736e6234a5c1cad29454113ccc9d46c18e207d1bda0e0ab97",
+      "aliases": [
+        "DEC3"
+      ],
+      "investigate": []
+    },
+    "xerox820ii-ssdd": {
+      "definition_sha256": "00996d55511604eb34c8f9ba05004582281a17bbd69ce7899f03c74689a208c9",
+      "aliases": [],
+      "investigate": [
+        "XER3"
+      ]
+    },
+    "zen7": {
+      "definition_sha256": "fbd0f4d0946714443be422ac83047d75897aa8444d20edd6f849ce49eaa7fb0a",
+      "aliases": [
+        "ZEN7"
+      ],
+      "investigate": []
+    },
+    "zen8": {
+      "definition_sha256": "b4b4296137f1cffac8f127997c60dd053cab5362c3cf34dca383e328ef3cfefd",
+      "aliases": [],
+      "investigate": [
+        "ZEN8"
+      ]
+    },
+    "zena": {
+      "definition_sha256": "6b8331ce8ae803dac699622f12c3f2277d1ab68285b98be75331cf8037af08b3",
+      "aliases": [
+        "ZENA"
+      ],
+      "investigate": []
+    },
+    "zorba-dsdd": {
+      "definition_sha256": "e90be306f6f9f9f262e6c0e2a69f21ec662eb53f42e3f2ec1504663981ad6a14",
+      "aliases": [],
+      "investigate": [
+        "ZOR1"
+      ]
+    }
+  }
+}
