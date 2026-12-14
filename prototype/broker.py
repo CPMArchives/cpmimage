@@ -203,7 +203,7 @@ def main():
     sys.path.insert(0, str(args.root / 'prototype'))
     import catalogue
     from imd_inspection import decode_imd, description as describe_imd, export_head, export_complete_double_sided, export_mixed_boot_view, export_filesystem_head_view, ImdError
-    from container_mapping import MappingError, MappingProfileRequired, PhysicalMapping, imd_header_timestamp, imd_summary, inspect_imd, transfer_dmk, dmk_template, replace_imd_comment, verify_jv3, derive_mapping, strict_profile, update_imd_payloads, side_order_candidates, side_track_orders
+    from container_mapping import MappingError, MappingProfileRequired, PhysicalMapping, imd_header_timestamp, imd_summary, inspect_imd, transfer_dmk, dmk_template, replace_imd_comment, verify_jv3, derive_mapping, strict_profile, update_imd_payloads, side_order_candidates, side_track_orders, is_outback_order
     from publication import fingerprint as file_hash, publish, recovery_directory, require_recovery_clear
     from source_ownership import Ownership, OwnershipError, identity, native_lock
     from disk_format_store import DefinitionStore, DefinitionStoreError, atomic_write, encode_record
@@ -374,7 +374,7 @@ def main():
                 contents=read_image(path)
                 if len(contents)>2*1024*1024:raise backend.Failure('invalid_sidecar','Interpretation record exceeds the storage limit.')
                 record=json.loads(contents);rendered=render_record(record)
-                if record.get('schema_version')!=3:raise backend.Failure('invalid_sidecar','Expected a version-3 interpretation record.')
+                if record.get('schema_version') not in (2,3) or not record.get('layout'):raise backend.Failure('invalid_sidecar','Expected a version-2 or version-3 physical interpretation record.')
                 definition_layouts[rendered.identifier,rendered.revision]=record['layout']
                 definition_records[rendered.identifier,rendered.revision]=record
                 return rendered.identifier,rendered.text,describe(rendered.identifier,rendered.text,directory)
@@ -1101,7 +1101,7 @@ def main():
                                        mapping_details=layout, proposed_profile=proposed_profile, interpretation=(fmt,definition))
                 evidence = 'Verified sector mapping and readable directory'
                 if layout.get('side_order'):
-                    evidence += (' · alternating sides' if layout['side_order']=='alternating' else ' · all of side 0, then side 1')
+                    evidence += {'alternating':' · alternating sides','side_major':' · all of side 0, then side 1','outback':' · OUTBACK: side 0 ascending, side 1 descending'}[layout['side_order']]
             elif container == 'dsk':
                 check_standard_dsk(data, geometry, backend)
                 if not raw.exists():
@@ -1670,6 +1670,11 @@ def main():
             directory = Path(temp)
             geometry = describe(fmt, definition, directory)
             result = dict(diskdefs=definition, definition_sha256=rendered.revision, geometry=geometry)
+            outback_profile=is_outback_order([tuple(a) for a in record.get('layout',{}).get('track_order',[])])
+            if op=='definition_export' and outback_profile and request.get('representation')!='record':
+                raise backend.Failure('unsupported_mapping','Standalone diskdefs cannot encode OUTBACK traversal. Export the versioned interpretation instead.')
+            if op=='definition_export' and request.get('representation')=='record' and record.get('layout'):
+                result['record_json']=encode_record(record).decode('utf-8')
             if op=='definition_export' and record.get('layout',{}).get('complement_data'):
                 if request.get('representation')!='record':raise backend.Failure('unsupported_transform','Standalone diskdefs cannot encode payload complementation. Export the versioned interpretation instead.')
                 result['record_json']=encode_record(record).decode('utf-8')
@@ -3308,6 +3313,13 @@ def main():
                 if output_container not in ('raw', 'dsk', *structured) or (same and output_container != session['original_container']):
                     raise backend.Failure('unsupported_container', 'Choose a supported container using Save As.')
                 transformed=session.get('mapping') is not None and session['mapping'].complement_data
+                mapping=session.get('mapping')
+                addresses=[(t.cylinder,t.head) for t in mapping.tracks] if mapping else []
+                outback=is_outback_order(addresses)
+                persist_outback=outback and output_container in structured
+                if persist_outback and not request.get('sidecar',True):
+                    raise backend.Failure('physical_mapping','OUTBACK output requires its interpretation sidecar so the saved image can reopen with the same track order.')
+
                 if transformed and output_container!=session['original_container']:
                     raise backend.Failure('unsupported_transform','Save this complemented interpretation in its original container type; export files separately for decoded content.')
                 sidecar = None;sidecar_contents=None
@@ -3318,6 +3330,15 @@ def main():
                     if transformed:
                         record=definition_records.get((session['format'],catalogue.digest(definition)))
                         if not record or record.get('schema_version')!=3:raise backend.Failure('unsupported_transform','The saved interpretation record is unavailable. Save the format before publishing the image.')
+                        target=destination.with_name(destination.name+'.cpmformat.json');sidecar_contents=encode_record(record)
+                    elif persist_outback:
+                        imported=catalogue.import_definition(definition)
+                        if imported.diagnostics:
+                            raise backend.Failure('physical_mapping','Resolve definition import findings before saving an OUTBACK interpretation.')
+                        record=dict(imported.record,schema_version=2,layout=strict_profile(mapping))
+                        from uuid import uuid5,NAMESPACE_URL
+                        record['record_id']=str(uuid5(NAMESPACE_URL,'cpmimage:outback:'+catalogue.digest(definition)+json.dumps(record['layout'],sort_keys=True)))
+                        render_record(record)
                         target=destination.with_name(destination.name+'.cpmformat.json');sidecar_contents=encode_record(record)
                     else:
                         target = catalogue.sidecar(destination) or destination.with_suffix('.FDF')

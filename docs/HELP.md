@@ -274,3 +274,23 @@ source notes and exact verification references where recorded.
 
 Catalogue status never replaces the current-image checks or write confirmation.
 Loading an external catalogue continues to use that catalogue's definitions.
+
+
+## Explicit OUTBACK layout (2.6 development)
+
+In the Disk Format Editor, enable **Use explicit physical layout** and choose
+**Side 0 ascending, side 1 descending (OUTBACK)**. This changes traversal, not
+recorded cylinder/head addresses or sector interleave. Existing explicit
+profiles retain their track order when reloaded.
+
+OUTBACK structured output and **Export interpretation…** retain the mapping in
+a versioned interpretation record. Keep the matching **image-name.cpmformat.json**
+with the image, and use that interpretation on reopen. A plain FDF cannot carry
+OUTBACK traversal; output requires its interpretation sidecar.
+
+**Try RAW layouts…** also accepts an explicit OUTBACK source-order hypothesis.
+RAW geometry and source order are assumptions rather than observed evidence.
+Trials require an exact size match and refuse competing successful orders;
+a readable directory alone does not settle them. Automatic structured-capture
+OUTBACK identification and historical/cross-platform qualification remain work
+in progress.

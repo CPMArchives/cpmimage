@@ -1396,7 +1396,9 @@ void Window::chooseFormat(const QJsonObject &inspection, bool switching) {
         auto *order = new QComboBox(&editor); order->setObjectName("rawSourceOrder");
         order->addItem("Alternating sides (cylinder, then head)","alternating");
         order->addItem("All of side 0, then all of side 1","side_major");
-        if(previous["source_order"] == "side_major") order->setCurrentIndex(1);
+        order->addItem("OUTBACK: side 0 ascending, then side 1 descending","outback");
+        const int previousOrder=order->findData(previous["source_order"].toString());
+        if(previousOrder>=0)order->setCurrentIndex(previousOrder);
         form->addRow("Track order in this RAW",order);
         auto *expected = new QLabel(&editor); form->addRow("Expected size",expected);
         auto *controls = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel,&editor);

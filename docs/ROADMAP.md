@@ -429,6 +429,8 @@ User-confirmed December 6 (rename “Properties…” to “Attributes…” in 
 
 #### Track traversal and recorded addressing — Larry Kraemer’s layout notes
 
+**OUTBACK explicit increment, December 14:** The editor can author/reload OUTBACK physical profiles, and RAW hypotheses expose that source order. Opt-in three-order trials, synthetic cross-head extraction/inverse writes, versioned Save As/reopen preservation and editor checks pass locally. Automatic structured-capture inference remains ALT/OUTOUT pending historical OUTBACK qualification and ambiguity handling; five-target qualification remains. See [evidence and remaining scope](validation/v2.6-outback/README.md).
+
 **Provenance:** Larry Kraemer’s communication, supplied by the maintainer on December 13, 2026, cites his printed 22DISK v1.39 documentation. The historical meanings below are recorded as supplied; qualification against documentation and sample-image bytes is required before claiming additional support.
 
 | Layout terminology | Meaning reported by Larry | v2.6 treatment |

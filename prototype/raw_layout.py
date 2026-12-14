@@ -9,7 +9,7 @@ def checked_layout(value, length):
             raise ValueError('RAW layout geometry is outside the supported range.')
     if value['sector_size'] & (value['sector_size']-1):
         raise ValueError('Sector bytes must be a power of two.')
-    if value['source_order'] not in ('alternating','side_major'):
+    if value['source_order'] not in ('alternating','side_major','outback'):
         raise ValueError('Choose the source track order explicitly.')
     expected=value['cylinders']*value['heads']*value['sectors_per_track']*value['sector_size']
     if length != expected:
@@ -17,7 +17,7 @@ def checked_layout(value, length):
     return dict(value)
 
 
-def layout_candidates(data, hypothesis, geometry):
+def layout_candidates(data, hypothesis, geometry, *, include_outback=False):
     h=checked_layout(hypothesis,len(data))
     if (geometry.get('offset') or geometry.get('boot_geometry') or
         geometry['tracks'] != h['cylinders']*2 or
@@ -27,6 +27,8 @@ def layout_candidates(data, hypothesis, geometry):
     alternating=[(c,head) for c in range(h['cylinders']) for head in (0,1)]
     side_major=[(c,head) for head in (0,1) for c in range(h['cylinders'])]
     orders=dict(alternating=alternating,side_major=side_major)
+    if include_outback or h['source_order']=='outback':
+        orders['outback']=[(c,0) for c in range(h['cylinders'])]+[(c,1) for c in reversed(range(h['cylinders']))]
     track_bytes=h['sectors_per_track']*h['sector_size']
     slots={address:data[i*track_bytes:(i+1)*track_bytes] for i,address in enumerate(orders[h['source_order']])}
     # Keep sectors within each track untouched; filesystem skew is applied once.

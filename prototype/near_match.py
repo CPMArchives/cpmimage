@@ -77,8 +77,8 @@ def layout_comments(*, tracks=None, raw_hypothesis=None, side_order=None, preset
         notes.append(f'# RAW geometry hypothesis (not observed): {h["cylinders"]} cylinders, {h["heads"]} heads, {h["sectors_per_track"]} sectors/track, {h["sector_size"]} bytes/sector.')
         notes.append('# RAW source order hypothesis: '+h['source_order']+'.')
     else:notes.append('# Catalogue geometry is a filesystem hypothesis; physical geometry is not established from RAW length.')
-    if side_order in ('alternating','side_major'):
-        name='SIDES_ALT' if side_order=='alternating' else 'SIDES_OUTOUT'
+    if side_order in ('alternating','side_major','outback'):
+        name={'alternating':'SIDES_ALT','side_major':'SIDES_OUTOUT','outback':'SIDES_OUTBACK'}[side_order]
         notes.append(f'# Tested logical track order: {name} ({side_order}); sector slots use ascending recorded IDs.')
         notes.append('# Filesystem skew is applied separately; these comments do not reorder image bytes.')
     if preset:

@@ -471,6 +471,21 @@ private slots:
         QVERIFY(text.contains("Physical geometry: not yet resolved"));
         QVERIFY(!editor.hasUnsavedWork());
     }
+    void diskFormatEditorRetainsAndAuthorsOutbackOrder() {
+        const auto record=QJsonDocument::fromJson(R"JSON({"schema_version":2,"record_id":"12345678-1234-4234-8234-123456789012","identifier":"outback-test","definition":{"seclen":128,"tracks":8,"sectrk":8,"blocksize":1024,"maxdir":32,"dirblks":null,"os":"2.2","boot":{"unit":"tracks","count":2},"skew":{"mode":"step","step":1},"logicalextents":null,"offset":{"unit":"bytes","value":0},"libdsk_format":null},"layout":{"track_order":[[0,0],[1,0],[2,0],[3,0],[3,1],[2,1],[1,1],[0,1]],"default":{"mode":5,"size":128,"sectors":[9,10,11,12,13,14,15,16]}}})JSON").object();
+        QJsonObject sent;
+        DiskFormatEditor editor([&](QJsonObject message,DiskFormatEditor::Reply reply){
+            if(message["op"]=="definition_import")reply({{"record",record},{"diagnostics",QJsonArray{}}},{});
+            else {if(message["op"]=="definition_validate")sent=message["record"].toObject();reply({},{});}
+        },{},{},{},nullptr);
+        editor.importText(QString::fromUtf8(QJsonDocument(record).toJson()));editor.show();
+        auto *order=editor.findChild<QComboBox *>("diskFormatSideOrder");QVERIFY(order);QCOMPARE(order->currentIndex(),2);QVERIFY(order->currentText().contains("OUTBACK"));
+        editor.findChild<QPushButton *>("diskFormatValidate")->click();QCOMPARE(sent["layout"],record["layout"]);
+        order->setCurrentIndex(1);order->setCurrentIndex(2);
+        editor.findChild<QPushButton *>("diskFormatValidate")->click();QCOMPARE(sent["layout"],record["layout"]);
+        QCOMPARE(sent["schema_version"].toInt(),2);
+    }
+
     void diskFormatEditorReviewsComplementedInterpretation() {
         const auto record=QJsonDocument::fromJson(R"JSON({"schema_version":3,"record_id":"12345678-1234-4234-8234-123456789012","identifier":"complemented-test","definition":{"seclen":512,"tracks":4,"sectrk":4,"blocksize":1024,"maxdir":32,"dirblks":null,"os":"2.2","boot":{"unit":"sectors","count":4},"skew":{"mode":"default"},"logicalextents":null,"offset":{"unit":"bytes","value":0},"libdsk_format":null},"layout":{"track_order":[[0,0],[0,1],[1,0],[1,1]],"default":{"mode":5,"size":512,"sectors":[1,3,2,4]},"tracks":{"0/1":{"mode":4}},"complement_data":true}})JSON").object();
         QJsonObject sent;

@@ -358,8 +358,19 @@ def derive_mapping(container, data, geometry):
     return mapping
 
 
-def side_track_orders(addresses):
-    """Return distinct complete two-head traversals, without choosing meaning."""
+def is_outback_order(addresses):
+    addresses=list(addresses)
+    cylinders=sorted({c for c,h in addresses})
+    return (len(cylinders)>1 and cylinders==list(range(len(cylinders))) and
+            addresses==[(c,0) for c in cylinders]+[(c,1) for c in reversed(cylinders)])
+
+
+def side_track_orders(addresses, *, include_outback=False):
+    """Return complete two-head traversals; OUTBACK trials require opt-in.
+
+    Stored/physical addresses remain unchanged. Only logical traversal differs.
+    Automatic legacy inference retains its qualified ALT/OUTOUT search set.
+    """
     addresses = list(addresses)
     cylinders = sorted({c for c,h in addresses})
     expected = [(c,h) for c in range(len(cylinders)) for h in (0,1)]
@@ -367,11 +378,14 @@ def side_track_orders(addresses):
         raise MappingProfileRequired('Side-order trials require both heads at every consecutive cylinder.')
     orders = [('alternating', expected),
               ('side_major', [(c,h) for h in (0,1) for c in range(len(cylinders))])]
+    if include_outback:
+        orders.append(('outback', [(c,0) for c in range(len(cylinders))]
+                      + [(c,1) for c in reversed(range(len(cylinders)))]))
     return [(label,order) for index,(label,order) in enumerate(orders)
             if order not in [previous for _,previous in orders[:index]]]
 
 
-def side_order_candidates(data, geometry):
+def side_order_candidates(data, geometry, *, include_outback=False):
     """Enumerate complete uniform two-head IMD mappings, without selecting one.
 
     Sector IDs establish slots; scan interleave is retained in the source.
@@ -381,7 +395,7 @@ def side_order_candidates(data, geometry):
     tracks = list(inventory.values())
     if geometry.get('offset') or geometry.get('boot_geometry') or not tracks:
         raise MappingProfileRequired('Side-order trials require complete fixed geometry without a prefix.')
-    orders = side_track_orders(inventory)
+    orders = side_track_orders(inventory, include_outback=include_outback)
     first = tracks[0]
     ids = tuple(sorted(first.sectors))
     if (not ids or ids != tuple(range(ids[0], ids[0]+len(ids)))

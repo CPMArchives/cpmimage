@@ -1,0 +1,10 @@
+test_explicit_profile_extraction_save_edit_discard_and_reopen (__main__.BrokerOutbackCheck.test_explicit_profile_extraction_save_edit_discard_and_reopen) ... ok
+test_explicit_raw_outback_hypothesis_can_establish_a_unique_reading_order (__main__.BrokerOutbackCheck.test_explicit_raw_outback_hypothesis_can_establish_a_unique_reading_order) ... ok
+test_wrong_order_can_list_the_same_directory_but_yield_wrong_file_bytes (__main__.BrokerOutbackCheck.test_wrong_order_can_list_the_same_directory_but_yield_wrong_file_bytes) ... ok
+test_imd_inverse_preserves_headers_scan_order_and_unrelated_bytes (__main__.OrderCheck.test_imd_inverse_preserves_headers_scan_order_and_unrelated_bytes) ... ok
+test_orders_are_explicit_and_raw_transforms_are_bijective (__main__.OrderCheck.test_orders_are_explicit_and_raw_transforms_are_bijective) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 2.523s
+
+OK

@@ -372,7 +372,10 @@ void DiskFormatEditor::load(const QJsonObject &item) {
         const auto profile=item["layout"].toObject();const auto order=profile["track_order"].toArray();const auto defaults=profile["default"].toObject();
         int maxC=-1,maxH=-1;for(const auto &value:order){const auto address=value.toArray();maxC=qMax(maxC,address[0].toInt());maxH=qMax(maxH,address[1].toInt());}
         cylinders->setValue(maxC+1);heads->setValue(maxH+1);firstSector->setValue(defaults["sectors"].toArray().isEmpty()?1:defaults["sectors"].toArray().first().toInt());recordingMode->setCurrentIndex(defaults["mode"].toInt());
-        sideOrder->setCurrentIndex(order.size()>1&&order[1].toArray()[0].toInt()==0?0:1);customMapping->setChecked(true);if(complementData)complementData->setChecked(profile["complement_data"].toBool());
+        QJsonArray outback;
+        for(int c=0;c<=maxC;++c)outback.append(QJsonArray{c,0});
+        for(int c=maxC;c>=0;--c)outback.append(QJsonArray{c,1});
+        sideOrder->setCurrentIndex(maxH==1&&order==outback?2:order.size()>1&&order[1].toArray()[0].toInt()==0?0:1);customMapping->setChecked(true);if(complementData)complementData->setChecked(profile["complement_data"].toBool());
     }
     loading = false;
     updateDerived();
@@ -511,7 +514,7 @@ void DiskFormatEditor::runDefinition(const QString &operation) {
         return;
     }
     QJsonObject message{{"op", operation}, {"record", record()}};
-    if(operation=="definition_export" && complementData->isChecked())message["representation"]="record";
+    if(operation=="definition_export" && (complementData->isChecked() || (customMapping->isChecked()&&sideOrder->currentIndex()==2)))message["representation"]="record";
     if (checking) message["image"] = image->text();
     if (unresolved && (operation == "definition_save" || operation == "definition_export")) {
         if (QMessageBox::question(this, "Resolve imported directives",
@@ -606,7 +609,7 @@ void DiskFormatEditor::buildApprovedLayout() {
     add(cpm,0,"Format name",identifier);add(cpm,1,"Block bytes",blockSize);add(cpm,2,"Directory entries",entries);add(cpm,3,"Reserved count",bootCount);add(cpm,4,"Reservation units",bootUnit);add(cpm,5,"OS",os);add(cpm,6,"Skew ordering",skewMode);add(cpm,7,"Skew step",skewStep);add(cpm,8,"Prefix offset",offset);add(cpm,9,"Offset units",offsetUnit);
     add(lib,0,"LibDsk preset",libdsk);add(lib,1,"Logical tracks",tracks);add(lib,2,"Sector bytes",sectorSize);add(lib,3,"Sectors / track",sectors);
     cylinders=new QSpinBox;cylinders->setObjectName("diskFormatCylinders");cylinders->setRange(0,256);cylinders->setSpecialValueText("Unspecified");heads=new QSpinBox;heads->setObjectName("diskFormatHeads");heads->setRange(0,2);heads->setSpecialValueText("Unspecified");firstSector=new QSpinBox;firstSector->setObjectName("diskFormatFirstSector");firstSector->setRange(0,255);firstSector->setValue(1);
-    sideOrder=new QComboBox;sideOrder->setObjectName("diskFormatSideOrder");sideOrder->addItems({"Alternating heads","Side by side"});recordingMode=new QComboBox;recordingMode->setObjectName("diskFormatRecordingMode");recordingMode->addItems({"FM · 500 kbps","FM · 300 kbps","FM · 250 kbps","MFM · 500 kbps","MFM · 300 kbps","MFM · 250 kbps"});recordingMode->setCurrentIndex(5);
+    sideOrder=new QComboBox;sideOrder->setObjectName("diskFormatSideOrder");sideOrder->addItems({"Alternating heads (ALT)","Side by side (OUTOUT)","Side 0 ascending, side 1 descending (OUTBACK)"});recordingMode=new QComboBox;recordingMode->setObjectName("diskFormatRecordingMode");recordingMode->addItems({"FM · 500 kbps","FM · 300 kbps","FM · 250 kbps","MFM · 500 kbps","MFM · 300 kbps","MFM · 250 kbps"});recordingMode->setCurrentIndex(5);
     add(lib,4,"Cylinders",cylinders);add(lib,5,"Heads",heads);add(lib,6,"First sector ID",firstSector);add(lib,7,"Side order",sideOrder);add(lib,8,"Recording mode",recordingMode);
     customMapping=new QCheckBox("Use explicit physical layout");customMapping->setObjectName("diskFormatCustomLayout");lib->addWidget(customMapping,5,0,1,2);
     complementData=new QCheckBox("Complement data bytes");complementData->setObjectName("diskFormatComplementData");complementData->setToolTip("Explicit IMD/JV3/DMK interpretation: map physical slots, complement payload bytes, then apply filesystem skew. Save reverses the payload transform; source headers remain unchanged.");lib->addWidget(complementData,6,0,1,2);connect(complementData,&QCheckBox::toggled,this,[this]{if(!loading)updateDerived();});
@@ -638,7 +641,11 @@ QJsonObject DiskFormatEditor::layoutProfile() const {
     QJsonArray order,ids;
     const int count=cylinders->value(),sides=heads->value(),width=sectors->value();
     if(!count||!sides||count*sides>512||width>256||firstSector->value()+width>256)return {};
-    for(int i=0;i<count*sides;++i)order.append(sideOrder->currentIndex()==0?QJsonArray{i/sides,i%sides}:QJsonArray{i%qMax(1,count),i/qMax(1,count)});
+    for(int i=0;i<count*sides;++i) {
+        const int head=i/qMax(1,count),cylinder=i%qMax(1,count);
+        order.append(sideOrder->currentIndex()==0?QJsonArray{i/sides,i%sides}:
+                     QJsonArray{sideOrder->currentIndex()==2&&head==1?count-1-cylinder:cylinder,head});
+    }
     for(int i=0;i<width;++i)ids.append(firstSector->value()+i);
     QJsonObject profile{{"track_order",order},{"default",QJsonObject{{"mode",recordingMode->currentIndex()},{"size",sectorSize->value()},{"sectors",ids}}}};if(complementData->isChecked())profile["complement_data"]=true;return profile;
 }
@@ -647,7 +654,7 @@ void DiskFormatEditor::updatePreviews() {
     if(!diskdefsPreview)return;
     const bool explicitLayout=customMapping->isChecked();
     complementData->setEnabled(explicitLayout&&!bundledSelection);
-    findChild<QPushButton *>("diskFormatExport")->setText(complementData->isChecked()?"Export interpretation…":"Export diskdefs…");
+    findChild<QPushButton *>("diskFormatExport")->setText((complementData->isChecked() || (explicitLayout&&sideOrder->currentIndex()==2))?"Export interpretation…":"Export diskdefs…");
     for(auto *control:QList<QWidget *>{cylinders,heads,firstSector,sideOrder,recordingMode})control->setEnabled(explicitLayout&&!bundledSelection);
     if(explicitLayout&&(current["layout"].toObject().isEmpty()||layoutEdited)){const QSignalBlocker blocker(tracks);tracks->setValue(cylinders->value()*heads->value());}
 
