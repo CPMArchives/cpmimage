@@ -216,9 +216,35 @@ def main():
     bundled_identifiers = frozenset(definitions)
     base_definitions = definitions.copy()
     saved_loaded = False
+    bundled_active = True
     definition_layouts = {}
     definition_records = {}
     metadata = json.loads((args.root / 'fixtures/diskdefs-metadata.json').read_text(encoding='utf-8'))
+    provenance_path = args.root / 'fixtures/diskdefs-provenance.json'
+    catalogue_provenance = json.loads(provenance_path.read_text())['entries'] if provenance_path.exists() else {}
+
+    def provenance_for(name, text, detailed=False):
+        record = catalogue.catalogue_status(text, catalogue_provenance.get(name))
+        result = {key: record[key] for key in ('status','origin','summary','capability_findings') if key in record}
+        if record.get('evidence'):
+            result['summary'] += f" {len(record['evidence'])} recorded image evidence item(s); machine associations are separate."
+        result['source_notes'] = record.get('source_notes', [])[:4]
+        if detailed:
+            result['source_notes'] = record.get('source_notes', [])
+            result['evidence'] = record.get('evidence', [])
+        bundled = catalogue_provenance.get(name)
+        if bundled and bundled['definition_sha256'] != catalogue.digest(text):
+            result['summary'] += ' This saved or external definition overrides a bundled identifier; bundled verification does not transfer.'
+        return result
+
+    def research_rows():
+        if not bundled_active:
+            return []
+        return [dict(id=name, catalogue_status=provenance_for(name, record['definition']), executable=False,
+                     compatibility=dict(plausible=False, reason='; '.join(record['capability_findings'])))
+                for name, record in sorted(catalogue_provenance.items())
+                if not record['executable'] and name not in definitions]
+
     from content_evidence import load_signatures,manifest_matches,shortlist,geometry_key
     try:known_signatures=load_signatures(args.root/'fixtures/known-file-signatures.json')
     except (OSError,ValueError,KeyError,TypeError):known_signatures={}
@@ -337,7 +363,7 @@ def main():
                     descriptions[fmt, digest] = geometry
                     manufacturer, model, family = metadata.get(fmt, ('', '', ''))
                     rows.append(dict(id=fmt, manufacturer=manufacturer, model=model, family=family,
-                                     definition_sha256=digest, geometry=geometry))
+                                     definition_sha256=digest, geometry=geometry, catalogue_status=provenance_for(fmt, blocks[fmt])))
         return sorted(rows, key=lambda row: (row['id'].casefold(), row['id']))
 
     def resolve_sidecar(source, directory):
@@ -1589,7 +1615,13 @@ def main():
         for record in records:
             rendered = render_record(record)
             if rendered.identifier in combined:
-                raise backend.Failure('definition_conflict', f'Duplicate format identifier {rendered.identifier}.')
+                bundled = catalogue_provenance.get(rendered.identifier)
+                if not bundled or bundled.get('definition_sha256') != catalogue.digest(combined[rendered.identifier]):
+                    raise backend.Failure('definition_conflict', f'Duplicate format identifier {rendered.identifier}.')
+                # A newly bundled name must not prevent opening an existing user
+                # store. Preserve its explicitly saved interpretation and explain
+                # the shadowed bundled entry; neither stored record is changed.
+
             combined[rendered.identifier] = rendered.text
             if record.get("layout") is not None:layouts[rendered.identifier, rendered.revision] = record["layout"]
             definition_records[rendered.identifier,rendered.revision]=record
@@ -1614,6 +1646,8 @@ def main():
             if 'catalogue_identifier' in request:
                 text = base_definitions.get(request['catalogue_identifier'])
                 if not text:
+                    text = catalogue_provenance.get(request['catalogue_identifier'], {}).get('definition')
+                if not text:
                     raise backend.Failure('unknown_format', 'Select a standalone catalogue definition.')
             if isinstance(text,str) and text.lstrip().startswith('{'):
                 imported_record=json.loads(text);render_record(imported_record)
@@ -1621,7 +1655,8 @@ def main():
                 imported_record['record_id']=str(uuid4())
                 return dict(record=imported_record,diagnostics=[])
             imported = catalogue.import_definition(text)
-            return dict(record=imported.record, diagnostics=[asdict(item) for item in imported.diagnostics])
+            return dict(record=imported.record, diagnostics=[asdict(item) for item in imported.diagnostics],
+                        catalogue_status=provenance_for(imported.record['identifier'], text, detailed=True))
 
         record = request['record']
         rendered = render_record(record)
@@ -1692,7 +1727,7 @@ def main():
                     if len(contents) > catalogue.MAX_CATALOGUE_BYTES:
                         contents = (json.dumps(profile, separators=(',', ':')) + '\n').encode('utf-8')
                     if len(contents) > catalogue.MAX_CATALOGUE_BYTES:
-                        raise backend.Failure('invalid_mapping', 'Mapping exceeds the 256 KiB sidecar limit.')
+                        raise backend.Failure('invalid_mapping', 'Mapping exceeds the 2 MiB sidecar limit.')
                     store.directory.mkdir(mode=0o700, parents=True, exist_ok=True)
                     with native_lock(store.directory / '.mapping-write.lock'):
                         if mapping_hash(mapping_bytes(path)) != request['mapping_sha256']:
@@ -1720,14 +1755,14 @@ def main():
         except FileNotFoundError:
             return None
         if len(data) > catalogue.MAX_CATALOGUE_BYTES:
-            raise backend.Failure('invalid_mapping', 'Mapping exceeds the 256 KiB sidecar limit.')
+            raise backend.Failure('invalid_mapping', 'Mapping exceeds the 2 MiB sidecar limit.')
         return data
 
     def mapping_hash(data):
         return hashlib.sha256(data).hexdigest() if data is not None else None
 
     def perform(request):
-        nonlocal snapshot, session, definitions, base_definitions, saved_loaded, td0_inspection, imd_inspection, imd_conversion, physical_comparison, investigation
+        nonlocal snapshot, session, definitions, base_definitions, saved_loaded, bundled_active, td0_inspection, imd_inspection, imd_conversion, physical_comparison, investigation
         rid = request['id']
         try:
             op = request.get('op')
@@ -1779,9 +1814,10 @@ def main():
                     if names.get(row['id']):
                         row['display_name'] = names[row['id']]
                 base_definitions = blocks
+                bundled_active = path == bundled_path
                 definitions = combined
                 saved_loaded = True
-                reply = dict(v=1, id=rid, ok=True, result=dict(formats=rows, catalogue=str(path)))
+                reply = dict(v=1, id=rid, ok=True, result=dict(formats=rows + (research_rows() if path == bundled_path else []), catalogue=str(path)))
             elif op in ('imd_conversion_plan', 'imd_convert'):
                 if not imd_inspection or request.get('inspection') != imd_inspection['token']:
                     raise backend.Failure('stale_inspection', 'Reopen the original image.')
@@ -1955,14 +1991,14 @@ def main():
                             manufacturer, model, family = metadata.get(name, ('', '', ''))
                             digest = catalogue.digest(text)
                             rows.append(dict(id=name, manufacturer=manufacturer, model=model, family=family,
-                                definition_sha256=digest, geometry=descriptions[name, digest]))
+                                definition_sha256=digest, geometry=descriptions[name, digest], catalogue_status=provenance_for(name, text)))
                     else:
                         rows = validate_catalogue(definitions)
                     for row in rows:
                         row['compatibility'] = compatibility(info.st_size, preview_container, row['geometry'], observed)
                         record = definition_records.get((row['id'], row['definition_sha256']), {})
                         if record.get('display_name'): row['display_name'] = record['display_name']
-                    result = dict(formats=rows, container=preview_container, directory_only=True,
+                    result = dict(formats=rows + research_rows(), container=preview_container, directory_only=True,
                         scope='Current private filesystem view' if working else 'Original image; no changes are applied')
                 else:
                     fmt = request.get('format')
@@ -2115,7 +2151,7 @@ def main():
                         evaluation['rank'].append(int(bool(conflicts)))
                         maker, model, family = metadata.get(fmt, ('', '', ''))
                         ranked.append((*evaluation['rank'], fmt, dict(id=fmt, manufacturer=maker,
-                            model=model, family=family, evidence=evaluation['evidence'],
+                            model=model, family=family, catalogue_status=provenance_for(fmt, definition), evidence=evaluation['evidence'],
                             definition_sha256=catalogue.digest(definition), evaluation=evaluation, raw_layout=raw_hypothesis)))
                     candidates = [row for *_, row in sorted(ranked)]
                     near_summary={}

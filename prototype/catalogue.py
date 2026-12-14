@@ -8,7 +8,7 @@ import re
 import stat
 from uuid import uuid4
 
-MAX_CATALOGUE_BYTES = 256 * 1024
+MAX_CATALOGUE_BYTES = 2 * 1024 * 1024
 IDENTIFIER = re.compile(r'[^\s\x00-\x1f\x7f#;]{1,160}')
 
 
@@ -23,7 +23,7 @@ def read_text(path):
             raise CatalogueError('Choose a regular disk-definition file.')
         data = stream.read(MAX_CATALOGUE_BYTES + 1)
     if len(data) > MAX_CATALOGUE_BYTES or b'\0' in data:
-        raise CatalogueError('Disk definitions must be text no larger than 256 KiB.')
+        raise CatalogueError('Disk definitions must be text no larger than 2 MiB.')
     try:
         return data.decode('utf-8-sig')
     except UnicodeError as error:
@@ -124,7 +124,7 @@ def import_definition(text):
     The existing catalogue and FDF loading path continues to use definitions().
     """
     if '\0' in text or len(text.encode('utf-8')) > MAX_CATALOGUE_BYTES:
-        raise CatalogueError('Disk definitions must be text no larger than 256 KiB.')
+        raise CatalogueError('Disk definitions must be text no larger than 2 MiB.')
     lines = text.splitlines(keepends=True)
     for number, line in enumerate(lines, 1):
         if len(line.removesuffix('\n').encode('utf-8')) > 254:
@@ -213,3 +213,11 @@ def import_definition(text):
               if line.lstrip().startswith(('#',';'))]
     if comments:record['comments']=comments
     return DefinitionImport(record, tuple(diagnostics))
+
+
+def catalogue_status(text, record=None):
+    """Do not transfer bundled evidence to overrides or changed revisions."""
+    if not record or record.get('definition_sha256') != digest(text):
+        return dict(status='no_recorded_verification', origin='External or modified definition',
+                    summary='No recorded Workbench verification for this exact definition.')
+    return record

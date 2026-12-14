@@ -222,6 +222,29 @@ private slots:
         QTRY_VERIFY(window.findChild<QDialog *>("originalByteInspector"));auto *bytes=window.findChild<QPlainTextEdit *>("originalSourceBytes");QVERIFY(bytes && bytes->isReadOnly());QTRY_VERIFY(!bytes->toPlainText().isEmpty());
         QVERIFY(bytes->toPlainText().startsWith("00000000"));QFile original(path);QVERIFY(original.open(QIODevice::ReadOnly));QFile fixture(root+"/fixtures/ibm3740-independent.raw");QVERIFY(fixture.open(QIODevice::ReadOnly));QCOMPARE(original.readAll(),fixture.readAll());window.findChild<QDialog *>("originalByteInspector")->close();
     }
+    void expandedCatalogueExplainsStatusAndWithholdsResearchTrials() {
+        const auto root=qEnvironmentVariable("CPMIMAGE_ROOT");QTemporaryDir temp;
+        Window window(root,qEnvironmentVariable("CPMIMAGE_PYTHON","python3"),qEnvironmentVariable("CPMIMAGE_HELPER"),30000,2000,{},temp.filePath("settings.ini"),temp.filePath("definitions"));window.show();
+        QSignalSpy done(&window,&Window::completed);window.loadCatalogue();QVERIFY(done.wait(15000));QVERIFY(done.takeFirst()[0].toBool());
+        window.openImage(root+"/fixtures/ibm3740-independent.raw","ibm-3740","raw");QVERIFY(done.wait(15000));QVERIFY(done.takeFirst()[0].toBool());
+        bool checked=false;QTimer poll;QElapsedTimer elapsed;elapsed.start();
+        connect(&poll,&QTimer::timeout,&window,[&]{
+            auto *dialog=qobject_cast<QDialog *>(QApplication::activeModalWidget());if(!dialog || dialog->objectName()!="formatPicker")return;
+            if(elapsed.elapsed()>15000){poll.stop();dialog->reject();return;}
+            auto *list=dialog->findChild<QListWidget *>("formatPickerList");if(!list || !list->count())return;
+            if(!list->item(0)->data(Qt::UserRole).toJsonObject()["compatibility"].isObject())return;
+            auto *group=dialog->findChild<QComboBox *>();group->setCurrentIndex(1);
+            for(int i=0;i<list->count();++i)if(list->item(i)->data(Qt::UserRole).toJsonObject()["id"]=="trsf") {
+                list->setCurrentRow(i);poll.stop();const auto close=qScopeGuard([dialog]{dialog->reject();});
+                QVERIFY(list->item(i)->text().contains("unsupported research entry"));
+                QVERIFY(!dialog->findChild<QDialogButtonBox *>()->button(QDialogButtonBox::Open)->isEnabled());
+                QVERIFY(dialog->findChild<QPlainTextEdit *>("formatPickerDiagnostics")->toPlainText().contains("Unknown directive sides"));
+                QVERIFY(dialog->findChild<QLabel *>("formatPreviewStatus")->text().contains("Research entry"));
+                checked=true;return;
+            }
+        });poll.start(20);window.findChild<QPushButton *>("chooseFormat")->click();QVERIFY(checked);
+    }
+
     void liveFormatPreviewKeepsSessionUntilApply() {
         const auto root=qEnvironmentVariable("CPMIMAGE_ROOT");QTemporaryDir temp;QVERIFY(temp.isValid());
         const auto path=temp.filePath("directory.raw");QVERIFY(QFile::copy(root+"/fixtures/ibm3740-independent.raw",path));

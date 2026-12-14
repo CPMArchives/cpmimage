@@ -1,0 +1,72 @@
+# Expanded catalogue — first v2.6 increment
+
+December 14, 2026. Development work, not release qualification.
+
+## Delivered
+
+The generated default catalogue accounts for all 375 master definitions:
+370 native-engine accepted executable definitions and five preserved unsupported
+research entries (`trse`, `trsf`, `all1`, `JC`, `nkcmini`). Boot-derived Amstrad
+remains a separate runtime option, making 376 visible catalogue rows.
+
+Metadata records 22 image-verified, 201 provisional and 152 entries without
+recorded verification. Verification requires matching active definition tokens,
+source/proof hashes, an evidence path and no recorded transformed view. The exact
+bundled text is fingerprinted; later changes or overrides invalidate its status.
+Image-specific and unmatched association evidence is retained separately, not
+promoted to a definition-wide or machine/model verification claim. These are
+classifications of existing evidence, not new verified discoveries. The local
+master and association ledger were not modified; no discovery sync is required.
+
+Upstream identifiers are traced to the pinned cpmtools 2.23 archive by the
+upstream index. This identifies origin, not unchanged semantics or verification.
+22DISK and research attribution and assumptions remain in source comments and
+metadata. Unknown directives are retained for editor review and excluded from
+automatic trials; they are never silently stripped to make a definition run.
+
+All three platform packaging recipes and both staging recipes include metadata.
+The picker shows status and source notes; the editor shows catalogue status and
+source/evidence references in its status tooltip. Existing saved records that
+collide with newly bundled names retain precedence, with explicit override
+findings and no inherited bundled status. New conflicting identifiers remain
+refused. External catalogue selection stays independent.
+
+## Validation
+
+- Every executable entry accepted by the existing native cpmtools helper.
+- Three expanded-catalogue tests: complete accounting/fingerprints; reproducible
+  generation/native acceptance; actual broker research import, saved-name
+  migration and external override status invalidation. See expanded-tests.txt.
+- Existing catalogue suite: eight passed, including candidate ordering,
+  precedence, sidecars, independent RAW layouts and Save As.
+- Existing directory-preview suite: seven passed, including private edits,
+  original-byte preservation and changed-source handling.
+- macOS ARM64 Preview compiled successfully. Four focused Qt UI tests passed:
+  status/research Apply gating, live preview, stale asynchronous replies and
+  short-RAW candidate retention. See macos-gui.txt (six Qt passes including
+  setup/cleanup; no skips).
+- Cold local broker/catalogue load: see catalogue-load.json. Response is about
+  341 KB, beyond the former 256 KiB GUI limit; catalogue responses now have a
+  dedicated 2 MiB bound. Format trial replies retain their existing limits.
+- Initial host-Python checks lacked jsonschema; bundled Python was used for
+  final checks. Sandboxed write tests initially could not create ownership
+  locks; affected suites passed with normal lock-file access.
+
+## Reproduction
+
+```
+python3 tools/build_bundled_catalogue.py --helper /path/to/cpmimage-helper
+python3 tools/build_bundled_catalogue.py --helper /path/to/cpmimage-helper --check
+```
+
+The generator never edits the master. Generated runtime definitions retain the
+master's executable blocks; metadata retains complete unsupported blocks. Use a
+Python runtime with the application's dependencies for broker tests.
+
+## Still required for the v2.6 milestone
+
+Five-target package/runtime qualification; broader catalogue latency,
+cancellation and ambiguity checks; the release-checkpoint corpus comparison;
+and further review of historical directive/profile interoperability. Keep
+provisional definitions provisional. OUTBACK is the next implementation
+increment; COLUMBIA, EVEN-ODD and mixed-prefix work follow qualified evidence.

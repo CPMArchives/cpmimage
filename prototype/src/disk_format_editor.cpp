@@ -229,7 +229,17 @@ DiskFormatEditor::DiskFormatEditor(Request request, const QJsonArray &catalogue,
             showImportDiagnostics(reply["diagnostics"].toArray());
             bundledSelection = true;
             formFieldsEnabled(false);
-            definitionStatus->setText("Catalogue entry. Duplicate it to make an editable copy.");
+            const auto provenance=reply["catalogue_status"].toObject();
+            QStringList sourceNotes;
+            for(const auto &note:provenance["source_notes"].toArray()) sourceNotes << note.toString();
+            for(const auto &evidence:provenance["evidence"].toArray()) {
+                const auto item=evidence.toObject();
+                sourceNotes << item["collection_path"].toString() << item["verification_path"].toString();
+            }
+            definitionStatus->setToolTip(sourceNotes.join('\n'));
+
+            definitionStatus->setText("Catalogue entry. Duplicate it to make an editable copy.\n"
+                + provenance["summary"].toString() + "\n" + provenance["origin"].toString());
         });
     });
     buildApprovedLayout();

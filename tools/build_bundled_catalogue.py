@@ -1,0 +1,102 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Generate runtime definitions and evidence metadata without modifying the master.
+
+Unknown directives are retained as research material, never silently ignored.
+The native cpmtools helper must accept each executable definition.
+"""
+import argparse, hashlib, json, re, subprocess, sys, tempfile
+from pathlib import Path
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'prototype'))
+import catalogue
+
+
+def active(text):
+    return [re.split(r'[#;]', line, maxsplit=1)[0].split()
+            for line in text.splitlines() if re.split(r'[#;]', line, maxsplit=1)[0].split()]
+
+
+def build(master, associations, helper):
+    blocks = catalogue.definitions(master)
+    upstream = json.loads((ROOT/'fixtures/diskdefs-upstream-index.json').read_text())
+    entries, executable = {}, {}
+    with tempfile.TemporaryDirectory(prefix='cpmwb-catalogue-') as temporary:
+        directory = Path(temporary)
+        for name, text in blocks.items():
+            imported = catalogue.import_definition(text)
+            issues = [d.message for d in imported.diagnostics if d.code != 'noncanonical_offset']
+            if not issues:
+                (directory / 'diskdefs').write_text(text)
+                result = subprocess.run([str(helper), 'describe', name], cwd=directory,
+                                        capture_output=True, text=True, timeout=10)
+                try:
+                    geometry = json.loads(result.stdout)
+                    if result.returncode or not geometry.get('ok'):
+                        issues.append('Native engine rejected the definition.')
+                except ValueError:
+                    issues.append('Native engine did not return a valid geometry.')
+            evidence = []
+            related = []
+            for row in associations.get(name, []):
+                # Stored placement alone and a modified effective view cannot
+                # establish this exact catalogue revision as image-verified.
+                reference = {k: row.get(k) for k in ('disk', 'collection_path', 'td0_sha256',
+                    'verification_path', 'verification_sha256', 'archive_heading',
+                    'archive_description', 'observed_views', 'effective_geometry')}
+                tested = row.get('tested_definition')
+                fingerprinted = all(re.fullmatch(r'[0-9a-f]{64}', row.get(key) or '')
+                                    for key in ('td0_sha256','verification_sha256'))
+                if (row.get('stored_verification') and fingerprinted and row.get('verification_path')
+                        and tested and active(tested) == active(text) and not row.get('observed_views')):
+                    evidence.append(reference)
+                else:
+                    related.append(reference)
+            sources = [line.lstrip('# ').strip() for line in text.splitlines()
+                       if line.lstrip().startswith('#') and
+                       any(word in line.lower() for word in ('source', '22disk', 'assumption', 'provisional', 'aliases:'))]
+            provisional = any('22disk' in v.lower() or 'provisional' in v.lower() for v in sources)
+            status = 'image_verified' if evidence and not issues else 'provisional' if provisional else 'no_recorded_verification'
+            origins = []
+            if name in upstream['identifiers']:
+                origins.append('cpmtools 2.23 identifier; master may include documented corrections')
+            if provisional:
+                origins.append('22DISK-derived or provisional research; see source notes')
+            if not origins:
+                origins.append('Workbench master addition; see source/evidence comments')
+            origin = '; '.join(origins)
+            summary = {'image_verified': 'Image-verified for the recorded exact definition and evidence scope.',
+                       'provisional': 'Provisional definition; source attribution is not verification.',
+                       'no_recorded_verification': 'No recorded Workbench verification for this exact definition.'}[status]
+            entries[name] = dict(definition_sha256=catalogue.digest(text), status=status,
+                origin=origin, summary=summary, source_notes=sources, evidence=evidence,
+                related_image_evidence=related, executable=not issues, capability_findings=issues,
+                definition=text if issues else None)
+            if not issues:
+                executable[name] = text
+    return ''.join(executable.values()), dict(schema_version=1,
+        master_sha256=hashlib.sha256(master.encode()).hexdigest(),
+        associations_sha256=hashlib.sha256(json.dumps(associations,sort_keys=True).encode()).hexdigest(),
+        upstream=upstream, entries=entries)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--helper', required=True, type=Path)
+    parser.add_argument('--check', action='store_true')
+    args = parser.parse_args()
+    runtime, metadata = build((ROOT/'fixtures/diskdefs-master').read_text(),
+        json.loads((ROOT/'fixtures/diskdefs-associations.json').read_text())['associations'], args.helper.resolve())
+    outputs = {'diskdefs': runtime, 'diskdefs-provenance.json': json.dumps(metadata, indent=2, ensure_ascii=False)+'\n'}
+    for name, text in outputs.items():
+        path = ROOT/'fixtures'/name
+        if args.check:
+            if not path.exists() or path.read_text() != text:
+                raise SystemExit('Regenerate '+str(path))
+        else:
+            path.write_text(text)
+    counts = {status: sum(e['status']==status for e in metadata['entries'].values())
+              for status in ('image_verified','provisional','no_recorded_verification')}
+    print(json.dumps(dict(entries=len(metadata['entries']), executable=sum(e['executable'] for e in metadata['entries'].values()), statuses=counts)))
+
+if __name__ == '__main__':
+    main()

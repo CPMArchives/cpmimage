@@ -1428,7 +1428,7 @@ void Window::chooseFormat(const QJsonObject &inspection, bool switching) {
         if (buttons->button(QDialogButtonBox::Open)->isEnabled()) dialog.accept();
     });
     auto updateButtons = [&] {
-        const bool enabled = list->currentItem();
+        const bool enabled = list->currentItem() && list->currentItem()->data(Qt::UserRole).toJsonObject()["executable"] != QJsonValue(false);
         const bool reviewing = group->currentIndex() == proposalsGroup;
         const bool readable = enabled && list->currentItem()->data(Qt::UserRole).toJsonObject()["reading_hypothesis"].isString();
         buttons->button(QDialogButtonBox::Open)->setEnabled(enabled && (!reviewing || readable) && !loadingChoices && (!directoryPreview || !directoryPreview->pending()));
@@ -1469,6 +1469,14 @@ void Window::chooseFormat(const QJsonObject &inspection, bool switching) {
             const auto id = item->data(Qt::UserRole).toJsonObject()["id"].toString();
             const int index = candidatePositions.value(id, -1);
             const auto selectedRow=item->data(Qt::UserRole).toJsonObject();
+            const auto catalogueStatus=selectedRow["catalogue_status"].toObject();
+            if (!catalogueStatus.isEmpty()) {
+                lines << catalogueStatus["summary"].toString() << catalogueStatus["origin"].toString();
+                for (const auto &note:catalogueStatus["source_notes"].toArray()) lines << note.toString();
+                for (const auto &issue:catalogueStatus["capability_findings"].toArray()) lines << issue.toString();
+                lines << "Catalogue verification does not establish the format of this image or confirm writing.";
+            }
+
             if(previewing && selectedRow["compatibility"].isObject()) {
                 const auto compatibility=selectedRow["compatibility"].toObject();
                 if(!compatibility["plausible"].toBool())lines << "Excluded from the default physical options; available for a directory-only trial in All definitions.";
@@ -1607,6 +1615,9 @@ void Window::chooseFormat(const QJsonObject &inspection, bool switching) {
             if (mode == 3) label = family + " — " + id;
             if (mode == 0 && row.contains("evidence")) label += " — " + row["evidence"].toString();
             if (mode == proposalsGroup) label = row["evidence"].toString();
+            const auto catalogueStatus=row["catalogue_status"].toObject();
+            if (!catalogueStatus.isEmpty()) label += " — " + catalogueStatus["status"].toString().replace('_', ' ');
+            if (row["executable"] == QJsonValue(false)) label += " — unsupported research entry";
             auto *item = new QListWidgetItem(label, list);
             item->setData(Qt::UserRole, row);
             if (favorites.contains(id)) item->setToolTip("Favorite");
@@ -3690,7 +3701,7 @@ void Window::readReply() {
     // A killed reader can still deliver queued output after its request failed.
     if (!busy) { process.readAllStandardOutput(); return; }
     output += process.readAllStandardOutput();
-    if (output.size() > (brokerResultHandler ? 8 * 1024 * 1024 : 262144)) {
+    if (output.size() > (brokerResultHandler ? 8 * 1024 * 1024 : operation == "catalogue" ? 2 * 1024 * 1024 : 262144)) {
         stopReader(); fail("The image reader exceeded its response limit."); return;
     }
     if (!output.endsWith('\n')) return;

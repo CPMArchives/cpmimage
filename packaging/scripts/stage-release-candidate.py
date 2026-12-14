@@ -63,7 +63,7 @@ if __name__=='__main__':
     shutil.copy2(ROOT/'prototype/console_commands.json',backend/'prototype/console_commands.json')
     for folder in ('prototype/archive_codecs','prototype/schemas'):
         shutil.copytree(ROOT/folder,backend/folder,dirs_exist_ok=True,ignore=shutil.ignore_patterns('__pycache__'))
-    for name in ('diskdefs','diskdefs-metadata.json','known-file-signatures.json'):shutil.copy2(ROOT/'fixtures'/name,backend/'fixtures'/name)
+    for name in ('diskdefs','diskdefs-metadata.json','diskdefs-provenance.json','known-file-signatures.json'):shutil.copy2(ROOT/'fixtures'/name,backend/'fixtures'/name)
     notes='RELEASE_NOTES_v'+'.'.join(a.version.split('.')[:2])+'.md'
     for name in ('HELP.md','ROADMAP.md',notes,'LICENSING.md'):
         target=backend/'docs'/name;target.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(ROOT/'docs'/name,target)

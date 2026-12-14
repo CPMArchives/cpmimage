@@ -249,3 +249,28 @@ An image without a working filesystem can remain open for physical inspection. *
 The sector table normally shows scan order, recorded sector ID, size in bytes, available density and status. Checking **Technical evidence** replaces that table with diagnostic JSON; the selected sector bytes remain visible. Uncheck it to restore the sector table.
 
 The interpretation chooser initially selects a recognized candidate when one is available, while retaining other physically plausible definitions for investigation. Recognition does not establish historical machine identity. Some scoped mixed-track interpretations cannot produce a directory-only native preview; checked **Apply** can still succeed. The original capture remains unchanged.
+
+
+## Expanded catalogue status (2.6 development)
+
+The default catalogue is generated from Workbench's expanded master. Format
+selection shows **image verified**, **provisional**, or **no recorded verification**
+separately from the evidence for the currently opened image. Source notes identify
+upstream cpmtools, 22DISK-derived research and Workbench additions. Upstream
+inclusion and machine-name associations do not establish correctness.
+
+Verification belongs to the exact tested definition and recorded image/view.
+Changed or user-overridden definitions do not inherit it. Existing saved
+definitions take precedence when an expanded bundled identifier collides with
+them; the picker explains that override. New saved definitions still require a
+nonconflicting identifier.
+
+Unsupported research entries are visible in All definitions and the Disk Format
+Editor, with the significant unsupported directives reported. They cannot be
+applied or tried automatically. Duplicate an entry and resolve its import
+findings before saving a supported definition. Source notes remain in the
+bundled definition comments; the editor's catalogue-status tooltip includes
+source notes and exact verification references where recorded.
+
+Catalogue status never replaces the current-image checks or write confirmation.
+Loading an external catalogue continues to use that catalogue's definitions.

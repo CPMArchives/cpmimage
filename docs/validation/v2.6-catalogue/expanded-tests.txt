@@ -1,0 +1,8 @@
+test_every_master_entry_accounted_for_and_overrides_invalidate_status (__main__.EvidenceCheck.test_every_master_entry_accounted_for_and_overrides_invalidate_status) ... ok
+test_generator_is_reproducible_and_native_accepts_every_runtime_definition (__main__.EvidenceCheck.test_generator_is_reproducible_and_native_accepts_every_runtime_definition) ... ok
+test_catalogue_status_research_and_external_override (__main__.ProtocolCheck.test_catalogue_status_research_and_external_override) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 2.249s
+
+OK

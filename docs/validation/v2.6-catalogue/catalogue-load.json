@@ -1,0 +1,7 @@
+{
+  "platform": "macOS ARM64",
+  "catalogue_rows": 376,
+  "reply_bytes": 341254,
+  "load_seconds": 0.62,
+  "scope": "Single local cold broker/catalogue load; not a cross-platform performance claim"
+}

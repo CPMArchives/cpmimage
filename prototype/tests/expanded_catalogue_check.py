@@ -1,0 +1,67 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Expanded catalogue evidence and native-engine integration checks."""
+import hashlib, json, os, sys, unittest
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT/'prototype'))
+sys.path.insert(0,str(ROOT/'tools'))
+import catalogue
+from build_bundled_catalogue import build
+import catalogue_check
+
+class EvidenceCheck(unittest.TestCase):
+    def test_every_master_entry_accounted_for_and_overrides_invalidate_status(self):
+        master=catalogue.definitions((ROOT/'fixtures/diskdefs-master').read_text())
+        runtime=catalogue.definitions(catalogue.read_text(ROOT/'fixtures/diskdefs'))
+        metadata=json.loads((ROOT/'fixtures/diskdefs-provenance.json').read_text())
+        self.assertEqual(set(master),set(metadata['entries']))
+        self.assertEqual(set(runtime),{k for k,v in metadata['entries'].items() if v['executable']})
+        for name,record in metadata['entries'].items():
+            self.assertEqual(record['definition_sha256'],catalogue.digest(master[name]))
+            self.assertEqual(catalogue.catalogue_status(master[name]+'# changed\n',record)['status'],'no_recorded_verification')
+            if record['status']=='image_verified':
+                self.assertTrue(record['evidence']);self.assertTrue(record['executable'])
+            if not record['executable']:
+                self.assertTrue(record['capability_findings']);self.assertEqual(record['definition'],master[name])
+
+    def test_generator_is_reproducible_and_native_accepts_every_runtime_definition(self):
+        runtime,metadata=build((ROOT/'fixtures/diskdefs-master').read_text(),
+            json.loads((ROOT/'fixtures/diskdefs-associations.json').read_text())['associations'],
+            Path(os.environ['CPMIMAGE_HELPER']))
+        self.assertEqual(runtime,(ROOT/'fixtures/diskdefs').read_text())
+        self.assertEqual(metadata,json.loads((ROOT/'fixtures/diskdefs-provenance.json').read_text()))
+
+class ProtocolCheck(catalogue_check.CatalogueCheck):
+    # Reuse setup/protocol without rerunning the unrelated parent suite.
+    def test_catalogue_status_research_and_external_override(self):
+        response=self.request('catalogue');self.assertTrue(response['ok'],response)
+        rows={row['id']:row for row in response['result']['formats']}
+        self.assertEqual(len(rows),376) # master + boot-derived Amstrad
+        self.assertFalse(rows['trsf']['executable'])
+        self.assertTrue(rows['trsf']['catalogue_status']['capability_findings'])
+        imported=self.request('definition_import',catalogue_identifier='trsf')
+        self.assertTrue(imported['ok'],imported);self.assertTrue(imported['result']['diagnostics'])
+        # Existing saved definitions survive new bundled identifiers without
+        # inheriting their status or changing bytes in the stored record.
+        imported=self.request('definition_import',catalogue_identifier='ibm-3740')['result']['record']
+        imported['identifier']='vt180'
+        saved=self.request('definition_save',record=imported)
+        self.assertFalse(saved['ok'],saved)
+        # New collisions are still refused by the editor. Simulate an existing
+        # store produced before the expanded catalogue introduced this name.
+        from disk_format_store import DefinitionStore
+        DefinitionStore(self.directory/'disk-formats').save(imported, set(), lambda records: None)
+        migrated=self.request('catalogue');self.assertTrue(migrated['ok'],migrated)
+        override=next(r for r in migrated['result']['formats'] if r['id']=='vt180')
+        self.assertEqual(override['catalogue_status']['status'],'no_recorded_verification')
+        self.assertIn('overrides a bundled identifier',override['catalogue_status']['summary'])
+        # A user override with the same identifier cannot inherit verification.
+        custom=self.directory/'custom';custom.write_text('diskdef ibm-3740\n seclen 128\n tracks 77\n sectrk 26\n blocksize 2048\n maxdir 64\n boottrk 2\n os 2.2\nend\n')
+        external=self.request('catalogue',path=str(custom));self.assertTrue(external['ok'],external)
+        self.assertEqual(external['result']['formats'][0]['catalogue_status']['status'],'no_recorded_verification')
+
+if __name__=='__main__':
+    suite=unittest.TestSuite(unittest.defaultTestLoader.loadTestsFromTestCase(EvidenceCheck))
+    suite.addTest(ProtocolCheck('test_catalogue_status_research_and_external_override'))
+    result=unittest.TextTestRunner(verbosity=2).run(suite)
+    sys.exit(not result.wasSuccessful())
