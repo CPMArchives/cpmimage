@@ -1,0 +1,91 @@
+{
+  "revision": "42125483eb6f9df0c542767717fd878e4b01e0a0",
+  "checks": [
+    {
+      "test": "build",
+      "returncode": 0,
+      "seconds": 202.38
+    },
+    {
+      "test": "windows-arm64-formatPickerRetainsRecognizedShortRaw",
+      "returncode": 0,
+      "seconds": 2.17
+    },
+    {
+      "test": "windows-arm64-formatPickerExplainsRankAndRejection",
+      "returncode": 0,
+      "seconds": 0.61
+    },
+    {
+      "test": "windows-arm64-liveFormatPreviewKeepsSessionUntilApply",
+      "returncode": 0,
+      "seconds": 1.64
+    },
+    {
+      "test": "windows-arm64-directoryPreviewSupersedesStaleRepliesAndSurvivesClosure",
+      "returncode": 0,
+      "seconds": 0.22
+    },
+    {
+      "test": "windows-arm64-incompatibleOpenRetainsOriginalPhysicalBytes",
+      "returncode": 0,
+      "seconds": 0.88
+    },
+    {
+      "test": "windows-arm64-format_preview_check.py",
+      "returncode": 0,
+      "seconds": 1.78
+    },
+    {
+      "test": "windows-arm64-assemble",
+      "returncode": 0,
+      "seconds": 6.22
+    },
+    {
+      "test": "windows-arm64-package",
+      "returncode": 0,
+      "seconds": 8.04
+    },
+    {
+      "test": "windows-x86-64-formatPickerRetainsRecognizedShortRaw",
+      "returncode": 0,
+      "seconds": 2.12
+    },
+    {
+      "test": "windows-x86-64-formatPickerExplainsRankAndRejection",
+      "returncode": 0,
+      "seconds": 1.03
+    },
+    {
+      "test": "windows-x86-64-liveFormatPreviewKeepsSessionUntilApply",
+      "returncode": 0,
+      "seconds": 2.0
+    },
+    {
+      "test": "windows-x86-64-directoryPreviewSupersedesStaleRepliesAndSurvivesClosure",
+      "returncode": 0,
+      "seconds": 0.24
+    },
+    {
+      "test": "windows-x86-64-incompatibleOpenRetainsOriginalPhysicalBytes",
+      "returncode": 0,
+      "seconds": 1.11
+    },
+    {
+      "test": "windows-x86-64-format_preview_check.py",
+      "returncode": 0,
+      "seconds": 2.59
+    },
+    {
+      "test": "windows-x86-64-assemble",
+      "returncode": 0,
+      "seconds": 6.85
+    },
+    {
+      "test": "windows-x86-64-package",
+      "returncode": 0,
+      "seconds": 11.06
+    }
+  ],
+  "passed": true
+}

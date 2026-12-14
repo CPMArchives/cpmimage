@@ -1,0 +1,91 @@
+{
+  "revision": "42125483eb6f9df0c542767717fd878e4b01e0a0",
+  "checks": [
+    {
+      "test": "build",
+      "returncode": 0,
+      "seconds": 119.64
+    },
+    {
+      "test": "linux-arm64-formatPickerRetainsRecognizedShortRaw",
+      "returncode": 0,
+      "seconds": 0.42
+    },
+    {
+      "test": "linux-arm64-formatPickerExplainsRankAndRejection",
+      "returncode": 0,
+      "seconds": 0.47
+    },
+    {
+      "test": "linux-arm64-liveFormatPreviewKeepsSessionUntilApply",
+      "returncode": 0,
+      "seconds": 1.13
+    },
+    {
+      "test": "linux-arm64-directoryPreviewSupersedesStaleRepliesAndSurvivesClosure",
+      "returncode": 0,
+      "seconds": 0.17
+    },
+    {
+      "test": "linux-arm64-incompatibleOpenRetainsOriginalPhysicalBytes",
+      "returncode": 0,
+      "seconds": 0.52
+    },
+    {
+      "test": "linux-arm64-format_preview_check.py",
+      "returncode": 0,
+      "seconds": 1.28
+    },
+    {
+      "test": "linux-arm64-assemble",
+      "returncode": 0,
+      "seconds": 3.98
+    },
+    {
+      "test": "linux-arm64-package",
+      "returncode": 0,
+      "seconds": 4.22
+    },
+    {
+      "test": "linux-x86-64-formatPickerRetainsRecognizedShortRaw",
+      "returncode": 0,
+      "seconds": 3.14
+    },
+    {
+      "test": "linux-x86-64-formatPickerExplainsRankAndRejection",
+      "returncode": 0,
+      "seconds": 3.65
+    },
+    {
+      "test": "linux-x86-64-liveFormatPreviewKeepsSessionUntilApply",
+      "returncode": 0,
+      "seconds": 6.01
+    },
+    {
+      "test": "linux-x86-64-directoryPreviewSupersedesStaleRepliesAndSurvivesClosure",
+      "returncode": 0,
+      "seconds": 0.77
+    },
+    {
+      "test": "linux-x86-64-incompatibleOpenRetainsOriginalPhysicalBytes",
+      "returncode": 0,
+      "seconds": 4.04
+    },
+    {
+      "test": "linux-x86-64-format_preview_check.py",
+      "returncode": 0,
+      "seconds": 11.37
+    },
+    {
+      "test": "linux-x86-64-assemble",
+      "returncode": 0,
+      "seconds": 2.47
+    },
+    {
+      "test": "linux-x86-64-package",
+      "returncode": 0,
+      "seconds": 29.85
+    }
+  ],
+  "passed": true
+}

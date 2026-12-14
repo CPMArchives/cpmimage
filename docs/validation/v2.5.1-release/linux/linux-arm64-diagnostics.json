@@ -1,0 +1,14 @@
+{
+  "architecture": "arm64",
+  "build_date_utc": "2026-12-14T01:31:04Z",
+  "channel": "Release",
+  "commit": "42125483eb6f9df0c542767717fd878e4b01e0a0",
+  "compiler": "14.2.0",
+  "complete": true,
+  "helper": "/var/tmp/cpmwb-v241-qualification/v251-portable-cache/c48d9e23e13c3ff776a8287bd4dbd82c803d618595a8bd1519ed7fcde88464d8/bin/../libexec/cpmimage-helper",
+  "notices": "/var/tmp/cpmwb-v241-qualification/v251-portable-cache/c48d9e23e13c3ff776a8287bd4dbd82c803d618595a8bd1519ed7fcde88464d8/bin/../share/licenses/cpmimage",
+  "python": "/var/tmp/cpmwb-v241-qualification/v251-portable-cache/c48d9e23e13c3ff776a8287bd4dbd82c803d618595a8bd1519ed7fcde88464d8/bin/../runtime/bin/python3.13",
+  "qt": "6.12.0",
+  "root": "/var/tmp/cpmwb-v241-qualification/v251-portable-cache/c48d9e23e13c3ff776a8287bd4dbd82c803d618595a8bd1519ed7fcde88464d8/bin/../share/cpmimage",
+  "version": "2.5.1"
+}

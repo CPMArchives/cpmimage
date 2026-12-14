@@ -1,0 +1,6 @@
+expected   CRC32 $01FD2E5C
+/dev/disk6          	GUID_partition_scheme          	
+/dev/disk6s1        	Apple_APFS                     	
+/dev/disk7          	EF57347C-0000-11AA-AA11-0030654	
+/dev/disk7s1        	41504653-0000-11AA-AA11-0030654	/private/tmp/cpmwb-v251/mount
+"disk6" ejected.
