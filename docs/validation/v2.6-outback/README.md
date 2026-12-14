@@ -78,8 +78,8 @@ captures and the master catalogue remain unchanged.
 
 ## Remaining
 
-Resolve the Xerox recorded addresses, extra observations and capacity
-discrepancy before admitting a direct Xerox profile. Any expansion of
+The macOS Preview now qualifies a read-only view of the original Xerox TD0s.
+Resolve the allocation limit before admitting a writable Xerox profile. Any expansion of
 structured-capture inference must retain competing interpretations and
 compare file contents. Qualify each additional container and inverse mapping
 separately. COLUMBIA, EVEN-ODD and mixed-prefix/SKIP remain separate work.

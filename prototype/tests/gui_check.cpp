@@ -222,6 +222,48 @@ private slots:
         QTRY_VERIFY(window.findChild<QDialog *>("originalByteInspector"));auto *bytes=window.findChild<QPlainTextEdit *>("originalSourceBytes");QVERIFY(bytes && bytes->isReadOnly());QTRY_VERIFY(!bytes->toPlainText().isEmpty());
         QVERIFY(bytes->toPlainText().startsWith("00000000"));QFile original(path);QVERIFY(original.open(QIODevice::ReadOnly));QFile fixture(root+"/fixtures/ibm3740-independent.raw");QVERIFY(fixture.open(QIODevice::ReadOnly));QCOMPARE(original.readAll(),fixture.readAll());window.findChild<QDialog *>("originalByteInspector")->close();
     }
+    void originalXeroxReadingChoice() {
+        const auto folder = qEnvironmentVariable("CPMWB_XEROX_DIR");
+        if (folder.isEmpty()) QSKIP("External Xerox 16/8 captures not configured");
+        QTemporaryDir temp;
+        const auto image = temp.filePath("capture.td0");
+        QVERIFY(QFile::copy(folder + "/16-8dev5.td0", image));
+        Window window(qEnvironmentVariable("CPMIMAGE_ROOT"), qEnvironmentVariable("CPMIMAGE_PYTHON"),
+                      qEnvironmentVariable("CPMIMAGE_HELPER"), 30000, 2000, {},
+                      temp.filePath("settings.ini"), temp.filePath("definitions"));
+        window.show();
+        QSignalSpy done(&window, &Window::completed);
+        window.loadCatalogue();
+        QVERIFY(done.wait(15000));
+        QVERIFY(done.takeFirst()[0].toBool());
+        QTimer choose;
+        bool offered = false;
+        connect(&choose, &QTimer::timeout, &window, [&] {
+            auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+            if (!dialog) return;
+            choose.stop();
+            auto *items = dialog->findChild<QListWidget *>("formatPickerList");
+            auto *buttons = dialog->findChild<QDialogButtonBox *>();
+            if (!items || !items->currentItem() || !buttons ||
+                !items->currentItem()->text().contains("XER7") ||
+                buttons->button(QDialogButtonBox::Open)->text() != "Open read-only") {
+                dialog->reject();
+                return;
+            }
+            offered = true;
+            buttons->button(QDialogButtonBox::Open)->click();
+        });
+        choose.start(30);
+        window.inspectImage(image);
+        QVERIFY(done.wait(45000));
+        QVERIFY(offered);
+        QVERIFY(done.takeFirst()[0].toBool());
+        QCOMPARE(window.entryCount(), 25);
+        auto *notice = window.findChild<QLabel *>("readOnlyNotice");
+        QVERIFY(notice && notice->isVisible());
+        QVERIFY(notice->text().contains("OUTBACK"));
+    }
+
     void expandedCatalogueExplainsStatusAndWithholdsResearchTrials() {
         const auto root=qEnvironmentVariable("CPMIMAGE_ROOT");QTemporaryDir temp;
         Window window(root,qEnvironmentVariable("CPMIMAGE_PYTHON","python3"),qEnvironmentVariable("CPMIMAGE_HELPER"),30000,2000,{},temp.filePath("settings.ini"),temp.filePath("definitions"));window.show();

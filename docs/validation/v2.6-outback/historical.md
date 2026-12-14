@@ -52,9 +52,33 @@ complete, unambiguous tracks.
 | `16-8cpm5` | SUBMIT.CMD | 3,968 | 53–54 | — |
 
 All 37,504 bytes match with OUTBACK. OUTOUT produces the expected lengths
-but fails every content comparison. These results establish the traversal
-on the normalized copies. They leave direct TD0 recognition, recorded-address
-handling, the extra observations and writes to this format unqualified.
+but fails every content comparison. The macOS Preview also passes all four comparisons
+directly from private byte-identical TD0 copies with unrelated names.
+
+## Original TD0 reading layout
+
+A provisional XER7 choice uses the documented OUTBACK traversal with the
+independently measured physical sides. A candidate requires 40 complete
+two-sided cylinders, nine healthy 512-byte sectors with IDs 1–9 per track,
+stable F0/F2 labels and matching recorded cylinders. Zero to two additional
+cylinder pairs may contain one healthy no-ID sample per track referring to
+the last cylinder. Both originals contain four such samples. The read-only
+view contains 368,640 bytes. All 724 records remain available for inspection.
+The opener rechecks the source and layout, and refuses edits and Save As.
+
+The previous Siemens PG-675 hypothesis passed directory and allocation
+checks under ALT with four boot tracks. The directory begins at the same
+physical track as XER7 with two boot tracks. All four exported reference
+files differed despite correct lengths. Generic terminal-sample and recovery
+trials now withhold that inference for distinct nonstandard head labels and
+no-ID tails. The generic geometry search also stops when neighbouring
+layouts show competing clean traversals without a supported choice.
+
+The local GUI test opens a temporary copy of the development capture through
+the read-only picker and checks the 25-file list and OUTBACK notice.
+The earlier five-target results cover normalized copies only.
+
+
 XER7 reports 163 blocks (`DSM=162`), while the projected geometry yields 175
 complete blocks. Resolving that discrepancy is necessary before treating
 this as a general writable definition. No collection entry, classification,

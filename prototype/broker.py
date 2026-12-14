@@ -1217,6 +1217,32 @@ def main():
             if gaps:return 'findings',len(gaps)
         return report['status'], report['finding_count']
 
+    def xer7_reading(source, data, directory, rid):
+        """Rebuild the private, evidence-bound layout on both inspect and open."""
+        from capture_extent import xer7_region
+        region = xer7_region(recovery_tracks(data, 'td0', directory))
+        if not region:
+            return None
+        fmt = 'xer7-outback'
+        definition = (f'diskdef {fmt}\n'
+                      '# Provisional 22DISK XER7 read-only projection for this TD0.\n'
+                      '# Recorded heads 0xF0 and 0xF2. OUTBACK, ascending sector IDs.\n'
+                      '# Source SHA-256: ' + hashlib.sha256(data).hexdigest() + '\n'
+                      '  tracks 80\n  sectrk 9\n  seclen 512\n  boottrk 2\n'
+                      '  maxdir 64\n  blocksize 2048\n  skew 1\n  os 2.2\nend\n')
+        geometry = describe(fmt, definition, directory)
+        viewed = evaluate_scoped_view(source, data, 'td0', fmt, definition, geometry,
+                                      directory, rid, extent=region)
+        if not viewed:
+            return None
+        evaluation, listing, _ = viewed
+        evidence = (f"22DISK XER7 · Xerox 16/8 · OUTBACK · {len(listing['entries'])} files fully read"
+                    " · recorded heads 0xF0/0xF2 · provisional")
+        row = dict(id=fmt, origin='recorded_address', status='hypothesis', support='plausible',
+                   definition=definition, definition_sha256=catalogue.digest(definition),
+                   geometry=geometry, files=len(listing['entries']), evaluation=evaluation, evidence=evidence)
+        return row, viewed
+
     def propose_near_matches(source,data,container,directory,rid,*,inventory=None,raw_hypothesis=None,known=None):
         from near_match import variants,layout_comments,MAX_RESULTS
         from types import SimpleNamespace
@@ -1292,6 +1318,7 @@ def main():
             from dpb_probe import variants as dpb_variants
             extra,dpb_limited=dpb_variants(tables);candidates=extra+candidates;limited=limited or dpb_limited
         results=[];tested=0;matches=0;verification_limited=0;extracted_bytes=0;extracted_files=0
+        ambiguous_order = False
         confirmed_record_orders=set();confirmed_skips=0
         for candidate in candidates:
             if stop.is_set():raise backend.Failure('cancelled')
@@ -1390,6 +1417,10 @@ def main():
                 if len(results)<MAX_RESULTS:results.append(candidate)
             except backend.Failure as error:
                 if error.code=='cancelled' or stop.is_set():raise backend.Failure('cancelled') from error
+                if isinstance(error, CandidateFailure):
+                    trials = error.evaluation['layout'].get('side_order_trials', [])
+                    if sum(t['accepted'] for t in trials) > 1:
+                        ambiguous_order = True
         results.sort(key=lambda row:(-row['evaluation']['content_evidence'].get('matched_files',0),
                                      -row['evaluation']['content_evidence'].get('matched_bytes',0),row['id']))
         incomplete=limited or verification_limited>0
@@ -1402,7 +1433,10 @@ def main():
         if confirmed_skips:note+=f' {confirmed_skips} further trials for the same DPB were omitted after a deblocking model matched multiple complete known files.'
         if incomplete:note+=' The bounded search or extraction limit was reached; investigation is incomplete.'
         if matches>MAX_RESULTS:note+=f' Showing {MAX_RESULTS} of {matches} supported alternatives.'
+        if ambiguous_order and not results:
+            note += ' Multiple side orders passed. Select a physical mapping before trying wider geometry changes.'
         return results,tested,matches,note,dict(tested=tested,matches=matches,incomplete=incomplete,
+            ambiguous_side_order=ambiguous_order,
             recorded_parameter_tables=[{key:value for key,value in table.items() if key!='body'} for table in tables],
             verification_limited=verification_limited,extracted_files=extracted_files,extracted_bytes=extracted_bytes)
 
@@ -2171,7 +2205,15 @@ def main():
                     if not strong and not recorded_recovery and not selected and not explicit and not catalogue_only:
                         proposed,tested,matches,proposal_note,near_summary=propose_near_matches(
                             source,data,container,directory,rid,inventory=inventory,raw_hypothesis=raw_hypothesis)
-                    if not proposed and not strong and not recorded_recovery and not selected and not explicit and not catalogue_only:
+                        if container == 'td0' and not proposed:
+                            reading = xer7_reading(source, data, directory, rid)
+                            if reading:
+                                proposed = [reading[0]]
+                                tested += 1
+                                matches += 1
+                                proposal_note = 'Recorded side labels support a read-only XER7 trial. The traversal comes from 22DISK.'
+                    if (not proposed and not strong and not recorded_recovery and not selected
+                            and not explicit and not catalogue_only and not near_summary.get('ambiguous_side_order')):
                         legacy,old_tested,old_matches,old_note=propose_diskdefs(
                             source,data,container,directory,rid,inventory=inventory,working=working)
                         proposed=legacy;tested+=old_tested;matches+=old_matches
@@ -2203,7 +2245,9 @@ def main():
                               detection_warning=('No verified container mapping found during detection. '
                                                  'Select a definition to check its mapping and sector diagnostics.'
                                                  if mapping_warning and not candidates and not proposed else ''))
-                if not candidates and recovery_inspection_fallback:result['td0_inspection']=recovery_inspection_fallback
+                if not candidates and recovery_inspection_fallback and not any(
+                        row.get('origin') == 'recorded_address' and 'reading_hypothesis' in row for row in proposed):
+                    result['td0_inspection'] = recovery_inspection_fallback
                 if archive_warning:result['detection_warning']=' '.join(part for part in (archive_warning,result['detection_warning']) if part)
                 populated_clean=sum(bool(row['evaluation']['directory']['entries']) and row['evaluation']['consistency']['status']=='clean' for row in candidates)
                 if container=='raw' and populated_clean>1:
@@ -2903,7 +2947,13 @@ def main():
                     from raw_layout import checked_layout
                     try: raw_hypothesis=checked_layout(raw_hypothesis,len(data))
                     except ValueError as error: raise backend.Failure('raw_layout',str(error)) from error
-                preflight,opened_listing,_=evaluate_candidate(source,data,container,fmt,definition,geometry,directory,rid,raw_layout=raw_hypothesis)
+                if reading_selection and reading_selection['row'].get('origin') == 'recorded_address':
+                    reading = xer7_reading(source, data, directory, rid)
+                    if not reading or reading[0]['definition'] != definition:
+                        raise backend.Failure('stale_hypothesis', 'The recorded addresses no longer support this reading layout.')
+                    preflight, opened_listing, _ = reading[1]
+                else:
+                    preflight,opened_listing,_=evaluate_candidate(source,data,container,fmt,definition,geometry,directory,rid,raw_layout=raw_hypothesis)
                 from dpb_probe import parameter_conflicts
                 order=preflight['layout'].get('source_view',{}).get('order') or preflight['layout'].get('side_order')
                 conflicts=parameter_conflicts(geometry,source_parameter_evidence(source,data,container,directory),order=order)
@@ -3033,6 +3083,9 @@ def main():
                     view=reply['result']['read_only_view']
                     if view.get('kind')=='short_raw_dpb':
                         reply['result']['interpretation_notice']+=f" {view['missing_bytes']} unused tail bytes are absent; no missing bytes have been filled."
+                    if reading_selection['row'].get('origin') == 'recorded_address':
+                        reply['result']['interpretation_notice'] = (
+                            'Read-only XER7 hypothesis. ' + view['address_convention'] + ' ' + view['logical_extent_notice'])
                     if view.get('recorded_parameter_conflicts'):
                         reply['result']['interpretation_notice']+=' Boot parameter evidence conflicts with this reading layout; directory completeness is unconfirmed.'
                 reply['result'].update(session=token, source_sha256=fingerprint, unused_tail_filled=trimmed,

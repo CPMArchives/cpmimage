@@ -40,6 +40,8 @@ def plan(tracks, geometry, *, directory_findings=False):
         raise RecoveryError('Recovery requires contiguous recorded sector IDs on each head.')
     if labels[0]==labels[1] and set(conventions[0])&set(conventions[1]):
         raise RecoveryError('Shared recorded head labels require disjoint sector-ID ranges.')
+    if extras and labels[0] != labels[1] and labels != {0: 0, 1: 1}:
+        raise RecoveryError('Labelled sides with terminal samples require independent traversal evidence.')
     extra_report=[]
     all_ids=set(conventions[0])|set(conventions[1])
     for t in extras:

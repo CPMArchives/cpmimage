@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Maslin Xerox 16/8. Test the historical traversal on an address-normalized copy."""
+"""Maslin Xerox 16/8. Test the historical traversal directly and on an address-normalized copy."""
 import hashlib
 import json
 import os
@@ -111,8 +111,45 @@ class XeroxOutbackCheck(unittest.TestCase):
         data = self.system_file(self.inventory('16-8sys8'), '00SUBMIT.CMD')
         self.compare_orders('16-8cpm5', 30, {'00SUBMIT.CMD': data})
 
+    def check_original(self, stem, count, expected):
+        path = self.directory / 'unlabelled.td0'
+        path.write_bytes((self.directory / (stem + '.td0')).read_bytes())
+        inspected = self.result('inspect', image=str(path))
+        self.assertFalse(inspected['candidates'])
+        self.assertNotIn('td0_inspection', inspected)
+        row, = inspected['proposed']
+        self.assertEqual(row['status'], 'hypothesis')
+        self.assertEqual(row['evaluation']['file_verification']['files'], count)
+        args = dict(format=row['id'], container='td0', reading_hypothesis=row['reading_hypothesis'],
+                    definition_sha256=row['definition_sha256'])
+        opened = self.result('open', image=str(path), **args)
+        self.assertEqual(len(opened['entries']), count)
+        view = opened['read_only_view']
+        self.assertEqual(view['order'], 'outback')
+        self.assertEqual(view['head_labels'], {'0': 240, '1': 242})
+        self.assertEqual((view['retained_source_bytes'], view['view_payload_bytes']), (370688, 368640))
+        self.assertEqual([(t['cylinder'], t['head'], t['id']) for t in view['excluded_tracks']],
+                         [(40, 0, 100), (40, 1, 100), (41, 0, 100), (41, 1, 100)])
+        session = opened['session']
+        for name, data in expected.items():
+            out = self.directory / ('original-' + name)
+            self.result('export', session=session, name=name, destination=str(out))
+            self.assertEqual(out.read_bytes(), data)
+        meta = self.result('source_metadata', session=session, track=[41, 1])
+        self.assertEqual(meta['sectors'][0]['id'], 100)
+        self.assertEqual(self.request('save_plan', session=session,
+                                      destination=str(self.directory/'unsafe.raw'))['error'], 'read_only')
+        self.assertEqual(self.request('edit', session=session, action='import',
+                                      name='00TEST.BIN', path=str(out), confirmed=True)['error'], 'read_only')
+        self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), SOURCES[stem])
+        other = self.directory / (stem + '.td0')
+        self.assertEqual(self.request('open', image=str(other), **args)['error'], 'stale_hypothesis')
+        physical = self.result('inspect', image=str(path), inspection_only=True)['td0_inspection']
+        self.assertEqual(physical['sector_count'], 724)
+
     def compare_orders(self, source, entries, expected):
         original = self.inventory(source)
+        self.check_original(source, entries, expected)
         # Preserve scan order and physical addresses. Only the temporary IMD
         # normalizes recorded head IDs F0/F2 and excludes four no-ID observations.
         self.assertEqual(set(original['tracks']), {(c, h) for c in range(42) for h in (0, 1)})

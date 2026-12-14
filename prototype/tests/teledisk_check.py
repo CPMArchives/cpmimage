@@ -161,8 +161,14 @@ class TeleDiskCheck(unittest.TestCase):
                 shutil.copyfile(original, archive)
                 source_hash = sha256(original.read_bytes()).hexdigest()
                 if fmt == 'ampro400d':
-                    ambiguous = broker.request('open', image=str(archive), format=fmt, container='td0')
-                    self.assertEqual(ambiguous.get('error'), 'physical_mapping', ambiguous)
+                    # This capture has independently qualified ALT traversal.
+                    inferred = broker.request('open', image=str(archive), format=fmt, container='td0')
+                    self.assertTrue(inferred['ok'], inferred)
+                    target = broker.directory / 'inferred.com'
+                    exported = broker.request('export', session=inferred['result']['session'],
+                                              name='00'+filename, destination=str(target))
+                    self.assertTrue(exported['ok'], exported)
+                    self.assertEqual(sha256(target.read_bytes()).hexdigest(), file_hash)
                     archive.with_name(archive.name + '.mapping.json').write_text(json.dumps(dict(
                         track_order=[[c, h] for c in range(40) for h in range(2)],
                         default=dict(mode=5, size=512, sectors=list(range(17, 27))))))
