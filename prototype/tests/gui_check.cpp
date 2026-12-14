@@ -282,8 +282,17 @@ private slots:
             for(int i=0;i<list->count();++i)
                 if(list->item(i)->data(Qt::UserRole).toJsonObject()["id"]=="ibm-3740")
                     matched=list->item(i)->text().contains("22disk-A1");
-            search->clear();
             if(!matched){poll.stop();dialog->reject();QFAIL("Missing A1 alias for ibm-3740");}
+            search->setText("22disk-XER7");
+            const auto findings=dialog->findChild<QPlainTextEdit *>("formatPickerDiagnostics")->toPlainText();
+            if(list->count()!=1 || !list->item(0)->text().contains("research only")
+               || !list->item(0)->text().contains("XEROX 16/8")
+               || !findings.contains("Larry Kraemer") || !findings.contains("163 blocks")
+               || findings.contains("available for a directory-only trial")
+               || dialog->findChild<QDialogButtonBox *>()->button(QDialogButtonBox::Open)->isEnabled()) {
+                poll.stop();dialog->reject();QFAIL("Provisional XER7 must explain its source and block discrepancy without allowing a trial");
+            }
+            search->clear();
             for(int i=0;i<list->count();++i)if(list->item(i)->data(Qt::UserRole).toJsonObject()["id"]=="trsf") {
                 list->setCurrentRow(i);poll.stop();const auto close=qScopeGuard([dialog]{dialog->reject();});
                 QVERIFY(list->item(i)->text().contains("unsupported research entry"));

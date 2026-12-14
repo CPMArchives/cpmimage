@@ -232,6 +232,7 @@ DiskFormatEditor::DiskFormatEditor(Request request, const QJsonArray &catalogue,
             const auto provenance=reply["catalogue_status"].toObject();
             QStringList sourceNotes;
             for(const auto &note:provenance["source_notes"].toArray()) sourceNotes << note.toString();
+            for(const auto &issue:provenance["capability_findings"].toArray()) sourceNotes << issue.toString();
             for(const auto &evidence:provenance["evidence"].toArray()) {
                 const auto item=evidence.toObject();
                 sourceNotes << item["collection_path"].toString() << item["verification_path"].toString();

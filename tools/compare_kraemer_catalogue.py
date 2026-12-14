@@ -311,8 +311,11 @@ def main():
     parser.add_argument('--helper', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--ledger', type=Path, required=True)
+    parser.add_argument('--master', type=Path, required=True, help='Original pre-import master')
     args = parser.parse_args()
-    master = (ROOT/'fixtures/diskdefs-master').read_text(encoding='utf-8')
+    master = args.master.read_text(encoding='utf-8')
+    if catalogue.RESEARCH_HOLD in master:
+        parser.error('Use the pre-import master so the source cannot match its own additions.')
     with tempfile.TemporaryDirectory() as tmp:
         report, layouts, issues = compare(master, args.source.read_text(encoding='utf-8-sig'),
                                          args.helper.resolve(), Path(tmp))

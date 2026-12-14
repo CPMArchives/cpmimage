@@ -2,8 +2,11 @@
 
 December 14, 2026 · macOS Preview
 
+[How the master was assembled](ASSEMBLY.md) traces all 615 entries to the
+saved inputs. The figures below describe the **pre-import comparison**.
+
 [Comparison by source ID](comparison.csv) covers all 582 named records.
-[Workbench index](master.csv) covers all 375 definitions, including the five research-only entries.
+[Workbench index](master.csv) covers the original 375 definitions, including the five research-only entries.
 [Investigation queue](investigate.csv) shows the fields and both values, with Workbench on the left.
 
 | Decision | Source records | Treatment |
@@ -12,7 +15,7 @@ December 14, 2026 · macOS Preview
 | Conflict | 69 | At least one measured difference for a likely counterpart |
 | Review | 20 | Related entries lacking sufficient evidence for a merge |
 | RAW only | 48 | Same filesystem parameters without a confirmed physical match |
-| Unmatched | 240 | No counterpart established by these checks |
+| Unmatched | 240 | Appended as provisional research after comparison |
 
 The 205 matches add 209 source links to 155 existing entries. Four records
 each match two existing entries. The picker searches these as 22disk- plus
@@ -20,7 +23,7 @@ the source ID. Searching for `22disk-A1` finds `ibm-3740`. No identifier
 was removed. No active directive, machine association or verification status
 changed. The catalogue builder joins the [alias ledger](../../../../fixtures/diskdefs-kraemer.json)
 by definition hash. A changed definition loses its aliases and review notes
-until compared again. The original master and its local mirror remain identical.
+until compared again. The pre-import master is preserved in the local source archive.
 
 ## What the comparison checks
 
@@ -73,11 +76,13 @@ offsets local to the images.
 
 Use the supplied local source and the same native helper used by the bundle.
 The [comparison tool](../../../../tools/compare_kraemer_catalogue.py) reads
-the tracked master. The ledger records both input hashes. The source file is
+the frozen 375-entry master. The ledger records both input hashes. The source file is
 not bundled. The CSV files contain the comparison results.
 
 ```sh
-python3 tools/compare_kraemer_catalogue.py "$HOME/Downloads/LKREGCPM2017145-exp-comp.txt" \
+inputs="$HOME/Downloads/cpm disks/_SUPPORT/diskdefs-sources/2026-12-14-kraemer/originals"
+python3 tools/compare_kraemer_catalogue.py "$inputs/LKREGCPM2017145-exp-comp.txt" \
+  --master "$inputs/diskdefs-master" \
   --helper "$CPMIMAGE_HELPER" --output docs/validation/v2.6-catalogue/kraemer \
   --ledger fixtures/diskdefs-kraemer.json
 python3 tools/build_bundled_catalogue.py --helper "$CPMIMAGE_HELPER"

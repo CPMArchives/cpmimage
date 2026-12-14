@@ -213,7 +213,6 @@ def main():
     bundled_path = args.root / 'fixtures/diskdefs'
     definitions = catalogue.definitions(catalogue.read_text(bundled_path), bundled=True)
     definitions['amstrad'] = ''
-    bundled_identifiers = frozenset(definitions)
     base_definitions = definitions.copy()
     saved_loaded = False
     bundled_active = True
@@ -222,6 +221,8 @@ def main():
     metadata = json.loads((args.root / 'fixtures/diskdefs-metadata.json').read_text(encoding='utf-8'))
     provenance_path = args.root / 'fixtures/diskdefs-provenance.json'
     catalogue_provenance = json.loads(provenance_path.read_text())['entries'] if provenance_path.exists() else {}
+
+    bundled_identifiers = frozenset(definitions) | catalogue_provenance.keys()
 
     def provenance_for(name, text, detailed=False):
         record = catalogue.catalogue_status(text, catalogue_provenance.get(name))
@@ -240,7 +241,9 @@ def main():
     def research_rows():
         if not bundled_active:
             return []
-        return [dict(id=name, catalogue_status=provenance_for(name, record['definition']), executable=False,
+        return [dict(id=name, display_name=record.get('display_name', name),
+                     research_only=record.get('research_only', False),
+                     catalogue_status=provenance_for(name, record['definition']), executable=False,
                      compatibility=dict(plausible=False, reason='; '.join(record['capability_findings'])))
                 for name, record in sorted(catalogue_provenance.items())
                 if not record['executable'] and name not in definitions]
@@ -1843,6 +1846,10 @@ def main():
                     blocks = catalogue.definitions(catalogue.read_text(path), bundled=path == bundled_path)
                 except (OSError, catalogue.CatalogueError) as error:
                     raise backend.Failure('invalid_catalogue', str(error)) from error
+                if any(catalogue.RESEARCH_HOLD in block for block in blocks.values()):
+                    raise backend.Failure('invalid_catalogue',
+                        'This research master contains provisional entries held for review. '
+                        'Use the bundled catalogue to browse them or import a single definition in the editor.')
                 if path == bundled_path:
                     blocks['amstrad'] = ''
                 records, _ = store.records()

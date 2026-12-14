@@ -1479,7 +1479,7 @@ void Window::chooseFormat(const QJsonObject &inspection, bool switching) {
                 lines << "Catalogue verification does not establish the format of this image or confirm writing.";
             }
 
-            if(previewing && selectedRow["compatibility"].isObject()) {
+            if(previewing && selectedRow["executable"] != QJsonValue(false) && selectedRow["compatibility"].isObject()) {
                 const auto compatibility=selectedRow["compatibility"].toObject();
                 if(!compatibility["plausible"].toBool())lines << "Excluded from the default physical options; available for a directory-only trial in All definitions.";
                 lines << compatibility["reason"].toString();
@@ -1625,7 +1625,8 @@ void Window::chooseFormat(const QJsonObject &inspection, bool switching) {
             if (mode == proposalsGroup) label = row["evidence"].toString();
             if (!aliases.isEmpty()) label += " — " + aliases.join(", ");
             if (!catalogueStatus.isEmpty()) label += " — " + catalogueStatus["status"].toString().replace('_', ' ');
-            if (row["executable"] == QJsonValue(false)) label += " — unsupported research entry";
+            if (row["research_only"].toBool()) label += " — research only";
+            else if (row["executable"] == QJsonValue(false)) label += " — unsupported research entry";
             auto *item = new QListWidgetItem(label, list);
             item->setData(Qt::UserRole, row);
             if (favorites.contains(id)) item->setToolTip("Favorite");

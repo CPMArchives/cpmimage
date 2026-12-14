@@ -37,7 +37,15 @@ class ProtocolCheck(catalogue_check.CatalogueCheck):
     def test_catalogue_status_research_and_external_override(self):
         response=self.request('catalogue');self.assertTrue(response['ok'],response)
         rows={row['id']:row for row in response['result']['formats']}
-        self.assertEqual(len(rows),376) # master + boot-derived Amstrad
+        self.assertEqual(len(rows),616) # master + boot-derived Amstrad
+        held=[row for row in rows.values() if row.get('research_only')]
+        self.assertEqual(len(held), 240)
+        self.assertTrue(all(not row['executable'] and 'geometry' not in row for row in held))
+        imported=self.request('definition_import',catalogue_identifier='22disk-hea4')['result']
+        self.assertIn('Unknown directive secbase.', [d['message'] for d in imported['diagnostics']])
+        self.assertEqual(imported['catalogue_status']['status'], 'provisional')
+        self.assertIn('Larry Kraemer', imported['catalogue_status']['source_notes'][0])
+        self.assertEqual(self.request('catalogue',path=str(ROOT/'fixtures/diskdefs-master'))['error'],'invalid_catalogue')
         self.assertFalse(rows['trsf']['executable'])
         self.assertTrue(rows['trsf']['catalogue_status']['capability_findings'])
         imported=self.request('definition_import',catalogue_identifier='trsf')

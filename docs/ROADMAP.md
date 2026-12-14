@@ -474,7 +474,7 @@ access when a lossless inverse has not been established.
 
 #### Expanded default catalogue — provenance and verification status
 
-**Expanded catalogue, December 14.** The runtime catalogue and metadata account for all 375 master entries, including 370 native-accepted definitions and five research entries available for review. Five-target Preview checks cover byte-identical regeneration, saved-name migration, status presentation and staging. Broader latency, cancellation and ambiguity checks remain, followed by the release-checkpoint corpus comparison. See [implementation evidence](validation/v2.6-catalogue/README.md).
+**Expanded catalogue, December 14.** The [assembly index](validation/v2.6-catalogue/kraemer/ASSEMBLY.md) traces 615 master entries. The 240 Kraemer additions remain provisional and searchable for review. The 370 executable definitions and five earlier research entries retain their previous status. Five-target Preview checks covered the original 375-entry snapshot. Repeat platform qualification for the expanded metadata. Broader latency, cancellation and ambiguity checks remain, followed by the release-checkpoint corpus comparison. See [implementation evidence](validation/v2.6-catalogue/README.md).
 
 **Scope approved December 13, 2026:** Make the expanded master catalogue the source of Workbench’s default bundled catalogue, including usable provisional definitions. This belongs to v2.6; keep v2.5.1 focused on regression fixes.
 

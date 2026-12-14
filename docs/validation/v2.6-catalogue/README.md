@@ -2,7 +2,16 @@
 
 December 14, 2026. Preview development and qualification.
 
-## Delivered
+## Current master after the Kraemer import
+
+The [assembly index and provenance guide](kraemer/ASSEMBLY.md) cover 615
+definitions. The additional 240 research records bring the provisional
+count to 441. The 22 image-verified and 152 other entries retain their
+previous status. The picker has 616 rows including boot-derived Amstrad.
+The 370 executable definitions are byte-identical to the first increment.
+The five-target evidence below applies to that earlier increment.
+
+## First increment
 
 The generated default catalogue accounts for all 375 master definitions:
 370 native-engine accepted executable definitions and five preserved unsupported

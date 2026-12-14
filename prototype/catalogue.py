@@ -9,6 +9,7 @@ import stat
 from uuid import uuid4
 
 MAX_CATALOGUE_BYTES = 2 * 1024 * 1024
+RESEARCH_HOLD = '# Workbench research only.'
 IDENTIFIER = re.compile(r'[^\s\x00-\x1f\x7f#;]{1,160}')
 
 

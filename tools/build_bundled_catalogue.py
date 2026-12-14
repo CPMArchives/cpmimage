@@ -26,6 +26,11 @@ def build(master, associations, helper):
         for name, text in blocks.items():
             imported = catalogue.import_definition(text)
             issues = [d.message for d in imported.diagnostics if d.code != 'noncanonical_offset']
+            held = any(line.startswith(catalogue.RESEARCH_HOLD) for line in text.splitlines())
+            if held:
+                issues.append('Research only pending image qualification.')
+                issues.extend(line[2:] for line in text.splitlines()
+                              if line.startswith(('# Review ', '# Secondary projection ', '# Matching primary ')))
             if not issues:
                 (directory / 'diskdefs').write_bytes(text.encode('utf-8'))
                 result = subprocess.run([str(helper), 'describe', name], cwd=directory,
@@ -72,6 +77,10 @@ def build(master, associations, helper):
                 origin=origin, summary=summary, source_notes=sources, evidence=evidence,
                 related_image_evidence=related, executable=not issues, capability_findings=issues,
                 definition=text if issues else None)
+            if held:
+                entries[name]['research_only'] = True
+                entries[name]['display_name'] = next((line.removeprefix('# Source description ')
+                    for line in text.splitlines() if line.startswith('# Source description ')), name)
             # Cross-catalogue equivalence adds provenance only. A revision
             # change invalidates both the aliases and the comparison findings.
             link = crosswalk['entries'].get(name)
