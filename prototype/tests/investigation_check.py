@@ -92,4 +92,85 @@ class InvestigationCheck(unittest.TestCase):
         tracks[0]['sectors'][0]['crc_error']=True
         self.assertEqual(observed_layout_hypothesis(tracks),{})
 
+    def test_skip_trials_keep_measured_offset_and_logical_reservation_separate(self):
+        from mixed_boot_check import capture
+        from investigation import skip_hypothesis
+        # Same bytes and sector sizes on every track. Only the mode changes.
+        data = bytearray(capture(self.image.read_bytes(), boot_tracks=0))
+        data[data.index(26)+1] = 2
+        source = self.directory / 'density.imd'
+        source.write_bytes(data)
+        defs = self.directory / 'test.defs'
+        defs.write_text(catalogue_check.CUSTOM)
+        self.result('catalogue', path=str(defs))
+        known = dict(block_size=1024, directory_entries=64, boot_sectors=26, skew=6)
+        result = self.result('investigate', image=str(source), known=known)
+        facts = result['observations']
+        self.assertEqual(facts['layout_hypothesis_constraints']['offset'], 0)
+        self.assertEqual(facts['skip_hypothesis_constraints'],
+                         dict(tracks=76, sector_size=128, sectors_per_track=26, offset=3328))
+        for conflicting in (dict(offset=0), dict(tracks=77), dict(sector_size=512)):
+            self.assertFalse(skip_hypothesis(facts['mixed_density'], conflicting))
+        rows = self.result('investigation_page', token=result['token'])['rows']
+        candidate = next(row for row in rows if row['geometry']['offset'] == 3328)
+        self.assertEqual(candidate['files'], 3)
+        self.assertEqual(candidate['status'], 'hypothesis')
+        evaluation = candidate['evaluation']
+        self.assertEqual(evaluation['consistency']['status'], 'clean')
+        skip = evaluation['layout']['source_view']['skip_hypothesis']
+        self.assertEqual((skip['fm_bytes'], skip['additional_prefix_bytes'], skip['reserved_bytes'],
+                          skip['directory_offset']), (3328, 0, 3328, 6656))
+        self.assertEqual(source.read_bytes(), data)
+        raw = self.result('investigate', image=str(self.image), known=known)['observations']
+        self.assertNotIn('mixed_density', raw)
+        self.assertNotIn('skip_hypothesis_constraints', raw)
+
+    def test_skip_two_sided_trial_without_matching_catalogue_entry(self):
+        from mixed_boot_check import cromemco_capture
+        defs = self.directory / 'test.defs'
+        defs.write_text(catalogue_check.CUSTOM)
+        self.result('catalogue', path=str(defs))
+        known = dict(block_size=2048, directory_entries=128, boot_sectors=10, skew=3)
+        for container in ('imd', 'td0'):
+            with self.subTest(container=container):
+                data, boot, expected = cromemco_capture(2, container)
+                source = self.directory / ('mixed.' + container)
+                source.write_bytes(data)
+                result = self.result('investigate', image=str(source), known=known)
+                self.assertNotIn('layout_hypothesis_constraints', result['observations'])
+                self.assertEqual(result['observations']['skip_hypothesis_constraints']['tracks'], 79)
+                rows = self.result('investigation_page', token=result['token'])['rows']
+                # Both orders reach the same directory at 1/0 with different
+                # counts. Do not discard the competing physical interpretation.
+                by_order = {r['evaluation']['layout']['source_view']['order']: r for r in rows}
+                self.assertEqual(len(rows), 2)
+                self.assertEqual(by_order['side_major']['geometry']['offset'], 0)
+                self.assertEqual(by_order['side_major']['status'], 'hypothesis')
+                row = by_order['alternating']
+                self.assertTrue(row['id'].startswith('hypothesis-'))
+                self.assertEqual(row['files'], 1)
+                view = row['evaluation']['layout']['source_view']
+                self.assertEqual(view['order'], 'alternating')
+                self.assertEqual(view['skip_hypothesis']['directory_offset'], len(boot))
+                self.assertEqual(view['skip_hypothesis']['reserved_bytes'], 5120)
+                # Reopen the proposal privately and check a file spanning heads.
+                draft = self.directory / ('trial-' + container + '.defs')
+                draft.write_text(row['definition'])
+                self.result('catalogue', path=str(draft))
+                opened = self.result('open', image=str(source), container=container, format=row['id'])
+                target = self.directory / (container + '.bin')
+                self.result('export', session=opened['session'], name='00SKIP.BIN', destination=str(target))
+                self.assertEqual(target.read_bytes(), expected)
+                self.assertEqual(source.read_bytes(), data)
+                self.result('catalogue', path=str(defs))
+                # Larry's OFS 2 includes the FM track. Reject a second subtraction.
+                inclusive = dict(known, tracks=80, boot_sectors=20, sectors_per_track=10, sector_size=512)
+                result = self.result('investigate', image=str(source), known=inclusive)
+                self.assertNotIn('skip_hypothesis_constraints', result['observations'])
+                row, = self.result('investigation_page', token=result['token'])['rows']
+                self.assertEqual(row['geometry']['offset'], 0)
+                self.assertEqual(row['evaluation']['consistency']['status'], 'clean')
+                view = row['evaluation']['layout']['source_view']
+                self.assertEqual(view['skip_hypothesis']['directory_offset'], len(boot))
+
 if __name__=='__main__':unittest.main()

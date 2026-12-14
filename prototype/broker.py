@@ -973,6 +973,23 @@ def main():
         empty_tail_cache.clear();empty_tail_cache[key]=qualified
         return qualified
 
+    density_cache = {}
+    def observed_density(data, container, directory):
+        # Supplemental evidence only. Avoid re-reading a TD0 for each definition.
+        from physical_comparison import inventory, mixed_density_prefix
+        key = (container, hashlib.sha256(data).digest())
+        if key not in density_cache:
+            density_cache.clear()
+            try:
+                with tempfile.TemporaryDirectory(dir=directory) as scratch:
+                    tracks = inventory(data, container, Path(scratch), adapter().native)
+                    density_cache[key] = mixed_density_prefix(tracks)
+            except (backend.Failure, ValueError) as error:
+                if getattr(error, 'code', None) == 'cancelled':
+                    raise
+                density_cache[key] = None
+        return density_cache[key]
+
     def evaluate_scoped_view(source,data,container,fmt,definition,geometry,directory,rid,inventory=None,extent=None,convention=None,observed_mixed=False):
         from scoped_view import candidates
         if extent:
@@ -1029,13 +1046,21 @@ def main():
                 evaluation['evidence']='Read-only filesystem view · '+str(len(listing['entries']))+' files fully read · original capture unchanged'
                 if detail.get('kind')=='unaddressed_capture_tail':
                     evaluation['evidence']+=' · '+str(len(detail['excluded_tracks']))+' trailing scan tracks excluded from this filesystem view; all original records retained'
-                elif detail.get('kind')=='mixed_boot_prefix':
-                    evaluation['evidence']+=' · recorded boot prefix retained ('+str(detail['prefix_bytes'])+' bytes)'
                 accepted.append((view,evaluation,listing))
             except backend.Failure as error:
                 if error.code=='cancelled':raise
         if len(accepted)!=1:return None
         view,evaluation,listing=accepted[0]
+        detail = evaluation['layout']['source_view']
+        if detail['kind'] == 'mixed_boot_prefix':
+            from scoped_view import skip_evidence
+            density = observed_density(data, container, directory) if container in ('imd','td0') else None
+            skip = skip_evidence(density, detail, evaluation['effective_geometry'])
+            if skip:
+                detail['skip_hypothesis'] = skip
+                evaluation['evidence'] += ' · ' + skip['summary']
+            else:
+                evaluation['evidence'] += f" · recorded boot prefix retained ({detail['prefix_bytes']} bytes)"
         (directory/'candidate.raw').write_bytes(view['payload'])
         (directory/'diskdefs').write_text(view['definition'],encoding='utf-8')
         return evaluation,listing,None
@@ -2333,7 +2358,7 @@ def main():
                         row.pop('evaluation')
                     result.update(rejected=[], diagnostics_truncated=True)
             elif op == 'investigate':
-                from investigation import checked_known, proposals, observations, observed_layout_hypothesis
+                from investigation import checked_known, proposals, observations, observed_layout_hypothesis, trial_parameters
                 from physical_comparison import inventory as physical_inventory
                 investigation=None
                 known=checked_known(request.get('known',{}))
@@ -2354,16 +2379,20 @@ def main():
                             decode_error=dict(code=error.code,message=error.message)
                         except ValueError as error:decode_error=dict(code='invalid_capture',message=str(error))
                     observed=observations(data,container,tracks)
+                    if tracks:
+                        density_cache.clear()
+                        density_cache[container, hashlib.sha256(data).digest()] = observed.get('mixed_density')
                     if decode_error:observed['decoder_finding']=decode_error
                     # The native catalogue parser remains authoritative for all definitions.
                     parsed={row['id']:row['geometry'] for row in validate_catalogue(definitions)}
                     layout_hint=observed_layout_hypothesis(tracks)
-                    effective=dict(layout_hint,**known)
                     if layout_hint:observed['layout_hypothesis_constraints']=layout_hint
+                    trials = trial_parameters(observed, known)
                     def hypothesis_rows():
                         yield from sorted(definitions.items())
                         if not any(row['files'] and row['evaluation']['consistency']['status']=='clean' and not row['evaluation']['layout'].get('missing_bytes') for row in rows):
-                            yield from proposals(effective)
+                            for parameters in trials:
+                                yield from proposals(parameters)
                     hypotheses=hypothesis_rows()
                     td_inventory=None
                     td_error=None
@@ -2404,7 +2433,7 @@ def main():
                                 mapping_note=dict(mode=view_mode,head=head,prefix_bytes=geo.get('offset',0),all_selected_side_payload_bytes_retained=True,
                                                   unselected_heads=sorted({track['head'] for track in decoded['tracks']} - {head}),
                                                   original_tracks_unchanged=True,reverse_mapping_verified=False)
-                            quality,count=consistency_evidence(directory/'candidate.raw',fmt,definition,directory)
+                            quality,count=consistency_evidence(directory/'candidate.raw',fmt,evaluation.get('effective_definition',definition),directory)
                             evaluation['consistency']=dict(status=quality,findings=count)
                             rows.append(dict(id=fmt,definition=definition,geometry=geo,evaluation=evaluation,
                                              files=len(listing['entries']),status='hypothesis',
@@ -2812,6 +2841,8 @@ def main():
                         fields['track_index'] = matching[0]
                     observed = inspector_view(session['physical_inventory'], dict(provenance,path=str(original)), fields, [])
                     observed['source'] = provenance
+                    if 'mixed_density' in observed and session.get('skip_hypothesis'):
+                        observed['skip_hypothesis'] = session['skip_hypothesis']
                     if 'tracks' in observed:
                         for row, track in zip(observed['tracks'], session['physical_inventory']):
                             row['map_states'] = [3 if not sector['available'] else 2 if sector.get('crc_error') else 4 if sector.get('deleted') else 1 for sector in track['sectors']]
@@ -3125,6 +3156,7 @@ def main():
                         reply['result']['interpretation_notice'] = 'RAW layout hypothesis applied to a private copy. Save As preserves the original.'
                 if scoped:
                     reply['result'].update(read_only_view=preflight['layout']['source_view'],interpretation_notice=preflight['evidence'])
+                    session['skip_hypothesis'] = preflight['layout']['source_view'].get('skip_hypothesis')
                     linked=preflight['layout']['source_view'].get('linked_capture')
                     if linked:
                         session['linked_capture']=linked

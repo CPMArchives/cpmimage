@@ -1073,6 +1073,48 @@ private slots:
         QVERIFY(!investigation->findChild<QPushButton *>("reviewInvestigationHypothesis")->isEnabled());
     }
 
+    void mixedDensityPreservesFirstTrackInBothInspectors() {
+        QTemporaryDir temp;
+        Window window(qEnvironmentVariable("CPMIMAGE_ROOT"), qEnvironmentVariable("CPMIMAGE_PYTHON", "python3"),
+                      qEnvironmentVariable("CPMIMAGE_HELPER"), 30000, 2000, {}, temp.filePath("settings.ini"));
+        window.show();
+        window.findChild<QAction *>("physicalCompareAction")->trigger();
+        auto *dialog = window.findChild<QDialog *>("physicalComparison");
+        QVERIFY(dialog);
+        for (const auto &side : {QString("Left"), QString("Right")}) {
+            QByteArray imd("IMD 1.18: density only\x1a");
+            for (int c = 0; c < 4; ++c) {
+                const int mode = c == 0 && side == "Left" ? 2 : 5;
+                for (int value : {mode, c, 0, 2, 0, 2, 1, 2, 65+c, 2, 97+c})
+                    imd.append(char(value));
+            }
+            QFile file(temp.filePath(side + ".imd"));
+            QVERIFY(file.open(QIODevice::WriteOnly));
+            QCOMPARE(file.write(imd), imd.size());
+            file.close();
+            dialog->findChild<QLineEdit *>("physical" + side)->setText(file.fileName());
+        }
+        dialog->findChild<QPushButton *>("physicalCompareRun")->click();
+        QTRY_VERIFY_WITH_TIMEOUT(dialog->findChild<QTableWidget *>("physicalComparisonRows")->rowCount() > 0, 15000);
+        dialog->findChild<QTabBar *>("physicalComparisonPages")->setCurrentIndex(3);
+        auto *inspector = dialog->findChild<QWidget *>("physicalLeftPane");
+        QTRY_VERIFY_WITH_TIMEOUT(inspector->findChild<QLabel *>("physicalDiskDensity"), 15000);
+        QVERIFY(inspector->findChild<QLabel *>("physicalDiskSource")->text().contains("256 bytes"));
+        QTRY_VERIFY(inspector->findChild<QPlainTextEdit *>("physicalDiskBytes")->toPlainText().contains("41 41"));
+        auto *control = dialog->findChild<QWidget *>("physicalRightPane");
+        QTRY_VERIFY(control->findChild<QLabel *>("physicalDiskSource"));
+        QVERIFY(!control->findChild<QLabel *>("physicalDiskDensity"));
+        dialog->reject();
+        window.findChild<QAction *>("investigateFormatAction")->trigger();
+        auto *investigation = window.findChild<QDialog *>("formatInvestigation");
+        QVERIFY(investigation);
+        investigation->findChild<QLineEdit *>("investigationSource")->setText(temp.filePath("Left.imd"));
+        investigation->findChild<QLineEdit *>("known-tracks")->setText("4");
+        investigation->findChild<QPushButton *>("investigateRun")->click();
+        auto *summary = investigation->findChild<QLabel *>("investigationSummary");
+        QTRY_VERIFY_WITH_TIMEOUT(summary->text().contains("22DISK SKIP is a hypothesis"), 15000);
+    }
+
     void physicalComparisonReadsOriginalCaptureEvidence() {
         QTemporaryDir temp;const auto root=qEnvironmentVariable("CPMIMAGE_ROOT");
         Window window(root,qEnvironmentVariable("CPMIMAGE_PYTHON","python3"),qEnvironmentVariable("CPMIMAGE_HELPER"),30000,2000,{},temp.filePath("settings.ini"));window.show();

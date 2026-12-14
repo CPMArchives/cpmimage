@@ -155,6 +155,10 @@ class InvestigationDialog : public QDialog {
                                 "If the image already opens, no change is needed.")
                             .arg(item["id"].toString())
                             .arg(item["files"].toInt()));
+                    const auto sourceView = item["evaluation"].toObject()["layout"].toObject()["source_view"].toObject();
+                    if (sourceView.contains("skip_hypothesis"))
+                        explanation->setText(explanation->text() + "\n" +
+                                             sourceView["skip_hypothesis"].toObject()["summary"].toString());
                     const auto mapping = item["mapping"].toObject();
                     if (mapping["mode"].toString().startsWith("read_only_")) {
                         QStringList otherHeads;
@@ -277,6 +281,9 @@ class InvestigationDialog : public QDialog {
                  const auto numbering = result["observations"].toObject()["recorded_numbering"].toObject();
                  if (!numbering.isEmpty())
                      sourceSummary += "\n" + numbering["summary"].toString();
+                 const auto density = result["observations"].toObject()["mixed_density"].toObject();
+                 if (!density.isEmpty())
+                     sourceSummary += "\n" + density["summary"].toString();
                  page(0);
              });
     }

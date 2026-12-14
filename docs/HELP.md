@@ -108,6 +108,10 @@ For IMD and TD0 captures, compare **Track** (the physical cylinder/head) with **
 
 When the sector headers consistently follow one of these patterns, the inspector shows its name beside **Source details**. Expand the details to see the range on each side. **Investigate Unknown Format → Recorded tracks** also shows the addresses side by side. Numbering alone cannot establish the order in which CP/M reads the tracks. Incomplete or ambiguous observations can leave the pattern unnamed.
 
+**FM → MFM · possible 22DISK SKIP** means track 0/0 uses FM and the remaining observed tracks use a consistent MFM layout. Open **Source details** to see the measured sizes. Track 0/0 is still available for inspection. A RAW file by itself cannot establish recording density.
+
+In **Investigate Unknown Format**, enter only the counts you know. If a definition counts track 0/0 in its reserved tracks, use the full logical track count and leave **Prefix bytes** at zero. If the logical volume starts after track 0/0, enter its measured size in **Prefix bytes**, count only the remaining tracks, and enter only the additional **Reserved sectors**. For example, a 2,304-byte FM track followed by one reserved track of ten 512-byte sectors puts the directory at byte 7,424 in the decoded view. Select a candidate to check the calculation. Different side orders can give the same filenames. Compare file contents before choosing.
+
 Choose **Edit → View Reserved System Tracks…** to inspect the reserved region defined by the current disk definition. Use **Previous Page** and **Next Page** to browse the bytes. The viewer includes private edits and never writes to the image.
 
 ### TeleDisk images with recorded errors

@@ -3,6 +3,29 @@
 import hashlib
 
 
+def skip_evidence(density, view, effective):
+    """Explain a qualified read-only view without changing its byte mapping."""
+    if not density or view.get('excluded_tracks') or view.get('excluded_observations'):
+        return None
+    fm = density['fm']['track_bytes']
+    body = density['mfm']
+    start = effective['offset']
+    reserved = effective['boot_sectors'] * effective['sector_size']
+    if (start < fm or (start-fm) % body['track_bytes']
+            or effective['sector_size'] != body['sector_size']
+            or effective['sectors_per_track'] != body['sectors_per_track']
+            or (start-fm)//body['track_bytes'] + effective['tracks'] != density['body_tracks']):
+        return None
+    directory = start + reserved
+    order = ''
+    if density['heads'] == 2:
+        order = 'alternating sides · ' if view['order'] == 'alternating' else 'side-major order · '
+    return dict(fm_bytes=fm, additional_prefix_bytes=start-fm, reserved_bytes=reserved,
+                directory_offset=directory,
+                summary=f'22DISK SKIP hypothesis · {order}track 0/0 retained · directory at byte {directory:,} in this view '
+                        f'({fm:,} FM + {directory-fm:,} MFM bytes)')
+
+
 def definition_for_view(text, tracks, offset):
     lines=[]
     for line in text.splitlines():

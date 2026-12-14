@@ -20,7 +20,117 @@ def capture(raw, boot_tracks=2):
     return result
 
 
+
+def cromemco_capture(heads, container, competing_directory=False):
+    """Synthetic CRO6/7. The FM shape is a test choice, not a historical claim."""
+    from teledisk_check import td0_crc
+    boot = b'F' * 2304 + b'M' * 5120
+    expected = b''.join(bytes([v])*512 for v in (65, 66, 67, 68))
+    # Directory at physical track index 2. File block 2 crosses the next track.
+    # SID sequence 1,4,7,10,3,6,9,2,5,8 from the source SIDE1/SIDE2 lists.
+    entry = b'\0SKIP    BIN' + bytes([0, 0, 0, 16, 2]) + bytes(15)
+    file_sectors = {(2, 5): 65, (2, 8): 66, (3, 1): 67, (3, 4): 68}
+    if container == 'imd':
+        data = bytearray(b'IMD 1.18: synthetic mixed boot\x1a')
+    else:
+        data = bytearray(b'TD' + bytes([0, 0, 21, 0, 1, 0, 0, heads]))
+        data.extend(td0_crc(data).to_bytes(2, 'little'))
+    for index in reversed(range(40*heads)):
+        c, h = divmod(index, heads)
+        count, shift = (18, 0) if index == 0 else (10, 2)
+        ids = list(range(count, 0, -1))
+        if container == 'imd':
+            data.extend([2 if index == 0 else 5, c, h, count, shift])
+            data.extend(ids)
+        else:
+            header = bytes([count, c, 128 if index == 0 else h])
+            data.extend(header + bytes([td0_crc(header) & 255]))
+        for sid in ids:
+            value = 70 if index == 0 else 77 if index == 1 else file_sectors.get((index, sid), 229)
+            payload = bytes([value]) * (128 << shift)
+            if sid == 1 and (index == 2 or (competing_directory and index == 4)):
+                payload = entry + payload[32:]
+            if container == 'imd':
+                data.append(1)
+            else:
+                data.extend([c, h, sid, shift, 0, td0_crc(payload) & 255])
+                data.extend((len(payload)+1).to_bytes(2, 'little') + b'\0')
+            data.extend(payload)
+    if container == 'td0':
+        data.extend(b'\xff\0\0\0')
+    return bytes(data), boot, expected
+
+
 class MixedBootCheck(unittest.TestCase):
+    def test_skip_requires_one_intact_fm_track_and_a_consistent_mfm_body(self):
+        import copy
+        from physical_comparison import inventory, mixed_density_prefix
+        tracks = inventory(capture(self.image.read_bytes(), boot_tracks=1), 'imd', self.directory, None)[:5]
+        before = copy.deepcopy(tracks)
+        self.assertEqual(mixed_density_prefix(tracks[::-1])['body_tracks'], 4)
+        self.assertEqual(tracks, before)
+        for change in (
+                lambda t: t[0].update(encoding='MFM'),
+                lambda t: t[1].update(encoding='FM'),
+                lambda t: t[1].update(rate_kbps=500),
+                lambda t: t[0].update(encoding=None),
+                lambda t: t[0].update(ambiguous_track=True),
+                lambda t: t[0]['sectors'][1].update(archive_checksum='Mismatch'),
+                lambda t: t[0]['sectors'][1].update(id=[1, 0, 3]),
+                lambda t: t[0]['sectors'][1].update(id=[0, 0, 1]),
+                lambda t: t[0]['sectors'][1].update(available=False),
+                lambda t: t[3]['sectors'][0].update(deleted=True),
+                lambda t: t[3]['sectors'][0].update(crc_error=True),
+                lambda t: t[2]['sectors'].pop(),
+                lambda t: t.pop(1),
+                lambda t: t.append(t[0])):
+            with self.subTest(line=change.__code__.co_firstlineno):
+                bad = copy.deepcopy(tracks)
+                change(bad)
+                self.assertIsNone(mixed_density_prefix(bad))
+
+    def test_skip_cannot_choose_between_two_readable_side_orders(self):
+        # ALT reaches the directory at 1/0, side-major at 2/0. The file data differ.
+        source = self.directory / 'ambiguous.imd'
+        data, _, _ = cromemco_capture(2, 'imd', competing_directory=True)
+        source.write_bytes(data)
+        reply = self.request('open', image=str(source), container='imd', format='22disk-cro7')
+        self.assertFalse(reply['ok'])
+        self.assertEqual(reply['error'], 'physical_mapping')
+        self.assertEqual(source.read_bytes(), data)
+
+    def test_skip_counts_first_track_once_in_cro6_and_cro7(self):
+        for heads, fmt in [(1, '22disk-cro6'), (2, '22disk-cro7')]:
+            for container in ('imd', 'td0'):
+                with self.subTest(fmt=fmt, container=container):
+                    data, boot, expected = cromemco_capture(heads, container)
+                    path = self.directory / (fmt + '.' + container)
+                    path.write_bytes(data)
+                    fields = dict(image=str(path), source_sha256=hashlib.sha256(data).hexdigest())
+                    observed = self.request('capture_inspector', **fields)
+                    self.assertTrue(observed['ok'], str(observed)[:300])
+                    density = observed['result']['mixed_density']
+                    self.assertEqual(density['body_tracks'], heads*40-1)
+                    self.assertEqual(density['fm']['track_bytes'], 2304)
+                    reply = self.request('open', image=str(path), container=container, format=fmt)
+                    self.assertTrue(reply['ok'], str(reply)[:300])
+                    opened = reply['result']
+                    view = opened['read_only_view']
+                    self.assertEqual(view['order'], 'alternating')
+                    self.assertEqual(view['skip_hypothesis']['directory_offset'], len(boot))
+                    self.assertIn('7,424', opened['interpretation_notice'])
+                    metadata = self.request('source_metadata', session=opened['session'])['result']
+                    self.assertEqual(metadata['skip_hypothesis'], view['skip_hypothesis'])
+                    self.assertEqual(metadata['tracks'][-1]['sector_count'], 18)
+                    self.assertEqual(self.request('systems_import', session=opened['session'])['error'], 'read_only')
+                    target = str(path) + '.bin'
+                    self.assertTrue(self.request('export', session=opened['session'], name='00SKIP.BIN', destination=target)['ok'])
+                    self.assertEqual(Path(target).read_bytes(), expected)
+                    self.assertTrue(self.request('systems_export', session=opened['session'], path=target+'.boot')['ok'])
+                    self.assertEqual(Path(target+'.boot').read_bytes(), boot)
+                    self.assertEqual(path.read_bytes(), data)
+
+
     def test_record_spaced_sector_ids_preserve_mixed_track_payloads(self):
         import copy,struct
         from teledisk_check import td0_crc

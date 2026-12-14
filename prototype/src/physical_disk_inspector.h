@@ -188,14 +188,16 @@ public:
         auto *metadata=new QWidget;metadata->setObjectName("physicalDiskMetadata");
         auto *metadataLayout=new QVBoxLayout(metadata);metadataLayout->setContentsMargins(0,0,0,0);metadataLayout->setSpacing(4);
         const auto numbering = result["recorded_numbering"].toObject();
+        const auto density = result["mixed_density"].toObject();
         auto *toggle = new QCheckBox("Source details");
         toggle->setObjectName("physicalDiskMetadataToggle");
-        if (!numbering.isEmpty()) {
+        if (!numbering.isEmpty() || !density.isEmpty()) {
             auto *bar = new QHBoxLayout;
             bar->addWidget(toggle);
-            auto *pattern = new QLabel(numbering["pattern"].toString() + " numbering");
-            pattern->setObjectName("physicalDiskNumbering");
-            pattern->setToolTip(numbering["summary"].toString());
+            auto *pattern = new QLabel(density.isEmpty() ? numbering["pattern"].toString() + " numbering"
+                                                         : QString("FM → MFM · possible 22DISK SKIP"));
+            pattern->setObjectName(density.isEmpty() ? "physicalDiskNumbering" : "physicalDiskDensity");
+            pattern->setToolTip((density.isEmpty() ? numbering : density)["summary"].toString());
             bar->addWidget(pattern);
             bar->addStretch();
             layout->addLayout(bar);
@@ -226,6 +228,9 @@ public:
         if(!embedded && !provenance["path"].toString().isEmpty())origin->setText(origin->text()+"\n"+provenance["path"].toString());
         if(result.contains("payload_interpretation"))origin->setText(origin->text()+"\n"+result["payload_interpretation"].toString());
         if (!numbering.isEmpty()) origin->setText(origin->text() + "\n" + numbering["summary"].toString());
+        if (!density.isEmpty()) origin->setText(origin->text() + "\n" + density["summary"].toString());
+        if (result.contains("skip_hypothesis"))
+            origin->setText(origin->text() + "\n" + result["skip_hypothesis"].toObject()["summary"].toString());
         metadataLayout->addWidget(origin);
 
         const auto imd = result["imd_summary"].toObject();

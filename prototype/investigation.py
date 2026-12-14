@@ -41,7 +41,10 @@ def proposals(known):
 def observations(data,container,tracks):
     result=dict(bytes=len(data),container=container,geometry_status='Unknown: file length alone does not establish track geometry.')
     if tracks is not None:
-        from physical_comparison import recorded_numbering
+        from physical_comparison import recorded_numbering, mixed_density_prefix
+        density = mixed_density_prefix(tracks)
+        if density:
+            result['mixed_density'] = density
         numbering = recorded_numbering(tracks)
         if numbering:
             result['recorded_numbering'] = numbering
@@ -57,6 +60,46 @@ def observations(data,container,tracks):
             for track in result['tracks']:
                 track['recorded_address'] = track['sector_ids'][0][:2]
     return result
+
+
+def skip_hypothesis(density, known, *, counted_in_boot=False):
+    """Express the observed track once, either as an offset or within OFS."""
+    if not density or density['mfm']['first_id'] != 1:
+        return {}
+    body = density['mfm']
+    hint = dict(tracks=density['body_tracks'], sector_size=body['sector_size'],
+                sectors_per_track=body['sectors_per_track'], offset=density['fm']['track_bytes'])
+    if counted_in_boot:
+        # Without supplied counts, the ordinary 0/1/2 reserved-track trials
+        # after the FM prefix already cover OFS 1/2/3.
+        if not known.keys() & {'tracks', 'offset', 'boot_sectors'}:
+            return {}
+        boot = known.get('boot_sectors', body['sectors_per_track'])
+        if not boot or boot % body['sectors_per_track']:
+            return {}
+        hint.update(tracks=density['body_tracks']+1, offset=0)
+    if any(known.get(key, value) != value for key, value in hint.items()):
+        return {}
+    return hint
+
+
+def trial_parameters(observed, known):
+    """Keep alternate representations separate and respect supplied counts."""
+    density = observed.get('mixed_density')
+    layout = observed.get('layout_hypothesis_constraints', {})
+    if density and any(known.get(k, v) != v for k, v in layout.items()):
+        # Do not combine a full track count with the measured external offset.
+        layout = {}
+    trials = [dict(layout, **known)]
+    trials[0].setdefault('offset', 0)
+    for inclusive, label in ((False, 'skip_hypothesis_constraints'), (True, 'inclusive_boot_constraints')):
+        hint = skip_hypothesis(density, known, counted_in_boot=inclusive)
+        if hint:
+            observed[label] = hint
+            trial = dict(hint, **known)
+            if trial not in trials:
+                trials.append(trial)
+    return trials
 
 
 def observed_layout_hypothesis(tracks):

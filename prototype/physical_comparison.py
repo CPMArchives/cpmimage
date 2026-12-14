@@ -197,6 +197,52 @@ def report(sources, results):
                 counts=dict(Counter(row['status'] for row in results)), results=[public_row(row) for row in results])
 
 
+def _intact(sector):
+    return (sector['available'] and len(sector['payload']) == sector['size']
+            and not (sector['crc_error'] or sector['deleted'] or sector['missing_id']
+                     or sector['duplicate_copy'] or sector.get('td0_flags'))
+            and sector.get('archive_checksum', 'Pass') == 'Pass')
+
+
+def mixed_density_prefix(tracks):
+    """One recorded FM track at 0/0, followed by a uniform MFM region.
+
+    Test physical addresses, independent of archive order. No inferred tracks,
+    side traversal, nominal track lengths or CP/M reservation counts.
+    """
+    if not tracks or len(tracks) < 3:
+        return None
+    ordered = sorted(tracks, key=lambda t: t['address'])
+    heads = 1 + max(t['address'][1] for t in ordered)
+    if heads not in (1, 2) or len(ordered) % heads:
+        return None
+    for index, track in enumerate(ordered):
+        sectors = track['sectors']
+        if (track['address'] != list(divmod(index, heads)) or not sectors
+                or track.get('ambiguous_track') or track['findings'] or not track.get('rate_kbps')
+                or track.get('encoding') != ('FM' if index == 0 else 'MFM')):
+            return None
+        size = sectors[0]['size']
+        ids = sorted(s['id'][2] for s in sectors)
+        if ids != list(range(ids[0], ids[0]+len(ids))):
+            return None
+        if any(s['id'][:2] != track['address'] or s['size'] != size or not _intact(s) for s in sectors):
+            return None
+        shape = dict(sector_size=size, sectors_per_track=len(ids), first_id=ids[0],
+                     rate_kbps=track['rate_kbps'], track_bytes=size*len(ids))
+        if index == 0:
+            fm = shape
+        elif index == 1:
+            mfm = shape
+        elif shape != mfm:
+            return None
+    return dict(fm=fm, mfm=mfm, body_tracks=len(ordered)-1, heads=heads,
+                summary=f"Track 0/0 uses FM ({fm['sectors_per_track']} × {fm['sector_size']} = "
+                        f"{fm['track_bytes']:,} bytes). The other {len(ordered)-1} tracks use MFM "
+                        f"({mfm['sectors_per_track']} × {mfm['sector_size']} bytes per track). "
+                        "22DISK SKIP is a hypothesis. CP/M may reserve more space.")
+
+
 def recorded_numbering(tracks):
     """Describe observed cylinder labels only. Never produce a filesystem mapping."""
     if not tracks or len(tracks) % 2:
@@ -225,10 +271,7 @@ def recorded_numbering(tracks):
             return None
         for sector in sectors:
             recorded_c, recorded_h, _ = sector['id']
-            if (recorded_h != h or sector['size'] != size or not sector['available']
-                    or len(sector['payload']) != size or sector['crc_error'] or sector['deleted']
-                    or sector['missing_id'] or sector['duplicate_copy'] or sector.get('td0_flags')
-                    or sector.get('archive_checksum', 'Pass') != 'Pass'):
+            if recorded_h != h or sector['size'] != size or not _intact(sector):
                 return None
             columbia &= recorded_c == c + h * count
             even_odd &= recorded_c == 2 * c + h
@@ -266,6 +309,9 @@ def inspector_view(tracks, source, request, differences):
         numbering = recorded_numbering(tracks)
         if numbering:
             result['recorded_numbering'] = numbering
+        density = mixed_density_prefix(tracks)
+        if density:
+            result['mixed_density'] = density
         if source['container']=='imd' and tracks:
             modes=sorted({(0 if t['encoding']=='FM' else 3)+(500,300,250).index(t['rate_kbps']) for t in tracks})
             result['imd_summary']=dict(cylinders=max(t['address'][0] for t in tracks)+1,heads=max(t['address'][1] for t in tracks)+1,
