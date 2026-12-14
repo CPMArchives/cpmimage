@@ -63,15 +63,44 @@ Using the console catalogue, bundled cpmtools formatted temporary RAW images
 and copied a 12,288-byte file under one name and extracted it under the other.
 All eight directions matched byte for byte. This checks RAW compatibility only.
 
-## Share parameters only if each medium remains identifiable
+## Separate media and presets that share RAW parameters
 
-| Group | Variant | Shared parameters from | Why preserve each variant |
+| Group | First choice | Second choice | Why preserve each variant |
 | --- | --- | --- | --- |
 | G03 | `22disk-mit2` | `22disk-sei1` | 1.44 line 5589, MIT2 SEE SEI1. 3.5-inch Mitsubishi and 5.25-inch Seiko. Preserve both media descriptions and the 96 tpi specification on SEI1. |
 | G06 | `22disk-amsd` | `22disk-ams1` | 1.44 line 947, AMSD SEE AMS1. 3.5-inch and 5.25-inch PCW descriptions. Keep the SCopy JOYCE-2 disagreement open. |
 | G30 | `amp5` | `amp3` | 1.44 line 604, AMP5 SEE AMP3. Larry labels AMP3 as 5.25-inch and AMP5 as 3.5-inch. The upstream amp3 comment also says 3.5-inch. Keep that discrepancy and the evidence specific to amp3. |
+| G55 | `bettercpm-default` | `bettercpm-ccs-40ds` | BetterCP/M 1.2 distributes both CPMSIM presets. Their physical sector IDs remain unconfirmed. |
 
-Keep these as distinct physical choices until each name can carry its own medium and verification. In G03, `scp624` still needs an address map. In G30, `22disk-cal1` uses 40 × 2 instead of 80 × 1. In G55, `bettercpm-default` and `bettercpm-ccs-40ds` can share a RAW preset internally. Keep both distribution names and make no inference about the physical CCS1 format.
+All eight names remain searchable and selectable. Each retains its own
+definition, verification and source history. The picker shows the medium or
+preset and identifies its partner in the diagnostics. AMP3 carries a disputed
+medium label. Its verified image evidence stays with AMP3.
+
+The [reviewed pairs](../../../fixtures/diskdefs-raw-pairs.json) record both
+revision hashes and the source of each link. The builder checks the active
+directives, native geometry and sector order. A changed revision requires
+a fresh review. External catalogues and pairs affected by a local override
+receive no link. In G03, `scp624` still needs an address map. In G30,
+`22disk-cal1` uses 40 × 2 instead of 80 × 1. G55 supplies no evidence for
+the physical `22disk-ccs1` definition.
+
+Workbench explains that two choices share a RAW layout only when they are
+the only populated, clean matches and both full, unmodified RAW evaluations
+agree. Additional clean matches, incomplete images or alternate mappings
+retain the ordinary ambiguity warning. Ranking and write permissions stay
+unchanged.
+
+### RAW checks on 14 December 2026
+
+For each pair, bundled cpmtools wrote a 24,064-byte test file to a temporary
+RAW image under each name. Both cpmtools and Workbench extracted identical
+bytes under the partner name in all eight directions. With the full catalogue,
+each complete test image also matched other definitions and retained the
+ambiguity warning. In an isolated test
+with the two CPMSIM presets, a complete 368,640-byte image produced the
+shared-layout explanation. A 55,296-byte image with the same file retained
+the ambiguity warning. These tests establish RAW compatibility only.
 
 ## How to read the review
 
@@ -94,7 +123,7 @@ The 77 groups cover 199 identifiers. Group numbers follow the first occurrence o
 
 The [RAW comparison](scopy/raw-groups.csv) establishes agreement on the normalized filesystem parameters. The next comparison uses the [Kraemer sources](kraemer/README.md), [SCopy records](scopy/README.md), master comments and existing image observations. The source columns list attached records. Consult the [source ledger](duplicate-audit.csv) for upstream and collection references. A short source list can include inherited information from a SEE link.
 
-For the seven linked pairs above, the older 22DISK conversion and Larry's 1.45B records agree on normalized physical and allocation fields. The two members in each pair also have matching 1.45B cpmtools, LibDsk and FlashFloppy settings. The line numbers refer to the archived `diskdefs.22disk`. G68 uses the exact named ZEN9 record already attached to IBM 3740. The other six have explicit historical SEE links, following the [prior peer review](kraemer/PEERS.md). Shared export errors remain open, including doubled cylinder counts in the two-sided exports for G03, G06, G21 and G75. Agreement supports sharing parameters without qualifying a writer.
+For the seven 22DISK pairs above, the older 22DISK conversion and Larry's 1.45B records agree on normalized physical and allocation fields. The two members in each pair also have matching 1.45B cpmtools, LibDsk and FlashFloppy settings. The line numbers refer to the archived `diskdefs.22disk`. G68 uses the exact named ZEN9 record already attached to IBM 3740. The other six have explicit historical SEE links, following the [prior peer review](kraemer/PEERS.md). Shared export errors remain open, including doubled cylinder counts in the two-sided exports for G03, G06, G21 and G75. Agreement supports sharing parameters without qualifying a writer.
 
 In the CSV, `side1` and `side2` are the first and second physical sides. Their recorded head numbers can differ from 0 and 1. SIDES means ALT, CYLINDERS means OUTBACK and EAGLE means OUTOUT. Ordered sector IDs and physical interleave are separate fields. Interleave 1 can be a source default. Confirm interleave with a track capture before treating it as measured. DSM is the highest allocation block, AL0 reserves directory blocks, EXM is the extent mask and reserved space is compared in sectors.
 

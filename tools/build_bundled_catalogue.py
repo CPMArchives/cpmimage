@@ -18,12 +18,31 @@ def active(text):
             for line in text.splitlines() if re.split(r'[#;]', line, maxsplit=1)[0].split()]
 
 
+def check_raw_pairs(pairs, blocks):
+    """Only explicitly reviewed, separately named presets can share RAW settings."""
+    seen = set()
+    for pair in pairs:
+        members = pair['members']
+        if len(members) != 2 or seen.intersection(members):
+            raise ValueError(f"Invalid RAW pair {pair['group']}")
+        for name, item in members.items():
+            if name not in blocks or catalogue.digest(blocks[name]) != item['definition_sha256']:
+                raise ValueError(f'Review the RAW pairing for {name} again.')
+        left, right = members
+        if active(blocks[left])[1:] != active(blocks[right])[1:]:
+            raise ValueError(f'Different RAW settings for {left} and {right}.')
+        seen.update(members)
+    return seen
+
+
 def build(master, associations, helper):
     blocks = catalogue.definitions(master)
+    raw_pairs = json.loads((ROOT/'fixtures/diskdefs-raw-pairs.json').read_text(encoding='utf-8'))
+    variants = check_raw_pairs(raw_pairs, blocks)
     layout_aliases = reviewed(master, blocks)
     # Apply the same provenance, hold and native checks to the archived revisions.
     blocks.update({name: item['definition'] for name, item in layout_aliases.items()})
-    linked = set(layout_aliases) | {item['target'] for item in layout_aliases.values()}
+    linked = variants | set(layout_aliases) | {item['target'] for item in layout_aliases.values()}
     geometries = {}
     crosswalk = json.loads((ROOT/'fixtures/diskdefs-kraemer.json').read_text(encoding='utf-8'))
     review = json.loads((ROOT/'fixtures/diskdefs-kraemer-review.json').read_text(encoding='utf-8'))
@@ -145,6 +164,10 @@ def build(master, associations, helper):
                 entries[name]['scopy_notes'] = notes
             if not issues and name not in layout_aliases:
                 executable[name] = text
+    for pair in raw_pairs:
+        left, right = pair['members']
+        if left not in geometries or geometries[left] != geometries.get(right):
+            raise ValueError(f'Incompatible or unavailable RAW layouts {left} and {right}.')
     for name, alias in layout_aliases.items():
         target = alias['target']
         if name not in geometries or geometries[name] != geometries.get(target):
@@ -153,7 +176,7 @@ def build(master, associations, helper):
     return ''.join(executable.values()), dict(schema_version=1,
         master_sha256=hashlib.sha256(master.encode()).hexdigest(),
         associations_sha256=hashlib.sha256(json.dumps(associations,sort_keys=True).encode()).hexdigest(),
-        upstream=upstream, entries=entries, layout_aliases=layout_aliases)
+        upstream=upstream, entries=entries, layout_aliases=layout_aliases, raw_pairs=raw_pairs)
 
 
 def main():

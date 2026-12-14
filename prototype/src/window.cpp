@@ -1622,8 +1622,9 @@ void Window::chooseFormat(const QJsonObject &inspection, bool switching) {
             const auto maker = row["manufacturer"].toString().isEmpty() ? QString("Unclassified") : row["manufacturer"].toString();
             const auto model = row["model"].toString();
             const auto family = row["family"].toString().isEmpty() ? QString("Unclassified") : row["family"].toString();
-            const auto display = row["display_name"].toString(id);
             const auto catalogueStatus=row["catalogue_status"].toObject();
+            const auto variant = catalogueStatus["raw_peer"].toObject()["label"].toString();
+            const auto display = row["display_name"].toString(variant.isEmpty() ? id : variant);
             QStringList aliases;
             for (const auto &value : catalogueStatus["kraemer_aliases"].toArray()) {
                 const auto alias = "22disk-" + value.toString();
@@ -1646,6 +1647,7 @@ void Window::chooseFormat(const QJsonObject &inspection, bool switching) {
             QString label = display == id ? id : display + " — " + id;
             if (mode == 2) label = maker + " / " + model + " — " + id;
             if (mode == 3) label = family + " — " + id;
+            if ((mode == 2 || mode == 3) && !variant.isEmpty()) label += " — " + variant;
             if (mode == 0 && row.contains("evidence")) label += " — " + row["evidence"].toString();
             if (mode == proposalsGroup) label = row["evidence"].toString();
             if (!catalogueStatus.isEmpty()) label += " — " + catalogueStatus["status"].toString().replace('_', ' ');

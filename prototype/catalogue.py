@@ -72,6 +72,37 @@ def digest(text):
     return hashlib.sha256(text.encode('utf-8')).hexdigest()
 
 
+def raw_peers(pairs, blocks):
+    """Expose the pair only while both original bundled revisions are active."""
+    peers = {}
+    for pair in pairs:
+        members = pair['members']
+        if len(members) != 2 or any(name not in blocks or digest(blocks[name]) != item['definition_sha256']
+                                    for name, item in members.items()):
+            continue
+        left, right = members
+        for name, other in ((left, right), (right, left)):
+            peers[name] = dict(id=other, label=members[name]['label'], peer_label=members[other]['label'],
+                               source=pair['source'], note=pair['note'])
+    return peers
+
+
+def shared_raw_result(clean_rows):
+    """A reviewed pair can explain a tie only for identical, ordinary RAW results."""
+    if len(clean_rows) != 2:
+        return False
+    left, right = clean_rows
+    for row, other in ((left, right), (right, left)):
+        peer = row.get('catalogue_status', {}).get('raw_peer')
+        layout = row['evaluation']['layout']
+        if (not peer or peer['id'] != other['id'] or row.get('raw_layout')
+                or layout.get('kind') != 'raw_extent' or layout.get('missing_bytes') != 0
+                or layout.get('source_view') or row['evaluation'].get('recorded_parameter_conflicts')
+                or 'effective_definition' in row['evaluation']):
+            return False
+    return left['evaluation'] == right['evaluation']
+
+
 def sidecar(image):
     candidates = []
     for entry in image.parent.iterdir():

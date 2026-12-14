@@ -244,9 +244,12 @@ def main():
     bundled_identifiers.update('22disk-' + code.lower() for item in catalogue_provenance.values()
                                if item.get('research_only') for code in item.get('kraemer_aliases', ()))
 
-    def provenance_for(name, text, detailed=False, aliases=None):
-        if aliases is None:
-            aliases = active_aliases(definitions, bundled_active)
+    def catalogue_links(blocks, bundled):
+        peers = catalogue.raw_peers(provenance.get('raw_pairs', ()), blocks) if bundled else {}
+        return active_aliases(blocks, bundled), peers
+
+    def provenance_for(name, text, detailed=False, links=None):
+        aliases, peers = links if links is not None else catalogue_links(definitions, bundled_active)
         bundled = catalogue_provenance.get(name) or layout_aliases.get(name)
         record = catalogue.catalogue_status(text, bundled)
         result = {key: record[key] for key in ('status','origin','summary','capability_findings','kraemer_aliases','scopy_aliases') if key in record}
@@ -258,6 +261,13 @@ def main():
             result['evidence'] = record.get('evidence', [])
         result['source_notes'] = result['source_notes'] + record.get('scopy_notes', [])
         if record is bundled:
+            if name in peers:
+                peer = peers[name]
+                result['raw_peer'] = peer
+                result['source_notes'] += [
+                    f"Shares RAW parameters with {peer['id']} ({peer['peer_label']}). "
+                    "Each name retains its own verification and physical description.",
+                    peer['source'], peer['note']]
             for alias, item in aliases.items():
                 if item['target'] != name:
                     continue
@@ -276,9 +286,10 @@ def main():
     def research_rows():
         if not bundled_active:
             return []
+        links = catalogue_links(definitions, bundled_active)
         return [dict(id=name, display_name=record.get('display_name', name),
                      research_only=record.get('research_only', False),
-                     catalogue_status=provenance_for(name, record['definition']), executable=False,
+                     catalogue_status=provenance_for(name, record['definition'], links=links), executable=False,
                      compatibility=dict(plausible=False, reason='; '.join(record['capability_findings'])))
                 for name, record in sorted(catalogue_provenance.items())
                 if not record['executable'] and name not in definitions]
@@ -387,7 +398,7 @@ def main():
 
     def validate_catalogue(blocks, bundled=None):
         rows = []
-        aliases = active_aliases(blocks, bundled_active if bundled is None else bundled)
+        links = catalogue_links(blocks, bundled_active if bundled is None else bundled)
         with tempfile.TemporaryDirectory(prefix='cpmimage-catalogue-') as temp:
             directory = Path(temp)
             (directory / 'diskdefs').write_text(''.join(blocks.values()), encoding='utf-8')
@@ -402,7 +413,7 @@ def main():
                     descriptions[fmt, digest] = geometry
                     manufacturer, model, family = metadata.get(fmt, ('', '', ''))
                     rows.append(dict(id=fmt, manufacturer=manufacturer, model=model, family=family,
-                                     definition_sha256=digest, geometry=geometry, catalogue_status=provenance_for(fmt, blocks[fmt], aliases=aliases)))
+                                     definition_sha256=digest, geometry=geometry, catalogue_status=provenance_for(fmt, blocks[fmt], links=links)))
         return sorted(rows, key=lambda row: (row['id'].casefold(), row['id']))
 
     def resolve_sidecar(source, directory):
@@ -2073,11 +2084,12 @@ def main():
                         if signature(info)!=signature(source.stat()):raise backend.Failure('source_changed','The image changed while reading recorded geometry.')
                     if all((name, catalogue.digest(text)) in descriptions for name, text in definitions.items()):
                         rows = []
+                        links = catalogue_links(definitions, bundled_active)
                         for name, text in sorted(definitions.items()):
                             manufacturer, model, family = metadata.get(name, ('', '', ''))
                             digest = catalogue.digest(text)
                             rows.append(dict(id=name, manufacturer=manufacturer, model=model, family=family,
-                                definition_sha256=digest, geometry=descriptions[name, digest], catalogue_status=provenance_for(name, text)))
+                                definition_sha256=digest, geometry=descriptions[name, digest], catalogue_status=provenance_for(name, text, links=links)))
                     else:
                         rows = validate_catalogue(definitions)
                     for row in rows:
@@ -2191,6 +2203,7 @@ def main():
                     rejected_count = 0
                     mapping_warning = False
                     choices = () if selected or explicit else sorted(definitions.items())
+                    links = catalogue_links(definitions, bundled_active)
                     recorded_tables=source_parameter_evidence(source,data,container,directory) if choices else []
                     content_budget=[32,2*1024*1024]
                     for fmt, definition in choices:
@@ -2237,7 +2250,7 @@ def main():
                         evaluation['rank'].append(int(bool(conflicts)))
                         maker, model, family = metadata.get(fmt, ('', '', ''))
                         ranked.append((*evaluation['rank'], fmt, dict(id=fmt, manufacturer=maker,
-                            model=model, family=family, catalogue_status=provenance_for(fmt, definition), evidence=evaluation['evidence'],
+                            model=model, family=family, catalogue_status=provenance_for(fmt, definition, links=links), evidence=evaluation['evidence'],
                             definition_sha256=catalogue.digest(definition), evaluation=evaluation, raw_layout=raw_hypothesis)))
                     candidates = [row for *_, row in sorted(ranked)]
                     near_summary={}
@@ -2296,8 +2309,13 @@ def main():
                         row.get('origin') == 'recorded_address' and 'reading_hypothesis' in row for row in proposed):
                     result['td0_inspection'] = recovery_inspection_fallback
                 if archive_warning:result['detection_warning']=' '.join(part for part in (archive_warning,result['detection_warning']) if part)
-                populated_clean=sum(bool(row['evaluation']['directory']['entries']) and row['evaluation']['consistency']['status']=='clean' for row in candidates)
-                if container=='raw' and populated_clean>1:
+                populated_clean = [row for row in candidates if row['evaluation']['directory']['entries']
+                                   and row['evaluation']['consistency']['status'] == 'clean']
+                if container == 'raw' and catalogue.shared_raw_result(populated_clean):
+                    result['detection_warning'] = (
+                        "Two definitions share a RAW layout. Check the source history to choose the medium "
+                        "or preset. Directory checks alone cannot verify file contents.")
+                elif container == 'raw' and len(populated_clean) > 1:
                     result['detection_warning']='Format ambiguous: multiple filesystem interpretations fit these RAW bytes. The first row is not an identification. Directory and allocation checks do not verify file contents; compare extracted data before choosing.'
                 if candidates and not any(row['evaluation']['directory']['entries'] for row in candidates):
                     result['detection_warning']='Format not identified. Only weak empty-directory interpretations were found; these do not prove the disk is empty.'

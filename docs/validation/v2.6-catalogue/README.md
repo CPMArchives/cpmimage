@@ -11,6 +11,11 @@ There are 22 image-verified definitions, 484 provisional definitions and
 150 without recorded verification. The four former identifiers retain
 their own source records and statuses in `layout_aliases`.
 
+Three [media pairs and one CPMSIM preset pair](LAYOUT-REVIEW.md#separate-media-and-presets-that-share-raw-parameters)
+have matching RAW parameters. The picker lists each choice separately and
+shows the relationship and source disagreements. These links leave the
+catalogue counts and verification statuses unchanged.
+
 ## Previous master after the duplicate audit
 
 The [duplicate audit](DUPLICATES.md) moved one synthetic IBM 3740 alias into

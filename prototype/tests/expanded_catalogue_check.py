@@ -6,14 +6,55 @@ ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/'prototype'))
 sys.path.insert(0,str(ROOT/'tools'))
 import catalogue
-from build_bundled_catalogue import build
+from build_bundled_catalogue import build, check_raw_pairs
 import catalogue_check
 
 SHARED = {'zen9': 'ibm-3740', '22disk-trsc': 'morsddd',
           '22disk-cas2': '22disk-fuj2', '22disk-zeng': '22disk-osbb'}
+PAIRS = [('22disk-mit2', '22disk-sei1'), ('22disk-ams1', '22disk-amsd'),
+         ('amp3', 'amp5'), ('bettercpm-ccs-40ds', 'bettercpm-default')]
 
 
 class EvidenceCheck(unittest.TestCase):
+    def test_only_a_complete_matching_pair_explains_a_raw_tie(self):
+        def candidate(name, other):
+            return dict(id=name, catalogue_status=dict(raw_peer=dict(id=other)),
+                        evaluation=dict(layout=dict(kind='raw_extent', missing_bytes=0)))
+
+        left, right = PAIRS[2]
+        rows = [candidate(left, right), candidate(right, left)]
+        self.assertTrue(catalogue.shared_raw_result(rows))
+        self.assertFalse(catalogue.shared_raw_result(rows + [candidate('other', left)]))
+        self.assertFalse(catalogue.shared_raw_result([rows[0], candidate(right, 'other')]))
+        self.assertFalse(catalogue.shared_raw_result([rows[0], dict(rows[1], catalogue_status={})]))
+        self.assertFalse(catalogue.shared_raw_result([dict(r, raw_layout={'order': 'outback'}) for r in rows]))
+        for change in (dict(missing_bytes=10), dict(kind='physical_mapping'),
+                       dict(source_view={'order': 'side_major'})):
+            altered = [dict(r, evaluation=dict(layout=dict(r['evaluation']['layout'], **change))) for r in rows]
+            self.assertFalse(catalogue.shared_raw_result(altered))
+        rows[0]['evaluation']['content_evidence'] = {'matched_files': 1}
+        self.assertFalse(catalogue.shared_raw_result(rows))
+
+    def test_raw_peers_require_both_reviewed_revisions(self):
+        pairs = json.loads((ROOT/'fixtures/diskdefs-raw-pairs.json').read_bytes())
+        blocks = catalogue.definitions(catalogue.read_text(ROOT/'fixtures/diskdefs'))
+        names = {name for pair in PAIRS for name in pair}
+        self.assertEqual(check_raw_pairs(pairs, blocks), names)
+        self.assertEqual(set(catalogue.raw_peers(pairs, blocks)), names)
+        for left, right in PAIRS:
+            changed = dict(blocks)
+            changed[left] += '# other revision\n'
+            with self.assertRaises(ValueError):
+                check_raw_pairs(pairs, changed)
+            self.assertFalse({left, right} & catalogue.raw_peers(pairs, changed).keys())
+            del changed[left]
+            self.assertFalse({left, right} & catalogue.raw_peers(pairs, changed).keys())
+        # A matching fingerprint alone cannot override differing directives.
+        blocks['amp5'] = blocks['amp5'].replace('seclen 1024', 'seclen 512')
+        pairs[2]['members']['amp5']['definition_sha256'] = catalogue.digest(blocks['amp5'])
+        with self.assertRaisesRegex(ValueError, 'Different RAW settings'):
+            check_raw_pairs(pairs, blocks)
+
     def test_archived_revisions_and_sync(self):
         from catalogue_snapshot import before_layout_aliases
         from layout_aliases import reviewed
@@ -58,6 +99,30 @@ class EvidenceCheck(unittest.TestCase):
         self.assertEqual(metadata,json.loads((ROOT/'fixtures/diskdefs-provenance.json').read_text(encoding='utf-8')))
 
 class ProtocolCheck(catalogue_check.CatalogueCheck):
+    def test_media_and_presets_remain_independently_selectable(self):
+        rows = {r['id']: r for r in self.request('catalogue')['result']['formats']}
+        for left, right in PAIRS:
+            self.assertEqual(rows[left]['geometry'], rows[right]['geometry'])
+            self.assertNotEqual(rows[left]['definition_sha256'], rows[right]['definition_sha256'])
+            for name, other in ((left, right), (right, left)):
+                status = rows[name]['catalogue_status']
+                self.assertEqual(status['raw_peer']['id'], other)
+                self.assertNotIn('layout_target', status)
+                self.assertEqual(self.request('definition_import', catalogue_identifier=name)
+                                 ['result']['record']['identifier'], name)
+        self.assertEqual(rows['amp3']['catalogue_status']['status'], 'image_verified')
+        self.assertEqual(rows['amp5']['catalogue_status']['status'], 'provisional')
+        self.assertIn('disputed', rows['amp3']['catalogue_status']['raw_peer']['note'])
+        self.assertIn('JOYCE-2', rows['22disk-amsd']['catalogue_status']['raw_peer']['note'])
+        for name in ('scp624', '22disk-cal1', '22disk-ccs1'):
+            self.assertNotIn('raw_peer', rows[name]['catalogue_status'])
+        # Keep a review link out of an external catalogue, even with unmodified blocks.
+        blocks = catalogue.definitions(catalogue.read_text(ROOT/'fixtures/diskdefs'))
+        external = self.directory/'external'
+        external.write_bytes((blocks['amp3'] + blocks['amp5']).encode())
+        custom = self.request('catalogue', path=str(external))['result']['formats']
+        self.assertTrue(all('raw_peer' not in row['catalogue_status'] for row in custom))
+
     def test_layout_aliases_are_explicit_and_revision_bound(self):
         from catalogue_snapshot import before_layout_aliases
         old = catalogue.definitions(before_layout_aliases().decode())
@@ -161,5 +226,6 @@ if __name__=='__main__':
     suite=unittest.TestSuite(unittest.defaultTestLoader.loadTestsFromTestCase(EvidenceCheck))
     suite.addTest(ProtocolCheck('test_catalogue_status_research_and_external_override'))
     suite.addTest(ProtocolCheck('test_layout_aliases_are_explicit_and_revision_bound'))
+    suite.addTest(ProtocolCheck('test_media_and_presets_remain_independently_selectable'))
     result=unittest.TextTestRunner(verbosity=2).run(suite)
     sys.exit(not result.wasSuccessful())

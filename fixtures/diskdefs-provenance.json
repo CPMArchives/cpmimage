@@ -53946,5 +53946,67 @@
       "display_name": "Zenith Z-37 ED",
       "target_sha256": "d5d09a422f44e594e29014e0088e334a1d045bafe9260541b71dd498fc9de74b"
     }
-  }
+  },
+  "raw_pairs": [
+    {
+      "group": "G03",
+      "source": "22DISK 1.44, line 5589, MIT2 SEE SEI1. Kraemer 1.45B agrees.",
+      "note": "The 22DISK source gives 80 cylinders. The LibDsk and FlashFloppy exports list 160.",
+      "members": {
+        "22disk-mit2": {
+          "label": "Mitsubishi PLC · 3.5-inch",
+          "definition_sha256": "4d3eb68daea7300888c931a81d2db838724baa24b8f10551217d5f557e1ae5f3"
+        },
+        "22disk-sei1": {
+          "label": "Seiko · 5.25-inch, 96 tpi",
+          "definition_sha256": "e2d3e0c8aaf4ecda6d1da39e75bce2153774be5f82c37299b0676a56d603e880"
+        }
+      }
+    },
+    {
+      "group": "G06",
+      "source": "22DISK 1.44, line 947, AMSD SEE AMS1. Kraemer 1.45B agrees.",
+      "note": "The SCopy JOYCE-2 record disagrees with AMS1. The 22DISK source gives 80 cylinders. The LibDsk and FlashFloppy exports list 160.",
+      "members": {
+        "22disk-ams1": {
+          "label": "Amstrad PCW 8256 · 5.25-inch, 96 tpi",
+          "definition_sha256": "eea69c5dc19abaa8302e25698072bc7c3c4321b4517cf032e0f1d9bd9b705ba1"
+        },
+        "22disk-amsd": {
+          "label": "Amstrad PCW 9256 / 9512 Disckit · 3.5-inch",
+          "definition_sha256": "51a446b9a3c74c7896b44965296004098aa85ca08a2258a734af1ce161c23e22"
+        }
+      }
+    },
+    {
+      "group": "G30",
+      "source": "22DISK 1.44, line 604, AMP5 SEE AMP3. Kraemer 1.45B agrees on the layout.",
+      "note": "The AMP3 medium is disputed. The cpmtools comment says 3.5-inch and 22DISK says 5.25-inch, 96 tpi. AMP3 image evidence applies only to AMP3.",
+      "members": {
+        "amp3": {
+          "label": "Ampro · medium disputed",
+          "definition_sha256": "806cc70e9dacfbfd2a82e297bdeba746faaac4cddbbd91cf36c781f1fba2c52f"
+        },
+        "amp5": {
+          "label": "Ampro · 3.5-inch",
+          "definition_sha256": "d2bc2f4723445f1d2d601f17e79dd4f11313d682113d7b0f5c81aa1088691e8e"
+        }
+      }
+    },
+    {
+      "group": "G55",
+      "source": "BetterCP/M 1.2 CPMSIM distribution, images/diskdefs.",
+      "note": "The distribution supplies both presets. Physical sector IDs are unconfirmed.",
+      "members": {
+        "bettercpm-ccs-40ds": {
+          "label": "BetterCP/M · CCS 40DS preset",
+          "definition_sha256": "b2033c55c572d3a645f66e32152779caaed38d88da89df6a0c907dba78e33bf5"
+        },
+        "bettercpm-default": {
+          "label": "BetterCP/M · CPMSIM default preset",
+          "definition_sha256": "6f2f4c42d5b1ca3e57cc15c7063c107e4618a12d328418ccce5deaf30e75cb1c"
+        }
+      }
+    }
+  ]
 }

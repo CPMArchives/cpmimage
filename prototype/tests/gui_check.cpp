@@ -288,6 +288,18 @@ private slots:
             auto *group=dialog->findChild<QComboBox *>();group->setCurrentIndex(1);
             auto *search=dialog->findChild<QLineEdit *>("formatPickerSearch");
             for (const auto &pair : QList<QPair<QString, QString>>{
+                    {"Mitsubishi PLC", "22disk-mit2"}, {"Seiko · 5.25-inch", "22disk-sei1"},
+                    {"PCW 8256 · 5.25-inch", "22disk-ams1"}, {"PCW 9256", "22disk-amsd"},
+                    {"Ampro · medium disputed", "amp3"}, {"Ampro · 3.5-inch", "amp5"},
+                    {"CCS 40DS preset", "bettercpm-ccs-40ds"}, {"CPMSIM default preset", "bettercpm-default"}}) {
+                search->setText(pair.first);
+                if (list->count()!=1 || list->item(0)->data(Qt::UserRole).toJsonObject()["id"]!=pair.second
+                    || !list->item(0)->text().contains(pair.first)
+                    || !dialog->findChild<QPlainTextEdit *>("formatPickerDiagnostics")->toPlainText().contains("Shares RAW parameters")) {
+                    poll.stop();dialog->reject();QFAIL(qPrintable("Missing separate RAW choice for " + pair.first));
+                }
+            }
+            for (const auto &pair : QList<QPair<QString, QString>>{
                     {"zen9", "ibm-3740"}, {"Zenith Z-100", "ibm-3740"},
                     {"22disk-trsc", "morsddd"}, {"Hurricane CP/M", "morsddd"},
                     {"22disk-cas2", "22disk-fuj2"}, {"Casio FP-1100", "22disk-fuj2"},
