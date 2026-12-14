@@ -1,6 +1,8 @@
 # OUTBACK — explicit traversal increment
 
-December 14, 2026. Development checks on macOS ARM64; not release qualification.
+December 14, 2026. The [historical comparison](historical.md) and
+[five-target Preview checks](five-target/README.md) extend the initial macOS
+development checks below. Release qualification remains separate.
 
 ## Scope
 
@@ -36,7 +38,7 @@ The source image, legacy mapping sidecar and other unrelated files are retained.
 Explicit format choices still follow existing precedence; the saved matching
 interpretation must be selected when reopening (the normal GUI sidecar workflow).
 
-## Evidence
+## Initial macOS checks
 
 The synthetic fixture builds its expected order independently of production
 enumeration. A 4 KiB file spans side 0 and descending tracks on side 1, with
@@ -65,11 +67,19 @@ setup/cleanup, no skips). Logs are alongside this report.
 No new definition or verified machine association was added; the authoritative
 master and association ledger remain unchanged. No whole-corpus rerun was made.
 
+## Historical and platform follow-up
+
+The five-target run includes the historical Ampro and Bondwell TD0 controls
+that were absent from the first run. Two Xerox 16/8 captures also provide
+positive OUTBACK evidence. On temporary IMDs normalized for the recorded
+head IDs, OUTBACK matches all four independent file references. OUTOUT lists
+the same number of files but matches none of the four. The original TD0
+captures and the master catalogue remain unchanged.
+
 ## Remaining
 
-Qualify documented historical OUTBACK captures and independently extracted bytes;
-then consider broadening structured-capture inference with explicit competing
-results and file-content evidence. Qualify other applicable container paths and
-all five release targets before claiming those combinations. COLUMBIA,
-EVEN-ODD, mixed-prefix/SKIP behavior and foreign filesystems are outside this
-increment.
+Resolve the Xerox recorded addresses, extra observations and capacity
+discrepancy before admitting a direct Xerox profile. Any expansion of
+structured-capture inference must retain competing interpretations and
+compare file contents. Qualify each additional container and inverse mapping
+separately. COLUMBIA, EVEN-ODD and mixed-prefix/SKIP remain separate work.

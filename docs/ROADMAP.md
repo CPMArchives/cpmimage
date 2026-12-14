@@ -410,7 +410,7 @@ User-confirmed December 6 (rename “Properties…” to “Attributes…” in 
 
 ### v2.6 — Additional evidence-based repair operations and mixed-layout investigation
 
-**Delivery order agreed December 14:** Start with the expanded default catalogue and explicit provenance/verification status. OUTBACK is the next layout increment, followed by independently qualified recorded-address conventions and mixed-prefix coverage. Additional repairs require a concrete admitted operation and follow trustworthy interpretation; no unspecified repair class blocks the catalogue increment. CP/M remains the filesystem scope.
+**Delivery order agreed December 14:** Start with the expanded default catalogue and explicit provenance/verification status. Explicit OUTBACK comes next, followed by independently qualified recorded-address conventions and mixed-prefix coverage. Additional repairs require a concrete admitted operation and follow trustworthy interpretation; no unspecified repair class blocks the catalogue increment. CP/M remains the filesystem scope.
 
 - Review additional repair classes against real and synthetic findings. Admit an operation only when its exact byte effects, preconditions and verification can be specified; otherwise retain an explanatory finding and recovery guidance.
 - Extend existing repair plans and reference-image comparison with per-operation evidence, before/after values, affected structures, assumptions and source/revision fingerprints.
@@ -429,7 +429,7 @@ User-confirmed December 6 (rename “Properties…” to “Attributes…” in 
 
 #### Track traversal and recorded addressing — Larry Kraemer’s layout notes
 
-**OUTBACK explicit increment, December 14:** The editor can author/reload OUTBACK physical profiles, and RAW hypotheses expose that source order. Opt-in three-order trials, synthetic cross-head extraction/inverse writes, versioned Save As/reopen preservation and editor checks pass locally. Automatic structured-capture inference remains ALT/OUTOUT pending historical OUTBACK qualification and ambiguity handling; five-target qualification remains. See [evidence and remaining scope](validation/v2.6-outback/README.md).
+**Explicit OUTBACK, December 14.** The editor and RAW investigation support explicit OUTBACK. Five-target Preview checks cover order trials, synthetic cross-head reads and inverse writes, versioned Save As/reopen and editor behavior. Two historical Xerox 16/8 disks reproduce four independent file references on address-normalized copies. Direct Xerox TD0 interpretation and writes remain unqualified. Automatic structured-capture trials remain ALT/OUTOUT pending handling of competing orders. See [historical evidence](validation/v2.6-outback/historical.md) and [platform results](validation/v2.6-outback/five-target/README.md).
 
 **Provenance:** Larry Kraemer’s communication, supplied by the maintainer on December 13, 2026, cites his printed 22DISK v1.39 documentation. The historical meanings below are recorded as supplied; qualification against documentation and sample-image bytes is required before claiming additional support.
 
@@ -437,14 +437,14 @@ User-confirmed December 6 (rename “Properties…” to “Attributes…” in 
 | --- | --- | --- |
 | ALT / SIDES | Alternate sides before advancing the cylinder. | Retain and test existing alternating traversal. |
 | OUTOUT / EAGLE | Read all of side 0 from the outermost track inward, then side 1 in the same direction. | Retain and test existing ascending side-major traversal. |
-| OUTBACK / CYLINDERS | Read side 0 ascending, then side 1 descending back to cylinder zero. | Add explicit traversal selection and bounded investigation trials. |
+| OUTBACK / CYLINDERS | Read side 0 ascending, then side 1 descending back to cylinder zero. | Explicit traversal selection and bounded investigation trials are in Preview. |
 | COLUMBIA | Track numbering continues from side 0 onto side 1; for 40 cylinders, recorded track numbers span 0–79. | Investigate and qualify the recorded-address convention separately from traversal order. |
 | EVEN-ODD | Side 0 carries even-numbered tracks; side 1 carries odd-numbered tracks. | Investigate and qualify the recorded-address convention separately from alternating physical sides. |
 | SKIP | Skip the initial single-density track for filesystem interpretation. | Extend the mixed-prefix model where evidence supports it; retain the original track and distinguish filesystem exclusion from missing capture data. |
 
 - Keep container storage order, physical cylinder/head position, recorded sector-header addresses and CP/M logical mapping distinct. A traversal choice alone does not establish COLUMBIA or EVEN-ODD support. Show the mapping and its evidence explicitly.
 - Larry identifies LibDsk’s `rawoo` and `rawob` drivers as useful for OUTOUT and OUTBACK. These are available through bundled utilities; their availability does not establish equivalent automatic GUI recognition, editable mappings or support for literal imported directives.
-- Add OUTBACK to the existing layout workflow rather than creating a separate format engine. Test catalogue-independent hypotheses within existing work limits, retain competing interpretations and require review before persisting a profile.
+- Keep OUTBACK in the existing layout workflow. Test catalogue-independent hypotheses within existing work limits, retain competing interpretations and require review before persisting a profile.
 - Review import/interchange of Larry’s annotated definition syntax, especially `sides`, `datarate` and `fm`. Explain unsupported directives and offer an equivalent explicit profile or supported LibDsk configuration only where established. Do not silently drop significant fields or imply every 22DISK/LibDsk option is a cpmtools `diskdefs` directive.
 - Keep reserved CP/M system space distinct from an excluded physical prefix. State whether a track count describes physical tracks, cylinders or CP/M logical tracks; do not apply `tracks = cylinders × sides` blindly to layouts with logical track grouping.
 
@@ -454,7 +454,7 @@ User-confirmed December 6 (rename “Properties…” to “Attributes…” in 
 
 #### Expanded default catalogue — provenance and verification status
 
-**First development increment, December 14:** Generated runtime catalogue and provenance metadata now account for 375 master entries: 370 native-accepted definitions and five unsupported research entries retained for review. Exact-revision status, saved-name migration, picker/editor presentation and package staging are implemented; focused macOS/backend checks pass. Five-target qualification and broader search/cancellation checks remain. See [implementation evidence](validation/v2.6-catalogue/README.md). OUTBACK remains next.
+**Expanded catalogue, December 14.** The runtime catalogue and metadata account for all 375 master entries, including 370 native-accepted definitions and five research entries available for review. Five-target Preview checks cover byte-identical regeneration, saved-name migration, status presentation and staging. Broader latency, cancellation and ambiguity checks remain, followed by the release-checkpoint corpus comparison. See [implementation evidence](validation/v2.6-catalogue/README.md).
 
 **Scope approved December 13, 2026:** Make the expanded master catalogue the source of Workbench’s default bundled catalogue, including usable provisional definitions. This belongs to v2.6; keep v2.5.1 focused on regression fixes.
 

@@ -1,6 +1,6 @@
 # Expanded catalogue — first v2.6 increment
 
-December 14, 2026. Development work, not release qualification.
+December 14, 2026. Preview development and qualification.
 
 ## Delivered
 
@@ -63,10 +63,18 @@ The generator never edits the master. Generated runtime definitions retain the
 master's executable blocks; metadata retains complete unsupported blocks. Use a
 Python runtime with the application's dependencies for broker tests.
 
+## Five-target follow-up
+
+The [Preview matrix](../v2.6-outback/five-target/README.md) covers staged
+packages, catalogue status, editor and picker behavior, and regeneration
+through each target's native helper. The original Windows generator decoded
+an em dash in the master with its local code page and changed the master hash.
+The generator now reads UTF-8, writes UTF-8 bytes without platform newline
+conversion and checks the exact output bytes. All five targets reproduce the
+tracked catalogue and metadata. No definitions or statuses changed.
+
 ## Still required for the v2.6 milestone
 
-Five-target package/runtime qualification; broader catalogue latency,
-cancellation and ambiguity checks; the release-checkpoint corpus comparison;
-and further review of historical directive/profile interoperability. Keep
-provisional definitions provisional. OUTBACK is the next implementation
-increment; COLUMBIA, EVEN-ODD and mixed-prefix work follow qualified evidence.
+Measure broader catalogue latency, cancellation and ambiguity. Review historical
+directive and profile interoperability. Reserve the whole-corpus comparison
+for the release checkpoint. Keep provisional definitions provisional.
