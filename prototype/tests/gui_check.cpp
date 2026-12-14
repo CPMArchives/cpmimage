@@ -283,6 +283,14 @@ private slots:
                 if(list->item(i)->data(Qt::UserRole).toJsonObject()["id"]=="ibm-3740")
                     matched=list->item(i)->text().contains("22disk-A1");
             if(!matched){poll.stop();dialog->reject();QFAIL("Missing A1 alias for ibm-3740");}
+            for (const auto query : {"22disk-SEE2", "Seequa Chameleon"}) {
+                search->setText(query);
+                if (list->count()!=1 || list->item(0)->data(Qt::UserRole).toJsonObject()["id"]!="22disk-ibm2"
+                    || !list->item(0)->text().contains("22disk-SEE2")
+                    || dialog->findChild<QDialogButtonBox *>()->button(QDialogButtonBox::Open)->isEnabled()) {
+                    poll.stop();dialog->reject();QFAIL("Research aliases must keep the source name searchable and opening disabled");
+                }
+            }
             search->setText("22disk-XER7");
             const auto findings=dialog->findChild<QPlainTextEdit *>("formatPickerDiagnostics")->toPlainText();
             if(list->count()!=1 || !list->item(0)->text().contains("research only")

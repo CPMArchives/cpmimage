@@ -10718,8 +10718,10 @@ end
 # Original diskdefs-master SHA-256 198cc66546500eec760a6f227fc5e5f641dd61bb10b35d026b45b3cc3fecb52d
 # Larry Kraemer supplied LKREGCPM2017145-exp-comp.txt (22DISK 1.45B, revised 2026-12-13).
 # Attachment SHA-256 0c1803f56f6fdd10548becbe5d0bccddb5251e41a13bf58e3a3e5f7f90fe1481
-# Appended 240 unmatched records as provisional research. Retained all cpmtools directives.
+# Initially appended 240 unmatched records as provisional research. Retained all cpmtools directives.
 # The 205 equivalents remain aliases. The 69 conflicts, 20 review and 48 RAW-only matches remain separate.
+# Peer review 2026-12-14. Ten source IDs now share eight provisional definitions, leaving 605 blocks.
+# See diskdefs-sources/2026-12-14-peers/ for the decisions and the prior snapshot reference.
 # See diskdefs-sources/2026-12-14-kraemer/ for originals, assembly.csv and comparison.csv.
 
 diskdef 22disk-a2
@@ -10888,6 +10890,8 @@ end
 diskdef 22disk-adv4
 # Source Larry Kraemer, 22DISK 1.45B, LKREGCPM2017145-exp-comp.txt line 752, ID ADV4
 # Source description Advanced Digital Super 8 - DSDD 8" - 1024 x 8
+# Source alias ZEND | LKREGCPM2017145-exp-comp.txt line 26615 | Zenith Z-100, Heath H-47 Extended Density - DSDD 8" - 1024 x 8
+# Historical link diskdefs.22disk line 10794 | ZEND SEE ADV4
 # Workbench research only. Provisional pending image qualification.
 # Physical cylinders=77 sides=2 sectors=8 size=1024 encoding=MFM rate=HIGH order=SIDES interleave=3 skip=False complement=False
 # DPB BSH=4 BLM=15 EXM=0 DSM=608 DRM=255 AL0=240 AL1=0 OFS=2
@@ -10896,7 +10900,7 @@ diskdef 22disk-adv4
 # Review DSM gives 609 blocks, RAW gives 608
 # Secondary projection LibDsk cylinders=154, primary=77
 # Secondary projection FlashFloppy cyls=154, primary=77
-# Matching primary parameters and directives to review with HOL1, ZEND
+# Review HOL1 has no older cross-reference and describes DSHD media. ADV4 and ZEND say DSDD.
   seclen 1024
   tracks 154
   sectrk 8
@@ -10956,7 +10960,7 @@ diskdef 22disk-ama1
 # Review DSM gives 391 blocks, RAW gives 390
 # Secondary projection LibDsk cylinders=160, primary=80
 # Secondary projection FlashFloppy cyls=160, primary=80
-# Matching primary parameters and directives to review with IMS2, PBM1, REM1
+# Review AMA1 reports FlashFloppy bps=512 despite 1024-byte primary, cpmtools and LibDsk sectors. IMS2 reports bps=1024.
   seclen 1024
   tracks 160
   sectrk 5
@@ -10975,7 +10979,7 @@ diskdef 22disk-ams0
 # DPB BSH=3 BLM=7 EXM=0 DSM=175 DRM=63 AL0=192 AL1=0 OFS=1
 # SIDE1 head=0 sectors=1,2,3,4,5,6,7,8,9
 # Review DSM gives 176 blocks, RAW gives 175
-# Matching primary parameters and directives to review with AMS4
+# Review AMS0 and AMS4 describe different media and lack an older cross-reference. Check the PCW boot parameters.
   seclen 512
   tracks 40
   sectrk 9
@@ -11014,7 +11018,7 @@ diskdef 22disk-ams4
 # DPB BSH=3 BLM=7 EXM=0 DSM=175 DRM=63 AL0=192 AL1=0 OFS=1
 # SIDE1 head=0 sectors=1,2,3,4,5,6,7,8,9
 # Review DSM gives 176 blocks, RAW gives 175
-# Matching primary parameters and directives to review with AMS0
+# Review AMS0 and AMS4 describe different media and lack an older cross-reference. Check the PCW boot parameters.
   seclen 512
   tracks 40
   sectrk 9
@@ -11263,7 +11267,7 @@ diskdef 22disk-att1
 # Review DSM gives 317 blocks, RAW gives 320
 # Secondary projection LibDsk cylinders=160, primary=80
 # Secondary projection FlashFloppy cyls=160, primary=80
-# Matching primary parameters and directives to review with OLI4
+# Review ATT1 and OLI4 lack an older cross-reference. Check the two side ID ranges against the flattened RAW projection.
   seclen 256
   tracks 80
   sectrk 32
@@ -11433,6 +11437,8 @@ end
 diskdef 22disk-bmc1
 # Source Larry Kraemer, 22DISK 1.45B, LKREGCPM2017145-exp-comp.txt line 3621, ID BMC1
 # Source description BMC IF800 Model 20 - DSDD 48 tpi 5.25" - 512 x 10
+# Source alias OKI1 | LKREGCPM2017145-exp-comp.txt line 16006 | OKI IF800 Model 20 - DSDD 48 tpi 5.25" - 512 x 10
+# Historical link diskdefs.22disk line 6691 | OKI1 SEE BMC1
 # Workbench research only. Provisional pending image qualification.
 # Physical cylinders=40 sides=2 sectors=10 size=512 encoding=MFM rate=LOW order=SIDES interleave=unspecified skip=False complement=False
 # DPB BSH=4 BLM=15 EXM=0 DSM=191 DRM=127 AL0=192 AL1=0 OFS=3
@@ -11443,7 +11449,6 @@ diskdef 22disk-bmc1
 # Review extent_factor differs from 22DISK
 # Secondary projection LibDsk cylinders=80, primary=40
 # Secondary projection FlashFloppy cyls=80, primary=40
-# Matching primary parameters and directives to review with OKI1
   seclen 512
   tracks 80
   sectrk 10
@@ -12056,28 +12061,6 @@ diskdef 22disk-dir1
   os 2.2
 end
 
-diskdef 22disk-dir2
-# Source Larry Kraemer, 22DISK 1.45B, LKREGCPM2017145-exp-comp.txt line 7214, ID DIR2
-# Source description Direct 1025 - DSDD 96 tpi 5.25" - 256 x 16
-# Workbench research only. Provisional pending image qualification.
-# Physical cylinders=80 sides=2 sectors=16 size=256 encoding=MFM rate=LOW order=SIDES interleave=unspecified skip=False complement=False
-# DPB BSH=4 BLM=15 EXM=0 DSM=312 DRM=127 AL0=192 AL1=0 OFS=3
-# SIDE1 head=0 sectors=1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16
-# SIDE2 head=1 sectors=1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16
-# Review DSM gives 313 blocks, RAW gives 314
-# Secondary projection LibDsk cylinders=160, primary=80
-# Secondary projection FlashFloppy cyls=160, primary=80
-# Matching primary parameters and directives to review with MAI1
-  seclen 256
-  tracks 160
-  sectrk 16
-  blocksize 2048
-  maxdir 128
-  skew 1
-  boottrk 3
-  os 2.2
-end
-
 diskdef 22disk-dms1
 # Source Larry Kraemer, 22DISK 1.45B, LKREGCPM2017145-exp-comp.txt line 7308, ID DMS1
 # Source description Digital Microsystems - DSHD 8" - 256 x 26
@@ -12292,6 +12275,8 @@ end
 diskdef 22disk-eri2
 # Source Larry Kraemer, 22DISK 1.45B, LKREGCPM2017145-exp-comp.txt line 8056, ID ERI2
 # Source description Ericsson DTC - DSDD 96 tpi 5.25" - 256 x 16
+# Source alias FAC2 | LKREGCPM2017145-exp-comp.txt line 8614 | Facit DTC - DSDD 96 tpi 5.25" - 256 x 16
+# Historical link diskdefs.22disk line 3656 | FAC2 SEE ERI2
 # Workbench research only. Provisional pending image qualification.
 # Physical cylinders=80 sides=2 sectors=16 size=256 encoding=MFM rate=LOW order=CYLINDERS interleave=unspecified skip=False complement=False
 # DPB BSH=5 BLM=31 EXM=3 DSM=157 DRM=127 AL0=128 AL1=0 OFS=2
@@ -12300,7 +12285,6 @@ diskdef 22disk-eri2
 # Review Requires explicit layout or transform
 # Secondary projection LibDsk cylinders=160, primary=80
 # Secondary projection FlashFloppy cyls=160, primary=80
-# Matching primary parameters and directives to review with FAC2
   seclen 256
   tracks 160
   sectrk 16
@@ -12394,50 +12378,6 @@ diskdef 22disk-fea2
   boottrk 2
   os 3
   libdsk:format ibm720
-end
-
-diskdef 22disk-fac2
-# Source Larry Kraemer, 22DISK 1.45B, LKREGCPM2017145-exp-comp.txt line 8614, ID FAC2
-# Source description Facit DTC - DSDD 96 tpi 5.25" - 256 x 16
-# Workbench research only. Provisional pending image qualification.
-# Physical cylinders=80 sides=2 sectors=16 size=256 encoding=MFM rate=LOW order=CYLINDERS interleave=unspecified skip=False complement=False
-# DPB BSH=5 BLM=31 EXM=3 DSM=157 DRM=127 AL0=128 AL1=0 OFS=2
-# SIDE1 head=0 sectors=1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16
-# SIDE2 head=1 sectors=1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16
-# Review Requires explicit layout or transform
-# Secondary projection LibDsk cylinders=160, primary=80
-# Secondary projection FlashFloppy cyls=160, primary=80
-# Matching primary parameters and directives to review with ERI2
-  seclen 256
-  tracks 160
-  sectrk 16
-  blocksize 4096
-  maxdir 128
-  skew 1
-  boottrk 2
-  os 2.2
-end
-
-diskdef 22disk-fuj1
-# Source Larry Kraemer, 22DISK 1.45B, LKREGCPM2017145-exp-comp.txt line 8850, ID FUJ1
-# Source description Fujitsu Micro 16 - DSDD 48 tpi 5.25" - 512 x 8
-# Workbench research only. Provisional pending image qualification.
-# Physical cylinders=40 sides=2 sectors=8 size=512 encoding=MFM rate=LOW order=CYLINDERS interleave=unspecified skip=False complement=False
-# DPB BSH=4 BLM=15 EXM=1 DSM=157 DRM=63 AL0=128 AL1=0 OFS=1
-# SIDE1 head=0 sectors=1,2,3,4,5,6,7,8
-# SIDE2 head=1 sectors=1,2,3,4,5,6,7,8
-# Review Requires explicit layout or transform
-# Secondary projection LibDsk cylinders=80, primary=40
-# Secondary projection FlashFloppy cyls=80, primary=40
-# Matching primary parameters and directives to review with IBM2, SEE2
-  seclen 512
-  tracks 80
-  sectrk 8
-  blocksize 2048
-  maxdir 64
-  skew 1
-  boottrk 1
-  os 2.2
 end
 
 diskdef 22disk-fuj3
@@ -12686,7 +12626,7 @@ diskdef 22disk-hol1
 # Review DSM gives 609 blocks, RAW gives 608
 # Secondary projection LibDsk cylinders=154, primary=77
 # Secondary projection FlashFloppy cyls=154, primary=77
-# Matching primary parameters and directives to review with ADV4, ZEND
+# Review HOL1 has no older cross-reference and describes DSHD media. ADV4 and ZEND say DSDD.
   seclen 1024
   tracks 154
   sectrk 8
@@ -12754,6 +12694,10 @@ end
 diskdef 22disk-ibm2
 # Source Larry Kraemer, 22DISK 1.45B, LKREGCPM2017145-exp-comp.txt line 10165, ID IBM2
 # Source description IBM PC, CP/M-86 - DSDD 48 tpi 5.25" - 512 x 8
+# Source alias FUJ1 | LKREGCPM2017145-exp-comp.txt line 8850 | Fujitsu Micro 16 - DSDD 48 tpi 5.25" - 512 x 8
+# Historical link diskdefs.22disk line 3771 | FUJ1 SEE IBM2
+# Source alias SEE2 | LKREGCPM2017145-exp-comp.txt line 19545 | Seequa Chameleon - DSDD 48 tpi 5.25" - 512 x 8
+# Historical link diskdefs.22disk line 8053 | SEE2 SEE IBM2
 # Workbench research only. Provisional pending image qualification.
 # Physical cylinders=40 sides=2 sectors=8 size=512 encoding=MFM rate=LOW order=CYLINDERS interleave=unspecified skip=False complement=False
 # DPB BSH=4 BLM=15 EXM=1 DSM=157 DRM=63 AL0=128 AL1=0 OFS=1
@@ -12762,7 +12706,6 @@ diskdef 22disk-ibm2
 # Review Requires explicit layout or transform
 # Secondary projection LibDsk cylinders=80, primary=40
 # Secondary projection FlashFloppy cyls=80, primary=40
-# Matching primary parameters and directives to review with FUJ1, SEE2
   seclen 512
   tracks 80
   sectrk 8
@@ -12829,7 +12772,7 @@ diskdef 22disk-ibx1
 # Review Requires explicit layout or transform
 # Secondary projection LibDsk cylinders=154, primary=77
 # Secondary projection FlashFloppy cyls=154, primary=77
-# Matching primary parameters and directives to review with XER6
+# Review IBX1 and XER6 lack an older cross-reference. Compare independent OUTBACK captures for both machines.
   seclen 256
   tracks 154
   sectrk 26
@@ -12909,6 +12852,10 @@ end
 diskdef 22disk-ims2
 # Source Larry Kraemer, 22DISK 1.45B, LKREGCPM2017145-exp-comp.txt line 10640, ID IMS2
 # Source description IMS 5000 TurboDOS - DSDD 96 tpi 5.25" - 1024 x 5
+# Source alias PBM1 | LKREGCPM2017145-exp-comp.txt line 17543 | Perf. Bus. Mach. PBM-1000 - DSDD 96 tpi 5.25" - 1024 x 5
+# Historical link diskdefs.22disk line 7298 | PBM1 SEE IMS2
+# Source alias REM1 | LKREGCPM2017145-exp-comp.txt line 18620 | Remanco "Back of the House" - DSDD 96 tpi 5.25" - 1024 x 5
+# Historical link diskdefs.22disk line 7668 | REM1 SEE IMS2
 # Workbench research only. Provisional pending image qualification.
 # Physical cylinders=80 sides=2 sectors=5 size=1024 encoding=MFM rate=LOW order=SIDES interleave=unspecified skip=False complement=False
 # DPB BSH=4 BLM=15 EXM=0 DSM=390 DRM=127 AL0=192 AL1=0 OFS=4
@@ -12917,7 +12864,7 @@ diskdef 22disk-ims2
 # Review DSM gives 391 blocks, RAW gives 390
 # Secondary projection LibDsk cylinders=160, primary=80
 # Secondary projection FlashFloppy cyls=160, primary=80
-# Matching primary parameters and directives to review with AMA1, PBM1, REM1
+# Review AMA1 reports FlashFloppy bps=512 despite 1024-byte primary, cpmtools and LibDsk sectors. IMS2 reports bps=1024.
   seclen 1024
   tracks 160
 #  sides alt
@@ -13392,6 +13339,8 @@ end
 diskdef 22disk-mai1
 # Source Larry Kraemer, 22DISK 1.45B, LKREGCPM2017145-exp-comp.txt line 12946, ID MAI1
 # Source description MAI Basic Four - DSDD 96 tpi 5.25" - 256 x 16
+# Source alias DIR2 | LKREGCPM2017145-exp-comp.txt line 7214 | Direct 1025 - DSDD 96 tpi 5.25" - 256 x 16
+# Historical link diskdefs.22disk line 3108 | DIR2 SEE MAI1
 # Workbench research only. Provisional pending image qualification.
 # Physical cylinders=80 sides=2 sectors=16 size=256 encoding=MFM rate=LOW order=SIDES interleave=unspecified skip=False complement=False
 # DPB BSH=4 BLM=15 EXM=0 DSM=312 DRM=127 AL0=192 AL1=0 OFS=3
@@ -13400,7 +13349,6 @@ diskdef 22disk-mai1
 # Review DSM gives 313 blocks, RAW gives 314
 # Secondary projection LibDsk cylinders=160, primary=80
 # Secondary projection FlashFloppy cyls=160, primary=80
-# Matching primary parameters and directives to review with DIR2
   seclen 256
   tracks 160
   sectrk 16
@@ -13878,30 +13826,6 @@ diskdef 22disk-num1
   os 2.2
 end
 
-diskdef 22disk-oki1
-# Source Larry Kraemer, 22DISK 1.45B, LKREGCPM2017145-exp-comp.txt line 16006, ID OKI1
-# Source description OKI IF800 Model 20 - DSDD 48 tpi 5.25" - 512 x 10
-# Workbench research only. Provisional pending image qualification.
-# Physical cylinders=40 sides=2 sectors=10 size=512 encoding=MFM rate=LOW order=SIDES interleave=unspecified skip=False complement=False
-# DPB BSH=4 BLM=15 EXM=0 DSM=191 DRM=127 AL0=192 AL1=0 OFS=3
-# SIDE1 head=0 sectors=1,7,13,19,5,11,17,3,9,15
-# SIDE2 head=1 sectors=1,7,13,19,5,11,17,3,9,15
-# Review Nonuniform SIDE1
-# Review Nonuniform SIDE2
-# Review extent_factor differs from 22DISK
-# Secondary projection LibDsk cylinders=80, primary=40
-# Secondary projection FlashFloppy cyls=80, primary=40
-# Matching primary parameters and directives to review with BMC1
-  seclen 512
-  tracks 80
-  sectrk 10
-  blocksize 2048
-  maxdir 128
-  skew 6
-  boottrk 3
-  os 2.2
-end
-
 diskdef 22disk-oli2
 # Source Larry Kraemer, 22DISK 1.45B, LKREGCPM2017145-exp-comp.txt line 16097, ID OLI2
 # Source description Olivetti M20 - DSDD 48 tpi 5.25" - 256 x 16
@@ -13940,7 +13864,7 @@ diskdef 22disk-oli4
 # Review DSM gives 317 blocks, RAW gives 320
 # Secondary projection LibDsk cylinders=160, primary=80
 # Secondary projection FlashFloppy cyls=160, primary=80
-# Matching primary parameters and directives to review with ATT1
+# Review ATT1 and OLI4 lack an older cross-reference. Check the two side ID ranges against the flattened RAW projection.
   seclen 256
   tracks 80
   sectrk 32
@@ -13978,6 +13902,8 @@ end
 diskdef 22disk-oly3
 # Source Larry Kraemer, 22DISK 1.45B, LKREGCPM2017145-exp-comp.txt line 16419, ID OLY3
 # Source description Olympia Olytext 20 - DSDD 3.5" - 256 x 16
+# Source alias OLY4 | LKREGCPM2017145-exp-comp.txt line 16466 | Olympia People - DSDD 96tpi 5.25" - 256 x 16
+# Historical link diskdefs.22disk line 6917 | OLY4 SEE OLY3
 # Workbench research only. Provisional pending image qualification.
 # Physical cylinders=80 sides=2 sectors=16 size=256 encoding=MFM rate=LOW order=SIDES interleave=unspecified skip=False complement=False
 # DPB BSH=4 BLM=15 EXM=0 DSM=312 DRM=127 AL0=192 AL1=0 OFS=4
@@ -13986,29 +13912,6 @@ diskdef 22disk-oly3
 # Review DSM gives 313 blocks, RAW gives 312
 # Secondary projection LibDsk cylinders=160, primary=80
 # Secondary projection FlashFloppy cyls=160, primary=80
-# Matching primary parameters and directives to review with OLY4
-  seclen 256
-  tracks 160
-  sectrk 16
-  blocksize 2048
-  maxdir 128
-  skew 1
-  boottrk 4
-  os 2.2
-end
-
-diskdef 22disk-oly4
-# Source Larry Kraemer, 22DISK 1.45B, LKREGCPM2017145-exp-comp.txt line 16466, ID OLY4
-# Source description Olympia People - DSDD 96tpi 5.25" - 256 x 16
-# Workbench research only. Provisional pending image qualification.
-# Physical cylinders=80 sides=2 sectors=16 size=256 encoding=MFM rate=LOW order=SIDES interleave=unspecified skip=False complement=False
-# DPB BSH=4 BLM=15 EXM=0 DSM=312 DRM=127 AL0=192 AL1=0 OFS=4
-# SIDE1 head=0 sectors=1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16
-# SIDE2 head=1 sectors=1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16
-# Review DSM gives 313 blocks, RAW gives 312
-# Secondary projection LibDsk cylinders=160, primary=80
-# Secondary projection FlashFloppy cyls=160, primary=80
-# Matching primary parameters and directives to review with OLY3
   seclen 256
   tracks 160
   sectrk 16
@@ -14190,28 +14093,6 @@ diskdef 22disk-pb1
   maxdir 64
   skew 4
   boottrk 3
-  os 2.2
-end
-
-diskdef 22disk-pbm1
-# Source Larry Kraemer, 22DISK 1.45B, LKREGCPM2017145-exp-comp.txt line 17543, ID PBM1
-# Source description Perf. Bus. Mach. PBM-1000 - DSDD 96 tpi 5.25" - 1024 x 5
-# Workbench research only. Provisional pending image qualification.
-# Physical cylinders=80 sides=2 sectors=5 size=1024 encoding=MFM rate=LOW order=SIDES interleave=unspecified skip=False complement=False
-# DPB BSH=4 BLM=15 EXM=0 DSM=390 DRM=127 AL0=192 AL1=0 OFS=4
-# SIDE1 head=0 sectors=1,2,3,4,5
-# SIDE2 head=1 sectors=1,2,3,4,5
-# Review DSM gives 391 blocks, RAW gives 390
-# Secondary projection LibDsk cylinders=160, primary=80
-# Secondary projection FlashFloppy cyls=160, primary=80
-# Matching primary parameters and directives to review with AMA1, IMS2, REM1
-  seclen 1024
-  tracks 160
-  sectrk 5
-  blocksize 2048
-  maxdir 128
-  skew 1
-  boottrk 4
   os 2.2
 end
 
@@ -14547,28 +14428,6 @@ diskdef 22disk-rc72
   os 2.2
 end
 
-diskdef 22disk-rem1
-# Source Larry Kraemer, 22DISK 1.45B, LKREGCPM2017145-exp-comp.txt line 18620, ID REM1
-# Source description Remanco "Back of the House" - DSDD 96 tpi 5.25" - 1024 x 5
-# Workbench research only. Provisional pending image qualification.
-# Physical cylinders=80 sides=2 sectors=5 size=1024 encoding=MFM rate=LOW order=SIDES interleave=unspecified skip=False complement=False
-# DPB BSH=4 BLM=15 EXM=0 DSM=390 DRM=127 AL0=192 AL1=0 OFS=4
-# SIDE1 head=0 sectors=1,2,3,4,5
-# SIDE2 head=1 sectors=1,2,3,4,5
-# Review DSM gives 391 blocks, RAW gives 390
-# Secondary projection LibDsk cylinders=160, primary=80
-# Secondary projection FlashFloppy cyls=160, primary=80
-# Matching primary parameters and directives to review with AMA1, IMS2, PBM1
-  seclen 1024
-  tracks 160
-  sectrk 5
-  blocksize 2048
-  maxdir 128
-  skew 1
-  boottrk 4
-  os 2.2
-end
-
 diskdef 22disk-rml2
 # Source Larry Kraemer, 22DISK 1.45B, LKREGCPM2017145-exp-comp.txt line 18711, ID RML2
 # Source description Research Machines 380Z Side 2 - DSSD 48 tpi 5.25" - 128 x 16
@@ -14735,28 +14594,6 @@ diskdef 22disk-sds5
   os 2.2
 end
 
-diskdef 22disk-see2
-# Source Larry Kraemer, 22DISK 1.45B, LKREGCPM2017145-exp-comp.txt line 19545, ID SEE2
-# Source description Seequa Chameleon - DSDD 48 tpi 5.25" - 512 x 8
-# Workbench research only. Provisional pending image qualification.
-# Physical cylinders=40 sides=2 sectors=8 size=512 encoding=MFM rate=LOW order=CYLINDERS interleave=unspecified skip=False complement=False
-# DPB BSH=4 BLM=15 EXM=1 DSM=157 DRM=63 AL0=128 AL1=0 OFS=1
-# SIDE1 head=0 sectors=1,2,3,4,5,6,7,8
-# SIDE2 head=1 sectors=1,2,3,4,5,6,7,8
-# Review Requires explicit layout or transform
-# Secondary projection LibDsk cylinders=80, primary=40
-# Secondary projection FlashFloppy cyls=80, primary=40
-# Matching primary parameters and directives to review with FUJ1, IBM2
-  seclen 512
-  tracks 80
-  sectrk 8
-  blocksize 2048
-  maxdir 64
-  skew 1
-  boottrk 1
-  os 2.2
-end
-
 diskdef 22disk-sem3
 # Source Larry Kraemer, 22DISK 1.45B, LKREGCPM2017145-exp-comp.txt line 19736, ID SEM3
 # Source description SemiDisk DT42 - DSHD 96 tpi 5.25" - 512 x 15
@@ -14824,27 +14661,6 @@ diskdef 22disk-sha5
   skew 2
   offset 10240
   boottrk 0
-  os 2.2
-end
-
-diskdef 22disk-shl1
-# Source Larry Kraemer, 22DISK 1.45B, LKREGCPM2017145-exp-comp.txt line 20026, ID SHL1
-# Source description Shelton SIG/NET 2 - SSDD 48 tpi 5.25" - 512 x 10
-# Workbench research only. Provisional pending image qualification.
-# Physical cylinders=40 sides=1 sectors=10 size=512 encoding=MFM rate=LOW order=UNSPECIFIED interleave=unspecified skip=False complement=True
-# DPB BSH=4 BLM=15 EXM=1 DSM=94 DRM=63 AL0=128 AL1=0 OFS=2
-# SIDE1 head=0 sectors=1,3,5,7,9,2,4,6,8,10
-# Review Requires explicit layout or transform
-# Matching primary parameters and directives to review with SUP2, WRE1
-  seclen 512
-  tracks 40
-  sectrk 10
-  blocksize 2048
-  maxdir 64
-  skew 2
-  boottrk 2
-# data should be complemented
-# libdsk doesn't do that yet
   os 2.2
 end
 
@@ -15063,12 +14879,14 @@ end
 diskdef 22disk-sup2
 # Source Larry Kraemer, 22DISK 1.45B, LKREGCPM2017145-exp-comp.txt line 21234, ID SUP2
 # Source description Superbrain 40 track - SSDD 48 tpi 5.25" - 512 x 10
+# Source alias SHL1 | LKREGCPM2017145-exp-comp.txt line 20026 | Shelton SIG/NET 2 - SSDD 48 tpi 5.25" - 512 x 10
+# Historical link diskdefs.22disk line 8286 | SHL1 SEE SUP2
 # Workbench research only. Provisional pending image qualification.
 # Physical cylinders=40 sides=1 sectors=10 size=512 encoding=MFM rate=LOW order=UNSPECIFIED interleave=unspecified skip=False complement=True
 # DPB BSH=4 BLM=15 EXM=1 DSM=94 DRM=63 AL0=128 AL1=0 OFS=2
 # SIDE1 head=0 sectors=1,3,5,7,9,2,4,6,8,10
 # Review Requires explicit layout or transform
-# Matching primary parameters and directives to review with SHL1, WRE1
+# Review WRE1 has no older cross-reference and describes 96 tpi. SUP2 and SHL1 say 48 tpi.
   seclen 512
   tracks 40
   sectrk 10
@@ -15610,7 +15428,7 @@ diskdef 22disk-wre1
 # DPB BSH=4 BLM=15 EXM=1 DSM=94 DRM=63 AL0=128 AL1=0 OFS=2
 # SIDE1 head=0 sectors=1,3,5,7,9,2,4,6,8,10
 # Review Requires explicit layout or transform
-# Matching primary parameters and directives to review with SHL1, SUP2
+# Review WRE1 has no older cross-reference and describes 96 tpi. SUP2 and SHL1 say 48 tpi.
   seclen 512
   tracks 40
   sectrk 10
@@ -15673,7 +15491,7 @@ diskdef 22disk-xer6
 # Review Requires explicit layout or transform
 # Secondary projection LibDsk cylinders=154, primary=77
 # Secondary projection FlashFloppy cyls=154, primary=77
-# Matching primary parameters and directives to review with IBX1
+# Review IBX1 and XER6 lack an older cross-reference. Compare independent OUTBACK captures for both machines.
   seclen 256
   tracks 154
   sectrk 26
@@ -15857,28 +15675,6 @@ diskdef 22disk-zenc
   seclen 1024
   tracks 80
   sectrk 5
-  blocksize 2048
-  maxdir 256
-  skew 1
-  boottrk 2
-  os 2.2
-end
-
-diskdef 22disk-zend
-# Source Larry Kraemer, 22DISK 1.45B, LKREGCPM2017145-exp-comp.txt line 26615, ID ZEND
-# Source description Zenith Z-100, Heath H-47 Extended Density - DSDD 8" - 1024 x 8
-# Workbench research only. Provisional pending image qualification.
-# Physical cylinders=77 sides=2 sectors=8 size=1024 encoding=MFM rate=HIGH order=SIDES interleave=3 skip=False complement=False
-# DPB BSH=4 BLM=15 EXM=0 DSM=608 DRM=255 AL0=240 AL1=0 OFS=2
-# SIDE1 head=0 sectors=1,2,3,4,5,6,7,8
-# SIDE2 head=1 sectors=1,2,3,4,5,6,7,8
-# Review DSM gives 609 blocks, RAW gives 608
-# Secondary projection LibDsk cylinders=154, primary=77
-# Secondary projection FlashFloppy cyls=154, primary=77
-# Matching primary parameters and directives to review with ADV4, HOL1
-  seclen 1024
-  tracks 154
-  sectrk 8
   blocksize 2048
   maxdir 256
   skew 1

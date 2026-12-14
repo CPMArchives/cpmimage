@@ -1617,7 +1617,13 @@ void Window::chooseFormat(const QJsonObject &inspection, bool switching) {
                 const auto alias = "22disk-" + value.toString();
                 if (alias.compare(id, Qt::CaseInsensitive) != 0) aliases << alias;
             }
-            if (!(id + " " + display + " " + maker + " " + model + " " + family + " " + aliases.join(' ')).contains(search->text(), Qt::CaseInsensitive)) continue;
+            QStringList aliasDescriptions;
+            if (row["research_only"].toBool()) {
+                for (const auto &note : catalogueStatus["source_notes"].toArray())
+                    if (note.toString().startsWith("Source alias ")) aliasDescriptions << note.toString().section(" | ", 2);
+            }
+            const auto searchable = QStringList{id, display, maker, model, family} + aliases + aliasDescriptions;
+            if (!searchable.join(' ').contains(search->text(), Qt::CaseInsensitive)) continue;
             QString label = display == id ? id : display + " — " + id;
             if (mode == 2) label = maker + " / " + model + " — " + id;
             if (mode == 3) label = family + " — " + id;

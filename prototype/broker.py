@@ -222,7 +222,9 @@ def main():
     provenance_path = args.root / 'fixtures/diskdefs-provenance.json'
     catalogue_provenance = json.loads(provenance_path.read_text())['entries'] if provenance_path.exists() else {}
 
-    bundled_identifiers = frozenset(definitions) | catalogue_provenance.keys()
+    bundled_identifiers = set(definitions) | catalogue_provenance.keys()
+    bundled_identifiers.update('22disk-' + code.lower() for item in catalogue_provenance.values()
+                               if item.get('research_only') for code in item.get('kraemer_aliases', ()))
 
     def provenance_for(name, text, detailed=False):
         record = catalogue.catalogue_status(text, catalogue_provenance.get(name))

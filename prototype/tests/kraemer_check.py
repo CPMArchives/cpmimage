@@ -9,6 +9,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT/'tools'))
 import compare_kraemer_catalogue as compare
+import reconcile_kraemer_peers as peers
 
 
 class KraemerCheck(unittest.TestCase):
@@ -31,6 +32,22 @@ END"""
         self.assertEqual(compare.slots(4, 0), compare.slots(4, 1))
         self.assertNotEqual(compare.canonical(primary), compare.canonical(dict(primary, order='SIDES')))
 
+    def test_secondary_difference_and_complement_evidence(self):
+        sample = ['[ama1]', 'description = AMA1', 'secsize = 1024', '[ama1]', 'bps = 512']
+        self.assertNotEqual(peers.secondary(sample,'AMA1'), peers.secondary(sample[:-1]+['bps = 1024'],'AMA1'))
+        historical = '''# 22disk-shl1 | Example
+# Index 1; source offset 0x0; source ID SHL1
+# SEE SUP2 (resolved; metadata inherited)
+# Physical: 40 cylinders; 1 sides; 2 sectors/track; 512 bytes/sector; MFM,LOW; ORDER UNSPECIFIED
+# DPB: BSH=4
+# Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified
+# SIDE1: {"head":0, "sectors":[1,2]}
+# UNSUPPORTED/UNCERTAIN: complemented bytes require preprocessing
+'''
+        primary, ref, line = peers.historical(historical, 'SHL1')
+        self.assertTrue(primary['complement'])
+        self.assertEqual((ref, line), ('SUP2', 1))
+
     def test_frozen_assembly_and_research_holds(self):
         folder = ROOT/'docs/validation/v2.6-catalogue/kraemer'
         manifest = json.loads((folder/'assembly.json').read_text(encoding='utf-8'))
@@ -45,26 +62,50 @@ END"""
         original, marker, _ = data.partition(b'\n# Workbench assembly 2026-12-14.')
         self.assertTrue(marker)
         self.assertEqual(compare.sha256(original).hexdigest(), manifest['originals']['diskdefs-master'])
-        self.assertEqual(compare.sha256(data).hexdigest(), manifest['master_sha256'])
+        with (folder/'peers.csv').open(encoding='utf-8') as stream:
+            decisions = {r['ID']: r for r in csv.DictReader(stream)}
+        self.assertEqual(set(decisions), {r['22DISK ID'] for r in rows if r['Possible peers']})
+        self.assertEqual(len(decisions), 27)
+        self.assertEqual(len({r['Peer group'] for r in decisions.values()}), 11)
+        aliases = {k:r['Workbench'] for k,r in decisions.items() if r['Decision']=='alias'}
+        self.assertEqual((len(aliases),len(set(aliases.values()))), (10,8))
+        self.assertEqual(decisions['AMA1']['Decision'], 'separate')
+        self.assertIn('bps=512', decisions['AMA1']['Remaining question'])
         blocks = compare.catalogue.definitions(data.decode('utf-8'))
         metadata = json.loads((ROOT/'fixtures/diskdefs-provenance.json').read_text(encoding='utf-8'))['entries']
-        self.assertEqual(list(blocks), [row['Workbench'] for row in rows])
+        self.assertEqual(list(blocks), [row['Workbench'] for row in rows
+                                       if row['22DISK ID'] not in aliases or row['Treatment']=='retained'])
         self.assertEqual(len(rows), 615)
         self.assertEqual({row['22DISK ID'] for row in rows[375:]}, set(unmatched))
         for i, row in enumerate(rows):
             name = row['Workbench']
-            block = blocks[name]
-            self.assertEqual(compare.catalogue.digest(block), row['Definition SHA-256'])
+            code = row['22DISK ID']
+            peer = decisions.get(code) if i >= 375 else None
+            current = peer['Workbench'] if peer else name
+            block = blocks[current]
+            if peer:
+                self.assertEqual(peer['Before SHA-256'], row['Definition SHA-256'])
+                self.assertEqual(peer['Kraemer line'], row['Original line'])
+                self.assertEqual(peer['Peer group'].split(', '), sorted([code]+row['Possible peers'].split(', ')))
+                self.assertEqual(compare.catalogue.digest(block), peer['After SHA-256'])
+                if code in aliases:
+                    self.assertEqual('22disk-'+peer['Older SEE'].lower(), current)
+                    self.assertIn(code, metadata[current]['kraemer_aliases'])
+                    self.assertIn(peer['Source description'], block)
+                else:
+                    self.assertEqual(current, name)
+            else:
+                self.assertEqual(compare.catalogue.digest(block), row['Definition SHA-256'])
             if i < 375:
                 self.assertEqual(row['Treatment'], 'retained')
                 self.assertEqual(original.decode().splitlines()[int(row['Original line'])-1], block.splitlines()[0])
                 continue
-            code = row['22DISK ID']
             match = unmatched[code]
             self.assertEqual(name, '22disk-' + code.lower())
             self.assertEqual(row['Original line'], match['Line'])
-            self.assertIn(f"{row['Original file']} line {match['Line']}, ID {code}", block)
-            record = metadata[name]
+            source = f"{row['Original file']} line {match['Line']}"
+            self.assertIn(f"Source alias {code} | {source}" if code in aliases else f"{source}, ID {code}", block)
+            record = metadata[current]
             self.assertTrue(record['research_only'])
             self.assertEqual(record['status'], 'provisional')
             self.assertFalse(record['evidence'] or record['executable'])

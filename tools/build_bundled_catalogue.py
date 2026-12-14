@@ -81,6 +81,13 @@ def build(master, associations, helper):
                 entries[name]['research_only'] = True
                 entries[name]['display_name'] = next((line.removeprefix('# Source description ')
                     for line in text.splitlines() if line.startswith('# Source description ')), name)
+                # Keep layout aliases inside the research block. They inherit
+                # its hold and never supply evidence to executable definitions.
+                aliases = re.findall(r'^# Source alias ([A-Z0-9]+) \| ', text, re.M)
+                if aliases:
+                    entries[name]['kraemer_aliases'] = aliases
+                    # The picker shows four notes. Keep both machine names in view.
+                    entries[name]['source_notes'] = sorted(sources, key=lambda note: note.startswith('Historical link '))
             # Cross-catalogue equivalence adds provenance only. A revision
             # change invalidates both the aliases and the comparison findings.
             link = crosswalk['entries'].get(name)

@@ -37,9 +37,15 @@ class ProtocolCheck(catalogue_check.CatalogueCheck):
     def test_catalogue_status_research_and_external_override(self):
         response=self.request('catalogue');self.assertTrue(response['ok'],response)
         rows={row['id']:row for row in response['result']['formats']}
-        self.assertEqual(len(rows),616) # master + boot-derived Amstrad
+        self.assertEqual(len(rows),606) # master + boot-derived Amstrad
         held=[row for row in rows.values() if row.get('research_only')]
-        self.assertEqual(len(held), 240)
+        self.assertEqual(len(held), 230)
+        aliases={alias: row['id'] for row in held for alias in row['catalogue_status'].get('kraemer_aliases', [])}
+        self.assertEqual(len(aliases), 10)
+        self.assertEqual(aliases['SEE2'], '22disk-ibm2')
+        self.assertFalse(any('22disk-'+code.lower() in rows for code in aliases))
+        self.assertIn('22disk-ama1', rows)
+        self.assertIn('bps=512', ' '.join(rows['22disk-ama1']['catalogue_status']['capability_findings']))
         self.assertTrue(all(not row['executable'] and 'geometry' not in row for row in held))
         imported=self.request('definition_import',catalogue_identifier='22disk-hea4')['result']
         self.assertIn('Unknown directive secbase.', [d['message'] for d in imported['diagnostics']])

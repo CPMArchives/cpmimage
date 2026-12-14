@@ -69,7 +69,8 @@ def master_sources(block):
         dpb = re.search(r'^# DPB: (BSH=.*)', section, re.M)[1]
         fields.update({k: int(v) for k, v in re.findall(r'(\w+)=(\d+)', dpb)})
         boot = re.search(r'^# Boot: boottrk=(\d+); .* SKEW=(\S+)', section, re.M)
-        fields.update(OFS=int(boot[1]), interleave=boot[2], skip='# NOTE: SKIP:' in section, complement=False)
+        fields.update(OFS=int(boot[1]), interleave=boot[2], skip='# NOTE: SKIP:' in section,
+                      complement='complemented bytes require preprocessing' in section)
         for side in range(1, fields['sides']+1):
             fields[f'side{side}'] = json.loads(re.search(rf'^# SIDE{side}: (.*)', section, re.M)[1])
         yield code.upper(), fields

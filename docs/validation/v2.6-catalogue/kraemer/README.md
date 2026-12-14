@@ -2,7 +2,11 @@
 
 December 14, 2026 · macOS Preview
 
-[How the master was assembled](ASSEMBLY.md) traces all 615 entries to the
+The [peer review](PEERS.md) maps the 27 possible duplicates to 17 research
+definitions and records the reasons for keeping six comparisons open.
+The master now contains 605 definitions.
+
+[How the master was assembled](ASSEMBLY.md) traces the initial 615 entries to the
 saved inputs. The figures below describe the **pre-import comparison**.
 
 [Comparison by source ID](comparison.csv) covers all 582 named records.
