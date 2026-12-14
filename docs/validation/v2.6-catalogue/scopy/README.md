@@ -4,6 +4,9 @@
 
 [All 313 decisions](comparison.csv) · [94 conflicts and open comparisons](investigate.csv) · [Master candidates](candidates.csv) · [Kraemer cross-check](kraemer.csv)
 
+The [review of 80 remaining unmatched records](REVIEW.md) includes a RAW layout count
+and a [shortlist of eight sample requests](larry-shortlist.csv).
+
 The [subsequent assembly](ASSEMBLY.md) added 56 provisional research
 definitions and brought the master to 661. The comparison below records
 the decisions against the original 605-entry snapshot.
