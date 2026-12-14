@@ -283,6 +283,11 @@ private slots:
                 if(list->item(i)->data(Qt::UserRole).toJsonObject()["id"]=="ibm-3740")
                     matched=list->item(i)->text().contains("22disk-A1");
             if(!matched){poll.stop();dialog->reject();QFAIL("Missing A1 alias for ibm-3740");}
+            search->setText("22disk-JET1");
+            if (list->count()!=1 || list->item(0)->data(Qt::UserRole).toJsonObject()["id"]!="22disk-cal1"
+                || !dialog->findChild<QPlainTextEdit *>("formatPickerDiagnostics")->toPlainText().contains("ORDER SIDES")) {
+                poll.stop();dialog->reject();QFAIL("JET1 must locate the reviewed Jet-80 layout");
+            }
             search->setText("22disk-TRSI");
             if (list->count()!=1 || list->item(0)->data(Qt::UserRole).toJsonObject()["id"]!="22disk-trs9"
                 || !dialog->findChild<QPlainTextEdit *>("formatPickerDiagnostics")->toPlainText().contains("Single-sided Montezuma")) {

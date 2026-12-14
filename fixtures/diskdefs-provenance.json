@@ -873,7 +873,9 @@
       "status": "no_recorded_verification",
       "origin": "cpmtools 2.23 identifier; master may include documented corrections",
       "summary": "No recorded Workbench verification for this exact definition.",
-      "source_notes": [],
+      "source_notes": [
+        "RAW comparison only, Kraemer FEA1 — CYLINDERS requires OUTBACK. Matching the RAW geometry and ibm1440 preset does not establish traversal."
+      ],
       "evidence": [],
       "related_image_evidence": [],
       "executable": true,
@@ -1351,7 +1353,9 @@
       "status": "no_recorded_verification",
       "origin": "cpmtools 2.23 identifier; master may include documented corrections",
       "summary": "No recorded Workbench verification for this exact definition.",
-      "source_notes": [],
+      "source_notes": [
+        "Kraemer P112 — Mask C000 reserves two blocks. The 256 directory entries require four 2048-byte blocks. Check the boot parameters."
+      ],
       "evidence": [],
       "related_image_evidence": [],
       "executable": true,
@@ -1363,7 +1367,9 @@
       "status": "no_recorded_verification",
       "origin": "cpmtools 2.23 identifier; master may include documented corrections",
       "summary": "No recorded Workbench verification for this exact definition.",
-      "source_notes": [],
+      "source_notes": [
+        "Kraemer P110 — The older SBC export agrees on one boot track and 128 directory entries. Confirm physical interleave 2 and head labels on a capture."
+      ],
       "evidence": [],
       "related_image_evidence": [],
       "executable": true,
@@ -4610,6 +4616,8 @@
       "origin": "cpmtools 2.23 identifier; master may include documented corrections",
       "summary": "Image-verified for the recorded exact definition and evidence scope.",
       "source_notes": [
+        "RAW comparison only, Kraemer DEC2 — Rainbow samples contain DSM 194 versus 195 in the source. FlashFloppy gives 256-byte sectors where the primary specifies 512.",
+        "Kraemer DEC1 — RAW parameters agree. Physical equivalence remains unconfirmed.",
         "Maintained by tools/sync_diskdefs_master.py. Source evidence is recorded in diskdefs-associations.json.",
         "Archive machine/source headings: DEC Rainbow"
       ],
@@ -15709,6 +15717,7 @@
       "origin": "cpmtools 2.23 identifier; master may include documented corrections",
       "summary": "No recorded Workbench verification for this exact definition.",
       "source_notes": [
+        "Kraemer ACT3, BIG5 — RAW parameters agree. Physical equivalence remains unconfirmed.",
         "Maintained by tools/sync_diskdefs_master.py. Source evidence is recorded in diskdefs-associations.json.",
         "Archive machine/source headings: 8 IN; ICM/SDCC CPZ4800x"
       ],
@@ -23911,7 +23920,8 @@
       "origin": "cpmtools 2.23 identifier; master may include documented corrections",
       "summary": "No recorded Workbench verification for this exact definition.",
       "source_notes": [
-        "Kraemer TRSJ — RAW parameters match trsh while the bare trsj code describes another layout. Verify physical ordering before linking."
+        "Kraemer TRSJ — RAW parameters match trsh while the bare trsj code describes another layout. Verify physical ordering before linking.",
+        "Kraemer TRSX — RAW parameters agree. Physical equivalence remains unconfirmed."
       ],
       "evidence": [],
       "related_image_evidence": [],
@@ -23939,7 +23949,8 @@
       "origin": "cpmtools 2.23 identifier; master may include documented corrections",
       "summary": "No recorded Workbench verification for this exact definition.",
       "source_notes": [
-        "Kraemer TRSL — RAW parameters match trsk while the bare trsl code describes another layout. Verify physical ordering before linking."
+        "Kraemer TRSL — RAW parameters match trsk while the bare trsl code describes another layout. Verify physical ordering before linking.",
+        "Kraemer TRSX — RAW parameters agree. Physical equivalence remains unconfirmed."
       ],
       "evidence": [],
       "related_image_evidence": [],
@@ -23967,7 +23978,8 @@
       "origin": "cpmtools 2.23 identifier; master may include documented corrections",
       "summary": "No recorded Workbench verification for this exact definition.",
       "source_notes": [
-        "Kraemer TRSN — RAW parameters match trsm while the bare trsn code describes another layout. Verify physical ordering before linking."
+        "Kraemer TRSN — RAW parameters match trsm while the bare trsn code describes another layout. Verify physical ordering before linking.",
+        "Kraemer CBM1, COMF — RAW parameters agree. Physical equivalence remains unconfirmed."
       ],
       "evidence": [],
       "related_image_evidence": [],
@@ -23995,7 +24007,8 @@
       "origin": "cpmtools 2.23 identifier; master may include documented corrections",
       "summary": "No recorded Workbench verification for this exact definition.",
       "source_notes": [
-        "Kraemer TRSP — RAW parameters match trso while the bare trsp code describes another layout. Verify physical ordering before linking."
+        "Kraemer TRSP — RAW parameters match trso while the bare trsp code describes another layout. Verify physical ordering before linking.",
+        "Kraemer DEC1, DEC2 — RAW parameters agree. Physical equivalence remains unconfirmed."
       ],
       "evidence": [],
       "related_image_evidence": [],
@@ -24008,7 +24021,10 @@
       "status": "no_recorded_verification",
       "origin": "cpmtools 2.23 identifier; master may include documented corrections",
       "summary": "No recorded Workbench verification for this exact definition.",
-      "source_notes": [],
+      "source_notes": [
+        "Kraemer TRSQ — The 40-cylinder two-sided layout resembles trsp. Bare trsq is 80 cylinders, one side. Check recorded heads.",
+        "Kraemer DEC1, DEC2 — RAW parameters agree. Physical equivalence remains unconfirmed."
+      ],
       "evidence": [],
       "related_image_evidence": [],
       "executable": true,
@@ -24021,7 +24037,8 @@
       "origin": "cpmtools 2.23 identifier; master may include documented corrections",
       "summary": "No recorded Workbench verification for this exact definition.",
       "source_notes": [
-        "Kraemer TRSR — RAW parameters match trsq while the bare trsr code describes another layout. Verify physical ordering before linking. extent_factor differs from 22DISK."
+        "Kraemer TRSR — RAW parameters match trsq while the bare trsr code describes another layout. Verify physical ordering before linking. extent_factor differs from 22DISK.",
+        "Kraemer FG1, MIC7 — RAW parameters agree. Physical equivalence remains unconfirmed."
       ],
       "evidence": [],
       "related_image_evidence": [],
@@ -24062,7 +24079,9 @@
       "status": "no_recorded_verification",
       "origin": "cpmtools 2.23 identifier; master may include documented corrections",
       "summary": "No recorded Workbench verification for this exact definition.",
-      "source_notes": [],
+      "source_notes": [
+        "Kraemer TRSU — The two-sided EAGLE layout resembles trst. Bare trsu is single-sided. Resolve 220 versus 240 blocks."
+      ],
       "evidence": [],
       "related_image_evidence": [],
       "executable": true,
@@ -24089,7 +24108,8 @@
       "origin": "cpmtools 2.23 identifier; master may include documented corrections",
       "summary": "No recorded Workbench verification for this exact definition.",
       "source_notes": [
-        "Kraemer TRSW — RAW parameters match trsv while the bare trsw code describes another layout. Verify physical ordering before linking. DSM gives 440 blocks, RAW gives 480."
+        "Kraemer TRSW — RAW parameters match trsv while the bare trsw code describes another layout. Verify physical ordering before linking. DSM gives 440 blocks, RAW gives 480.",
+        "RAW comparison only, Kraemer TRSX — The 3.5-inch system description fits trsw. TRSM has matching parameters but describes 5.25-inch data media. Confirm recorded IDs."
       ],
       "evidence": [],
       "related_image_evidence": [],
@@ -24102,7 +24122,9 @@
       "status": "no_recorded_verification",
       "origin": "cpmtools 2.23 identifier; master may include documented corrections",
       "summary": "No recorded Workbench verification for this exact definition.",
-      "source_notes": [],
+      "source_notes": [
+        "Kraemer TRSE — The uniform Aton layout matches 22disk-haz2. Preserve the separate 11520-byte prefix on bare trse."
+      ],
       "evidence": [],
       "related_image_evidence": [],
       "executable": false,
@@ -24117,7 +24139,9 @@
       "status": "no_recorded_verification",
       "origin": "cpmtools 2.23 identifier; master may include documented corrections",
       "summary": "No recorded Workbench verification for this exact definition.",
-      "source_notes": [],
+      "source_notes": [
+        "Kraemer TRSF — Aton reserves 16384 bytes here versus the 11520-byte capture prefix. The primary requires 609 blocks where 608 fit."
+      ],
       "evidence": [],
       "related_image_evidence": [],
       "executable": false,
@@ -24458,6 +24482,7 @@
       "origin": "cpmtools 2.23 identifier; master may include documented corrections",
       "summary": "No recorded Workbench verification for this exact definition.",
       "source_notes": [
+        "RAW comparison only, Kraemer RML1 — rml22c56 contains DSM 73 versus 74 in the source. Repeated IDs require inspection before normalization.",
         "Maintained by tools/sync_diskdefs_master.py. Source evidence is recorded in diskdefs-associations.json."
       ],
       "evidence": [],
@@ -24569,6 +24594,7 @@
       "summary": "Image-verified for the recorded exact definition and evidence scope.",
       "source_notes": [
         "Larry Kraemer 22DISK 1.45B equivalent definitions — AMP2, MM1, SEM1, YAS2.",
+        "Kraemer SHA1, SHA2, XER1 — RAW parameters agree. Physical equivalence remains unconfirmed.",
         "Aliases: 22disk-amp2, 22disk-mm1, 22disk-sem1, 22disk-yas2",
         "Sources: 22Disk 1.44 (converted catalogue); associations provisional until image verified.",
         "Alternate source record: 22disk-amp2",
@@ -25741,6 +25767,7 @@
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
         "Larry Kraemer 22DISK 1.45B equivalent definitions — AMP4, MM2, ROB1, SEM2, YAS4.",
+        "Kraemer IMS4, PMC2 — RAW parameters agree. Physical equivalence remains unconfirmed.",
         "Aliases: 22disk-amp4, 22disk-mm2, 22disk-sem2, 22disk-yas4",
         "Sources: 22Disk 1.44 (converted catalogue); associations provisional until image verified.",
         "Alternate source record: 22disk-amp4",
@@ -25820,6 +25847,7 @@
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
         "Larry Kraemer 22DISK 1.45B equivalent definitions — AMP6, MM6, ROB1, YAS6.",
+        "Kraemer IMS4, PMC2 — RAW parameters agree. Physical equivalence remains unconfirmed.",
         "Aliases: 22disk-amp6, 22disk-mm6, 22disk-yas6",
         "Sources: 22Disk 1.44 (converted catalogue); associations provisional until image verified.",
         "Alternate source record: 22disk-amp6",
@@ -25855,7 +25883,9 @@
       "status": "no_recorded_verification",
       "origin": "cpmtools 2.23 identifier; master may include documented corrections",
       "summary": "No recorded Workbench verification for this exact definition.",
-      "source_notes": [],
+      "source_notes": [
+        "Kraemer IMS4, PMC2 — RAW parameters agree. Physical equivalence remains unconfirmed."
+      ],
       "evidence": [],
       "related_image_evidence": [],
       "executable": true,
@@ -25915,7 +25945,9 @@
       "status": "no_recorded_verification",
       "origin": "cpmtools 2.23 identifier; master may include documented corrections",
       "summary": "No recorded Workbench verification for this exact definition.",
-      "source_notes": [],
+      "source_notes": [
+        "Kraemer ALL1 — SOFS 1 and the 512-byte export offset differ from one 4096-byte master track. Check the directory start on an original."
+      ],
       "evidence": [],
       "related_image_evidence": [],
       "executable": false,
@@ -29522,7 +29554,9 @@
       "status": "no_recorded_verification",
       "origin": "Workbench master addition; see source/evidence comments",
       "summary": "No recorded Workbench verification for this exact definition.",
-      "source_notes": [],
+      "source_notes": [
+        "Kraemer COI1, DIG2, DOM1, ESP1 — RAW parameters agree. Physical equivalence remains unconfirmed."
+      ],
       "evidence": [],
       "related_image_evidence": [],
       "executable": true,
@@ -29957,6 +29991,7 @@
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
         "Larry Kraemer 22DISK 1.45B equivalent definitions — AMS1, AMS6, SIN1.",
+        "Kraemer LFT1 — RAW parameters agree. Physical equivalence remains unconfirmed.",
         "22disk-ams1 | Amstrad PCW 8256 - DSDD 96 tpi 5.25\" - 512 x 9",
         "Index 31; source offset 0xA28C; source ID AMS1",
         "Boot: boottrk=1; 22Disk physical formatting interleave SKEW=2",
@@ -29988,6 +30023,7 @@
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
         "Larry Kraemer 22DISK 1.45B equivalent definitions — AMSD, SIN1.",
+        "Kraemer LFT1 — RAW parameters agree. Physical equivalence remains unconfirmed.",
         "22disk-amsd | Amstrad PCW 9256, 9512 Disckit - DSDD 3.5\" - 512 x 9",
         "Index 43; source offset 0xA6E3; source ID AMSD",
         "Boot: boottrk=1; 22Disk physical formatting interleave SKEW=2",
@@ -30100,6 +30136,7 @@
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
         "Larry Kraemer 22DISK 1.45B equivalent definitions — BEE1, TIK2.",
+        "Kraemer SHA1, SHA2, XER1 — RAW parameters agree. Physical equivalence remains unconfirmed.",
         "22disk-bee1 | Beehive - DSDD 48 tpi 5.25\" - 512 x 10",
         "Index 55; source offset 0xAB29; source ID BEE1",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=2",
@@ -30208,6 +30245,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Kraemer BIG3 — Recorded head 0. Resolve datarate ED against HIGH and the 500 kbps export. Keep BIG3 and BIG4 distinct.",
         "22disk-big3 | Big Board 1024 bytes/sector - SSDD 8\" - 1024 x 9",
         "Index 63; source offset 0xAE7B; source ID BIG3",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified",
@@ -30226,6 +30264,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Kraemer BIG4 — Recorded head 18. Resolve datarate ED against HIGH and the 500 kbps export. Keep BIG3 and BIG4 distinct.",
         "22disk-big4 | Big Board SWP 1024 bytes/sector - SSDD 8\" - 1024 x 9",
         "Index 64; source offset 0xAE81; source ID BIG4",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified",
@@ -30267,6 +30306,8 @@
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
         "Larry Kraemer 22DISK 1.45B equivalent definitions — BON3.",
+        "RAW comparison only, Kraemer BON2 — BON2 has 40 cylinders and two sides versus 80 single-sided tracks in BON3. The tested bw14 has 64 directory entries versus 128 here.",
+        "Kraemer SDS1, SDS3 — RAW parameters agree. Physical equivalence remains unconfirmed.",
         "22disk-bon3 | Bondwell 2 - SSDD 3.5\" - 256 x 18",
         "Index 69; source offset 0xB09D; source ID BON3",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=2",
@@ -30310,7 +30351,8 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
-        "Larry Kraemer 22DISK 1.45B equivalent definitions — CAL1, PMC1.",
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — CAL1, JET1, PMC1.",
+        "Kraemer JET1 — Jet-80 sides = alt agrees with ORDER SIDES. The secondary exports count side tracks as cylinders.",
         "22disk-cal1 | Cal-PC - DSDD 48 tpi 5.25\" - 1024 x 5",
         "Index 73; source offset 0xB264; source ID CAL1",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified",
@@ -30336,6 +30378,7 @@
       "definition": null,
       "kraemer_aliases": [
         "CAL1",
+        "JET1",
         "PMC1"
       ]
     },
@@ -30434,6 +30477,7 @@
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
         "Larry Kraemer 22DISK 1.45B equivalent definitions — CCS4.",
+        "Kraemer IMS6 — RAW parameters agree. Physical equivalence remains unconfirmed.",
         "22disk-ccs4 | CCS 8 - DSDD 8\" - 1024 x 8",
         "Index 80; source offset 0xB4C7; source ID CCS4",
         "Boot: boottrk=4; 22Disk physical formatting interleave SKEW=unspecified",
@@ -30646,6 +30690,7 @@
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
         "Larry Kraemer 22DISK 1.45B equivalent definitions — CMC1.",
+        "Kraemer COI1, DIG2, DOM1, ESP1 — RAW parameters agree. Physical equivalence remains unconfirmed.",
         "22disk-cmc1 | CMC Supersystem 2 - DSDD 96 tpi 5.25\" - 1024 x 5",
         "Index 87; source offset 0xB772; source ID CMC1",
         "Boot: boottrk=3; 22Disk physical formatting interleave SKEW=unspecified",
@@ -30995,6 +31040,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Kraemer CRO1 — Both catalogues agree on the primary and RAW fields. Check how SKIP affects the initial track and OFS 3 on the original.",
         "22disk-cro1 | Cromemco CDOS - SSSD 48 tpi 5.25\" - 128 x 18",
         "Index 113; source offset 0xC1B8; source ID CRO1",
         "Boot: boottrk=3; 22Disk physical formatting interleave SKEW=unspecified",
@@ -31014,6 +31060,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Kraemer CRO2 — Both catalogues agree on the primary and RAW fields. Check how SKIP affects the initial track and OFS 3 on the original.",
         "22disk-cro2 | Cromemco CDOS - DSSD 48 tpi 5.25\" - 128 x 18",
         "Index 114; source offset 0xC21D; source ID CRO2",
         "Boot: boottrk=3; 22Disk physical formatting interleave SKEW=unspecified",
@@ -31033,6 +31080,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Kraemer CRO3 — Both catalogues agree on the primary and RAW fields. Check how SKIP affects the initial track and OFS 2 on the original.",
         "22disk-cro3 | Cromemco CDOS - SSDD 48 tpi 5.25\" - 512 x 10",
         "Index 115; source offset 0xC2B6; source ID CRO3",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified",
@@ -31072,6 +31120,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Kraemer CRO6 — Both catalogues agree on the primary and RAW fields. Check how SKIP affects the initial track and OFS 2 on the original.",
         "22disk-cro6 | Cromemco CP/M - SSDD 48 tpi 5.25\" - 512 x 10",
         "Index 118; source offset 0xC409; source ID CRO6",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified",
@@ -31091,6 +31140,8 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Kraemer CRO7 — Both catalogues agree on the primary and RAW fields. Check how SKIP affects the initial track and OFS 2 on the original.",
+        "RAW comparison only, Kraemer BEE5 — Sector numbering and SKIP differ. Check the Beehive head labels and skew separately.",
         "22disk-cro7 | Cromemco CP/M - DSDD 48 tpi 5.25\" - 512 x 10",
         "Index 119; source offset 0xC458; source ID CRO7",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified",
@@ -31174,6 +31225,7 @@
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
         "Larry Kraemer 22DISK 1.45B equivalent definitions — DAV1.",
+        "Kraemer ADV7 — RAW parameters agree. Physical equivalence remains unconfirmed.",
         "22disk-dav1 | Davidge - DSDD 96 tpi 5.25\" - 1024 x 5",
         "Index 124; source offset 0xC6C1; source ID DAV1",
         "Boot: boottrk=6; 22Disk physical formatting interleave SKEW=unspecified",
@@ -31626,7 +31678,8 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
-        "Larry Kraemer 22DISK 1.45B equivalent definitions — HAZ2.",
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — HAZ2, TRSE.",
+        "Kraemer TRSE — The uniform Aton layout matches 22disk-haz2. Preserve the separate 11520-byte prefix on bare trse.",
         "22disk-haz2 | Hollister, Inc. Hazel - SSHD 8\" - 1024 x 8",
         "Index 176; source offset 0xD8EC; source ID HAZ2",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified",
@@ -31646,7 +31699,8 @@
       "capability_findings": [],
       "definition": null,
       "kraemer_aliases": [
-        "HAZ2"
+        "HAZ2",
+        "TRSE"
       ]
     },
     "22disk-hea1": {
@@ -32019,6 +32073,8 @@
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
         "Larry Kraemer 22DISK 1.45B equivalent definitions — INS1.",
+        "RAW comparison only, Kraemer NEC6 — Formatting interleave 3 is unspecified in INS1. The older NEC6 also used DSM 151 versus 155. Check a capture.",
+        "RAW comparison only, Kraemer WAL1 — WAL1 uses 80 cylinders on one side. INS1 uses 40 cylinders on two sides.",
         "22disk-ins1 | Insight Enterprises - DSDD 48 tpi 5.25\" - 256 x 16",
         "Index 204; source offset 0xE4CB; source ID INS1",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified",
@@ -32081,7 +32137,8 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
-        "Larry Kraemer 22DISK 1.45B equivalent definitions — WAV2.",
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — JET2, WAV2.",
+        "Kraemer JET2 — Jet-80 sides = alt agrees with ORDER SIDES. The secondary exports count side tracks as cylinders.",
         "22disk-jet2 | Jet-80 - DSDD 96 tpi 5.25\" - 1024 x 5",
         "Index 214; source offset 0xE8B1; source ID JET2",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified",
@@ -32101,6 +32158,7 @@
       "capability_findings": [],
       "definition": null,
       "kraemer_aliases": [
+        "JET2",
         "WAV2"
       ]
     },
@@ -32418,6 +32476,7 @@
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
         "Larry Kraemer 22DISK 1.45B equivalent definitions — LOB1.",
+        "Kraemer XER8 — RAW parameters agree. Physical equivalence remains unconfirmed.",
         "22disk-lob1 | Lobo Max-80 - SSDD 48 tpi 5.25\" - 256 x 18",
         "Index 229; source offset 0xEEC8; source ID LOB1",
         "Boot: boottrk=3; 22Disk physical formatting interleave SKEW=2",
@@ -32946,6 +33005,7 @@
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
         "Larry Kraemer 22DISK 1.45B equivalent definitions — NEC3.",
+        "RAW comparison only, Kraemer SOR2 — NEC3 specifies formatting interleave 6. SOR2 leaves it unspecified. Check physical sector order.",
         "22disk-nec3 | NEC PC-8801A - DSDD 8\" - 512 x 15",
         "Index 278; source offset 0xFECB; source ID NEC3",
         "Boot: boottrk=4; 22Disk physical formatting interleave SKEW=6",
@@ -33033,6 +33093,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Kraemer NEC9 — Both catalogues agree on the primary and RAW fields. Check how SKIP affects the initial track and OFS 4 on the original.",
         "22disk-nec9 | NEC PC 8801A - DSDD 48 tpi 5.25\" - 1024 x 5",
         "Index 284; source offset 0x10195; source ID NEC9",
         "Boot: boottrk=4; 22Disk physical formatting interleave SKEW=3",
@@ -33156,6 +33217,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
+        "Kraemer OLI1 — Both catalogues agree on the primary and RAW fields. Check how SKIP affects the initial track and OFS 2 on the original.",
         "22disk-oli1 | Olivetti ETV300 - SSDD 48 tpi 5.25\" - 256 x 18",
         "Index 297; source offset 0x1066F; source ID OLI1",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified",
@@ -33310,6 +33372,7 @@
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
         "Larry Kraemer 22DISK 1.45B equivalent definitions — OLY1, SYS3.",
+        "Kraemer AMS7, BTI1 — RAW parameters agree. Physical equivalence remains unconfirmed.",
         "22disk-oly1 | Olympia EX-100 - DSDD 48 tpi 5.25\" - 512 x 9",
         "Index 303; source offset 0x10928; source ID OLY1",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=2",
@@ -33419,6 +33482,7 @@
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
         "Kraemer OSB5 — Both start data at byte 20480. The combined-track export extends 20480 bytes beyond the primary geometry.",
+        "Kraemer HCL1, JCI1, MC1, NDR1 — RAW parameters agree. Physical equivalence remains unconfirmed.",
         "22disk-osb5 | Osborne G2 System - DSDD 96 tpi 5.25\" - 1024 x 5",
         "Index 311; source offset 0x10B54; source ID OSB5",
         "Boot: boottrk=4; 22Disk physical formatting interleave SKEW=unspecified",
@@ -33498,6 +33562,7 @@
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
         "Larry Kraemer 22DISK 1.45B equivalent definitions — LSI1, OSBB, PRI1.",
+        "Kraemer IMS4, PMC2 — RAW parameters agree. Physical equivalence remains unconfirmed.",
         "22disk-osbb | Osborne Nuevo 2.1 - DSDD 96 tpi 5.25\" - 1024 x 5",
         "Index 317; source offset 0x10D5E; source ID OSBB",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=2",
@@ -34262,6 +34327,7 @@
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
         "Larry Kraemer 22DISK 1.45B equivalent definitions — SIE4, WAN1.",
+        "RAW comparison only, Kraemer IMSB — The source lacks a primary 22DISK record. Obtain the original layout before linking.",
         "22disk-sie4 | Siemens PG-3101A - DSDD 48 tpi 5.25\" - 256 x 16",
         "Index 372; source offset 0x12241; source ID SIE4",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified",
@@ -34358,6 +34424,7 @@
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
         "Larry Kraemer 22DISK 1.45B equivalent definitions — SPE1.",
+        "Kraemer SPE4 — RAW parameters agree. Physical equivalence remains unconfirmed.",
         "22disk-spe1 | Spectravideo 318/328 - SSDD 48 tpi 5.25\" - 256 x 17",
         "Index 377; source offset 0x123C0; source ID SPE1",
         "Boot: boottrk=3; 22Disk physical formatting interleave SKEW=2",
@@ -42922,6 +42989,7 @@
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
         "Larry Kraemer 22DISK 1.45B equivalent definitions — TEL5.",
+        "RAW comparison only, Kraemer TAT1 — EAGLE traversal and recorded IDs differ from TEL5. Check both heads on a Tatung capture.",
         "22disk-tel5 | TeleVideo 1603 - DSDD 96 tpi 5.25\" - 512 x 9",
         "Index 401; source offset 0x12E60; source ID TEL5",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=3",
@@ -43080,6 +43148,7 @@
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
         "Larry Kraemer 22DISK 1.45B equivalent definitions — NAS1, TRA1.",
+        "Kraemer AMI2, COLA, DIM1, MAG1 — RAW parameters agree. Physical equivalence remains unconfirmed.",
         "22disk-tra1 | Transtec - SSDD 96 tpi 5.25\" - 512 x 10",
         "Index 413; source offset 0x13275; source ID TRA1",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=3",
@@ -43147,6 +43216,7 @@
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
         "Larry Kraemer 22DISK 1.45B equivalent definitions — TRS6.",
+        "Kraemer ACT3, BIG5 — RAW parameters agree. Physical equivalence remains unconfirmed.",
         "22disk-trs6 | TRS-80, Pickles & Trout CP/M - SSDD 8\" - 512 x 16",
         "Index 419; source offset 0x13494; source ID TRS6",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=4",
@@ -43305,6 +43375,7 @@
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
         "Larry Kraemer 22DISK 1.45B equivalent definitions — VIS1.",
+        "Kraemer SHA1, SHA2, XER1 — RAW parameters agree. Physical equivalence remains unconfirmed.",
         "22disk-vis1 | Visual 1050 - SSDD 96 tpi 5.25\" - 512 x 10",
         "Index 434; source offset 0x13A30; source ID VIS1",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=3",
@@ -43394,6 +43465,7 @@
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
         "Larry Kraemer 22DISK 1.45B equivalent definitions — XER3.",
+        "Kraemer SPE4 — RAW parameters agree. Physical equivalence remains unconfirmed.",
         "22disk-xer3 | Xerox 820 II - SSDD 48 tpi 5.25\" - 256 x 17",
         "Index 442; source offset 0x13D0B; source ID XER3",
         "Boot: boottrk=3; 22Disk physical formatting interleave SKEW=3",
@@ -43460,6 +43532,7 @@
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
         "Larry Kraemer 22DISK 1.45B equivalent definitions — XERB.",
+        "Kraemer SPE4 — RAW parameters agree. Physical equivalence remains unconfirmed.",
         "22disk-xerb | Xerox 16/8, 820 II - SSDD 48 tpi 5.25\"",
         "Index 450; source offset 0x140CD; source ID XERB",
         "Boot: boottrk=3; 22Disk physical formatting interleave SKEW=3",
@@ -43482,6 +43555,7 @@
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
         "Larry Kraemer 22DISK 1.45B equivalent definitions — XERC.",
+        "Kraemer AMS2 — RAW parameters agree. Physical equivalence remains unconfirmed.",
         "22disk-xerc | Xerox 16/8 - SSDD 48 tpi 5.25\" - 512 x 9",
         "Index 451; source offset 0x14133; source ID XERC",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=3",
@@ -43570,6 +43644,7 @@
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
         "Larry Kraemer 22DISK 1.45B equivalent definitions — ZEN2, ZEN4.",
+        "RAW comparison only, Kraemer ZENB — The half-drive record specifies 156 blocks versus 316 in the export. Check its allocation boundary.",
         "22disk-zen2 | Zenith Z-37 Disk - DSDD 96 tpi 5.25\" - 256 x 16",
         "Index 466; source offset 0x14537; source ID ZEN2",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=3",
@@ -43650,6 +43725,7 @@
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
         "Larry Kraemer 22DISK 1.45B equivalent definitions — LSI1, ZENG.",
+        "Kraemer IMS4, PMC2 — RAW parameters agree. Physical equivalence remains unconfirmed.",
         "22disk-zeng | Zenith Z-37 ED - DSDD 96 tpi 5.25\" - 1024x 5",
         "Index 480; source offset 0x14B9D; source ID ZENG",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=2",
@@ -43695,6 +43771,8 @@
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
         "Kraemer ZOR1 — Both start data at byte 10240. The combined-track export extends 10240 bytes beyond the primary geometry. The zorba-dsdd capture definition reserves a combined track without adding trailing capacity.",
+        "RAW comparison only, Kraemer COLA — COLUMBIA and complemented data need separate handling. The older COLA says CYLINDERS. Check recorded addresses.",
+        "Kraemer AMI2, DIM1, MAG1 — RAW parameters agree. Physical equivalence remains unconfirmed.",
         "22disk-zor1 | Zorba - DSDD 48 tpi 5.25\" - 512 x 10",
         "Index 482; source offset 0x14C06; source ID ZOR1",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=2",
@@ -43801,7 +43879,9 @@
       "status": "no_recorded_verification",
       "origin": "Workbench master addition; see source/evidence comments",
       "summary": "No recorded Workbench verification for this exact definition.",
-      "source_notes": [],
+      "source_notes": [
+        "Kraemer SHA1, SHA2, XER1 — RAW parameters agree. Physical equivalence remains unconfirmed."
+      ],
       "evidence": [],
       "related_image_evidence": [],
       "executable": true,
@@ -43862,6 +43942,7 @@
       "origin": "Workbench master addition; see source/evidence comments",
       "summary": "Image-verified for the recorded exact definition and evidence scope.",
       "source_notes": [
+        "Kraemer CDC1 — The CDC-110 Viking images support DSM 607 and IDs 0–15. The older record gives 608. cd110sys lacks sector 11 at cylinder 30, head 1.",
         "Source SHA-256: 1d7131f988f2cbb9cc1a1ce2c7c59a7f54e33a8f893f4cbe5beaccc658679155",
         "Maintained by tools/sync_diskdefs_master.py. Source evidence is recorded in diskdefs-associations.json.",
         "Archive machine/source headings: CDC-110 Viking"
@@ -45962,6 +46043,7 @@
       "origin": "Workbench master addition; see source/evidence comments",
       "summary": "No recorded Workbench verification for this exact definition.",
       "source_notes": [
+        "RAW comparison only, Kraemer AVA1 — The boot bytes require side 0 first. All side 1 tracks on avtr-tc1 are identical. Check OUTBACK with a populated second side.",
         "Source: Maslin avtr-tc1.td0; boot bytes and filesystem verified 2026-12-05.",
         "stock cpmtools and a separate allocation/skew walker; source images unchanged.",
         "Maintained by tools/sync_diskdefs_master.py. Source evidence is recorded in diskdefs-associations.json.",
@@ -46113,7 +46195,9 @@
       "status": "no_recorded_verification",
       "origin": "Workbench master addition; see source/evidence comments",
       "summary": "No recorded Workbench verification for this exact definition.",
-      "source_notes": [],
+      "source_notes": [
+        "Kraemer ZENF — RAW parameters agree. Physical equivalence remains unconfirmed."
+      ],
       "evidence": [],
       "related_image_evidence": [],
       "executable": true,
@@ -46214,6 +46298,7 @@
       "origin": "Workbench master addition; see source/evidence comments",
       "summary": "No recorded Workbench verification for this exact definition.",
       "source_notes": [
+        "Kraemer EAG2 — EAGLE order and skew 2 fit eagliii. Preserve side-major order and read-only recovery pending interpretation of directory slot 2.",
         "Maintained by tools/sync_diskdefs_master.py. Source evidence is recorded in diskdefs-associations.json.",
         "Workbench observation: Recovered BIOS source confirms DPBK1A/DPBK1B and XLTB1: 1,3,5,2,4."
       ],

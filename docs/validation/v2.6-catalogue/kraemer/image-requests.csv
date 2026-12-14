@@ -1,0 +1,15 @@
+Priority,Alternative IDs (one sample),Machine,Useful sample,Question
+First,ALL1,Allen-Bradley Advisor+,System disk with track zero intact,Does the directory start at 512 or 4096 bytes?
+First,P112,P112 CP/M,"Bootable 1.44 MB disk, preferably with over 128 directory entries",Do two or four allocation blocks belong to the directory?
+First,AVA1,Avatar TC1,"Files extending well into side 1, preferably with one known file",Does side 1 run inward or back toward cylinder zero? Our sample repeats one track throughout side 1.
+First,COLA,Columbia Commander 964,Original IMD or TD0 with recorded addresses on both heads,Are tracks numbered continuously across heads? Check complementation and the allocation limit.
+First,HCL1 JCI1 MC1 NDR1,HCL System 2 or a related system,One system disk with a BIOS parameter block or files near the end,Does the format address 389 or 390 blocks?
+First,COI1 DOM1 ESP1,"Coin, Domino or Esprit DBS 16",One two-sided system disk with recorded head IDs and files on side 1,"Check the repeated head label, EAGLE order and 393 versus 392 blocks."
+Follow-up,CRO7,Cromemco CP/M,"Double-sided 5.25-inch image, 10 sectors of 512 bytes on data tracks",How does the initial single-density track relate to the two reserved tracks?
+Follow-up,TRSF,TRS-80 Aton CP/M,Double-sided 8-inch system disk including track zero,Check the 11520 versus 16384 byte prefix and the final block.
+Follow-up,BIG4,Big Board SWP,8-inch IMD preserving recorded head maps and mode,Does the single side carry head label 18? What data rate is recorded?
+Follow-up,IMSB,IMS 5000,Original 8-inch IMD or TD0 and any controller notes,Can we recover the missing primary geometry and recorded IDs?
+Follow-up,BON2,Bondwell 14,System disk known to use 128 directory entries,Does this variant differ from the 64-entry bw14 sample?
+Follow-up,RML1,Research Machines 380Z,Clean 16-sector FM capture with system tracks,Check the allocation limit without the repeated IDs in our copy.
+Follow-up,MIC7 FG1,Michels and Kleberhoff or F & G,One original two-sided image before byte inversion,Test complemented data and EAGLE traversal together.
+Follow-up,TRSU,TRS-80 Montezuma Super Data 440K,Two-sided 40-cylinder image with files near the end,Check EAGLE order and the 220 versus 240 block boundary.

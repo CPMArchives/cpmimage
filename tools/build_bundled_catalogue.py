@@ -20,8 +20,10 @@ def build(master, associations, helper):
     blocks = catalogue.definitions(master)
     crosswalk = json.loads((ROOT/'fixtures/diskdefs-kraemer.json').read_text(encoding='utf-8'))
     review = json.loads((ROOT/'fixtures/diskdefs-kraemer-review.json').read_text(encoding='utf-8'))
-    if review['source_sha256'] != crosswalk['source_sha256']:
-        raise ValueError('Conflict decisions refer to a different Kraemer source')
+    matches = json.loads((ROOT/'fixtures/diskdefs-kraemer-matches.json').read_text(encoding='utf-8'))
+    if (review['source_sha256'] != crosswalk['source_sha256'] or
+            any(review[k] != matches[k] for k in ('source_sha256','master_sha256','comparison_sha256'))):
+        raise ValueError('Kraemer decisions refer to different inputs')
     upstream = json.loads((ROOT/'fixtures/diskdefs-upstream-index.json').read_text(encoding='utf-8'))
     entries, executable = {}, {}
     with tempfile.TemporaryDirectory(prefix='cpmwb-catalogue-') as temporary:
@@ -93,25 +95,22 @@ def build(master, associations, helper):
                     entries[name]['source_notes'] = sorted(sources, key=lambda note: note.startswith('Historical link '))
             # Cross-catalogue equivalence adds provenance only. A revision
             # change invalidates both the aliases and the comparison findings.
-            link = crosswalk['entries'].get(name, {})
-            decision = review['entries'].get(name, {})
             revision = entries[name]['definition_sha256']
-            if link.get('definition_sha256') != revision:
-                link = {}
-            if decision.get('definition_sha256') != revision:
-                decision = {}
-            if link or decision:
+            records = [ledger['entries'][name] for ledger in (crosswalk, review, matches)
+                       if ledger['entries'].get(name, {}).get('definition_sha256') == revision]
+            if records:
                 notes = []
-                aliases = sorted(set(link.get('aliases', [])) | set(decision.get('aliases', [])))
+                aliases = sorted({code for r in records for code in r['aliases']})
                 if aliases:
                     entries[name]['kraemer_aliases'] = aliases
                     notes.append('Larry Kraemer 22DISK 1.45B equivalent definitions — '
                                  + ', '.join(aliases) + '.')
-                pending = sorted(set(link.get('investigate', [])) - set(decision.get('reviewed', [])))
+                pending = sorted({code for r in records for code in r.get('investigate', [])}
+                                 - {code for r in records for code in r.get('reviewed', [])})
                 if pending:
                     notes.append('Review before use. Larry Kraemer 22DISK 1.45B differs for '
                                  + ', '.join(pending) + '.')
-                entries[name]['source_notes'] = notes + decision.get('notes', []) + sources
+                entries[name]['source_notes'] = notes + [n for r in records for n in r.get('notes', [])] + sources
             if not issues:
                 executable[name] = text
     return ''.join(executable.values()), dict(schema_version=1,

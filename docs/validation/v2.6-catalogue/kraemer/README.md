@@ -2,6 +2,10 @@
 
 December 14, 2026 · macOS Preview
 
+The [review of the remaining 68 IDs](MATCHES.md) adds three exact links,
+bringing the total to 213 matched source IDs. The [image requests](image-requests.csv)
+identify specific samples that could settle open questions.
+
 The [peer review](PEERS.md) maps the 27 possible duplicates to 17 research
 definitions and records the reasons for keeping six comparisons open.
 The master now contains 605 definitions. The [conflict review](CONFLICTS.md)

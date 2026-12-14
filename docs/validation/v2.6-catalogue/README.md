@@ -11,7 +11,8 @@ The picker has 606 rows including boot-derived Amstrad.
 The 370 executable definitions are byte-identical to the first increment.
 The [conflict review](kraemer/CONFLICTS.md) added five source links and
 explains the remaining discrepancies in the picker. The five-target
-evidence below applies to the earlier increment.
+evidence below applies to the earlier increment. The [remaining match review](kraemer/MATCHES.md)
+adds three more source links and prioritizes six sample requests.
 
 ## First increment
 

@@ -1,0 +1,85 @@
+ID,Workbench,Physical differences (Kraemer → Workbench),Definition SHA-256
+ACT3,22disk-trs6,"TRS6 (DSM 291 → 299, interleave unspecified → 4)",a22e2db8f9eecc3616c04c072ac5df90fd396ce9553fa150ae8075f2bdd1ad29
+ACT3,heassdd8,No complete master primary,7580faafccab5d28a795dfa1221c079e0785ec4450596e7ea42f93ed101ec052
+ADV7,22disk-dav1,DAV1 (DSM 385 → 384),e0fe9d02aa7ed0f3d31f3a08f05b8d317f79c427390f3a3eeb3df2e631efeab6
+AMI2,22disk-tra1,"TRA1 (DSM 195 → 194, EXM 0 → 1, cylinders 40 → 80, order SIDES → single, side2 head or ID list, sides 2 → 1)",66225d7814d707805c9cacb96a9c012d161e4cb04bf89d388c23ccd8abb8ad32
+AMI2,22disk-zor1,"ZOR1 (DSM 195 → 194, EXM 0 → 1, interleave 3 → 2, side2 head or ID list)",20e049ede4b42ef21c80d48a1ce05a983905ccbfa78159d43a7848435fcad6da
+AMS2,22disk-xerc,"XERC (DSM 171 → 170, interleave 5 → 3, side1 head or ID list)",392358b993a6c1e70419334dde3bde19433f8148fdab08222837499f6c9d1e8b
+AMS7,22disk-oly1,"OLY1 (DSM 175 → 174, interleave unspecified → 2, side1 head or ID list, side2 head or ID list) | SYS3 (DSM 175 → 174, interleave unspecified → 2, side1 head or ID list, side2 head or ID list)",246d83a412bd3bd147c89e0083a65ff40e7f10af9a40b977c54bd3f1d8652b8a
+AVA1,avatar-tc1,No complete master primary,99190e6abaf22b433075ab60f83c7d11fd49fa11c89eed45fca97eb84ff84e4b
+BEE5,22disk-cro7,"CRO7 (side1 head or ID list, side2 head or ID list, skip False → True)",d2134d61ed297fbe8a47d0609f05044b6c9428ce278544b63772c2c97ac73add
+BIG5,22disk-trs6,"TRS6 (DSM 291 → 299, interleave unspecified → 4)",a22e2db8f9eecc3616c04c072ac5df90fd396ce9553fa150ae8075f2bdd1ad29
+BIG5,heassdd8,No complete master primary,7580faafccab5d28a795dfa1221c079e0785ec4450596e7ea42f93ed101ec052
+BON2,22disk-bon3,"BON3 (cylinders 40 → 80, order EAGLE → single, side2 head or ID list, sides 2 → 1)",ef1e2ec53fec5b73a9cf3d1d44e7e57d2839239ffa108d7f0f5c5d8ca2a56790
+BTI1,22disk-oly1,"OLY1 (DSM 175 → 174, order EAGLE → SIDES, side1 head or ID list, side2 head or ID list) | SYS3 (DSM 175 → 174, order EAGLE → SIDES, side1 head or ID list, side2 head or ID list)",246d83a412bd3bd147c89e0083a65ff40e7f10af9a40b977c54bd3f1d8652b8a
+CBM1,trsn,No complete master primary,16bf0391fd83da2e533da07b0c10b3c4de280ace2814e14ec9c2912b58c37776
+COI1,22disk-cmc1,"CMC1 (DSM 392 → 391, order EAGLE → SIDES, side2 head or ID list)",31c56a5eddde4c4b188a670aa063a0291ceb5c160cff43b930d870ee55fa51df
+COI1,korvet3,No complete master primary,d9167cc27ec988878ae1e86e6710e1ab85ad54239ff25b2222a0d985dc073588
+COLA,22disk-tra1,"TRA1 (DSM 190 → 194, complement True → False, cylinders 40 → 80, interleave unspecified → 3, order COLUMBIA → single, side2 head or ID list, sides 2 → 1)",66225d7814d707805c9cacb96a9c012d161e4cb04bf89d388c23ccd8abb8ad32
+COLA,22disk-zor1,"ZOR1 (DSM 190 → 194, complement True → False, interleave unspecified → 2, order COLUMBIA → SIDES, side2 head or ID list)",20e049ede4b42ef21c80d48a1ce05a983905ccbfa78159d43a7848435fcad6da
+COMF,trsn,No complete master primary,16bf0391fd83da2e533da07b0c10b3c4de280ace2814e14ec9c2912b58c37776
+DEC1,dec_pro,No complete master primary,848dcad2b22ea8d7f74e69feea8166a1e8fab3a8f65a2dae6c41cda44af8279c
+DEC1,trsp,No complete master primary,fd9d00fd1b2c5f726314aa7e0a04f7419d54cf7c9e7970583a1d82bd42525d33
+DEC1,trsq,No complete master primary,e679e92236771509884345768ff33403f64b317a649e89f6eca5ea63773878eb
+DEC2,dec_pro,No complete master primary,848dcad2b22ea8d7f74e69feea8166a1e8fab3a8f65a2dae6c41cda44af8279c
+DEC2,trsp,No complete master primary,fd9d00fd1b2c5f726314aa7e0a04f7419d54cf7c9e7970583a1d82bd42525d33
+DEC2,trsq,No complete master primary,e679e92236771509884345768ff33403f64b317a649e89f6eca5ea63773878eb
+DIG2,22disk-cmc1,"CMC1 (DSM 392 → 391, order CYLINDERS → SIDES)",31c56a5eddde4c4b188a670aa063a0291ceb5c160cff43b930d870ee55fa51df
+DIG2,korvet3,No complete master primary,d9167cc27ec988878ae1e86e6710e1ab85ad54239ff25b2222a0d985dc073588
+DIM1,22disk-tra1,"TRA1 (DSM 195 → 194, cylinders 40 → 80, interleave 2 → 3, order SIDES → single, side1 head or ID list, side2 head or ID list, sides 2 → 1)",66225d7814d707805c9cacb96a9c012d161e4cb04bf89d388c23ccd8abb8ad32
+DIM1,22disk-zor1,"ZOR1 (DSM 195 → 194, side1 head or ID list, side2 head or ID list)",20e049ede4b42ef21c80d48a1ce05a983905ccbfa78159d43a7848435fcad6da
+DOM1,22disk-cmc1,"CMC1 (DSM 392 → 391, order EAGLE → SIDES, side2 head or ID list)",31c56a5eddde4c4b188a670aa063a0291ceb5c160cff43b930d870ee55fa51df
+DOM1,korvet3,No complete master primary,d9167cc27ec988878ae1e86e6710e1ab85ad54239ff25b2222a0d985dc073588
+ESP1,22disk-cmc1,"CMC1 (DSM 392 → 391, order EAGLE → SIDES, side2 head or ID list)",31c56a5eddde4c4b188a670aa063a0291ceb5c160cff43b930d870ee55fa51df
+ESP1,korvet3,No complete master primary,d9167cc27ec988878ae1e86e6710e1ab85ad54239ff25b2222a0d985dc073588
+FEA1,cpm86-144feat,No complete master primary,49c3c1253176e3b4698abd0dd4118364cc63edd8d83c59692605b313d12ab0ee
+FG1,trsr,No complete master primary,f571688245023216cf9e75f6b260e5b198be50488ca9e444cb492de696ee44ce
+HCL1,22disk-osb5,"OSB5 (DSM 388 → 389, side2 head or ID list)",0364514570f7a48531d99e234a315a40259e29a71f7e62f69fb2cc02db68cc3b
+IMS4,22disk-osbb,"OSBB (DSM 395 → 394, interleave unspecified → 2, order CYLINDERS → SIDES, side2 head or ID list) | PRI1 (DSM 395 → 394, interleave unspecified → 2, order CYLINDERS → SIDES, side2 head or ID list)",d5d09a422f44e594e29014e0088e334a1d045bafe9260541b71dd498fc9de74b
+IMS4,22disk-zeng,"ZENG (DSM 395 → 394, interleave unspecified → 2, order CYLINDERS → SIDES, side2 head or ID list)",336e871f25c47bf420e009ecdd73a5d0c73f4716fcf55d5ab99d6ae57e449680
+IMS4,amp4,"AMP4 (DSM 395 → 394, interleave unspecified → 2, order CYLINDERS → SIDES, side1 head or ID list, side2 head or ID list) | MM2 (DSM 395 → 394, interleave unspecified → 2, order CYLINDERS → SIDES, side1 head or ID list, side2 head or ID list) | SEM2 (DSM 395 → 394, interleave unspecified → 2, order CYLINDERS → SIDES, side1 head or ID list, side2 head or ID list) | YAS4 (DSM 395 → 394, interleave unspecified → 2, order CYLINDERS → SIDES, side1 head or ID list, side2 head or ID list)",e6930901198c959d95215722f2d00376203741ce4d92577a513281da6ca97eb0
+IMS4,amp6,"AMP6 (DSM 395 → 394, interleave unspecified → 2, order CYLINDERS → SIDES, side1 head or ID list, side2 head or ID list) | MM6 (DSM 395 → 394, interleave unspecified → 2, order CYLINDERS → SIDES, side1 head or ID list, side2 head or ID list) | YAS6 (DSM 395 → 394, interleave unspecified → 2, order CYLINDERS → SIDES, side1 head or ID list, side2 head or ID list)",e1c3f38403db5997ffc82b7b416609ea3cb68b15a9969c01a32cd78dcbb96d2d
+IMS4,ampro800,No complete master primary,b3dd6f63731d72bada15ae5e57213daf36385c9b4f54cc94e40b57552c15a7a7
+IMS6,22disk-ccs4,"CCS4 (DSM 150 → 149, EXM 0 → 7)",6b4de06f831f23e8f5f35448ada4805ad2c40988641c4c1fb655450c80763c8c
+IMSB,22disk-sie4,No source primary,3ab3f16626b46261ec7075ee0da7acceb757a1caf2535f5aeecdcb6199bf7273
+JCI1,22disk-osb5,"OSB5 (DSM 388 → 389, side2 head or ID list)",0364514570f7a48531d99e234a315a40259e29a71f7e62f69fb2cc02db68cc3b
+LFT1,22disk-ams1,"AMS1 (DSM 357 → 356, interleave unspecified → 2, order CYLINDERS → SIDES) | AMS6 (DSM 357 → 356, interleave unspecified → 2, order CYLINDERS → SIDES)",eea69c5dc19abaa8302e25698072bc7c3c4321b4517cf032e0f1d9bd9b705ba1
+LFT1,22disk-amsd,"AMSD (DSM 357 → 356, interleave unspecified → 2, order CYLINDERS → SIDES)",51a446b9a3c74c7896b44965296004098aa85ca08a2258a734af1ce161c23e22
+MAG1,22disk-tra1,"TRA1 (DSM 195 → 194, EXM 0 → 1, cylinders 40 → 80, order SIDES → single, side2 head or ID list, sides 2 → 1)",66225d7814d707805c9cacb96a9c012d161e4cb04bf89d388c23ccd8abb8ad32
+MAG1,22disk-zor1,"ZOR1 (DSM 195 → 194, EXM 0 → 1, interleave 3 → 2, side2 head or ID list)",20e049ede4b42ef21c80d48a1ce05a983905ccbfa78159d43a7848435fcad6da
+MC1,22disk-osb5,"OSB5 (DSM 388 → 389, side2 head or ID list)",0364514570f7a48531d99e234a315a40259e29a71f7e62f69fb2cc02db68cc3b
+MIC7,trsr,No complete master primary,f571688245023216cf9e75f6b260e5b198be50488ca9e444cb492de696ee44ce
+NDR1,22disk-osb5,"OSB5 (DSM 388 → 389, side2 head or ID list)",0364514570f7a48531d99e234a315a40259e29a71f7e62f69fb2cc02db68cc3b
+NEC6,22disk-ins1,INS1 (interleave 3 → unspecified),6f1f082e7912aa644d4d2e68e288e0cdbf8533484b0c6fbd91f4bb48d9b3a823
+PMC2,22disk-osbb,"OSBB (DSM 395 → 394, interleave unspecified → 2) | PRI1 (DSM 395 → 394, interleave unspecified → 2)",d5d09a422f44e594e29014e0088e334a1d045bafe9260541b71dd498fc9de74b
+PMC2,22disk-zeng,"ZENG (DSM 395 → 394, interleave unspecified → 2)",336e871f25c47bf420e009ecdd73a5d0c73f4716fcf55d5ab99d6ae57e449680
+PMC2,amp4,"AMP4 (DSM 395 → 394, interleave unspecified → 2, side1 head or ID list, side2 head or ID list) | MM2 (DSM 395 → 394, interleave unspecified → 2, side1 head or ID list, side2 head or ID list) | SEM2 (DSM 395 → 394, interleave unspecified → 2, side1 head or ID list, side2 head or ID list) | YAS4 (DSM 395 → 394, interleave unspecified → 2, side1 head or ID list, side2 head or ID list)",e6930901198c959d95215722f2d00376203741ce4d92577a513281da6ca97eb0
+PMC2,amp6,"AMP6 (DSM 395 → 394, interleave unspecified → 2, side1 head or ID list, side2 head or ID list) | MM6 (DSM 395 → 394, interleave unspecified → 2, side1 head or ID list, side2 head or ID list) | YAS6 (DSM 395 → 394, interleave unspecified → 2, side1 head or ID list, side2 head or ID list)",e1c3f38403db5997ffc82b7b416609ea3cb68b15a9969c01a32cd78dcbb96d2d
+PMC2,ampro800,No complete master primary,b3dd6f63731d72bada15ae5e57213daf36385c9b4f54cc94e40b57552c15a7a7
+RML1,rm-sd,No complete master primary,d064c7a849d44070620f14353fca01eddbe06ce0b85f1060133eb5fc109f3c02
+SDS1,22disk-bon3,"BON3 (DSM 84 → 174, EXM 0 → 1, side1 head or ID list)",ef1e2ec53fec5b73a9cf3d1d44e7e57d2839239ffa108d7f0f5c5d8ca2a56790
+SDS3,22disk-bon3,"BON3 (DSM 175 → 174, EXM 0 → 1, side1 head or ID list)",ef1e2ec53fec5b73a9cf3d1d44e7e57d2839239ffa108d7f0f5c5d8ca2a56790
+SHA1,22disk-bee1,"BEE1 (DSM 169 → 194, complement True → False, side1 head or ID list, side2 head or ID list) | TIK2 (DSM 169 → 194, complement True → False, side1 head or ID list, side2 head or ID list)",bfe9de5857a0d0be4097b4a585e9c64d8974d43327b88d5dd2ac3fbcb4757d0b
+SHA1,22disk-vis1,"VIS1 (DSM 169 → 194, complement True → False, cylinders 40 → 80, interleave 2 → 3, order SIDES → single, side1 head or ID list, side2 head or ID list, sides 2 → 1)",4bc8ba3791f218feaa77c0deb8fff77753fe6f00827efe130d6eac59cb87f8ed
+SHA1,amp2,"AMP2 (DSM 169 → 194, complement True → False, side1 head or ID list, side2 head or ID list) | MM1 (DSM 169 → 194, complement True → False, side1 head or ID list, side2 head or ID list) | SEM1 (DSM 169 → 194, complement True → False, side1 head or ID list, side2 head or ID list) | YAS2 (DSM 169 → 194, complement True → False, side1 head or ID list, side2 head or ID list)",236cdeba22ab8c6ed5f5fc225cb5182cd4fd7e88cd4e071932e100e79d398c10
+SHA1,bettercpm-ampro-little-board-ds,No complete master primary,639875b2894bfe485ba9c48851769f97e10abd6e154a606b4ec907ba468c2ce7
+SHA2,22disk-bee1,"BEE1 (DSM 195 → 194, complement True → False, side1 head or ID list, side2 head or ID list) | TIK2 (DSM 195 → 194, complement True → False, side1 head or ID list, side2 head or ID list)",bfe9de5857a0d0be4097b4a585e9c64d8974d43327b88d5dd2ac3fbcb4757d0b
+SHA2,22disk-vis1,"VIS1 (DSM 195 → 194, complement True → False, cylinders 40 → 80, interleave 2 → 3, order SIDES → single, side1 head or ID list, side2 head or ID list, sides 2 → 1)",4bc8ba3791f218feaa77c0deb8fff77753fe6f00827efe130d6eac59cb87f8ed
+SHA2,amp2,"AMP2 (DSM 195 → 194, complement True → False, side1 head or ID list, side2 head or ID list) | MM1 (DSM 195 → 194, complement True → False, side1 head or ID list, side2 head or ID list) | SEM1 (DSM 195 → 194, complement True → False, side1 head or ID list, side2 head or ID list) | YAS2 (DSM 195 → 194, complement True → False, side1 head or ID list, side2 head or ID list)",236cdeba22ab8c6ed5f5fc225cb5182cd4fd7e88cd4e071932e100e79d398c10
+SHA2,bettercpm-ampro-little-board-ds,No complete master primary,639875b2894bfe485ba9c48851769f97e10abd6e154a606b4ec907ba468c2ce7
+SOR2,22disk-nec3,NEC3 (interleave unspecified → 6),d34fd36408254ca7b44abcc494d4f7113eb92a3278b21065fb7f5a443428d206
+SPE4,22disk-spe1,"SPE1 (DSM 157 → 156, interleave unspecified → 2)",e4fcec1b290614f0ea516fbf5d72d7f0e5cdb29bfa7d79722c8f8d69fe2787fd
+SPE4,22disk-xer3,"XER3 (DSM 157 → 156, interleave unspecified → 3)",508dd3c74cc2788cd92de7b877f777d92295c0fbe11e6909b3882adc1df294dd
+SPE4,22disk-xerb,"XERB (DSM 157 → 156, interleave unspecified → 3, side1 head or ID list)",6dc344ce911944e7fa0ca1c4a8697fc1942382e43fd0b45c4ab5045aa7ab539c
+TAT1,22disk-tel5,"TEL5 (order EAGLE → SIDES, side1 head or ID list, side2 head or ID list)",ce1e8c3bae9ba487bbc9916df4e3decc41a399e394b554af4728ee802c6f3c2d
+TRSX,trsj,No complete master primary,81a1df39981bddbaef845e5b3e752dd489a7bad93e8f89ed09f8b390bc42d8ec
+TRSX,trsl,No complete master primary,65b4901d4e379a07fe68450c30cf2168d07f5124a4d788bc77097fc490243fc6
+TRSX,trsw,No complete master primary,c1398fea6cc3abf914435ce86aa93420f5dd48c19daec74894c834046c081d60
+WAL1,22disk-ins1,"INS1 (cylinders 80 → 40, interleave 7 → unspecified, order single → SIDES, side2 head or ID list, sides 1 → 2)",6f1f082e7912aa644d4d2e68e288e0cdbf8533484b0c6fbd91f4bb48d9b3a823
+XER1,22disk-bee1,"BEE1 (DSM 170 → 194, interleave unspecified → 2, order CYLINDERS → SIDES) | TIK2 (DSM 170 → 194, interleave unspecified → 2, order CYLINDERS → SIDES)",bfe9de5857a0d0be4097b4a585e9c64d8974d43327b88d5dd2ac3fbcb4757d0b
+XER1,22disk-vis1,"VIS1 (DSM 170 → 194, cylinders 40 → 80, interleave unspecified → 3, order CYLINDERS → single, side2 head or ID list, sides 2 → 1)",4bc8ba3791f218feaa77c0deb8fff77753fe6f00827efe130d6eac59cb87f8ed
+XER1,amp2,"AMP2 (DSM 170 → 194, interleave unspecified → 2, order CYLINDERS → SIDES, side1 head or ID list, side2 head or ID list) | MM1 (DSM 170 → 194, interleave unspecified → 2, order CYLINDERS → SIDES, side1 head or ID list, side2 head or ID list) | SEM1 (DSM 170 → 194, interleave unspecified → 2, order CYLINDERS → SIDES, side1 head or ID list, side2 head or ID list) | YAS2 (DSM 170 → 194, interleave unspecified → 2, order CYLINDERS → SIDES, side1 head or ID list, side2 head or ID list)",236cdeba22ab8c6ed5f5fc225cb5182cd4fd7e88cd4e071932e100e79d398c10
+XER1,bettercpm-ampro-little-board-ds,No complete master primary,639875b2894bfe485ba9c48851769f97e10abd6e154a606b4ec907ba468c2ce7
+XER8,22disk-lob1,"LOB1 (DSM 166 → 165, interleave 3 → 2, side1 head or ID list, skip True → False)",2561dcb738c6a8e128af9d8811b67c7c8570ee01422445e6f9b58046f9e95649
+ZENB,22disk-zen2,ZEN2 (DSM 155 → 315) | ZEN4 (DSM 155 → 315),1c8b4f6771c7afc7f58875225837db3dd8fce8deb11e915cd417b26540204f02
+ZENF,heath-h37-ssdd-cpm,No complete master primary,23e6ed68dcff7ee4f83e04608afcf7e523f1d0bdb0d2c5661fd57f0599d06752
