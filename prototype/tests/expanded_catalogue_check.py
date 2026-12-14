@@ -43,6 +43,10 @@ class ProtocolCheck(catalogue_check.CatalogueCheck):
         aliases={alias: row['id'] for row in held for alias in row['catalogue_status'].get('kraemer_aliases', [])}
         self.assertEqual(len(aliases), 10)
         self.assertEqual(aliases['SEE2'], '22disk-ibm2')
+        self.assertIn('TRSI', rows['22disk-trs9']['catalogue_status']['kraemer_aliases'])
+        self.assertNotIn('TRSI', rows['trsi']['catalogue_status'].get('kraemer_aliases', []))
+        for name, detail in [('zen8','EXM 0'), ('kpii','F000 reserves 4 blocks'), ('trsi','Matches 22disk-trs9')]:
+            self.assertIn(detail, ' '.join(rows[name]['catalogue_status']['source_notes'][:4]))
         self.assertFalse(any('22disk-'+code.lower() in rows for code in aliases))
         self.assertIn('22disk-ama1', rows)
         self.assertIn('bps=512', ' '.join(rows['22disk-ama1']['catalogue_status']['capability_findings']))

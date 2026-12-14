@@ -1412,7 +1412,7 @@
       "origin": "cpmtools 2.23 identifier; master may include documented corrections; 22DISK-derived or provisional research; see source notes",
       "summary": "Image-verified for the recorded exact definition and evidence scope.",
       "source_notes": [
-        "Review before use. Larry Kraemer 22DISK 1.45B differs for KAY1.",
+        "Kraemer KAY1 — Allocation mask F000 reserves 4 blocks. The export reserves 2. kii-ssdd and kpii-old contain the F0 directory mask for four blocks.",
         "Aliases: 22disk-kay1",
         "Sources: 22Disk 1.44 (converted catalogue); associations provisional until image verified.",
         "Alternate source record: 22disk-kay1",
@@ -21607,7 +21607,7 @@
       "origin": "cpmtools 2.23 identifier; master may include documented corrections; 22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
-        "Review before use. Larry Kraemer 22DISK 1.45B differs for ZEN8.",
+        "Kraemer ZEN8 — The z100cpm parameter block at byte 13 records EXM 0. Keep logicalextents 1 for that sample. The source assumes EXM 1.",
         "Aliases: 22disk-zen8",
         "Sources: 22Disk 1.44 (converted catalogue); associations provisional until image verified.",
         "Alternate source record: 22disk-zen8",
@@ -23856,7 +23856,7 @@
       "origin": "cpmtools 2.23 identifier; master may include documented corrections",
       "summary": "No recorded Workbench verification for this exact definition.",
       "source_notes": [
-        "Review before use. Larry Kraemer 22DISK 1.45B differs for TRSG.",
+        "Kraemer TRSG — Pickles & Trout on 8-inch media differs from the Montezuma 170K disk called trsg. Requires explicit layout or transform. DSM gives 609 blocks, RAW gives 608.",
         "Maintained by tools/sync_diskdefs_master.py. Source evidence is recorded in diskdefs-associations.json."
       ],
       "evidence": [],
@@ -23883,7 +23883,7 @@
       "origin": "cpmtools 2.23 identifier; master may include documented corrections",
       "summary": "No recorded Workbench verification for this exact definition.",
       "source_notes": [
-        "Review before use. Larry Kraemer 22DISK 1.45B differs for TRSH."
+        "Kraemer TRSH — Montezuma 256-byte system layout with EAGLE order. Bare trsh uses 512-byte data sectors. Requires explicit layout or transform."
       ],
       "evidence": [],
       "related_image_evidence": [],
@@ -23897,7 +23897,7 @@
       "origin": "cpmtools 2.23 identifier; master may include documented corrections",
       "summary": "No recorded Workbench verification for this exact definition.",
       "source_notes": [
-        "Review before use. Larry Kraemer 22DISK 1.45B differs for TRSI."
+        "Kraemer TRSI — Matches 22disk-trs9. Single-sided Montezuma 170K. The bare trsi identifier describes a double-sided system disk."
       ],
       "evidence": [],
       "related_image_evidence": [],
@@ -23911,7 +23911,7 @@
       "origin": "cpmtools 2.23 identifier; master may include documented corrections",
       "summary": "No recorded Workbench verification for this exact definition.",
       "source_notes": [
-        "Review before use. Larry Kraemer 22DISK 1.45B differs for TRSJ."
+        "Kraemer TRSJ — RAW parameters match trsh while the bare trsj code describes another layout. Verify physical ordering before linking."
       ],
       "evidence": [],
       "related_image_evidence": [],
@@ -23925,7 +23925,7 @@
       "origin": "cpmtools 2.23 identifier; master may include documented corrections",
       "summary": "No recorded Workbench verification for this exact definition.",
       "source_notes": [
-        "Review before use. Larry Kraemer 22DISK 1.45B differs for TRSK."
+        "Kraemer TRSK — RAW parameters match trsj while the bare trsk code describes another layout. Verify physical ordering before linking. Requires explicit layout or transform."
       ],
       "evidence": [],
       "related_image_evidence": [],
@@ -23939,7 +23939,7 @@
       "origin": "cpmtools 2.23 identifier; master may include documented corrections",
       "summary": "No recorded Workbench verification for this exact definition.",
       "source_notes": [
-        "Review before use. Larry Kraemer 22DISK 1.45B differs for TRSL."
+        "Kraemer TRSL — RAW parameters match trsk while the bare trsl code describes another layout. Verify physical ordering before linking."
       ],
       "evidence": [],
       "related_image_evidence": [],
@@ -23953,7 +23953,7 @@
       "origin": "cpmtools 2.23 identifier; master may include documented corrections",
       "summary": "No recorded Workbench verification for this exact definition.",
       "source_notes": [
-        "Review before use. Larry Kraemer 22DISK 1.45B differs for TRSM."
+        "Kraemer TRSM — RAW parameters match trsl while the bare trsm code describes another layout. Verify physical ordering before linking."
       ],
       "evidence": [],
       "related_image_evidence": [],
@@ -23967,7 +23967,7 @@
       "origin": "cpmtools 2.23 identifier; master may include documented corrections",
       "summary": "No recorded Workbench verification for this exact definition.",
       "source_notes": [
-        "Review before use. Larry Kraemer 22DISK 1.45B differs for TRSN."
+        "Kraemer TRSN — RAW parameters match trsm while the bare trsn code describes another layout. Verify physical ordering before linking."
       ],
       "evidence": [],
       "related_image_evidence": [],
@@ -23981,7 +23981,7 @@
       "origin": "cpmtools 2.23 identifier; master may include documented corrections",
       "summary": "No recorded Workbench verification for this exact definition.",
       "source_notes": [
-        "Review before use. Larry Kraemer 22DISK 1.45B differs for TRSO."
+        "Kraemer TRSO — Matches 22disk-trsd. Montezuma 800K data disk. The bare trso identifier describes a 190K system disk. The LibDsk and FlashFloppy exports count side tracks as cylinders."
       ],
       "evidence": [],
       "related_image_evidence": [],
@@ -23995,7 +23995,7 @@
       "origin": "cpmtools 2.23 identifier; master may include documented corrections",
       "summary": "No recorded Workbench verification for this exact definition.",
       "source_notes": [
-        "Review before use. Larry Kraemer 22DISK 1.45B differs for TRSP."
+        "Kraemer TRSP — RAW parameters match trso while the bare trsp code describes another layout. Verify physical ordering before linking."
       ],
       "evidence": [],
       "related_image_evidence": [],
@@ -24021,7 +24021,7 @@
       "origin": "cpmtools 2.23 identifier; master may include documented corrections",
       "summary": "No recorded Workbench verification for this exact definition.",
       "source_notes": [
-        "Review before use. Larry Kraemer 22DISK 1.45B differs for TRSR."
+        "Kraemer TRSR — RAW parameters match trsq while the bare trsr code describes another layout. Verify physical ordering before linking. extent_factor differs from 22DISK."
       ],
       "evidence": [],
       "related_image_evidence": [],
@@ -24035,7 +24035,7 @@
       "origin": "cpmtools 2.23 identifier; master may include documented corrections",
       "summary": "No recorded Workbench verification for this exact definition.",
       "source_notes": [
-        "Review before use. Larry Kraemer 22DISK 1.45B differs for TRSS."
+        "Kraemer TRSS — RAW parameters match trsr while the bare trss code describes another layout. Verify physical ordering before linking."
       ],
       "evidence": [],
       "related_image_evidence": [],
@@ -24049,7 +24049,7 @@
       "origin": "cpmtools 2.23 identifier; master may include documented corrections",
       "summary": "No recorded Workbench verification for this exact definition.",
       "source_notes": [
-        "Review before use. Larry Kraemer 22DISK 1.45B differs for TRST."
+        "Kraemer TRST — RAW parameters match trss while the bare trst code describes another layout. Verify physical ordering before linking. DSM gives 110 blocks, RAW gives 120."
       ],
       "evidence": [],
       "related_image_evidence": [],
@@ -24075,7 +24075,7 @@
       "origin": "cpmtools 2.23 identifier; master may include documented corrections",
       "summary": "No recorded Workbench verification for this exact definition.",
       "source_notes": [
-        "Review before use. Larry Kraemer 22DISK 1.45B differs for TRSV."
+        "Kraemer TRSV — RAW parameters match trsu while the bare trsv code describes another layout. Verify physical ordering before linking. DSM gives 220 blocks, RAW gives 240."
       ],
       "evidence": [],
       "related_image_evidence": [],
@@ -24089,7 +24089,7 @@
       "origin": "cpmtools 2.23 identifier; master may include documented corrections",
       "summary": "No recorded Workbench verification for this exact definition.",
       "source_notes": [
-        "Review before use. Larry Kraemer 22DISK 1.45B differs for TRSW."
+        "Kraemer TRSW — RAW parameters match trsv while the bare trsw code describes another layout. Verify physical ordering before linking. DSM gives 440 blocks, RAW gives 480."
       ],
       "evidence": [],
       "related_image_evidence": [],
@@ -24132,7 +24132,7 @@
       "origin": "cpmtools 2.23 identifier; master may include documented corrections",
       "summary": "No recorded Workbench verification for this exact definition.",
       "source_notes": [
-        "Review before use. Larry Kraemer 22DISK 1.45B differs for TRS5.",
+        "Kraemer TRS5 — Matches 22disk-com8. Uniform 77-track layout. Keep the mixed 11,520-byte prefix scoped to trs5 captures.",
         "Maintained by tools/sync_diskdefs_master.py. Source evidence is recorded in diskdefs-associations.json.",
         "Archive machine/source headings: COMPUPRO"
       ],
@@ -29772,7 +29772,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
-        "Review before use. Larry Kraemer 22DISK 1.45B differs for ADV1.",
+        "Kraemer ADV1 — EXM 0 gives 1 logical extent per entry. The export gives 2.",
         "22disk-adv1 | Advanced Digital Super 6 - SSDD 48 tpi 5.25\" - 1024 x 4",
         "Index 7; source offset 0x9A88; source ID ADV1",
         "Boot: boottrk=1; 22Disk physical formatting interleave SKEW=unspecified",
@@ -29791,7 +29791,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
-        "Review before use. Larry Kraemer 22DISK 1.45B differs for ADV2.",
+        "Kraemer ADV2 — EXM 0 gives 1 logical extent per entry. The export gives 2.",
         "22disk-adv2 | Advanced Digital Super 6 - DSDD 48 tpi 5.25\" - 1024 x 4",
         "Index 8; source offset 0x9AC7; source ID ADV2",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified",
@@ -30055,7 +30055,7 @@
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
         "Larry Kraemer 22DISK 1.45B equivalent definitions — ATR2.",
-        "Review before use. Larry Kraemer 22DISK 1.45B differs for ATR3.",
+        "Kraemer ATR3 — ATR2 uses alternate sides and four reserved tracks. ATR3 specifies EAGLE and two, with a capacity discrepancy.",
         "22disk-atr2 | ATR-8000 - DSDD 48 tpi 5.25\" - 1024 x 5",
         "Index 50; source offset 0xA8F1; source ID ATR2",
         "Boot: boottrk=4; 22Disk physical formatting interleave SKEW=3",
@@ -30129,7 +30129,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
-        "Review before use. Larry Kraemer 22DISK 1.45B differs for BEE2.",
+        "Kraemer BEE2 — The explicit master skew follows the recorded SIDE list. The exported scalar skew changes its order.",
         "22disk-bee2 | Beehive Microbee - DSDD 48 tpi 5.25\" - 512 x 10",
         "Index 56; source offset 0xAB95; source ID BEE2",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified",
@@ -30148,7 +30148,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
-        "Review before use. Larry Kraemer 22DISK 1.45B differs for BEE3.",
+        "Kraemer BEE3 — The explicit master skew follows the recorded SIDE list. The exported scalar skew changes its order.",
         "22disk-bee3 | Beehive Microbee - SSDD 3.5\" - 512 x 10",
         "Index 57; source offset 0xABFE; source ID BEE3",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified",
@@ -30167,7 +30167,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
-        "Review before use. Larry Kraemer 22DISK 1.45B differs for BEE4.",
+        "Kraemer BEE4 — The explicit master skew follows the recorded SIDE list. The exported scalar skew changes its order.",
         "22disk-bee4 | Microbee Systems - DSDD 3.5\" - 512 x 10",
         "Index 58; source offset 0xAC4C; source ID BEE4",
         "Boot: boottrk=4; 22Disk physical formatting interleave SKEW=unspecified",
@@ -30626,7 +30626,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
-        "Review before use. Larry Kraemer 22DISK 1.45B differs for CLX2.",
+        "Kraemer CLX2 — Both start data at byte 20480. The combined-track export extends 20480 bytes beyond the primary geometry. Combining both sides also changes sector order.",
         "22disk-clx2 | COLEX 850 - DSDD 96 tpi 5.25\" - 512 x 10",
         "Index 86; source offset 0xB700; source ID CLX2",
         "Boot: boottrk=4; 22Disk physical formatting interleave SKEW=unspecified",
@@ -30711,7 +30711,8 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
-        "Larry Kraemer 22DISK 1.45B equivalent definitions — COM8X, IMS5, MOR4.",
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — COM8X, IMS5, MOR4, TRS5.",
+        "Kraemer TRS5 — Uniform 77-track layout. Keep the mixed 11,520-byte prefix scoped to trs5 captures.",
         "22disk-com8 | Compupro (Viasyn) 8/16 - SSDD 8\" - 1024 x 8",
         "Index 106; source offset 0xBE9F; source ID COM8",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified",
@@ -30743,7 +30744,8 @@
       "kraemer_aliases": [
         "COM8X",
         "IMS5",
-        "MOR4"
+        "MOR4",
+        "TRS5"
       ]
     },
     "22disk-com9": {
@@ -30966,7 +30968,8 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
-        "Review before use. Larry Kraemer 22DISK 1.45B differs for COMB, TRS4.",
+        "Kraemer COMB — EXM 0 gives 1 logical extent per entry. The export gives 2.",
+        "Kraemer TRS4 — EXM 0 gives 1 logical extent per entry. The export gives 2.",
         "22disk-comb | Compupro (Viasyn) - SSDD 8\" - 256 x 26",
         "Index 109; source offset 0xBFA4; source ID COMB",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified",
@@ -31049,7 +31052,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
-        "Review before use. Larry Kraemer 22DISK 1.45B differs for CRO4.",
+        "Kraemer CRO4 — EXM 0 gives 1 logical extent per entry. The export gives 2. The initial SKIP track still needs a capture check.",
         "22disk-cro4 | Cromemco CDOS - DSDD 48 tpi 5.25\" - 512 x 10",
         "Index 116; source offset 0xC30A; source ID CRO4",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified",
@@ -31107,7 +31110,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
-        "Review before use. Larry Kraemer 22DISK 1.45B differs for CYK1.",
+        "Kraemer CYK1 — Allocation mask C000 reserves 2 blocks. The export reserves 1.",
         "22disk-cyk1 | Cykey - DSDD 48 tpi 5.25\" - 256 x 16",
         "Index 121; source offset 0xC512; source ID CYK1",
         "Boot: boottrk=3; 22Disk physical formatting interleave SKEW=unspecified",
@@ -31192,7 +31195,9 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
-        "Review before use. Larry Kraemer 22DISK 1.45B differs for DIC2.",
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — DIC1.",
+        "Kraemer DIC1 — Dictaphone 6000 with 128 directory entries and three reserved tracks. The LibDsk and FlashFloppy exports count side tracks as cylinders.",
+        "Kraemer DIC2 — Matches 22disk-dic2. Dictaphone 6000 with 320 directory entries and six reserved tracks. The LibDsk and FlashFloppy exports count side tracks as cylinders.",
         "22disk-dic1 | Dictaphone 6000 CP/M - DSDD 96 tpi 5.25\" - 512 x 9",
         "Index 129; source offset 0xC7B7; source ID DIC1",
         "Boot: boottrk=3; 22Disk physical formatting interleave SKEW=unspecified",
@@ -31203,7 +31208,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "DIC1"
+      ]
     },
     "22disk-dic2": {
       "definition_sha256": "b80b3beecf4ba953f142e3fb54a1846ebfca027a920224c1a0c2c5d148ebe97e",
@@ -31211,7 +31219,9 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
-        "Review before use. Larry Kraemer 22DISK 1.45B differs for DIC1.",
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — DIC2.",
+        "Kraemer DIC1 — Matches 22disk-dic1. Dictaphone 6000 with 128 directory entries and three reserved tracks. The LibDsk and FlashFloppy exports count side tracks as cylinders.",
+        "Kraemer DIC2 — Dictaphone 6000 with 320 directory entries and six reserved tracks. The LibDsk and FlashFloppy exports count side tracks as cylinders.",
         "22disk-dic2 | Dictaphone 6000 CP/M - DSDD 96 tpi 5.25\" - 512 x 9",
         "Index 130; source offset 0xC819; source ID DIC2",
         "Boot: boottrk=6; 22Disk physical formatting interleave SKEW=unspecified",
@@ -31222,7 +31232,10 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "kraemer_aliases": [
+        "DIC2"
+      ]
     },
     "22disk-dig3": {
       "definition_sha256": "9c2ad83e4c98765c25dd35b5cf3bcd5974cff770e4c0c82d4d1f55b9b05304a8",
@@ -31320,7 +31333,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
-        "Review before use. Larry Kraemer 22DISK 1.45B differs for EPS5.",
+        "Kraemer EPS5 — Allocation mask FC00 reserves 6 blocks. The export reserves 4.",
         "22disk-eps5 | Epson QX-16 - DSDD 96 tpi 5.25\" - 512 x 10",
         "Index 150; source offset 0xCF30; source ID EPS5",
         "Boot: boottrk=4; 22Disk physical formatting interleave SKEW=2",
@@ -31391,7 +31404,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
-        "Review before use. Larry Kraemer 22DISK 1.45B differs for EVE1.",
+        "Kraemer EVE1 — EXM 3 gives 4 logical extents per entry. The export gives 8. Allocation mask C000 reserves 2 blocks. The export reserves 1.",
         "22disk-eve1 | Everett/Charles Kryterion 165 - DSDD 8\" - 1024 x 8",
         "Index 156; source offset 0xD159; source ID EVE1",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified",
@@ -31410,7 +31423,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
-        "Review before use. Larry Kraemer 22DISK 1.45B differs for EUR1.",
+        "Kraemer EUR1 — The explicit master skew follows the recorded SIDE list. The exported scalar skew changes its order.",
         "22disk-eur1 | Eureka A4 - DSDD 3.5\" - 512 x 10",
         "Index 157; source offset 0xD1B8; source ID EUR1",
         "Boot: boottrk=0; 22Disk physical formatting interleave SKEW=unspecified",
@@ -31473,7 +31486,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
-        "Review before use. Larry Kraemer 22DISK 1.45B differs for FOR1.",
+        "Kraemer FOR1 — The explicit master skew follows the recorded SIDE list. The exported scalar skew changes its order.",
         "22disk-for1 | Formula 1 - DSDD 48 tpi 5.25\" - 256 x 18",
         "Index 166; source offset 0xD414; source ID FOR1",
         "Boot: boottrk=3; 22Disk physical formatting interleave SKEW=unspecified",
@@ -31550,7 +31563,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
-        "Review before use. Larry Kraemer 22DISK 1.45B differs for GNA1.",
+        "Kraemer GNA1 — EXM 0 gives 1 logical extent per entry. The export gives 2. Both start data at byte 10240. The combined-track export extends 10240 bytes beyond the primary geometry.",
         "22disk-gna1 | Gnat System 10 - DSDD 48 tpi 5.25\" - 512 x 10",
         "Index 172; source offset 0xD674; source ID GNA1",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=2",
@@ -31707,7 +31720,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
-        "Review before use. Larry Kraemer 22DISK 1.45B differs for HEU1.",
+        "Kraemer HEU1 — The explicit master skew follows the recorded SIDE list. The exported scalar skew changes its order.",
         "22disk-heu1 | Heurikon MLZ-91A - DSDD 96 tpi 5.25\" - 256 x 16",
         "Index 181; source offset 0xDA59; source ID HEU1",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified",
@@ -31829,7 +31842,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
-        "Review before use. Larry Kraemer 22DISK 1.45B differs for IBX2.",
+        "Kraemer IBX2 — EXM 2 gives 3 logical extents per entry. The export gives 4. mbc3000 uses a mixed prefix. Its file evidence applies to that view.",
         "22disk-ibx2 | IBEX 7301 - DSDD 8\" - 256 x 26",
         "Index 193; source offset 0xE03E; source ID IBX2",
         "Boot: boottrk=4; 22Disk physical formatting interleave SKEW=unspecified",
@@ -31964,7 +31977,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
-        "Review before use. Larry Kraemer 22DISK 1.45B differs for IMS1.",
+        "Kraemer IMS1 — The primary reserves 12288 bytes. The export uses offset 16384.",
         "22disk-ims1 | IMS 5000 - SSDD 48 tpi 5.25\" - 256 x 16",
         "Index 197; source offset 0xE25D; source ID IMS1",
         "Boot: boottrk=3; 22Disk physical formatting interleave SKEW=unspecified",
@@ -32027,7 +32040,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
-        "Review before use. Larry Kraemer 22DISK 1.45B differs for ITH1.",
+        "Kraemer ITH1 — The explicit master skew follows the recorded SIDE list. The exported scalar skew changes its order.",
         "22disk-ith1 | Ithaca Intersystems - SSDD 96 tpi 5.25\" - 256 x 18",
         "Index 205; source offset 0xE557; source ID ITH1",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=2",
@@ -32347,7 +32360,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
-        "Review before use. Larry Kraemer 22DISK 1.45B differs for KAY2.",
+        "Kraemer KAY2 — Both start data at byte 5120. The combined-track export extends 5120 bytes beyond the primary geometry.",
         "22disk-kay2 | Kaypro 2X/4/10 - DSDD 48 tpi 5.25\" - 512 x 10",
         "Index 217; source offset 0xE94D; source ID KAY2",
         "Boot: boottrk=1; 22Disk physical formatting interleave SKEW=4",
@@ -32366,7 +32379,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
-        "Review before use. Larry Kraemer 22DISK 1.45B differs for KAY3.",
+        "Kraemer KAY3 — Both start data at byte 5120. The combined-track export extends 5120 bytes beyond the primary geometry.",
         "22disk-kay3 | Kaypro 2X/4/10 (Alternate) - DSDD 48 tpi 5.25\" - 512 x 10",
         "Index 218; source offset 0xE9C0; source ID KAY3",
         "Boot: boottrk=1; 22Disk physical formatting interleave SKEW=4",
@@ -32385,7 +32398,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
-        "Review before use. Larry Kraemer 22DISK 1.45B differs for KAY4.",
+        "Kraemer KAY4 — Both start data at byte 10240. The combined-track export extends 10240 bytes beyond the primary geometry.",
         "22disk-kay4 | Kaypro, Pro-8 ROM - DSDD 96 tpi 5.25\" - 512 x 10",
         "Index 219; source offset 0xEA33; source ID KAY4",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=4",
@@ -32426,7 +32439,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
-        "Review before use. Larry Kraemer 22DISK 1.45B differs for LOB2.",
+        "Kraemer LOB2 — EXM 0 gives 1 logical extent per entry. The export gives 2.",
         "22disk-lob2 | Lobo Max-80 (256) - DSDD 48 tpi 5.25\" - 256 x 18",
         "Index 230; source offset 0xEF2E; source ID LOB2",
         "Boot: boottrk=3; 22Disk physical formatting interleave SKEW=2",
@@ -32445,7 +32458,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
-        "Review before use. Larry Kraemer 22DISK 1.45B differs for LOB3.",
+        "Kraemer LOB3 — EXM 0 gives 1 logical extent per entry. The export gives 2.",
         "22disk-lob3 | Lobo Max-80 - DSDD 48 tpi 5.25\" - 512 x 10",
         "Index 231; source offset 0xEFC8; source ID LOB3",
         "Boot: boottrk=3; 22Disk physical formatting interleave SKEW=2",
@@ -32597,7 +32610,8 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
-        "Review before use. Larry Kraemer 22DISK 1.45B differs for MIC5, MOR6.",
+        "Kraemer MIC5 — EXM 0 gives 1 logical extent per entry. The export gives 2.",
+        "Kraemer MOR6 — EXM 0 gives 1 logical extent per entry. The export gives 2.",
         "22disk-mic5 | Micron Quark - DSDD 48 tpi 5.25\" - 512 x 10",
         "Index 243; source offset 0xF40F; source ID MIC5",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified",
@@ -32616,7 +32630,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
-        "Review before use. Larry Kraemer 22DISK 1.45B differs for MIC6.",
+        "Kraemer MIC6 — The primary has 80 side tracks. The export gives 40.",
         "22disk-mic6 | Micro Source M6000 - DSDD 48 tpi 5.25\" - 512 x 10",
         "Index 244; source offset 0xF415; source ID MIC6",
         "Boot: boottrk=4; 22Disk physical formatting interleave SKEW=unspecified",
@@ -32667,7 +32681,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
-        "Review before use. Larry Kraemer 22DISK 1.45B differs for MOL2.",
+        "Kraemer MOL2 — Both start data at byte 20480. The combined-track export extends 20480 bytes beyond the primary geometry.",
         "22disk-mol2 | Molecular/Durango Poppy 54 - DSDD 96 tpi 5.25\" - 512 x 10",
         "Index 256; source offset 0xF668; source ID MOL2",
         "Boot: boottrk=4; 22Disk physical formatting interleave SKEW=3",
@@ -32870,7 +32884,8 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
-        "Review before use. Larry Kraemer 22DISK 1.45B differs for MIC5, MOR6.",
+        "Kraemer MIC5 — EXM 0 gives 1 logical extent per entry. The export gives 2.",
+        "Kraemer MOR6 — EXM 0 gives 1 logical extent per entry. The export gives 2.",
         "22disk-mor6 | Morrow TurboDOS - DSDD 48 tpi 5.25\" - 1024 x 4",
         "Index 265; source offset 0xF941; source ID MOR6",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified",
@@ -32889,7 +32904,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
-        "Review before use. Larry Kraemer 22DISK 1.45B differs for MOS1.",
+        "Kraemer MOS1 — EXM 0 gives 1 logical extent per entry. The export gives 4.",
         "22disk-mos1 | MOS 80 - DSDD 8\" - 256 x 26",
         "Index 268; source offset 0xFA25; source ID MOS1",
         "Boot: boottrk=3; 22Disk physical formatting interleave SKEW=unspecified",
@@ -33081,7 +33096,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
-        "Review before use. Larry Kraemer 22DISK 1.45B differs for NOR1.",
+        "Kraemer NOR1 — EXM 0 gives 1 logical extent per entry. The export gives 2.",
         "22disk-nor1 | Norsonic 830/836 - DSDD 3.5\" - 1024 x 5",
         "Index 292; source offset 0x104A7; source ID NOR1",
         "Boot: boottrk=0; 22Disk physical formatting interleave SKEW=unspecified",
@@ -33100,7 +33115,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
-        "Review before use. Larry Kraemer 22DISK 1.45B differs for OCT1.",
+        "Kraemer OCT1 — EXM 1 gives 2 logical extents per entry. The export gives 4.",
         "22disk-oct1 | Octagon 8/16 - SSDD 8\" - 1024 x 9",
         "Index 294; source offset 0x105D0; source ID OCT1",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=3",
@@ -33183,7 +33198,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
-        "Review before use. Larry Kraemer 22DISK 1.45B differs for OLI6.",
+        "Kraemer OLI6 — EXM 0 gives 1 logical extent per entry. The export gives 2. lcpm30c uses 256-byte logical units on 512-byte sectors.",
         "22disk-oli6 | Olivetti ETV 112 -  SSDD 3.5\" - 256 x 18",
         "Index 302; source offset 0x108C2; source ID OLI6",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified",
@@ -33384,7 +33399,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
-        "Review before use. Larry Kraemer 22DISK 1.45B differs for OSB4.",
+        "Kraemer OSB4 — EXM 0 gives 1 logical extent per entry. The export gives 2. Both start data at byte 20480. The combined-track export extends 20480 bytes beyond the primary geometry.",
         "22disk-osb4 | Osborne G2 System - DSDD 48 tpi 5.25\" - 1024 x 5",
         "Index 310; source offset 0x10B00; source ID OSB4",
         "Boot: boottrk=4; 22Disk physical formatting interleave SKEW=unspecified",
@@ -33403,7 +33418,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
-        "Review before use. Larry Kraemer 22DISK 1.45B differs for OSB5.",
+        "Kraemer OSB5 — Both start data at byte 20480. The combined-track export extends 20480 bytes beyond the primary geometry.",
         "22disk-osb5 | Osborne G2 System - DSDD 96 tpi 5.25\" - 1024 x 5",
         "Index 311; source offset 0x10B54; source ID OSB5",
         "Boot: boottrk=4; 22Disk physical formatting interleave SKEW=unspecified",
@@ -33422,7 +33437,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
-        "Review before use. Larry Kraemer 22DISK 1.45B differs for OSB7.",
+        "Kraemer OSB7 — Both start data at byte 10240. The combined-track export extends 10240 bytes beyond the primary geometry. Combining both sides also changes sector order.",
         "22disk-osb7 | Osborne Nuevo - DSDD 48 tpi 5.25\" - 1024 x 5",
         "Index 313; source offset 0x10C11; source ID OSB7",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified",
@@ -33463,7 +33478,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
-        "Review before use. Larry Kraemer 22DISK 1.45B differs for OSBA.",
+        "Kraemer OSBA — Allocation mask F800 reserves 5 blocks. The export reserves 2.",
         "22disk-osba | Osborne Executive Dig. Arts - DSDD 48 tpi 5.25\" - 1024 x 5",
         "Index 316; source offset 0x10D0B; source ID OSBA",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified",
@@ -33711,7 +33726,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
-        "Review before use. Larry Kraemer 22DISK 1.45B differs for SAN5.",
+        "Kraemer SAN5 — EXM 0 gives 1 logical extent per entry. The export gives 2. The initial SKIP track still needs a capture check.",
         "22disk-san5 | Sanco 8001 - DSDD 48 tpi 5.25\" - 1024 x 5",
         "Index 348; source offset 0x11954; source ID SAN5",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified",
@@ -33731,7 +33746,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
-        "Review before use. Larry Kraemer 22DISK 1.45B differs for SDS2.",
+        "Kraemer SDS2 — EXM 0 gives 1 logical extent per entry. The export gives 4.",
         "22disk-sds2 | S.D. Systems 80 track - DSDD 3.5\" - 256 x 18",
         "Index 352; source offset 0x11AED; source ID SDS2",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified",
@@ -34365,7 +34380,7 @@
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
         "Larry Kraemer 22DISK 1.45B equivalent definitions — SPE3.",
-        "Review before use. Larry Kraemer 22DISK 1.45B differs for SPE2.",
+        "Kraemer SPE2 — Older SPE2 index 378 describes Spectravideo. Index 379 is Sperry, now SPE3. Keep the two machines separate.",
         "22disk-spe2-2 | Sperry UTS 30, UTS 5000 - DSDD 96 tpi 5.25\" - 512 x 9",
         "Index 379; source offset 0x124B9; source ID SPE2",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=2",
@@ -42887,7 +42902,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
-        "Review before use. Larry Kraemer 22DISK 1.45B differs for TEL4.",
+        "Kraemer TEL4 — EXM 0 gives 1 logical extent per entry. The export gives 2. Keep the TeleVideo capture-tail view separate from the generic layout.",
         "22disk-tel4 | TeleVideo 8nn/TPC-1 CP/M - DSDD 48 tpi 5.25\" - 256 x 18",
         "Index 400; source offset 0x12DC5; source ID TEL4",
         "Boot: boottrk=4; 22Disk physical formatting interleave SKEW=6",
@@ -43175,7 +43190,8 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
-        "Larry Kraemer 22DISK 1.45B equivalent definitions — TRS9.",
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — TRS9, TRSI.",
+        "Kraemer TRSI — Single-sided Montezuma 170K. The bare trsi identifier describes a double-sided system disk.",
         "22disk-trs9 | TRS-80 Model 4, 4P; MT CP/M - SSDD 48 tpi 5.25\" - 256 x 18",
         "Index 422; source offset 0x135B7; source ID TRS9",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=unspecified",
@@ -43188,7 +43204,8 @@
       "capability_findings": [],
       "definition": null,
       "kraemer_aliases": [
-        "TRS9"
+        "TRS9",
+        "TRSI"
       ]
     },
     "22disk-trsa": {
@@ -43263,7 +43280,8 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
-        "Larry Kraemer 22DISK 1.45B equivalent definitions — TRSD.",
+        "Larry Kraemer 22DISK 1.45B equivalent definitions — TRSD, TRSO.",
+        "Kraemer TRSO — Montezuma 800K data disk. The bare trso identifier describes a 190K system disk. The LibDsk and FlashFloppy exports count side tracks as cylinders.",
         "22disk-trsd | TRS-80 Model 4P-Montezuma800K - DSDD 96tpi 5.25\" - 512 x 10",
         "Index 426; source offset 0x13704; source ID TRSD",
         "Boot: boottrk=0; 22Disk physical formatting interleave SKEW=unspecified",
@@ -43276,7 +43294,8 @@
       "capability_findings": [],
       "definition": null,
       "kraemer_aliases": [
-        "TRSD"
+        "TRSD",
+        "TRSO"
       ]
     },
     "22disk-vis1": {
@@ -43580,7 +43599,9 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
-        "Review before use. Larry Kraemer 22DISK 1.45B differs for ZEN3, ZEN6, ZENI.",
+        "Kraemer ZEN3 — EXM 0 gives 1 logical extent per entry. The export gives 2.",
+        "Kraemer ZEN6 — EXM 0 gives 1 logical extent per entry. The export gives 2.",
+        "Kraemer ZENI — EXM 0 gives 1 logical extent per entry. The export gives 2.",
         "22disk-zen3 | Zenith Z89, Heath H89 - DSDD 48 tpi 5.25\" - 256 x 16",
         "Index 467; source offset 0x145CC; source ID ZEN3",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=3",
@@ -43673,7 +43694,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
-        "Review before use. Larry Kraemer 22DISK 1.45B differs for ZOR1.",
+        "Kraemer ZOR1 — Both start data at byte 10240. The combined-track export extends 10240 bytes beyond the primary geometry. The zorba-dsdd capture definition reserves a combined track without adding trailing capacity.",
         "22disk-zor1 | Zorba - DSDD 48 tpi 5.25\" - 512 x 10",
         "Index 482; source offset 0x14C06; source ID ZOR1",
         "Boot: boottrk=2; 22Disk physical formatting interleave SKEW=2",
@@ -43692,7 +43713,7 @@
       "origin": "Workbench master addition; see source/evidence comments",
       "summary": "No recorded Workbench verification for this exact definition.",
       "source_notes": [
-        "Review before use. Larry Kraemer 22DISK 1.45B differs for ALS1.",
+        "Kraemer ALS1 — 61kcpm3b has an 11,520-byte mixed prefix. ALS1 assumes 16,384 bytes and its block count needs review.",
         "Source SHA-256: 42c63adb9980bb42744348d62586c95abc49966a844944b84caae5bff0598464",
         "Maintained by tools/sync_diskdefs_master.py. Source evidence is recorded in diskdefs-associations.json.",
         "Archive machine/source headings: ALSPA"
@@ -44704,7 +44725,7 @@
       "origin": "Workbench master addition; see source/evidence comments",
       "summary": "Image-verified for the recorded exact definition and evidence scope.",
       "source_notes": [
-        "Review before use. Larry Kraemer 22DISK 1.45B differs for MUL1.",
+        "Kraemer MUL1 — mic504_1 uses 80 combined tracks with two reserved. MUL1 specifies 160 side tracks and its DSM implies 357 blocks where 351 fit.",
         "Source SHA-256: d2049b22c20e5d82fe80b4377e7bab16b55b0959af13f6b8022cd8a4463363f2",
         "Maintained by tools/sync_diskdefs_master.py. Source evidence is recorded in diskdefs-associations.json.",
         "Archive machine/source headings: Multitech"
@@ -44750,7 +44771,7 @@
       "origin": "Workbench master addition; see source/evidence comments",
       "summary": "No recorded Workbench verification for this exact definition.",
       "source_notes": [
-        "Review before use. Larry Kraemer 22DISK 1.45B differs for NCR1.",
+        "Kraemer NCR1 — dm5-cpm uses a 64-entry directory in a side-major view. NCR1 specifies 128. Check a second image.",
         "Source SHA-256: f3f71d9b5e4f145cc5571804703a333aaf3b34317e64055c9669dc468c88ab2c",
         "Maintained by tools/sync_diskdefs_master.py. Source evidence is recorded in diskdefs-associations.json.",
         "Archive machine/source headings: NCR"
@@ -45106,7 +45127,7 @@
       "origin": "Workbench master addition; see source/evidence comments",
       "summary": "No recorded Workbench verification for this exact definition.",
       "source_notes": [
-        "Review before use. Larry Kraemer 22DISK 1.45B differs for TEL4.",
+        "Kraemer TEL4 — The 802 capture view combines both sides and excludes the unaddressed tail. Preserve that scope.",
         "Source SHA-256: 451e194e43b468462d699dda3fd667e5e5d66e0e331b4d27b1687cf2e13eb1a9",
         "Maintained by tools/sync_diskdefs_master.py. Source evidence is recorded in diskdefs-associations.json.",
         "Archive machine/source headings: TELEVIDEO"
@@ -45717,7 +45738,7 @@
       "origin": "Workbench master addition; see source/evidence comments",
       "summary": "Image-verified for the recorded exact definition and evidence scope.",
       "source_notes": [
-        "Review before use. Larry Kraemer 22DISK 1.45B differs for ZOR1.",
+        "Kraemer ZOR1 — The capture view reserves one combined track. Adding the same prefix to a full-size export inflates capacity.",
         "Source SHA-256: e3d0c21a0ac0fe2f4d213c413c9123cf7ce251352475444d8d5dece7b141c6da",
         "Maintained by tools/sync_diskdefs_master.py. Source evidence is recorded in diskdefs-associations.json.",
         "Archive machine/source headings: DIMENSION 68000; ZORBA"
@@ -46208,7 +46229,7 @@
       "origin": "Workbench master addition; see source/evidence comments",
       "summary": "No recorded Workbench verification for this exact definition.",
       "source_notes": [
-        "Review before use. Larry Kraemer 22DISK 1.45B differs for OTR1.",
+        "Kraemer OTR1 — oattache uses a 76-track view. OTR1 specifies 80 tracks and a different capacity. Check the recorded boundary.",
         "Maintained by tools/sync_diskdefs_master.py. Source evidence is recorded in diskdefs-associations.json.",
         "Archive machine/source headings: OTRONA Attache'"
       ],

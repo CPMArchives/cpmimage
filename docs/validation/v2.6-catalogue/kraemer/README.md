@@ -4,7 +4,9 @@ December 14, 2026 · macOS Preview
 
 The [peer review](PEERS.md) maps the 27 possible duplicates to 17 research
 definitions and records the reasons for keeping six comparisons open.
-The master now contains 605 definitions.
+The master now contains 605 definitions. The [conflict review](CONFLICTS.md)
+accounts for all 69 flags and adds five exact links to the original 205
+matched source IDs. The [decisions](conflicts.csv) preserve the original comparison.
 
 [How the master was assembled](ASSEMBLY.md) traces the initial 615 entries to the
 saved inputs. The figures below describe the **pre-import comparison**.
@@ -61,7 +63,7 @@ the secondary exports.
 
 ## Priorities for investigation
 
-The queue contains the 69 conflicts and 20 review records, plus two additional
+The original queue contained 69 conflicts and 20 review records, plus two additional
 comparisons for TEL1 and XER3. Both match an existing 22DISK definition and
 differ from a related mixed-prefix capture. Keep those capture-specific
 offsets local to the images.

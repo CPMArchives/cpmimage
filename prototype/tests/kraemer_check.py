@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Validate the checked-in comparison without redistributing the source file."""
+from collections import Counter
 import csv
 import json
 from pathlib import Path
@@ -135,10 +136,12 @@ END"""
         manifest = json.loads((folder/'assembly.json').read_text(encoding='utf-8'))
         self.assertEqual(ledger['master_sha256'], manifest['originals']['diskdefs-master'])
         self.assertEqual(ledger['source_sha256'], manifest['originals'][ledger['source']])
+        decisions = json.loads((ROOT/'fixtures/diskdefs-kraemer-review.json').read_bytes())['entries']
         aliases = set()
         for name, group in ledger['entries'].items():
             self.assertEqual(group['definition_sha256'], compare.catalogue.digest(master[name]))
-            self.assertEqual(group['aliases'], provenance['entries'][name].get('kraemer_aliases', []))
+            added = decisions.get(name, {}).get('aliases', [])
+            self.assertEqual(sorted(group['aliases'] + added), provenance['entries'][name].get('kraemer_aliases', []))
             self.assertFalse(set(group['aliases']) & set(group['investigate']))
             for code in group['aliases']:
                 row = index[code]
@@ -152,6 +155,74 @@ END"""
         self.assertNotIn('XER7', aliases)
         review = {row['Source ID'] for row in read('investigate.csv')}
         self.assertTrue(all(k in review for k,v in index.items() if v['Master → Kraemer']))
+
+    def test_conflict_decisions_preserve_unrelated_findings(self):
+        folder = ROOT/'docs/validation/v2.6-catalogue/kraemer'
+        def read(name):
+            with (folder/name).open(encoding='utf-8') as stream:
+                return list(csv.DictReader(stream))
+        def fixture(name):
+            return json.loads((ROOT/'fixtures'/name).read_bytes())
+        original = {r['Source ID']: r for r in read('comparison.csv') if r['Decision']=='conflict'}
+        rows = read('conflicts.csv')
+        self.assertCountEqual([r['ID'] for r in rows], list(original))
+        self.assertEqual(Counter(r['Decision'] for r in rows), {
+            'exact link': 5, 'separate layout': 6, 'retain master projection': 44,
+            'identifier collision': 13, 'retain image correction': 1})
+        crosswalk = fixture('diskdefs-kraemer.json')
+        overlay = fixture('diskdefs-kraemer-review.json')
+        metadata = fixture('diskdefs-provenance.json')['entries']
+        self.assertEqual(overlay['source_sha256'], crosswalk['source_sha256'])
+        self.assertEqual(overlay['comparison_sha256'], compare.sha256((folder/'comparison.csv').read_bytes()).hexdigest())
+        entries = overlay['entries']
+        for name, group in crosswalk['entries'].items():
+            flags = set(group['investigate'])
+            self.assertEqual(flags & original.keys(), set(entries.get(name, {}).get('reviewed', [])))
+            for code in flags - original.keys():
+                self.assertIn('differs for ' + code, ' '.join(metadata[name]['source_notes']))
+        links = []
+        for name, decision in entries.items():
+            self.assertEqual(decision['definition_sha256'], metadata[name]['definition_sha256'])
+            for note in decision['notes']:
+                self.assertIn(note, metadata[name]['source_notes'])
+            for code in decision['aliases']:
+                links.append((code, name))
+                self.assertIn(code, metadata[name]['kraemer_aliases'])
+                self.assertFalse(original[code]['Source checks'])
+                for field in ('Same primary parameters', 'Same RAW parameters'):
+                    self.assertIn(name, original[code][field].split(', '))
+        self.assertCountEqual(links, [('DIC1','22disk-dic1'), ('DIC2','22disk-dic2'),
+                                    ('TRS5','22disk-com8'), ('TRSI','22disk-trs9'), ('TRSO','22disk-trsd')])
+        self.assertCountEqual(links, [(r['ID'],r['Supported Workbench entries'])
+                                     for r in rows if r['Decision']=='exact link'])
+        for row in rows:
+            self.assertEqual(row['Line'], original[row['ID']]['Line'])
+            self.assertEqual(row['Original checks'], original[row['ID']]['Source checks'])
+            for name in row['Flagged Workbench entries'].split(', '):
+                self.assertIn(row['ID'], entries[name]['reviewed'])
+
+    def test_conflict_image_evidence_is_scoped(self):
+        path = ROOT/'docs/validation/v2.6-catalogue/kraemer/conflict-images.csv'
+        with path.open(encoding='utf-8') as stream:
+            images = {r['Disk']: r for r in csv.DictReader(stream)}
+        associations = json.loads((ROOT/'fixtures/diskdefs-associations.json').read_bytes())['associations']
+        self.assertEqual(len(images), 25)
+        self.assertEqual({disk for disk, row in images.items() if not row['Evidence SHA-256']},
+                         {'kii-6085','monte-22'})
+        for disk, row in images.items():
+            item = next(a for a in associations[row['Workbench']] if a['disk']==disk)
+            self.assertEqual(row['Source'], item['collection_path'])
+            self.assertEqual(row['TD0 SHA-256'], item['td0_sha256'])
+            if item['verification_path']:
+                self.assertEqual(row['Evidence SHA-256'], item['verification_sha256'])
+            if not row['Evidence SHA-256']:
+                self.assertEqual(row['Files'], '')
+        self.assertEqual(images['z100cpm']['RAW byte offsets'], '13, 104017')
+        self.assertEqual(bytes.fromhex(images['z100cpm']['Probe hex'])[4], 0)
+        for disk in ('kii-ssdd','kpii-old'):
+            self.assertTrue(images[disk]['RAW byte offsets'])
+            self.assertEqual(bytes.fromhex(images[disk]['Probe hex'])[9:11], bytes.fromhex('f000'))
+        self.assertEqual(images['monte-22']['Parameter probe'], 'TRSI')
 
 
 if __name__ == '__main__':

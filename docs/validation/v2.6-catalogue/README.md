@@ -9,7 +9,9 @@ The [duplicate review](kraemer/PEERS.md) reconciled the 11 groups from the
 include 431 provisional, 22 image-verified and 152 without recorded verification.
 The picker has 606 rows including boot-derived Amstrad.
 The 370 executable definitions are byte-identical to the first increment.
-The five-target evidence below applies to that earlier increment.
+The [conflict review](kraemer/CONFLICTS.md) added five source links and
+explains the remaining discrepancies in the picker. The five-target
+evidence below applies to the earlier increment.
 
 ## First increment
 

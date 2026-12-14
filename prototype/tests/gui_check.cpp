@@ -283,6 +283,11 @@ private slots:
                 if(list->item(i)->data(Qt::UserRole).toJsonObject()["id"]=="ibm-3740")
                     matched=list->item(i)->text().contains("22disk-A1");
             if(!matched){poll.stop();dialog->reject();QFAIL("Missing A1 alias for ibm-3740");}
+            search->setText("22disk-TRSI");
+            if (list->count()!=1 || list->item(0)->data(Qt::UserRole).toJsonObject()["id"]!="22disk-trs9"
+                || !dialog->findChild<QPlainTextEdit *>("formatPickerDiagnostics")->toPlainText().contains("Single-sided Montezuma")) {
+                poll.stop();dialog->reject();QFAIL("Kraemer TRSI must find the single-sided layout and explain the identifier collision");
+            }
             for (const auto query : {"22disk-SEE2", "Seequa Chameleon"}) {
                 search->setText(query);
                 if (list->count()!=1 || list->item(0)->data(Qt::UserRole).toJsonObject()["id"]!="22disk-ibm2"
