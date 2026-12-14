@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import sys
 import unittest
+from catalogue_snapshot import before_test_cleanup
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT/'tools'))
@@ -59,7 +60,7 @@ END"""
             unmatched = {row['Source ID']: row for row in csv.DictReader(stream) if row['Decision']=='unmatched'}
         with (folder/'assembly.csv').open(encoding='utf-8') as stream:
             rows = list(csv.DictReader(stream))
-        data = (ROOT/'fixtures/diskdefs-master').read_bytes()
+        data = before_test_cleanup()
         original, marker, _ = data.partition(b'\n# Workbench assembly 2026-12-14.')
         self.assertTrue(marker)
         self.assertEqual(compare.sha256(original).hexdigest(), manifest['originals']['diskdefs-master'])
@@ -133,7 +134,7 @@ END"""
         master = compare.catalogue.definitions((ROOT/'fixtures/diskdefs-master').read_text(encoding='utf-8'))
         baseline = {row['Workbench'] for row in read('master.csv')}
         self.assertEqual(len(baseline), 375)
-        self.assertTrue(baseline <= master.keys())
+        self.assertEqual(baseline - master.keys(), {'ibm-3740-alias'})
         ledger = json.loads((ROOT/'fixtures/diskdefs-kraemer.json').read_text(encoding='utf-8'))
         provenance = json.loads((ROOT/'fixtures/diskdefs-provenance.json').read_text(encoding='utf-8'))
         manifest = json.loads((folder/'assembly.json').read_text(encoding='utf-8'))

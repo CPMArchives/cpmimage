@@ -10052,17 +10052,6 @@ diskdef eagle-pc-320
 # END WORKBENCH ASSOCIATIONS
 end
 
-diskdef ibm-3740-alias
-  seclen 128
-  tracks 77
-  sectrk 26
-  blocksize 1024
-  maxdir 64
-  skew 6
-  boottrk 2
-  os 2.2
-end
-
 diskdef impactech-pt20
 # Qualified capture layout; archive attribution is not a universal machine-format claim.
 # Observed mode: MFM, 250 kbps.
@@ -10714,7 +10703,7 @@ skewtab 1,0,7,6,5,4,3,2,9,8,15,14,13,12,11,10,17,16,23,22,21,20,19,18,25,24,31,3
 # END WORKBENCH ASSOCIATIONS
 end
 
-# Workbench assembly 2026-12-14. The preceding 375 definitions are unchanged.
+# Workbench assembly 2026-12-14. Original input had 375 definitions before removal of one test entry.
 # Original diskdefs-master SHA-256 198cc66546500eec760a6f227fc5e5f641dd61bb10b35d026b45b3cc3fecb52d
 # Larry Kraemer supplied LKREGCPM2017145-exp-comp.txt (22DISK 1.45B, revised 2026-12-13).
 # Attachment SHA-256 0c1803f56f6fdd10548becbe5d0bccddb5251e41a13bf58e3a3e5f7f90fe1481
@@ -15731,7 +15720,7 @@ diskdef 22disk-zor2
   os 2.2
 end
 
-# Workbench SCopy340 assembly 2026-12-14. The preceding 605 definitions are unchanged.
+# Workbench SCopy340 assembly 2026-12-14. Original input had 605 definitions before removal of one test entry.
 # Original diskdefs-master SHA-256 8f999e21d97bf13d1c7d5ef88d2d400f051a922b6152d8f57ce959453da8be5c
 # Larry Kraemer supplied german_formatdefinitionen.zip on 2026-12-14. Original authorship unconfirmed.
 # Archive SHA-256 c35578feab530ab8132e847ee998edcb2fb55ba932f493f7c8da0c736ef5f29b

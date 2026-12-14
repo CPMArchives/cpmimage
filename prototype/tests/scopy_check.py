@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 import sys
 import unittest
+from catalogue_snapshot import before_test_cleanup
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT/'tools'))
@@ -52,7 +53,7 @@ class SCopyCheck(unittest.TestCase):
         self.assertEqual(manifest['research_sha256'], assembly.RESEARCH)
         for key in ('comparison', 'assembly'):
             self.assertEqual(sha256((REPORT/(key+'.csv')).read_bytes()).hexdigest(), manifest[key+'_sha256'])
-        master = (ROOT/'fixtures/diskdefs-master').read_bytes()
+        master = before_test_cleanup()
         prefix, marker, _ = master.partition(assembly.MARKER.encode())
         self.assertTrue(marker)
         self.assertEqual(sha256(prefix).hexdigest(), scopy.HASHES['diskdefs-master'])

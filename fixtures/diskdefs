@@ -9258,16 +9258,6 @@ diskdef eagle-pc-320
 # Evidence: collection _VERIFIED placement; per-disk proof not stored in this folder.
 # END WORKBENCH ASSOCIATIONS
 end
-diskdef ibm-3740-alias
-  seclen 128
-  tracks 77
-  sectrk 26
-  blocksize 1024
-  maxdir 64
-  skew 6
-  boottrk 2
-  os 2.2
-end
 diskdef impactech-pt20
 # Qualified capture layout; archive attribution is not a universal machine-format claim.
 # Observed mode: MFM, 250 kbps.

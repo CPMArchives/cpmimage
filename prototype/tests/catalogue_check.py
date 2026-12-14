@@ -52,7 +52,10 @@ class CatalogueCheck(unittest.TestCase):
         bundled = self.request('catalogue')
         self.assertTrue(bundled['ok'], bundled)
         formats = {row['id']: row for row in bundled['result']['formats']}
-        self.assertEqual(len(formats), 662)
+        self.assertEqual(len(formats), 661)
+        self.assertNotIn('ibm-3740-alias', formats)
+        self.assertIn('ibm-3740', formats)
+        self.assertIn('zen9', formats)
         self.assertEqual(formats['eagle-pc-320']['family'], 'CP/M-86')
         self.assertEqual(formats['eagle-pc-320']['geometry']['boot_sectors'], 8)
         self.assertEqual(formats['ibmpc-514ds']['geometry']['boot_sectors'], 16)

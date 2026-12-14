@@ -9,7 +9,7 @@ original findings and declared allocation limit. No disk image was qualified or 
 
 ## Counting layouts
 
-The master has **661 named definitions**. Of these, 22 have recorded image verification,
+The original assembly had **661 named definitions**. The [later duplicate audit](../DUPLICATES.md) removed one test entry and retained all 500 parameter sets. Of these, 22 have recorded image verification,
 487 are provisional and 152 lack recorded verification. Executability is a separate
 property. Workbench can run 370 of the definitions.
 

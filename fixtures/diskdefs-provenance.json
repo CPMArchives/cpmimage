@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "master_sha256": "d5a52aa641e9b20fa10886971314e6b1942a854334b0b467afcda597e6d4991c",
+  "master_sha256": "41fbfc43c321151109109f26d1a58544a8c0e0466935189cffefb634f056b337",
   "associations_sha256": "e80f8fcbbfef951d915b7c62d497a4bcec2f60e9cc8ca2cd722b51394ac460b8",
   "upstream": {
     "source": "cpmtools 2.23",
@@ -44768,18 +44768,6 @@
           "effective_geometry": null
         }
       ],
-      "executable": true,
-      "capability_findings": [],
-      "definition": null
-    },
-    "ibm-3740-alias": {
-      "definition_sha256": "42eda5c216c0c00aa3631295c427737f63512c78a5d6d0b3d7bb98dc9d0578be",
-      "status": "no_recorded_verification",
-      "origin": "Workbench master addition; see source/evidence comments",
-      "summary": "No recorded Workbench verification for this exact definition.",
-      "source_notes": [],
-      "evidence": [],
-      "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
       "definition": null

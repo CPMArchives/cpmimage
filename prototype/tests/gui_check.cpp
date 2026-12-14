@@ -63,6 +63,16 @@ static QFileDialog *fileDialog() {
     return nullptr;
 }
 
+// Display labels include aliases and verification status. Select by stable ID.
+static QList<QListWidgetItem *> formatItems(QListWidget *list, const QString &id) {
+    QList<QListWidgetItem *> matches;
+    for (int i = 0; i < list->count(); ++i) {
+        auto *item = list->item(i);
+        if (item->data(Qt::UserRole).toJsonObject()["id"].toString() == id) matches.append(item);
+    }
+    return matches;
+}
+
 class GuiCheck : public QObject {
     Q_OBJECT
 private slots:
@@ -341,7 +351,11 @@ private slots:
         const auto root=qEnvironmentVariable("CPMIMAGE_ROOT");QTemporaryDir temp;QVERIFY(temp.isValid());
         const auto path=temp.filePath("directory.raw");QVERIFY(QFile::copy(root+"/fixtures/ibm3740-independent.raw",path));
         Window window(root,qEnvironmentVariable("CPMIMAGE_PYTHON","python3"),qEnvironmentVariable("CPMIMAGE_HELPER"),30000,2000,{},temp.filePath("settings.ini"),temp.filePath("definitions"));window.show();
-        QSignalSpy done(&window,&Window::completed);window.loadCatalogue();QVERIFY(done.wait(15000));QVERIFY(done.takeFirst()[0].toBool());window.openImage(path,"ibm-3740","raw");QVERIFY(done.wait(15000));QVERIFY(done.takeFirst()[0].toBool());
+        // Only this test needs two names for identical IBM 3740 geometry.
+        QSignalSpy done(&window,&Window::completed);
+        window.loadCatalogue(root+"/prototype/tests/preview-alias.diskdefs");
+        QVERIFY(done.wait(15000));QVERIFY(done.takeFirst()[0].toBool());
+        window.openImage(path,"ibm-3740","raw");QVERIFY(done.wait(15000));QVERIFY(done.takeFirst()[0].toBool());
         auto *chooser=window.findChild<QPushButton *>("chooseFormat");QVERIFY(chooser->isEnabled());
         for(bool apply:{false,true}) {
             QTimer poll;int stage=0;bool checked=false;QElapsedTimer elapsed;elapsed.start();
@@ -353,7 +367,8 @@ private slots:
                 auto *files=preview->findChild<QTableWidget *>("formatPreviewFiles");
                 if(stage==0 && files->rowCount()==3) {
                     QCOMPARE(chooser->text(),QString("ibm-3740"));
-                    for(int n=0;n<list->count();++n)if(list->item(n)->data(Qt::UserRole).toJsonObject()["id"]=="ibm-3740-alias") {list->setCurrentRow(n);stage=1;return;}
+                    const auto aliases = formatItems(list, "ibm-3740-alias");
+                    if (aliases.size() == 1) {list->setCurrentItem(aliases.first());stage=1;return;}
                     poll.stop();dialog->reject();return;
                 }
                 if(stage==1 && preview->property("previewFormat").toString()=="ibm-3740-alias") {
@@ -3424,16 +3439,18 @@ private slots:
             QVERIFY(list && findings && group);
             group->setCurrentIndex(1);
             QCOMPARE(list->count(), 4);
-            const auto alpha=list->findItems("alpha",Qt::MatchExactly);QCOMPARE(alpha.size(),1);list->setCurrentItem(alpha.first());
+            const auto alpha=formatItems(list, "alpha");QCOMPARE(alpha.size(),1);list->setCurrentItem(alpha.first());
             QVERIFY(findings->isReadOnly());
             QVERIFY(findings->toPlainText().contains("Candidate 1 of 3"));
             QVERIFY(findings->toPlainText().contains("equal evidence are ordered by format ID"));
             QVERIFY(findings->toPlainText().contains("128 bytes short"));
             QVERIFY(findings->toPlainText().contains("CP/M directory readable"));
-            list->setCurrentItem(list->findItems("larger",Qt::MatchExactly).first());
+            const auto larger = formatItems(list, "larger");
+            QCOMPARE(larger.size(), 1);
+            list->setCurrentItem(larger.first());
             QVERIFY(findings->toPlainText().contains("Ranks below beta because fewer missing bytes rank higher"));
             group->setCurrentIndex(1);
-            const auto rejected = list->findItems("too-small", Qt::MatchExactly);
+            const auto rejected = formatItems(list, "too-small");
             QCOMPARE(rejected.size(), 1);
             list->setCurrentItem(rejected.first());
             QVERIFY(findings->toPlainText().contains("Not an automatic recognition candidate"));
@@ -3782,7 +3799,7 @@ private slots:
             QTest::keyClick(list, Qt::Key_Down);
             const bool keyboardNavigation = dialog->focusWidget() == list && list->currentRow() == firstRow + 1;
             search->setText("ibm-3740");
-            const auto exact = list->findItems("ibm-3740", Qt::MatchExactly);
+            const auto exact = formatItems(list, "ibm-3740");
             chose = keyboardNavigation && exact.size() == 1;
             if (chose) list->setCurrentItem(exact.first());
             for (auto *button : dialog->findChildren<QPushButton *>())
@@ -4332,7 +4349,7 @@ private slots:
             if (!dialog || dialog->objectName() != "formatPicker") return;
             dialog->findChild<QComboBox *>()->setCurrentIndex(1);
             auto *list = dialog->findChild<QListWidget *>();
-            const auto items = list->findItems("ibm-3740", Qt::MatchExactly);
+            const auto items = formatItems(list, "ibm-3740");
             if (items.size() == 1) {
                 list->setCurrentItem(items.first());
                 dialog->accept();

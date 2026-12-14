@@ -37,7 +37,7 @@ class ProtocolCheck(catalogue_check.CatalogueCheck):
     def test_catalogue_status_research_and_external_override(self):
         response=self.request('catalogue');self.assertTrue(response['ok'],response)
         rows={row['id']:row for row in response['result']['formats']}
-        self.assertEqual(len(rows),662) # master + boot-derived Amstrad
+        self.assertEqual(len(rows),661) # master + boot-derived Amstrad
         held=[row for row in rows.values() if row.get('research_only')]
         self.assertEqual(len(held), 286)
         scopy = [row for row in held if row['id'].startswith('scopy-')]

@@ -2,12 +2,19 @@
 
 December 14, 2026. Preview development and qualification.
 
-## Current master after the SCopy import
+## Current master after the duplicate audit
+
+The [duplicate audit](DUPLICATES.md) moved one synthetic IBM 3740 alias into
+the GUI tests. The 660 remaining definitions include 369 executable entries,
+286 research holds and five unsupported entries. The picker adds one
+boot-derived Amstrad option, giving 661 rows.
+
+## Previous master after the SCopy import
 
 The [SCopy assembly](scopy/ASSEMBLY.md) added 56 provisional research
-definitions to the previous 605. The master now holds 661 definitions.
-The picker lists 662 options including boot-derived Amstrad. The 370
-executable definitions remain byte-identical.
+definitions to the previous 605. That assembly contained 661 definitions.
+The picker listed 662 options including boot-derived Amstrad. The 370
+executable definitions remained byte-identical.
 
 ## Previous master after the Kraemer import
 
