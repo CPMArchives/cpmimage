@@ -1,0 +1,278 @@
+{
+  "allocation_patch_sha256": "ffdbb3baec9119c649d38517c6ef9fb4036096ab1d605d023e2631365ed39112",
+  "controls": {
+    "allocation_layouts": 53,
+    "allocation_raw_imd_writes": 106,
+    "importable": 363,
+    "incomplete": 8,
+    "paired_syntax": 574,
+    "reference_sha256": "eff3189c76c1b30545dcac5e13a8c5fa531817cabc674183259d8138e97e5b9f",
+    "review_only": 211,
+    "sigm_files": 56,
+    "sigm_volumes": [
+      "001",
+      "006",
+      "008"
+    ],
+    "synthetic_raw_imd_reads": 162
+  },
+  "date": "2026-12-15",
+  "package_checks": {
+    "editor_cases": 6,
+    "exports": 3,
+    "final_track_cases": 6,
+    "package_unchanged": true,
+    "python_environment_ignored": true,
+    "rapid_exports": 20,
+    "source_unchanged": true
+  },
+  "revision": "b59ad30f609b0f4a7a8aa7e4c4a4cc5e5aa4d2ad",
+  "scope": "Rebuilt native helpers and Preview executables in staged runtime copies. ARM64 guests, x64 through Windows translation or Linux QEMU user mode. No release packages published.",
+  "source_inputs_sha256": {
+    "docs/HELP.md": "11f6a2bb2688d137040a210fcb363717f3573ba6d005caa28bc4d8c30802d175",
+    "docs/ROADMAP.md": "5b88866f0dfa95cafdf82fec24d25534e7865795636b06c806533689f053b7ef",
+    "fixtures/diskdefs": "e64e8ff1ed07ef3b01d70e12a3b1b7465e247872ee1896309758f8ed37fc4fd6",
+    "fixtures/diskdefs-metadata.json": "1cb4116356ec23f53f98d5b2cc36390b792171bd7637f78440b70d73fc91c876",
+    "fixtures/diskdefs-provenance.json": "656c7d9bca13c9fe6557cae7dbf5ba85f4fbc03ad63cb9f9595849faa22b36f8",
+    "prototype/broker.py": "d70d1da464607f8f5ef7e309f3965f7109514d9b93f5eac98e63f5fb85184a68",
+    "prototype/capture_extent.py": "9d44b85f341aa7cb642e89bac73d7d13cd16daf24afbb46269b8081b300acb98",
+    "prototype/capture_recovery.py": "9d9678a340c337b13d2fb95e73fde71063171c3ffbbf01b1715ac361646c5f69",
+    "prototype/catalogue.py": "3811777962b6a12a0943746a9c9f690d727b05ca9d47312003642c1a1183fdb0",
+    "prototype/container_mapping.py": "0c6af679e8b6090fa89e9e7a0fd6bf144e486a2c3668eb81fd7afce667e652d1",
+    "prototype/disk_format.py": "995246d27b1dd2d6fdd521bd883368a17c849fe485753b5bb50f83e2128e76bb",
+    "prototype/extent_evidence.py": "cfbc6e5d5aa77f374faff4120962bcaa7501c0f74f1836e11089998d6eb56a81",
+    "prototype/historical_import.py": "209e80702ab456fe05ab42f920bb0cc683827e1db9fd952518475d1c75f94290",
+    "prototype/imd_inspection.py": "028422e35b02c10fb4998e555a4f99d12e17908ce1d54c32f38ba006ce3aba54",
+    "prototype/investigation.py": "0283a2f2568e34921ad9f7f1f8600c1fd5351e9b7c1db6b48209bf2b3d7fbd67",
+    "prototype/physical_comparison.py": "43d603c57c90591ec207d477aa0f4356d4d624aeac35fa788c8cad6667cebb5d",
+    "prototype/raw_layout.py": "8fe238e02b0e4dee0fc7b1fd473d35b592ad2d3c3ed083abadd496a8d05964b0",
+    "prototype/scoped_view.py": "0867abdf05be66446593a779116d7e2fbf08a2833be68e151aca2ddea3676a0c",
+    "prototype/teledisk_inspection.py": "a8d67c7869ee0237b214e44af5eb201d8302f979156721918883efb080e71942",
+    "prototype/tests/catalogue_workload_check.py": "e418d5312d02ff6b2e60ac774a4f433a7d7aae72d993c5d1407faa188ed4b111",
+    "prototype/tests/disk_format_broker_check.py": "cbdfcba257d1fd2f19c21010892b286c57b82da0c09928591f3c9f68fe5e7765",
+    "prototype/tests/disk_format_check.py": "92e272cb423512ffe9aaa0699df0a5ed4ff1cc07ed6cb3382075ce9e85d0a858",
+    "prototype/tests/gui_check.cpp": "cd6cc649924d4f55be16aa0f9c3bcf8183bd9dbff19f624591ec45ffa1664f1f",
+    "prototype/tests/historical_collection_check.py": "dc20d1c4a4632cc1df4f02a190f5aa293a1b15754ea5623788ea48b8ea48cfbe",
+    "prototype/tests/historical_import_check.py": "708add29f1c2464734e110714c74747d184cc322d206052c2da46e44b44d5ce3",
+    "prototype/tests/historical_review_check.py": "c85e22c0f707820845d9820ef0931384cb1821989be5e4396dddc08ec977cd0b",
+    "prototype/tests/historical_write_check.py": "5875529a74fbbc1dd30af6e7df10da50ab06eb4f13079214e10665b56400bf78"
+  },
+  "source_sha256": "0c1803f56f6fdd10548becbe5d0bccddb5251e41a13bf58e3a3e5f7f90fe1481",
+  "targets": {
+    "linux-arm64": {
+      "built_utc": "2026-12-15T04:16:30Z",
+      "checks": {
+        "broker": {
+          "code": 0,
+          "seconds": 5.1
+        },
+        "gui": {
+          "code": 0,
+          "seconds": 8.4
+        },
+        "historical": {
+          "code": 0,
+          "seconds": 90.8
+        },
+        "package": {
+          "code": 0,
+          "seconds": 6.4
+        },
+        "write": {
+          "code": 0,
+          "seconds": 249.2
+        }
+      },
+      "compiler": "14.2.0",
+      "qt": "6.12.0",
+      "sha256": {
+        "app": "34e158a17ab58a3d582774eaf305764289839c7fd5231461348e03a25533bb9b",
+        "gui": "2bc33d132313204f4321bde9d26db096b041d245f517af8eec848fc36bb58397",
+        "helper": "0e7650b4660f44eb452e9f17d3975398c77790317b903e32b7c4461355e012ab"
+      },
+      "write_scope": "All 81 additional layouts in RAW and IMD, including the 53 allocation limits."
+    },
+    "linux-x86-64": {
+      "built_utc": "2026-12-15T04:17:46Z",
+      "checks": {
+        "broker": {
+          "code": 0,
+          "seconds": 48.0
+        },
+        "gui": {
+          "code": 0,
+          "seconds": 69.2
+        },
+        "historical": {
+          "code": 0,
+          "seconds": 1456.2
+        },
+        "package": {
+          "code": 0,
+          "seconds": 79.0
+        },
+        "write": {
+          "code": 0,
+          "seconds": 43.8
+        }
+      },
+      "compiler": "14.2.0",
+      "qt": "6.8.2",
+      "sha256": {
+        "app": "789aa128b088938a40db01a1bd03a0f5c4d79b41b0af7c3b3b17e82173c8a6b2",
+        "gui": "d9a8a61fe5fa6dcff47e6ee918234869fa558f65637f1e5adf7ce24a05d13404",
+        "helper": "3af2343a33892c0eb14d4e2b3e6fe584dc7f587eded9d5bfdc2efba202ecf922"
+      },
+      "write_scope": {
+        "primary": [
+          "ACT3",
+          "COL9",
+          "ITT1",
+          "ZENB"
+        ],
+        "seven_batches": [
+          "ADV3",
+          "ADV6",
+          "AMS8",
+          "AMS9",
+          "ARI1",
+          "ATR3",
+          "BIG5",
+          "BIG6",
+          "BIO1",
+          "BIT1",
+          "CAS1",
+          "DIG4",
+          "DIR1",
+          "DIR2",
+          "EPS2",
+          "EPS3",
+          "HCL1",
+          "HEW1",
+          "IBS1",
+          "ICL4",
+          "ITH3",
+          "ITT2",
+          "JCI1",
+          "MAI1",
+          "MC1",
+          "NCR2",
+          "NDR1",
+          "OLI2",
+          "OTF1",
+          "OTR1",
+          "OTR2",
+          "P111",
+          "PHI3",
+          "RC70",
+          "RC71",
+          "RC72",
+          "SAN4",
+          "SDS1",
+          "SIN2",
+          "SPE7",
+          "TEK1",
+          "TOS1",
+          "TRS7",
+          "TRST",
+          "TRSU",
+          "TRSV",
+          "TRSW",
+          "XER1",
+          "ZEI1"
+        ]
+      }
+    },
+    "windows-arm64": {
+      "built_utc": "2026-12-15T04:16:52Z",
+      "checks": {
+        "broker": {
+          "code": 0,
+          "seconds": 6.0
+        },
+        "gui": {
+          "code": 0,
+          "seconds": 13.5
+        },
+        "historical": {
+          "code": 0,
+          "seconds": 175.9
+        },
+        "package": {
+          "code": 0,
+          "seconds": 21.8
+        },
+        "write": {
+          "code": 0,
+          "seconds": 375.8
+        }
+      },
+      "compiler": "MSVC 194435229",
+      "qt": "6.12.0",
+      "sha256": {
+        "app": "affdd8b783542f312d9ca77b4930d5ae3a3832ed7cc0a07db43298e71163772a",
+        "gui": "55f94040b5d4df20a5a54586457ea9714d758253492247ecb50cfd205b55aef7",
+        "helper": "7e071f694f45efb232965fbe8ab11a9bc96ef8c4147f572d1b1aee9ab85ee924"
+      },
+      "write_scope": "All 81 additional layouts in RAW and IMD, including the 53 allocation limits."
+    },
+    "windows-x86-64": {
+      "built_utc": "2026-12-15T04:19:34Z",
+      "checks": {
+        "broker": {
+          "code": 0,
+          "seconds": 8.9
+        },
+        "gui": {
+          "code": 0,
+          "seconds": 18.1
+        },
+        "historical": {
+          "code": 0,
+          "seconds": 277.6
+        },
+        "package": {
+          "code": 0,
+          "seconds": 18.0
+        },
+        "write": {
+          "code": 0,
+          "seconds": 464.6
+        }
+      },
+      "compiler": "MSVC 194435230",
+      "qt": "6.12.0",
+      "sha256": {
+        "app": "a4c0593f1be5f2bf0e6ffc034886520ff2500f2ac8d4110e910131ee152eddb0",
+        "gui": "d07d634888c6414ffcaa6e040c20ac39f03de689e3748b7efc063f831a02e742",
+        "helper": "e131c9bd21ae4bbe06a1cc33ab63531a074868b541f11b47aa574d635e8d8e2d"
+      },
+      "write_scope": "All 81 additional layouts in RAW and IMD, including the 53 allocation limits."
+    }
+  },
+  "tests": {
+    "broker": [
+      "test_22disk_original_and_modified_order_and_exports",
+      "test_annotated_diskdefs_profile_export",
+      "test_capped_blocks_survive_restart_and_reject_out_of_range_pointers",
+      "test_import_historical_conflicts_cannot_be_approved_away",
+      "test_import_preserves_nonuniform_ids",
+      "test_physical_capacity_above_256_preserves_byte_pointers_and_tail",
+      "test_unsupported_record_and_unresolved_import"
+    ],
+    "historical": [
+      "test_a1_against_sigm",
+      "test_additional_layouts_cross_entry_and_last_block",
+      "test_native_validation_of_conversions",
+      "test_annotated_orders_and_rates",
+      "test_both_syntaxes_and_source_retention",
+      "test_controls_and_addressing",
+      "test_lower_allocation_limit_and_native_bounds",
+      "test_ranked_ids_and_smaller_extent_mask",
+      "test_restored_commas_and_review_decisions"
+    ],
+    "write": [
+      "test_private_copy_round_trip"
+    ]
+  }
+}
