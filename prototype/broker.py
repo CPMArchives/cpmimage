@@ -2573,12 +2573,13 @@ def main():
                     if chosen is not None and chosen not in {row['id'] for row in document['candidates']}:
                         raise backend.Failure('invalid_request','Select a hypothesis from this investigation.')
                     exported=dict(document,selected_hypothesis=chosen)
-                    content=json.dumps(exported,indent=2,ensure_ascii=False)+'\n'
+                    # Publish and hash identical bytes, including line endings on Windows.
+                    content=(json.dumps(exported,indent=2,ensure_ascii=False)+'\n').encode('utf-8')
                     with tempfile.TemporaryDirectory(prefix='cpmwb-report-') as temporary:
-                        staged=Path(temporary)/'report';staged.write_text(content,encoding='utf-8')
+                        staged=Path(temporary)/'report';staged.write_bytes(content)
                         if stop.is_set():raise backend.Failure('cancelled')
                         adapter().publish(staged,destination)
-                    result=dict(destination=str(destination),sha256=hashlib.sha256(content.encode('utf-8')).hexdigest())
+                    result=dict(destination=str(destination),sha256=hashlib.sha256(content).hexdigest())
                 reply=dict(v=1,id=rid,ok=True,result=result)
             elif op == 'source_bytes':
                 source=Path(request['image']).absolute();payload=read_image(source)
@@ -2697,15 +2698,13 @@ def main():
                     if session and any(destination.resolve()==Path(session[key]).resolve() for key in ('source','image','archive_source') if session.get(key)):
                         raise backend.Failure('invalid_destination', 'A report cannot replace the open image.')
                     document=comparison['document']
-                    if request.get('format','json')=='txt':
-                        content='CP/M Image Workbench — Physical comparison\n'+json.dumps(document,indent=2,ensure_ascii=False)+'\n'
-                    else:
-                        content=json.dumps(document,indent=2,ensure_ascii=False)+'\n'
+                    heading='CP/M Image Workbench — Physical comparison\n' if request.get('format','json')=='txt' else ''
+                    content=(heading+json.dumps(document,indent=2,ensure_ascii=False)+'\n').encode('utf-8')
                     with tempfile.TemporaryDirectory(prefix='cpmwb-report-') as temp:
-                        staged=Path(temp)/'report';staged.write_text(content,encoding='utf-8')
+                        staged=Path(temp)/'report';staged.write_bytes(content)
                         if stop.is_set(): raise backend.Failure('cancelled')
                         adapter().publish(staged,destination)
-                    result=dict(destination=str(destination),sha256=hashlib.sha256(content.encode('utf-8')).hexdigest())
+                    result=dict(destination=str(destination),sha256=hashlib.sha256(content).hexdigest())
                 reply=dict(v=1,id=rid,ok=True,result=result)
             elif op == 'comparison_manifest':
                 # Each tab produces its own paged manifest. Join files on the full

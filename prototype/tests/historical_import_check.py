@@ -25,6 +25,26 @@ END
 
 
 class HistoricalImportCheck(unittest.TestCase):
+    def test_numbering_is_a_prediction_only(self):
+        source = """BEGIN LABELS
+DENSITY MFM, LOW COMPLEMENT
+CYLINDERS 40 SIDES 2 SECTORS 10,512
+SIDE1 0 1,2,3,4,5,6,7,8,9,10
+SIDE2 1 1,2,3,4,5,6,7,8,9,10
+ORDER COLUMBIA
+BSH 4 BLM 15 EXM 1 DSM 194 DRM 63 AL0 80H AL1 0 OFS 2
+END
+"""
+        for order, expected in [('COLUMBIA', '41/1'), ('SIDES EVEN-ODD', '3/1')]:
+            with self.subTest(order=order), self.assertRaises(ReviewOnly) as caught:
+                convert(source.replace('COLUMBIA', order))
+            self.assertIn('recorded cylinder/head '+expected, str(caught.exception))
+            self.assertIn('Verify complemented data', str(caught.exception))
+            self.assertNotIn('DSM', str(caught.exception))
+        for old, new in [('40 SIDES', '1 SIDES'), ('40 SIDES', '129 SIDES'), ('SIDE2 1', 'SIDE2 0')]:
+            with self.subTest(new=new), self.assertRaisesRegex(ReviewOnly, 'separate address check'):
+                convert(source.replace(old, new).replace('OFS 2', 'OFS 0'))
+
     def test_directory_and_extent_failures_are_independent(self):
         bad = sample().replace('0C0H', '80H').replace('EXM 0', 'EXM 1')
         with self.assertRaises(ReviewOnly) as caught:

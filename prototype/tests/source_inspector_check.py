@@ -110,8 +110,9 @@ class SourceInspectorCheck(unittest.TestCase):
         self.assertEqual(observed['recorded_numbering']['pattern'], 'EVEN-ODD')
         self.assertNotIn('layout_hypothesis_constraints', observed)
         target = self.directory/'observations.json'
-        self.result('investigation_report', token=info['token'], destination=str(target))
-        report = json.loads(target.read_text())
+        result = self.result('investigation_report', token=info['token'], destination=str(target))
+        self.assertEqual(result['sha256'], hashlib.sha256(target.read_bytes()).hexdigest())
+        report = json.loads(target.read_text(encoding='utf-8'))
         self.assertEqual(report['observations']['recorded_numbering'], observed['recorded_numbering'])
         self.assertEqual(report['observations']['tracks'][0]['address'], [3, 1])
         self.assertEqual(report['observations']['tracks'][0]['recorded_address'], [7, 1])

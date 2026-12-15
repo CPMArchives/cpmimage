@@ -144,8 +144,15 @@ class PhysicalComparisonCheck(unittest.TestCase):
         info,rows=self.run_comparison(imd(),imd(fills=(65,90)))
         before=self.left.read_bytes(),self.right.read_bytes()
         target=self.directory/'evidence.json'
-        self.result('physical_compare_report',token=info['token'],destination=str(target))
-        report=json.loads(target.read_text());self.assertEqual(len(report['results']),3)
+        for fmt in ('json', 'txt'):
+            with self.subTest(fmt=fmt):
+                path = target.with_suffix('.'+fmt)
+                result = self.result('physical_compare_report', token=info['token'],
+                                     destination=str(path), format=fmt)
+                self.assertEqual(result['sha256'], hashlib.sha256(path.read_bytes()).hexdigest())
+                if fmt == 'txt':
+                    self.assertTrue(path.read_text(encoding='utf-8').startswith('CP/M Image Workbench —'))
+        report=json.loads(target.read_text(encoding='utf-8'));self.assertEqual(len(report['results']),3)
         self.assertEqual(report['sources'][0]['sha256'],hashlib.sha256(before[0]).hexdigest())
         self.assertIn('Unsaved working-image changes',report['coverage'])
         rejected=self.request('physical_compare_report',token=info['token'],destination=str(self.left))

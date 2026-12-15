@@ -236,6 +236,25 @@ def _skip_review(d, cylinders, heads, track_bytes, block, encoding, order):
     return summary + f'Look for the directory {offsets} bytes past the end of track 0/0 on a capture.'
 
 
+def _numbering_review(order, cylinders, labels, complement, total, available, block, tail):
+    """Give a testable header prediction without selecting a CP/M traversal."""
+    if labels != [0, 1] or not 2 <= cylinders <= 128:
+        return (f'ORDER {order} needs a separate address check. The inspector compares '
+                '2–128 cylinders with recorded heads 0 and 1.')
+    recorded = cylinders + 1 if order == 'COLUMBIA' else 3
+    detail = (f'ORDER {order}. In Physical Disk Inspector, check physical track 1/1 '
+              f'for recorded cylinder/head {recorded}/1 on an IMD or TD0 capture. '
+              'RAW lacks sector headers. Check CP/M traversal separately with a known file across both sides.')
+    if complement:
+        detail += ' Verify complemented data against known bytes.'
+    if total > available:
+        detail += (f' DSM requires {total} blocks, but {available} fit. '
+                   f'The disk is short by {(total-available)*block-tail:,} bytes.')
+    elif total < available:
+        detail += f' DSM uses {total} of {available} complete blocks. Verify the limit on a system disk.'
+    return detail
+
+
 def _directory_extents(d, block, total, size):
     """Report independent DPB conflicts together. Never infer a replacement mask."""
     problems = []
@@ -313,14 +332,6 @@ def _twentytwo(source):
     slots = permutations[0]
     if combined:
         slots = slots + [width + i for i in permutations[1]]
-    profile = _profile(cylinders, heads, size, by_head[0], order, 500 if clock == 'HIGH' else 250,
-                       encoding == 'FM', 'COMPLEMENT' in p)
-    # Bind both orders and head labels to the version-5 source, including
-    # ordinary labels when a combined skew table depends on that pairing.
-    if combined or labels != list(range(heads)):
-        profile['recorded_heads'] = labels
-    if heads == 2 and by_head[1] != by_head[0]:
-        profile['tracks'] = {f'{c}/1': dict(sectors=by_head[1]) for c in range(cylinders)}
     d = {k: _number(p[k][0]) for k in ('BSH','BLM','EXM','DSM','DRM','AL0','AL1','OFS','SOFS') if k in p}
     if not 3 <= d['BSH'] <= 7 or d['BLM'] != (1 << d['BSH']) - 1:
         raise ReviewOnly('BSH and BLM must agree on a 1–16 KiB allocation block.')
@@ -335,6 +346,17 @@ def _twentytwo(source):
                          'Check OFS (tracks), SOFS (sectors) and geometry. No space remains for CP/M.')
     available, tail = divmod((sectors - reserved) * size, block)
     total = d['DSM'] + 1
+    if order in ('COLUMBIA', 'SIDES EVEN-ODD', 'EVEN-ODD'):
+        raise ReviewOnly(_numbering_review(order, cylinders, labels, 'COMPLEMENT' in p,
+                                           total, available, block, tail))
+    profile = _profile(cylinders, heads, size, by_head[0], order, 500 if clock == 'HIGH' else 250,
+                       encoding == 'FM', 'COMPLEMENT' in p)
+    # Bind both orders and head labels to the version-5 source, including
+    # ordinary labels when a combined skew table depends on that pairing.
+    if combined or labels != list(range(heads)):
+        profile['recorded_heads'] = labels
+    if heads == 2 and by_head[1] != by_head[0]:
+        profile['tracks'] = {f'{c}/1': dict(sectors=by_head[1]) for c in range(cylinders)}
     if total > available:
         # Keep the source DSM. Even a one-block difference could be caused by
         # the reservation, and changing DSM can change the width of pointers.
