@@ -28,11 +28,17 @@ LIMITED = set("""ACT3 ADV3 ADV6 AMS8 AMS9 ARI1 ATR3 BIG5 BIG6 BIO1 BIT1 CAS1 COL
                  TRS7 TRST TRSU TRSV TRSW XER1 ZEI1 ZENB""".split())
 
 
+LABELLED = set("""ABD1 ACN1 ACN2 ACN3 ACN4 ACT2 ADV2 ADV5 ATR2 BEE4 BEE5 BEE6 BEE7 BIG4
+                  CBM1 CCS1 CCS2 CCS3 COL2 COL3 COL7 COMF DIG1 FUT1 KAY2 KAY4 MIC6 PRO1
+                  SDS2 SHA1 SPE2 TAT1 TOS4 VEC1 XER7 XER9 XERB XERC XERD XERE XERF XOR1 ZOR1 ZOR2""".split())
+LABELLED_LIMITED = set('ABD1 BEE6 CBM1 COL2 COMF PRO1 SHA1 TOS4 XER7 ZOR2'.split())
+
+
 def two_entry_image(source):
     """Independently encode a file crossing a directory entry and reaching DSM."""
     from compare_kraemer_catalogue import physical
     p = physical(source)
-    assert p['order'] in ('SIDES', 'UNSPECIFIED', 'CYLINDERS', 'EAGLE') and not p['complement'] and not p['skip']
+    assert p['order'] in ('SIDES', 'UNSPECIFIED', 'CYLINDERS', 'EAGLE') and not p['skip']
     size, width = p['size'], p['sectors']
     block, capacity = 128 << p['BSH'], 16384 * (1 + p['EXM'])
     start = (p['OFS'] * width if 'OFS' in p else p['SOFS']) * size
@@ -72,10 +78,14 @@ def two_entry_image(source):
         for sid in sorted(ids):
             raw.extend(data[sid])
     for (cylinder,head), data in sorted(tracks.items()):
-        imd.extend([mode, cylinder, head, width, size.bit_length()-8, *reversed(data)])
+        label = p[f'side{head+1}']['head']
+        flag = 0x40 if label != head else 0
+        imd.extend([mode, cylinder, head | flag, width, size.bit_length()-8, *reversed(data)])
+        if flag:
+            imd.extend([label] * width)
         for sid in reversed(data):
             imd.append(1)
-            imd.extend(data[sid])
+            imd.extend(bytes(b ^ 255 for b in data[sid]) if p['complement'] else data[sid])
     return bytes(raw), bytes(imd), content
 
 
@@ -111,15 +121,21 @@ class HistoricalCollectionCheck(unittest.TestCase):
                 self.assertEqual(g['extent_factor'], fields['logicalextents'])
                 self.assertEqual(g['directory_blocks'], fields['dirblks'])
                 self.assertEqual(g['skew_table'], fields['skew']['slots'])
-                if item['name'] in LIMITED:
+                if item['name'] in LIMITED | LABELLED_LIMITED:
                     from compare_kraemer_catalogue import physical
                     self.assertEqual(g['allocation_blocks'], physical(source)['DSM'] + 1)
                 else:
                     self.assertNotIn('allocation_blocks', g)
                 counts['draft'] += 1
-        self.assertEqual(counts, dict(incomplete=8, review=211, draft=363))
+        self.assertEqual(counts, dict(incomplete=8, review=167, draft=407))
 
     def test_additional_layouts_cross_entry_and_last_block(self):
+        self.check_layouts(ADDITIONAL | LIMITED)
+
+    def test_recorded_head_layouts(self):
+        self.check_layouts(LABELLED)
+
+    def check_layouts(self, names):
         text = collection()
         lines = text.splitlines(keepends=True)
         broker = workload.CatalogueWorkload()
@@ -129,7 +145,7 @@ class HistoricalCollectionCheck(unittest.TestCase):
         seen = set()
         for item in index_blocks(text):
             name = item['name']
-            if item['kind'] != '22DISK' or name not in ADDITIONAL | LIMITED:
+            if item['kind'] != '22DISK' or name not in names:
                 continue
             with self.subTest(identifier=name):
                 source = ''.join(lines[item['line']-1:item['end']])
@@ -140,13 +156,17 @@ class HistoricalCollectionCheck(unittest.TestCase):
                 for kind, data in [('raw', raw), ('imd', imd)]:
                     path = broker.folder / f'{name}.{kind}'
                     path.write_bytes(data)
+                    if kind == 'raw' and name == 'SHA1':
+                        failed = broker.receive(broker.send('open', image=str(path), format=record['identifier'], container=kind))
+                        self.assertEqual(failed.get('error'), 'unsupported_transform', failed)
+                        continue
                     opened = request('open', image=str(path), format=record['identifier'], container=kind)
                     out = broker.folder / f'{name}-{kind}.bin'
                     request('export', session=opened['session'], name='00CROSS.BIN', destination=str(out))
                     self.assertEqual(out.read_bytes(), expected)
                     self.assertEqual(path.read_bytes(), data)
                 seen.add(name)
-        self.assertEqual(seen, ADDITIONAL | LIMITED)
+        self.assertEqual(seen, names)
 
     @unittest.skipUnless(os.environ.get('CPMWB_SIGM_DIR'), 'external SIG/M volumes')
     def test_a1_against_sigm(self):

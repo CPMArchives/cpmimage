@@ -138,6 +138,65 @@ END
         self.assertEqual(self.image.read_bytes(), before)
         self.assertFalse(self.sidecar.exists())
 
+    def test_recorded_heads_require_exact_capture_and_sidecar(self):
+        source = """BEGIN TSTHEAD
+DENSITY MFM LOW
+CYLINDERS 2 SIDES 2 SECTORS 4 512
+SIDE1 0 1,3,2,4
+SIDE2 0 1,3,2,4
+ORDER SIDES
+BSH 3 BLM 7 EXM 0 DSM 5 DRM 31 AL0 80H AL1 0 OFS 1
+END
+"""
+        record = self.success('definition_import', text=source)['record']
+        self.assertEqual(record['layout']['recorded_heads'], [0, 0])
+        exported = self.success('definition_export', record=record)
+        self.assertEqual(json.loads(exported['record_json']), record)
+        self.success('definition_save', record=record)
+        self.close_broker(self.broker)
+        self.start_broker()
+        self.assertEqual(self.success('definition_list')['records'], [record])
+        # The two sides use identical recorded CHS. Only the physical side
+        # distinguishes the directory track from the reserved boot track.
+        header, payload = imd_bytes().split(b'\x1a', 1)
+        labelled = bytearray(header + b'\x1a')
+        stride = 9 + 4 * 513
+        for i, (c, h) in enumerate(TRACKS):
+            start = i * stride
+            labelled.extend([5, c, 0xc0 | h, 4, 2, 1, 2, 3, 4])
+            labelled.extend([c] * 4 + [0] * 4)
+            labelled.extend(payload[start+9:start+stride])
+        last = len(labelled) - stride - 8
+        for offset, value in [(last+16, 1), (last+12, 0), (last+17, 5),
+                              (last+6, 1), (last+2, 0xc0), (last, 4)]:
+            with self.subTest(offset=offset):
+                damaged = labelled.copy()
+                damaged[offset] = value
+                self.image.write_bytes(damaged)
+                self.assertFalse(self.request('definition_check_image', record=record, image=str(self.image))['ok'])
+                self.assertEqual(self.image.read_bytes(), damaged)
+        self.image.write_bytes(imd_bytes())
+        opening = dict(image=str(self.image), format='tsthead', container='imd')
+        self.assertFalse(self.request('open', **opening)['ok'])
+        self.image.write_bytes(labelled)
+        self.success('definition_check_image', record=record, image=str(self.image))
+        self.assertIn('imd_inspection', self.success('inspect', image=str(self.image), inspection_only=True))
+        self.assertNotIn('imd_inspection', self.success('inspect', image=str(self.image), explicit_format='tsthead'))
+        versioned = Path(str(self.image) + '.cpmformat.json')
+        versioned.write_text(exported['record_json'], encoding='utf-8')
+        self.assertEqual(self.success('inspect', image=str(self.image))['sidecar']['id'], 'tsthead')
+        opened = self.success('open', **opening)
+        token = opened['session']
+        dest = self.directory/'payload'
+        self.success('export', session=token, name='00PROBE.BIN', destination=str(dest))
+        self.assertEqual(dest.read_bytes(), MARKER)
+        for changes in (dict(sidecar=False), dict(container='raw', destination=str(self.directory/'out.raw'))):
+            self.assertEqual(self.request('save_plan', session=token, **changes)['error'], 'physical_mapping')
+        raw = self.directory/'short.raw'
+        raw.write_bytes(b'\xe5' * 7680)
+        self.assertFalse(self.request('open', image=str(raw), format='tsthead', container='raw')['ok'])
+        self.assertEqual(self.image.read_bytes(), labelled)
+
     def test_capped_blocks_survive_restart_and_reject_out_of_range_pointers(self):
         source = """BEGIN TESTCAP
 DENSITY MFM LOW
@@ -520,7 +579,7 @@ END
         record = self.success('definition_import', text=RAW)['record']
         self.store.mkdir()
         path = self.store / (record['record_id'] + '.json')
-        future = b'{"schema_version": 5, "future": "preserve"}\n'
+        future = b'{"schema_version": 999, "future": "preserve"}\n'
         path.write_bytes(future)
         self.assertEqual(self.success('definition_list')['unsupported'], [path.name])
         self.assertEqual(self.request('definition_save', record=record)['error'], 'definition_store')

@@ -51,6 +51,7 @@ class PhysicalMapping:
 
     tracks: tuple
     complement_data: bool = False
+    recorded_heads: tuple = ()
 
     def interpret_payload(self, payload):
         """Complement payload bytes only; ordering is established by the mapping."""
@@ -75,7 +76,8 @@ class PhysicalMapping:
                                     fields['size'], tuple(fields['sectors'])))
             if set(overrides) - used:
                 raise MappingError('Profile contains an override for an unmapped track.')
-            mapping = cls(tuple(tracks), profile.get('complement_data',False))
+            mapping = cls(tuple(tracks), profile.get('complement_data', False),
+                          tuple(profile.get('recorded_heads', ())))
             mapping.verify(geometry)
             return mapping
         except (KeyError, TypeError, ValueError) as error:
@@ -95,6 +97,11 @@ class PhysicalMapping:
 
     def verify(self, geometry):
         if type(self.complement_data) is not bool:raise MappingError('Complement-data flag must be boolean.')
+        if self.recorded_heads:
+            if (len(self.recorded_heads) not in (1, 2)
+                    or any(type(h) is not int or h not in range(256) for h in self.recorded_heads)
+                    or {t.head for t in self.tracks} != set(range(len(self.recorded_heads)))):
+                raise MappingError('Expected one recorded label per physical head.')
         count = geometry['sectors_per_track']
         combined = len(self.tracks) == 2*geometry['tracks'] and count % 2 == 0
         if combined:
@@ -122,14 +129,24 @@ class PhysicalMapping:
                 raise MappingError('Physical sectors do not match the selected RAW geometry.')
 
 
-def inspect_imd(data, *, statuses=None):
+def inspect_imd(data, *, statuses=None, mapping=None, raw=None):
     """Reject uncertain sector addresses before handing payload reads to LibDsk."""
-    from imd_inspection import decode_imd, ImdError
+    from imd_inspection import ADDRESS_MISMATCH, decode_imd, ImdError
     try:
         decoded = decode_imd(data)
     except ImdError as error:
         raise MappingError(str(error)) from error
     unsafe = [reason for reason in decoded['reasons'] if not reason.startswith('Mixed sector sizes')]
+    labels = mapping.recorded_heads if mapping else ()
+    if labels:
+        # The physical IMD track selects a side even when both sides carry
+        # identical C/H/R labels. Never index the payload by recorded head.
+        for track in decoded['tracks']:
+            h = track['head']
+            if h >= len(labels) or any((s['cylinder'], s['head']) != (track['cylinder'], labels[h])
+                                       for s in track['sectors']):
+                raise MappingError('IMD recorded cylinder or head differs from the imported SIDE labels.')
+        unsafe = [reason for reason in unsafe if reason != ADDRESS_MISMATCH]
     if unsafe:
         raise MappingError(' '.join(unsafe))
     tracks = {}
@@ -140,6 +157,17 @@ def inspect_imd(data, *, statuses=None):
         if statuses is not None:
             for sector in track['sectors']:
                 statuses[cylinder, head, sector['id']] = sector['status']
+    if mapping:
+        mapping.verify_inventory(tracks)
+    if raw is not None:
+        # LibDsk addresses by CHS. Use physical track keys for labelled
+        # captures, after verifying the complete inventory and all statuses.
+        payloads = {(t['cylinder'], t['head'], s['id']): s['payload']
+                    for t in decoded['tracks'] for s in t['sectors']}
+        with raw.open('wb') as stream:
+            for t in mapping.tracks:
+                for sid in t.sectors:
+                    stream.write(mapping.interpret_payload(payloads[t.cylinder, t.head, sid]))
     return tracks, decoded['comment']
 
 
@@ -246,10 +274,10 @@ def dmk_template(mapping):
     return bytes(output)
 
 
-def replace_imd_comment(data, comment):
+def replace_imd_comment(data, comment, *, mapping=None):
     if b'\0' in comment or b'\x1a' in comment or len(comment) > 60000:
         raise MappingError('Invalid or oversized IMD comment.')
-    inspect_imd(data)
+    inspect_imd(data, mapping=mapping)
     end = data.index(b'\x1a')
     header = data[:end].split(b'\n', 1)[0].rstrip(b'\r')
     return header + b'\r\n' + comment + data[end:]
@@ -429,14 +457,14 @@ def strict_profile(mapping):
             overrides[f'{address[0]}/{address[1]}'] = changes
     if overrides:
         profile['tracks'] = overrides
+    if mapping.recorded_heads:profile['recorded_heads']=list(mapping.recorded_heads)
     if mapping.complement_data:profile['complement_data']=True
     return profile
 
 
 def update_imd_payloads(template, mapping, raw):
     """Update normal sector payloads while retaining original capture structure."""
-    inventory, _ = inspect_imd(template)
-    mapping.verify_inventory(inventory)
+    inspect_imd(template, mapping=mapping)
     expected = sum(track.size * len(track.sectors) for track in mapping.tracks)
     if len(raw) != expected:
         raise MappingError('RAW bytes do not cover the complete IMD mapping.')

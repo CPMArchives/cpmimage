@@ -66,7 +66,7 @@ class HistoricalImportCheck(unittest.TestCase):
         self.assertTrue(r['layout']['complement_data'])
         render_definition(r)
         for old, new in [('DSM 242','DSM 243'), ('EXM 0','EXM 1'), ('BLM 7','BLM 8'),
-                         ('0C0H','0A0H'), ('SIDE1 0','SIDE1 240'), ('1,7,','1,1,'),
+                         ('0C0H','0A0H'), ('SIDE1 0','SIDE1 256'), ('1,7,','1,1,'),
                          ('OFS 2','OFS 2 SOFS 52'), ('DRM 63','DRM 64'), ('128','128 SKIP'),
                          ('END','UNKNOWN 1\nEND'), ('OFS 2','OFS 2 OFS 2'),
                          ('BSH 3','BSH 65535'), ('HIGH','HIGH HIGH')]:
@@ -76,6 +76,20 @@ class HistoricalImportCheck(unittest.TestCase):
             select(sample().replace('END',''))
         with self.assertRaises(catalogue.CatalogueError):
             select(sample()+'\0')
+
+    def test_recorded_labels_are_source_bound(self):
+        record = convert(sample().replace('SIDE1 0', 'SIDE1 240')).record
+        self.assertEqual(record['schema_version'], 5)
+        self.assertEqual(record['layout']['recorded_heads'], [240])
+        self.assertIn('240', render_definition(record).text)
+        layout = record['layout'].copy()
+        layout.pop('recorded_heads')
+        for variant in (dict(record, schema_version=2, layout=layout),
+                        dict(record, layout=dict(layout, recorded_heads=[241])),
+                        dict(record, layout=dict(layout, recorded_heads=[240, 242])),
+                        dict(record, definition=dict(record['definition'], maxdir=32))):
+            with self.assertRaises(DiskFormatError):
+                render_definition(variant)
 
     def test_ranked_ids_and_smaller_extent_mask(self):
         source = """BEGIN RANK Test
@@ -96,8 +110,11 @@ END
         self.assertEqual(r['definition']['skew']['slots'], [0,2,1,3])
         self.assertEqual(r['definition']['logicalextents'], 1)
         self.assertIn('logicalextents 1', render_definition(r).text)
+        repeated = convert(source.replace('SIDE2 1', 'SIDE2 0')).record
+        self.assertEqual(repeated['layout']['recorded_heads'], [0, 0])
+        self.assertEqual(repeated['layout']['tracks'], r['layout']['tracks'])
         for old, new in [('101,105,103,107','101,103,105,107'), ('105,103','103,103'),
-                         ('SIDE2 1','SIDE2 0'), ('EXM 0','EXM 3'), ('DSM 77','DSM 78'),
+                         ('EXM 0','EXM 3'), ('DSM 77','DSM 78'),
                          ('BSH 4 BLM 15 EXM 0 DSM 77','BSH 5 BLM 31 EXM 2 DSM 38')]:
             with self.subTest(new=new), self.assertRaises(ReviewOnly):
                 convert(source.replace(old,new))

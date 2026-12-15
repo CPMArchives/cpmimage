@@ -84,6 +84,13 @@ complete blocks. Resolving that discrepancy is necessary before treating
 this as a general writable definition. No collection entry, classification,
 master definition or machine association changed.
 
+## Recorded-label follow-up
+
+The [version-5 import checks](../v2.6-historical-import.md#recorded-head-evidence)
+also retain F0/F2 in private IMD projections of both disks. All four
+reference files match with the imported 163-block limit. The original
+archive views and their exclusions remain unchanged.
+
 ## Reproduction
 
 Set `CPMIMAGE_ROOT` to the checkout, `CPMIMAGE_HELPER` to the target helper and

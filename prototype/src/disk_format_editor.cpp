@@ -328,7 +328,7 @@ void DiskFormatEditor::formFieldsEnabled(bool enabled) {
     displayName->setEnabled(enabled);
     for (const auto *name : {"diskFormatSave", "diskFormatExport", "diskFormatValidate"})
         findChild<QPushButton *>(name)->setEnabled(enabled && !pending);
-    if (current["schema_version"].toInt() == 4) enabled = false;
+    if (current["schema_version"].toInt() >= 4) enabled = false;
     for (auto *control : QList<QWidget *>{sectorSize, tracks, sectors,
             blockSize, entries, directoryBlocks, os, bootUnit, bootCount, skewMode, offsetUnit,
             offset, extents, libdsk})
@@ -401,8 +401,8 @@ QJsonObject DiskFormatEditor::record() const {
     result["identifier"] = identifier->text();
     if (displayName->text().isEmpty()) result.remove("display_name");
     else result["display_name"] = displayName->text();
-    // A capped interpretation binds the original DSM to the entire layout.
-    if (current["schema_version"].toInt() == 4) return result;
+    // Preserve source-bound allocation limits and recorded head labels.
+    if (current["schema_version"].toInt() >= 4) return result;
     QJsonObject skew{{"mode", "default"}};
     if (skewMode->currentIndex() == 1) skew = {{"mode", "step"}, {"step", skewStep->value()}};
     if (skewMode->currentIndex() == 2) {
@@ -442,7 +442,7 @@ void DiskFormatEditor::updateDerived() {
     formFieldsEnabled(!bundledSelection);
     if (skewMode->currentIndex() != 2)
         previousSkewStep = skewMode->currentIndex() == 1 ? skewStep->value() : 1;
-    applyMapping->setEnabled(current["schema_version"].toInt() != 4 && !bundledSelection && !checkedGeometry.isEmpty() && !complementData->isChecked());
+    applyMapping->setEnabled(current["schema_version"].toInt() < 4 && !bundledSelection && !checkedGeometry.isEmpty() && !complementData->isChecked());
     imageStatus->setText(image->text().isEmpty() ? "No image selected." : "Image unchecked.");
     definitionStatus->setText("Definition unchecked.");
     operationStatus->setText("Validate the definition to check operation availability.");
@@ -717,7 +717,7 @@ void DiskFormatEditor::runDefinition(const QString &operation) {
             checkedMapping = result["mapping"].toObject();
             updatePreviews();
             checkedGeometry = checkedMapping.isEmpty() ? QJsonObject{} : geometry;
-            applyMapping->setEnabled(current["schema_version"].toInt() != 4 && !checkedGeometry.isEmpty() && !bundledSelection && !complementData->isChecked());
+            applyMapping->setEnabled(current["schema_version"].toInt() < 4 && !checkedGeometry.isEmpty() && !bundledSelection && !complementData->isChecked());
             const auto findings = FormatDiagnostics::describe(result["evaluation"].toObject());
             QString report = QString("%1 image readable. Mounted free space %2 bytes.")
                              .arg(result["container"].toString().toUpper()).arg(result["free_bytes"].toInteger());
@@ -812,7 +812,7 @@ void DiskFormatEditor::updatePreviews() {
     findChild<QPushButton *>("diskFormatExport")->setText(
         exportInterpretation() ? "Export interpretation…" : "Export diskdefs…");
     for (auto *control : QList<QWidget *>{cylinders,heads,firstSector,sideOrder,recordingMode})
-        control->setEnabled(explicitLayout && !bundledSelection && current["schema_version"].toInt() != 4);
+        control->setEnabled(explicitLayout && !bundledSelection && current["schema_version"].toInt() < 4);
     if(explicitLayout&&(current["layout"].toObject().isEmpty()||layoutEdited)){const QSignalBlocker blocker(tracks);tracks->setValue(cylinders->value()*heads->value());}
 
     tracks->setReadOnly(explicitLayout);layoutValid=!explicitLayout||(!layoutProfile().isEmpty()&&libdsk->text().isEmpty()&&offset->value()==0);

@@ -77,14 +77,18 @@ def render_definition(record):
     # Saved records and image sidecars can be read without opening the editor.
     # Do not allow a downgrade to drop a recorded limit on either path.
     source = record.get('import_source', {}).get('diskdefs_text', '')
-    if 'allocation_blocks' in fields or re.match(r'\s*(BEGIN|SYSTEM)\s', source, re.I):
+    labelled = 'recorded_heads' in record.get('layout', {})
+    if labelled or 'allocation_blocks' in fields or re.match(r'\s*(BEGIN|SYSTEM)\s', source, re.I):
         from historical_import import convert
         from catalogue import CatalogueError
         try:
             original = convert(source).record
         except CatalogueError as error:
             raise DiskFormatError(str(error)) from error
-        if 'allocation_blocks' in fields or 'allocation_blocks' in original['definition']:
+        if labelled or 'recorded_heads' in original.get('layout', {}):
+            if any(record.get(k) != original.get(k) for k in ('definition', 'layout', 'schema_version')):
+                raise DiskFormatError('Keep the recorded head labels and original 22DISK layout together.')
+        elif 'allocation_blocks' in fields or 'allocation_blocks' in original['definition']:
             # Boot position, block size and sector order also determine which
             # bytes lie beyond DSM. Preserve the entire physical interpretation.
             keys = ('definition', 'layout', 'schema_version')
@@ -94,7 +98,7 @@ def render_definition(record):
     if 'layout' in record:
         from container_mapping import PhysicalMapping, MappingError
         profile = record['layout']
-        validate_mapping_sidecar({k:v for k,v in profile.items() if k!='complement_data'})
+        validate_mapping_sidecar({k:v for k,v in profile.items() if k not in ('complement_data', 'recorded_heads')})
         if fields.get('libdsk_format'):
             raise DiskFormatError('Choose a LibDsk preset or an explicit layout, not both.')
         if fields['offset']['value']:
@@ -107,7 +111,9 @@ def render_definition(record):
     lines = [f'diskdef {identifier}']
     if record.get('layout',{}).get('complement_data'):
         lines.append(f"# Workbench version-{record['schema_version']} interpretation: physical slots, payload complement, then filesystem skew.")
-    if 'allocation_blocks' in fields or record.get('layout',{}).get('complement_data'):
+    if labelled:
+        lines.append('# Physical heads in order, recorded labels: ' + ', '.join(map(str, record['layout']['recorded_heads'])))
+    if labelled or 'allocation_blocks' in fields or record.get('layout',{}).get('complement_data'):
         lines.append('# Interpretation profile SHA-256: '+__import__('hashlib').sha256(json.dumps(record['layout'],sort_keys=True,separators=(',',':')).encode()).hexdigest())
     lines.extend('# '+comment for comment in record.get('comments',[]))
 

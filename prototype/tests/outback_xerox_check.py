@@ -111,6 +111,44 @@ class XeroxOutbackCheck(unittest.TestCase):
         data = self.system_file(self.inventory('16-8sys8'), '00SUBMIT.CMD')
         self.compare_orders('16-8cpm5', 30, {'00SUBMIT.CMD': data})
 
+    @unittest.skipUnless(os.environ.get('CPMWB_KRAEMER_FILE'), 'External 22DISK definitions')
+    def test_xer7_with_original_recorded_heads(self):
+        """Keep the observed F0/F2 maps in private 40-cylinder IMD projections."""
+        from historical_collection_check import collection, index_blocks
+        text = collection()
+        entry, = [i for i in index_blocks(text) if i['kind'] == '22DISK' and i['name'] == 'XER7']
+        block = ''.join(text.splitlines(keepends=True)[entry['line']-1:entry['end']])
+        record = self.result('definition_import', text=block)['record']
+        self.assertEqual(record['layout']['recorded_heads'], [240, 242])
+        self.assertEqual(record['definition']['allocation_blocks'], 163)
+        self.result('definition_save', record=dict(record, identifier='private-xer7'))
+        reference = self.inventory('16-8sys8')
+        for stem, count, names in [('16-8cpm5', 30, ['00SUBMIT.CMD']), ('16-8dev5', 25, DEVELOPMENT)]:
+            with self.subTest(source=stem):
+                original = self.inventory(stem)
+                imd = bytearray(b'IMD 1.18: private physical label test\r\n\x1a')
+                for (c, h), rows in sorted(original['tracks'].items()):
+                    if c >= 40:
+                        self.assertEqual([(s['id'], s['flags']) for s in rows], [(100, 64)])
+                        continue
+                    self.assertEqual(len(rows), 9)
+                    imd.extend([5, c, h | 0xc0, 9, 2])
+                    for key in ('id', 'id_cylinder', 'id_head'):
+                        imd.extend(s[key] for s in rows)
+                    for s in rows:
+                        self.assertEqual((s['flags'], s['archive_checksum']), (0, 'Pass'))
+                        imd.append(1)
+                        imd.extend(original['records'][s['index']][1])
+                image = self.directory / (stem + '.imd')
+                image.write_bytes(imd)
+                opened = self.result('open', image=str(image), format='private-xer7', container='imd', read_only=True)
+                self.assertEqual(len(opened['entries']), count)
+                for name in names:
+                    dest = self.directory / (stem + name)
+                    self.result('export', session=opened['session'], name=name, destination=str(dest))
+                    self.assertEqual(dest.read_bytes(), self.system_file(reference, name))
+                self.assertEqual(image.read_bytes(), imd)
+
     def check_original(self, stem, count, expected):
         path = self.directory / 'unlabelled.td0'
         path.write_bytes((self.directory / (stem + '.td0')).read_bytes())

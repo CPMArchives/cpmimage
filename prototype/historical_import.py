@@ -90,6 +90,8 @@ def _draft(record, source, profile, notes):
     version = 3 if profile.get('complement_data') else 2
     if 'allocation_blocks' in record['definition']:
         version = 4
+    if 'recorded_heads' in profile:
+        version = 5
     record.update(layout=profile, schema_version=version,
                   import_source=dict(diskdefs_text=source))
     return DefinitionImport(record, tuple(ImportDiagnostic(1, 'layout_note', note) for note in notes))
@@ -228,12 +230,12 @@ def _twentytwo(source):
     # 22DISK's documented default for double-sided media is ORDER SIDES.
     order = ' '.join(p.get('ORDER', ['SIDES']))
     by_head = []
+    labels = []
     slots = None
     for h in range(heads):
         key = f'SIDE{h+1}'
         head, *sectors = [_number(v, 255) for v in p[key]]
-        if head != h:
-            raise ReviewOnly(f'{key} records head {head}. Verify the recorded addresses separately.')
+        labels.append(head)
         if len(set(sectors)) != width:
             raise ReviewOnly(f'{key} requires unique sector IDs.')
         # RAW slots count recorded sectors, including when the IDs have gaps.
@@ -247,6 +249,8 @@ def _twentytwo(source):
         slots = relative
     profile = _profile(cylinders, heads, size, by_head[0], order, 500 if clock == 'HIGH' else 250,
                        encoding == 'FM', 'COMPLEMENT' in p)
+    if labels != list(range(heads)):
+        profile['recorded_heads'] = labels
     if heads == 2 and by_head[1] != by_head[0]:
         profile['tracks'] = {f'{c}/1': dict(sectors=by_head[1]) for c in range(cylinders)}
     d = {k: _number(p[k][0]) for k in ('BSH','BLM','EXM','DSM','DRM','AL0','AL1','OFS','SOFS') if k in p}
@@ -280,6 +284,12 @@ def _twentytwo(source):
     if len(header) == 3:
         record['display_name'] = header[2]
     notes = [f'22DISK {header[1]} · {order}. Review the CP/M 2.2 default and check against an image.']
+    if 'recorded_heads' in profile:
+        pairs = ', '.join(f'{h} → {label}' for h, label in enumerate(labels))
+        notes.append(f'Physical head → recorded label: {pairs}. IMD must match every header. '
+                     'RAW has no labels and assumes the declared track order. Keep the interpretation sidecar.')
+        if profile.get('complement_data'):
+            notes.append('Use IMD only for this complemented interpretation.')
     if total < available:
         fields['allocation_blocks'] = total
         notes.append(f'DSM {total-1} limits allocation to {total} of {available} complete blocks. '

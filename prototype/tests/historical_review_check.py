@@ -29,6 +29,10 @@ class HistoricalReviewCheck(unittest.TestCase):
         with ledger.with_name('allocation-limits.csv').open(encoding='utf-8', newline='') as f:
             lower = {r['Source ID']:r for r in csv.DictReader(f)}
         self.assertEqual(set(lower), controls.LIMITED | {'JR01','VAR1'})
+        with ledger.with_name('recorded-heads.csv').open(encoding='utf-8', newline='') as f:
+            heads = {r['Source ID']:r for r in csv.DictReader(f)}
+        self.assertEqual(len(heads), 62)
+        self.assertEqual(set(heads), {k for k, row in decisions.items() if 'records head' in row['Current finding']})
         additional = set()
         complete = 0
         for item in controls.index_blocks(text):
@@ -49,7 +53,18 @@ class HistoricalReviewCheck(unittest.TestCase):
                     continue
                 self.assertEqual(int(decision['Source line']), item['line'])
                 limit = lower.pop(name, None)
-                if limit:
+                head = heads.pop(name, None)
+                if head:
+                    self.assertEqual(int(head['Source line']), item['line'])
+                    if name in controls.LABELLED:
+                        self.assertEqual(head['Decision'], 'Provisional interpretation')
+                        self.assertEqual(result['schema_version'], 5)
+                        labels = [int(x) for x in (head['Physical 0 label'], head['Physical 1 label']) if x]
+                        self.assertEqual(result['layout']['recorded_heads'], labels)
+                    else:
+                        self.assertEqual(head['Decision'], 'Review only')
+                        self.assertEqual(head['Current finding'], result)
+                elif limit:
                     self.assertEqual(decision['Decision'], 'Review only')
                     self.assertEqual(int(limit['Source line']), item['line'])
                     if name in controls.LIMITED:
@@ -68,4 +83,5 @@ class HistoricalReviewCheck(unittest.TestCase):
         self.assertEqual(complete, 574)
         self.assertFalse(decisions)
         self.assertFalse(lower)
+        self.assertFalse(heads)
         self.assertEqual(additional, controls.ADDITIONAL)

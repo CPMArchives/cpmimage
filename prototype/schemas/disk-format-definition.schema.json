@@ -16,7 +16,8 @@
         1,
         2,
         3,
-        4
+        4,
+        5
       ]
     },
     "record_id": {
@@ -112,6 +113,12 @@
           "additionalProperties": {
             "$ref": "#/$defs/layoutTrackFields"
           }
+        },
+        "recorded_heads": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 2,
+          "items": {"type": "integer", "minimum": 0, "maximum": 255}
         },
         "complement_data": {
           "const": true
@@ -372,7 +379,8 @@
             "enum": [
               2,
               3,
-              4
+              4,
+              5
             ]
           }
         }
@@ -420,8 +428,17 @@
         "properties": {"definition": {"required": ["allocation_blocks"]}}
       },
       "else": {
-        "properties": {"definition": {"not": {"required": ["allocation_blocks"]}}}
+        "if": {"properties": {"schema_version": {"const": 5}}},
+        "else": {"properties": {"definition": {"not": {"required": ["allocation_blocks"]}}}}
       }
+    },
+    {
+      "if": {"properties": {"schema_version": {"const": 5}}},
+      "then": {
+        "required": ["layout", "import_source"],
+        "properties": {"layout": {"required": ["recorded_heads"]}}
+      },
+      "else": {"properties": {"layout": {"not": {"required": ["recorded_heads"]}}}}
     }
   ]
 }

@@ -424,7 +424,7 @@ def main():
                 contents=read_image(path)
                 if len(contents)>2*1024*1024:raise backend.Failure('invalid_sidecar','Interpretation record exceeds the storage limit.')
                 record=json.loads(contents);rendered=render_record(record)
-                if record.get('schema_version') not in (2,3,4) or not record.get('layout'):raise backend.Failure('invalid_sidecar','Expected a physical interpretation record (version 2, 3 or 4).')
+                if record.get('schema_version') not in (2,3,4,5) or not record.get('layout'):raise backend.Failure('invalid_sidecar','Expected a physical interpretation record (version 2, 3, 4 or 5).')
                 definition_layouts[rendered.identifier,rendered.revision]=record['layout']
                 definition_records[rendered.identifier,rendered.revision]=record
                 return rendered.identifier,rendered.text,describe(rendered.identifier,rendered.text,directory)
@@ -494,6 +494,8 @@ def main():
             else:
                 try:
                     legacy_profile=json.loads(catalogue.read_text(profile))
+                    if 'recorded_heads' in legacy_profile:
+                        raise MappingError('Recorded head labels require a saved version-5 definition.')
                     if 'complement_data' in legacy_profile:raise MappingError('Complemented data requires a saved version-3 definition, not a legacy mapping sidecar.')
                     mapping = PhysicalMapping.from_profile(legacy_profile, geometry)
                     mapping_source = 'sidecar'
@@ -507,6 +509,8 @@ def main():
                             lambda candidate: transfer(container,candidate,directory,raw,data,False),
                             raw,directory,interpretation,geometry,candidates[0][1].tracks[0].sectors[0],mapping_details)
                     mapping_source = 'inferred'
+            if mapping.recorded_heads and container != 'imd':
+                raise MappingError('Recorded head verification requires an IMD capture.')
             if mapping_details is not None:
                 mapping_details['mapping_source'] = mapping_source
                 if mapping.complement_data:mapping_details['interpretation']=dict(complement_data=True,transform_order=['physical_track_and_sector_slots','payload_complement','filesystem_skew'])
@@ -517,14 +521,18 @@ def main():
                 return mapping
             if container == 'imd':
                 inventory, comment = inspect_imd(
-                    data, statuses=observations.statuses if observations is not None else None)
-                mapping.verify_inventory(inventory)
+                    data, statuses=observations.statuses if observations is not None else None,
+                    mapping=mapping, raw=raw if mapping.recorded_heads else None)
                 if observations is not None:
                     for key, track in inventory.items():
                         observations[key] = tuple((sector, track.size) for sector in track.sectors)
                     observations.imd_comment = comment
                     observations.imd_summary = imd_summary(inventory)
                     observations.modes = {key: track.mode for key, track in inventory.items()}
+                if mapping.recorded_heads:
+                    if mapping_details is not None:
+                        mapping_details['recorded_heads'] = list(mapping.recorded_heads)
+                    return mapping
             if container == 'jv3':
                 inventory = verify_jv3(data, mapping)
                 if observations is not None:
@@ -583,6 +591,8 @@ def main():
                 raise MappingError('TeleDisk tracks do not match the selected RAW definition.')
             if profile.is_file():
                 mapping = PhysicalMapping.from_profile(json.loads(catalogue.read_text(profile)), geometry)
+                if mapping.recorded_heads:
+                    raise MappingError('Recorded head labels cannot be supplied by a legacy mapping.')
                 order = [(t.cylinder, t.head, t.sectors) for t in mapping.tracks]
                 mapping_source = 'sidecar'
             else:
@@ -1078,8 +1088,6 @@ def main():
                            *, inventory=None, detecting=False, proposed_profile=None, raw_layout=None,allow_scoped=True):
         """Stage one interpretation in scratch storage and probe its directory read-only."""
         if proposed_profile is None:proposed_profile=definition_layouts.get((fmt,catalogue.digest(definition)))
-        if proposed_profile and proposed_profile.get('complement_data') and container not in structured:
-            raise backend.Failure('unsupported_transform','Complemented data is currently supported only through explicit IMD, JV3 and DMK interpretations.')
         if allow_scoped and proposed_profile is None and not raw_layout and container in ('imd','td0','raw'):
             extent=bounded_capture_extent(source,data,container,directory)
             if extent:
@@ -1162,6 +1170,13 @@ def main():
                     if viewed:return viewed
             return evaluate_scoped_view(source,data,container,fmt,definition,geometry,directory,rid,inventory)
         try:
+            if proposed_profile and proposed_profile.get('recorded_heads'):
+                if container not in ('raw', 'imd') or raw_layout:
+                    raise backend.Failure('unsupported_mapping', 'Use this recorded-head layout with its original IMD or declared linear RAW order.')
+                if container == 'raw' and raw_extent(data, geometry, backend) != len(data):
+                    raise backend.Failure('image_size', 'Recorded-head interpretations require the complete RAW image.')
+            if proposed_profile and proposed_profile.get('complement_data') and container not in structured:
+                raise backend.Failure('unsupported_transform','Complemented data is currently supported only through explicit IMD, JV3 and DMK interpretations.')
             if container != 'raw':
                 layout['expected'] = {key: geometry[key] for key in
                                       ('tracks', 'sectors_per_track', 'sector_size', 'offset')
@@ -1657,10 +1672,15 @@ def main():
                         working.write_bytes(data)
                     else:
                         geometry = describe(fmt, definition, directory)
+                        profile = definition_layouts.get((fmt, catalogue.digest(definition)))
+                        if profile and profile.get('recorded_heads') and container != 'imd':
+                            raise backend.Failure('unsupported_mapping', 'Use the original IMD for recorded head checks.')
                         if container == 'td0':
                             teledisk_raw(source, teledisk_inventory(data, directory), geometry, working, interpretation=(fmt,definition))
                         else:
-                            working, _, _ = stage_image(source, data, container, geometry, directory, interpretation=(fmt,definition))
+                            working, _, _ = stage_image(source, data, container, geometry, directory,
+                                                        proposed_profile=profile if profile and profile.get('recorded_heads') else None,
+                                                        interpretation=(fmt,definition))
                 except backend.Failure as error:
                     if stop.is_set() or error.code == 'cancelled':
                         raise backend.Failure('cancelled') from error
@@ -1846,6 +1866,8 @@ def main():
                         result['mapping_source'] = evaluation['layout']['mapping_source']
                     return result
                 profile = record.get('layout')
+                if op == 'mapping_write' and profile and profile.get('recorded_heads'):
+                    raise backend.Failure('unsupported_mapping', 'Keep recorded labels in the versioned interpretation.')
                 if op == 'mapping_write':
                     if request.get('confirmed') is not True or container not in structured:
                         raise backend.Failure('confirmation_required', 'Confirm writing a structured image mapping.')
@@ -2191,6 +2213,29 @@ def main():
                     except ImdError as error:
                         raise backend.Failure('physical_mapping', str(error)) from error
                     unsafe=[reason for reason in inventory['reasons'] if not reason.startswith('Mixed sector sizes')]
+                    # Only a selected interpretation may override the generic
+                    # inspection fallback. The open path rechecks the whole image.
+                    from imd_inspection import ADDRESS_MISMATCH
+                    if unsafe == [ADDRESS_MISMATCH] and not request.get('inspection_only'):
+                        explicit = request.get('explicit_format')
+                        with tempfile.TemporaryDirectory(prefix='cpmimage-labels-') as temp:
+                            try:
+                                if explicit and lookup(explicit):
+                                    definition = lookup(explicit)
+                                    selected = explicit, definition, describe(explicit, definition, Path(temp))
+                                else:
+                                    selected = resolve_sidecar(source, Path(temp)) if not explicit else None
+                                if selected:
+                                    fmt, definition, geometry = selected
+                                    profile = definition_layouts.get((fmt, catalogue.digest(definition)), {})
+                                    if profile.get('recorded_heads'):
+                                        inspect_imd(data, mapping=PhysicalMapping.from_profile(profile, geometry))
+                                        unsafe = []
+                            except MappingError:
+                                pass
+                            except backend.Failure as error:
+                                if error.code != 'invalid_sidecar':
+                                    raise
                     if (unsafe and not recorded_head_convention(data,container,None) and not recovery_tracks(data,container,None)) or request.get('inspection_only') is True:
                         imd_inspection = dict(inventory=inventory, token=str(uuid.uuid4()), source=source,
                                               sha=hashlib.sha256(data).hexdigest())
@@ -2989,6 +3034,8 @@ def main():
                     declared = definition_layouts.get((fmt,catalogue.digest(definition)))
                     if session.get('mapping') and session['mapping'].complement_data and not (declared and declared.get('complement_data')):
                         raise backend.Failure('incompatible_format','This source requires its complemented-data interpretation; review a different interpretation against the original capture.')
+                    if session.get('recorded_heads') and definition != session['definitions']:
+                        raise backend.Failure('incompatible_format', 'Reopen the original image to change recorded head interpretations.')
                     if declared is not None and PhysicalMapping.from_profile(declared,geometry) != session.get('mapping'):
                         raise backend.Failure('incompatible_format', 'This definition requires a different physical mapping; review it against the original capture separately.')
                     if session.get('mapping') is not None:
@@ -3157,6 +3204,7 @@ def main():
                                format=fmt, container='raw', definitions=definition,
                                original_container=container, owner=None, identity=source_identity,
                                geometry=geometry, dirty=False, confirmed=False, mapping=mapping, read_only=scoped or bool(reading_selection) or request.get('read_only') is True,
+                               recorded_heads=definition_layouts.get((fmt,catalogue.digest(definition)), {}).get('recorded_heads'),
                                template=data if container in ('dmk', 'imd') else None,
                                comment=observations.imd_comment)
                 order = dict(td0='scan', imd='sector_map', dmk='track_offset',
@@ -3234,6 +3282,8 @@ def main():
                 if definition is None:
                     raise backend.Failure('unknown_format', 'Select a catalogued disk definition.')
                 revision = catalogue.digest(definition)
+                if creating and definition_layouts.get((fmt,revision),{}).get('recorded_heads'):
+                    raise backend.Failure('unsupported_mapping', 'Recorded head interpretations require an existing image.')
                 if creating and definition_layouts.get((fmt,revision),{}).get('complement_data'):
                     raise backend.Failure('unsupported_transform','Create a normal image first. Complemented interpretations apply to existing structured captures.')
                 if creating and request.get('definition_sha256', revision) != revision:
@@ -3498,6 +3548,9 @@ def main():
                 mapping=session.get('mapping')
                 addresses=[(t.cylinder,t.head) for t in mapping.tracks] if mapping else []
                 outback=is_outback_order(addresses)
+                labelled = session.get('recorded_heads')
+                if labelled and (not request.get('sidecar', True) or output_container != session['original_container']):
+                    raise backend.Failure('physical_mapping', 'Keep the original container and the recorded head interpretation sidecar.')
                 limited = 'allocation_blocks' in session['geometry']
                 if limited and not request.get('sidecar', True):
                     raise backend.Failure('physical_mapping', 'Keep the interpretation sidecar to preserve the 22DISK allocation limit.')
@@ -3512,9 +3565,9 @@ def main():
                     definition = session['definitions']
                     if not definition:
                         raise backend.Failure('unsupported_backend', 'This format has no standalone definition.')
-                    if transformed or limited:
+                    if transformed or limited or labelled:
                         record=definition_records.get((session['format'],catalogue.digest(definition)))
-                        if not record or record.get('schema_version') != (4 if limited else 3):
+                        if not record or record.get('schema_version') != (5 if labelled else 4 if limited else 3):
                             raise backend.Failure('unsupported_transform','The saved interpretation record is unavailable. Save the format before publishing the image.')
                         target=destination.with_name(destination.name+'.cpmformat.json');sidecar_contents=encode_record(record)
                     elif persist_outback:
@@ -3591,6 +3644,8 @@ def main():
                                     else:
                                         mapping = PhysicalMapping.from_profile(
                                             json.loads(catalogue.read_text(profile)), session['geometry'])
+                                    if mapping.recorded_heads and not labelled:
+                                        raise MappingError('Recorded head labels require the original versioned interpretation.')
                                     if session['mapping'] is not None and mapping != session['mapping']:
                                         raise MappingError('Destination profile differs from the source RAW slot mapping.')
                                     if output_container == 'dmk':
@@ -3610,12 +3665,14 @@ def main():
                                     verified.write_bytes(transfer_dmk(encoded_bytes, mapping))
                                 else:
                                     if output_container == 'imd':
-                                        encoded_bytes = replace_imd_comment(encoded_bytes, session['comment'])
+                                        encoded_bytes = replace_imd_comment(encoded_bytes, session['comment'], mapping=mapping)
                                         encoded.write_bytes(encoded_bytes)
-                                        mapping.verify_inventory(inspect_imd(encoded_bytes)[0])
+                                        inspect_imd(encoded_bytes, mapping=mapping,
+                                                    raw=verified if mapping.recorded_heads else None)
                                     if output_container == 'jv3':
                                         verify_jv3(encoded_bytes, mapping)
-                                    transfer(output_container, mapping, folder, verified, encoded_bytes, False)
+                                    if not mapping.recorded_heads:
+                                        transfer(output_container, mapping, folder, verified, encoded_bytes, False)
                                 if file_hash(verified) != file_hash(output):
                                     raise backend.Failure('image_incompatible', 'Container failed its RAW round trip.')
                                 output = encoded
