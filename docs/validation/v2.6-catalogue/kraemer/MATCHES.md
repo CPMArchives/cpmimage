@@ -10,6 +10,13 @@ unchanged. Only source notes and aliases changed on 64 picker entries.
 
 ## Image requests
 
+December 16 update. In correspondence shared by the maintainer, Larry
+Kraemer identified himself as the author of the Allen-Bradley Advisor
+definition contributed to 22DISK. He is looking for an original image.
+ALL1 stays under review. The source's `SOFS 1` places the directory at byte
+512 and the master’s `boottrk 1` places it at byte 4,096. Check both
+locations and verify a file against known bytes when a sample arrives.
+
 December 15 update. The [public P112 kit images](../../v2.6-historical-import.md#p112)
 settled the directory question in the original request list below. The
 2005 disks use four blocks. A physical capture would still help establish

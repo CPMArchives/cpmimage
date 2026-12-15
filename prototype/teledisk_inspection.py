@@ -8,6 +8,10 @@ from collections import Counter
 import struct
 
 
+def address_notice(c, h, ic, ih):
+    return f'Recorded ID address {ic}/{ih} differs from track {c}/{h}'
+
+
 def decode_inventory(data):
     if data[:4] != b'TD02':
         raise ValueError('Invalid TeleDisk inspection inventory.')
@@ -51,7 +55,7 @@ def decode_inventory(data):
             if reasons[-1] not in findings:
                 findings.append(reasons[-1])
         if (c, h) != (ic, ih):
-            reasons.append(f'Recorded ID address {ic}/{ih} differs from track {c}/{h}')
+            reasons.append(address_notice(c, h, ic, ih))
         row = dict(index=len(records), id=sid, size=size, flags=flags,
                    id_cylinder=ic, id_head=ih, reasons=reasons,
                    payload_bytes=length, archive_checksum={0: 'No payload', 1: 'Pass', 2: 'Mismatch'}[checksum])

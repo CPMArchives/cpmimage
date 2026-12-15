@@ -10,7 +10,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import catalogue_check
 
 
-def numbered_capture(container, pattern, cylinders, ids, shift):
+def numbered_capture(container, pattern, cylinders, ids, shift, *, sector_bytes=None):
     """Store side 1 first, in descending cylinder order, irrespective of labels."""
     from teledisk_check import td0_crc
     if container == 'imd':
@@ -29,7 +29,8 @@ def numbered_capture(container, pattern, cylinders, ids, shift):
                 track = bytes([len(ids), c, h])
                 result.extend(track + bytes([td0_crc(track) & 255]))
             for sid in ids:
-                payload = bytes([c, h, sid, label]) * (32 << shift)
+                payload = (sector_bytes(c, h, sid) if sector_bytes else
+                           bytes([c, h, sid, label]) * (32 << shift))
                 if container == 'imd':
                     result.append(1)
                 else:
@@ -100,6 +101,129 @@ class SourceInspectorCheck(unittest.TestCase):
                 for sector in track['sectors']:
                     sector['id'][:2] = track['address']
             self.assertIsNone(recorded_numbering(tracks))
+
+    def test_numbered_comparison_follows_physical_positions_in_all_orders(self):
+        from outback_check import DEFINITION
+        defs = self.directory/'diskdefs'
+        defs.write_text(DEFINITION.replace('boottrk 2', 'boottrk 0'))
+        self.result('catalogue', path=str(defs))
+        # Keep the directory common to all three trials. A six-block file
+        # spans both sides and contains a distinct marker for every sector.
+        directory = bytearray(b'\xe5'*1024)
+        entry = bytearray(32)
+        entry[1:12] = b'CROSS   BIN'
+        entry[15] = 48
+        entry[16:22] = bytes(range(1, 7))
+        directory[:32] = entry
+        def sector(c, h, sid):
+            if (c, h) == (0, 0):
+                return directory[(sid-1)*128:sid*128]
+            return bytes([10*c + 40*h + sid])*128
+
+        # Independent physical track markers, in file order from block 1.
+        expected = {}
+        for name, markers in [('alternating', [40,10,50,20,60,30]),
+                              ('side_major', [10,20,30,40,50,60]),
+                              ('outback', [10,20,30,70,60,50])]:
+            content = b''.join(bytes([m+i])*128 for m in markers for i in range(1,9))
+            expected[name] = dict(bytes=6144, sha256=hashlib.sha256(content).hexdigest())
+        for pattern in ('COLUMBIA', 'EVEN-ODD'):
+            for kind in ('imd', 'td0'):
+                with self.subTest(pattern=pattern, kind=kind):
+                    data = numbered_capture(kind, pattern, 4, [1,5,2,6,3,7,4,8], 0, sector_bytes=sector)
+                    source = self.directory/('cross.'+kind)
+                    source.write_bytes(data)
+                    info = self.result('investigate', image=str(source))
+                    self.assertEqual(info['candidate_count'], 0)
+                    token = info['token']
+                    row, = self.result('investigation_page', token=token, view='rejected')['rows']
+                    self.assertEqual(row['recorded_numbering'], pattern)
+                    key = row['comparison_id']
+                    result = self.result('investigation_compare_orders', token=token, comparison_id=key)
+                    self.assertEqual(result['track_basis'], 'physical_cylinder_head')
+                    self.assertEqual(result['recorded_numbering'], pattern)
+                    self.assertFalse(result['complement_data'])
+                    self.assertEqual({t['order']: t['files']['00CROSS.BIN'] for t in result['trials']}, expected)
+                    report = self.directory/(pattern+kind+'.json')
+                    self.result('investigation_report', token=token, destination=str(report))
+                    saved = json.loads(report.read_bytes())
+                    self.assertEqual(saved['side_order_comparisons'][key], result)
+                    self.assertEqual(saved['rejected'], [row])
+                    self.assertIsNone(saved['selected_hypothesis'])
+                    self.assertFalse(saved['candidates'])
+                    self.assertEqual(source.read_bytes(), data)
+                    self.assertFalse(list(self.directory.glob('*.mapping.json')))
+                    self.assertFalse(list(self.directory.glob('*.cpmformat.json')))
+
+    def test_numbered_comparison_requires_exact_shape_and_no_explicit_mapping(self):
+        from outback_check import DEFINITION
+        defs = self.directory/'diskdefs'
+        grouped = DEFINITION.replace('tracks 8', 'tracks 4').replace('sectrk 8', 'sectrk 16')
+        offset = DEFINITION.replace(' skew 1', ' offset 128\n skew 1')
+        defs.write_text(grouped.replace('outback-fixture', 'a-group') +
+                        offset.replace('outback-fixture', 'b-offset') + DEFINITION)
+        self.result('catalogue', path=str(defs))
+        source = self.directory/'numbered.imd'
+        data = numbered_capture('imd', 'COLUMBIA', 4, range(1,9), 0)
+        source.write_bytes(data)
+        def investigate(**known):
+            token = self.result('investigate', image=str(source), known=known)['token']
+            return token, [r for r in self.result('investigation_page', token=token, view='rejected')['rows']
+                           if 'comparison_id' in r]
+        self.assertFalse(investigate(tracks=7)[1])
+        for suffix in ('.mapping.json', '.cpmformat.json'):
+            token, rows = investigate()
+            self.assertEqual([r['id'] for r in rows], ['outback-fixture'])
+            sidecar = source.with_name(source.name+suffix)
+            sidecar.write_text('{}')
+            result = self.request('investigation_compare_orders', token=token, comparison_id=rows[0]['comparison_id'])
+            self.assertEqual(result['error'], 'physical_mapping')
+            self.assertFalse(investigate()[1])
+            sidecar.unlink()
+        damaged = bytearray(data)
+        damaged[data.index(b'\x1a')+1+5+8] ^= 1
+        source.write_bytes(damaged)
+        self.assertFalse(investigate()[1])
+        source = self.directory/'damaged.td0'
+        damaged = bytearray(numbered_capture('td0', 'EVEN-ODD', 4, range(1,9), 0))
+        damaged[12+4+5] ^= 1  # Payload checksum on a sector with a differing cylinder ID.
+        source.write_bytes(damaged)
+        self.assertFalse(investigate()[1])
+
+    def test_even_odd_arc2_shape_uses_definition_skew_across_heads(self):
+        # Supply the ARC2 dimensions as a hypothesis. The research definition
+        # itself remains unavailable in the executable catalogue.
+        known = dict(tracks=160, sectors_per_track=5, sector_size=1024, block_size=2048,
+                     directory_entries=320, boot_sectors=10, skew=3)
+
+        def sector(c, h, sid):
+            # Two boot tracks. Block 17 starts at logical sector 44.
+            # The 1,4,2,5,3 translation puts it at 4/0/3 and 4/1/1 in ALT,
+            # clear of both side-major directory tracks (2/0 and 3/0).
+            if (c, h, sid) == (1, 0, 1):
+                entry = bytearray(32)
+                entry[1:12] = b'ACROSS  BIN'
+                entry[15:18] = bytes([16,17,0])
+                return entry + b'\xe5'*992
+            if (c, h, sid) == (4, 0, 3):
+                return b'A'*1024
+            if (c, h, sid) == (4, 1, 1):
+                return b'B'*1024
+            return b'\xe5'*1024
+
+        source = self.directory/'anonymous.imd'
+        data = numbered_capture('imd', 'EVEN-ODD', 80, [5,4,3,2,1], 3, sector_bytes=sector)
+        source.write_bytes(data)
+        info = self.result('investigate', image=str(source), known=known)
+        token = info['token']
+        rows = self.result('investigation_page', token=token, view='rejected')['rows']
+        row, = [r for r in rows if r['id'].startswith('hypothesis-') and 'comparison_id' in r]
+        result = self.result('investigation_compare_orders', token=token, comparison_id=row['comparison_id'])
+        alt, out, back = result['trials']
+        expected = hashlib.sha256(b'A'*1024 + b'B'*1024).hexdigest()
+        self.assertEqual(alt['files']['00ACROSS.BIN'], dict(bytes=2048, sha256=expected))
+        self.assertEqual([out['status'], back['status']], ['empty', 'empty'])
+        self.assertEqual(source.read_bytes(), data)
 
     def test_investigation_exports_numbering_as_observation_only(self):
         source = self.directory/'observed.imd'

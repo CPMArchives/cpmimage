@@ -10,6 +10,8 @@ FIELDS={'sector_size':(128,8192),'tracks':(1,512),'sectors_per_track':(1,256),
 def comparison_layout(tracks):
     """Only compare full, uniform captures with unambiguous physical addresses."""
     from container_mapping import MappingError, side_track_orders
+    from physical_comparison import recorded_numbering
+    from teledisk_inspection import address_notice
     if not tracks or len(tracks) < 4 or not tracks[0]['sectors']:
         return None
     first = tracks[0]
@@ -21,6 +23,7 @@ def comparison_layout(tracks):
     if ids != list(range(ids[0], ids[0] + len(ids))):
         return None
     slots = {}
+    different_headers = False
     for track in tracks:
         address = tuple(track['address'])
         if (address in slots or track.get('ambiguous_track') or track['findings']
@@ -29,11 +32,22 @@ def comparison_layout(tracks):
         sectors = sorted(track['sectors'], key=lambda s: s['id'][2])
         if [s['id'][2] for s in sectors] != ids:
             return None
-        if any(tuple(s['id'][:2]) != address or s['findings'] or s.get('td0_flags')
-               or not s['available'] or s['size'] != size or len(s['payload']) != size
-               for s in sectors):
-            return None
+        for sector in sectors:
+            if (sector.get('td0_flags') or not sector['available'] or sector['size'] != size
+                    or len(sector['payload']) != size):
+                return None
+            recorded = tuple(sector['id'][:2])
+            # The TD0 reader reports even consistent address changes.
+            # Keep the notice in the inventory. Reject all other findings.
+            if sector['findings'] and not (recorded != address and 'td0_flags' in sector
+                                           and sector['findings'] == [address_notice(*address, *recorded)]):
+                return None
+            different_headers |= recorded != address
         slots[address] = [s['payload'] for s in sectors]
+    # Permit only a complete, independently recognized numbering convention.
+    # Never use the recorded cylinder as a physical slot or as a traversal hint.
+    if different_headers and not recorded_numbering(tracks):
+        return None
     try:
         orders = side_track_orders(slots, include_outback=True)
     except MappingError:
