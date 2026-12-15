@@ -341,3 +341,9 @@ Trials require an exact size match and refuse competing successful orders;
 a readable directory alone does not settle them. Automatic structured-capture
 OUTBACK identification and historical/cross-platform qualification remain work
 in progress.
+
+On a matching Xerox 16/8 TD0, the **XER7** reading choice uses OUTBACK and
+counts 163 allocation blocks, including the directory. The physical tracks
+have room for 175 complete blocks. Workbench leaves the extra space out of
+the free-space total and keeps the original capture available for read-only
+inspection.

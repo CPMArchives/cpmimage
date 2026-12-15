@@ -1323,8 +1323,11 @@ def main():
                       '# Recorded heads 0xF0 and 0xF2. OUTBACK, ascending sector IDs.\n'
                       '# Source SHA-256: ' + hashlib.sha256(data).hexdigest() + '\n'
                       '  tracks 80\n  sectrk 9\n  seclen 512\n  boottrk 2\n'
-                      '  maxdir 64\n  blocksize 2048\n  skew 1\n  os 2.2\nend\n')
+                      '  maxdir 64\n  blocksize 2048\n  skew 1\n  os 2.2\n'
+                      f"  workbench:blocks={region['allocation_blocks']}\nend\n")
         geometry = describe(fmt, definition, directory)
+        if geometry.get('allocation_blocks') != region['allocation_blocks']:
+            return None
         viewed = evaluate_scoped_view(source, data, 'td0', fmt, definition, geometry,
                                       directory, rid, extent=region)
         if not viewed:

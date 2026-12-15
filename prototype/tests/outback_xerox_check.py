@@ -49,6 +49,17 @@ DEVELOPMENT = {
 }
 
 
+def outback_bytes(sectors):
+    """Assemble the 80 core tracks independently of Workbench's mapping."""
+    order = [(c, 0) for c in range(40)] + [(c, 1) for c in reversed(range(40))]
+    return b''.join(sectors[c, h, sid] for c, h in order for sid in range(1, 10))
+
+
+def core_image(inventory):
+    return outback_bytes({(c, h, s['id']): inventory['records'][s['index']][1]
+                          for (c, h), rows in inventory['tracks'].items() for s in rows})
+
+
 @unittest.skipUnless(os.environ.get('CPMWB_XEROX_DIR'), 'External Xerox 16/8 captures not configured')
 class XeroxOutbackCheck(unittest.TestCase):
     setUp = catalogue_check.CatalogueCheck.setUp
@@ -111,6 +122,90 @@ class XeroxOutbackCheck(unittest.TestCase):
         data = self.system_file(self.inventory('16-8sys8'), '00SUBMIT.CMD')
         self.compare_orders('16-8cpm5', 30, {'00SUBMIT.CMD': data})
 
+    def check_files(self, opened, raw):
+        # These two disks have one entry per file, with up to two 16 KiB extents.
+        body = raw[9216:]
+        files, used = {}, {0}
+        for offset in range(0, 2048, 32):
+            entry = body[offset:offset+32]
+            if entry[0] == 0xe5:
+                continue
+            self.assertEqual(entry[0], 0)
+            title = bytes(b & 127 for b in entry[1:12]).decode('ascii')
+            name = '00' + title[:8].rstrip() + '.' + title[8:].rstrip()
+            self.assertNotIn(name, files)
+            self.assertIn(entry[12], (0, 1))
+            length = (128 * entry[12] + entry[15]) * 128
+            pointers = entry[16:].rstrip(b'\0')
+            self.assertEqual(len(pointers), (length + 2047) // 2048)
+            for block in pointers:
+                self.assertNotIn(block, used)
+                self.assertLess(block, 163)
+                used.add(block)
+            files[name] = b''.join(body[i*2048:(i+1)*2048] for i in pointers)[:length]
+        self.assertEqual(opened['total_bytes'], 163 * 2048)
+        self.assertEqual(opened['free_bytes'], (163 - len(used)) * 2048)
+        self.check_exports(opened, files)
+        return used, files
+
+    def check_exports(self, opened, files):
+        self.assertEqual({e['name'] for e in opened['entries']}, set(files))
+        for i, (name, expected) in enumerate(files.items()):
+            dest = self.directory / f"{opened['session']}-{i}.bin"
+            self.result('export', session=opened['session'], name=name, destination=str(dest))
+            self.assertEqual(dest.read_bytes(), expected, name)
+
+    def check_fill(self, stem, kind, data, raw):
+        from imd_inspection import decode_imd
+        image = self.directory / f'{stem}-source.{kind}'
+        image.write_bytes(data)
+        target = self.directory / f'{stem}-saved.{kind}'
+        args = dict(format='private-xer7', container=kind)
+        opened = self.result('open', image=str(image), **args)
+        used, files = self.check_files(opened, raw)
+        token = opened['session']
+        addition = self.directory / 'fill.bin'
+        addition.write_bytes(hashlib.shake_256(b'XER7').digest(opened['free_bytes']))
+        edit = dict(session=token, action='import', name='00FILL.BIN', path=str(addition), confirmed=True)
+        self.result('edit', **edit)
+        self.result('discard', session=token)
+        self.assertEqual(image.read_bytes(), data)
+        self.result('edit', **edit)
+        extra = self.directory / 'overflow.bin'
+        extra.write_bytes(b'X' * 128)
+        self.assertEqual(self.request('edit', **dict(edit, name='00EXTRA.BIN', path=str(extra)))['error'],
+                         'edit_failed')
+        save = dict(session=token, destination=str(target), container=kind)
+        plan = self.result('save_plan', **save)
+        self.result('save', plan=plan, confirm_sidecar=True, **save)
+        self.assertEqual(image.read_bytes(), data)
+        saved = target.read_bytes()
+        if kind == 'imd':
+            before, after = decode_imd(data), decode_imd(saved)
+
+            def headers(inv):
+                return [(t['cylinder'], t['head'], t['mode'], t['cylinder_map'], t['head_map'],
+                         [(s['cylinder'], s['head'], s['id'], s['size']) for s in t['sectors']])
+                        for t in inv['tracks']]
+            self.assertEqual(headers(before), headers(after))
+            self.assertEqual(before['reasons'], after['reasons'])
+            self.assertEqual(before['comment'], after['comment'])
+            saved = outback_bytes({(t['cylinder'], t['head'], s['id']): s['payload']
+                                    for t in after['tracks'] for s in t['sectors']})
+        self.assertEqual(saved[:9216], raw[:9216])
+        for slot in range(9216, 9216 + 2048, 32):
+            if raw[slot] != 0xe5:
+                self.assertEqual(saved[slot:slot+32], raw[slot:slot+32])
+        end = 9216 + 163 * 2048
+        self.assertEqual(saved[end:], raw[end:])
+        for block in used - {0}:
+            start = 9216 + block * 2048
+            self.assertEqual(saved[start:start+2048], raw[start:start+2048])
+        reopened = self.result('open', image=str(target), sidecar=True, **args)
+        self.assertEqual(reopened['free_bytes'], 0)
+        self.assertEqual(reopened['total_bytes'], 163 * 2048)
+        self.check_exports(reopened, {**files, '00FILL.BIN': addition.read_bytes()})
+
     @unittest.skipUnless(os.environ.get('CPMWB_KRAEMER_FILE'), 'External 22DISK definitions')
     def test_xer7_with_original_recorded_heads(self):
         """Keep the observed F0/F2 maps in private 40-cylinder IMD projections."""
@@ -148,8 +243,12 @@ class XeroxOutbackCheck(unittest.TestCase):
                     self.result('export', session=opened['session'], name=name, destination=str(dest))
                     self.assertEqual(dest.read_bytes(), self.system_file(reference, name))
                 self.assertEqual(image.read_bytes(), imd)
+                raw = core_image(original)
+                for kind, data in [('raw', raw), ('imd', bytes(imd))]:
+                    with self.subTest(container=kind):
+                        self.check_fill(stem, kind, data, raw)
 
-    def check_original(self, stem, count, expected):
+    def check_original(self, stem, count, expected, raw):
         path = self.directory / 'unlabelled.td0'
         path.write_bytes((self.directory / (stem + '.td0')).read_bytes())
         inspected = self.result('inspect', image=str(path))
@@ -157,11 +256,13 @@ class XeroxOutbackCheck(unittest.TestCase):
         self.assertNotIn('td0_inspection', inspected)
         row, = inspected['proposed']
         self.assertEqual(row['status'], 'hypothesis')
+        self.assertEqual(row['geometry']['allocation_blocks'], 163)
         self.assertEqual(row['evaluation']['file_verification']['files'], count)
         args = dict(format=row['id'], container='td0', reading_hypothesis=row['reading_hypothesis'],
                     definition_sha256=row['definition_sha256'])
         opened = self.result('open', image=str(path), **args)
         self.assertEqual(len(opened['entries']), count)
+        self.check_files(opened, raw)
         view = opened['read_only_view']
         self.assertEqual(view['order'], 'outback')
         self.assertEqual(view['head_labels'], {'0': 240, '1': 242})
@@ -187,7 +288,7 @@ class XeroxOutbackCheck(unittest.TestCase):
 
     def compare_orders(self, source, entries, expected):
         original = self.inventory(source)
-        self.check_original(source, entries, expected)
+        self.check_original(source, entries, expected, core_image(original))
         # Preserve scan order and physical addresses. Only the temporary IMD
         # normalizes recorded head IDs F0/F2 and excludes four no-ID observations.
         self.assertEqual(set(original['tracks']), {(c, h) for c in range(42) for h in (0, 1)})
