@@ -19,6 +19,28 @@ def outcome(source):
 
 @unittest.skipUnless(os.environ.get('CPMWB_KRAEMER_FILE'), 'external 22DISK definitions')
 class HistoricalReviewCheck(unittest.TestCase):
+    def check_skip(self, row, source, line, result):
+        from compare_kraemer_catalogue import physical
+        p = physical(source)
+        self.assertTrue(p['skip'])
+        self.assertEqual(row['Decision'], 'Review only')
+        self.assertEqual(row['Data encoding'], p['encoding'])
+        track = p['sectors'] * p['size']
+        block = 128 * (p['BLM'] + 1)
+        needed = p['DSM'] + 1
+        space = (p['cylinders'] * p['sides'] - p['OFS']) * track
+        inside, extra = space // block, (space - track) // block
+        for key, value in [('Source line', line), ('OFS', p['OFS']), ('Data track bytes', track),
+                           ('Required blocks', needed), ('First track in OFS', inside),
+                           ('First track extra', extra)]:
+            self.assertEqual(int(row[key]), value, key)
+        self.assertIsInstance(result, str)
+        self.assertIn(f'SKIP · DSM requires {needed} blocks', result)
+        self.assertIn(f"inside OFS {p['OFS']}, {inside} fit", result)
+        self.assertIn(f'separately leaves {extra}', result)
+        self.assertIn({'Neither': 'Neither count fits', 'Both': 'Both counts fit',
+                       'Included only': 'Only counting it inside OFS fits'}[row['Capacity result']], result)
+
     def check_shortfall(self, row, source, line, result):
         # Use the independent comparison parser and count bytes before division.
         from compare_kraemer_catalogue import physical
@@ -66,6 +88,10 @@ class HistoricalReviewCheck(unittest.TestCase):
         with ledger.with_name('oversized-allocations.csv').open(encoding='utf-8', newline='') as f:
             oversized = {r['Source ID']:r for r in csv.DictReader(f)}
         self.assertEqual(len(oversized), 141)
+        with ledger.with_name('skip.csv').open(encoding='utf-8', newline='') as f:
+            skips = {r['Source ID']: r for r in csv.DictReader(f)}
+        self.assertEqual(len(skips), 16)
+        self.assertEqual(set(skips), {k for k, r in decisions.items() if r['Current finding'].startswith('SKIP')})
         self.assertEqual(set(heads), {k for k, row in decisions.items() if 'records head' in row['Current finding']})
         additional = set()
         complete = 0
@@ -88,6 +114,9 @@ class HistoricalReviewCheck(unittest.TestCase):
                 self.assertEqual(int(decision['Source line']), item['line'])
                 limit = lower.pop(name, None)
                 head = heads.pop(name, None)
+                if name in skips:
+                    self.check_skip(skips.pop(name), source, item['line'], result)
+                    continue
                 if name in oversized:
                     prior = head or decision
                     self.assertEqual(prior['Decision'], 'Review only')
@@ -126,4 +155,5 @@ class HistoricalReviewCheck(unittest.TestCase):
         self.assertFalse(lower)
         self.assertFalse(heads)
         self.assertFalse(oversized)
+        self.assertFalse(skips)
         self.assertEqual(additional, controls.ADDITIONAL)

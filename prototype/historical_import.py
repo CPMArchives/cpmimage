@@ -20,8 +20,8 @@ ORDERS = {'ALT': 'alternating', 'SIDES': 'alternating',
 MODES = {500: 0, 300: 1, 250: 2}
 # LibDsk rate tokens and 22DISK controller clocks are different vocabularies.
 RATES = {'SD': 250, 'DD': 300, 'HD': 500, 'ED': 1000}
-SKIP_REASON = ('SKIP needs mixed-density investigation. Inspect the first FM track '
-               'and establish whether it is already reserved before choosing an offset.')
+SKIP_REASON = ('SKIP needs a capture. Inspect track 0/0 and the directory start '
+               'before counting any additional reserved space.')
 
 
 class ReviewOnly(CatalogueError):
@@ -207,6 +207,35 @@ def _parameters(lines):
     return p
 
 
+def _skip_review(d, cylinders, heads, track_bytes, block, encoding, order):
+    """Compare two reservation counts without assuming a size for track 0/0."""
+    if 'OFS' not in d or not 0 < d['OFS'] < cylinders * heads:
+        return SKIP_REASON
+    ofs = d['OFS']
+    remaining = cylinders * heads - ofs
+    included = remaining * track_bytes // block
+    extra = (remaining - 1) * track_bytes // block
+    needed = d['DSM'] + 1
+    summary = (f'SKIP · DSM requires {needed} blocks. With track 0/0 inside OFS {ofs}, '
+               f'{included} fit. Counting it separately leaves {extra}. ')
+    if needed > included:
+        summary += 'Neither count fits. Check geometry, reservation and DSM. '
+    elif needed > extra:
+        summary += 'Only counting it inside OFS fits. '
+    else:
+        summary += 'Both counts fit. '
+    if heads == 2 and order == 'EAGLE' and ofs == cylinders:
+        return summary + 'OFS spans one side in EAGLE order. Check both head labels and the start of side two.'
+    if encoding == 'FM':
+        return summary + 'The data tracks also specify FM. Inspect track 0/0 and locate the directory.'
+    if needed > included:
+        return summary + 'Locate the directory on a capture before changing the definition.'
+    offsets = f'{(ofs - 1) * track_bytes:,}'
+    if needed <= extra:
+        offsets += f' or {ofs * track_bytes:,}'
+    return summary + f'Look for the directory {offsets} bytes past the end of track 0/0 on a capture.'
+
+
 def _twentytwo(source):
     lines = source.splitlines()
     header = _syntax(lines[0]).split(None, 2)
@@ -215,8 +244,6 @@ def _twentytwo(source):
     if _syntax(lines[-1]).upper() != 'END':
         raise ReviewOnly('Expected END on its own line.')
     p = _parameters(lines[1:-1])
-    if 'SKIP' in p:
-        raise ReviewOnly(SKIP_REASON)
     encoding, clock = p['DENSITY']
     if encoding not in ('FM', 'MFM') or clock not in ('LOW', 'HIGH'):
         raise ReviewOnly('Expected FM or MFM with a HIGH or LOW clock.')
@@ -257,6 +284,8 @@ def _twentytwo(source):
     if not 3 <= d['BSH'] <= 7 or d['BLM'] != (1 << d['BSH']) - 1:
         raise ReviewOnly('BSH and BLM must agree on a 1–16 KiB allocation block.')
     block = 128 << d['BSH']
+    if 'SKIP' in p:
+        raise ReviewOnly(_skip_review(d, cylinders, heads, width * size, block, encoding, order))
     entries = d['DRM'] + 1
     reserved = d['OFS'] * width if 'OFS' in d else d['SOFS']
     sectors = cylinders * heads * width

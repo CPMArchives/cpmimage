@@ -111,6 +111,12 @@ END
         self.image.write_bytes(imd_bytes())
         before = self.image.read_bytes()
         for i, source in [(0, original), (2, modified)]:
+            skipped = source.replace('SKEW 3', 'SKEW 3 SKIP')
+            review = self.success('definition_import', text=skipped)
+            self.assertEqual(set(review), {'review_only', 'source'})
+            self.assertEqual(review['source'], skipped)
+            self.assertIn('inside OFS 1, 6 fit', review['review_only'])
+            self.assertIn('separately leaves 4', review['review_only'])
             oversized = source.replace('DSM 5', 'DSM 6')
             review = self.success('definition_import', text=oversized)
             self.assertEqual(set(review), {'review_only', 'source'})

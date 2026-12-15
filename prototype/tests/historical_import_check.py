@@ -25,6 +25,19 @@ END
 
 
 class HistoricalImportCheck(unittest.TestCase):
+    def test_skip_review_keeps_reservation_hypotheses_separate(self):
+        source = sample().replace('26,128', '26,128 SKIP')
+        with self.assertRaisesRegex(ReviewOnly, 'data tracks also specify FM'):
+            convert(source)
+        mfm = source.replace('FM, HIGH', 'MFM, HIGH')
+        for dsm, expected in [(242, 'directory 3,328 bytes'), (239, 'directory 3,328 or 6,656 bytes'),
+                              (243, 'Neither count fits')]:
+            with self.subTest(dsm=dsm), self.assertRaisesRegex(ReviewOnly, expected):
+                convert(mfm.replace('DSM 242', f'DSM {dsm}'))
+        for reservation in ('SOFS 52', 'OFS 0', 'OFS 77'):
+            with self.assertRaisesRegex(ReviewOnly, 'SKIP needs a capture'):
+                convert(mfm.replace('OFS 2', reservation))
+
     def test_oversized_allocations_stay_under_review(self):
         # 77 x 26 x 128, less 52 sectors, leaves 243 KiB and 768 bytes.
         for reservation in ('OFS 2', 'SOFS 52'):
