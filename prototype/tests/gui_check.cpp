@@ -1372,12 +1372,15 @@ private slots:
 
     void investigationComparesFilesAcrossSideOrders_data() {
         QTest::addColumn<bool>("numbered");
-        QTest::newRow("ordinary") << false;
-        QTest::newRow("columbia") << true;
+        QTest::addColumn<bool>("complemented");
+        QTest::newRow("ordinary") << false << false;
+        QTest::newRow("columbia") << true << false;
+        QTest::newRow("columbia-complemented") << true << true;
     }
 
     void investigationComparesFilesAcrossSideOrders() {
         QFETCH(bool, numbered);
+        QFETCH(bool, complemented);
         QTemporaryDir temp;
         Window window(qEnvironmentVariable("CPMIMAGE_ROOT"), qEnvironmentVariable("CPMIMAGE_PYTHON", "python3"),
                       qEnvironmentVariable("CPMIMAGE_HELPER"), 30000, 2000, {}, temp.filePath("settings.ini"));
@@ -1397,6 +1400,9 @@ private slots:
                     entry[16] = 2; // First logical block on side 1.
                     track.replace(0, 32, entry);
                 }
+                if (complemented)
+                    for (char &ch : track)
+                        ch = char(~static_cast<unsigned char>(ch));
                 for (int i = 0; i < 8; ++i)
                     imd.append(char(1)).append(track.mid(i*128, 128));
             }
@@ -1424,6 +1430,11 @@ private slots:
             tabs->setCurrentIndex(1);
         }
         QTRY_VERIFY_WITH_TIMEOUT(button->isVisible() && button->isEnabled(), 15000);
+        auto *invert = dialog->findChild<QCheckBox *>("complementInvestigationOrders");
+        QVERIFY(invert && !invert->isChecked());
+        QCOMPARE(invert->isVisible(), numbered);
+        if (complemented)
+            invert->click();
         if (numbered) {
             QVERIFY(!dialog->findChild<QPushButton *>("reviewInvestigationHypothesis")->isEnabled());
             QVERIFY(dialog->findChild<QLabel *>("investigationExplanation")->text().contains("COLUMBIA"));
@@ -1444,6 +1455,7 @@ private slots:
         dialog->findChild<QDialog *>("investigationOrderComparison")->reject();
         dialog->findChild<QTabBar *>("investigationPages")->setCurrentIndex(2);
         QTRY_VERIFY(button->isHidden());
+        QVERIFY(invert->isHidden() && !invert->isChecked());
         QVERIFY(file.open(QIODevice::ReadOnly));
         QCOMPARE(file.readAll(), imd);
     }

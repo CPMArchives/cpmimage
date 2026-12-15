@@ -139,6 +139,10 @@ class SourceInspectorCheck(unittest.TestCase):
                     row, = self.result('investigation_page', token=token, view='rejected')['rows']
                     self.assertEqual(row['recorded_numbering'], pattern)
                     key = row['comparison_id']
+                    if pattern == 'EVEN-ODD':
+                        refused = self.request('investigation_compare_orders', token=token,
+                                               comparison_id=key, complement_data=True)
+                        self.assertEqual(refused['error'], 'invalid_request')
                     result = self.result('investigation_compare_orders', token=token, comparison_id=key)
                     self.assertEqual(result['track_basis'], 'physical_cylinder_head')
                     self.assertEqual(result['recorded_numbering'], pattern)
@@ -154,6 +158,85 @@ class SourceInspectorCheck(unittest.TestCase):
                     self.assertEqual(source.read_bytes(), data)
                     self.assertFalse(list(self.directory.glob('*.mapping.json')))
                     self.assertFalse(list(self.directory.glob('*.cpmformat.json')))
+
+    def test_columbia_complement_is_explicit_and_keeps_both_readings(self):
+        # COLA and COLB dimensions only. No assumption about their DSM limits.
+        # After two boot tracks, a 4 KiB file starts four sectors before
+        # the side boundary in either side-major order.
+        for cylinders, block_size, entries, blocks in (
+                (40, 2048, 64, [94, 95]), (80, 4096, 256, [97])):
+            known = dict(tracks=2*cylinders, sectors_per_track=10, sector_size=512,
+                         block_size=block_size, directory_entries=entries, boot_sectors=20, skew=1)
+            entry = bytearray(32)
+            entry[1:12] = b'CROSS   BIN'
+            entry[15] = 32
+            entry[16:16+len(blocks)] = bytes(blocks)
+
+            def sector(c, h, sid):
+                data = b'\xe5'*512
+                if (c, h, sid) == (2, 0, 1):
+                    data = entry + data[32:]
+                elif h == 0 and c == cylinders-1 and sid >= 7:
+                    data = bytes([sid])*512
+                elif h == 1 and c in (0, cylinders-1) and sid <= 4:
+                    data = bytes([sid + (10 if c == 0 else 20)])*512
+                return bytes(b ^ 255 for b in data)
+
+            for kind in ('imd', 'td0'):
+                with self.subTest(cylinders=cylinders, kind=kind):
+                    image = numbered_capture(kind, 'COLUMBIA', cylinders, range(10,0,-1), 2, sector_bytes=sector)
+                    source = self.directory/('anonymous.'+kind)
+                    source.write_bytes(image)
+                    token = self.result('investigate', image=str(source), known=known)['token']
+                    rows = self.result('investigation_page', token=token, view='rejected')['rows']
+                    row, = [r for r in rows if r['id'].startswith('hypothesis-') and 'comparison_id' in r]
+                    key = row['comparison_id']
+                    args = dict(token=token, comparison_id=key)
+                    for bad in (1, 'true', None):
+                        self.assertEqual(self.request('investigation_compare_orders', **args,
+                                                      complement_data=bad)['error'], 'invalid_request')
+                    plain = self.result('investigation_compare_orders', **args)
+                    self.assertFalse(plain['complement_data'])
+                    self.assertFalse(any(t.get('files') for t in plain['trials']))
+                    result = self.result('investigation_compare_orders', **args, complement_data=True)
+                    self.assertTrue(result['complement_data'])
+                    alt, out, back = result['trials']
+                    self.assertEqual(alt['status'], 'empty')
+                    for trial, tail in ((out, [11,12,13,14]), (back, [21,22,23,24])):
+                        data = b''.join(bytes([i])*512 for i in [7,8,9,10] + tail)
+                        self.assertEqual(trial['files']['00CROSS.BIN'],
+                                         dict(bytes=4096, sha256=hashlib.sha256(data).hexdigest()))
+                    report = self.directory/f'comparison-{cylinders}-{kind}.json'
+                    self.result('investigation_report', token=token, destination=str(report))
+                    saved = json.loads(report.read_bytes())
+                    self.assertEqual(saved['side_order_comparisons'][key], plain)
+                    self.assertEqual(saved['complemented_side_order_comparisons'][key], result)
+                    self.assertIn(row, saved['rejected'])
+                    self.assertIsNone(saved['selected_hypothesis'])
+                    self.assertEqual(source.read_bytes(), image)
+                    self.assertFalse(list(self.directory.glob('*.mapping.json')))
+                    self.assertFalse(list(self.directory.glob('*.cpmformat.json')))
+
+    def test_columbia_report_shares_limit_across_payload_modes(self):
+        from outback_check import DEFINITION
+        defs = self.directory/'diskdefs'
+        defs.write_text(''.join(DEFINITION.replace('outback-fixture', f'trial-{i}') for i in range(9)))
+        self.result('catalogue', path=str(defs))
+        source = self.directory/'numbered.imd'
+        source.write_bytes(numbered_capture('imd', 'COLUMBIA', 4, range(1,9), 0,
+                                            sector_bytes=lambda *_: b'\xe5'*128))
+        token = self.result('investigate', image=str(source))['token']
+        rows = self.result('investigation_page', token=token, view='rejected')['rows']
+        keys = [row['comparison_id'] for row in rows]
+        self.assertEqual(len(set(keys)), 9)
+        for key in keys[:8]:
+            for mode in (False, True):
+                self.result('investigation_compare_orders', token=token, comparison_id=key, complement_data=mode)
+        for mode in (False, True):
+            refused = self.request('investigation_compare_orders', token=token,
+                                   comparison_id=keys[8], complement_data=mode)
+            self.assertEqual(refused['error'], 'verification_limit')
+        self.result('investigation_compare_orders', token=token, comparison_id=keys[0], complement_data=True)
 
     def test_numbered_comparison_requires_exact_shape_and_no_explicit_mapping(self):
         from outback_check import DEFINITION

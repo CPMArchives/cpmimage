@@ -116,6 +116,10 @@ class InvestigationDialog : public QDialog {
         explanation->setObjectName("investigationExplanation");
         explanation->setWordWrap(true);
         layout->addWidget(explanation);
+        complement = new QCheckBox("Try complemented bytes (invert every data bit)");
+        complement->setObjectName("complementInvestigationOrders");
+        complement->setToolTip("Invert sector data in private comparison copies only. The original image and headers stay unchanged.");
+        layout->addWidget(complement);
         auto *technical = new QCheckBox("Show technical evidence");
         technical->setObjectName("showTechnicalEvidence");
         layout->addWidget(technical);
@@ -138,7 +142,8 @@ class InvestigationDialog : public QDialog {
                 return;
             const auto key = rows.at(table->currentRow()).toObject()["comparison_id"].toString();
             summary->setText("Reading files in three side orders…");
-            send({{"op", "investigation_compare_orders"}, {"token", token}, {"comparison_id", key}},
+            send({{"op", "investigation_compare_orders"}, {"token", token}, {"comparison_id", key},
+                  {"complement_data", complement->isVisible() && complement->isChecked()}},
                  [this](QJsonObject result) {
                      summary->setText("Side comparison added to the investigation report. The image is unchanged.");
                      showComparison(result);
@@ -157,6 +162,7 @@ class InvestigationDialog : public QDialog {
         connect(previous, &QPushButton::clicked, this, [this] { page(std::max(0, start - 16)); });
         connect(next, &QPushButton::clicked, this, [this] { page(start + rows.size()); });
         connect(table, &QTableWidget::itemSelectionChanged, this, [this] {
+            complement->setChecked(false);
             int row = table->currentRow();
             if (row >= 0 && row < rows.size()) {
                 const auto item = rows[row].toObject();
@@ -199,7 +205,7 @@ class InvestigationDialog : public QDialog {
                         ? QString("skew %1").arg(geo["skew"].toInt()) : QString("a sector translation table");
                     explanation->setText(
                         QString("%1 headers match the observed pattern. Compare side orders using physical track "
-                                "positions and uncomplemented data. This trial uses %2-byte blocks, %3 directory "
+                                "positions. This trial uses %2-byte blocks, %3 directory "
                                 "entries, %4 reserved sectors and %5. The format remains unconfirmed.")
                             .arg(item["recorded_numbering"].toString()).arg(geo["block_size"].toInt())
                             .arg(geo["directory_entries"].toInt()).arg(geo["boot_sectors"].toInt())
@@ -346,9 +352,16 @@ class InvestigationDialog : public QDialog {
         previous->setEnabled(!busy && !token.isEmpty() && start > 0);
         next->setEnabled(!busy && !token.isEmpty() && start + rows.size() < total);
         exportButton->setEnabled(!busy && !token.isEmpty());
-        compare->setVisible(table->currentRow() >= 0 && table->currentRow() < rows.size() &&
-                            rows[table->currentRow()].toObject().contains("comparison_id"));
+        const int row = table->currentRow();
+        const auto selected = row >= 0 && row < rows.size() ? rows.at(row).toObject() : QJsonObject();
+        compare->setVisible(selected.contains("comparison_id"));
         compare->setEnabled(!busy);
+        const bool canComplement = selected.contains("comparison_id") &&
+                                   selected["recorded_numbering"].toString() == "COLUMBIA";
+        if (!canComplement)
+            complement->setChecked(false);
+        complement->setVisible(canComplement);
+        complement->setEnabled(!busy);
         reviewButton->setEnabled(
             !busy && view->currentData() == "candidates" && table->currentRow() >= 0 &&
             table->currentRow() < rows.size() &&
@@ -484,6 +497,7 @@ class InvestigationDialog : public QDialog {
     QComboBox *view;
     QTabBar *pages;
     QPushButton *analyze, *previous, *next, *exportButton, *reviewButton, *compare;
+    QCheckBox *complement;
     QLabel *summary, *explanation;
     QTableWidget *table;
     QPlainTextEdit *details;

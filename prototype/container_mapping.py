@@ -4,6 +4,14 @@ from dataclasses import dataclass
 import re
 
 
+_COMPLEMENT_TABLE = bytes(range(255, -1, -1))
+
+
+def complement_payload(payload):
+    """Invert every bit of the decoded sector data, leaving headers alone."""
+    return payload.translate(_COMPLEMENT_TABLE)
+
+
 class MappingError(ValueError):
     pass
 
@@ -55,7 +63,7 @@ class PhysicalMapping:
 
     def interpret_payload(self, payload):
         """Complement payload bytes only; ordering is established by the mapping."""
-        return payload.translate(bytes(range(255,-1,-1))) if self.complement_data else payload
+        return complement_payload(payload) if self.complement_data else payload
 
     @classmethod
     def from_profile(cls, profile, geometry):
