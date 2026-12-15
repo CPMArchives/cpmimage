@@ -1317,6 +1317,15 @@ def main():
             if gaps:return 'findings',len(gaps)
         return report['status'], report['finding_count']
 
+    def numbered_comparison_fits(source, fmt, definition, geometry, shape):
+        # A private, untransformed track for each physical position. Do not
+        # bypass a stored mapping or guess offsets, grouping or complementation.
+        return (not geometry.get('offset') and not geometry.get('boot_geometry')
+                and (geometry['tracks'], geometry['sectors_per_track'], geometry['sector_size']) == shape
+                and (fmt, catalogue.digest(definition)) not in definition_layouts
+                and not any(source.with_name(source.name + suffix).exists()
+                            for suffix in ('.mapping.json', '.cpmformat.json')))
+
     def compare_orders(document, fmt, definition, directory):
         from investigation import comparison_layout, compare_manifests
         from near_match import compatible
@@ -1334,6 +1343,9 @@ def main():
         if not layout or not compatible(geometry, shape=layout[2]):
             raise backend.Failure('physical_mapping', 'Side comparison requires complete uniform tracks on both sides.')
         slots, orders, shape = layout
+        numbering = document['observations'].get('recorded_numbering')
+        if numbering and not numbered_comparison_fits(source, fmt, definition, geometry, shape):
+            raise backend.Failure('physical_mapping', 'The layout no longer qualifies for comparison. Analyze it again.')
         raw = directory / 'comparison.raw'
         trials = []
         for order, addresses in orders:
@@ -1377,9 +1389,15 @@ def main():
         checked_bytes()
         if stop.is_set():
             raise backend.Failure('cancelled')
-        return dict(id=fmt, definition_sha256=catalogue.digest(definition), sector_order='ascending_id',
-                    physical_tracks=shape[0], sectors_per_track=shape[1], sector_bytes=shape[2],
-                    **compare_manifests(trials))
+        result = dict(id=fmt, definition_sha256=catalogue.digest(definition), sector_order='ascending_id',
+                      physical_tracks=shape[0], sectors_per_track=shape[1], sector_bytes=shape[2],
+                      **compare_manifests(trials))
+        if numbering:
+            result.update(recorded_numbering=numbering['pattern'], track_basis='physical_cylinder_head',
+                          complement_data=False)
+            result['summary'] += (f" {numbering['pattern']} describes the sector headers. "
+                                  "Each trial uses physical track positions and uncomplemented bytes.")
+        return result
 
     def xer7_reading(source, data, directory, rid):
         """Rebuild the private, evidence-bound layout on both inspect and open."""
@@ -2530,7 +2548,8 @@ def main():
                         except ValueError as error:decode_error=dict(code='invalid_capture',message=str(error))
                     observed=observations(data,container,tracks)
                     comparison_defs = {}
-                    can_compare = not decode_error and comparison_layout(tracks) is not None
+                    comparison = comparison_layout(tracks) if not decode_error else None
+                    numbering = observed.get('recorded_numbering')
                     if tracks:
                         density_cache.clear()
                         density_cache[container, hashlib.sha256(data).digest()] = observed.get('mixed_density')
@@ -2555,6 +2574,7 @@ def main():
                             td_error=error
                     for fmt,definition in hypotheses:
                         if stop.is_set():raise backend.Failure('cancelled')
+                        numbered_trial = False
                         try:
                             geo=parsed.get(fmt) or describe(fmt,definition,directory)
                             if geo.get('boot_geometry'):
@@ -2565,6 +2585,8 @@ def main():
                                 rejected.append(dict(id=fmt,stage='known_parameters',detail='Does not match supplied '+', '.join(mismatch)))
                                 continue
                             if decode_error:raise backend.Failure(decode_error['code'],decode_error['message'])
+                            if comparison and numbering:
+                                numbered_trial = numbered_comparison_fits(source, fmt, definition, geo, comparison[2])
                             if td_error:raise td_error
                             mapping_note=None
                             try:
@@ -2595,16 +2617,22 @@ def main():
                             if error.code=='cancelled':raise
                             rejected.append(dict(id=fmt,stage='check',code=error.code,detail=error.message,
                                                  evaluation=getattr(error,'evaluation',None)))
-                            if can_compare and isinstance(error, CandidateFailure) and error.evaluation['layout'].get('side_order_trials'):
+                            if numbered_trial or (comparison and not numbering and isinstance(error, CandidateFailure)
+                                                  and error.evaluation['layout'].get('side_order_trials')):
                                 digest = catalogue.digest(definition)
                                 rejected[-1]['comparison_id'] = digest
+                                if numbered_trial:
+                                    rejected[-1].update(recorded_numbering=numbering['pattern'], geometry=geo)
                                 comparison_defs[digest] = (fmt, definition)
                     if not decode_error and not td_error and not any(row['files'] and row['evaluation']['consistency']['status']=='clean' and not row['evaluation']['layout'].get('missing_bytes') for row in rows):
                         near,_,_,near_note,near_summary=propose_near_matches(source,data,container,directory,rid,inventory=td_inventory,known=known)
                         rows.extend(near)
                         if near_note:observed['near_match_investigation']=dict(summary=near_summary,note=near_note)
                     rows.sort(key=lambda row:(bool(row['evaluation']['layout'].get('missing_bytes')),row['evaluation']['consistency']['status']!='clean',not bool(row['files']),row['id']))
-                    if can_compare:
+                    if comparison and numbering and comparison_defs:
+                        rejected.sort(key=lambda row: 'comparison_id' not in row)
+                        observed['numbered_comparison_count'] = len(comparison_defs)
+                    if comparison and not numbering:
                         for row in rows:
                             if row['evaluation']['layout'].get('side_order_trials'):
                                 digest = row['definition_sha256']

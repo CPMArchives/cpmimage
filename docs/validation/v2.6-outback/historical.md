@@ -148,9 +148,11 @@ independent reference in this comparison.
 The comparison is a separate request bound to the investigation token,
 definition digest and original source hash. It uses ascending sector IDs
 within each physical track and applies the definition's skew in cpmtools.
-Only complete, uniform, consistently addressed two-sided captures with
-ordinary side-order trials qualify. The original Xerox TD0s retain their
-special XER7 path. No order or editor setting changes on comparison.
+This run covered complete, uniform two-sided captures with ordinary
+side-order trials. The [recorded numbering follow-up](../v2.6-recorded-numbering.md#comparing-files-by-physical-position)
+extends comparison to consistent COLUMBIA and EVEN-ODD headers.
+The original Xerox TD0s retain their special XER7 path. No order or
+editor setting changes on comparison.
 
 The report stores each result under `side_order_comparisons`, keyed by
 `comparison_id` on the associated candidate or rejection. Only complete

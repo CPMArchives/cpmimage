@@ -193,7 +193,18 @@ class InvestigationDialog : public QDialog {
                                          "can help identify the disk format; it does not establish "
                                          "which filesystem was used.");
                 }
-                if (item.contains("comparison_id"))
+                if (item.contains("recorded_numbering")) {
+                    const auto geo = item["geometry"].toObject();
+                    const QString translation = geo["skew_table"].toArray().isEmpty()
+                        ? QString("skew %1").arg(geo["skew"].toInt()) : QString("a sector translation table");
+                    explanation->setText(
+                        QString("%1 headers match the observed pattern. Compare side orders using physical track "
+                                "positions and uncomplemented data. This trial uses %2-byte blocks, %3 directory "
+                                "entries, %4 reserved sectors and %5. The format remains unconfirmed.")
+                            .arg(item["recorded_numbering"].toString()).arg(geo["block_size"].toInt())
+                            .arg(geo["directory_entries"].toInt()).arg(geo["boot_sectors"].toInt())
+                            .arg(translation));
+                } else if (item.contains("comparison_id"))
                     explanation->setText(explanation->text() +
                         "\nCompare side orders to check whether reading side 1 in reverse changes the files.");
             }
@@ -394,6 +405,8 @@ class InvestigationDialog : public QDialog {
                  const auto numbering = result["observations"].toObject()["recorded_numbering"].toObject();
                  if (!numbering.isEmpty())
                      sourceSummary += "\n" + numbering["summary"].toString();
+                 if (result["observations"].toObject()["numbered_comparison_count"].toInt() > 0)
+                     sourceSummary += " See Formats that did not work to compare side orders.";
                  const auto density = result["observations"].toObject()["mixed_density"].toObject();
                  if (!density.isEmpty())
                      sourceSummary += "\n" + density["summary"].toString();
@@ -433,7 +446,9 @@ class InvestigationDialog : public QDialog {
                          }
                      }
                      if (view->currentData() == "rejected" && row.contains("comparison_id")) {
-                         evidence = "Side order unresolved";
+                         evidence = row.contains("recorded_numbering")
+                             ? row["recorded_numbering"].toString() + " headers · geometry fits"
+                             : "Side order unresolved";
                          status = "Compare side orders";
                      }
                      if (view->currentData() == "tracks") {

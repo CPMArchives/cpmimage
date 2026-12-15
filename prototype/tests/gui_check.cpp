@@ -1370,7 +1370,14 @@ private slots:
         dialog->reject();
     }
 
+    void investigationComparesFilesAcrossSideOrders_data() {
+        QTest::addColumn<bool>("numbered");
+        QTest::newRow("ordinary") << false;
+        QTest::newRow("columbia") << true;
+    }
+
     void investigationComparesFilesAcrossSideOrders() {
+        QFETCH(bool, numbered);
         QTemporaryDir temp;
         Window window(qEnvironmentVariable("CPMIMAGE_ROOT"), qEnvironmentVariable("CPMIMAGE_PYTHON", "python3"),
                       qEnvironmentVariable("CPMIMAGE_HELPER"), 30000, 2000, {}, temp.filePath("settings.ini"));
@@ -1378,8 +1385,10 @@ private slots:
         QByteArray imd("IMD 1.18: side comparison\x1a");
         for (int c = 0; c < 4; ++c) {
             for (int h = 0; h < 2; ++h) {
-                for (int value : {5, c, h, 8, 0, 1, 2, 3, 4, 5, 6, 7, 8})
+                for (int value : {5, c, numbered ? h | 0x80 : h, 8, 0, 1, 2, 3, 4, 5, 6, 7, 8})
                     imd.append(char(value));
+                if (numbered)
+                    imd.append(QByteArray(8, char(c + 4*h)));
                 QByteArray track(1024, h ? char('A'+c) : char(0xe5));
                 if (c == 2 && h == 0) {
                     QByteArray entry(32, '\0');
@@ -1407,7 +1416,18 @@ private slots:
         for (auto it=known.begin(); it!=known.end(); ++it)
             dialog->findChild<QLineEdit *>("known-"+it.key())->setText(QString::number(it.value()));
         dialog->findChild<QPushButton *>("investigateRun")->click();
+        if (numbered) {
+            auto *summary = dialog->findChild<QLabel *>("investigationSummary");
+            QTRY_VERIFY_WITH_TIMEOUT(summary->text().contains("COLUMBIA numbering"), 15000);
+            auto *tabs = dialog->findChild<QTabBar *>("investigationPages");
+            QTRY_VERIFY(tabs->isEnabled());
+            tabs->setCurrentIndex(1);
+        }
         QTRY_VERIFY_WITH_TIMEOUT(button->isVisible() && button->isEnabled(), 15000);
+        if (numbered) {
+            QVERIFY(!dialog->findChild<QPushButton *>("reviewInvestigationHypothesis")->isEnabled());
+            QVERIFY(dialog->findChild<QLabel *>("investigationExplanation")->text().contains("COLUMBIA"));
+        }
         button->click();
         QTRY_VERIFY_WITH_TIMEOUT(dialog->findChild<QTableWidget *>("orderComparisonFiles"), 15000);
         auto *table = dialog->findChild<QTableWidget *>("orderComparisonFiles");
