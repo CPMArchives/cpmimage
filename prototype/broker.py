@@ -688,6 +688,15 @@ def main():
                 image.write_bytes(data)
         return image, mapping, end
 
+    def extraction_manifest(raw,fmt,definition,entries,directory):
+        (directory/'diskdefs').write_text(definition,encoding='utf-8');manifest=[]
+        for entry in sorted(entries,key=lambda e:e['name']):
+            if stop.is_set():raise backend.Failure('cancelled')
+            out=directory/'verify-file';out.unlink(missing_ok=True)
+            digest=adapter().export(raw,fmt,'raw',directory,entry['name'],out,entry)
+            manifest.append(dict(name=entry['name'],bytes=entry['size'],sha256=digest));out.unlink()
+        return manifest
+
     extraction_cache={}
     def complete_extraction(raw,fmt,definition,entries,directory):
         if len(entries)>256 or sum(e['size'] for e in entries)>64*1024*1024:
@@ -697,12 +706,7 @@ def main():
              tuple(sorted((e['name'],e['size']) for e in entries)))
         if stop.is_set():raise backend.Failure('cancelled')
         if key in extraction_cache:return dict(extraction_cache[key])
-        (directory/'diskdefs').write_text(definition,encoding='utf-8');manifest=[]
-        for entry in sorted(entries,key=lambda e:e['name']):
-            if stop.is_set():raise backend.Failure('cancelled')
-            out=directory/'verify-file';out.unlink(missing_ok=True)
-            digest=adapter().export(raw,fmt,'raw',directory,entry['name'],out,entry)
-            manifest.append(dict(name=entry['name'],bytes=entry['size'],sha256=digest));out.unlink()
+        manifest=extraction_manifest(raw,fmt,definition,entries,directory)
         result=dict(status='complete',files=len(entries),bytes=sum(e['size'] for e in entries),
             manifest_sha256=hashlib.sha256(json.dumps(manifest,sort_keys=True).encode()).hexdigest())
         result['content_evidence']=manifest_matches(manifest,known_signatures)
@@ -1312,6 +1316,70 @@ def main():
             gaps=extent_gaps(raw.read_bytes(),describe(fmt,definition,directory))
             if gaps:return 'findings',len(gaps)
         return report['status'], report['finding_count']
+
+    def compare_orders(document, fmt, definition, directory):
+        from investigation import comparison_layout, compare_manifests
+        from near_match import compatible
+        from physical_comparison import inventory
+        source = Path(document['source']['path'])
+        def checked_bytes():
+            data = read_image(source)
+            if hashlib.sha256(data).hexdigest() != document['source']['sha256']:
+                raise backend.Failure('source_changed', 'The source changed. Analyze it again.')
+            return data
+
+        layout = comparison_layout(inventory(checked_bytes(), document['observations']['container'],
+                                             directory, adapter().native))
+        geometry = describe(fmt, definition, directory)
+        if not layout or not compatible(geometry, shape=layout[2]):
+            raise backend.Failure('physical_mapping', 'Side comparison requires complete uniform tracks on both sides.')
+        slots, orders, shape = layout
+        raw = directory / 'comparison.raw'
+        trials = []
+        for order, addresses in orders:
+            if stop.is_set():
+                raise backend.Failure('cancelled')
+            trial = dict(order=order, status='unavailable')
+            trials.append(trial)
+            with raw.open('wb') as stream:
+                for address in addresses:
+                    stream.writelines(slots[address])
+            probe = adapter().request(dict(v=1, id='compare-orders', op='list', image=str(raw),
+                                           format=fmt, container='raw'), defs_override=definition)
+            if stop.is_set() or probe.get('error') == 'cancelled':
+                raise backend.Failure('cancelled')
+            if not probe['ok']:
+                trial['error'] = probe['error']
+                continue
+            entries = probe['result']['entries']
+            trial['file_count'] = len(entries)
+            if not entries:
+                trial['status'] = 'empty'
+                continue
+            quality, findings = consistency_evidence(raw, fmt, definition, directory)
+            trial.update(consistency=quality, findings=findings)
+            if quality != 'clean':
+                if quality == 'findings':
+                    trial['status'] = 'findings'
+                continue
+            if len(entries) > 128 or sum(e['size'] for e in entries) > 32*1024*1024:
+                trial['status'] = 'limit'
+                continue
+            try:
+                manifest = extraction_manifest(raw, fmt, definition, entries, directory)
+            except backend.Failure as error:
+                if error.code == 'cancelled' or stop.is_set():
+                    raise
+                trial['error'] = error.code
+                continue
+            trial.update(status='complete', files={e['name']: dict(bytes=e['bytes'], sha256=e['sha256'])
+                                                   for e in manifest})
+        checked_bytes()
+        if stop.is_set():
+            raise backend.Failure('cancelled')
+        return dict(id=fmt, definition_sha256=catalogue.digest(definition), sector_order='ascending_id',
+                    physical_tracks=shape[0], sectors_per_track=shape[1], sector_bytes=shape[2],
+                    **compare_manifests(trials))
 
     def xer7_reading(source, data, directory, rid):
         """Rebuild the private, evidence-bound layout on both inspect and open."""
@@ -2440,7 +2508,7 @@ def main():
                         row.pop('evaluation')
                     result.update(rejected=[], diagnostics_truncated=True)
             elif op == 'investigate':
-                from investigation import checked_known, proposals, observations, observed_layout_hypothesis, trial_parameters
+                from investigation import checked_known, proposals, observations, observed_layout_hypothesis, trial_parameters, comparison_layout
                 from physical_comparison import inventory as physical_inventory
                 investigation=None
                 known=checked_known(request.get('known',{}))
@@ -2461,6 +2529,8 @@ def main():
                             decode_error=dict(code=error.code,message=error.message)
                         except ValueError as error:decode_error=dict(code='invalid_capture',message=str(error))
                     observed=observations(data,container,tracks)
+                    comparison_defs = {}
+                    can_compare = not decode_error and comparison_layout(tracks) is not None
                     if tracks:
                         density_cache.clear()
                         density_cache[container, hashlib.sha256(data).digest()] = observed.get('mixed_density')
@@ -2525,11 +2595,21 @@ def main():
                             if error.code=='cancelled':raise
                             rejected.append(dict(id=fmt,stage='check',code=error.code,detail=error.message,
                                                  evaluation=getattr(error,'evaluation',None)))
+                            if can_compare and isinstance(error, CandidateFailure) and error.evaluation['layout'].get('side_order_trials'):
+                                digest = catalogue.digest(definition)
+                                rejected[-1]['comparison_id'] = digest
+                                comparison_defs[digest] = (fmt, definition)
                     if not decode_error and not td_error and not any(row['files'] and row['evaluation']['consistency']['status']=='clean' and not row['evaluation']['layout'].get('missing_bytes') for row in rows):
                         near,_,_,near_note,near_summary=propose_near_matches(source,data,container,directory,rid,inventory=td_inventory,known=known)
                         rows.extend(near)
                         if near_note:observed['near_match_investigation']=dict(summary=near_summary,note=near_note)
                     rows.sort(key=lambda row:(bool(row['evaluation']['layout'].get('missing_bytes')),row['evaluation']['consistency']['status']!='clean',not bool(row['files']),row['id']))
+                    if can_compare:
+                        for row in rows:
+                            if row['evaluation']['layout'].get('side_order_trials'):
+                                digest = row['definition_sha256']
+                                row['comparison_id'] = digest
+                                comparison_defs[digest] = (row['id'], row['definition'])
                 fingerprint=hashlib.sha256(data).hexdigest()
                 if hashlib.sha256(read_image(source)).hexdigest()!=fingerprint:
                     raise backend.Failure('source_changed','The source changed during investigation. Analyze it again.')
@@ -2540,15 +2620,25 @@ def main():
                               'File length does not establish geometry. File contents have not been independently verified.',
                               'No definition, mapping, image, or sidecar has been saved or changed.',
                               'Capture findings and archive-checksum findings are separate observations.'])
-                investigation=dict(token=str(uuid.uuid4()),document=document)
+                investigation=dict(token=str(uuid.uuid4()),document=document,comparison_defs=comparison_defs)
                 reply=dict(v=1,id=rid,ok=True,result=dict(token=investigation['token'],source=document['source'],
                     candidate_count=len(rows),rejected_count=len(rejected),limitations=document['limitations'],
                     observations={key:value for key,value in observed.items() if key!='tracks'}))
-            elif op in ('investigation_page','investigation_report'):
+            elif op in ('investigation_page','investigation_report','investigation_compare_orders'):
                 if not investigation or request.get('token')!=investigation['token']:
                     raise backend.Failure('stale_investigation','Analyze the source again.')
                 document=investigation['document']
-                if op=='investigation_page':
+                if op == 'investigation_compare_orders':
+                    key = request.get('comparison_id')
+                    if not isinstance(key, str) or key not in investigation['comparison_defs']:
+                        raise backend.Failure('invalid_request', 'Select a two-sided trial from this investigation.')
+                    comparisons = document.setdefault('side_order_comparisons', {})
+                    if key not in comparisons and len(comparisons) >= 16:
+                        raise backend.Failure('verification_limit', 'Export this report and start a new investigation to compare more formats.')
+                    with tempfile.TemporaryDirectory(prefix='cpmwb-orders-') as temporary:
+                        result = compare_orders(document, *investigation['comparison_defs'][key], Path(temporary))
+                    comparisons[key] = result
+                elif op=='investigation_page':
                     view=request.get('view','candidates');start=request.get('start',0);limit=request.get('limit',16)
                     if view not in ('candidates','rejected','tracks') or type(start) is not int or start<0 or type(limit) is not int or not 1<=limit<=16:
                         raise backend.Failure('invalid_request','Choose a valid evidence page.')

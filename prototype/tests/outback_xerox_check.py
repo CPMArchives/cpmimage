@@ -311,6 +311,21 @@ class XeroxOutbackCheck(unittest.TestCase):
         defs = self.directory / 'diskdefs'
         defs.write_text(DEFINITION)
         self.result('catalogue', path=str(defs))
+        unprofiled = self.directory / 'compare.imd'
+        unprofiled.write_bytes(imd)
+        token = self.result('investigate', image=str(unprofiled))['token']
+        row, = self.result('investigation_page', token=token)['rows']
+        comparison = self.result('investigation_compare_orders', token=token,
+                                 comparison_id=row['comparison_id'])
+        _, outout, outback = comparison['trials']
+        self.assertEqual(len(outout['files']), entries)
+        self.assertEqual(len(outback['files']), entries)
+        for name, data in expected.items():
+            self.assertIn(dict(name=name, reason='different_bytes'), comparison['differences'])
+            digest = hashlib.sha256(data).hexdigest()
+            self.assertEqual(outback['files'][name]['sha256'], digest)
+            self.assertNotEqual(outout['files'][name]['sha256'], digest)
+        self.assertEqual(unprofiled.read_bytes(), imd)
         for reverse in (False, True):
             image = self.directory / ('outback.imd' if reverse else 'outout.imd')
             image.write_bytes(imd)

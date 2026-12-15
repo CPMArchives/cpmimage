@@ -88,7 +88,7 @@ class InvestigationDialog : public QDialog {
         exportButton = new QPushButton("Export investigation…");
         bar->addWidget(analyze);
         view->setParent(this);view->hide();
-        auto *pages=new QTabBar;pages->setObjectName("investigationPages");pages->setExpanding(false);pages->addTab("Possible formats");pages->addTab("Formats that did not work");pages->addTab("Recorded tracks");
+        pages=new QTabBar;pages->setObjectName("investigationPages");pages->setExpanding(false);pages->addTab("Possible formats");pages->addTab("Formats that did not work");pages->addTab("Recorded tracks");
         connect(pages,&QTabBar::currentChanged,view,&QComboBox::setCurrentIndex);
         bar->addStretch();
         bar->addWidget(previous);
@@ -112,6 +112,7 @@ class InvestigationDialog : public QDialog {
         table->horizontalHeader()->setStretchLastSection(true);
         layout->addWidget(table, 2);
         explanation = new QLabel;
+        explanation->setTextFormat(Qt::PlainText);
         explanation->setObjectName("investigationExplanation");
         explanation->setWordWrap(true);
         layout->addWidget(explanation);
@@ -128,6 +129,21 @@ class InvestigationDialog : public QDialog {
         reviewButton->setObjectName("reviewInvestigationHypothesis");
         auto *close = new QPushButton("Close");
         footer->addWidget(reviewButton);
+        compare = new QPushButton("Compare side orders…");
+        compare->setObjectName("compareInvestigationOrders");
+        compare->setToolTip("Read files using ALT, OUTOUT and OUTBACK without changing the image or applying a layout.");
+        footer->addWidget(compare);
+        connect(compare, &QPushButton::clicked, this, [this] {
+            if (table->currentRow() < 0 || table->currentRow() >= rows.size())
+                return;
+            const auto key = rows.at(table->currentRow()).toObject()["comparison_id"].toString();
+            summary->setText("Reading files in three side orders…");
+            send({{"op", "investigation_compare_orders"}, {"token", token}, {"comparison_id", key}},
+                 [this](QJsonObject result) {
+                     summary->setText("Side comparison added to the investigation report. The image is unchanged.");
+                     showComparison(result);
+                 }, true);
+        });
         customButton=new QPushButton("Create custom format…");customButton->setObjectName("createCustomInvestigationFormat");footer->addWidget(customButton);connect(customButton,&QPushButton::clicked,this,[this]{if(!busy)this->review({},path->text());});
         footer->addStretch();
         footer->addWidget(close);
@@ -177,6 +193,9 @@ class InvestigationDialog : public QDialog {
                                          "can help identify the disk format; it does not establish "
                                          "which filesystem was used.");
                 }
+                if (item.contains("comparison_id"))
+                    explanation->setText(explanation->text() +
+                        "\nCompare side orders to check whether reading side 1 in reverse changes the files.");
             }
             enable();
         });
@@ -207,6 +226,94 @@ class InvestigationDialog : public QDialog {
     }
 
   private:
+    void showComparison(const QJsonObject &result) {
+        auto *dialog = new QDialog(this);
+        dialog->setAttribute(Qt::WA_DeleteOnClose);
+        dialog->setObjectName("investigationOrderComparison");
+        dialog->setWindowTitle("Compare side orders — " + result["id"].toString());
+        dialog->resize(860, 480);
+        auto *layout = new QVBoxLayout(dialog);
+        auto *notice = new QLabel(result["summary"].toString() +
+            "\nALT alternates sides. OUTOUT reads both sides inward. OUTBACK reverses side 1.");
+        notice->setWordWrap(true);
+        layout->addWidget(notice);
+        const auto trials = result["trials"].toArray();
+        auto *grid = new QTableWidget(0, 2 + trials.size());
+        grid->setObjectName("orderComparisonFiles");
+        grid->setEditTriggers(QAbstractItemView::NoEditTriggers);
+        grid->setSelectionBehavior(QAbstractItemView::SelectRows);
+        grid->verticalHeader()->hide();
+        QStringList headers{"User / file", "Comparison"}, names;
+        QMap<QString, QString> differences;
+        for (const auto &item : result["differences"].toArray()) {
+            const auto row = item.toObject();
+            differences.insert(row["name"].toString(), row["reason"].toString());
+        }
+        for (const auto &value : trials) {
+            const auto trial = value.toObject();
+            const auto order = trial["order"].toString();
+            const QString title = order == "alternating" ? "ALT" : order == "side_major" ? "OUTOUT" : "OUTBACK";
+            const auto status = trial["status"].toString();
+            const auto files = trial["files"].toObject();
+            names.append(files.keys());
+            const QString outcome = status == "complete" ? QString("%1 files").arg(files.size())
+                                  : status == "empty" ? "Empty directory"
+                                  : status == "findings" ? "Check failed"
+                                  : status == "limit" ? "Limit reached" : "Unavailable";
+            headers << title + "\n" + outcome;
+        }
+        grid->setHorizontalHeaderLabels(headers);
+        names.removeDuplicates();
+        names.sort();
+        for (const auto &name : differences.keys())
+            names.removeAll(name);
+        names = differences.keys() + names;
+        for (const auto &name : names) {
+            int row = grid->rowCount();
+            grid->insertRow(row);
+            grid->setItem(row, 0, new QTableWidgetItem(name.left(2) + " / " + name.mid(2)));
+            int count = 0;
+            for (int i = 0; i < trials.size(); ++i) {
+                const auto trial = trials[i].toObject();
+                const auto file = trial["files"].toObject()[name].toObject();
+                const auto hash = file["sha256"].toString();
+                auto *cell = new QTableWidgetItem;
+                if (!hash.isEmpty()) {
+                    ++count;
+                    cell->setText(hash.left(12));
+                    cell->setData(Qt::UserRole, hash);
+                    cell->setToolTip(QString("%1 bytes\nSHA-256 %2").arg(file["bytes"].toInteger()).arg(hash));
+                } else {
+                    cell->setText(trial["status"] == "complete" ? "Absent" : "—");
+                }
+                grid->setItem(row, i + 2, cell);
+            }
+            const QString label = differences.value(name) == "different_directory" ? "Presence differs"
+                                : differences.contains(name) ? "Bytes differ"
+                                : count > 1 ? "Same bytes" : "Only one read";
+            grid->setItem(row, 1, new QTableWidgetItem(label));
+        }
+        grid->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
+        grid->horizontalHeader()->setSectionResizeMode(0, QHeaderView::ResizeToContents);
+        layout->addWidget(grid);
+        auto *hash = new QLineEdit;
+        hash->setReadOnly(true);
+        hash->setObjectName("comparisonHash");
+        hash->setPlaceholderText("Select a hash to copy its full SHA-256 value.");
+        connect(grid, &QTableWidget::currentItemChanged, hash, [hash](QTableWidgetItem *item) {
+            hash->setText(item ? item->data(Qt::UserRole).toString() : QString());
+            hash->selectAll();
+        });
+        layout->addWidget(hash);
+        auto *help = new QLabel("Only fully read orders are compared. Check a differing file against a known copy. "
+                                "Export investigation includes the full hashes and sizes.");
+        help->setWordWrap(true);
+        layout->addWidget(help);
+        auto *close = new QPushButton("Close");
+        connect(close, &QPushButton::clicked, dialog, &QDialog::close);
+        layout->addWidget(close, 0, Qt::AlignRight);
+        dialog->open();
+    }
     void invalidate() {
         token.clear();
         rows = {};
@@ -220,27 +327,33 @@ class InvestigationDialog : public QDialog {
         analyze->setEnabled(!busy);
         customButton->setEnabled(!busy);
         view->setEnabled(!busy);
+        pages->setEnabled(!busy);
+        table->setEnabled(!busy);
         for (auto *field : fields)
             field->setEnabled(!busy);
         path->setEnabled(!busy);
         previous->setEnabled(!busy && !token.isEmpty() && start > 0);
         next->setEnabled(!busy && !token.isEmpty() && start + rows.size() < total);
         exportButton->setEnabled(!busy && !token.isEmpty());
+        compare->setVisible(table->currentRow() >= 0 && table->currentRow() < rows.size() &&
+                            rows[table->currentRow()].toObject().contains("comparison_id"));
+        compare->setEnabled(!busy);
         reviewButton->setEnabled(
             !busy && view->currentData() == "candidates" && table->currentRow() >= 0 &&
             table->currentRow() < rows.size() &&
             !rows[table->currentRow()].toObject()["definition"].toString().isEmpty());
     }
-    void send(QJsonObject fields, std::function<void(QJsonObject)> accept) {
+    void send(QJsonObject fields, std::function<void(QJsonObject)> accept, bool retainReportOnError = false) {
         busy = true;
         enable();
         QPointer<InvestigationDialog> guard(this);
-        request(fields, [guard, accept](QJsonObject result, QString error) {
+        request(fields, [guard, accept, retainReportOnError](QJsonObject result, QString error) {
             if (!guard)
                 return;
             guard->busy = false;
             if (!error.isEmpty()) {
-                guard->invalidate();
+                if (!retainReportOnError)
+                    guard->invalidate();
                 guard->summary->setText(error);
             } else
                 accept(result);
@@ -306,7 +419,7 @@ class InvestigationDialog : public QDialog {
                      QString name = row["id"].toString();
                      QString evidence = row["detail"].toString();
                      QString status = row["stage"].toString();
-                     if (row.contains("evaluation") && !row["evaluation"].isNull()) {
+                     if (view->currentData() == "candidates" && !row["evaluation"].toObject().isEmpty()) {
                          auto evaluation = row["evaluation"].toObject();
                          evidence =
                              QString("%1 files in a readable directory").arg(row["files"].toInt());
@@ -318,6 +431,10 @@ class InvestigationDialog : public QDialog {
                              name += " (proposed)"; evidence=row["evidence"].toString();
                              status=row["support"]=="ambiguous" ? "Alternative interpretation — review required" : "Files fully read — review required";
                          }
+                     }
+                     if (view->currentData() == "rejected" && row.contains("comparison_id")) {
+                         evidence = "Side order unresolved";
+                         status = "Compare side orders";
                      }
                      if (view->currentData() == "tracks") {
                          auto address = row["address"].toArray();
@@ -350,7 +467,8 @@ class InvestigationDialog : public QDialog {
     QList<QLineEdit *> fields;
     QStringList keys;
     QComboBox *view;
-    QPushButton *analyze, *previous, *next, *exportButton, *reviewButton;
+    QTabBar *pages;
+    QPushButton *analyze, *previous, *next, *exportButton, *reviewButton, *compare;
     QLabel *summary, *explanation;
     QTableWidget *table;
     QPlainTextEdit *details;

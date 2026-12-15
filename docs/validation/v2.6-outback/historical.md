@@ -135,6 +135,38 @@ survive unchanged. The IMD check also compares scan order, mode, sector sizes
 and recorded cylinder and head maps. These write checks apply to the derived
 copies only. The catalogue and associations are unchanged.
 
+## Comparing side orders
+
+On December 16 the macOS ARM64 Preview compared ALT, OUTOUT and OUTBACK
+in Format Investigation. The test used the same two temporary IMDs described
+above, before attaching any mapping. OUTOUT and OUTBACK both read all 25
+development files and all 30 system files. Each of the four independent
+8-inch references appeared in the differences list. All four SHA-256 values
+matched OUTBACK and differed under OUTOUT. The other 51 files have no
+independent reference in this comparison.
+
+The comparison is a separate request bound to the investigation token,
+definition digest and original source hash. It uses ascending sector IDs
+within each physical track and applies the definition's skew in cpmtools.
+Only complete, uniform, consistently addressed two-sided captures with
+ordinary side-order trials qualify. The original Xerox TD0s retain their
+special XER7 path. No order or editor setting changes on comparison.
+
+The report stores each result under `side_order_comparisons`, keyed by
+`comparison_id` on the associated candidate or rejection. Only complete
+file sets contribute to byte and presence comparisons. The limits are 128
+files and 32 MiB per order, and 16 distinct definitions per investigation.
+
+The focused run passed 28 backend cases without skips across
+`outback_check`, `outback_xerox_check`, `investigation_check`,
+`near_match_check` and `side_order_check`. These include synthetic IMD
+and TD0 data, ambiguous and incomplete cases, report export, source changes,
+and the existing Bondwell and Ampro TD0 controls. The three offscreen Qt
+cases were `investigationComparesFilesAcrossSideOrders`,
+`guidedInvestigationKeepsCandidatesAsHypotheses` and
+`mixedDensityPreservesFirstTrackInBothInspectors`. Windows and Linux
+qualification for the comparison remains open.
+
 ## Reproduction
 
 Set `CPMIMAGE_ROOT` to the checkout, `CPMIMAGE_HELPER` to the target helper and
