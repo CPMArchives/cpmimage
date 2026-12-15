@@ -1103,6 +1103,9 @@ private slots:
         QTRY_VERIFY(inspector->findChild<QPlainTextEdit *>("physicalDiskBytes")->toPlainText().contains("41 41"));
         auto *control = dialog->findChild<QWidget *>("physicalRightPane");
         QTRY_VERIFY(control->findChild<QLabel *>("physicalDiskSource"));
+        // The right pane can still be reading its sector after the left is ready.
+        // Finish both requests before starting another operation on this window.
+        QTRY_VERIFY(control->findChild<QPlainTextEdit *>("physicalDiskBytes")->toPlainText().contains("41 41"));
         QVERIFY(!control->findChild<QLabel *>("physicalDiskDensity"));
         dialog->reject();
         window.findChild<QAction *>("investigateFormatAction")->trigger();
@@ -1110,6 +1113,12 @@ private slots:
         QVERIFY(investigation);
         investigation->findChild<QLineEdit *>("investigationSource")->setText(temp.filePath("Left.imd"));
         investigation->findChild<QLineEdit *>("known-tracks")->setText("4");
+        // This tiny fixture exercises the density observation. Constrain the
+        // filesystem search to one trial, especially on emulated targets.
+        investigation->findChild<QLineEdit *>("known-block_size")->setText("1024");
+        investigation->findChild<QLineEdit *>("known-directory_entries")->setText("16");
+        investigation->findChild<QLineEdit *>("known-boot_sectors")->setText("0");
+        investigation->findChild<QLineEdit *>("known-skew")->setText("0");
         investigation->findChild<QPushButton *>("investigateRun")->click();
         auto *summary = investigation->findChild<QLabel *>("investigationSummary");
         QTRY_VERIFY_WITH_TIMEOUT(summary->text().contains("22DISK SKIP is a hypothesis"), 15000);

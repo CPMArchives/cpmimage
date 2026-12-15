@@ -1,0 +1,457 @@
+{
+  "application_revision": "e66250694ecce65e291823a8d66116d5983030b8",
+  "version": "2.6.0",
+  "channel": "Preview",
+  "inputs_sha256": {
+    "fixtures/diskdefs": "e64e8ff1ed07ef3b01d70e12a3b1b7465e247872ee1896309758f8ed37fc4fd6",
+    "fixtures/diskdefs-provenance.json": "656c7d9bca13c9fe6557cae7dbf5ba85f4fbc03ad63cb9f9595849faa22b36f8",
+    "prototype/broker.py": "78677be0fef08aa91dbd70a28734e3283dcf43100f931e6f99f154a86b0ebcd3",
+    "prototype/container_mapping.py": "0c6af679e8b6090fa89e9e7a0fd6bf144e486a2c3668eb81fd7afce667e652d1",
+    "prototype/raw_layout.py": "8fe238e02b0e4dee0fc7b1fd473d35b592ad2d3c3ed083abadd496a8d05964b0",
+    "prototype/catalogue.py": "ac20210e43a67df493c5947ae769ed75f85e3c8b933354b912efa72d5e7cdbf1",
+    "prototype/physical_comparison.py": "43d603c57c90591ec207d477aa0f4356d4d624aeac35fa788c8cad6667cebb5d",
+    "prototype/investigation.py": "0283a2f2568e34921ad9f7f1f8600c1fd5351e9b7c1db6b48209bf2b3d7fbd67",
+    "prototype/scoped_view.py": "0867abdf05be66446593a779116d7e2fbf08a2833be68e151aca2ddea3676a0c",
+    "prototype/imd_inspection.py": "028422e35b02c10fb4998e555a4f99d12e17908ce1d54c32f38ba006ce3aba54",
+    "prototype/teledisk_inspection.py": "a8d67c7869ee0237b214e44af5eb201d8302f979156721918883efb080e71942",
+    "prototype/capture_extent.py": "9d44b85f341aa7cb642e89bac73d7d13cd16daf24afbb46269b8081b300acb98",
+    "prototype/capture_recovery.py": "c50cab25f3270eb5fc85933a8fa6939cbd2630efd77179cfa824770a09a0b86b",
+    "fixtures/diskdefs-metadata.json": "1cb4116356ec23f53f98d5b2cc36390b792171bd7637f78440b70d73fc91c876",
+    "docs/HELP.md": "986f52a241e2494605c34dd23f1bed6deb14b233f40bd51fb517912a33097df3",
+    "docs/ROADMAP.md": "5cb816c5cefa49be6086e47612ab59baa131cd08372f36e4f563f014938d0f22"
+  },
+  "tests_sha256": {
+    "prototype/tests/mixed_boot_history_check.py": "5170a6bdc63c83c794759a353f7cca30daea3c8f5a73560c8c6953711e11bc43",
+    "prototype/tests/gui_check.cpp": "67e103d47635a7189d1962656c95ed4366d67190e89a022503f2a3753c04e4a2",
+    "prototype/tests/investigation_check.py": "c17cc3cfcaf6ee274109a6a8333d5a614ca8c2f8478a8f96a0e958c989987a9c",
+    "prototype/tests/mixed_boot_check.py": "16b8e7fd4b7b7c02507e73566268f9bdea780e241eff545c652e3d1f18bd03fd",
+    "prototype/tests/source_inspector_check.py": "d20684fcb79caf5f6e24d4c70a4fc69c99c7db85ba56339be853712920233422",
+    "prototype/tests/catalogue_check.py": "1c74a638ec5303539dbac3857bc1100b2d36ec2a5bbf2ec24b7072a66fe9064b",
+    "packaging/scripts/check-package.py": "77b216751ba51b63ba72f43a12f2b71845f25f5e0081f0c1cc717cbb82d2a799",
+    "docs/validation/v2.4-candidates/qualification.json": "9d4ab971513fa4c8f0f7f29ed247d30260af79917a36a7215735ea9f5fa411de"
+  },
+  "backend_cases": [
+    "investigation_check.InvestigationCheck.test_observed_layout_constraints_are_hypotheses_and_reject_uncertainty",
+    "investigation_check.InvestigationCheck.test_skip_trials_keep_measured_offset_and_logical_reservation_separate",
+    "investigation_check.InvestigationCheck.test_skip_two_sided_trial_without_matching_catalogue_entry",
+    "mixed_boot_check.MixedBootCheck.test_explicit_prefix_keeps_reserved_logical_tracks_in_td0_and_imd",
+    "mixed_boot_check.MixedBootCheck.test_skip_cannot_choose_between_two_readable_side_orders",
+    "mixed_boot_check.MixedBootCheck.test_skip_counts_first_track_once_in_cro6_and_cro7",
+    "mixed_boot_check.MixedBootCheck.test_skip_requires_one_intact_fm_track_and_a_consistent_mfm_body",
+    "mixed_boot_history_check.MixedBootHistoryCheck.test_lifeboat_preserves_fm_and_mfm_boot_bytes_and_files",
+    "source_inspector_check.SourceInspectorCheck.test_numbering_requires_consistent_capture_evidence"
+  ],
+  "gui_cases": [
+    "physicalInspectorsShowRecordedNumberingWithoutChangingScanOrder",
+    "mixedDensityPreservesFirstTrackInBothInspectors"
+  ],
+  "history": {
+    "format": "trs5",
+    "name": "lifeboat",
+    "files": 7,
+    "boot": {
+      "complete": true,
+      "bytes": 11520,
+      "sha256": "e343ab014baf5cf7ef58ee0a7ad7159cc28b32aada4b8f06001376dc3e29999a"
+    }
+  },
+  "package_results": {
+    "exports": [
+      {
+        "name": "00BINARY.BIN",
+        "size": 512,
+        "sha256": "110009dcee21620b166f3abfecb5eff7a873be729d1c2d53822e7acc5f34eb9b"
+      },
+      {
+        "name": "07BINARY.BIN",
+        "size": 256,
+        "sha256": "cd6816b77f68d70001fc3eaa4d42bdd67cb5973b3151cc5292ecc02a3daac6ab"
+      },
+      {
+        "name": "15TAIL.BIN",
+        "size": 256,
+        "sha256": "e92de1c61e03ecf17afd276aa6bad358b8b2cad5fe4e607a42152df1befd5a6f"
+      }
+    ],
+    "rapid_exports": 20,
+    "final_track_cases": [
+      {
+        "fixture": "ibm3740-final-track.raw",
+        "sha256": "a7b130aa505c9054c1afb6a87bb5fcbd37b9e4dc3143e5b3e1451c08204014e8",
+        "source_unchanged": true
+      },
+      {
+        "fixture": "ibm3740-final-track-short.raw",
+        "sha256": "a7b130aa505c9054c1afb6a87bb5fcbd37b9e4dc3143e5b3e1451c08204014e8",
+        "source_unchanged": true
+      },
+      {
+        "fixture": "final-track-bettercpm-default.raw",
+        "sha256": "30d68a3cd696da93a57b9d9a1023bac83e485e3d31f5f962646f609df74cebfe",
+        "source_unchanged": true
+      },
+      {
+        "fixture": "final-track-bcm2ss.raw",
+        "sha256": "30d68a3cd696da93a57b9d9a1023bac83e485e3d31f5f962646f609df74cebfe",
+        "source_unchanged": true
+      },
+      {
+        "fixture": "final-track-bettercpm-mm-80t-ds-data.raw",
+        "sha256": "30d68a3cd696da93a57b9d9a1023bac83e485e3d31f5f962646f609df74cebfe",
+        "source_unchanged": true
+      },
+      {
+        "fixture": "final-track-bettercpm-ampro-little-board.raw",
+        "sha256": "30d68a3cd696da93a57b9d9a1023bac83e485e3d31f5f962646f609df74cebfe",
+        "source_unchanged": true
+      }
+    ],
+    "disk_format_editor": {
+      "cases": [
+        {
+          "case": "standard",
+          "export_sha256": "ec52cd25243b9b98d0ade8944152ac7bc6e095512370ef3468484a180a44356f",
+          "inputs_unchanged": true,
+          "strict_write_rejected": false
+        },
+        {
+          "case": "legacy_metadata",
+          "export_sha256": "ec52cd25243b9b98d0ade8944152ac7bc6e095512370ef3468484a180a44356f",
+          "inputs_unchanged": true,
+          "strict_write_rejected": true
+        },
+        {
+          "case": "legacy_complete_overrides",
+          "export_sha256": "ec52cd25243b9b98d0ade8944152ac7bc6e095512370ef3468484a180a44356f",
+          "inputs_unchanged": true,
+          "strict_write_rejected": true
+        },
+        {
+          "case": "indivisible_block",
+          "layer": "native_helper",
+          "error": "invalid_definition",
+          "inputs_unchanged": true
+        },
+        {
+          "case": "inventory_mismatch",
+          "layer": "mapping_verifier",
+          "error": "physical_mapping",
+          "inputs_unchanged": true
+        },
+        {
+          "case": "malformed_sidecar",
+          "layer": "json_decoder",
+          "error": "physical_mapping",
+          "inputs_unchanged": true
+        }
+      ]
+    },
+    "source_unchanged": true,
+    "package_unchanged": true,
+    "python_environment_ignored": true
+  },
+  "targets": {
+    "macos-arm64": {
+      "build": {
+        "architecture": "arm64",
+        "build_date_utc": "2026-12-15T00:38:29Z",
+        "compiler": "Apple LLVM 21.0.0 (clang-2100.3.34.2)",
+        "qt": "6.12.0"
+      },
+      "binaries_sha256": {
+        "app": "bc9a8fa452ba7e9ebdaf75641d36de7eed71dcba1b858d88c5ec56a99184097a",
+        "helper": "da0d0ce8731e73655d1a49e07c6ded418224a0612e971ac8688c022071669c3c",
+        "gui": "19a9c48bde7f02ea32c77d1d7fa669617068ad3dafd565dfc7fdcb776a601ab5",
+        "focused_gui": "2d845f11c13a82d5af4b73fc3b826dee56c879ac037effe546ca107ac94b8ae4"
+      },
+      "validator": {
+        "jsonschema": "4.26.0",
+        "jsonschema-specifications": "2025.9.1",
+        "attrs": "26.1.0",
+        "referencing": "0.37.0",
+        "rpds-py": "2026.6.3"
+      },
+      "initial": {
+        "gui": {
+          "code": 0,
+          "seconds": 6.8
+        },
+        "mixed_boot": {
+          "code": 0,
+          "seconds": 8.4
+        },
+        "investigation": {
+          "code": 0,
+          "seconds": 5.3
+        },
+        "source_inspector": {
+          "code": 0,
+          "seconds": 0.2
+        },
+        "package": {
+          "code": 0,
+          "seconds": 7.3
+        }
+      },
+      "followup": {
+        "history": {
+          "code": 0,
+          "seconds": 1.622
+        },
+        "focused_gui": {
+          "code": 0,
+          "qt_elapsed_ms": 1728
+        }
+      },
+      "final": {
+        "backend_passed": 9,
+        "gui_passed": 2,
+        "package_passed": true
+      }
+    },
+    "linux-arm64": {
+      "build": {
+        "architecture": "arm64",
+        "build_date_utc": "2026-12-15T00:39:32Z",
+        "compiler": "14.2.0",
+        "qt": "6.12.0"
+      },
+      "binaries_sha256": {
+        "app": "bfc65a4eedbc495b2b5913225eb5fb6adbf3a69ab5962b8a82f5031a160c09d7",
+        "helper": "39818254e52ee73db472d19373c579676588bc657526127f3d38813fec764f42",
+        "gui": "7b12031dd20f3a4f1c1d19eda8830ca3fd394be469f8d0aff21a7c2d8ac1ce2a",
+        "focused_gui": "c9990697ebfd4a29d238ed77fd5e6f5cbb2bc60c1ae5388a6d82314009b44c34"
+      },
+      "validator": {
+        "jsonschema": "4.26.0",
+        "jsonschema-specifications": "2025.9.1",
+        "attrs": "26.1.0",
+        "referencing": "0.37.0",
+        "rpds-py": "2026.6.3"
+      },
+      "initial": {
+        "gui": {
+          "code": 0,
+          "seconds": 4.4
+        },
+        "mixed_boot": {
+          "code": 0,
+          "seconds": 5.5
+        },
+        "investigation": {
+          "code": 0,
+          "seconds": 3.6
+        },
+        "source_inspector": {
+          "code": 0,
+          "seconds": 0.2
+        },
+        "package": {
+          "code": 0,
+          "seconds": 4.7
+        }
+      },
+      "followup": {
+        "gui": {
+          "code": 0,
+          "seconds": 3.6
+        },
+        "history": {
+          "code": 0,
+          "seconds": 1.1
+        },
+        "focused_gui": {
+          "code": 0,
+          "qt_elapsed_ms": 933
+        }
+      },
+      "final": {
+        "backend_passed": 9,
+        "gui_passed": 2,
+        "package_passed": true
+      }
+    },
+    "linux-x86-64": {
+      "build": {
+        "architecture": "x86_64",
+        "build_date_utc": "2026-12-15T00:40:23Z",
+        "compiler": "14.2.0",
+        "qt": "6.8.2"
+      },
+      "binaries_sha256": {
+        "app": "113d14a481e730ada3fb85dd78d203479831f814a515673264ca3a50ef9a198d",
+        "helper": "d21bbde4a482a3989d286221ef4efa9eeb0825dfae258b4aeee770956f8ca63b",
+        "gui": "9b086c03fbf6ec36642462f290dcfa4cd12e51be56b083eaf2cede88e265187a",
+        "focused_gui": "4209f6e6f5d8c65b6db8731afed66ddcb116e655719b70b9005913c486722420"
+      },
+      "validator": {
+        "jsonschema": "4.26.0",
+        "jsonschema-specifications": "2025.9.1",
+        "attrs": "26.1.0",
+        "referencing": "0.37.0",
+        "rpds-py": "2026.6.3"
+      },
+      "initial": {
+        "gui": {
+          "code": 1,
+          "seconds": 10.8
+        },
+        "mixed_boot": {
+          "code": 0,
+          "seconds": 55.6
+        },
+        "investigation": {
+          "code": 0,
+          "seconds": 34.1
+        },
+        "source_inspector": {
+          "code": 0,
+          "seconds": 2.1
+        },
+        "package": {
+          "code": 0,
+          "seconds": 40.0
+        }
+      },
+      "followup": {
+        "gui": {
+          "code": 1,
+          "seconds": 25.0
+        },
+        "history": {
+          "code": 0,
+          "seconds": 8.5
+        },
+        "gui_30s": {
+          "code": 1,
+          "seconds": 100.5
+        },
+        "focused_gui": {
+          "code": 0,
+          "qt_elapsed_ms": 13887
+        }
+      },
+      "final": {
+        "backend_passed": 9,
+        "gui_passed": 2,
+        "package_passed": true
+      }
+    },
+    "windows-arm64": {
+      "build": {
+        "architecture": "arm64",
+        "build_date_utc": "2026-12-15T00:40:20Z",
+        "compiler": "MSVC 194435229",
+        "qt": "6.12.0"
+      },
+      "binaries_sha256": {
+        "app": "f56f176a6134b0464e68291519724ec564801cd2b28aeee6684443a4d6be4cbc",
+        "helper": "299e4a7717e1ab6cde4752090cca6210c9c880c091ec8630a1bc3e6fca57ce4a",
+        "gui": "98b25ce1a1aa8cc112a67a0128756025f64514619bbb788f8f8cc0f35a42dd0b",
+        "focused_gui": "17b3cfdcc69a6865fbdfdfe5c55ecaa90d4b4a6596ed23c433b4e63910476ab8"
+      },
+      "validator": {
+        "jsonschema": "4.26.0",
+        "jsonschema-specifications": "2025.9.1",
+        "attrs": "26.1.0",
+        "referencing": "0.37.0",
+        "rpds-py": "2026.6.3"
+      },
+      "initial": {
+        "gui": {
+          "code": 0,
+          "seconds": 7.6
+        },
+        "mixed_boot": {
+          "code": 0,
+          "seconds": 10.6
+        },
+        "investigation": {
+          "code": 0,
+          "seconds": 6.1
+        },
+        "source_inspector": {
+          "code": 0,
+          "seconds": 0.2
+        },
+        "package": {
+          "code": 0,
+          "seconds": 12.7
+        },
+        "history": {
+          "code": 0,
+          "seconds": 2.8
+        }
+      },
+      "followup": {
+        "focused_gui": {
+          "code": 0,
+          "qt_elapsed_ms": 2714
+        }
+      },
+      "final": {
+        "backend_passed": 9,
+        "gui_passed": 2,
+        "package_passed": true
+      }
+    },
+    "windows-x86-64": {
+      "build": {
+        "architecture": "x86_64",
+        "build_date_utc": "2026-12-15T00:42:28Z",
+        "compiler": "MSVC 194435230",
+        "qt": "6.12.0"
+      },
+      "binaries_sha256": {
+        "app": "540c254854cb85cfc81153de2939ca8d9e7e97768944fc888d25bbc471e297db",
+        "helper": "b1a4099555fbcba17772e9ce16f9b96bf73999eb65d1172bab2580a305166449",
+        "gui": "af5fdf2885ee3f32d63875766baa27cf78877e23ff28e71c1b294544fa57d77f",
+        "focused_gui": "fd42f9ce969dc2a74cf15b30a2cebd3cbc0ffb4df86d79bb5e5d2fac97d5363b"
+      },
+      "validator": {
+        "jsonschema": "4.26.0",
+        "jsonschema-specifications": "2025.9.1",
+        "attrs": "26.1.0",
+        "referencing": "0.37.0",
+        "rpds-py": "2026.6.3"
+      },
+      "initial": {
+        "gui": {
+          "code": 0,
+          "seconds": 17.0
+        },
+        "mixed_boot": {
+          "code": 0,
+          "seconds": 20.7
+        },
+        "investigation": {
+          "code": 0,
+          "seconds": 10.7
+        },
+        "source_inspector": {
+          "code": 0,
+          "seconds": 0.6
+        },
+        "package": {
+          "code": 0,
+          "seconds": 22.6
+        },
+        "history": {
+          "code": 0,
+          "seconds": 4.4
+        }
+      },
+      "followup": {
+        "focused_gui": {
+          "code": 0,
+          "qt_elapsed_ms": 2353
+        }
+      },
+      "final": {
+        "backend_passed": 9,
+        "gui_passed": 2,
+        "package_passed": true
+      }
+    }
+  }
+}
