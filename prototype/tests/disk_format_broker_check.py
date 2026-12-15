@@ -138,6 +138,31 @@ END
         self.assertEqual(self.image.read_bytes(), before)
         self.assertFalse(self.sidecar.exists())
 
+    def test_import_preserves_nonuniform_ids(self):
+        source = """BEGIN TEST2 Sparse IDs
+DENSITY MFM LOW
+CYLINDERS 2 SIDES 2 SECTORS 4 512
+SIDE1 0 1,5,3,7
+SIDE2 1 11,15,13,17
+BSH 3 BLM 7 EXM 0 DSM 5 DRM 31 AL0 80H AL1 0 OFS 1
+END
+"""
+        record = self.success('definition_import', text=source)['record']
+        exported = self.success('definition_export', record=record)['record_json']
+        again = self.success('definition_import', text=exported)['record']
+        self.assertEqual(record['layout'], again['layout'])
+        self.image.write_bytes(imd_bytes())
+        self.assertFalse(self.request('definition_check_image', record=again, image=str(self.image))['ok'])
+        for item in (again, record):
+            if item is again:
+                del item['layout']['tracks']
+            else:
+                item['layout']['default']['sectors'] = [1,2,3,4]
+            for op in ('definition_save', 'definition_export'):
+                result = self.request(op, record=item, resolved_import=True)
+                self.assertEqual(result['error'], 'unresolved_import')
+        self.assertEqual(self.success('definition_list')['records'], [])
+
     def test_import_historical_conflicts_cannot_be_approved_away(self):
         for directive in ('SKIP', 'sides columbia', 'sides even-odd', 'datarate ED', 'fm MAYBE', 'secbase 256'):
             source = IMD.replace('end', directive+'\nend')

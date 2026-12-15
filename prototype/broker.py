@@ -1771,7 +1771,7 @@ def main():
                 source = imported_record.get('import_source', {}).get('diskdefs_text', '')
                 notes = []
                 if historical.is_historical(source):
-                    notes = [asdict(d) for d in historical.convert(source).diagnostics]
+                    notes = [asdict(d) for d in historical.convert(source, check_record=imported_record).diagnostics]
                 return dict(record=imported_record, diagnostics=notes)
             if 'catalogue_identifier' not in request:
                 selected = historical.select(text, request.get('block_index'))
@@ -1795,7 +1795,7 @@ def main():
             source = record['import_source']['diskdefs_text']
             if historical.is_historical(source):
                 try:
-                    historical.convert(source)
+                    historical.convert(source, check_record=record)
                 except catalogue.CatalogueError as error:
                     raise backend.Failure('unresolved_import', str(error)) from error
                 if not record.get('layout'):

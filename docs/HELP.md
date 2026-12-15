@@ -57,6 +57,10 @@ Open **File → Disk Format Editor…**, or choose **Disk Format Editor…** fro
 3. Check the proposed sector order, recording mode, reserved space and CP/M version. **View source…** shows the original entry, including after saving. A 22DISK import assumes CP/M 2.2. Annotated diskdefs can specify `sides`, `datarate`, `fm`, `heads`, `cylinders` and `secbase`. Review any assumed values before use.
 4. If a setting needs evidence from a disk, the editor shows the source and the reason for review without replacing the current draft. For example, investigate the first FM track before deciding how to count a `SKIP` prefix. A missing `END` prevents selection of that block.
 
+When a two-sided 22DISK entry omits `ORDER`, Workbench reports the alternating-side default. The editor keeps a valid smaller extent mask as an explicit **Logical extent factor**. To check it, compare a file large enough to span two directory entries.
+
+The two sides can have different sector IDs if both use the same relative sector order. The explicit layout also preserves gaps in the numbering. For RAW, store just the recorded sectors in ascending ID order on each track. Leave out padding for absent IDs. If a change would erase an imported sector map, the editor asks you to use **New** for the different layout.
+
 ### Check and save a format
 
 Enter the sector size, track groups, and sectors per track as cpmtools should see them. For a synthetic RAW layout, these groups can be logical. An IMD, JV3, or DMK may supply physical sector IDs and track information, while the definition still supplies the CP/M allocation, directory, and boot settings. **Use mapped sector layout** fills only the sector size, track count, and sectors per track from a verified mapping. CP/M skew applies to the resulting RAW slots.

@@ -57,6 +57,31 @@ class HistoricalImportCheck(unittest.TestCase):
         with self.assertRaises(catalogue.CatalogueError):
             select(sample()+'\0')
 
+    def test_ranked_ids_and_smaller_extent_mask(self):
+        source = """BEGIN RANK Test
+DENSITY MFM, LOW
+CYLINDERS 40 SIDES 2 SECTORS 4,512
+SIDE1 0 1,5,3,7
+SIDE2 1 101,105,103,107
+BSH 4 BLM 15 EXM 0 DSM 77 DRM 63 AL0 80H AL1 0 OFS 2
+END
+"""
+        result = convert(source)
+        r = result.record
+        self.assertIn('alternating sides', str(result.diagnostics))
+        self.assertEqual(r['layout']['track_order'][:3], [[0,0],[0,1],[1,0]])
+        self.assertEqual(r['layout']['default']['sectors'], [1,3,5,7])
+        self.assertEqual(r['layout']['tracks'], {f'{c}/1': {'sectors': [101,103,105,107]}
+                                                for c in range(40)})
+        self.assertEqual(r['definition']['skew']['slots'], [0,2,1,3])
+        self.assertEqual(r['definition']['logicalextents'], 1)
+        self.assertIn('logicalextents 1', render_definition(r).text)
+        for old, new in [('101,105,103,107','101,103,105,107'), ('105,103','103,103'),
+                         ('SIDE2 1','SIDE2 0'), ('EXM 0','EXM 3'), ('DSM 77','DSM 76'),
+                         ('BSH 4 BLM 15 EXM 0 DSM 77','BSH 5 BLM 31 EXM 2 DSM 38')]:
+            with self.subTest(new=new), self.assertRaises(ReviewOnly):
+                convert(source.replace(old,new))
+
     def test_annotated_orders_and_rates(self):
         annotated = """diskdef TEST
   seclen 512

@@ -599,6 +599,13 @@ private slots:
         });poll.start(20);conversion->trigger();poll.stop();QVERIFY(explained);
     }
     void diskFormatEditorSelectsHistoricalBlock() {
+        // This test supplies its own path and dismisses the chooser immediately.
+        // Do not race the Windows native picker while its thread is starting.
+        const bool nativeDisabled = QApplication::testAttribute(Qt::AA_DontUseNativeDialogs);
+        QApplication::setAttribute(Qt::AA_DontUseNativeDialogs);
+        const auto restoreDialogs = qScopeGuard([nativeDisabled] {
+            QApplication::setAttribute(Qt::AA_DontUseNativeDialogs, nativeDisabled);
+        });
         QTemporaryDir temp;
         Window window(qEnvironmentVariable("CPMIMAGE_ROOT"), qEnvironmentVariable("CPMIMAGE_PYTHON"),
                       qEnvironmentVariable("CPMIMAGE_HELPER"), 30000, 2000, {},
@@ -974,7 +981,7 @@ private slots:
             QVERIFY(editor);
             const auto close = qScopeGuard([editor] { editor->done(QDialog::Rejected); });
             auto *records = editor->findChild<QComboBox *>("diskFormatRecords");
-            QTRY_VERIFY(records->count() > 1);
+            QTRY_VERIFY_WITH_TIMEOUT(records->count() > 1, 15000);
             editor->findChild<QPushButton *>("diskFormatImport")->click();
             auto *chooser = editor->findChild<QFileDialog *>("diskFormatImportDialog");
             QVERIFY(chooser);

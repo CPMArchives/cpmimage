@@ -222,25 +222,30 @@ def _twentytwo(source):
         raise ReviewOnly('Unsupported 22DISK geometry.')
     if (heads == 2) != ('SIDE2' in p):
         raise ReviewOnly('The SIDE lists disagree with SIDES.')
-    if heads == 2 and 'ORDER' not in p:
-        raise ReviewOnly('Missing ORDER for a two-sided definition.')
+    # 22DISK's documented default for double-sided media is ORDER SIDES.
     order = ' '.join(p.get('ORDER', ['SIDES']))
-    ids = []
+    by_head = []
+    slots = None
     for h in range(heads):
         key = f'SIDE{h+1}'
         head, *sectors = [_number(v, 255) for v in p[key]]
         if head != h:
             raise ReviewOnly(f'{key} records head {head}. Verify the recorded addresses separately.')
-        if sorted(sectors) != list(range(min(sectors), min(sectors) + width)):
-            raise ReviewOnly(f'{key} requires unique consecutive sector IDs.')
-        if h and sectors != ids:
-            raise ReviewOnly('Different SIDE lists require a per-head mapping.')
-        ids = sectors
-    # Sorted physical slots, one CP/M translation. SKEW is a formatting hint.
-    first_id = min(ids)
-    slots = [v - first_id for v in ids]
-    profile = _profile(cylinders, heads, size, sorted(ids), order, 500 if clock == 'HIGH' else 250,
+        if len(set(sectors)) != width:
+            raise ReviewOnly(f'{key} requires unique sector IDs.')
+        # RAW slots count recorded sectors, including when the IDs have gaps.
+        # Both heads must use the same permutation after ranking their own IDs.
+        ids = sorted(sectors)
+        by_head.append(ids)
+        rank = {sector: i for i, sector in enumerate(ids)}
+        relative = [rank[v] for v in sectors]
+        if slots is not None and relative != slots:
+            raise ReviewOnly('SIDE lists require different CP/M sector orders.')
+        slots = relative
+    profile = _profile(cylinders, heads, size, by_head[0], order, 500 if clock == 'HIGH' else 250,
                        encoding == 'FM', 'COMPLEMENT' in p)
+    if heads == 2 and by_head[1] != by_head[0]:
+        profile['tracks'] = {f'{c}/1': dict(sectors=by_head[1]) for c in range(cylinders)}
     d = {k: _number(p[k][0]) for k in ('BSH','BLM','EXM','DSM','DRM','AL0','AL1','OFS','SOFS') if k in p}
     if not 3 <= d['BSH'] <= 7 or d['BLM'] != (1 << d['BSH']) - 1:
         raise ReviewOnly('BSH and BLM must agree on a 1–16 KiB allocation block.')
@@ -255,8 +260,11 @@ def _twentytwo(source):
     if (max(d['AL0'], d['AL1']) > 255 or not 1 <= directory < total
             or mask != (65536 - (65536 >> directory)) or directory * block < entries * 32):
         raise ReviewOnly('AL0/AL1 must reserve contiguous leading blocks covering the directory.')
-    factor = max(1, block * (8 if total > 256 else 16) // 16384)
-    if d['EXM'] + 1 != factor or (total > 256 and block < 2048) or block < size:
+    # The pointer count is an upper bound. A smaller valid mask leaves
+    # unused pointers and must be passed explicitly to cpmtools.
+    capacity = block * (8 if total > 256 else 16) // 16384
+    factor = d['EXM'] + 1
+    if factor & (factor - 1) or factor > capacity or block < size:
         raise ReviewOnly('EXM or allocation block size conflicts with this disk capacity.')
     fields = dict(seclen=size, tracks=cylinders*heads, sectrk=width, blocksize=block,
                   maxdir=entries, dirblks=directory, logicalextents=factor, os='2.2',
@@ -268,6 +276,14 @@ def _twentytwo(source):
     if len(header) == 3:
         record['display_name'] = header[2]
     notes = [f'22DISK {header[1]} · {order}. Review the CP/M 2.2 default and check against an image.']
+    if heads == 2 and 'ORDER' not in p:
+        notes.append('ORDER omitted. Using the 22DISK default of alternating sides.')
+    if factor < capacity:
+        notes.append(f'EXM {d["EXM"]} limits each directory entry to {factor} logical extent(s) '
+                     f'instead of the maximum {capacity}. Verify a file spanning two entries.')
+    if 'tracks' in profile or any(ids[-1] - ids[0] + 1 != width for ids in by_head):
+        notes.append('Explicit sector IDs retained. Check the IDs on each head against a capture. '
+                     'RAW input must store each track in ascending ID order with no gap padding.')
     if clock == 'LOW':
         notes.append('LOW is mapped to 250 kbps. Check for a 300 kbps drive.')
     if 'SOFS' in p:
@@ -278,14 +294,27 @@ def _twentytwo(source):
     return _draft(record, source, profile, notes)
 
 
-def convert(source):
+def convert(source, *, check_record=None):
     if len(source.encode()) > 65536 or '\0' in source:
         raise ReviewOnly('Choose a text block up to 64 KiB.')
     if not source.strip():
         raise CatalogueError('Select a complete definition.')
-    if source.split(None, 1)[0].upper() in ('BEGIN', 'SYSTEM'):
-        return _twentytwo(source)
-    return _annotated(source)
+    if source.split(None, 1)[0].upper() not in ('BEGIN', 'SYSTEM'):
+        return _annotated(source)
+    parsed = _twentytwo(source)
+    if check_record is not None:
+        # The editor's first-ID field can only regenerate consecutive IDs.
+        # Never let that regeneration silently replace a more detailed map.
+        original = parsed.record['layout']
+        ids = original['default']['sectors']
+        if 'tracks' in original or ids[-1] - ids[0] + 1 != len(ids):
+            layout = check_record.get('layout', {})
+            if (layout.get('default', {}).get('sectors') != ids
+                    or layout.get('tracks', {}) != original.get('tracks', {})
+                    or layout.get('track_order') != original['track_order']):
+                raise ReviewOnly('Keep the imported sector IDs and track order. '
+                                 'Use New to define a different physical layout.')
+    return parsed
 
 
 def is_historical(source):

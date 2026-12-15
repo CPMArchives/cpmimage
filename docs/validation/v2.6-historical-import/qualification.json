@@ -1,0 +1,465 @@
+{
+  "date": "2026-12-15",
+  "preview_base": "38deb63e1efdbd47189d016bb39e6bee94e4ff2a",
+  "kraemer_sha256": "0c1803f56f6fdd10548becbe5d0bccddb5251e41a13bf58e3a3e5f7f90fe1481",
+  "references_sha256": "eff3189c76c1b30545dcac5e13a8c5fa531817cabc674183259d8138e97e5b9f",
+  "review_sha256": "a1238a7a17fe0ee9afc65ff1c058bc81291a3b775f3e6a9b628a44b184c5cad9",
+  "counts": {
+    "drafts": 310,
+    "additional": 28,
+    "review_only": 264,
+    "incomplete": 8
+  },
+  "macos_arm64": {
+    "syntax_comparison": {
+      "unchanged_drafts": 282,
+      "compared_with_commas_restored": 574,
+      "review_only": 264,
+      "additional_drafts": 28
+    },
+    "review": [
+      "test_restored_commas_and_review_decisions"
+    ],
+    "review_test_sha256": "1075c3d5735bdffe3b3b5248f8cc7768a422f7b793a498bad114ead28c73d8b4",
+    "scope": "Checkout, built Qt test executable, native helper and bundled Python",
+    "gui": [
+      "diskFormatEditorSelectsHistoricalBlock",
+      "diskFormatEditorShowsUnspecifiedLayout",
+      "diskFormatEditorRetainsAndAuthorsOutbackOrder",
+      "diskFormatEditorReviewsComplementedInterpretation",
+      "diskFormatEditorProtectsUnsavedClose",
+      "diskFormatEditorRefreshesPickerAndPinsOpenImage",
+      "diskFormatEditorChecksMappingAndCancelsConversion"
+    ],
+    "broker": [
+      "test_22disk_original_and_modified_order_and_exports",
+      "test_annotated_diskdefs_profile_export",
+      "test_complement_and_filesystem_skew_are_applied_once",
+      "test_complemented_interpretation_persists_exports_and_round_trips",
+      "test_complemented_jv3_and_dmk_inverse_writes",
+      "test_explicit_mapping_conversion",
+      "test_import_historical_conflicts_cannot_be_approved_away",
+      "test_import_preserves_nonuniform_ids",
+      "test_inventory_mismatch_and_malformed_json_preserve_inputs",
+      "test_legacy_sidecars_open_and_export",
+      "test_native_divisibility_rejection",
+      "test_persistence_collision_revision_and_session_isolation",
+      "test_saved_explicit_layout_is_used_after_restart_without_sidecar",
+      "test_shared_candidate_evaluation_for_short_raw",
+      "test_shared_td0_candidate_evaluation_and_profile_failure",
+      "test_unsupported_record_and_unresolved_import"
+    ],
+    "historical": [
+      "test_a1_against_sigm",
+      "test_additional_layouts_cross_entry_and_last_block",
+      "test_native_validation_of_conversions",
+      "test_annotated_orders_and_rates",
+      "test_both_syntaxes_and_source_retention",
+      "test_controls_and_addressing",
+      "test_ranked_ids_and_smaller_extent_mask"
+    ],
+    "synthetic_writes": [
+      "test_private_copy_round_trip"
+    ],
+    "write_test_sha256": "6fadcfd7cf7942e8daf3524355b048cbc5cd9088081f9df278b0f6bdafff4156",
+    "gui_sha256": "07bb5fad5a0e6f31b4070bb72ad6a33628497e2269478e703b109fab35cd4908"
+  },
+  "runs": {
+    "baseline": {
+      "targets": {
+        "windows-arm64": {
+          "qt": "6.12.0",
+          "compiler": "MSVC 194435229",
+          "built_utc": "2026-12-15T02:53:48Z",
+          "sha256": {
+            "app": "718e6750eb0e8055f0004197c3ebc18da934feedaf029beefee13f796c3a5d3d",
+            "helper": "299e4a7717e1ab6cde4752090cca6210c9c880c091ec8630a1bc3e6fca57ce4a",
+            "gui": "1f7c49a3954b10a4035abc44c6b48bfcd828f42f9f4e71fc23bd39f783ca03c5"
+          },
+          "checks": {
+            "gui": {
+              "code": 3221225477,
+              "seconds": 2.6,
+              "finding": "Native chooser crash in diskFormatEditorSelectsHistoricalBlock"
+            },
+            "historical": {
+              "code": 0,
+              "seconds": 21.2
+            },
+            "editor": {
+              "code": 0,
+              "seconds": 0.3
+            },
+            "broker": {
+              "code": 0,
+              "seconds": 53.6
+            },
+            "package": {
+              "code": 0,
+              "seconds": 13.1
+            }
+          }
+        },
+        "windows-x86-64": {
+          "qt": "6.12.0",
+          "compiler": "MSVC 194435230",
+          "built_utc": "2026-12-15T02:56:31Z",
+          "sha256": {
+            "app": "a99e684937126981d8b8c99f37447b0d045ffc1f33ea68d633268f00c5827564",
+            "helper": "b1a4099555fbcba17772e9ce16f9b96bf73999eb65d1172bab2580a305166449",
+            "gui": "11e54c47e649bc991d7c6a643e2d21f6b296f8035fec3072d0b80c5e2a3a5a3d"
+          },
+          "checks": {
+            "gui": {
+              "code": 3221225477,
+              "seconds": 4.3,
+              "finding": "Native chooser crash in diskFormatEditorSelectsHistoricalBlock"
+            },
+            "historical": {
+              "code": 0,
+              "seconds": 30.8
+            },
+            "editor": {
+              "code": 0,
+              "seconds": 0.7
+            },
+            "broker": {
+              "code": 0,
+              "seconds": 108.5
+            },
+            "package": {
+              "code": 0,
+              "seconds": 19.6
+            }
+          }
+        },
+        "linux-arm64": {
+          "qt": "6.12.0",
+          "compiler": "14.2.0",
+          "built_utc": "2026-12-15T02:53:26Z",
+          "sha256": {
+            "app": "de0be850823fb36f5f94c271809491fdf16695fe8e3763134262fcbb1a84e659",
+            "helper": "39818254e52ee73db472d19373c579676588bc657526127f3d38813fec764f42",
+            "gui": "0ddc0dedee6db67191e209cf621da257c8a2bc4a6d2e840c5cb6f4f8f598072c"
+          },
+          "checks": {
+            "gui": {
+              "code": 0,
+              "seconds": 6.5
+            },
+            "historical": {
+              "code": 0,
+              "seconds": 7.2
+            },
+            "editor": {
+              "code": 0,
+              "seconds": 0.4
+            },
+            "broker": {
+              "code": 0,
+              "seconds": 38.7
+            },
+            "package": {
+              "code": 0,
+              "seconds": 6.2
+            }
+          }
+        },
+        "linux-x86-64": {
+          "qt": "6.8.2",
+          "compiler": "14.2.0",
+          "built_utc": "2026-12-15T02:54:34Z",
+          "sha256": {
+            "app": "ac2c1811aaa6bf66ece052fa4a047a5f5c06e31302455ae3307db042a3c98ca7",
+            "helper": "d21bbde4a482a3989d286221ef4efa9eeb0825dfae258b4aeee770956f8ca63b",
+            "gui": "96e00f0c5872a6ef9007faded76994dc5399daeba6ae731b7bf8acc04e9f6f5d"
+          },
+          "checks": {
+            "gui": {
+              "code": 1,
+              "seconds": 61.4,
+              "finding": "Test-only five-second catalogue wait expired in diskFormatEditorChecksMappingAndCancelsConversion"
+            },
+            "historical": {
+              "code": 0,
+              "seconds": 76.0
+            },
+            "editor": {
+              "code": 0,
+              "seconds": 3.3
+            },
+            "broker": {
+              "code": 0,
+              "seconds": 437.6
+            },
+            "package": {
+              "code": 0,
+              "seconds": 49.1
+            }
+          }
+        }
+      },
+      "sha256": {
+        "prototype/historical_import.py": "11515b4872f0011840630a02cc1459f9552502133cda21508f4218c724b96a08",
+        "prototype/disk_format.py": "51b967f8bd99ba50b312e753870961bee014788f80701c46bf4e476ba1c17782",
+        "fixtures/diskdefs": "e64e8ff1ed07ef3b01d70e12a3b1b7465e247872ee1896309758f8ed37fc4fd6",
+        "fixtures/diskdefs-provenance.json": "656c7d9bca13c9fe6557cae7dbf5ba85f4fbc03ad63cb9f9595849faa22b36f8",
+        "prototype/broker.py": "0813f3653ef7c6c3f9c79792614c6932e07699a172f4d2a3fa94ed84f03535f4",
+        "prototype/extent_evidence.py": "948ae84663951fecccd9316819ddd6d0081c902c33faad8a8c9aeadf1371e4a8",
+        "prototype/container_mapping.py": "0c6af679e8b6090fa89e9e7a0fd6bf144e486a2c3668eb81fd7afce667e652d1",
+        "prototype/raw_layout.py": "8fe238e02b0e4dee0fc7b1fd473d35b592ad2d3c3ed083abadd496a8d05964b0",
+        "prototype/catalogue.py": "ac20210e43a67df493c5947ae769ed75f85e3c8b933354b912efa72d5e7cdbf1",
+        "prototype/physical_comparison.py": "43d603c57c90591ec207d477aa0f4356d4d624aeac35fa788c8cad6667cebb5d",
+        "prototype/investigation.py": "0283a2f2568e34921ad9f7f1f8600c1fd5351e9b7c1db6b48209bf2b3d7fbd67",
+        "prototype/scoped_view.py": "0867abdf05be66446593a779116d7e2fbf08a2833be68e151aca2ddea3676a0c",
+        "prototype/imd_inspection.py": "028422e35b02c10fb4998e555a4f99d12e17908ce1d54c32f38ba006ce3aba54",
+        "prototype/teledisk_inspection.py": "a8d67c7869ee0237b214e44af5eb201d8302f979156721918883efb080e71942",
+        "prototype/capture_extent.py": "9d44b85f341aa7cb642e89bac73d7d13cd16daf24afbb46269b8081b300acb98",
+        "prototype/capture_recovery.py": "c50cab25f3270eb5fc85933a8fa6939cbd2630efd77179cfa824770a09a0b86b",
+        "fixtures/diskdefs-metadata.json": "1cb4116356ec23f53f98d5b2cc36390b792171bd7637f78440b70d73fc91c876",
+        "docs/HELP.md": "cd903a47f6bcb332c970c2a4f8e59e75f403758b7878f92b00ca2a602adbb98b",
+        "docs/ROADMAP.md": "589cc4c975fc0bf54c1755f385e7eb04232cfde140e57fc3c2c49313d5615e42",
+        "prototype/tests/catalogue_workload_check.py": "e418d5312d02ff6b2e60ac774a4f433a7d7aae72d993c5d1407faa188ed4b111",
+        "prototype/tests/historical_collection_check.py": "3f2118b6e565a06d6984a00bfa818c3ae689edc505771c7fbbab3683bbda693e",
+        "prototype/tests/historical_import_check.py": "7bfaa647e14e1dc88205612753e5637201eb19884d089c5d9b2c0b30128d7764",
+        "prototype/tests/disk_format_broker_check.py": "3555ef66b56a94c9a624d1cd9d15f0386f532b99dce1559c5f056ef2847001c2",
+        "prototype/tests/disk_format_check.py": "92e272cb423512ffe9aaa0699df0a5ed4ff1cc07ed6cb3382075ce9e85d0a858",
+        "prototype/tests/gui_check.cpp": "a39bd39ffbac4f7326ca4a4a8eaf57c98f4515e8edb0b177ed0d27d4bae958cb"
+      },
+      "package": {
+        "exports": 3,
+        "rapid_exports": 20,
+        "final_track_cases": 6,
+        "editor_cases": 6,
+        "package_unchanged": true,
+        "source_unchanged": true,
+        "python_environment_ignored": true
+      },
+      "cases": {
+        "historical": [
+          "test_a1_against_sigm",
+          "test_native_validation_of_conversions",
+          "test_annotated_orders_and_rates",
+          "test_both_syntaxes_and_source_retention",
+          "test_controls_and_addressing"
+        ],
+        "editor": [
+          "test_complement_requires_versioned_interpretation_not_legacy_sidecar",
+          "test_definition_structure",
+          "test_examples_round_trip",
+          "test_explicit_layout_round_trip_and_geometry_conflicts",
+          "test_import_errors_and_legacy_numeric_spellings",
+          "test_import_preserves_source_and_precedence",
+          "test_native_description_and_divisibility",
+          "test_render_offset_and_line_limits",
+          "test_strict_sidecar"
+        ],
+        "broker": [
+          "test_22disk_original_and_modified_order_and_exports",
+          "test_annotated_diskdefs_profile_export",
+          "test_complement_and_filesystem_skew_are_applied_once",
+          "test_complemented_interpretation_persists_exports_and_round_trips",
+          "test_complemented_jv3_and_dmk_inverse_writes",
+          "test_explicit_mapping_conversion",
+          "test_import_historical_conflicts_cannot_be_approved_away",
+          "test_inventory_mismatch_and_malformed_json_preserve_inputs",
+          "test_legacy_sidecars_open_and_export",
+          "test_native_divisibility_rejection",
+          "test_persistence_collision_revision_and_session_isolation",
+          "test_saved_explicit_layout_is_used_after_restart_without_sidecar",
+          "test_shared_candidate_evaluation_for_short_raw",
+          "test_shared_td0_candidate_evaluation_and_profile_failure",
+          "test_unsupported_record_and_unresolved_import"
+        ],
+        "gui": [
+          "diskFormatEditorSelectsHistoricalBlock",
+          "diskFormatEditorShowsUnspecifiedLayout",
+          "diskFormatEditorRetainsAndAuthorsOutbackOrder",
+          "diskFormatEditorReviewsComplementedInterpretation",
+          "diskFormatEditorProtectsUnsavedClose",
+          "diskFormatEditorRefreshesPickerAndPinsOpenImage",
+          "diskFormatEditorChecksMappingAndCancelsConversion"
+        ]
+      }
+    },
+    "revised": {
+      "targets": {
+        "windows-arm64": {
+          "qt": "6.12.0",
+          "compiler": "MSVC 194435229",
+          "built_utc": "2026-12-15T02:53:48Z",
+          "sha256": {
+            "app": "718e6750eb0e8055f0004197c3ebc18da934feedaf029beefee13f796c3a5d3d",
+            "helper": "299e4a7717e1ab6cde4752090cca6210c9c880c091ec8630a1bc3e6fca57ce4a",
+            "gui": "00c33c0f4e4fa77436fa8fc8b360cce84030cbad5dff7fb470b7db42760827dc"
+          },
+          "checks": {
+            "gui": {
+              "code": 0,
+              "seconds": 10.6
+            },
+            "historical": {
+              "code": 0,
+              "seconds": 54.3
+            },
+            "broker": {
+              "code": 0,
+              "seconds": 3.7
+            },
+            "package": {
+              "code": 0,
+              "seconds": 9.8
+            }
+          }
+        },
+        "windows-x86-64": {
+          "qt": "6.12.0",
+          "compiler": "MSVC 194435230",
+          "built_utc": "2026-12-15T02:56:31Z",
+          "sha256": {
+            "app": "a99e684937126981d8b8c99f37447b0d045ffc1f33ea68d633268f00c5827564",
+            "helper": "b1a4099555fbcba17772e9ce16f9b96bf73999eb65d1172bab2580a305166449",
+            "gui": "3e8a6ccfa8060b6187fa5cfbf5bd987dbafd3535cd83b1496373d9104f35e2b9"
+          },
+          "checks": {
+            "gui": {
+              "code": 0,
+              "seconds": 14.7
+            },
+            "historical": {
+              "code": 0,
+              "seconds": 77.5
+            },
+            "broker": {
+              "code": 0,
+              "seconds": 6.0
+            },
+            "package": {
+              "code": 0,
+              "seconds": 14.6
+            }
+          }
+        },
+        "linux-arm64": {
+          "qt": "6.12.0",
+          "compiler": "14.2.0",
+          "built_utc": "2026-12-15T02:53:26Z",
+          "sha256": {
+            "app": "de0be850823fb36f5f94c271809491fdf16695fe8e3763134262fcbb1a84e659",
+            "helper": "39818254e52ee73db472d19373c579676588bc657526127f3d38813fec764f42",
+            "gui": "16e3192d344e862aeffc510bb6d03849148bc2e29ac512d437b9f5f999bb884f"
+          },
+          "checks": {
+            "gui": {
+              "code": 0,
+              "seconds": 5.1
+            },
+            "historical": {
+              "code": 0,
+              "seconds": 19.8
+            },
+            "broker": {
+              "code": 0,
+              "seconds": 1.8
+            },
+            "package": {
+              "code": 0,
+              "seconds": 4.5
+            }
+          }
+        },
+        "linux-x86-64": {
+          "qt": "6.8.2",
+          "compiler": "14.2.0",
+          "built_utc": "2026-12-15T02:54:34Z",
+          "sha256": {
+            "app": "ac2c1811aaa6bf66ece052fa4a047a5f5c06e31302455ae3307db042a3c98ca7",
+            "helper": "d21bbde4a482a3989d286221ef4efa9eeb0825dfae258b4aeee770956f8ca63b",
+            "gui": "2da4877ec975803f927d6b2f962846d5e480c4057ae148a0a7fe692df2420dba"
+          },
+          "checks": {
+            "gui": {
+              "code": 0,
+              "seconds": 48.9
+            },
+            "historical": {
+              "code": 0,
+              "seconds": 174.3
+            },
+            "broker": {
+              "code": 0,
+              "seconds": 19.2
+            },
+            "package": {
+              "code": 0,
+              "seconds": 30.0
+            }
+          }
+        }
+      },
+      "sha256": {
+        "prototype/historical_import.py": "d7525f5556199cb623d1572b172f131d6024c84b8bf8b05b7db7b72005d92e63",
+        "prototype/disk_format.py": "51b967f8bd99ba50b312e753870961bee014788f80701c46bf4e476ba1c17782",
+        "fixtures/diskdefs": "e64e8ff1ed07ef3b01d70e12a3b1b7465e247872ee1896309758f8ed37fc4fd6",
+        "fixtures/diskdefs-provenance.json": "656c7d9bca13c9fe6557cae7dbf5ba85f4fbc03ad63cb9f9595849faa22b36f8",
+        "prototype/broker.py": "fc06a1536f5469ffe17634f588f278d364457a5a8c0d40fdf8023d4c73b636c6",
+        "prototype/extent_evidence.py": "948ae84663951fecccd9316819ddd6d0081c902c33faad8a8c9aeadf1371e4a8",
+        "prototype/container_mapping.py": "0c6af679e8b6090fa89e9e7a0fd6bf144e486a2c3668eb81fd7afce667e652d1",
+        "prototype/raw_layout.py": "8fe238e02b0e4dee0fc7b1fd473d35b592ad2d3c3ed083abadd496a8d05964b0",
+        "prototype/catalogue.py": "ac20210e43a67df493c5947ae769ed75f85e3c8b933354b912efa72d5e7cdbf1",
+        "prototype/physical_comparison.py": "43d603c57c90591ec207d477aa0f4356d4d624aeac35fa788c8cad6667cebb5d",
+        "prototype/investigation.py": "0283a2f2568e34921ad9f7f1f8600c1fd5351e9b7c1db6b48209bf2b3d7fbd67",
+        "prototype/scoped_view.py": "0867abdf05be66446593a779116d7e2fbf08a2833be68e151aca2ddea3676a0c",
+        "prototype/imd_inspection.py": "028422e35b02c10fb4998e555a4f99d12e17908ce1d54c32f38ba006ce3aba54",
+        "prototype/teledisk_inspection.py": "a8d67c7869ee0237b214e44af5eb201d8302f979156721918883efb080e71942",
+        "prototype/capture_extent.py": "9d44b85f341aa7cb642e89bac73d7d13cd16daf24afbb46269b8081b300acb98",
+        "prototype/capture_recovery.py": "c50cab25f3270eb5fc85933a8fa6939cbd2630efd77179cfa824770a09a0b86b",
+        "fixtures/diskdefs-metadata.json": "1cb4116356ec23f53f98d5b2cc36390b792171bd7637f78440b70d73fc91c876",
+        "docs/HELP.md": "cd903a47f6bcb332c970c2a4f8e59e75f403758b7878f92b00ca2a602adbb98b",
+        "docs/ROADMAP.md": "589cc4c975fc0bf54c1755f385e7eb04232cfde140e57fc3c2c49313d5615e42",
+        "prototype/tests/catalogue_workload_check.py": "e418d5312d02ff6b2e60ac774a4f433a7d7aae72d993c5d1407faa188ed4b111",
+        "prototype/tests/historical_collection_check.py": "9ccac77cfde4428aaa4cf5ed37dee23ccaf9f45e8f2388bf1ec235ba114d62d6",
+        "prototype/tests/historical_import_check.py": "1cb383a394f1797f40ef0ca306d5ce9747ca51fbff8ed7c9e65779aad5b1c7e6",
+        "prototype/tests/disk_format_broker_check.py": "0a884f68b0b8d1841113fa9349810b1df129f311d706d36361e234d7980fac18",
+        "prototype/tests/disk_format_check.py": "92e272cb423512ffe9aaa0699df0a5ed4ff1cc07ed6cb3382075ce9e85d0a858",
+        "prototype/tests/gui_check.cpp": "64074dc122f837fb370e529cbfe6a4a348b504a2217ed06cd8a92e3bf0f66b58"
+      },
+      "package": {
+        "exports": 3,
+        "rapid_exports": 20,
+        "final_track_cases": 6,
+        "editor_cases": 6,
+        "package_unchanged": true,
+        "source_unchanged": true,
+        "python_environment_ignored": true
+      },
+      "cases": {
+        "gui": [
+          "diskFormatEditorSelectsHistoricalBlock",
+          "diskFormatEditorShowsUnspecifiedLayout",
+          "diskFormatEditorRetainsAndAuthorsOutbackOrder",
+          "diskFormatEditorReviewsComplementedInterpretation",
+          "diskFormatEditorProtectsUnsavedClose",
+          "diskFormatEditorRefreshesPickerAndPinsOpenImage",
+          "diskFormatEditorChecksMappingAndCancelsConversion"
+        ],
+        "historical": [
+          "test_a1_against_sigm",
+          "test_additional_layouts_cross_entry_and_last_block",
+          "test_native_validation_of_conversions",
+          "test_annotated_orders_and_rates",
+          "test_both_syntaxes_and_source_retention",
+          "test_controls_and_addressing",
+          "test_ranked_ids_and_smaller_extent_mask"
+        ],
+        "broker": [
+          "test_22disk_original_and_modified_order_and_exports",
+          "test_annotated_diskdefs_profile_export",
+          "test_import_historical_conflicts_cannot_be_approved_away",
+          "test_import_preserves_nonuniform_ids",
+          "test_unsupported_record_and_unresolved_import"
+        ]
+      }
+    }
+  }
+}
