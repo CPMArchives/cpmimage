@@ -107,7 +107,7 @@ The generator never edits the master. Generated runtime definitions retain the
 master's executable blocks; metadata retains complete unsupported blocks. Use a
 Python runtime with the application's dependencies for broker tests.
 
-## Five-target follow-up
+## Five-target follow-up for the original 375 definitions
 
 The [Preview matrix](../v2.6-outback/five-target/README.md) covers staged
 packages, catalogue status, editor and picker behavior, and regeneration
@@ -117,8 +117,16 @@ The generator now reads UTF-8, writes UTF-8 bytes without platform newline
 conversion and checks the exact output bytes. All five targets reproduce the
 tracked catalogue and metadata. No definitions or statuses changed.
 
+## Five-target follow-up for the current 656 definitions
+
+The [December 15 results](five-target.md) cover the expanded catalogue,
+Windows label decoding, recognition and cancellation timing, ambiguity,
+empty directories and the three SIG/M regression volumes. All 56 files
+matched their archive references on each target.
+
 ## Still required for the v2.6 milestone
 
-Measure broader catalogue latency, cancellation and ambiguity. Review historical
-directive and profile interoperability. Reserve the whole-corpus comparison
-for the release checkpoint. Keep provisional definitions provisional.
+Check native Linux x64 recognition latency after emulated searches exceeded
+the GUI deadline. Review historical directive and profile interoperability.
+Reserve the whole-corpus comparison for the release checkpoint. Keep
+provisional definitions provisional.

@@ -7,6 +7,7 @@ The native cpmtools helper must accept each executable definition.
 import argparse, hashlib, json, re, subprocess, sys, tempfile
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'tools'))
 sys.path.insert(0, str(ROOT / 'prototype'))
 import catalogue
 from compare_kraemer_catalogue import slots

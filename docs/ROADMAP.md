@@ -3,7 +3,7 @@
 **Status:** v2.5.1 released; v2.6 catalogue and layout work in development\
 **Project:** CPMArchives/cpmimage\
 **Roadmap through:** v3.0, with Recovery Projects and linked visual investigation agreed as its direction\
-**Current reconciliation:** December 15, 2026 — v2.6 recorded numbering in Preview\
+**Current reconciliation:** December 15, 2026 — v2.6 expanded catalogue qualification\
 **Original 1.0 roadmap date:** November 14, 2026
 
 This roadmap retains the historical development checkpoints, records the delivered v2.2 release work, and assigns the remaining backlog to milestones v2.3–v2.7. The [Engineering Specification](ENGINEERING_SPEC.md) governs product behavior and safety. Historical v1.4–v1.8 checkpoints were incorporated into v2.0 rather than implying separate releases. Later milestone implementation and release publication require their own review.
@@ -478,7 +478,7 @@ access when a lossless inverse has not been established.
 
 #### Expanded default catalogue — provenance and verification status
 
-**Expanded catalogue, December 14.** The [Kraemer review](validation/v2.6-catalogue/kraemer/MATCHES.md), [SCopy assembly](validation/v2.6-catalogue/scopy/ASSEMBLY.md) and [layout review](validation/v2.6-catalogue/LAYOUT-REVIEW.md) leave 656 definitions including 365 executable entries. Four former names remain searchable as aliases. Four additional pairs share RAW settings and retain their own identities. Five-target Preview checks covered the original 375-entry snapshot. Repeat platform qualification for the expanded metadata. Broader latency, cancellation and ambiguity checks remain, followed by the release-checkpoint corpus comparison. See [implementation evidence](validation/v2.6-catalogue/README.md).
+**Expanded catalogue, December 15.** The [Kraemer review](validation/v2.6-catalogue/kraemer/MATCHES.md), [SCopy assembly](validation/v2.6-catalogue/scopy/ASSEMBLY.md) and [layout review](validation/v2.6-catalogue/LAYOUT-REVIEW.md) leave 656 definitions including 365 executable entries. Four former names remain searchable as aliases. Four additional pairs share RAW settings and retain their own identities. The [December 15 five-target checks](validation/v2.6-catalogue/five-target.md) covered the expanded metadata, recognition latency, cancellation, ambiguous and empty directories, and all 56 files on SIGMV001, SIGMV006 and SIGMV008. Check recognition time on native Linux x64 before release because emulated searches crossed the 30-second GUI deadline. Keep the whole-corpus comparison for the release checkpoint. See [implementation evidence](validation/v2.6-catalogue/README.md).
 
 **Scope approved December 13, 2026:** Make the expanded master catalogue the source of Workbench’s default bundled catalogue, including usable provisional definitions. This belongs to v2.6; keep v2.5.1 focused on regression fixes.
 

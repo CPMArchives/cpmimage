@@ -5,6 +5,7 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/'prototype'))
 sys.path.insert(0,str(ROOT/'tools'))
+sys.path.insert(0,str(ROOT/'prototype/tests'))
 import catalogue
 from build_bundled_catalogue import build, check_raw_pairs
 import catalogue_check
@@ -101,6 +102,7 @@ class EvidenceCheck(unittest.TestCase):
 class ProtocolCheck(catalogue_check.CatalogueCheck):
     def test_media_and_presets_remain_independently_selectable(self):
         rows = {r['id']: r for r in self.request('catalogue')['result']['formats']}
+        self.assertIn('Seiko · 5.25-inch', rows['22disk-sei1']['catalogue_status']['raw_peer']['label'])
         for left, right in PAIRS:
             self.assertEqual(rows[left]['geometry'], rows[right]['geometry'])
             self.assertNotEqual(rows[left]['definition_sha256'], rows[right]['definition_sha256'])

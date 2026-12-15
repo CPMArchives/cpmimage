@@ -2,8 +2,21 @@
 import sys,unittest
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from extent_evidence import extent_gaps,cpm_plus_timestamps
+from extent_evidence import extent_gaps,cpm_plus_timestamps,sector_order,directory_bytes
 class ExtentEvidenceCheck(unittest.TestCase):
+    def test_large_sequential_tracks_and_skew_collisions(self):
+        for step in (0, 1):
+            g = dict(sectors_per_track=32768, skew=step)
+            self.assertEqual(sector_order(g), range(32768))
+        g = dict(sectors_per_track=10, skew=4, boot_sectors=9, sector_size=128, directory_entries=8)
+        self.assertEqual(sector_order(g), [0,4,8,2,6,1,5,9,3,7])
+        data = b''.join(bytes([i])*128 for i in range(20))
+        self.assertEqual(directory_bytes(data, g), bytes([7])*128+bytes([10])*128)
+        g['skew_table'] = list(reversed(range(10)))
+        self.assertEqual(directory_bytes(data, g), bytes(128)+bytes([19])*128)
+        g['skew_table'][0] = 0
+        self.assertIsNone(directory_bytes(data, g))
+
     def test_timestamp_dialect_needs_slot_and_active_bcd_time_evidence(self):
         g=dict(sector_size=128,sectors_per_track=8,skew=0,boot_sectors=0,directory_entries=8)
         data=bytearray(b'\xe5'*1024);e=bytearray(32);e[1:12]=b'EXAMPLE COM';data[:32]=e

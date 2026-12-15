@@ -1,0 +1,1004 @@
+{
+  "base_revision": "6a9fde99a8c8031f76d5045c76d9a9a08d97825b",
+  "version": "2.6.0",
+  "channel": "Preview",
+  "inputs_sha256": {
+    "fixtures/diskdefs": "e64e8ff1ed07ef3b01d70e12a3b1b7465e247872ee1896309758f8ed37fc4fd6",
+    "fixtures/diskdefs-provenance.json": "656c7d9bca13c9fe6557cae7dbf5ba85f4fbc03ad63cb9f9595849faa22b36f8",
+    "prototype/broker.py": "8df4911381f2a499ea0ee6ce253e606368bb08b7b8cd00e745405771af98745d",
+    "prototype/extent_evidence.py": "948ae84663951fecccd9316819ddd6d0081c902c33faad8a8c9aeadf1371e4a8",
+    "prototype/container_mapping.py": "0c6af679e8b6090fa89e9e7a0fd6bf144e486a2c3668eb81fd7afce667e652d1",
+    "prototype/raw_layout.py": "8fe238e02b0e4dee0fc7b1fd473d35b592ad2d3c3ed083abadd496a8d05964b0",
+    "prototype/catalogue.py": "ac20210e43a67df493c5947ae769ed75f85e3c8b933354b912efa72d5e7cdbf1",
+    "prototype/physical_comparison.py": "43d603c57c90591ec207d477aa0f4356d4d624aeac35fa788c8cad6667cebb5d",
+    "prototype/investigation.py": "0283a2f2568e34921ad9f7f1f8600c1fd5351e9b7c1db6b48209bf2b3d7fbd67",
+    "prototype/scoped_view.py": "0867abdf05be66446593a779116d7e2fbf08a2833be68e151aca2ddea3676a0c",
+    "prototype/imd_inspection.py": "028422e35b02c10fb4998e555a4f99d12e17908ce1d54c32f38ba006ce3aba54",
+    "prototype/teledisk_inspection.py": "a8d67c7869ee0237b214e44af5eb201d8302f979156721918883efb080e71942",
+    "prototype/capture_extent.py": "9d44b85f341aa7cb642e89bac73d7d13cd16daf24afbb46269b8081b300acb98",
+    "prototype/capture_recovery.py": "c50cab25f3270eb5fc85933a8fa6939cbd2630efd77179cfa824770a09a0b86b",
+    "fixtures/diskdefs-metadata.json": "1cb4116356ec23f53f98d5b2cc36390b792171bd7637f78440b70d73fc91c876",
+    "docs/HELP.md": "986f52a241e2494605c34dd23f1bed6deb14b233f40bd51fb517912a33097df3",
+    "docs/ROADMAP.md": "eb218db66a760f4dd433da464fe4a86576652a829030a20c9a08693e1e338476"
+  },
+  "tests_and_references_sha256": {
+    "prototype/tests/catalogue_workload_check.py": "e418d5312d02ff6b2e60ac774a4f433a7d7aae72d993c5d1407faa188ed4b111",
+    "prototype/tests/extent_evidence_check.py": "c8b6f420d4f34a8eb7c87c5fc57655e67e2f4b260bee4be9f71e6aa05edb1191",
+    "prototype/tests/expanded_catalogue_check.py": "47d84b25055f2131b2e69a5c320e79ad157d744e2d9ea7921a1e033ae3568625",
+    "prototype/tests/gui_check.cpp": "67e103d47635a7189d1962656c95ed4366d67190e89a022503f2a3753c04e4a2",
+    "prototype/tests/catalogue_check.py": "1c74a638ec5303539dbac3857bc1100b2d36ec2a5bbf2ec24b7072a66fe9064b",
+    "prototype/tests/format_preview_check.py": "5be8c6521182fcd10a80969159964e4d50a4ea25e0a983ebb2506106ff17764d",
+    "prototype/tests/capture_recovery_check.py": "1ecf0f3470926cb7df5bf7cbf3d04b4ce10ffea6d66be27cdb116e30e56a4cfb",
+    "tools/build_bundled_catalogue.py": "f66684c3b6d1a06d9c64a87153bc88ab3787951de732c340236e02b7390f8d52",
+    "prototype/tests/sigm_exports_check.py": "47b88e1d74f9a8f1af709992e45435732e097cca2ff8f296441fcf36ef431be0",
+    "docs/validation/2026-11-10/final-track-corpus.json": "a43ec8cfe5b73b76e69eb2f272bf5388c2081a6ebfdce7bbd6eb0ecbbfb5e915",
+    "docs/validation/v2.6-catalogue/sigm-file-references.json": "eff3189c76c1b30545dcac5e13a8c5fa531817cabc674183259d8138e97e5b9f",
+    "fixtures/diskdefs-master": "d4eee6b29b11f4c876abba088b7c844d518142a914255f958c80a377d5548de6",
+    "packaging/scripts/check-package.py": "77b216751ba51b63ba72f43a12f2b71845f25f5e0081f0c1cc717cbb82d2a799"
+  },
+  "catalogue": {
+    "entries": 656,
+    "executable": 365,
+    "statuses": {
+      "image_verified": 22,
+      "provisional": 484,
+      "no_recorded_verification": 150
+    }
+  },
+  "backend_cases": [
+    "CatalogueWorkload.test_cancellation_empty_and_competing_formats",
+    "CatalogueWorkload.test_sigm_recognition_and_exports",
+    "EvidenceCheck.test_archived_revisions_and_sync",
+    "EvidenceCheck.test_every_master_entry_accounted_for_and_overrides_invalidate_status",
+    "EvidenceCheck.test_generator_is_reproducible_and_native_accepts_every_runtime_definition",
+    "EvidenceCheck.test_only_a_complete_matching_pair_explains_a_raw_tie",
+    "EvidenceCheck.test_raw_peers_require_both_reviewed_revisions",
+    "ProtocolCheck.test_catalogue_status_research_and_external_override",
+    "ProtocolCheck.test_layout_aliases_are_explicit_and_revision_bound",
+    "ProtocolCheck.test_media_and_presets_remain_independently_selectable",
+    "capture_recovery_check.CaptureRecoveryCheck.test_raw_recovery_requires_exact_sibling_payload_match",
+    "capture_recovery_check.CaptureRecoveryCheck.test_unlinked_raw_recovery_reports_byte_units_without_physical_claims",
+    "catalogue_check.CatalogueCheck.test_bundled_and_reduced_catalogues",
+    "catalogue_check.CatalogueCheck.test_candidate_ranking_uses_directory_evidence",
+    "catalogue_check.CatalogueCheck.test_explicit_choice_has_precedence",
+    "catalogue_check.CatalogueCheck.test_fdf_is_discovered_and_bound_to_content",
+    "catalogue_check.CatalogueCheck.test_no_catalogue_match_produces_reviewable_dsk_drafts",
+    "catalogue_check.CatalogueCheck.test_raw_without_known_geometry_does_not_guess",
+    "catalogue_check.CatalogueCheck.test_save_as_publishes_standalone_sidecar",
+    "catalogue_check.CatalogueCheck.test_short_raw_prefers_closer_populated_geometry",
+    "extent_evidence_check.ExtentEvidenceCheck.test_declared_file_bytes_require_allocation_pointers",
+    "extent_evidence_check.ExtentEvidenceCheck.test_large_sequential_tracks_and_skew_collisions",
+    "extent_evidence_check.ExtentEvidenceCheck.test_later_extent_requires_complete_predecessor",
+    "extent_evidence_check.ExtentEvidenceCheck.test_missing_file_payload_is_not_treated_as_zero_filled_data",
+    "extent_evidence_check.ExtentEvidenceCheck.test_packing_factor_disambiguates_readable_listing",
+    "extent_evidence_check.ExtentEvidenceCheck.test_timestamp_dialect_needs_slot_and_active_bcd_time_evidence",
+    "format_preview_check.FormatPreviewCheck.test_changed_source_during_listing_is_rejected",
+    "format_preview_check.FormatPreviewCheck.test_choices_report_constraints_without_directory_filtering",
+    "format_preview_check.FormatPreviewCheck.test_native_listing_path_without_adapter_snapshot_or_export",
+    "format_preview_check.FormatPreviewCheck.test_original_bytes_need_no_filesystem_and_detect_source_changes",
+    "format_preview_check.FormatPreviewCheck.test_preview_uses_private_edits_and_preserves_session",
+    "format_preview_check.FormatPreviewCheck.test_recorded_sides_exclude_whole_image_capacity_contradictions",
+    "format_preview_check.FormatPreviewCheck.test_unopened_preview_does_not_create_or_replace_session",
+    "sigm_exports_check.SigmExports.test_expanded_files"
+  ],
+  "gui_cases": [
+    "expandedCatalogueExplainsStatusAndWithholdsResearchTrials",
+    "formatPickerRetainsRecognizedShortRaw",
+    "formatPickerExplainsRankAndRejection",
+    "directoryPreviewSupersedesStaleRepliesAndSurvivesClosure",
+    "liveFormatPreviewKeepsSessionUntilApply"
+  ],
+  "controls": {
+    "startup": {
+      "rows": 657
+    },
+    "empty": {
+      "weak": 44
+    },
+    "tie": {
+      "order": [
+        "alpha",
+        "beta"
+      ],
+      "repeats": 2
+    },
+    "SIGMV001.DSK": {
+      "files": 11,
+      "source_sha256": "5ca5e90dcace28c3a8274d3d9fe761c70dfb71c87f1698bf72822f864af54348",
+      "missing": 123264,
+      "candidates": [
+        "ibm-3740"
+      ],
+      "exports": {}
+    },
+    "SIGMV006.DSK": {
+      "files": 20,
+      "source_sha256": "73cb0db67dd02f4b8fda0df91a1e4d9008cadf9d76b2cd4a024d5a78564ea829",
+      "missing": 128,
+      "candidates": [
+        "ibm-3740"
+      ],
+      "exports": {
+        "00ZXTAB4.DOC": "820b56499c7717fc93b4628458084c595f3c3cc12654f015ea44e03a1c838fb0"
+      }
+    },
+    "SIGMV008.DSK": {
+      "files": 25,
+      "source_sha256": "4b0216d28485006a6086b165ebde0b46a820c10b6a6d96a546e3c71481ed38fc",
+      "missing": 0,
+      "candidates": [
+        "ibm-3740",
+        "22disk-mol3",
+        "scp640"
+      ],
+      "exports": {
+        "00XMODEM38.ASM": "ac9d197396635820353387fa9233713c433d4cb23f28a72aee41cc78c1db8b46"
+      }
+    }
+  },
+  "exports": {
+    "SIGMV001.DSK": {
+      "files": 11,
+      "bytes": 116608
+    },
+    "SIGMV006.DSK": {
+      "files": 20,
+      "bytes": 236800
+    },
+    "SIGMV008.DSK": {
+      "files": 25,
+      "bytes": 234624
+    }
+  },
+  "package": {
+    "exports": [
+      {
+        "name": "00BINARY.BIN",
+        "size": 512,
+        "sha256": "110009dcee21620b166f3abfecb5eff7a873be729d1c2d53822e7acc5f34eb9b"
+      },
+      {
+        "name": "07BINARY.BIN",
+        "size": 256,
+        "sha256": "cd6816b77f68d70001fc3eaa4d42bdd67cb5973b3151cc5292ecc02a3daac6ab"
+      },
+      {
+        "name": "15TAIL.BIN",
+        "size": 256,
+        "sha256": "e92de1c61e03ecf17afd276aa6bad358b8b2cad5fe4e607a42152df1befd5a6f"
+      }
+    ],
+    "rapid_exports": 20,
+    "final_track_cases": [
+      {
+        "fixture": "ibm3740-final-track.raw",
+        "sha256": "a7b130aa505c9054c1afb6a87bb5fcbd37b9e4dc3143e5b3e1451c08204014e8",
+        "source_unchanged": true
+      },
+      {
+        "fixture": "ibm3740-final-track-short.raw",
+        "sha256": "a7b130aa505c9054c1afb6a87bb5fcbd37b9e4dc3143e5b3e1451c08204014e8",
+        "source_unchanged": true
+      },
+      {
+        "fixture": "final-track-bettercpm-default.raw",
+        "sha256": "30d68a3cd696da93a57b9d9a1023bac83e485e3d31f5f962646f609df74cebfe",
+        "source_unchanged": true
+      },
+      {
+        "fixture": "final-track-bcm2ss.raw",
+        "sha256": "30d68a3cd696da93a57b9d9a1023bac83e485e3d31f5f962646f609df74cebfe",
+        "source_unchanged": true
+      },
+      {
+        "fixture": "final-track-bettercpm-mm-80t-ds-data.raw",
+        "sha256": "30d68a3cd696da93a57b9d9a1023bac83e485e3d31f5f962646f609df74cebfe",
+        "source_unchanged": true
+      },
+      {
+        "fixture": "final-track-bettercpm-ampro-little-board.raw",
+        "sha256": "30d68a3cd696da93a57b9d9a1023bac83e485e3d31f5f962646f609df74cebfe",
+        "source_unchanged": true
+      }
+    ],
+    "disk_format_editor": {
+      "cases": [
+        {
+          "case": "standard",
+          "export_sha256": "ec52cd25243b9b98d0ade8944152ac7bc6e095512370ef3468484a180a44356f",
+          "inputs_unchanged": true,
+          "strict_write_rejected": false
+        },
+        {
+          "case": "legacy_metadata",
+          "export_sha256": "ec52cd25243b9b98d0ade8944152ac7bc6e095512370ef3468484a180a44356f",
+          "inputs_unchanged": true,
+          "strict_write_rejected": true
+        },
+        {
+          "case": "legacy_complete_overrides",
+          "export_sha256": "ec52cd25243b9b98d0ade8944152ac7bc6e095512370ef3468484a180a44356f",
+          "inputs_unchanged": true,
+          "strict_write_rejected": true
+        },
+        {
+          "case": "indivisible_block",
+          "layer": "native_helper",
+          "error": "invalid_definition",
+          "inputs_unchanged": true
+        },
+        {
+          "case": "inventory_mismatch",
+          "layer": "mapping_verifier",
+          "error": "physical_mapping",
+          "inputs_unchanged": true
+        },
+        {
+          "case": "malformed_sidecar",
+          "layer": "json_decoder",
+          "error": "physical_mapping",
+          "inputs_unchanged": true
+        }
+      ]
+    },
+    "source_unchanged": true,
+    "package_unchanged": true,
+    "python_environment_ignored": true
+  },
+  "targets": {
+    "macos-arm64": {
+      "build": {
+        "architecture": "arm64",
+        "build_date_utc": "2026-12-15T02:01:23Z",
+        "compiler": "Apple LLVM 21.0.0 (clang-2100.3.34.2)",
+        "qt": "6.12.0"
+      },
+      "binaries_sha256": {
+        "app": "50778bbaca3100c956186bb5fd1ed701774b9dab5d860c67de4ad497eee64b43",
+        "gui": "8d7565c8c7107cff1f6491d1468c7891ff694360c62fd352788af83f1a41f4a3",
+        "helper": "da0d0ce8731e73655d1a49e07c6ded418224a0612e971ac8688c022071669c3c"
+      },
+      "validator": {
+        "jsonschema": "4.26.0",
+        "jsonschema-specifications": "2025.9.1",
+        "attrs": "26.1.0",
+        "referencing": "0.37.0",
+        "rpds-py": "2026.6.3"
+      },
+      "initial_codes": {
+        "gui": 0,
+        "expanded": 0,
+        "generator": 1,
+        "format_preview": 1,
+        "catalogue": 1,
+        "package": 0
+      },
+      "initial_timing": {
+        "startup": {
+          "ms": 742.3,
+          "response_bytes": 669456
+        },
+        "cancel": {
+          "ms": 12.0,
+          "reload_ms": 625.9
+        },
+        "empty": {
+          "ms": 11034.6
+        },
+        "SIGMV001.DSK": {
+          "ms": 5362.3,
+          "preview_ms": 48.4
+        },
+        "SIGMV006.DSK": {
+          "ms": 4953.1,
+          "preview_ms": 46.4
+        },
+        "SIGMV008.DSK": {
+          "ms": 9706.7,
+          "preview_ms": 47.7
+        }
+      },
+      "revised_timing": {
+        "startup": {
+          "ms": 3092.8,
+          "response_bytes": 669462
+        },
+        "cancel": {
+          "ms": 6.7,
+          "reload_ms": 1995.6
+        },
+        "empty": {
+          "ms": 17445.5
+        },
+        "SIGMV001.DSK": {
+          "ms": 3817.1,
+          "preview_ms": 135.9
+        },
+        "SIGMV006.DSK": {
+          "ms": 3946.0,
+          "preview_ms": 130.7
+        },
+        "SIGMV008.DSK": {
+          "ms": 16102.5,
+          "preview_ms": 141.5
+        }
+      },
+      "over_30s_in_revised_run": [],
+      "final_checks": {
+        "workload": {
+          "code": 0,
+          "seconds": 52.1
+        },
+        "gui": {
+          "code": 0,
+          "seconds": 9.0
+        },
+        "expanded": {
+          "code": 0,
+          "seconds": 14.5
+        },
+        "generator": {
+          "code": 0,
+          "seconds": 2.7
+        },
+        "recovery": {
+          "code": 0,
+          "seconds": 8.7
+        },
+        "extent_evidence": {
+          "code": 0,
+          "seconds": 0.3
+        },
+        "format_preview": {
+          "code": 0,
+          "seconds": 4.2
+        },
+        "catalogue": {
+          "code": 0,
+          "seconds": 46.8
+        },
+        "package": {
+          "code": 0,
+          "seconds": 9.1
+        }
+      },
+      "exports_seconds": 7.9,
+      "paired": [
+        {
+          "build": "initial",
+          "timing": {
+            "startup": {
+              "ms": 602.1,
+              "response_bytes": 669456
+            },
+            "cancel": {
+              "ms": 5.0,
+              "reload_ms": 555.8
+            },
+            "empty": {
+              "ms": 9180.4
+            },
+            "SIGMV001.DSK": {
+              "ms": 4604.7,
+              "preview_ms": 49.2
+            },
+            "SIGMV006.DSK": {
+              "ms": 4946.1,
+              "preview_ms": 46.5
+            },
+            "SIGMV008.DSK": {
+              "ms": 8359.1,
+              "preview_ms": 41.7
+            }
+          }
+        },
+        {
+          "build": "revised",
+          "timing": {
+            "startup": {
+              "ms": 675.3,
+              "response_bytes": 669462
+            },
+            "cancel": {
+              "ms": 3.5,
+              "reload_ms": 560.1
+            },
+            "empty": {
+              "ms": 5759.2
+            },
+            "SIGMV001.DSK": {
+              "ms": 1331.0,
+              "preview_ms": 50.2
+            },
+            "SIGMV006.DSK": {
+              "ms": 1505.0,
+              "preview_ms": 50.0
+            },
+            "SIGMV008.DSK": {
+              "ms": 4609.8,
+              "preview_ms": 46.1
+            }
+          }
+        },
+        {
+          "build": "revised",
+          "timing": {
+            "startup": {
+              "ms": 671.0,
+              "response_bytes": 669462
+            },
+            "cancel": {
+              "ms": 12.3,
+              "reload_ms": 579.2
+            },
+            "empty": {
+              "ms": 6310.0
+            },
+            "SIGMV001.DSK": {
+              "ms": 1406.4,
+              "preview_ms": 47.7
+            },
+            "SIGMV006.DSK": {
+              "ms": 1360.9,
+              "preview_ms": 45.8
+            },
+            "SIGMV008.DSK": {
+              "ms": 5227.2,
+              "preview_ms": 48.8
+            }
+          }
+        },
+        {
+          "build": "initial",
+          "timing": {
+            "startup": {
+              "ms": 860.1,
+              "response_bytes": 669456
+            },
+            "cancel": {
+              "ms": 4.2,
+              "reload_ms": 627.0
+            },
+            "empty": {
+              "ms": 10329.8
+            },
+            "SIGMV001.DSK": {
+              "ms": 4155.7,
+              "preview_ms": 43.0
+            },
+            "SIGMV006.DSK": {
+              "ms": 4302.2,
+              "preview_ms": 46.3
+            },
+            "SIGMV008.DSK": {
+              "ms": 7913.9,
+              "preview_ms": 51.1
+            }
+          }
+        }
+      ],
+      "sector_order_comparison": {
+        "layouts": 365,
+        "longest_track": 32768,
+        "cpu_ms": [
+          [
+            4524.568,
+            0.219
+          ],
+          [
+            4615.868,
+            0.186
+          ],
+          [
+            4821.708,
+            0.219
+          ]
+        ]
+      }
+    },
+    "windows-arm64": {
+      "build": {
+        "architecture": "arm64",
+        "build_date_utc": "2026-12-15T02:01:55Z",
+        "compiler": "MSVC 194435229",
+        "qt": "6.12.0"
+      },
+      "binaries_sha256": {
+        "app": "2d6a7c008429d60d875f430f865c4283a96c002a90fab159fb63062f589721f2",
+        "gui": "f2d6f5ef43efc1a23d5c5cdaf081c7325b14e783db175c9c850cdb71a66623a4",
+        "helper": "299e4a7717e1ab6cde4752090cca6210c9c880c091ec8630a1bc3e6fca57ce4a"
+      },
+      "validator": {
+        "jsonschema": "4.26.0",
+        "jsonschema-specifications": "2025.9.1",
+        "attrs": "26.1.0",
+        "referencing": "0.37.0",
+        "rpds-py": "2026.6.3"
+      },
+      "initial_codes": {
+        "gui": 1,
+        "expanded": 1,
+        "generator": 0,
+        "format_preview": 0,
+        "catalogue": 0,
+        "package": 0
+      },
+      "initial_timing": {
+        "startup": {
+          "ms": 1559.9,
+          "response_bytes": 671206
+        },
+        "cancel": {
+          "ms": 90.5,
+          "reload_ms": 1016.1
+        },
+        "empty": {
+          "ms": 13037.8
+        },
+        "SIGMV001.DSK": {
+          "ms": 5903.1,
+          "preview_ms": 49.5
+        },
+        "SIGMV006.DSK": {
+          "ms": 6580.3,
+          "preview_ms": 47.5
+        },
+        "SIGMV008.DSK": {
+          "ms": 11802.6,
+          "preview_ms": 56.9
+        }
+      },
+      "revised_timing": {
+        "startup": {
+          "ms": 1849.9,
+          "response_bytes": 669453
+        },
+        "cancel": {
+          "ms": 85.1,
+          "reload_ms": 1168.3
+        },
+        "empty": {
+          "ms": 7686.3
+        },
+        "SIGMV001.DSK": {
+          "ms": 2373.6,
+          "preview_ms": 57.4
+        },
+        "SIGMV006.DSK": {
+          "ms": 2264.4,
+          "preview_ms": 47.8
+        },
+        "SIGMV008.DSK": {
+          "ms": 6607.7,
+          "preview_ms": 45.8
+        }
+      },
+      "over_30s_in_revised_run": [],
+      "final_checks": {
+        "workload": {
+          "code": 0,
+          "seconds": 26.1
+        },
+        "gui": {
+          "code": 0,
+          "seconds": 7.0
+        },
+        "expanded": {
+          "code": 0,
+          "seconds": 17.0
+        },
+        "generator": {
+          "code": 0,
+          "seconds": 5.3
+        },
+        "recovery": {
+          "code": 0,
+          "seconds": 5.2
+        },
+        "extent_evidence": {
+          "code": 0,
+          "seconds": 0.1
+        },
+        "format_preview": {
+          "code": 0,
+          "seconds": 3.2
+        },
+        "catalogue": {
+          "code": 0,
+          "seconds": 38.9
+        },
+        "package": {
+          "code": 0,
+          "seconds": 10.5
+        }
+      },
+      "exports_seconds": 15.97
+    },
+    "windows-x86-64": {
+      "build": {
+        "architecture": "x86_64",
+        "build_date_utc": "2026-12-15T02:03:54Z",
+        "compiler": "MSVC 194435230",
+        "qt": "6.12.0"
+      },
+      "binaries_sha256": {
+        "app": "39706b28008aa051949e3b436ca2287229e7581b1083c03b882de9b40125b9a7",
+        "gui": "e86259729b16fdb4db4ac67a515d893d622c64f50da79e7557e6e89c9855cc78",
+        "helper": "b1a4099555fbcba17772e9ce16f9b96bf73999eb65d1172bab2580a305166449"
+      },
+      "validator": {
+        "jsonschema": "4.26.0",
+        "jsonschema-specifications": "2025.9.1",
+        "attrs": "26.1.0",
+        "referencing": "0.37.0",
+        "rpds-py": "2026.6.3"
+      },
+      "initial_codes": {
+        "gui": 1,
+        "expanded": 1,
+        "generator": 0,
+        "format_preview": 0,
+        "catalogue": 0,
+        "package": 0
+      },
+      "initial_timing": {
+        "startup": {
+          "ms": 2480.5,
+          "response_bytes": 671207
+        },
+        "cancel": {
+          "ms": 131.0,
+          "reload_ms": 1477.6
+        },
+        "empty": {
+          "ms": 21783.4
+        },
+        "SIGMV001.DSK": {
+          "ms": 12188.6,
+          "preview_ms": 74.2
+        },
+        "SIGMV006.DSK": {
+          "ms": 11917.8,
+          "preview_ms": 123.8
+        },
+        "SIGMV008.DSK": {
+          "ms": 20847.4,
+          "preview_ms": 74.3
+        }
+      },
+      "revised_timing": {
+        "startup": {
+          "ms": 2735.6,
+          "response_bytes": 669454
+        },
+        "cancel": {
+          "ms": 219.0,
+          "reload_ms": 1529.5
+        },
+        "empty": {
+          "ms": 11509.0
+        },
+        "SIGMV001.DSK": {
+          "ms": 2841.3,
+          "preview_ms": 83.0
+        },
+        "SIGMV006.DSK": {
+          "ms": 2862.0,
+          "preview_ms": 68.6
+        },
+        "SIGMV008.DSK": {
+          "ms": 9703.0,
+          "preview_ms": 76.7
+        }
+      },
+      "over_30s_in_revised_run": [],
+      "final_checks": {
+        "workload": {
+          "code": 0,
+          "seconds": 37.9
+        },
+        "gui": {
+          "code": 0,
+          "seconds": 12.1
+        },
+        "expanded": {
+          "code": 0,
+          "seconds": 30.5
+        },
+        "generator": {
+          "code": 0,
+          "seconds": 16.7
+        },
+        "recovery": {
+          "code": 0,
+          "seconds": 8.3
+        },
+        "extent_evidence": {
+          "code": 0,
+          "seconds": 0.2
+        },
+        "format_preview": {
+          "code": 0,
+          "seconds": 6.3
+        },
+        "catalogue": {
+          "code": 0,
+          "seconds": 80.6
+        },
+        "package": {
+          "code": 0,
+          "seconds": 22.1
+        }
+      },
+      "exports_seconds": 25.092
+    },
+    "linux-arm64": {
+      "build": {
+        "architecture": "arm64",
+        "build_date_utc": "2026-12-15T02:02:57Z",
+        "compiler": "14.2.0",
+        "qt": "6.12.0"
+      },
+      "binaries_sha256": {
+        "app": "acf186988d256ad540a24430c16fd1fa962d452db5eb5739df6622f458c9561f",
+        "gui": "2f10284060f0c0e939169c606923ff0f8787aea3c5a2e05914b14b3524614476",
+        "helper": "39818254e52ee73db472d19373c579676588bc657526127f3d38813fec764f42"
+      },
+      "validator": {
+        "jsonschema": "4.26.0",
+        "jsonschema-specifications": "2025.9.1",
+        "attrs": "26.1.0",
+        "referencing": "0.37.0",
+        "rpds-py": "2026.6.3"
+      },
+      "initial_codes": {
+        "gui": 0,
+        "expanded": 0,
+        "generator": 0,
+        "format_preview": 0,
+        "catalogue": 0,
+        "package": 0
+      },
+      "initial_timing": {
+        "startup": {
+          "ms": 890.8,
+          "response_bytes": 669441
+        },
+        "cancel": {
+          "ms": 2.9,
+          "reload_ms": 713.4
+        },
+        "empty": {
+          "ms": 9705.9
+        },
+        "SIGMV001.DSK": {
+          "ms": 5308.4,
+          "preview_ms": 50.7
+        },
+        "SIGMV006.DSK": {
+          "ms": 5777.0,
+          "preview_ms": 48.9
+        },
+        "SIGMV008.DSK": {
+          "ms": 8813.4,
+          "preview_ms": 19.8
+        }
+      },
+      "revised_timing": {
+        "startup": {
+          "ms": 703.4,
+          "response_bytes": 669445
+        },
+        "cancel": {
+          "ms": 4.5,
+          "reload_ms": 530.9
+        },
+        "empty": {
+          "ms": 4659.1
+        },
+        "SIGMV001.DSK": {
+          "ms": 1269.3,
+          "preview_ms": 47.1
+        },
+        "SIGMV006.DSK": {
+          "ms": 1197.0,
+          "preview_ms": 38.7
+        },
+        "SIGMV008.DSK": {
+          "ms": 3694.9,
+          "preview_ms": 38.7
+        }
+      },
+      "over_30s_in_revised_run": [],
+      "final_checks": {
+        "workload": {
+          "code": 0,
+          "seconds": 13.8
+        },
+        "gui": {
+          "code": 0,
+          "seconds": 2.9
+        },
+        "expanded": {
+          "code": 0,
+          "seconds": 3.5
+        },
+        "generator": {
+          "code": 0,
+          "seconds": 0.3
+        },
+        "recovery": {
+          "code": 0,
+          "seconds": 2.2
+        },
+        "extent_evidence": {
+          "code": 0,
+          "seconds": 0.1
+        },
+        "format_preview": {
+          "code": 0,
+          "seconds": 1.4
+        },
+        "catalogue": {
+          "code": 0,
+          "seconds": 25.7
+        },
+        "package": {
+          "code": 0,
+          "seconds": 5.1
+        }
+      },
+      "exports_seconds": 4.274
+    },
+    "linux-x86-64": {
+      "build": {
+        "architecture": "x86_64",
+        "build_date_utc": "2026-12-15T02:04:21Z",
+        "compiler": "14.2.0",
+        "qt": "6.8.2"
+      },
+      "binaries_sha256": {
+        "app": "6d4b480163f3822812d8fe58ca52dad28edd7af9bb5b409cb599ae42c4d457f3",
+        "gui": "45656bf525b805bfd7a2f16eaeb1320fa4af1a29111a2dfde87814b9ccd5266c",
+        "helper": "d21bbde4a482a3989d286221ef4efa9eeb0825dfae258b4aeee770956f8ca63b"
+      },
+      "validator": {
+        "jsonschema": "4.26.0",
+        "jsonschema-specifications": "2025.9.1",
+        "attrs": "26.1.0",
+        "referencing": "0.37.0",
+        "rpds-py": "2026.6.3"
+      },
+      "initial_codes": {
+        "gui": 0,
+        "expanded": 0,
+        "generator": 0,
+        "format_preview": 0,
+        "catalogue": 0,
+        "package": 0
+      },
+      "initial_timing": {
+        "startup": {
+          "ms": 7812.9,
+          "response_bytes": 669442
+        },
+        "cancel": {
+          "ms": 470.4,
+          "reload_ms": 5640.1
+        },
+        "empty": {
+          "ms": 102569.8
+        },
+        "SIGMV001.DSK": {
+          "ms": 57781.5,
+          "preview_ms": 351.1
+        },
+        "SIGMV006.DSK": {
+          "ms": 82417.1,
+          "preview_ms": 1161.8
+        },
+        "SIGMV008.DSK": {
+          "ms": 165853.6,
+          "preview_ms": 688.7
+        }
+      },
+      "revised_timing": {
+        "startup": {
+          "ms": 14928.7,
+          "response_bytes": 669446
+        },
+        "cancel": {
+          "ms": 471.7,
+          "reload_ms": 11133.4
+        },
+        "empty": {
+          "ms": 95963.2
+        },
+        "SIGMV001.DSK": {
+          "ms": 26560.9,
+          "preview_ms": 1078.2
+        },
+        "SIGMV006.DSK": {
+          "ms": 20898.8,
+          "preview_ms": 913.9
+        },
+        "SIGMV008.DSK": {
+          "ms": 48398.6,
+          "preview_ms": 511.7
+        }
+      },
+      "over_30s_in_revised_run": [
+        "empty",
+        "SIGMV008.DSK"
+      ],
+      "final_checks": {
+        "workload": {
+          "code": 0,
+          "seconds": 255.0
+        },
+        "gui": {
+          "code": 0,
+          "seconds": 38.5
+        },
+        "expanded": {
+          "code": 0,
+          "seconds": 49.1
+        },
+        "generator": {
+          "code": 0,
+          "seconds": 10.1
+        },
+        "recovery": {
+          "code": 0,
+          "seconds": 18.6
+        },
+        "extent_evidence": {
+          "code": 0,
+          "seconds": 0.7
+        },
+        "format_preview": {
+          "code": 0,
+          "seconds": 16.3
+        },
+        "catalogue": {
+          "code": 0,
+          "seconds": 176.2
+        },
+        "package": {
+          "code": 0,
+          "seconds": 32.7
+        }
+      },
+      "exports_seconds": 62.089,
+      "isolated_timing": {
+        "startup": {
+          "ms": 4987.4,
+          "response_bytes": 669446
+        },
+        "cancel": {
+          "ms": 343.2,
+          "reload_ms": 4242.6
+        },
+        "empty": {
+          "ms": 36635.0
+        },
+        "SIGMV001.DSK": {
+          "ms": 7992.0,
+          "preview_ms": 212.4
+        },
+        "SIGMV006.DSK": {
+          "ms": 8528.2,
+          "preview_ms": 235.5
+        },
+        "SIGMV008.DSK": {
+          "ms": 30218.1,
+          "preview_ms": 320.2
+        }
+      },
+      "over_30s_in_isolated_run": [
+        "empty",
+        "SIGMV008.DSK"
+      ]
+    }
+  }
+}

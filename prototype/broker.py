@@ -220,7 +220,7 @@ def main():
     definition_records = {}
     metadata = json.loads((args.root / 'fixtures/diskdefs-metadata.json').read_text(encoding='utf-8'))
     provenance_path = args.root / 'fixtures/diskdefs-provenance.json'
-    provenance = json.loads(provenance_path.read_text()) if provenance_path.exists() else {}
+    provenance = json.loads(provenance_path.read_text(encoding='utf-8')) if provenance_path.exists() else {}
     catalogue_provenance = provenance.get('entries', {})
     layout_aliases = provenance.get('layout_aliases', {})
     # Keep old names out of all enumeration, recognition and ranking paths.
@@ -749,6 +749,8 @@ def main():
 
     recovery_cache={}
     def recovery_tracks(data,container,directory):
+        if container == 'raw':
+            return []  # No physical records to decode or cache.
         key=(container,hashlib.sha256(data).digest())
         if key in recovery_cache:return recovery_cache[key]
         tracks=[]
@@ -784,6 +786,8 @@ def main():
             sibling=source.with_suffix(suffix)
             if sibling.is_file() and all(sibling!=p for p,k,b in inputs):
                 inputs.append((sibling,kind,read_image(sibling)))
+        if not inputs:
+            return None  # Avoid hashing an unpaired RAW image for every candidate.
         key=(str(source),hashlib.sha256(data).digest(),tuple((str(p),hashlib.sha256(b).digest()) for p,k,b in inputs))
         if key in linked_capture_cache:return linked_capture_cache[key]
         linked_capture_cache.clear();linked_capture_cache[key]=None
