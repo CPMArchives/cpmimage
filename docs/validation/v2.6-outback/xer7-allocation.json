@@ -1,0 +1,106 @@
+{
+  "base": "6f59a2fd611d8f2f20e345e5b72d25dde09d2adb",
+  "scope": "XER7 read-only TD0 capacity and private RAW and IMD round trips. Source with Preview runtimes and helpers.",
+  "source_sha256": {
+    "prototype/broker.py": "05a2ff3b91a8644674b61fed7db9c517fa8f0ec0b7dd448779b5d9179663199b",
+    "prototype/capture_extent.py": "c06fac9ee794543541b897a0534437853e2d5ddb6f1749f4bc53355e3ea9e054",
+    "prototype/tests/capture_extent_check.py": "000a707d2101c22113b195bced4c3d12544a1b1e8614dec73aff8525f993858c",
+    "prototype/tests/outback_xerox_check.py": "d768fc9178d438e83fe28761c41b2022b6dc0f9c6ffd157006170c6d46c2fdee",
+    "prototype/historical_import.py": "38303f164a186857b7924f7dd50fce19fe9e98c2c67b10843b6589a48c443ac7",
+    "experiments/process-comparison/helper.c": "f218a0b9d4c39451e528f96757e5741f28c190e609b46c96f8011a8ff0d9cf14"
+  },
+  "inputs_sha256": {
+    "16-8cpm5.td0": "c0fd0b25e2d18bf011f8e4b8010dd9ae8c5fc6a5941529445e95eaed16f394d4",
+    "16-8dev5.td0": "93bfcc1b7b0d7a3518c2d884da651b23c04bf685a4fc5bc955a9a8cde434a81a",
+    "16-8dev8.td0": "42fad9446dd8a23ace6a7da24a398c46bdc97a2e516e6dc0aa55a5b9e4b85772",
+    "16-8sys8.td0": "8f7641b794be2f7e9966e3a7987a21a6398f91df98b6f062aaf6c63b73186188",
+    "definitions.txt": "0c1803f56f6fdd10548becbe5d0bccddb5251e41a13bf58e3a3e5f7f90fe1481"
+  },
+  "checks": {
+    "boundary": [
+      "test_xer7_last_block_and_free_space",
+      "test_xer7_source_constraints_and_order"
+    ],
+    "captures": [
+      "test_development_files_match_eight_inch_capture",
+      "test_system_file_matches_eight_inch_capture",
+      "test_xer7_with_original_recorded_heads"
+    ]
+  },
+  "targets": {
+    "linux-arm64": {
+      "helper_sha256": "87500aadab9d951f67c72aaebc32b671c372e95398a075d34e363de8435dc1db",
+      "python_sha256": "3e01debfc85f5b41a9bd088ac8981309a5369ab78dcafb3174ae52fa58ad0e6c",
+      "results": {
+        "boundary": {
+          "exit": 0,
+          "seconds": 3.68
+        },
+        "captures": {
+          "exit": 0,
+          "seconds": 27.63
+        }
+      }
+    },
+    "linux-x86-64": {
+      "helper_sha256": "adc7f8f022fa7a7a9832d30c13e072a1fcb721fcc891fba260bb7d0cf35ed587",
+      "python_sha256": "9f6141a7161b6d338d027cd4c94f41817584ac1358a16d649b3629af520b0a0f",
+      "results": {
+        "boundary": {
+          "exit": 0,
+          "seconds": 18.79
+        },
+        "captures": {
+          "exit": 0,
+          "seconds": 189.61
+        }
+      }
+    },
+    "windows-arm64": {
+      "helper_sha256": "7e071f694f45efb232965fbe8ab11a9bc96ef8c4147f572d1b1aee9ab85ee924",
+      "python_sha256": "46851212e3a4fc1846086dc9c7be10aeb156320b1f68dfbd86eafa56a4b0d8b4",
+      "results": {
+        "boundary": {
+          "exit": 0,
+          "seconds": 5.52
+        },
+        "captures": {
+          "exit": 0,
+          "seconds": 69.91
+        }
+      }
+    },
+    "windows-x86-64": {
+      "helper_sha256": "e131c9bd21ae4bbe06a1cc33ab63531a074868b541f11b47aa574d635e8d8e2d",
+      "python_sha256": "7c2fc2b303a4ee3cc14cc17b47bc6e8bca98c78792edd123b846a560da44b203",
+      "results": {
+        "boundary": {
+          "exit": 0,
+          "seconds": 6.26
+        },
+        "captures": {
+          "exit": 0,
+          "seconds": 79.44
+        }
+      }
+    },
+    "macos-arm64": {
+      "helper_sha256": "83c3493f8a052bce237b21466835f70bd70193d8c310fa82e1b1d71400a9cbb8",
+      "python_sha256": "35ffa2b4b2a02f2b51e4abd06144a76d7023bb103e0a50ede10011784e67c545",
+      "results": {
+        "boundary": {
+          "exit": 0,
+          "seconds": 3.318
+        },
+        "captures": {
+          "exit": 0,
+          "seconds": 36.809
+        },
+        "qt_offscreen": {
+          "case": "originalXeroxReadingChoice",
+          "exit": 0
+        }
+      }
+    }
+  }
+}

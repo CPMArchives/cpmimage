@@ -39,6 +39,35 @@ def fixture():
     return bytes(result),bytes(logical)
 
 class OrderCheck(unittest.TestCase):
+    def test_comparison_requires_complete_uniform_tracks_and_reliable_ids(self):
+        from investigation import comparison_layout
+        from physical_comparison import inventory
+        from copy import deepcopy
+        tracks = inventory(fixture()[0], 'imd', None, None)
+        self.assertEqual(comparison_layout(tracks)[2], (8, 8, 128))
+        for case in (None, tracks[:-1], tracks + tracks[:1], tracks[::2]):
+            self.assertIsNone(comparison_layout(case))
+        for change in (dict(ambiguous_track=True), dict(rate_kbps=None), dict(encoding='FM'),
+                       dict(sectors=[]), dict(findings=['invalid header'])):
+            self.assertIsNone(comparison_layout([dict(tracks[0], **change), *tracks[1:]]))
+        for change in (dict(id=[0,1,9]), dict(id=[0,0,13]), dict(td0_flags=1), dict(available=False),
+                       dict(payload=b''), dict(findings=['Recorded CRC error'])):
+            damaged = deepcopy(tracks)
+            damaged[0]['sectors'][0].update(change)
+            self.assertIsNone(comparison_layout(damaged))
+
+    def test_comparison_distinguishes_absence_equal_bytes_and_incomplete_checks(self):
+        from investigation import compare_manifests
+        trial = dict(status='complete', files={'00A': dict(bytes=128, sha256='a')})
+        other = dict(status='complete', files={'01A': dict(bytes=128, sha256='a')})
+        self.assertIn('cannot distinguish', compare_manifests([trial, trial])['summary'])
+        result = compare_manifests([trial, other, dict(status='limit')])
+        self.assertEqual(result['differences'], [dict(name=n, reason='different_directory') for n in ('00A','01A')])
+        self.assertIn('incomplete', result['summary'])
+        result = compare_manifests([trial, dict(status='empty'), dict(status='unavailable')])
+        self.assertIn('could not be compared', result['summary'])
+        self.assertEqual(result['differences'], [])
+
     def test_orders_are_explicit_and_raw_transforms_are_bijective(self):
         addresses=[(c,h) for c in range(4) for h in (0,1)]
         self.assertEqual(len(side_track_orders(addresses)),2) # qualified automatic set unchanged
@@ -80,6 +109,68 @@ class BrokerOutbackCheck(unittest.TestCase):
     request=catalogue_check.CatalogueCheck.request
     def result(self,op,**values):
         reply=self.request(op,**values);self.assertTrue(reply['ok'],reply);return reply['result']
+
+    def test_rejected_ambiguous_definition_can_be_compared_but_stays_rejected(self):
+        from side_order_check import capture
+        source = self.directory/'ambiguous.imd'
+        source.write_bytes(capture('alternating', ambiguous=True))
+        defs = self.directory/'diskdefs'
+        defs.write_text(DEFINITION.replace('boottrk 2','boottrk 0'))
+        self.result('catalogue', path=str(defs))
+        info = self.result('investigate', image=str(source), known=dict(boot_sectors=0))
+        token = info['token']
+        rejected, = self.result('investigation_page', token=token, view='rejected')['rows']
+        result = self.result('investigation_compare_orders', token=token, comparison_id=rejected['comparison_id'])
+        self.assertEqual([t['status'] for t in result['trials']], ['complete']*3)
+        self.assertEqual(result['differences'][0]['name'], '00TEST.BIN')
+        self.assertEqual(self.result('investigation_page', token=token, view='rejected')['rows'], [rejected])
+        self.assertFalse(self.request('open', image=str(source), format='outback-fixture', container='imd')['ok'])
+
+    def test_compare_orders_hashes_files_without_applying_a_profile(self):
+        from teledisk_check import td0_crc
+        imd, logical = fixture()
+        td = bytearray(b'TD' + bytes([0, 0, 21, 0, 1, 0, 0, 2]))
+        td.extend(td0_crc(td).to_bytes(2, 'little'))
+        for track in reversed(decode_imd(imd)['tracks']):
+            c, h = track['cylinder'], track['head']
+            header = bytes([8, c, h])
+            td.extend(header + bytes([td0_crc(header) & 255]))
+            for sector in track['sectors']:
+                payload = sector['payload']
+                td.extend([c, h, sector['id'], 0, 0, td0_crc(payload) & 255, 129, 0, 0])
+                td.extend(payload)
+        td.extend(b'\xff\0\0\0')
+        defs = self.directory/'diskdefs'
+        defs.write_text(DEFINITION)
+        self.result('catalogue', path=str(defs))
+        for kind, data in [('imd', imd), ('td0', td)]:
+            with self.subTest(kind=kind):
+                source = self.directory/('test.' + kind)
+                source.write_bytes(data)
+                token = self.result('investigate', image=str(source))['token']
+                row, = self.result('investigation_page', token=token)['rows']
+                key = row['comparison_id']
+                result = self.result('investigation_compare_orders', token=token, comparison_id=key)
+                self.assertEqual(result['differences'], [dict(name='00TEST.BIN', reason='different_bytes')])
+                self.assertEqual([t['order'] for t in result['trials']], ['alternating','side_major','outback'])
+                alt, out, back = result['trials']
+                self.assertEqual(alt['status'], 'empty')
+                self.assertEqual(back['files']['00TEST.BIN']['sha256'], hashlib.sha256(PAYLOAD).hexdigest())
+                wrong = logical[3072:4096] + logical[7168:] + logical[6144:7168] + logical[5120:6144]
+                self.assertEqual(out['files']['00TEST.BIN']['sha256'], hashlib.sha256(wrong).hexdigest())
+                target = self.directory/(kind+'.json')
+                self.result('investigation_report', token=token, destination=str(target))
+                report = json.loads(target.read_bytes())
+                self.assertEqual(report['side_order_comparisons'][key], result)
+                self.assertIsNone(report['selected_hypothesis'])
+                self.assertEqual(source.read_bytes(), data)
+                self.assertFalse(list(self.directory.glob('*.mapping.json')))
+                self.assertFalse(list(self.directory.glob('*.cpmformat.json')))
+                source.write_bytes(data[:-1])
+                for tok, choice, reason in [(token, key, 'source_changed'), ('stale', key, 'stale_investigation'),
+                                            (token, 'fake', 'invalid_request')]:
+                    error = self.request('investigation_compare_orders', token=tok, comparison_id=choice)
+                    self.assertEqual(error['error'], reason)
 
     def test_explicit_profile_extraction_save_edit_discard_and_reopen(self):
         definitions=self.directory/'diskdefs';definitions.write_text(DEFINITION)

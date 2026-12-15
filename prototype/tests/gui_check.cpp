@@ -1370,6 +1370,64 @@ private slots:
         dialog->reject();
     }
 
+    void investigationComparesFilesAcrossSideOrders() {
+        QTemporaryDir temp;
+        Window window(qEnvironmentVariable("CPMIMAGE_ROOT"), qEnvironmentVariable("CPMIMAGE_PYTHON", "python3"),
+                      qEnvironmentVariable("CPMIMAGE_HELPER"), 30000, 2000, {}, temp.filePath("settings.ini"));
+        window.show();
+        QByteArray imd("IMD 1.18: side comparison\x1a");
+        for (int c = 0; c < 4; ++c) {
+            for (int h = 0; h < 2; ++h) {
+                for (int value : {5, c, h, 8, 0, 1, 2, 3, 4, 5, 6, 7, 8})
+                    imd.append(char(value));
+                QByteArray track(1024, h ? char('A'+c) : char(0xe5));
+                if (c == 2 && h == 0) {
+                    QByteArray entry(32, '\0');
+                    entry.replace(1, 11, "TEST    BIN");
+                    entry[15] = 1;
+                    entry[16] = 2; // First logical block on side 1.
+                    track.replace(0, 32, entry);
+                }
+                for (int i = 0; i < 8; ++i)
+                    imd.append(char(1)).append(track.mid(i*128, 128));
+            }
+        }
+        QFile file(temp.filePath("orders.imd"));
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        QCOMPARE(file.write(imd), imd.size());
+        file.close();
+        window.findChild<QAction *>("investigateFormatAction")->trigger();
+        auto *dialog = window.findChild<QDialog *>("formatInvestigation");
+        QVERIFY(dialog);
+        auto *button = dialog->findChild<QPushButton *>("compareInvestigationOrders");
+        QVERIFY(button && button->isHidden());
+        dialog->findChild<QLineEdit *>("investigationSource")->setText(file.fileName());
+        const QMap<QString,int> known{{"sector_size",128},{"tracks",8},{"sectors_per_track",8},
+                                      {"block_size",1024},{"directory_entries",32},{"boot_sectors",16},{"skew",1}};
+        for (auto it=known.begin(); it!=known.end(); ++it)
+            dialog->findChild<QLineEdit *>("known-"+it.key())->setText(QString::number(it.value()));
+        dialog->findChild<QPushButton *>("investigateRun")->click();
+        QTRY_VERIFY_WITH_TIMEOUT(button->isVisible() && button->isEnabled(), 15000);
+        button->click();
+        QTRY_VERIFY_WITH_TIMEOUT(dialog->findChild<QTableWidget *>("orderComparisonFiles"), 15000);
+        auto *table = dialog->findChild<QTableWidget *>("orderComparisonFiles");
+        QCOMPARE(table->rowCount(), 1);
+        QCOMPARE(table->item(0, 0)->text(), QString("00 / TEST.BIN"));
+        QCOMPARE(table->item(0, 1)->text(), QString("Bytes differ"));
+        for (int col : {3, 4}) {
+            const auto hash = QCryptographicHash::hash(QByteArray(128, col == 3 ? 'A' : 'D'),
+                                                       QCryptographicHash::Sha256).toHex();
+            QVERIFY(table->item(0, col)->toolTip().contains(QString::fromLatin1(hash)));
+            table->setCurrentCell(0, col);
+            QCOMPARE(dialog->findChild<QLineEdit *>("comparisonHash")->text(), QString::fromLatin1(hash));
+        }
+        dialog->findChild<QDialog *>("investigationOrderComparison")->reject();
+        dialog->findChild<QTabBar *>("investigationPages")->setCurrentIndex(2);
+        QTRY_VERIFY(button->isHidden());
+        QVERIFY(file.open(QIODevice::ReadOnly));
+        QCOMPARE(file.readAll(), imd);
+    }
+
     void guidedInvestigationKeepsCandidatesAsHypotheses() {
         QTemporaryDir temp;const auto root=qEnvironmentVariable("CPMIMAGE_ROOT");
         Window window(root,qEnvironmentVariable("CPMIMAGE_PYTHON","python3"),qEnvironmentVariable("CPMIMAGE_HELPER"),30000,2000,{},temp.filePath("settings.ini"));window.show();
@@ -1389,7 +1447,8 @@ private slots:
         QCOMPARE(window.entryCount(),1);QVERIFY(!QFileInfo::exists(temp.filePath("ibm3740-independent.FDF")));
         const int resultCount=rows->rowCount();create->click();
         QPointer<QDialog> custom=window.findChild<QDialog *>("diskFormatEditor");QVERIFY(custom);QCOMPARE(custom->windowTitle(),QString("Format Editor"));
-        QTRY_VERIFY(custom->findChild<QComboBox *>("diskFormatRecords")->count()>1);
+        // The editor loads the catalogue asynchronously, as the investigation does above.
+        QTRY_VERIFY_WITH_TIMEOUT(custom->findChild<QComboBox *>("diskFormatRecords")->count()>1, 15000);
         QCOMPARE(custom->findChild<QLineEdit *>("diskFormatIdentifier")->text(),QString());
         QVERIFY(custom->findChild<QPlainTextEdit *>("diskFormatGeneratedDiskdefs"));
         QVERIFY(!custom->findChild<QPushButton *>("diskFormatSave")->isEnabled());custom->reject();QTRY_VERIFY(!custom);

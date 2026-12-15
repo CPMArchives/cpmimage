@@ -7,6 +7,62 @@ FIELDS={'sector_size':(128,8192),'tracks':(1,512),'sectors_per_track':(1,256),
         'block_size':(1024,16384),'directory_entries':(1,8192),'boot_sectors':(0,131072),'skew':(0,255),'offset':(0,128*1024*1024)}
 
 
+def comparison_layout(tracks):
+    """Only compare full, uniform captures with unambiguous physical addresses."""
+    from container_mapping import MappingError, side_track_orders
+    if not tracks or len(tracks) < 4 or not tracks[0]['sectors']:
+        return None
+    first = tracks[0]
+    mode = first['encoding'], first['rate_kbps']
+    if None in mode:
+        return None
+    size = first['sectors'][0]['size']
+    ids = sorted(s['id'][2] for s in first['sectors'])
+    if ids != list(range(ids[0], ids[0] + len(ids))):
+        return None
+    slots = {}
+    for track in tracks:
+        address = tuple(track['address'])
+        if (address in slots or track.get('ambiguous_track') or track['findings']
+                or (track['encoding'], track['rate_kbps']) != mode):
+            return None
+        sectors = sorted(track['sectors'], key=lambda s: s['id'][2])
+        if [s['id'][2] for s in sectors] != ids:
+            return None
+        if any(tuple(s['id'][:2]) != address or s['findings'] or s.get('td0_flags')
+               or not s['available'] or s['size'] != size or len(s['payload']) != size
+               for s in sectors):
+            return None
+        slots[address] = [s['payload'] for s in sectors]
+    try:
+        orders = side_track_orders(slots, include_outback=True)
+    except MappingError:
+        return None
+    return slots, orders, (len(slots), len(ids), size)
+
+
+def compare_manifests(trials):
+    """Keep missing files distinct from different bytes and incomplete trials."""
+    complete = [t for t in trials if t['status'] == 'complete']
+    names = sorted({name for t in complete for name in t['files']})
+    changes = []
+    for name in names:
+        values = [t['files'].get(name) for t in complete]
+        if None in values:
+            changes.append(dict(name=name, reason='different_directory'))
+        elif any(v != values[0] for v in values[1:]):
+            changes.append(dict(name=name, reason='different_bytes'))
+    if len(complete) < 2:
+        summary = 'Fewer than two orders yielded complete file sets. File contents could not be compared.'
+    elif changes:
+        summary = f'{len(changes)} of {len(names)} filenames differ in presence or content across the fully read orders.'
+    else:
+        summary = f'All {len(names)} files match across the fully read orders. These files cannot distinguish the layouts.'
+    if any(t['status'] in ('limit', 'unavailable') for t in trials):
+        summary += ' Some checks were incomplete.'
+    return dict(trials=trials, differences=changes, summary=summary + ' No order was selected.')
+
+
 def checked_known(known):
     if not isinstance(known,dict) or set(known)-FIELDS.keys():
         raise ValueError('Use only the supported known disk parameters.')

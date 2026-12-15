@@ -3,8 +3,9 @@
 The five staged 2.6.0 Preview targets reproduced the 656-entry catalogue and
 accepted its 365 executable definitions. All three SIG/M volumes retained a
 single populated interpretation, `ibm-3740`. Every exported file matched the
-expanded archive. **Linux x64 under QEMU exceeded the GUI deadline** on some
-searches. Native Linux x64 latency remains open.
+expanded archive. Linux x64 under QEMU exceeded the GUI deadline on two
+isolated searches in the initial runs. The [helper follow-up](#posix-helper-follow-up)
+brought both below 30 seconds. Native Linux x64 latency remains open.
 
 ## What ran
 
@@ -114,15 +115,61 @@ exceeded the deadline after the other qualification jobs finished.
 Check both cases on native Linux x64 before release. The application
 deadline is unchanged.
 
+## POSIX helper follow-up
+
+The broker launches a separate guard with each native helper on macOS and
+Linux. Previously the guard started Python with site initialization, loaded
+the subprocess module and checked for completion every 20 ms. Even small
+directory reads could pay the full polling interval. With hundreds of
+definitions this affected both catalogue searches and exports.
+
+The guard now skips site initialization, launches the resolved executable
+with `posix_spawn` and waits for exit using `waitpid`. A 20 ms timer checks
+for parent death during that wait. The guard requires its own process
+group, so cancellation and broker termination can still stop the group.
+Windows continues to use Job Objects. No changes to candidate limits,
+ranking, read-only review, or GUI timeouts were needed.
+
+| Target and run | Startup (s) | Cancel (ms) | Empty (s) | SIGMV001 (s) | SIGMV006 (s) | SIGMV008 (s) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| macOS ARM64 before | 0.59 | 3.5 | 5.31 | 1.20 | 1.21 | 4.08 |
+| macOS ARM64 after | 0.40 | 1.7 | 2.01 | 0.47 | 0.47 | 1.52 |
+| Linux ARM64 after | 0.27 | 0.6 | 1.08 | 0.25 | 0.24 | 0.78 |
+| Linux x64 QEMU earlier isolated run | 4.99 | 343.2 | 36.63 | 7.99 | 8.53 | 30.22 |
+| Linux x64 QEMU after | 4.03 | 162.9 | 22.63 | 5.38 | 5.36 | 16.74 |
+
+These are single measurements. The macOS comparison used the same runtime
+and helper before and after the change. Linux used a rebuilt helper and the
+earlier isolated results above as a reference. The tests measured individual
+broker requests, not the elapsed time of the whole test suite. Native x64
+hardware and packaged release builds remain separate checks.
+
+Each of the three targets passed 15 broker tests, two catalogue tests and
+one full SIG/M export test without skips. The [test record](posix-guard.json)
+includes timings, input hashes and recognition results. All 365 automatic
+candidates were accounted for. The empty disk yielded 44 weak matches and
+the tie test kept the same ordering. Only `ibm-3740` returned populated
+directories for the three SIG/M volumes. All 56 exports matched the
+independent reference sizes and hashes.
+
+Broker checks covered cancellation and reuse, orphan cleanup and normal
+and signal exit codes. An older oversize test also failed on the unchanged
+baseline. The revised cases check that one extra sector is preserved under
+read-only access and that partial sectors and tails longer than one track
+are rejected. On macOS the two offscreen Qt checks for catalogue status
+and short RAW recognition also passed.
+
 ## Reproduction
 
 Set `CPMIMAGE_ROOT` to the staged directory containing `prototype` and
 `fixtures`, `CPMIMAGE_PYTHON` and `CPMIMAGE_HELPER` to its runtime and helper,
 and `CPMWB_SIGM_DIR` to a directory containing the three original DSKs.
-Use the target's normal library paths. From the checkout run
+Use the target's normal library paths and a writable private home directory.
+From the checkout run
 
 ```sh
 "$CPMIMAGE_PYTHON" -I -B tools/build_bundled_catalogue.py --helper "$CPMIMAGE_HELPER" --check
+"$CPMIMAGE_PYTHON" -I -B -m unittest discover -v -s prototype/tests -p broker_check.py
 "$CPMIMAGE_PYTHON" -I -B -m unittest discover -v -s prototype/tests -p catalogue_workload_check.py
 "$CPMIMAGE_PYTHON" -I -B -m unittest discover -v -s prototype/tests -p sigm_exports_check.py
 ```

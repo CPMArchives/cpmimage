@@ -329,16 +329,16 @@ def xer7_region(tracks):
     if not region:
         return None
     # XER7 has two reserved tracks, a 64-entry directory and one-byte
-    # allocation pointers. cpmtools derives 175 blocks from the geometry,
-    # but the historical DSM is only 162. Do not use the extra space.
+    # pointers. Use the same DSM for directory screening and the helper.
+    blocks = 162 + 1
     directory = region['recorded'][2*2]['payload'][:64*32]
     for offset in range(0, len(directory), 32):
         entry = directory[offset:offset+32]
-        if entry[0] != 0xE5 and (entry[0] > 31 or max(entry[16:]) > 162):
+        if entry[0] != 0xE5 and (entry[0] > 31 or max(entry[16:]) >= blocks):
             return None
-    region.update(required_order='outback', logical_extent_notice=(
-        'XER7 assumes OUTBACK and 163 allocation blocks. The geometry allows 175. '
-        'Only read-only access is available.'))
+    region.update(required_order='outback', allocation_blocks=blocks, logical_extent_notice=(
+        f'XER7 assumes OUTBACK and limits allocation to {blocks} of 175 complete blocks. '
+        'The remaining bytes stay in the capture.'))
     return region
 
 

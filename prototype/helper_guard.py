@@ -6,18 +6,29 @@ process group. Windows uses nested kill-on-close Job Objects instead.
 """
 import os
 import signal
-import subprocess
 import sys
-import time
 
 parent = int(sys.argv[1])
-if os.getppid() != parent:
+if os.getppid() != parent or os.getpgrp() != os.getpid():
     raise SystemExit(125)
-child = subprocess.Popen(sys.argv[2:])
-while True:
+
+
+def check_parent(signum, frame):
     if os.getppid() != parent:
-        os.killpg(os.getpgrp(), signal.SIGKILL)
-    status = child.poll()
-    if status is not None:
-        raise SystemExit(status if status >= 0 else 128 - status)
-    time.sleep(.02)
+        os.killpg(os.getpid(), signal.SIGKILL)
+
+
+# The broker supplies a resolved executable path and starts this guard with
+# only the standard streams. Restore the signals Python ignores for native
+# children, as Popen does, and keep the helper in our cancellation group.
+restore = [getattr(signal, name) for name in ('SIGPIPE', 'SIGXFZ', 'SIGXFSZ')
+           if hasattr(signal, name)]
+signal.signal(signal.SIGALRM, check_parent)
+child = os.posix_spawn(sys.argv[2], sys.argv[2:], os.environ, setsigdef=restore)
+# Wake immediately on exit, including fast directory probes. The periodic
+# parent check still runs during a long wait and kills the entire group.
+signal.setitimer(signal.ITIMER_REAL, .02, .02)
+_, status = os.waitpid(child, 0)
+signal.setitimer(signal.ITIMER_REAL, 0)
+code = os.waitstatus_to_exitcode(status)
+raise SystemExit(code if code >= 0 else 128 - code)

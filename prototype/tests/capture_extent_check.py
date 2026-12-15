@@ -115,6 +115,44 @@ class ExtentBrokerCheck(unittest.TestCase):
     def result(self,op,**kw):
         r=self.request(op,**kw);self.assertTrue(r['ok'],r);return r['result']
 
+    def test_xer7_last_block_and_free_space(self):
+        # OUTBACK track 74 is physical 5/1. Block 162 starts at sector 1.
+        header = b'TD' + bytes([0, 0, 21, 0, 1, 0, 0, 2])
+        td = bytearray(header + struct.pack('<H', td0_crc(header)))
+        empty = b'\xe5' * 512
+        entry = b'\0LAST    BIN' + bytes([0, 0, 0, 16, 162]) + bytes(15)
+        for cylinder in range(42):
+            for head in (0, 1):
+                tail = cylinder >= 40
+                track = bytes([1 if tail else 9, cylinder, head])
+                td.extend(track + bytes([td0_crc(track) & 255]))
+                for sid in ([100] if tail else range(1, 10)):
+                    payload = empty
+                    if (cylinder, head, sid) == (2, 0, 1):
+                        payload = entry + empty[32:]
+                    if (cylinder, head) == (5, 1):
+                        payload = bytes([sid]) * 512
+                    td.extend([min(cylinder, 39), 240 + head*2, sid, 2, 64 if tail else 0,
+                               td0_crc(payload) & 255])
+                    td.extend(struct.pack('<HB', 513, 0) + payload)
+        td.extend(b'\xff\0\0\0')
+        image = self.directory / 'last.td0'
+        image.write_bytes(td)
+        row, = self.result('inspect', image=str(image))['proposed']
+        self.assertEqual(row['id'], 'xer7-outback')
+        opened = self.result('open', image=str(image), container='td0', format=row['id'],
+                             reading_hypothesis=row['reading_hypothesis'],
+                             definition_sha256=row['definition_sha256'])
+        self.assertEqual(opened['total_bytes'], 163 * 2048)
+        self.assertEqual(opened['free_bytes'], 161 * 2048)
+        page = self.result('filesystem_structure', session=opened['session'], view='blocks', start=162)
+        self.assertEqual(page['block_count'], 163)
+        self.assertEqual([r['block'] for r in page['rows']], [162])
+        out = self.directory / 'last.bin'
+        self.result('export', session=opened['session'], name='00LAST.BIN', destination=str(out))
+        self.assertEqual(out.read_bytes(), b''.join(bytes([i])*512 for i in range(1, 5)))
+        self.assertEqual(image.read_bytes(), td)
+
     def test_grouped_physical_records_preserve_files_and_boot_bytes(self):
         definitions=self.directory/'only.diskdefs';definitions.write_text(catalogue_check.CUSTOM.replace('custom-3740','ibm-3740'))
         self.result('catalogue',path=str(definitions))

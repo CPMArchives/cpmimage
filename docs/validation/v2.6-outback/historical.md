@@ -78,27 +78,139 @@ The local GUI test opens a temporary copy of the development capture through
 the read-only picker and checks the 25-file list and OUTBACK notice.
 The earlier five-target results cover normalized copies only.
 
-
-XER7 reports 163 blocks (`DSM=162`), while the projected geometry yields 175
-complete blocks. Resolving that discrepancy is necessary before treating
-this as a general writable definition. No collection entry, classification,
-master definition or machine association changed.
-
 ## Recorded-label follow-up
 
 The [version-5 import checks](../v2.6-historical-import.md#recorded-head-evidence)
 also retain F0/F2 in private IMD projections of both disks. All four
 reference files match with the imported 163-block limit. The original
-archive views and their exclusions remain unchanged.
+archive observations and their exclusions remain unchanged.
+
+## XER7 allocation limit
+
+December 15, 2026. The 22DISK XER7 record uses DSM 162, giving **163 blocks**
+including the directory. The [SCopy XEROX record](../v2.6-catalogue/scopy/investigate.csv)
+uses DSM 174, giving 175. The 80 tracks contain 368,640 bytes. After the
+9,216-byte boot area, 175 complete 2 KiB blocks and 1,024 bytes fit.
+The highest live block is 110 on the system disk and 141 on the development
+disk. Neither disk distinguishes the two limits by its live allocations.
+Keep the sources separate. An original system parameter table or a known
+file occupying blocks 163–174 would help resolve the disagreement.
+
+The generated TD0 view screened directory pointers against 162 but omitted
+the limit from the private helper definition. It therefore reported 358,400
+allocation bytes and overstated free space by 24,576 bytes on both disks.
+The generated XER7 view now requires the same 333,824-byte allocation area
+as the imported definition. The complete core and all four trailing
+observations remain inspectable. TD0 stays read-only.
+
+| Capture | Files | File bytes | File blocks | Free bytes before | Free bytes with XER7 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 16-8cpm5 | 30 | 194,944 | 110 | 131,072 | 106,496 |
+| 16-8dev5 | 25 | 243,840 | 131 | 88,064 | 63,488 |
+
+The [boundary test](../../../prototype/tests/capture_extent_check.py)
+reproduced the wrong total before the correction. It reads the last allowed
+block at physical cylinder 5, head 1, sectors 1–4, checks the block inspector
+ends at 162 and retains the rejection case for pointer 163.
+
+All five [Preview targets](xer7-allocation.json) passed both boundary cases
+and all three historical tests without skips. These checks used the source
+and platform helpers on macOS ARM64, Windows 11 ARM64 and Debian 13 ARM64,
+with additional x64 runs under Windows emulation and Linux QEMU. Packaging
+remains a separate checkpoint.
+
+An independent reader assembled all 55 files directly from sector IDs,
+OUTBACK order and directory pointers. This checks the implementation under
+that interpretation. The separate 8-inch reference above establishes the
+order for four files. The macOS offscreen Qt test also opened the original
+development disk through the read-only picker.
+
+For each disk, the test builds private RAW and IMD copies of the 720 core
+sectors. It fills the remaining blocks, discards, repeats the edit, checks
+that a further 128-byte import fails and saves a copy with its interpretation.
+On reopen the four copies have zero free bytes. All original files and the
+added file export byte for byte. The boot area, active directory entries,
+previously allocated file blocks and all 25,600 bytes beyond the limit
+survive unchanged. The IMD check also compares scan order, mode, sector sizes
+and recorded cylinder and head maps. These write checks apply to the derived
+copies only. The catalogue and associations are unchanged.
+
+## Comparing side orders
+
+On December 16 all five Preview targets compared ALT, OUTOUT and OUTBACK
+in Format Investigation. The test used the same two temporary IMDs described
+above, before attaching any mapping. OUTOUT and OUTBACK both read all 25
+development files and all 30 system files. Each of the four independent
+8-inch references appeared in the differences list. All four SHA-256 values
+matched OUTBACK and differed under OUTOUT. The other 51 files have no
+independent reference in this comparison.
+
+The comparison is a separate request bound to the investigation token,
+definition digest and original source hash. It uses ascending sector IDs
+within each physical track and applies the definition's skew in cpmtools.
+Only complete, uniform, consistently addressed two-sided captures with
+ordinary side-order trials qualify. The original Xerox TD0s retain their
+special XER7 path. No order or editor setting changes on comparison.
+
+The report stores each result under `side_order_comparisons`, keyed by
+`comparison_id` on the associated candidate or rejection. Only complete
+file sets contribute to byte and presence comparisons. The limits are 128
+files and 32 MiB per order, and 16 distinct definitions per investigation.
+
+The macOS ARM64 run passed 28 backend cases without skips across
+`outback_check`, `outback_xerox_check`, `investigation_check`,
+`near_match_check` and `side_order_check`. These include synthetic IMD
+and TD0 data, ambiguous and incomplete cases, report export, source changes,
+and the existing Bondwell and Ampro TD0 controls. The three offscreen Qt
+cases were `investigationComparesFilesAcrossSideOrders`,
+`guidedInvestigationKeepsCandidatesAsHypotheses` and
+`mixedDensityPreservesFirstTrackInBothInspectors`.
+
+The [five-target results](side-order-comparison.json) include 18 shared
+backend cases and three Qt cases per target, all passing after the follow-up
+below. The macOS ARM64 run described above supplied those cases plus ten
+additional backend checks. Windows 11 and Debian 13 each ran ARM64 and
+emulated x64 builds from `c4c1931`. The guests used their staged Python and
+Qt dependencies. Windows used the existing helpers and Linux rebuilt both
+helpers. These checks cover the Preview source and interface. Installer
+qualification remains separate.
+
+Both Windows GUI runs returned success with empty redirected logs. Qt's
+file logger confirmed every case on rerun with the same binaries. On Linux
+x64 under QEMU, the comparison passed on the first run. The guided
+investigation test timed out waiting for the Format Editor catalogue.
+Qt reported that it needed 10.9 seconds, then 10.45 seconds in isolation.
+The isolated check passed after increasing its five-second wait to match the
+15-second wait for investigation results. Only the test changed. The results
+retain both failures and the rebuilt test's hashes.
 
 ## Reproduction
 
 Set `CPMIMAGE_ROOT` to the checkout, `CPMIMAGE_HELPER` to the target helper and
 `CPMWB_XEROX_DIR` to the directory containing the four original TD0 files.
-Use the target Python runtime with the Workbench dependencies.
+Use the target Python runtime with the Workbench dependencies and a writable
+temporary home for the test locks.
+
+For the side-order comparison, set `CPMIMAGE_PYTHON` to that runtime and
+`GUI_CHECK` to the matching Qt test executable. Run from the checkout with
+the target Qt libraries and platform plugin available. Use `xvfb-run -a`
+for the GUI command on headless Linux.
+
+```sh
+"$CPMIMAGE_PYTHON" -I -B -m unittest discover -v -s prototype/tests -p outback_check.py
+"$CPMIMAGE_PYTHON" -I -B -m unittest discover -v -s prototype/tests -p outback_xerox_check.py -k eight_inch_capture
+"$CPMIMAGE_PYTHON" -I -B -m unittest discover -v -s prototype/tests -p investigation_check.py
+"$GUI_CHECK" -o side-order-qt.txt,txt investigationComparesFilesAcrossSideOrders \
+    guidedInvestigationKeepsCandidatesAsHypotheses \
+    mixedDensityPreservesFirstTrackInBothInspectors
+```
+
+For the separate XER7 allocation and write checks, set `CPMWB_KRAEMER_FILE`
+to the December 13 export and run the full historical test and boundary cases.
 
 ```sh
 python3 -I -B -m unittest discover -v -s prototype/tests -p outback_xerox_check.py
+python3 -I -B -m unittest discover -v -s prototype/tests -p capture_extent_check.py -k xer7
 ```
 
 [The test](../../../prototype/tests/outback_xerox_check.py) skips when the
