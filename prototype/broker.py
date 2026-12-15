@@ -302,7 +302,9 @@ def main():
     def guard(argv):
         if os.name == 'nt':
             return argv
-        return [sys.executable, '-I', '-B', str(args.root / 'prototype/helper_guard.py'), str(os.getpid()), *argv]
+        # The short-lived guard needs only the standard library. Skip site
+        # initialization for each candidate without changing the broker runtime.
+        return [sys.executable, '-I', '-B', '-S', str(args.root / 'prototype/helper_guard.py'), str(os.getpid()), *argv]
 
     def adapter():
         return backend.Adapter('helper', timeout=10, cancel=stop, fault=guard, read_only=True)

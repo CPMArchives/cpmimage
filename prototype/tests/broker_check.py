@@ -147,12 +147,41 @@ class BrokerCheck(unittest.TestCase):
         self.assertEqual(self.image.read_bytes(), self.before[:9984])
 
     def test_partial_sector_and_oversize_rejected(self):
-        for data in [self.before[:-1],self.before+b'\xe5'*128]:
+        # The scoped read-only view permits at most one extra track.
+        for data in [self.before[:-1], self.before + b'\xe5' * (27 * 128)]:
             self.image.write_bytes(data)
             reply = self.request('open',image=str(self.image),format='ibm-3740',container='raw')
             self.assertFalse(reply['ok'],reply)
             self.assertEqual(reply['error'],'image_size')
             self.assertEqual(self.image.read_bytes(), data)
+
+    def test_extra_sector_is_preserved_read_only(self):
+        data = self.before + bytes(range(128))
+        self.image.write_bytes(data)
+        reply = self.request('open', image=str(self.image), format='ibm-3740', container='raw')
+        self.assertTrue(reply['ok'], reply)
+        opened = reply['result']
+        view = opened['read_only_view']
+        self.assertEqual(view['kind'], 'extra_capture_tail')
+        self.assertEqual(view['retained_source_bytes'], len(data))
+        self.assertEqual(view['unmapped_tail_bytes'], 128)
+        self.assertEqual(opened['source_sha256'], hashlib.sha256(data).hexdigest())
+        token = opened['session']
+        self.assertEqual(self.request('edit', session=token, action='delete',
+                                      name='15TAIL.BIN', confirmed=True)['error'], 'read_only')
+        self.assertEqual(self.request('save_plan', session=token,
+                                      destination=str(self.directory/'copy.raw'))['error'], 'read_only')
+        self.assertEqual(self.image.read_bytes(), data)
+
+    @unittest.skipIf(os.name == 'nt', 'POSIX helper guard')
+    def test_guard_exit_status_and_parent_check(self):
+        guard = [sys.executable, '-I', '-B', '-S', str(ROOT/'prototype/helper_guard.py')]
+        for pid, command, expected in [(0, 'exit 0', 125), (os.getpid(), 'exit 17', 17),
+                                       (os.getpid(), 'kill -TERM $$', 143)]:
+            with self.subTest(command=command):
+                child = subprocess.run([*guard, str(pid), '/bin/sh', '-c', command],
+                                       start_new_session=True, timeout=10)
+                self.assertEqual(child.returncode, expected)
 
     def test_source_change_and_stale_session(self):
         token = self.opened(); self.image.write_bytes(self.before[:-1]+b'!')

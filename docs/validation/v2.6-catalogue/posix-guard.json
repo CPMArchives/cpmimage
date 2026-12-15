@@ -1,0 +1,132 @@
+{
+  "base": "e71a26f1238dae8294abc8fe89daaac22286ab00",
+  "scope": "Preview source and helper checks. Times in milliseconds. Linux x64 runs under QEMU on Debian ARM64.",
+  "source_sha256": {
+    "prototype/broker.py": "caede9e432154027fed8ad8e9d03e9a62e9b1d171631f3ff6e8d99d0ff38a2e1",
+    "prototype/helper_guard.py": "1eacd92c08021919fa738a4244dabe7b698ad66eb3f714b099f4390a2a806185",
+    "prototype/tests/broker_check.py": "e5366e34a0f9e1a61875a4e78d138093b13c1322f47989a1f272c2cc458db2cd",
+    "prototype/tests/catalogue_workload_check.py": "e418d5312d02ff6b2e60ac774a4f433a7d7aae72d993c5d1407faa188ed4b111",
+    "prototype/tests/sigm_exports_check.py": "47b88e1d74f9a8f1af709992e45435732e097cca2ff8f296441fcf36ef431be0",
+    "experiments/process-comparison/helper.c": "f218a0b9d4c39451e528f96757e5741f28c190e609b46c96f8011a8ff0d9cf14",
+    "fixtures/diskdefs": "e64e8ff1ed07ef3b01d70e12a3b1b7465e247872ee1896309758f8ed37fc4fd6",
+    "fixtures/diskdefs-provenance.json": "db65f928e7930e32b000fd0af595b546fdbd94dab9dd7867db8b5d0407b3b56c"
+  },
+  "cases": {
+    "startup": {
+      "case": "startup",
+      "rows": 657
+    },
+    "cancel": {
+      "case": "cancel"
+    },
+    "empty": {
+      "case": "empty",
+      "weak": 44
+    },
+    "tie": {
+      "case": "tie",
+      "order": [
+        "alpha",
+        "beta"
+      ],
+      "repeats": 2
+    },
+    "SIGMV001.DSK": {
+      "case": "SIGMV001.DSK",
+      "files": 11,
+      "source_sha256": "5ca5e90dcace28c3a8274d3d9fe761c70dfb71c87f1698bf72822f864af54348",
+      "missing": 123264,
+      "candidates": [
+        "ibm-3740"
+      ],
+      "exports": {}
+    },
+    "SIGMV006.DSK": {
+      "case": "SIGMV006.DSK",
+      "files": 20,
+      "source_sha256": "73cb0db67dd02f4b8fda0df91a1e4d9008cadf9d76b2cd4a024d5a78564ea829",
+      "missing": 128,
+      "candidates": [
+        "ibm-3740"
+      ],
+      "exports": {
+        "00ZXTAB4.DOC": "820b56499c7717fc93b4628458084c595f3c3cc12654f015ea44e03a1c838fb0"
+      }
+    },
+    "SIGMV008.DSK": {
+      "case": "SIGMV008.DSK",
+      "files": 25,
+      "source_sha256": "4b0216d28485006a6086b165ebde0b46a820c10b6a6d96a546e3c71481ed38fc",
+      "missing": 0,
+      "candidates": [
+        "ibm-3740",
+        "22disk-mol3",
+        "scp640"
+      ],
+      "exports": {
+        "00XMODEM38.ASM": "ac9d197396635820353387fa9233713c433d4cb23f28a72aee41cc78c1db8b46"
+      }
+    }
+  },
+  "targets": {
+    "macos-arm64": {
+      "helper_sha256": "83c3493f8a052bce237b21466835f70bd70193d8c310fa82e1b1d71400a9cbb8",
+      "python_sha256": "35ffa2b4b2a02f2b51e4abd06144a76d7023bb103e0a50ede10011784e67c545",
+      "before_ms": {
+        "startup": 585.5,
+        "cancel": 3.5,
+        "empty": 5308.2,
+        "SIGMV001.DSK": 1195.0,
+        "SIGMV006.DSK": 1212.1,
+        "SIGMV008.DSK": 4080.7
+      },
+      "after_ms": {
+        "startup": 397.6,
+        "cancel": 1.7,
+        "empty": 2005.7,
+        "SIGMV001.DSK": 474.0,
+        "SIGMV006.DSK": 471.8,
+        "SIGMV008.DSK": 1523.8
+      },
+      "passed": {
+        "catalogue_workload": 2,
+        "broker": 15,
+        "sigm_exports": 1
+      }
+    },
+    "linux-x86-64": {
+      "helper_sha256": "c5bda3435c023b11ff924d5666f6b941bb471df7781fe6ef840d259cfec7871e",
+      "python_sha256": "9f6141a7161b6d338d027cd4c94f41817584ac1358a16d649b3629af520b0a0f",
+      "after_ms": {
+        "startup": 4028.6,
+        "cancel": 162.9,
+        "empty": 22633.7,
+        "SIGMV001.DSK": 5384.4,
+        "SIGMV006.DSK": 5360.8,
+        "SIGMV008.DSK": 16737.5
+      },
+      "passed": {
+        "catalogue_workload": 2,
+        "broker": 15,
+        "sigm_exports": 1
+      }
+    },
+    "linux-arm64": {
+      "helper_sha256": "4d913b6846706809c55063dff17229b141649f3521ebfb058d1b4f64ca2847d5",
+      "python_sha256": "3e01debfc85f5b41a9bd088ac8981309a5369ab78dcafb3174ae52fa58ad0e6c",
+      "after_ms": {
+        "startup": 266.8,
+        "cancel": 0.6,
+        "empty": 1077.6,
+        "SIGMV001.DSK": 247.5,
+        "SIGMV006.DSK": 242.0,
+        "SIGMV008.DSK": 777.7
+      },
+      "passed": {
+        "catalogue_workload": 2,
+        "broker": 15,
+        "sigm_exports": 1
+      }
+    }
+  }
+}
