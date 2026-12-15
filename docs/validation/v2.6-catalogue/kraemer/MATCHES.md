@@ -10,6 +10,11 @@ unchanged. Only source notes and aliases changed on 64 picker entries.
 
 ## Image requests
 
+December 15 update. The [public P112 kit images](../../v2.6-historical-import.md#p112)
+settled the directory question in the original request list below. The
+2005 disks use four blocks. A physical capture would still help establish
+head labels and interleave.
+
 The [request list](image-requests.csv) groups the flags in the decision
 ledger into six first choices and eight follow-ups. One example per row
 is enough to begin. A shared layout can guide a test of another machine,

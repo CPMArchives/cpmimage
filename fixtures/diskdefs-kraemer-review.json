@@ -203,7 +203,7 @@
       "aliases": [],
       "definition_sha256": "7beb3aa72d51339454b6ffc15e87b6532a146e6848fd48597e3c1b98e0064824",
       "notes": [
-        "Kraemer IBX2 \u2014 EXM 2 gives 3 logical extents per entry. The export gives 4. mbc3000 uses a mixed prefix. Its file evidence applies to that view."
+        "Kraemer IBX2 \u2014 EXM 2 gives 3 logical extents per entry. The export gives 4. The Sanyo mbc3000 files are all below 48 KiB. Check an IBEX 7301 file above 48 KiB against known bytes. Both settings can give the right length."
       ],
       "reviewed": [
         "IBX2"

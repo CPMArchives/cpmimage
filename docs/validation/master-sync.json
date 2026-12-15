@@ -1,0 +1,17 @@
+{
+  "date": "2026-12-15",
+  "master_entries": 656,
+  "curated_entries": 365,
+  "added": [],
+  "corrected": [],
+  "associated_disks": 186,
+  "formats_with_associations": 62,
+  "unindexed_association_formats": [],
+  "source_before_sha256": "d4eee6b29b11f4c876abba088b7c844d518142a914255f958c80a377d5548de6",
+  "master_sha256": "d4eee6b29b11f4c876abba088b7c844d518142a914255f958c80a377d5548de6",
+  "external_raw_disks": 3,
+  "external_raw_formats": [
+    "p112",
+    "p112-old"
+  ]
+}

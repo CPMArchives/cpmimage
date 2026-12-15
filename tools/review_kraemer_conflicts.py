@@ -44,7 +44,7 @@ TRS = {
     'TRSP': 'trso', 'TRSR': 'trsq', 'TRSS': 'trsr', 'TRST': 'trss', 'TRSV': 'trsu', 'TRSW': 'trsv',
 }
 SCOPED = {
-    'IBX2': 'mbc3000 uses a mixed prefix. Its file evidence applies to that view.',
+    'IBX2': 'The Sanyo mbc3000 files are all below 48 KiB. Check an IBEX 7301 file above 48 KiB against known bytes. Both settings can give the right length.',
     'OLI6': 'lcpm30c uses 256-byte logical units on 512-byte sectors.',
     'KAY1': 'kii-ssdd and kpii-old contain the F0 directory mask for four blocks.',
     'TEL4': 'Keep the TeleVideo capture-tail view separate from the generic layout.',

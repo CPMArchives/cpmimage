@@ -57,6 +57,10 @@ Open **File → Disk Format Editor…**, or choose **Disk Format Editor…** fro
 3. Check the proposed sector order, recording mode, reserved space and CP/M version. **View source…** shows the original entry, including after saving. A 22DISK import assumes CP/M 2.2. Annotated diskdefs can specify `sides`, `datarate`, `fm`, `heads`, `cylinders` and `secbase`. Review any assumed values before use.
 4. If a setting needs evidence from a disk, the editor shows the source and the reason for review without replacing the current draft. A missing `END` prevents selection of that block.
 
+**Directory and extent conflicts.** `AL0/AL1` marks the blocks reserved for the directory. Each entry needs 32 bytes. `EXM` controls how much file data one entry describes. The editor reports both problems when they occur together. Check the disk parameter block on a system disk before changing either value.
+
+For the **P112** kit, choose `p112` for the 2005 Z-System RAW images (two system tracks, 256 directory entries) or `p112-old` for the original 1996 boot image (one system track, 128 entries). The 22DISK P112 entry in Larry’s file combines the larger directory with the smaller reservation and stays under review.
+
 **SKIP and boot tracks.** For a 22DISK entry with a track reservation (`OFS`), the editor compares how many blocks fit if track 0/0 counts toward the reservation or comes before it. Open the Physical Disk Inspector and check **Source details** on a capture. If OFS is 2 and includes track 0/0, look for the directory after the measured first track and one more track. A 3,328-byte first track followed by an 8,192-byte track puts the directory at byte 11,520 in the decoded data. Check the sector contents before choosing a layout. The definition stays under review even if only one count fits.
 
 **Allocation limits.** DSM is the last block CP/M may use. For example, DSM 255 lets CP/M use blocks 0 through 255, including the directory. A disk can have additional sectors beyond this range. Workbench keeps the full disk geometry and excludes those sectors from file allocation.

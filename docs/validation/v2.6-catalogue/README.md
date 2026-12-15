@@ -1,14 +1,16 @@
 # Expanded catalogue — first v2.6 increment
 
-December 14, 2026. Preview development and qualification.
+December 15, 2026. Preview development and qualification.
 
 ## Current master after layout consolidation
 
 The [layout review](LAYOUT-REVIEW.md) consolidated four pairs. The master
 contains 656 definitions with 365 executable layouts, 286 research holds
 and five unsupported entries. The picker has 657 rows including Amstrad.
-There are 22 image-verified definitions, 484 provisional definitions and
-150 without recorded verification. The four former identifiers retain
+The [P112 kit checks](../v2.6-historical-import.md#p112) added RAW evidence
+for two existing definitions. There are now 24 image-verified definitions,
+484 provisional definitions and 148 without recorded verification.
+The four former identifiers retain
 their own source records and statuses in `layout_aliases`.
 
 Three [media pairs and one CPMSIM preset pair](LAYOUT-REVIEW.md#separate-media-and-presets-that-share-raw-parameters)

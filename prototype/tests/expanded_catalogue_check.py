@@ -7,7 +7,7 @@ sys.path.insert(0,str(ROOT/'prototype'))
 sys.path.insert(0,str(ROOT/'tools'))
 sys.path.insert(0,str(ROOT/'prototype/tests'))
 import catalogue
-from build_bundled_catalogue import build, check_raw_pairs
+from build_bundled_catalogue import build, check_raw_pairs, raw_evidence
 import catalogue_check
 
 SHARED = {'zen9': 'ibm-3740', '22disk-trsc': 'morsddd',
@@ -17,6 +17,23 @@ PAIRS = [('22disk-mit2', '22disk-sei1'), ('22disk-ams1', '22disk-amsd'),
 
 
 class EvidenceCheck(unittest.TestCase):
+    def test_public_raw_checks_survive_sync_and_stay_revision_bound(self):
+        from sync_diskdefs_master import association_ledger
+        path = ROOT/'fixtures/diskdefs-associations.json'
+        ledger = json.loads(path.read_bytes())
+        self.assertEqual(json.loads(association_ledger(path, {}))['external_raw'], ledger['external_raw'])
+        master = catalogue.definitions((ROOT/'fixtures/diskdefs-master').read_text(encoding='utf-8'))
+        entries = json.loads((ROOT/'fixtures/diskdefs-provenance.json').read_bytes())['entries']
+        for name, count in [('p112', 2), ('p112-old', 1)]:
+            rows = ledger['external_raw'][name]
+            self.assertEqual(len(rows), count)
+            self.assertEqual(entries[name]['status'], 'image_verified')
+            self.assertEqual(entries[name]['evidence'], list(raw_evidence(master[name], rows)))
+            self.assertFalse(list(raw_evidence(master[name]+'# different revision', rows)))
+            for key in ('raw_sha256', 'boot_sha256', 'verification_path', 'file_bytes'):
+                incomplete = {k:v for k,v in rows[0].items() if k != key}
+                self.assertFalse(list(raw_evidence(master[name], [incomplete])))
+
     def test_only_a_complete_matching_pair_explains_a_raw_tie(self):
         def candidate(name, other):
             return dict(id=name, catalogue_status=dict(raw_peer=dict(id=other)),
@@ -93,7 +110,7 @@ class EvidenceCheck(unittest.TestCase):
 
     def test_generator_is_reproducible_and_native_accepts_every_runtime_definition(self):
         runtime,metadata=build((ROOT/'fixtures/diskdefs-master').read_text(encoding='utf-8'),
-            json.loads((ROOT/'fixtures/diskdefs-associations.json').read_text(encoding='utf-8'))['associations'],
+            json.loads((ROOT/'fixtures/diskdefs-associations.json').read_text(encoding='utf-8')),
             Path(os.environ['CPMIMAGE_HELPER']))
         self.assertEqual(runtime.encode('utf-8'), (ROOT/'fixtures/diskdefs').read_bytes())
         self.assertEqual(metadata['master_sha256'], hashlib.sha256((ROOT/'fixtures/diskdefs-master').read_bytes()).hexdigest())

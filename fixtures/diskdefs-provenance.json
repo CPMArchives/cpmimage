@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "master_sha256": "d4eee6b29b11f4c876abba088b7c844d518142a914255f958c80a377d5548de6",
-  "associations_sha256": "e80f8fcbbfef951d915b7c62d497a4bcec2f60e9cc8ca2cd722b51394ac460b8",
+  "associations_sha256": "b0ba66953dcca68523655fef7312daa5f32a718b9743c402a82198fd93d3bd42",
   "upstream": {
     "source": "cpmtools 2.23",
     "archive_sha256": "7839b19ac15ba554e1a1fc1dbe898f62cf2fd4db3dcdc126515facc6b929746f",
@@ -1357,13 +1357,46 @@
     },
     "p112": {
       "definition_sha256": "31f7ecace3afe56aa30857bbd96aae809d03af2e321e0dfc2754cc26bc2950ba",
-      "status": "no_recorded_verification",
+      "status": "image_verified",
       "origin": "cpmtools 2.23 identifier; master may include documented corrections",
-      "summary": "No recorded Workbench verification for this exact definition.",
+      "summary": "Image-verified for the recorded exact definition and evidence scope.",
       "source_notes": [
-        "Kraemer P112 — Mask C000 reserves two blocks. The 256 directory entries require four 2048-byte blocks. Check the boot parameters."
+        "Kraemer P112 — The 2005 Z-System disks use F000 for 256 entries after two tracks. The source uses C000 as on the 1996 disk with 128 entries after one track. Use p112 for the 2005 RAW images."
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "definition_sha256": "31f7ecace3afe56aa30857bbd96aae809d03af2e321e0dfc2754cc26bc2950ba",
+          "disk": "sc113005.img",
+          "url": "https://661.org/proj/p112/files/sc113005.img.gz",
+          "raw_sha256": "72122b5fd01f271ff82be3524df05f729c14a6c186e5bc36c0a918d99c6b6e82",
+          "dpb_offset": 5878,
+          "dpb_hex": "4800040f00c602ff00f00040000200",
+          "boot_bytes": 18432,
+          "boot_sha256": "1645e1d5df442ea086a89adec966a1fc0892072ce24128ca4e0521dfd50e47bf",
+          "files": 125,
+          "file_bytes": 1004800,
+          "archive_heading": "P112 CPU Single Board Computer Kit",
+          "archive_description": "Z-System source disk, November 30, 2005",
+          "verification_path": "docs/validation/v2.6-historical-import.md#p112",
+          "collection_path": "https://661.org/proj/p112/files/sc113005.img.gz"
+        },
+        {
+          "definition_sha256": "31f7ecace3afe56aa30857bbd96aae809d03af2e321e0dfc2754cc26bc2950ba",
+          "disk": "zs113005.img",
+          "url": "https://661.org/proj/p112/files/zs113005.img.gz",
+          "raw_sha256": "46c6fdda053518c4f346b25e8110bbc034abd5a67d6d4b23b57851718476e7be",
+          "dpb_offset": 5878,
+          "dpb_hex": "4800040f00c602ff00f00040000200",
+          "boot_bytes": 18432,
+          "boot_sha256": "4c8ed7d45e96b7997b3e989b66d9905e5e1304e9f9bf2f7fde4541a617f1982c",
+          "files": 177,
+          "file_bytes": 1244544,
+          "archive_heading": "P112 CPU Single Board Computer Kit",
+          "archive_description": "Z-System boot disk, November 30, 2005",
+          "verification_path": "docs/validation/v2.6-historical-import.md#p112",
+          "collection_path": "https://661.org/proj/p112/files/zs113005.img.gz"
+        }
+      ],
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
@@ -1371,13 +1404,30 @@
     },
     "p112-old": {
       "definition_sha256": "55d8823d689742224130109dafd5ef97b6edc56f203113f6515250b4e35adb9e",
-      "status": "no_recorded_verification",
+      "status": "image_verified",
       "origin": "cpmtools 2.23 identifier; master may include documented corrections",
-      "summary": "No recorded Workbench verification for this exact definition.",
+      "summary": "Image-verified for the recorded exact definition and evidence scope.",
       "source_notes": [
         "Kraemer P110 — The older SBC export agrees on one boot track and 128 directory entries. Confirm physical interleave 2 and head labels on a capture."
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "definition_sha256": "55d8823d689742224130109dafd5ef97b6edc56f203113f6515250b4e35adb9e",
+          "disk": "bootdisk.img",
+          "url": "https://661.org/proj/p112/files/bootdisk.img.gz",
+          "raw_sha256": "bad65fa0103fa0d7f8306822f3488828ee074ed75dd186608eae6f6f3660fcb1",
+          "dpb_offset": 6261,
+          "dpb_hex": "4800040f00ca027f00c00020000100",
+          "boot_bytes": 9216,
+          "boot_sha256": "0ae10defe787ebde5173a84637ff1609180ced7fd3541e33c7ab1b2a318b2206",
+          "files": 80,
+          "file_bytes": 622080,
+          "archive_heading": "P112 CPU Single Board Computer Kit",
+          "archive_description": "Original boot disk, 1996",
+          "verification_path": "docs/validation/v2.6-historical-import.md#p112",
+          "collection_path": "https://661.org/proj/p112/files/bootdisk.img.gz"
+        }
+      ],
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
@@ -31938,7 +31988,7 @@
       "origin": "22DISK-derived or provisional research; see source notes",
       "summary": "Provisional definition; source attribution is not verification.",
       "source_notes": [
-        "Kraemer IBX2 — EXM 2 gives 3 logical extents per entry. The export gives 4. mbc3000 uses a mixed prefix. Its file evidence applies to that view.",
+        "Kraemer IBX2 — EXM 2 gives 3 logical extents per entry. The export gives 4. The Sanyo mbc3000 files are all below 48 KiB. Check an IBEX 7301 file above 48 KiB against known bytes. Both settings can give the right length.",
         "22disk-ibx2 | IBEX 7301 - DSDD 8\" - 256 x 26",
         "Index 193; source offset 0xE03E; source ID IBX2",
         "Boot: boottrk=4; 22Disk physical formatting interleave SKEW=unspecified",

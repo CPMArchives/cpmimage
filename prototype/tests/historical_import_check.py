@@ -25,6 +25,21 @@ END
 
 
 class HistoricalImportCheck(unittest.TestCase):
+    def test_directory_and_extent_failures_are_independent(self):
+        bad = sample().replace('0C0H', '80H').replace('EXM 0', 'EXM 1')
+        with self.assertRaises(ReviewOnly) as caught:
+            convert(bad)
+        self.assertIn('AL0/AL1 8000 reserves 1,024 bytes', str(caught.exception))
+        self.assertIn('EXM 1 needs 32,768 bytes', str(caught.exception))
+        for mask, message in [('0', 'reserves 0 bytes'), ('60H', 'starting at block 0'),
+                              ('100H', 'fit in one byte'), ('0A0H', 'consecutive blocks')]:
+            with self.subTest(mask=mask), self.assertRaisesRegex(ReviewOnly, message):
+                convert(sample().replace('0C0H', mask))
+        with self.assertRaisesRegex(ReviewOnly, 'leaving no file space'):
+            convert(sample().replace('DSM 242', 'DSM 1'))
+        with self.assertRaisesRegex(ReviewOnly, 'power of two'):
+            convert(sample().replace('EXM 0', 'EXM 2'))
+
     def test_skip_review_keeps_reservation_hypotheses_separate(self):
         source = sample().replace('26,128', '26,128 SKIP')
         with self.assertRaisesRegex(ReviewOnly, 'data tracks also specify FM'):

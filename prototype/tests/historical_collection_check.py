@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import struct
 import sys
 import unittest
 
@@ -97,8 +98,119 @@ def collection():
     return content.decode('ascii')
 
 
+@unittest.skipUnless(os.environ.get('CPMWB_P112_DIR'), 'decompressed P112 kit images')
+class P112KitCheck(unittest.TestCase):
+    def test_boot_and_files_against_system_parameters(self):
+        broker = workload.CatalogueWorkload()
+        self.addCleanup(broker.doCleanups)
+        broker.setUp()
+        ledger = json.loads((broker.root/'fixtures/diskdefs-associations.json').read_bytes())
+        for fmt in ('p112', 'p112-old'):
+            for proof in ledger['external_raw'][fmt]:
+                with self.subTest(disk=proof['disk']):
+                    self.check_disk(broker, fmt, proof)
+
+    def check_disk(self, broker, fmt, proof):
+        data = (Path(os.environ['CPMWB_P112_DIR'])/proof['disk']).read_bytes()
+        self.assertEqual(hashlib.sha256(data).hexdigest(), proof['raw_sha256'])
+        pos = proof['dpb_offset']
+        dpb = data[pos:pos+15]
+        self.assertEqual(dpb.hex(), proof['dpb_hex'])
+        spt, bsh, blm, exm, dsm, drm, al0, al1, cks, ofs = struct.unpack('<HBBBHHBBHH', dpb)
+        self.assertEqual((spt, bsh, blm, exm, al1, cks), (72, 4, 15, 0, 0, (drm+1)//4))
+        self.assertEqual((ofs, dsm, drm, al0), (2,710,255,240) if fmt == 'p112' else (1,714,127,192))
+        start = ofs * spt * 128
+        self.assertEqual(start, proof['boot_bytes'])
+        block = 128 << bsh
+        first = al0.bit_count()
+        self.assertEqual(first * block, (drm+1)*32)
+        # Reconstruct from the image DPB and directory, independently of the
+        # catalogue, including the user number, attribute bits and final record.
+        files = {}
+        occupied = []
+        used = set()
+        for index in range(drm+1):
+            offset = start + index*32
+            entry = data[offset:offset+32]
+            if entry[0] > 15:
+                continue
+            occupied.append(index)
+            title = bytes(b & 127 for b in entry[1:12]).decode('ascii')
+            name = f'{entry[0]:02d}' + title[:8].rstrip()
+            if title[8:].strip():
+                name += '.' + title[8:].rstrip()
+            extent = entry[12] + 32*entry[14]
+            parts = files.setdefault(name, {})
+            self.assertNotIn(extent, parts)
+            payload = bytearray()
+            for n in struct.unpack('<8H', entry[16:]):
+                if n:
+                    self.assertTrue(first <= n <= dsm)
+                    self.assertNotIn(n, used)
+                    used.add(n)
+                    payload.extend(data[start+n*block:start+(n+1)*block])
+            length = entry[15]*128
+            self.assertGreaterEqual(len(payload), length)
+            parts[extent] = payload[:length]
+        self.assertEqual(min(used), first)
+        self.assertEqual(max(occupied) >= 128, fmt == 'p112')
+        self.assertEqual(len(files), proof['files'])
+        image = broker.folder/proof['disk']
+        image.write_bytes(data)
+        opened = broker.request('open', image=str(image), format=fmt, container='raw')
+        self.assertEqual({e['name'] for e in opened['entries']}, set(files))
+        token = opened['session']
+        boot = image.with_suffix('.boot')
+        broker.request('systems_export', session=token, path=str(boot))
+        self.assertEqual(workload.digest(boot), proof['boot_sha256'])
+        self.assertEqual(boot.read_bytes(), data[:start])
+        total = 0
+        for i, (name, parts) in enumerate(files.items()):
+            dest = image.with_suffix(f'.{i}')
+            broker.request('export', session=token, name=name, destination=str(dest))
+            expected = b''.join(parts[j] for j in range(len(parts)))
+            self.assertEqual(dest.read_bytes(), expected, name)
+            total += len(expected)
+        self.assertEqual(total, proof['file_bytes'])
+        self.assertEqual(image.read_bytes(), data)
+
+
 @unittest.skipUnless(os.environ.get('CPMWB_KRAEMER_FILE'), 'external 22DISK definitions')
 class HistoricalCollectionCheck(unittest.TestCase):
+    def test_disputed_sources_and_ibx2_boundary(self):
+        text = collection()
+        lines = text.splitlines(keepends=True)
+        targets = {'JR01','P112','VAR1','IBX2'}
+        sources = {i['name']: ''.join(lines[i['line']-1:i['end']]) for i in index_blocks(text)
+                   if i['kind'] == '22DISK' and i['name'] in targets}
+        self.assertEqual(set(sources), targets)
+        broker = workload.CatalogueWorkload()
+        self.addCleanup(broker.doCleanups)
+        broker.setUp()
+        request = broker.request
+        for source in sources.values():
+            review = request('definition_import', text=source)
+            self.assertEqual(set(review), {'review_only', 'source'})
+            self.assertEqual(review['source'], source)
+        self.assertEqual(request('definition_list')['records'], [])
+
+        # Test the existing arithmetic factor 3 and a synthetic factor 4
+        # against both encodings. Neither trial establishes the IBEX layout.
+        three = sources['IBX2']
+        four = three.replace('EXM 2', 'EXM 3')
+        trial = request('definition_import', text=four)['record']
+        request('definition_save', record=dict(trial, identifier='trial-four'))
+        for source, correct in [(three, '22disk-ibx2'), (four, 'trial-four')]:
+            raw, _, expected = two_entry_image(source)
+            image = broker.folder/(correct+'.raw')
+            image.write_bytes(raw)
+            for fmt in ('22disk-ibx2', 'trial-four'):
+                opened = request('open', image=str(image), format=fmt, container='raw')
+                out = broker.folder/(correct+'-'+fmt+'.bin')
+                request('export', session=opened['session'], name='00CROSS.BIN', destination=str(out))
+                self.assertEqual(out.read_bytes() == expected, fmt == correct)
+            self.assertEqual(image.read_bytes(), raw)
+
     def test_native_validation_of_conversions(self):
         text = collection()
         lines = text.splitlines(keepends=True)

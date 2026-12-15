@@ -27,7 +27,7 @@ NOTES = {
     'CDC1': ('cdc-110', 'capture', 'The CDC-110 Viking images support DSM 607 and IDs 0–15. The older record gives 608. cd110sys lacks sector 11 at cylinder 30, head 1.'),
     'EAG2': ('eagle-iii-dsqd', 'capture', 'EAGLE order and skew 2 fit eagliii. Preserve side-major order and read-only recovery pending interpretation of directory slot 2.'),
     'P110': ('p112-old', 'partial', 'The older SBC export agrees on one boot track and 128 directory entries. Confirm physical interleave 2 and head labels on a capture.'),
-    'P112': ('p112', 'allocation', 'Mask C000 reserves two blocks. The 256 directory entries require four 2048-byte blocks. Check the boot parameters.'),
+    'P112': ('p112', 'allocation', 'The 2005 Z-System disks use F000 for 256 entries after two tracks. The source uses C000 as on the 1996 disk with 128 entries after one track. Use p112 for the 2005 RAW images.'),
     'TRSF': ('trsf', 'reservation', 'Aton reserves 16384 bytes here versus the 11520-byte capture prefix. The primary requires 609 blocks where 608 fit.'),
     'TRSQ': ('trsq', 'identifier', 'The 40-cylinder two-sided layout resembles trsp. Bare trsq is 80 cylinders, one side. Check recorded heads.'),
     'TRSU': ('trsu', 'identifier', 'The two-sided EAGLE layout resembles trst. Bare trsu is single-sided. Resolve 220 versus 240 blocks.'),

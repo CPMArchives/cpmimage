@@ -19,6 +19,30 @@ def outcome(source):
 
 @unittest.skipUnless(os.environ.get('CPMWB_KRAEMER_FILE'), 'external 22DISK definitions')
 class HistoricalReviewCheck(unittest.TestCase):
+    def check_directory_extents(self, row, source, line, result):
+        from compare_kraemer_catalogue import physical
+        p = physical(source)
+        block = (p['BLM']+1)*128
+        reserved = p['OFS']*p['sectors'] if 'OFS' in p else p['SOFS']
+        space = (p['cylinders']*p['sides']*p['sectors'] - reserved)*p['size']
+        pointer = 1 if p['DSM'] < 256 else 2
+        mask = 256*p['AL0'] + p['AL1']
+        for key, value in [('Source line', line), ('Block bytes', block), ('Declared blocks', p['DSM']+1),
+                           ('Complete blocks', space//block), ('Directory entries', p['DRM']+1),
+                           ('Directory bytes', (p['DRM']+1)*32), ('Marked bytes', mask.bit_count()*block),
+                           ('EXM', p['EXM']), ('Pointer bytes', pointer), ('Entry capacity', 16*block//pointer)]:
+            self.assertEqual(int(row[key]), value, key)
+        self.assertEqual(row['AL0/AL1'], f'{mask:04X}')
+        self.assertEqual(row['Decision'], 'Review only')
+        self.assertIsInstance(result, str)
+        for phrase in {
+            'IBX2': ('EXM 2', '3 logical extents', 'power of two'),
+            'JR01': ('8000 reserves 1,024', '64 directory entries need 2,048', 'EXM 1', '16,384'),
+            'P112': ('C000 reserves 4,096', '256 directory entries need 8,192'),
+            'VAR1': ('6000', 'starting at block 0', 'EXM 0', '8 block pointers cover only 8,192'),
+        }[row['Source ID']]:
+            self.assertIn(phrase, result)
+
     def check_side_orders(self, row, source, line, result):
         from compare_kraemer_catalogue import physical
         p = physical(source)
@@ -108,6 +132,9 @@ class HistoricalReviewCheck(unittest.TestCase):
         with ledger.open(encoding='utf-8', newline='') as f:
             decisions = {r['Source ID']: r for r in csv.DictReader(f)}
         self.assertEqual(len(decisions), 292)
+        with ledger.with_name('directory-extents.csv').open(encoding='utf-8', newline='') as f:
+            directories = {r['Source ID']:r for r in csv.DictReader(f)}
+        self.assertEqual(set(directories), {'IBX2','JR01','P112','VAR1'})
         with ledger.with_name('allocation-limits.csv').open(encoding='utf-8', newline='') as f:
             lower = {r['Source ID']:r for r in csv.DictReader(f)}
         self.assertEqual(set(lower), controls.LIMITED | {'JR01','VAR1'})
@@ -146,6 +173,13 @@ class HistoricalReviewCheck(unittest.TestCase):
                 self.assertEqual(int(decision['Source line']), item['line'])
                 limit = lower.pop(name, None)
                 head = heads.pop(name, None)
+                if name in directories:
+                    self.assertEqual(decision['Decision'], 'Review only')
+                    if limit:
+                        self.assertEqual(limit['Decision'], 'Review only')
+                        self.assertEqual(int(limit['Source line']), item['line'])
+                    self.check_directory_extents(directories.pop(name), source, item['line'], result)
+                    continue
                 if name in side_orders:
                     self.assertIn('different CP/M sector orders', (head or decision)['Current finding'])
                     self.check_side_orders(side_orders.pop(name), source, item['line'], result)
@@ -173,13 +207,10 @@ class HistoricalReviewCheck(unittest.TestCase):
                 elif limit:
                     self.assertEqual(decision['Decision'], 'Review only')
                     self.assertEqual(int(limit['Source line']), item['line'])
-                    if name in controls.LIMITED:
-                        self.assertEqual(limit['Decision'], 'Provisional interpretation')
-                        self.assertEqual(result['definition']['allocation_blocks'], int(limit['DSM']) + 1)
-                        self.assertEqual(result['schema_version'], 4)
-                    else:
-                        self.assertEqual(limit['Decision'], 'Review only')
-                        self.assertIn('AL0/AL1', result)
+                    self.assertIn(name, controls.LIMITED)
+                    self.assertEqual(limit['Decision'], 'Provisional interpretation')
+                    self.assertEqual(result['definition']['allocation_blocks'], int(limit['DSM']) + 1)
+                    self.assertEqual(result['schema_version'], 4)
                 elif isinstance(result, str):
                     self.assertEqual(decision['Decision'], 'Review only')
                     self.assertEqual(decision['Current finding'], result)
@@ -188,6 +219,7 @@ class HistoricalReviewCheck(unittest.TestCase):
                     additional.add(name)
         self.assertEqual(complete, 574)
         self.assertFalse(decisions)
+        self.assertFalse(directories)
         self.assertFalse(lower)
         self.assertFalse(heads)
         self.assertFalse(oversized)

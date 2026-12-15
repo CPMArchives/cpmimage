@@ -1,0 +1,5 @@
+Source ID,Source line,Block bytes,Declared blocks,Complete blocks,AL0/AL1,Directory entries,Directory bytes,Marked bytes,EXM,Pointer bytes,Entry capacity,Decision,Finding
+IBX2,10356,4096,243,243,8000,128,4096,4096,2,1,65536,Review only,EXM 2 is not a contiguous low-bit mask. Check an IBEX 7301 file larger than 48 KiB.
+JR01,11690,1024,171,297,8000,64,2048,1024,1,1,16384,Review only,Directory and extent both overflow. Check 35 versus 40 cylinders and the system block size.
+P112,17217,2048,711,711,C000,256,8192,4096,0,2,16384,Review only,The two 2005 kit disks use F000. Select p112 for these RAW images. Preserve the original C000 source.
+VAR1,24359,1024,318,359,6000,64,2048,2048,0,2,8192,Review only,Mask skips block zero. Eight pointers cannot cover a full extent. Check a Varian system disk.

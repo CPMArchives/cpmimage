@@ -236,6 +236,40 @@ def _skip_review(d, cylinders, heads, track_bytes, block, encoding, order):
     return summary + f'Look for the directory {offsets} bytes past the end of track 0/0 on a capture.'
 
 
+def _directory_extents(d, block, total, size):
+    """Report independent DPB conflicts together. Never infer a replacement mask."""
+    problems = []
+    entries = d['DRM'] + 1
+    mask = (d['AL0'] << 8) | d['AL1']
+    directory = mask.bit_count()
+    if max(d['AL0'], d['AL1']) > 255:
+        problems.append('AL0/AL1 must each fit in one byte.')
+    elif mask != 65536 - (65536 >> directory):
+        problems.append(f'AL0/AL1 {mask:04X} must reserve consecutive blocks starting at block 0.')
+    elif directory >= total:
+        problems.append(f'AL0/AL1 {mask:04X} reserves {directory} of {total} blocks, leaving no file space.')
+    elif directory * block < entries * 32:
+        problems.append(f'AL0/AL1 {mask:04X} reserves {directory * block:,} bytes. '
+                        f'{entries} directory entries need {entries * 32:,} bytes.')
+
+    # Each directory entry has 16 bytes for block numbers. A smaller valid
+    # extent mask can leave some pointers unused.
+    pointers = 8 if total > 256 else 16
+    capacity = block * pointers // 16384
+    factor = d['EXM'] + 1
+    if factor & (factor - 1):
+        problems.append(f'EXM {d["EXM"]} gives {factor} logical extents per entry. '
+                        'EXM + 1 must be a power of two.')
+    if factor > capacity:
+        problems.append(f'EXM {d["EXM"]} needs {factor * 16384:,} bytes per entry. '
+                        f'{pointers} block pointers cover only {pointers * block:,} bytes.')
+    if block < size:
+        problems.append(f'The {block:,}-byte allocation block is smaller than a {size:,}-byte sector.')
+    if problems:
+        raise ReviewOnly(' '.join(problems) + ' Check the disk parameter block on a system disk.')
+    return directory, factor, capacity
+
+
 def _twentytwo(source):
     lines = source.splitlines()
     header = _syntax(lines[0]).split(None, 2)
@@ -316,17 +350,7 @@ def _twentytwo(source):
         if available <= 256 < total:
             detail += ' Reducing DSM to fit would change the width of file block pointers.'
         raise ReviewOnly(detail)
-    mask = (d['AL0'] << 8) | d['AL1']
-    directory = mask.bit_count()
-    if (max(d['AL0'], d['AL1']) > 255 or not 1 <= directory < total
-            or mask != (65536 - (65536 >> directory)) or directory * block < entries * 32):
-        raise ReviewOnly('AL0/AL1 must reserve contiguous leading blocks covering the directory.')
-    # The pointer count is an upper bound. A smaller valid mask leaves
-    # unused pointers and must be passed explicitly to cpmtools.
-    capacity = block * (8 if total > 256 else 16) // 16384
-    factor = d['EXM'] + 1
-    if factor & (factor - 1) or factor > capacity or block < size:
-        raise ReviewOnly('EXM or allocation block size conflicts with this disk capacity.')
+    directory, factor, capacity = _directory_extents(d, block, total, size)
     # OFS counts individual sides. Keep the exact sector count when a
     # reservation would end partway through a combined logical track.
     logical_width = len(slots)

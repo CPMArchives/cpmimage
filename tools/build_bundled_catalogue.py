@@ -36,7 +36,20 @@ def check_raw_pairs(pairs, blocks):
     return seen
 
 
-def build(master, associations, helper):
+def raw_evidence(text, rows):
+    """Use only reviewed RAW checks bound to this exact catalogue revision."""
+    for row in rows:
+        if (row.get('definition_sha256') != catalogue.digest(text)
+                or not all(re.fullmatch(r'[0-9a-f]{64}', row.get(k, ''))
+                           for k in ('raw_sha256', 'boot_sha256'))
+                or not all(row.get(k, 0) > 0 for k in ('boot_bytes', 'files', 'file_bytes'))
+                or not row.get('verification_path') or not row.get('url')):
+            continue
+        yield dict(row, collection_path=row['url'])
+
+
+def build(master, ledger, helper):
+    associations = ledger['associations']
     blocks = catalogue.definitions(master)
     raw_pairs = json.loads((ROOT/'fixtures/diskdefs-raw-pairs.json').read_text(encoding='utf-8'))
     variants = check_raw_pairs(raw_pairs, blocks)
@@ -81,7 +94,7 @@ def build(master, associations, helper):
                         geometries[name] = geometry
                 except ValueError:
                     issues.append('Native engine did not return a valid geometry.')
-            evidence = []
+            evidence = list(raw_evidence(text, ledger.get('external_raw', {}).get(name, [])))
             related = []
             for row in associations.get(name, []):
                 # Stored placement alone and a modified effective view cannot
@@ -176,7 +189,7 @@ def build(master, associations, helper):
         layout_aliases[name] = {**entries.pop(name), **alias}
     return ''.join(executable.values()), dict(schema_version=1,
         master_sha256=hashlib.sha256(master.encode()).hexdigest(),
-        associations_sha256=hashlib.sha256(json.dumps(associations,sort_keys=True).encode()).hexdigest(),
+        associations_sha256=hashlib.sha256(json.dumps(ledger,sort_keys=True).encode()).hexdigest(),
         upstream=upstream, entries=entries, layout_aliases=layout_aliases, raw_pairs=raw_pairs)
 
 
@@ -186,7 +199,7 @@ def main():
     parser.add_argument('--check', action='store_true')
     args = parser.parse_args()
     runtime, metadata = build((ROOT/'fixtures/diskdefs-master').read_text(encoding='utf-8'),
-        json.loads((ROOT/'fixtures/diskdefs-associations.json').read_text(encoding='utf-8'))['associations'], args.helper.resolve())
+        json.loads((ROOT/'fixtures/diskdefs-associations.json').read_text(encoding='utf-8')), args.helper.resolve())
     outputs = {'diskdefs': runtime, 'diskdefs-provenance.json': json.dumps(metadata, indent=2, ensure_ascii=False)+'\n'}
     for name, text in outputs.items():
         path = ROOT/'fixtures'/name

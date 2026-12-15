@@ -373,7 +373,7 @@
       "aliases": [],
       "definition_sha256": "31f7ecace3afe56aa30857bbd96aae809d03af2e321e0dfc2754cc26bc2950ba",
       "notes": [
-        "Kraemer P112 \u2014 Mask C000 reserves two blocks. The 256 directory entries require four 2048-byte blocks. Check the boot parameters."
+        "Kraemer P112 \u2014 The 2005 Z-System disks use F000 for 256 entries after two tracks. The source uses C000 as on the 1996 disk with 128 entries after one track. Use p112 for the 2005 RAW images."
       ]
     },
     "p112-old": {
