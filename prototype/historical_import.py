@@ -258,7 +258,7 @@ def _twentytwo(source):
     order = ' '.join(p.get('ORDER', ['SIDES']))
     by_head = []
     labels = []
-    slots = None
+    permutations = []
     for h in range(heads):
         key = f'SIDE{h+1}'
         head, *sectors = [_number(v, 255) for v in p[key]]
@@ -266,17 +266,24 @@ def _twentytwo(source):
         if len(set(sectors)) != width:
             raise ReviewOnly(f'{key} requires unique sector IDs.')
         # RAW slots count recorded sectors, including when the IDs have gaps.
-        # Both heads must use the same permutation after ranking their own IDs.
         ids = sorted(sectors)
         by_head.append(ids)
         rank = {sector: i for i, sector in enumerate(ids)}
-        relative = [rank[v] for v in sectors]
-        if slots is not None and relative != slots:
-            raise ReviewOnly('SIDE lists require different CP/M sector orders.')
-        slots = relative
+        permutations.append([rank[v] for v in sectors])
+    # cpmtools repeats one table per logical track. With alternating heads,
+    # a whole cylinder repeats, so each half can have its own permutation.
+    # Keep physical track slots in ascending ID order for both RAW and IMD.
+    combined = heads == 2 and permutations[0] != permutations[1]
+    if combined and ORDERS.get(order) != 'alternating':
+        raise ReviewOnly('Different SIDE orders require alternating physical heads (ORDER SIDES).')
+    slots = permutations[0]
+    if combined:
+        slots = slots + [width + i for i in permutations[1]]
     profile = _profile(cylinders, heads, size, by_head[0], order, 500 if clock == 'HIGH' else 250,
                        encoding == 'FM', 'COMPLEMENT' in p)
-    if labels != list(range(heads)):
+    # Bind both orders and head labels to the version-5 source, including
+    # ordinary labels when a combined skew table depends on that pairing.
+    if combined or labels != list(range(heads)):
         profile['recorded_heads'] = labels
     if heads == 2 and by_head[1] != by_head[0]:
         profile['tracks'] = {f'{c}/1': dict(sectors=by_head[1]) for c in range(cylinders)}
@@ -320,16 +327,26 @@ def _twentytwo(source):
     factor = d['EXM'] + 1
     if factor & (factor - 1) or factor > capacity or block < size:
         raise ReviewOnly('EXM or allocation block size conflicts with this disk capacity.')
-    fields = dict(seclen=size, tracks=cylinders*heads, sectrk=width, blocksize=block,
+    # OFS counts individual sides. Keep the exact sector count when a
+    # reservation would end partway through a combined logical track.
+    logical_width = len(slots)
+    if 'OFS' in d and reserved % logical_width == 0:
+        boot = dict(unit='tracks', count=reserved // logical_width)
+    else:
+        boot = dict(unit='sectors', count=reserved)
+    fields = dict(seclen=size, tracks=sectors // logical_width, sectrk=logical_width, blocksize=block,
                   maxdir=entries, dirblks=directory, logicalextents=factor, os='2.2',
-                  boot=(dict(unit='tracks', count=d['OFS']) if 'OFS' in d else
-                        dict(unit='sectors', count=d['SOFS'])),
+                  boot=boot,
                   skew=dict(mode='table', slots=slots), offset=dict(value=0,unit='bytes'),
                   libdsk_format=None)
     record = dict(record_id=str(uuid4()), identifier=header[1].lower(), definition=fields)
     if len(header) == 3:
         record['display_name'] = header[2]
     notes = [f'22DISK {header[1]} · {order}. Review the CP/M 2.2 default and check against an image.']
+    if combined:
+        notes.append(f'Each logical track combines {width} sectors on head 0 and {width} on head 1. '
+                     f'The two halves of the skew table preserve their separate orders. '
+                     f'The boot reservation covers {reserved} sectors.')
     if 'recorded_heads' in profile:
         pairs = ', '.join(f'{h} → {label}' for h, label in enumerate(labels))
         notes.append(f'Physical head → recorded label: {pairs}. IMD must match every header. '

@@ -15,6 +15,9 @@ class HistoricalWriteCheck(unittest.TestCase):
     def test_recorded_head_writes(self):
         self.check_writes(controls.LABELLED)
 
+    def test_independent_side_writes(self):
+        self.check_writes(controls.PER_SIDE)
+
     def check_writes(self, names):
         text = controls.collection()
         lines = text.splitlines(keepends=True)
@@ -44,7 +47,8 @@ class HistoricalWriteCheck(unittest.TestCase):
                     opened = request('open', image=str(path), format=fmt, container=kind)
                     token = opened['session']
                     limited = name in controls.LIMITED | controls.LABELLED_LIMITED
-                    sidecar = limited or name in controls.LABELLED
+                    labelled = name in controls.LABELLED | controls.PER_SIDE
+                    sidecar = limited or labelled
                     if limited:
                         fields = record['definition']
                         self.assertEqual(opened['total_bytes'], fields['allocation_blocks'] * fields['blocksize'])
@@ -69,7 +73,7 @@ class HistoricalWriteCheck(unittest.TestCase):
                     if limited:
                         marker = b'\x58' if name == 'SHA1' else b'\xa7'
                         self.assert_protected_sectors(kind, data, target.read_bytes(), record['definition']['seclen'], marker)
-                    if kind == 'imd' and name in controls.LABELLED:
+                    if kind == 'imd' and labelled:
                         from imd_inspection import decode_imd
                         def addresses(image):
                             return [(t['cylinder'], t['head'], t['head_map'],

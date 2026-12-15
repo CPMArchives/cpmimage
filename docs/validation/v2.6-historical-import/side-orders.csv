@@ -1,0 +1,4 @@
+Source ID,Source line,Physical 0 label,Physical 1 label,Logical tracks,Sectors per logical track,Reserved sectors,Required blocks,Available blocks,Shortfall bytes,Decision
+COL8,5116,0,1,80,36,36,713,711,4096,Review only
+NUM1,15868,0,1,77,52,52,249,247,8192,Review only
+SHA5,19978,16,17,40,10,10,195,195,0,Provisional interpretation

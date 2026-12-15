@@ -149,6 +149,33 @@ END
         self.assertEqual(self.image.read_bytes(), before)
         self.assertFalse(self.sidecar.exists())
 
+    def test_independent_side_orders_with_one_reserved_side(self):
+        source = """BEGIN TWO
+DENSITY MFM LOW
+CYLINDERS 2 SIDES 2 SECTORS 4 512
+SIDE1 0 1,2,3,4
+SIDE2 1 1,3,2,4
+ORDER SIDES
+BSH 3 BLM 7 EXM 0 DSM 5 DRM 31 AL0 80H AL1 0 OFS 1
+END
+"""
+        record = self.success('definition_import', text=source)['record']
+        self.assertEqual(record['definition']['boot'], dict(unit='sectors', count=4))
+        self.success('definition_save', record=record)
+        # The directory is on head 1. Block 1 starts at logical slot 2,
+        # which maps to recorded ID 2 only under that head's permutation.
+        data = imd_bytes()
+        self.image.write_bytes(data)
+        self.success('definition_check_image', record=record, image=str(self.image))
+        opened = self.success('open', image=str(self.image), format='two', container='imd')
+        out = self.directory / 'payload'
+        self.success('export', session=opened['session'], name='00PROBE.BIN', destination=str(out))
+        self.assertEqual(out.read_bytes(), MARKER)
+        boot = self.directory / 'boot'
+        self.success('systems_export', session=opened['session'], path=str(boot))
+        self.assertEqual(boot.read_bytes(), b'\xe5' * 2048)
+        self.assertEqual(self.image.read_bytes(), data)
+
     def test_recorded_heads_require_exact_capture_and_sidecar(self):
         source = """BEGIN TSTHEAD
 DENSITY MFM LOW

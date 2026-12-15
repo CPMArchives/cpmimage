@@ -32,6 +32,7 @@ LABELLED = set("""ABD1 ACN1 ACN2 ACN3 ACN4 ACT2 ADV2 ADV5 ATR2 BEE4 BEE5 BEE6 BE
                   CBM1 CCS1 CCS2 CCS3 COL2 COL3 COL7 COMF DIG1 FUT1 KAY2 KAY4 MIC6 PRO1
                   SDS2 SHA1 SPE2 TAT1 TOS4 VEC1 XER7 XER9 XERB XERC XERD XERE XERF XOR1 ZOR1 ZOR2""".split())
 LABELLED_LIMITED = set('ABD1 BEE6 CBM1 COL2 COMF PRO1 SHA1 TOS4 XER7 ZOR2'.split())
+PER_SIDE = {'SHA5'}
 
 
 def two_entry_image(source):
@@ -127,13 +128,16 @@ class HistoricalCollectionCheck(unittest.TestCase):
                 else:
                     self.assertNotIn('allocation_blocks', g)
                 counts['draft'] += 1
-        self.assertEqual(counts, dict(incomplete=8, review=167, draft=407))
+        self.assertEqual(counts, dict(incomplete=8, review=166, draft=408))
 
     def test_additional_layouts_cross_entry_and_last_block(self):
         self.check_layouts(ADDITIONAL | LIMITED)
 
     def test_recorded_head_layouts(self):
         self.check_layouts(LABELLED)
+
+    def test_independent_side_orders(self):
+        self.check_layouts(PER_SIDE)
 
     def check_layouts(self, names):
         text = collection()

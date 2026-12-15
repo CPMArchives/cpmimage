@@ -144,11 +144,46 @@ END
         repeated = convert(source.replace('SIDE2 1', 'SIDE2 0')).record
         self.assertEqual(repeated['layout']['recorded_heads'], [0, 0])
         self.assertEqual(repeated['layout']['tracks'], r['layout']['tracks'])
-        for old, new in [('101,105,103,107','101,103,105,107'), ('105,103','103,103'),
+        for old, new in [('105,103','103,103'),
                          ('EXM 0','EXM 3'), ('DSM 77','DSM 78'),
                          ('BSH 4 BLM 15 EXM 0 DSM 77','BSH 5 BLM 31 EXM 2 DSM 38')]:
             with self.subTest(new=new), self.assertRaises(ReviewOnly):
                 convert(source.replace(old,new))
+
+    def test_two_permutations_share_one_logical_cylinder(self):
+        source = """BEGIN TWO Two orders
+DENSITY MFM, LOW
+CYLINDERS 40 SIDES 2 SECTORS 4,512
+SIDE1 0 1,5,3,7
+SIDE2 1 105,107,101,103
+ORDER SIDES
+BSH 4 BLM 15 EXM 0 DSM 77 DRM 63 AL0 80H AL1 0 OFS 2
+END
+"""
+        r = convert(source).record
+        self.assertEqual(r['schema_version'], 5)
+        self.assertEqual(r['layout']['recorded_heads'], [0, 1])
+        self.assertEqual(len(r['layout']['track_order']), 80)
+        self.assertEqual(r['layout']['tracks']['39/1']['sectors'], [101,103,105,107])
+        fields = r['definition']
+        self.assertEqual((fields['tracks'], fields['sectrk']), (40, 8))
+        self.assertEqual(fields['boot'], dict(unit='tracks', count=1))
+        self.assertEqual(fields['skew']['slots'], [0,2,1,3,6,7,4,5])
+        self.assertIn('skewtab 0,2,1,3,6,7,4,5', render_definition(r).text)
+        for traversal in ('ORDER ALT', ''):
+            other = convert(source.replace('ORDER SIDES', traversal)).record
+            self.assertEqual(other['definition'], fields)
+            self.assertEqual(other['layout'], r['layout'])
+        altered = dict(fields, skew=dict(mode='table', slots=list(range(8))))
+        with self.assertRaises(DiskFormatError):
+            render_definition(dict(r, definition=altered))
+        for order in ('EAGLE', 'CYLINDERS'):
+            with self.assertRaisesRegex(ReviewOnly, 'alternating'):
+                convert(source.replace('ORDER SIDES', 'ORDER ' + order))
+        for reservation, count in (('OFS 1', 4), ('SOFS 8', 8)):
+            other = convert(source.replace('OFS 2', reservation)).record
+            self.assertEqual(other['definition']['boot'], dict(unit='sectors', count=count))
+            self.assertEqual(render_definition(other).describe(os.environ['CPMIMAGE_HELPER'])['boot_sectors'], count)
 
     def test_annotated_orders_and_rates(self):
         annotated = """diskdef TEST

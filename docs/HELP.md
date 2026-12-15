@@ -75,7 +75,9 @@ A complete RAW image can be used if you know it already follows the declared tra
 
 When a two-sided 22DISK entry omits `ORDER`, Workbench reports the alternating-side default. The editor keeps a valid smaller extent mask as an explicit **Logical extent factor**. To check it, compare a file large enough to span two directory entries.
 
-The two sides can have different sector IDs if both use the same relative sector order. The explicit layout also preserves gaps in the numbering. For RAW, store just the recorded sectors in ascending ID order on each track. Leave out padding for absent IDs. If a change would erase an imported sector map, the editor asks you to use **New** for the different layout.
+**Different sector orders on the two sides.** With alternating sides (`ORDER SIDES`), Workbench can keep a separate sector order for each head. For example, the Sharp MZ 3541 entry SHA5 has 40 cylinders with five sectors on each side. The editor shows 40 logical tracks of ten sectors. The first five positions in the skew table describe head 0 and the last five describe head 1. The two reserved physical tracks occupy one logical track. The inspector still shows each side separately.
+
+Keep the version-5 interpretation with the image. The two sides can have different sector IDs and gaps in the numbering. For RAW, store just the recorded sectors in ascending ID order on each physical track. Leave out padding for absent IDs. If a change would erase an imported sector map, the editor asks you to use **New** for the different layout.
 
 ### Check and save a format
 

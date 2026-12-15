@@ -19,6 +19,35 @@ def outcome(source):
 
 @unittest.skipUnless(os.environ.get('CPMWB_KRAEMER_FILE'), 'external 22DISK definitions')
 class HistoricalReviewCheck(unittest.TestCase):
+    def check_side_orders(self, row, source, line, result):
+        from compare_kraemer_catalogue import physical
+        p = physical(source)
+        self.assertEqual(p['order'], 'SIDES')
+        width = 2 * p['sectors']
+        reserved = p['OFS'] * p['sectors']
+        block = 128 * (p['BLM'] + 1)
+        capacity = (p['cylinders'] * width - reserved) * p['size']
+        needed = p['DSM'] + 1
+        short = max(0, needed * block - capacity)
+        for key, value in [('Source line', line), ('Physical 0 label', p['side1']['head']),
+                           ('Physical 1 label', p['side2']['head']), ('Logical tracks', p['cylinders']),
+                           ('Sectors per logical track', width), ('Reserved sectors', reserved),
+                           ('Required blocks', needed), ('Available blocks', capacity // block),
+                           ('Shortfall bytes', short)]:
+            self.assertEqual(int(row[key]), value, key)
+        if short:
+            self.assertEqual(row['Decision'], 'Review only')
+            self.assertIsInstance(result, str)
+            self.assertIn(f'short by {short} bytes', result)
+        else:
+            self.assertEqual(row['Decision'], 'Provisional interpretation')
+            self.assertEqual(result['schema_version'], 5)
+            self.assertEqual(result['layout']['recorded_heads'], [16, 17])
+            fields = result['definition']
+            self.assertEqual((fields['tracks'], fields['sectrk']), (40, 10))
+            self.assertEqual(fields['boot'], dict(unit='tracks', count=1))
+            self.assertEqual(fields['skew']['slots'], [0,2,4,1,3,6,8,5,7,9])
+
     def check_skip(self, row, source, line, result):
         from compare_kraemer_catalogue import physical
         p = physical(source)
@@ -88,6 +117,9 @@ class HistoricalReviewCheck(unittest.TestCase):
         with ledger.with_name('oversized-allocations.csv').open(encoding='utf-8', newline='') as f:
             oversized = {r['Source ID']:r for r in csv.DictReader(f)}
         self.assertEqual(len(oversized), 141)
+        with ledger.with_name('side-orders.csv').open(encoding='utf-8', newline='') as f:
+            side_orders = {r['Source ID']:r for r in csv.DictReader(f)}
+        self.assertEqual(set(side_orders), {'COL8', 'NUM1', 'SHA5'})
         with ledger.with_name('skip.csv').open(encoding='utf-8', newline='') as f:
             skips = {r['Source ID']: r for r in csv.DictReader(f)}
         self.assertEqual(len(skips), 16)
@@ -114,6 +146,10 @@ class HistoricalReviewCheck(unittest.TestCase):
                 self.assertEqual(int(decision['Source line']), item['line'])
                 limit = lower.pop(name, None)
                 head = heads.pop(name, None)
+                if name in side_orders:
+                    self.assertIn('different CP/M sector orders', (head or decision)['Current finding'])
+                    self.check_side_orders(side_orders.pop(name), source, item['line'], result)
+                    continue
                 if name in skips:
                     self.check_skip(skips.pop(name), source, item['line'], result)
                     continue
@@ -155,5 +191,6 @@ class HistoricalReviewCheck(unittest.TestCase):
         self.assertFalse(lower)
         self.assertFalse(heads)
         self.assertFalse(oversized)
+        self.assertFalse(side_orders)
         self.assertFalse(skips)
         self.assertEqual(additional, controls.ADDITIONAL)
