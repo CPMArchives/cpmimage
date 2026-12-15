@@ -1743,6 +1743,7 @@ def main():
 
     def editor(request):
         nonlocal definitions, saved_loaded
+        import historical_import as historical
         op = request['op']
         if op == 'definition_list':
             records, unsupported = store.records()
@@ -1767,31 +1768,58 @@ def main():
                 imported_record=json.loads(text);render_record(imported_record)
                 from uuid import uuid4
                 imported_record['record_id']=str(uuid4())
-                return dict(record=imported_record,diagnostics=[])
+                source = imported_record.get('import_source', {}).get('diskdefs_text', '')
+                notes = []
+                if historical.is_historical(source):
+                    notes = [asdict(d) for d in historical.convert(source).diagnostics]
+                return dict(record=imported_record, diagnostics=notes)
+            if 'catalogue_identifier' not in request:
+                selected = historical.select(text, request.get('block_index'))
+                if isinstance(selected, list):
+                    return dict(choices=selected)
+                text = selected
+                if historical.is_historical(text):
+                    try:
+                        imported = historical.convert(text)
+                    except historical.ReviewOnly as error:
+                        return dict(review_only=str(error), source=text)
+                    return dict(record=imported.record, diagnostics=[asdict(d) for d in imported.diagnostics])
             imported = catalogue.import_definition(text)
             return dict(record=imported.record, diagnostics=[asdict(item) for item in imported.diagnostics],
                         catalogue_status=provenance_for(imported.record['identifier'], text, detailed=True))
 
         record = request['record']
         rendered = render_record(record)
-        if op in ('definition_save', 'definition_export') and 'import_source' in record:
-            imported = catalogue.import_definition(record['import_source']['diskdefs_text'])
-            unresolved = any(item.code != 'noncanonical_offset' for item in imported.diagnostics)
-            if unresolved and request.get('resolved_import') is not True:
-                raise backend.Failure('unresolved_import', 'Resolve the imported directives before saving or exporting.')
+        historical_profile = False
+        if 'import_source' in record:
+            source = record['import_source']['diskdefs_text']
+            if historical.is_historical(source):
+                try:
+                    historical.convert(source)
+                except catalogue.CatalogueError as error:
+                    raise backend.Failure('unresolved_import', str(error)) from error
+                if not record.get('layout'):
+                    raise backend.Failure('unresolved_import', 'Keep the imported physical layout or create a new definition.')
+                historical_profile = True
+            elif op in ('definition_save', 'definition_export'):
+                imported = catalogue.import_definition(source)
+                unresolved = any(item.code != 'noncanonical_offset' for item in imported.diagnostics)
+                if unresolved and request.get('resolved_import') is not True:
+                    raise backend.Failure('unresolved_import', 'Resolve the imported directives before saving or exporting.')
         fmt, definition = rendered.identifier, rendered.text
         with tempfile.TemporaryDirectory(prefix='cpmimage-editor-') as temp:
             directory = Path(temp)
             geometry = describe(fmt, definition, directory)
             result = dict(diskdefs=definition, definition_sha256=rendered.revision, geometry=geometry)
-            outback_profile=is_outback_order([tuple(a) for a in record.get('layout',{}).get('track_order',[])])
-            if op=='definition_export' and outback_profile and request.get('representation')!='record':
-                raise backend.Failure('unsupported_mapping','Standalone diskdefs cannot encode OUTBACK traversal. Export the versioned interpretation instead.')
-            if op=='definition_export' and request.get('representation')=='record' and record.get('layout'):
-                result['record_json']=encode_record(record).decode('utf-8')
-            if op=='definition_export' and record.get('layout',{}).get('complement_data'):
-                if request.get('representation')!='record':raise backend.Failure('unsupported_transform','Standalone diskdefs cannot encode payload complementation. Export the versioned interpretation instead.')
-                result['record_json']=encode_record(record).decode('utf-8')
+            if op == 'definition_export' and record.get('layout'):
+                layout = record['layout']
+                if historical_profile or request.get('representation') == 'record':
+                    # Retain the original block and all physical fields.
+                    result['record_json'] = encode_record(record).decode('utf-8')
+                elif is_outback_order([tuple(a) for a in layout['track_order']]):
+                    raise backend.Failure('unsupported_mapping', 'Standalone diskdefs cannot encode OUTBACK traversal. Export the versioned interpretation instead.')
+                elif layout.get('complement_data'):
+                    raise backend.Failure('unsupported_transform', 'Standalone diskdefs cannot encode payload complementation. Export the versioned interpretation instead.')
             if op in ('definition_check_image', 'mapping_preview', 'mapping_write'):
                 source = Path(request['image']).absolute()
                 data = read_image(source)

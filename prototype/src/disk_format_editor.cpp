@@ -100,6 +100,12 @@ DiskFormatEditor::DiskFormatEditor(Request request, const QJsonArray &catalogue,
         dialog->open();
     });
 
+    findChild<QPushButton *>("diskFormatImport")->setToolTip(
+        "Review diskdefs, 22DISK text or a Workbench interpretation. Choose one entry from a collection.");
+    button(picker, "View source…", "diskFormatSource", [this] {
+        showSource(current["import_source"].toObject()["diskdefs_text"].toString());
+    });
+
     auto *identity = fieldGroup("Identity");
     auto line = [&](QFormLayout *layout, const QString &label, const QString &name) {
         auto *control = new QLineEdit;
@@ -336,6 +342,7 @@ void DiskFormatEditor::load(const QJsonObject &item) {
     unresolved = false;
     if(customMapping)customMapping->setChecked(false);
     current = item;
+    findChild<QPushButton *>("diskFormatSource")->setVisible(item.contains("import_source"));
     layoutEdited = false;
     if (current.isEmpty())
         current = {{"schema_version", 1}, {"record_id", QUuid::createUuid().toString(QUuid::WithoutBraces)}};
@@ -376,7 +383,10 @@ void DiskFormatEditor::load(const QJsonObject &item) {
         QJsonArray outback;
         for(int c=0;c<=maxC;++c)outback.append(QJsonArray{c,0});
         for(int c=maxC;c>=0;--c)outback.append(QJsonArray{c,1});
-        sideOrder->setCurrentIndex(maxH==1&&order==outback?2:order.size()>1&&order[1].toArray()[0].toInt()==0?0:1);customMapping->setChecked(true);if(complementData)complementData->setChecked(profile["complement_data"].toBool());
+        const bool alternating = maxH == 0 || (order.size() > 1 && order[1].toArray()[0].toInt() == 0);
+        sideOrder->setCurrentIndex(alternating ? 0 : order == outback ? 2 : 1);
+        customMapping->setChecked(true);
+        complementData->setChecked(profile["complement_data"].toBool());
     }
     loading = false;
     updateDerived();
@@ -473,20 +483,149 @@ void DiskFormatEditor::showError(const QString &message) {
 }
 
 void DiskFormatEditor::importText(const QString &text) {
-    send({{"op", "definition_import"}, {"text", text}}, [this](auto result, auto error) {
+    importBlock(text, -1);
+}
+
+void DiskFormatEditor::importBlock(const QString &text, int index) {
+    QJsonObject message{{"op", "definition_import"}, {"text", text}};
+    if (index >= 0) message["block_index"] = index;
+    // Include JSON quoting and room for the request ID and protocol envelope.
+    if (QJsonDocument(message).toJson(QJsonDocument::Compact).size() > importLimit - 128) {
+        showError("The encoded import is too large. Choose a smaller section of the file.");
+        return;
+    }
+    send(message, [this, text](auto result, auto error) {
         if (!error.isEmpty()) { showError(error); return; }
+        if (result.contains("choices")) {
+            chooseImport(text, result["choices"].toArray());
+            return;
+        }
+        if (result.contains("review_only")) {
+            showSource(result["source"].toString(), result["review_only"].toString());
+            return;
+        }
         selection->setCurrentIndex(0);
         load(result["record"].toObject());
         baseline = {};
         showImportDiagnostics(result["diagnostics"].toArray());
-        if(matchingRecords.isEmpty())refreshRecords();
+        if (matchingRecords.isEmpty()) refreshRecords();
     });
+}
+
+void DiskFormatEditor::chooseImport(const QString &text, const QJsonArray &items) {
+    auto *dialog = new QDialog(this);
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
+    dialog->setObjectName("diskFormatImportChoices");
+    dialog->setWindowTitle("Choose a definition to review");
+    dialog->resize(740, 520);
+    auto *box = new QVBoxLayout(dialog);
+    auto *hint = new QLabel("Choose a 22DISK entry to convert its physical layout. A companion diskdefs entry is a separate interpretation and may omit physical details.");
+    hint->setWordWrap(true);
+    bool hasPhysical = false, hasDiskdefs = false;
+    for (const auto &item : items) {
+        if (item.toObject()["kind"] == "22DISK") hasPhysical = true;
+        else hasDiskdefs = true;
+    }
+    box->addWidget(hint);
+    hint->setVisible(hasPhysical && hasDiskdefs);
+    auto *filter = new QLineEdit;
+    filter->setPlaceholderText("Search by name, description or syntax");
+    filter->setAccessibleName("Search definitions");
+    filter->setObjectName("diskFormatImportSearch");
+    box->addWidget(filter);
+    auto *rows = new QTableWidget(items.size(), 4);
+    rows->setObjectName("diskFormatImportRows");
+    rows->setHorizontalHeaderLabels({"Line", "Syntax", "Name", "Description"});
+    rows->setSelectionBehavior(QAbstractItemView::SelectRows);
+    rows->setSelectionMode(QAbstractItemView::SingleSelection);
+    rows->setEditTriggers(QAbstractItemView::NoEditTriggers);
+    rows->verticalHeader()->hide();
+    rows->horizontalHeader()->setStretchLastSection(true);
+    for (int i = 0; i < items.size(); ++i) {
+        const auto entry = items[i].toObject();
+        const QStringList cells{QString::number(entry["line"].toInt()), entry["kind"].toString(),
+            entry["name"].toString(), entry["end"].isNull() ? QString("Incomplete block — missing END") : entry["title"].toString()};
+        for (int j = 0; j < cells.size(); ++j)
+            rows->setItem(i, j, new QTableWidgetItem(cells[j]));
+    }
+    rows->resizeColumnsToContents();
+    box->addWidget(rows, 2);
+    auto *source = new QPlainTextEdit;
+    source->setReadOnly(true);
+    source->setAccessibleName("Selected source block");
+    source->setFont(QFontDatabase::systemFont(QFontDatabase::FixedFont));
+    box->addWidget(source, 1);
+    auto *buttons = new QDialogButtonBox(QDialogButtonBox::Cancel);
+    auto *use = buttons->addButton("Review definition", QDialogButtonBox::AcceptRole);
+    use->setObjectName("diskFormatImportReview");
+    use->setDefault(true);
+    box->addWidget(buttons);
+    const auto lines = text.split(QRegularExpression("\\r\\n|[\\r\\n]"));
+    connect(rows, &QTableWidget::currentCellChanged, dialog, [=](int row) {
+        if (row < 0) {
+            use->setEnabled(false);
+            source->clear();
+            return;
+        }
+        const auto entry = items.at(row).toObject();
+        const int first = entry["line"].toInt() - 1;
+        const int last = entry["end"].toInt(first + 1);
+        use->setEnabled(entry["end"].isDouble());
+        source->setPlainText(lines.mid(first, last - first).join('\n'));
+    });
+    connect(filter, &QLineEdit::textChanged, dialog, [rows](const QString &term) {
+        int first = -1;
+        for (int i = 0; i < rows->rowCount(); ++i) {
+            bool match = false;
+            for (int j = 0; j < rows->columnCount(); ++j)
+                match |= rows->item(i, j)->text().contains(term.trimmed(), Qt::CaseInsensitive);
+            rows->setRowHidden(i, !match);
+            if (match && first < 0) first = i;
+        }
+        rows->setCurrentCell(first, 0);
+    });
+    connect(buttons, &QDialogButtonBox::rejected, dialog, &QDialog::reject);
+    connect(buttons, &QDialogButtonBox::accepted, dialog, &QDialog::accept);
+    connect(rows, &QTableWidget::cellDoubleClicked, dialog, [use] { use->click(); });
+    connect(dialog, &QDialog::accepted, this, [this, text, rows] {
+        if (rows->currentRow() >= 0) importBlock(text, rows->currentRow());
+    });
+    rows->setCurrentCell(0, 0);
+    dialog->open();
+}
+
+void DiskFormatEditor::showSource(const QString &text, const QString &reason) {
+    auto *dialog = new QDialog(this);
+    dialog->setObjectName("diskFormatSourceDialog");
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
+    dialog->setWindowTitle(reason.isEmpty() ? "Original definition" : "Definition for review only");
+    dialog->resize(660, 330);
+    auto *box = new QVBoxLayout(dialog);
+    if (!reason.isEmpty()) {
+        auto *issue = new QLabel;
+        issue->setTextFormat(Qt::PlainText);
+        issue->setWordWrap(true);
+        issue->setText(reason + "\nThe current draft and saved definitions are unchanged.");
+        box->addWidget(issue);
+    }
+    auto *source = new QPlainTextEdit(text);
+    source->setReadOnly(true);
+    source->setFont(QFontDatabase::systemFont(QFontDatabase::FixedFont));
+    box->addWidget(source);
+    auto *buttons = new QDialogButtonBox(QDialogButtonBox::Close);
+    connect(buttons, &QDialogButtonBox::rejected, dialog, &QDialog::reject);
+    box->addWidget(buttons);
+    dialog->open();
 }
 
 void DiskFormatEditor::showImportDiagnostics(const QJsonArray &items) {
     QStringList messages;
     for (const auto &value : items) {
         const auto item = value.toObject();
+        if (item["code"] == "layout_note") {
+            messages.append(item["message"].toString());
+            continue;
+        }
         messages.append(QString("Line %1 — %2").arg(item["line"].toInt()).arg(item["message"].toString()));
         unresolved |= item["code"].toString() != "noncanonical_offset";
     }
@@ -515,7 +654,8 @@ void DiskFormatEditor::runDefinition(const QString &operation) {
         return;
     }
     QJsonObject message{{"op", operation}, {"record", record()}};
-    if(operation=="definition_export" && (complementData->isChecked() || (customMapping->isChecked()&&sideOrder->currentIndex()==2)))message["representation"]="record";
+    if (operation == "definition_export" && exportInterpretation())
+        message["representation"] = "record";
     if (checking) message["image"] = image->text();
     if (unresolved && (operation == "definition_save" || operation == "definition_export")) {
         if (QMessageBox::question(this, "Resolve imported directives",
@@ -651,11 +791,17 @@ QJsonObject DiskFormatEditor::layoutProfile() const {
     QJsonObject profile{{"track_order",order},{"default",QJsonObject{{"mode",recordingMode->currentIndex()},{"size",sectorSize->value()},{"sectors",ids}}}};if(complementData->isChecked())profile["complement_data"]=true;return profile;
 }
 
+bool DiskFormatEditor::exportInterpretation() const {
+    return customMapping->isChecked() && (complementData->isChecked() || sideOrder->currentIndex() == 2
+        || (current.contains("import_source") && current.contains("layout")));
+}
+
 void DiskFormatEditor::updatePreviews() {
     if(!diskdefsPreview)return;
     const bool explicitLayout=customMapping->isChecked();
     complementData->setEnabled(explicitLayout&&!bundledSelection);
-    findChild<QPushButton *>("diskFormatExport")->setText((complementData->isChecked() || (explicitLayout&&sideOrder->currentIndex()==2))?"Export interpretation…":"Export diskdefs…");
+    findChild<QPushButton *>("diskFormatExport")->setText(
+        exportInterpretation() ? "Export interpretation…" : "Export diskdefs…");
     for(auto *control:QList<QWidget *>{cylinders,heads,firstSector,sideOrder,recordingMode})control->setEnabled(explicitLayout&&!bundledSelection);
     if(explicitLayout&&(current["layout"].toObject().isEmpty()||layoutEdited)){const QSignalBlocker blocker(tracks);tracks->setValue(cylinders->value()*heads->value());}
 

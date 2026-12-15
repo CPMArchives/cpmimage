@@ -1,0 +1,89 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Historical import boundaries and independent IBM 3740 layout checks."""
+import os
+from pathlib import Path
+import sys
+import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import catalogue
+from disk_format import render_definition
+from historical_import import convert, select, ReviewOnly
+
+
+def sample():
+    # Independent 26-sector permutation, step six followed by the odd slots.
+    slots = [(6*i+offset) % 26 for offset in (0,1) for i in range(13)]
+    ids = ','.join(str(i+1) for i in slots)
+    return f"""BEGIN T1 Generic 8-inch test
+DENSITY FM, HIGH
+CYLINDERS 77 SIDES 1 SECTORS 26,128
+SIDE1 0 {ids}
+BSH 3 BLM 7 EXM 0 DSM 242 DRM 63 AL0 0C0H AL1 0 OFS 2
+END
+"""
+
+
+class HistoricalImportCheck(unittest.TestCase):
+    def test_both_syntaxes_and_source_retention(self):
+        original = sample()
+        for source in [original, original.replace('FM, HIGH','FM HIGH').replace('26,128','26 128'),
+                       original.replace('0C0H','11000000B').replace('BEGIN','SYSTEM')]:
+            r = convert(select(source)).record
+            self.assertEqual(r['import_source']['diskdefs_text'], source)
+            self.assertEqual(r['layout']['track_order'], [[c,0] for c in range(77)])
+            self.assertEqual(r['layout']['default'], dict(mode=0,size=128,sectors=list(range(1,27))))
+            g = render_definition(r).describe(os.environ['CPMIMAGE_HELPER'])
+            self.assertEqual((g['boot_sectors'],g['directory_entries'],g['block_size']), (52,64,1024))
+            self.assertEqual(g['skew_table'], [0,6,12,18,24,4,10,16,22,2,8,14,20,
+                                              1,7,13,19,25,5,11,17,23,3,9,15,21])
+
+    def test_controls_and_addressing(self):
+        source = sample().replace('OFS 2','SOFS 52').replace('HIGH','HIGH COMPLEMENT')
+        r = convert(source).record
+        self.assertEqual(r['definition']['boot'], dict(unit='sectors', count=52))
+        self.assertEqual(r['schema_version'], 3)
+        self.assertTrue(r['layout']['complement_data'])
+        render_definition(r)
+        for old, new in [('DSM 242','DSM 243'), ('EXM 0','EXM 1'), ('BLM 7','BLM 8'),
+                         ('0C0H','0A0H'), ('SIDE1 0','SIDE1 240'), ('1,7,','1,1,'),
+                         ('OFS 2','OFS 2 SOFS 52'), ('DRM 63','DRM 64'), ('128','128 SKIP'),
+                         ('END','UNKNOWN 1\nEND'), ('OFS 2','OFS 2 OFS 2'),
+                         ('BSH 3','BSH 65535'), ('HIGH','HIGH HIGH')]:
+            with self.subTest(new=new), self.assertRaises(ReviewOnly):
+                convert(sample().replace(old,new))
+        with self.assertRaises(catalogue.CatalogueError):
+            select(sample().replace('END',''))
+        with self.assertRaises(catalogue.CatalogueError):
+            select(sample()+'\0')
+
+    def test_annotated_orders_and_rates(self):
+        annotated = """diskdef TEST
+  seclen 512
+  tracks 80
+  sectrk 10
+  sides {order}
+  heads 2
+  cylinders 40
+  fm {fm}
+  datarate {rate}
+  secbase 0
+  blocksize 2048
+  maxdir 128
+  skew 1
+  boottrk 2
+  os 2.2
+end
+"""
+        for order, middle in [('alt',[20,0]),('outout',[0,1]),('outback',[39,1])]:
+            for rate, fm, mode in [('SD','NO',5), ('DD','YES',1), ('HD','NO',3)]:
+                source = annotated.format(order=order, fm=fm, rate=rate)
+                r = convert(source).record
+                self.assertEqual(r['layout']['track_order'][40],middle)
+                self.assertEqual(r['layout']['default']['mode'],mode)
+                self.assertEqual(r['import_source']['diskdefs_text'],source)
+                self.assertNotIn('sides', render_definition(r).text)
+        for old, new in [('tracks 80','tracks 79'), ('heads 2','heads 0'),
+                         ('secbase 0','secbase 0\noffset 256'), ('fm NO','FM NO\nfm YES')]:
+            with self.subTest(new=new), self.assertRaises(ReviewOnly):
+                convert(source.replace(old,new))

@@ -127,6 +127,7 @@ matched their archive references on each target.
 ## Still required for the v2.6 milestone
 
 Check native Linux x64 recognition latency after emulated searches exceeded
-the GUI deadline. Review historical directive and profile interoperability.
+the GUI deadline. Qualify the [historical definition importer](../v2.6-historical-import.md)
+on the remaining four targets.
 Reserve the whole-corpus comparison for the release checkpoint. Keep
 provisional definitions provisional.

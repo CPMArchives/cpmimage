@@ -598,6 +598,79 @@ private slots:
             box->accept();
         });poll.start(20);conversion->trigger();poll.stop();QVERIFY(explained);
     }
+    void diskFormatEditorSelectsHistoricalBlock() {
+        QTemporaryDir temp;
+        Window window(qEnvironmentVariable("CPMIMAGE_ROOT"), qEnvironmentVariable("CPMIMAGE_PYTHON"),
+                      qEnvironmentVariable("CPMIMAGE_HELPER"), 30000, 2000, {},
+                      temp.filePath("settings.ini"), temp.filePath("definitions"));
+        window.show();
+        QFile file(temp.filePath("definitions.txt"));
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        const QByteArray block("BEGIN ZZ9 Test historical import\r\nDENSITY MFM, LOW\r\n"
+            "CYLINDERS 2 SIDES 2 SECTORS 4,512\r\nSIDE1 0 1,3,2,4\r\n"
+            "SIDE2 1 1,3,2,4\r\nORDER CYLINDERS\r\n"
+            "BSH 3 BLM 7 EXM 0 DSM 5 DRM 31 AL0 80H AL1 0 OFS 1\r\nEND\r\n");
+        auto skip = block;
+        skip.replace("ZZ9", "SK9").replace("4,512", "4 512 SKIP").replace("MFM, LOW", "MFM LOW");
+        file.write("NOTE review\r\n" + skip + block);
+        file.close();
+        bool passed = false;
+        QTimer::singleShot(0, &window, [&] {
+            auto *editor = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+            QVERIFY(editor);
+            const auto close = qScopeGuard([editor] { editor->done(QDialog::Rejected); });
+            auto *records = editor->findChild<QComboBox *>("diskFormatRecords");
+            QTRY_VERIFY_WITH_TIMEOUT(records->count() > 1, 15000);
+            auto *name = editor->findChild<QLineEdit *>("diskFormatIdentifier");
+            auto *validation = editor->findChild<QLabel *>("diskFormatValidation");
+            name->setText("keep-me");
+            for (const QString &id : {QString("SK9"), QString("ZZ9")}) {
+                editor->findChild<QPushButton *>("diskFormatImport")->click();
+                auto *chooser = editor->findChild<QFileDialog *>("diskFormatImportDialog");
+                QVERIFY(chooser);
+                emit chooser->fileSelected(file.fileName());
+                chooser->reject();
+                QTRY_VERIFY(editor->findChild<QDialog *>("diskFormatImportChoices"));
+                auto *list = editor->findChild<QTableWidget *>("diskFormatImportRows");
+                QCOMPARE(list->rowCount(), 2);
+                auto *search = editor->findChild<QLineEdit *>("diskFormatImportSearch");
+                auto *review = editor->findChild<QPushButton *>("diskFormatImportReview");
+                search->setText("no results");
+                QVERIFY(!review->isEnabled());
+                search->setText(id.toLower());
+                QCOMPARE(list->item(list->currentRow(), 2)->text(), id);
+                QVERIFY(review->isEnabled());
+                review->click();
+                if (id == "SK9") {
+                    QTRY_VERIFY(editor->findChild<QDialog *>("diskFormatSourceDialog"));
+                    auto *info = editor->findChild<QDialog *>("diskFormatSourceDialog");
+                    QVERIFY(info->findChild<QLabel *>()->text().contains("SKIP"));
+                    info->reject();
+                    QTRY_VERIFY(!editor->findChild<QDialog *>("diskFormatSourceDialog"));
+                    QCOMPARE(name->text(), QString("keep-me"));
+                }
+            }
+            QTRY_COMPARE(name->text(), QString("zz9"));
+            QCOMPARE(editor->findChild<QComboBox *>("diskFormatSideOrder")->currentIndex(), 2);
+            QCOMPARE(editor->findChild<QLineEdit *>("diskFormatSlots")->text(), QString("0,2,1,3"));
+            QCOMPARE(editor->findChild<QPushButton *>("diskFormatExport")->text(), QString("Export interpretation…"));
+            editor->findChild<QPushButton *>("diskFormatSource")->click();
+            auto *source = editor->findChild<QDialog *>("diskFormatSourceDialog");
+            QVERIFY(source);
+            QCOMPARE(source->findChild<QPlainTextEdit *>()->toPlainText(), QString::fromUtf8(block).replace("\r\n","\n"));
+            source->reject();
+            editor->findChild<QPushButton *>("diskFormatValidate")->click();
+            QTRY_VERIFY(validation->text().contains("accepted"));
+            editor->findChild<QPushButton *>("diskFormatSave")->click();
+            QTRY_VERIFY(records->findData("zz9") >= 0);
+            passed = true;
+        });
+        window.findChild<QAction *>("diskFormatEditorAction")->trigger();
+        QVERIFY(passed);
+        QVERIFY(file.open(QIODevice::ReadOnly));
+        QCOMPARE(file.readAll(), "NOTE review\r\n" + skip + block);
+    }
+
     void diskFormatEditorShowsUnspecifiedLayout() {
         DiskFormatEditor editor([](QJsonObject, DiskFormatEditor::Reply reply) { reply({}, {}); }, {}, {}, {}, nullptr);
         auto *preview = editor.findChild<QPlainTextEdit *>("diskFormatGeneratedLayout");

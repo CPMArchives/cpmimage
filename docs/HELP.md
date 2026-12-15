@@ -48,11 +48,22 @@ This development increment previews ordinary catalogue definitions, including th
 
 The **Workbench** menu is always available. Use **View → Workbench Toolbar** to show or hide its icons. The toolbar starts hidden.
 
-Open **File → Disk Format Editor…**, or choose **Disk Format Editor…** from the format picker. Use **New** to enter a definition, **Duplicate** to copy a catalogue entry under a new identifier, or **Import diskdefs…** to review a standalone definition. Review any import diagnostics before saving or exporting.
+Open **File → Disk Format Editor…**, or choose **Disk Format Editor…** from the format picker. Use **New** to enter a definition, **Duplicate** to copy a catalogue entry under a new identifier, or **Import format…** to review a diskdefs file, a 22DISK text definition or a Workbench interpretation.
+
+### Import a 22DISK definition
+
+1. Select the text file. Workbench accepts both the original spelling (`DENSITY FM, HIGH` and `SECTORS 26,128`) and Larry Kraemer’s spelling (`DENSITY FM HIGH` and `SECTORS 26 128`). Leave the sector lists as supplied.
+2. If the file contains several definitions, search by name or description. For Larry’s combined file, select the **22DISK** row for the desired name and choose **Review definition**. A **diskdefs** row with the same name is a separate conversion that may omit physical details.
+3. Check the proposed sector order, recording mode, reserved space and CP/M version. **View source…** shows the original entry, including after saving. A 22DISK import assumes CP/M 2.2. Annotated diskdefs can specify `sides`, `datarate`, `fm`, `heads`, `cylinders` and `secbase`. Review any assumed values before use.
+4. If a setting needs evidence from a disk, the editor shows the source and the reason for review without replacing the current draft. For example, investigate the first FM track before deciding how to count a `SKIP` prefix. A missing `END` prevents selection of that block.
+
+### Check and save a format
 
 Enter the sector size, track groups, and sectors per track as cpmtools should see them. For a synthetic RAW layout, these groups can be logical. An IMD, JV3, or DMK may supply physical sector IDs and track information, while the definition still supplies the CP/M allocation, directory, and boot settings. **Use mapped sector layout** fills only the sector size, track count, and sectors per track from a verified mapping. CP/M skew applies to the resulting RAW slots.
 
-Use **Validate** to check the definition and **Check against image** to test it against a specific image. Use **Save definition** to add or update the entry in the picker, or **Export diskdefs…** to write a standalone file. To apply a changed definition to an open image, reopen it with the updated entry.
+Use **Validate** to check the definition. Use **Test against image** with an IMD, JV3 or DMK to check the explicit physical layout. RAW bytes alone cannot confirm recording mode or sector IDs. Check that the RAW file is already in the expected track order.
+
+Use **Save format…** to add a personal definition under a unique identifier or update an existing personal entry. To apply a change, reopen the image with that entry. **Export interpretation…** saves the source, CP/M definition and physical layout together in a `.cpmformat.json` file. **Export diskdefs…** is available for ordinary standalone definitions.
 
 The editor continues to read compatible existing mapping sidecars. Opening, checking, or exporting from an image preserves those sidecars. Use **Preview mapping conversion…** to compare an existing sidecar with the proposed strict form. Confirm the replacement only after reviewing supplied defaults and any metadata that would be removed.
 ## Browse and export files

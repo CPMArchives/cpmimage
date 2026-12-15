@@ -89,6 +89,80 @@ class DiskFormatBrokerCheck(unittest.TestCase):
         for path, before in inputs.items():
             self.assertEqual(path.read_bytes(), before, path.name)
 
+    def test_22disk_original_and_modified_order_and_exports(self):
+        self.success('catalogue', path=str(self.defs))
+        original = """BEGIN TST1 Synthetic double sided
+DENSITY MFM, LOW
+CYLINDERS 2 SIDES 2 SECTORS 4,512 SKEW 3
+SIDE1 0 1,3,
+ 2,4
+SIDE2 1 1,3,2,4
+ORDER SIDES
+BSH 3 BLM 7 EXM 0 DSM 5 DRM 31 AL0 080H AL1 0 OFS 1
+END
+""".replace('\n', '\r\n')
+        modified = original.replace('MFM, LOW', 'MFM LOW').replace('4,512', '4 512')
+        file = 'NOTE Mixed export\n' + original + '# cpmtools\n' + IMD + '[test]\nrate = 250\n' + modified
+        choices = self.success('definition_import', text=file)['choices']
+        self.assertEqual([c['kind'] for c in choices], ['22DISK', 'diskdefs', '22DISK'])
+        self.assertEqual(self.success('definition_import', text=file, block_index=1)['record']['definition'],
+                         self.success('definition_import', text=IMD)['record']['definition'])
+        self.assertFalse(self.request('definition_import', text=file, block_index=-1)['ok'])
+        self.image.write_bytes(imd_bytes())
+        before = self.image.read_bytes()
+        for i, source in [(0, original), (2, modified)]:
+            result = self.success('definition_import', text=file, block_index=i)
+            record = result['record']
+            self.assertEqual(record['import_source']['diskdefs_text'], source)
+            self.assertEqual(record['identifier'], 'tst1')
+            self.assertEqual(record['display_name'], 'Synthetic double sided')
+            self.assertEqual(record['layout'], dict(track_order=TRACKS, default=dict(mode=5, size=512, sectors=[1,2,3,4])))
+            self.assertEqual(record['definition']['skew']['slots'], [0,2,1,3])
+            self.assertIn('Physical SKEW 3', str(result['diagnostics']))
+            self.success('definition_check_image', record=record, image=str(self.image))
+            exported = self.success('definition_export', record=record)
+            self.assertIn('skewtab 0,2,1,3', exported['diskdefs'])
+            reloaded = self.success('definition_import', text=exported['record_json'])['record']
+            self.assertNotEqual(reloaded['record_id'], record['record_id'])
+            for field in ('definition', 'import_source', 'layout'):
+                self.assertEqual(reloaded[field], record[field])
+        self.assertEqual(self.success('definition_list')['records'], [])
+        self.success('definition_save', record=record)
+        self.close_broker(self.broker)
+        self.start_broker()
+        self.assertEqual(self.success('definition_list')['records'], [record])
+        opened = self.success('open', image=str(self.image), format='tst1', container='imd')
+        dest = self.directory/'payload'
+        self.success('export', session=opened['session'], name='00PROBE.BIN', destination=str(dest))
+        self.assertEqual(dest.read_bytes(), MARKER)
+        self.assertEqual(self.image.read_bytes(), before)
+        self.assertFalse(self.sidecar.exists())
+
+    def test_import_historical_conflicts_cannot_be_approved_away(self):
+        for directive in ('SKIP', 'sides columbia', 'sides even-odd', 'datarate ED', 'fm MAYBE', 'secbase 256'):
+            source = IMD.replace('end', directive+'\nend')
+            result = self.success('definition_import', text=source)
+            self.assertNotIn('record', result)
+            self.assertTrue(result['review_only'])
+            self.assertEqual(result['source'], source)
+        prior = self.success('definition_import', text=IMD)['record']
+        prior['import_source']['diskdefs_text'] = source
+        for op in ('definition_save', 'definition_export'):
+            self.assertEqual(self.request(op, record=prior, resolved_import=True)['error'], 'unresolved_import')
+        self.assertEqual(self.success('definition_list')['records'], [])
+
+    def test_annotated_diskdefs_profile_export(self):
+        text = IMD.replace('end', 'sides = outback\nsecbase 0\nFM NO\ndatarate DD # rate\nend')
+        r = self.success('definition_import', text=text)['record']
+        self.assertEqual(r['layout']['track_order'], [[0,0],[1,0],[1,1],[0,1]])
+        self.assertEqual(r['layout']['default'], dict(mode=4,size=512,sectors=[0,1,2,3]))
+        saved = self.success('definition_export', record=r)
+        self.assertEqual(json.loads(saved['record_json']),r)
+        self.assertEqual(saved['diskdefs'],IMD)
+        r.pop('layout')
+        r['schema_version']=1
+        self.assertEqual(self.request('definition_save',record=r,resolved_import=True)['error'],'unresolved_import')
+
     def test_complemented_interpretation_persists_exports_and_round_trips(self):
         from imd_inspection import decode_imd
         normal=imd_bytes();physical=bytearray(normal);cursor=normal.index(b'\x1a')+1
