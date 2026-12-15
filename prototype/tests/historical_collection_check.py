@@ -22,17 +22,25 @@ ADDITIONAL = set("""ADV1 BMC1 CLX2 COMB EVE1 GNA1 KAY3 LEX2 LOB2 LOB3 MIC5 MOL2 
                     NOR1 OCT1 OKI1 OLI6 OSB4 OSB5 OSB7 QDP2 TEL4 TRS4 TRSR ZEN3 ZEN6 ZENI""".split())
 
 
+LIMITED = set("""ACT3 ADV3 ADV6 AMS8 AMS9 ARI1 ATR3 BIG5 BIG6 BIO1 BIT1 CAS1 COL9 DIG4 DIR1
+                 DIR2 EPS2 EPS3 HCL1 HEW1 IBS1 ICL4 ITH3 ITT1 ITT2 JCI1 MAI1 MC1 NCR2 NDR1
+                 OLI2 OTF1 OTR1 OTR2 P111 PHI3 RC70 RC71 RC72 SAN4 SDS1 SIN2 SPE7 TEK1 TOS1
+                 TRS7 TRST TRSU TRSV TRSW XER1 ZEI1 ZENB""".split())
+
+
 def two_entry_image(source):
     """Independently encode a file crossing a directory entry and reaching DSM."""
     from compare_kraemer_catalogue import physical
     p = physical(source)
-    assert p['order'] in ('SIDES', 'UNSPECIFIED') and not p['complement'] and not p['skip']
+    assert p['order'] in ('SIDES', 'UNSPECIFIED', 'CYLINDERS', 'EAGLE') and not p['complement'] and not p['skip']
     size, width = p['size'], p['sectors']
     block, capacity = 128 << p['BSH'], 16384 * (1 + p['EXM'])
-    start = p['OFS'] * width * size
+    start = (p['OFS'] * width if 'OFS' in p else p['SOFS']) * size
     total = p['cylinders'] * p['sides'] * width * size
     logical = bytearray(b'\xe5' * total)
     logical[:start] = b'\x55' * start
+    end = start + (p['DSM'] + 1) * block
+    logical[end:] = b'\xa7' * (total - end)
     content = hashlib.shake_256(source.encode('ascii')).digest(capacity + 384)
     first = (p['AL0'] << 8 | p['AL1']).bit_count()
     pointer = 2 if p['DSM'] >= 256 else 1
@@ -50,17 +58,24 @@ def two_entry_image(source):
     imd = bytearray(b'IMD 1.18: synthetic extent check\r\n\x1a')
     mode = (0 if p['encoding'] == 'FM' else 3) + (0 if p['rate'] == 'HIGH' else 2)
     raw = bytearray()
-    for cylinder in range(p['cylinders']):
-        for head in range(p['sides']):
-            ids = p[f'side{head+1}']['sectors']
-            pos = len(raw)
-            data = {sid: logical[pos+j*size:pos+(j+1)*size] for j, sid in enumerate(ids)}
-            imd.extend([mode, cylinder, head, width, size.bit_length()-8, *reversed(ids)])
-            for sid in reversed(ids):
-                imd.append(1)
-                imd.extend(data[sid])
-            for sid in sorted(ids):
-                raw.extend(data[sid])
+    tracks = {}
+    cylinders = range(p['cylinders'])
+    order = [(c,h) for c in cylinders for h in range(p['sides'])]
+    if p['order'] in ('CYLINDERS', 'EAGLE'):
+        second = reversed(cylinders) if p['order'] == 'CYLINDERS' else cylinders
+        order = [(c,0) for c in cylinders] + [(c,1) for c in second]
+    for cylinder, head in order:
+        ids = p[f'side{head+1}']['sectors']
+        pos = len(raw)
+        data = {sid: logical[pos+j*size:pos+(j+1)*size] for j, sid in enumerate(ids)}
+        tracks[cylinder,head] = data
+        for sid in sorted(ids):
+            raw.extend(data[sid])
+    for (cylinder,head), data in sorted(tracks.items()):
+        imd.extend([mode, cylinder, head, width, size.bit_length()-8, *reversed(data)])
+        for sid in reversed(data):
+            imd.append(1)
+            imd.extend(data[sid])
     return bytes(raw), bytes(imd), content
 
 
@@ -96,8 +111,13 @@ class HistoricalCollectionCheck(unittest.TestCase):
                 self.assertEqual(g['extent_factor'], fields['logicalextents'])
                 self.assertEqual(g['directory_blocks'], fields['dirblks'])
                 self.assertEqual(g['skew_table'], fields['skew']['slots'])
+                if item['name'] in LIMITED:
+                    from compare_kraemer_catalogue import physical
+                    self.assertEqual(g['allocation_blocks'], physical(source)['DSM'] + 1)
+                else:
+                    self.assertNotIn('allocation_blocks', g)
                 counts['draft'] += 1
-        self.assertEqual(counts, dict(incomplete=8, review=264, draft=310))
+        self.assertEqual(counts, dict(incomplete=8, review=211, draft=363))
 
     def test_additional_layouts_cross_entry_and_last_block(self):
         text = collection()
@@ -109,7 +129,7 @@ class HistoricalCollectionCheck(unittest.TestCase):
         seen = set()
         for item in index_blocks(text):
             name = item['name']
-            if item['kind'] != '22DISK' or name not in ADDITIONAL:
+            if item['kind'] != '22DISK' or name not in ADDITIONAL | LIMITED:
                 continue
             with self.subTest(identifier=name):
                 source = ''.join(lines[item['line']-1:item['end']])
@@ -126,7 +146,7 @@ class HistoricalCollectionCheck(unittest.TestCase):
                     self.assertEqual(out.read_bytes(), expected)
                     self.assertEqual(path.read_bytes(), data)
                 seen.add(name)
-        self.assertEqual(seen, ADDITIONAL)
+        self.assertEqual(seen, ADDITIONAL | LIMITED)
 
     @unittest.skipUnless(os.environ.get('CPMWB_SIGM_DIR'), 'external SIG/M volumes')
     def test_a1_against_sigm(self):

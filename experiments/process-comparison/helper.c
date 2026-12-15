@@ -75,6 +75,9 @@ static int describe(const char *format)
       sb.secLength,sb.tracks,sb.sectrk,(long long)sb.offset,sb.blksiz,sb.maxdir,sb.dirblks,
       sb.bootsec>=0?sb.bootsec:sb.boottrk*sb.sectrk,sb.extents,sb.skew,sb.type);
   quoted(sb.libdskGeometry);
+  const int boot=sb.bootsec>=0 ? sb.bootsec : sb.boottrk*sb.sectrk;
+  if (sb.size < (sb.sectrk*sb.tracks-boot)*sb.secLength/sb.blksiz)
+    printf(",\"allocation_blocks\":%d",sb.size);
   printf(",\"cpm_plus\":%s",(sb.type & CPMFS_CPM3_OTHER)?"true":"false");
   printf(",\"skew_table\":[");
   if (sb.skewtab)

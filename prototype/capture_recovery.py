@@ -185,7 +185,7 @@ def _single_head_plan(tracks, geometry, *, allow_complete=False,directory_findin
         suffix=bytes(v&127 for v in e[9:12]).decode('ascii').rstrip()
         name=f'{e[0]:02d}'+stem+('.'+suffix if suffix else '')
         groups[name].append(e)
-    total_blocks=((count*spt-boot)*size)//block
+    total_blocks=g.get('allocation_blocks', ((count*spt-boot)*size)//block)
     width=1 if total_blocks<=256 else 2
     exports={};blocked=list(quarantined['blocked_files']) if quarantined else [];lengths={}
     for name,extents in groups.items():

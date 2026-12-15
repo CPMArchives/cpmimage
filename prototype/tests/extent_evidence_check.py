@@ -4,6 +4,20 @@ from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from extent_evidence import extent_gaps,cpm_plus_timestamps,sector_order,directory_bytes
 class ExtentEvidenceCheck(unittest.TestCase):
+    def test_dsm_selects_pointer_width_and_excludes_tail(self):
+        from directory_recovery import quarantine
+        g = dict(os_flags=1, sector_size=128, sectors_per_track=64, skew=1, boot_sectors=0,
+                 directory_entries=4, extent_factor=1, tracks=40, block_size=1024,
+                 directory_blocks=1, allocation_blocks=255)
+        data = bytearray(b'\xe5'*(320*1024))
+        data[:32] = b'\0FILE    BIN' + bytes([0,0,0,9,1,254]) + bytes(14)
+        self.assertFalse(extent_gaps(data,g))
+        self.assertIsNone(quarantine(data[:128],g))
+        data[17] = 255
+        self.assertEqual(extent_gaps(data,g)[0]['code'],'incomplete_allocation')
+        with self.assertRaises(ValueError):
+            quarantine(data[:128],g)
+
     def test_large_sequential_tracks_and_skew_collisions(self):
         for step in (0, 1):
             g = dict(sectors_per_track=32768, skew=step)

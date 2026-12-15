@@ -616,7 +616,7 @@ private slots:
         const QByteArray block("BEGIN ZZ9 Test historical import\r\nDENSITY MFM, LOW\r\n"
             "CYLINDERS 2 SIDES 2 SECTORS 4,512\r\nSIDE1 0 1,3,2,4\r\n"
             "SIDE2 1 1,3,2,4\r\nORDER CYLINDERS\r\n"
-            "BSH 3 BLM 7 EXM 0 DSM 5 DRM 31 AL0 80H AL1 0 OFS 1\r\nEND\r\n");
+            "BSH 3 BLM 7 EXM 0 DSM 4 DRM 31 AL0 80H AL1 0 OFS 1\r\nEND\r\n");
         auto skip = block;
         skip.replace("ZZ9", "SK9").replace("4,512", "4 512 SKIP").replace("MFM, LOW", "MFM LOW");
         file.write("NOTE review\r\n" + skip + block);
@@ -658,6 +658,9 @@ private slots:
                 }
             }
             QTRY_COMPARE(name->text(), QString("zz9"));
+            QVERIFY(editor->findChild<QLabel *>("diskFormatDerived")->text().contains("DSM 4"));
+            QVERIFY(!editor->findChild<QComboBox *>("diskFormatSideOrder")->isEnabled());
+            QVERIFY(editor->findChild<QPlainTextEdit *>("diskFormatGeneratedDiskdefs")->toPlainText().contains("workbench:blocks=5"));
             QCOMPARE(editor->findChild<QComboBox *>("diskFormatSideOrder")->currentIndex(), 2);
             QCOMPARE(editor->findChild<QLineEdit *>("diskFormatSlots")->text(), QString("0,2,1,3"));
             QCOMPARE(editor->findChild<QPushButton *>("diskFormatExport")->text(), QString("Export interpretation…"));

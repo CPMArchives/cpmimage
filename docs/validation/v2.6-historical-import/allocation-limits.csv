@@ -1,0 +1,56 @@
+Source ID,Source line,DSM,Allocation blocks,Complete blocks after boot,Excluded complete blocks,Block bytes,Decision,Notes
+ACT3,526,291,292,300,8,2048,Provisional interpretation,Check geometry and reserved area against an original image.
+ADV3,705,300,301,316,15,2048,Provisional interpretation,Check geometry and reserved area against an original image.
+ADV6,846,182,183,185,2,2048,Provisional interpretation,Check geometry and reserved area against an original image.
+AMS8,2086,175,176,177,1,4096,Provisional interpretation,Check geometry and reserved area against an original image.
+AMS9,2134,180,181,360,179,1024,Provisional interpretation,Check geometry and reserved area against an original image. Use one-byte pointers despite device capacity. Check for a partial volume or a mismatched track count.
+ARI1,2459,147,148,171,23,1024,Provisional interpretation,Check geometry and reserved area against an original image.
+ATR3,2690,189,190,195,5,2048,Provisional interpretation,Check geometry and reserved area against an original image.
+BIG5,3442,291,292,300,8,2048,Provisional interpretation,Check geometry and reserved area against an original image.
+BIG6,3486,291,292,300,8,2048,Provisional interpretation,Check geometry and reserved area against an original image.
+BIO1,3530,153,154,158,4,2048,Provisional interpretation,Check geometry and reserved area against an original image.
+BIT1,3577,131,132,152,20,1024,Provisional interpretation,Check geometry and reserved area against an original image.
+CAS1,4043,303,304,316,12,2048,Provisional interpretation,Check geometry and reserved area against an original image.
+COL9,5165,255,256,307,51,1024,Provisional interpretation,Check geometry and reserved area against an original image. Use one-byte pointers despite device capacity.
+DIG4,7027,398,399,400,1,2048,Provisional interpretation,Check geometry and reserved area against an original image.
+DIR1,7167,152,153,154,1,2048,Provisional interpretation,Check geometry and reserved area against an original image.
+DIR2,7214,312,313,314,1,2048,Provisional interpretation,Check geometry and reserved area against an original image.
+EPS2,7824,139,140,144,4,2048,Provisional interpretation,Check geometry and reserved area against an original image.
+EPS3,7871,139,140,144,4,2048,Provisional interpretation,Check geometry and reserved area against an original image.
+HCL1,9413,388,389,390,1,2048,Provisional interpretation,Check geometry and reserved area against an original image.
+HEW1,9747,251,252,308,56,1024,Provisional interpretation,Check geometry and reserved area against an original image. Use one-byte pointers despite device capacity.
+IBS1,10261,397,398,400,2,2048,Provisional interpretation,Check geometry and reserved area against an original image.
+ICL4,10545,250,251,288,37,1024,Provisional interpretation,Check geometry and reserved area against an original image. Use one-byte pointers despite device capacity.
+ITH3,11271,284,285,286,1,4096,Provisional interpretation,Check geometry and reserved area against an original image.
+ITT1,11318,247,248,264,16,1024,Provisional interpretation,Check geometry and reserved area against an original image. Use one-byte pointers despite device capacity.
+ITT2,11366,270,271,272,1,2048,Provisional interpretation,Check geometry and reserved area against an original image.
+JCI1,11504,388,389,390,1,2048,Provisional interpretation,Check geometry and reserved area against an original image.
+JR01,11690,170,171,297,126,1024,Review only,One 1 KiB directory block cannot hold 64 entries. EXM 1 also exceeds pointer capacity.
+MAI1,12946,312,313,314,1,2048,Provisional interpretation,Check geometry and reserved area against an original image.
+MC1,13041,388,389,390,1,2048,Provisional interpretation,Check geometry and reserved area against an original image.
+NCR2,14892,275,276,308,32,2048,Provisional interpretation,Check geometry and reserved area against an original image.
+NDR1,14939,388,389,390,1,2048,Provisional interpretation,Check geometry and reserved area against an original image.
+OLI2,16097,255,256,308,52,1024,Provisional interpretation,Check geometry and reserved area against an original image. Use one-byte pointers despite device capacity.
+OTF1,17024,162,163,175,12,2048,Provisional interpretation,Check geometry and reserved area against an original image.
+OTR1,17118,181,182,192,10,2048,Provisional interpretation,Check geometry and reserved area against an original image.
+OTR2,17167,386,387,392,5,2048,Provisional interpretation,Check geometry and reserved area against an original image.
+P111,17311,174,175,355,180,2048,Provisional interpretation,Check geometry and reserved area against an original image. Use one-byte pointers despite device capacity. Check for a partial volume or a mismatched track count.
+PHI3,17917,147,148,154,6,2048,Provisional interpretation,Check geometry and reserved area against an original image.
+RC70,18477,134,135,175,40,2048,Provisional interpretation,Check geometry and reserved area against an original image.
+RC71,18524,134,135,175,40,2048,Provisional interpretation,Check geometry and reserved area against an original image.
+RC72,18572,449,450,570,120,2048,Provisional interpretation,Check geometry and reserved area against an original image.
+SAN4,19086,237,238,243,5,4096,Provisional interpretation,Check geometry and reserved area against an original image.
+SDS1,19273,84,85,175,90,2048,Provisional interpretation,Check geometry and reserved area against an original image. Check for a partial volume or a mismatched track count. Title says 40 tracks but CYLINDERS is 80.
+SIN2,20455,175,176,355,179,1024,Provisional interpretation,Check geometry and reserved area against an original image. Use one-byte pointers despite device capacity. Check for a partial volume or a mismatched track count. Title specifies CP/M 3.0. Check the directory dialect.
+SPE7,21143,163,164,173,9,2048,Provisional interpretation,Check geometry and reserved area against an original image.
+TEK1,21756,153,154,158,4,2048,Provisional interpretation,Check geometry and reserved area against an original image.
+TOS1,22495,255,256,296,40,1024,Provisional interpretation,Check geometry and reserved area against an original image. Use one-byte pointers despite device capacity.
+TRS7,22991,190,191,195,4,2048,Provisional interpretation,Check geometry and reserved area against an original image.
+TRST,23995,109,110,120,10,2048,Provisional interpretation,Check geometry and reserved area against an original image.
+TRSU,24039,219,220,240,20,2048,Provisional interpretation,Check geometry and reserved area against an original image.
+TRSV,24086,219,220,240,20,2048,Provisional interpretation,Check geometry and reserved area against an original image.
+TRSW,24130,439,440,480,40,2048,Provisional interpretation,Check geometry and reserved area against an original image.
+VAR1,24359,317,318,359,41,1024,Review only,AL0 60H omits block zero. 1 KiB blocks also cannot cover 318 blocks with 16-bit pointers per extent.
+XER1,24913,170,171,195,24,2048,Provisional interpretation,Check geometry and reserved area against an original image.
+ZEI1,26018,299,300,312,12,2048,Provisional interpretation,Check geometry and reserved area against an original image.
+ZENB,26521,155,156,316,160,2048,Provisional interpretation,Check geometry and reserved area against an original image. Use one-byte pointers despite device capacity. Check for a partial volume or a mismatched track count.

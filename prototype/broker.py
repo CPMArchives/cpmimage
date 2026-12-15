@@ -424,7 +424,7 @@ def main():
                 contents=read_image(path)
                 if len(contents)>2*1024*1024:raise backend.Failure('invalid_sidecar','Interpretation record exceeds the storage limit.')
                 record=json.loads(contents);rendered=render_record(record)
-                if record.get('schema_version') not in (2,3) or not record.get('layout'):raise backend.Failure('invalid_sidecar','Expected a version-2 or version-3 physical interpretation record.')
+                if record.get('schema_version') not in (2,3,4) or not record.get('layout'):raise backend.Failure('invalid_sidecar','Expected a physical interpretation record (version 2, 3 or 4).')
                 definition_layouts[rendered.identifier,rendered.revision]=record['layout']
                 definition_records[rendered.identifier,rendered.revision]=record
                 return rendered.identifier,rendered.text,describe(rendered.identifier,rendered.text,directory)
@@ -3498,6 +3498,9 @@ def main():
                 mapping=session.get('mapping')
                 addresses=[(t.cylinder,t.head) for t in mapping.tracks] if mapping else []
                 outback=is_outback_order(addresses)
+                limited = 'allocation_blocks' in session['geometry']
+                if limited and not request.get('sidecar', True):
+                    raise backend.Failure('physical_mapping', 'Keep the interpretation sidecar to preserve the 22DISK allocation limit.')
                 persist_outback=outback and output_container in structured
                 if persist_outback and not request.get('sidecar',True):
                     raise backend.Failure('physical_mapping','OUTBACK output requires its interpretation sidecar so the saved image can reopen with the same track order.')
@@ -3509,9 +3512,10 @@ def main():
                     definition = session['definitions']
                     if not definition:
                         raise backend.Failure('unsupported_backend', 'This format has no standalone definition.')
-                    if transformed:
+                    if transformed or limited:
                         record=definition_records.get((session['format'],catalogue.digest(definition)))
-                        if not record or record.get('schema_version')!=3:raise backend.Failure('unsupported_transform','The saved interpretation record is unavailable. Save the format before publishing the image.')
+                        if not record or record.get('schema_version') != (4 if limited else 3):
+                            raise backend.Failure('unsupported_transform','The saved interpretation record is unavailable. Save the format before publishing the image.')
                         target=destination.with_name(destination.name+'.cpmformat.json');sidecar_contents=encode_record(record)
                     elif persist_outback:
                         imported=catalogue.import_definition(definition)

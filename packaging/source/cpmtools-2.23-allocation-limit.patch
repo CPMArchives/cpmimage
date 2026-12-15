@@ -1,0 +1,86 @@
+--- a/cpmfs.c
++++ b/cpmfs.c
+@@ -324,5 +324,5 @@
+         fprintf(stderr,"allocBlock: allocate data block %d\n",block);
+ #endif
+-        drive->alv[i] |= (1<<j);
++        drive->alv[i] |= (1u<<j);
+         return block;
+       }
+@@ -717,5 +717,5 @@
+ /* superblock management */
+ /* diskdefReadSuper   -- read super block from diskdefs file     */ /*{{{*/
+-static int validateDiskGeometry(struct cpmSuperBlock *d, int skewCount)
++static int validateDiskGeometry(struct cpmSuperBlock *d, int skewCount, int allocationBlocks)
+ {
+   if (d->secLength<128 || d->secLength>16384 || d->secLength%128 ||
+@@ -730,4 +730,11 @@
+   if (sectors>INT_MAX/d->secLength || boot>=sectors) return -1;
+   d->size=(int)((sectors-boot)*d->secLength/d->blksiz);
++  /* Workbench 22DISK import: limit CP/M allocation without changing the
++     physical track count, boot reservation or sector translation. */
++  if (allocationBlocks)
++  {
++    if (allocationBlocks>d->size) return -1;
++    d->size=allocationBlocks;
++  }
+   int directory=(d->maxdir*32+d->blksiz-1)/d->blksiz;
+   if (!d->dirblks) d->dirblks=directory;
+@@ -753,5 +760,5 @@
+   FILE *fp;
+   int insideDef=0,found=0,skewCount=0;
+-  int finish=0;
++  int finish=0,allocationBlocks=0;
+ 
+   d->libdskGeometry[0] = '\0';
+@@ -788,5 +795,5 @@
+       if (found)
+       {
+-        if (validateDiskGeometry(d,skewCount)<0) goto invalid;
++        if (validateDiskGeometry(d,skewCount,allocationBlocks)<0) goto invalid;
+         finish=1; break;
+       }
+@@ -800,8 +807,21 @@
+         finish=1;
+         if (!found) { free(d->skewtab); d->skewtab=NULL; ++ln; continue; }
+-        if (validateDiskGeometry(d,skewCount)<0) goto invalid;
++        if (validateDiskGeometry(d,skewCount,allocationBlocks)<0) goto invalid;
+         if (d->extents==0) d->extents=((d->size>256 ? 8 : 16)*d->blksiz)/16384;
+         if (d->extents==0) d->extents=1;
+         if (found) break;
++      }
++      /* A single token makes earlier Workbench helpers reject the definition
++         rather than ignore an unknown two-word directive. */
++      else if (argc && !strncmp(argv[0],"workbench:blocks",16))
++      {
++        const char *value=argv[0]+16;
++        char *end;
++        long blocks;
++        if (argc!=1 || allocationBlocks || *value!='=' || !isdigit((unsigned char)value[1])) goto invalid;
++        errno=0;
++        blocks=strtol(value+1,&end,10);
++        if (*end || errno || blocks<1 || blocks>65536) goto invalid;
++        allocationBlocks=(int)blocks;
+       }
+       else if (argc==2 && strcmp(argv[0],"diskdef") && strcmp(argv[0],"end"))
+@@ -954,5 +974,5 @@
+     {
+       insideDef=1;
+-      finish=0; skewCount=0;
++      finish=0; skewCount=0; allocationBlocks=0;
+       d->skew=1;
+       d->extents=0;
+@@ -1043,5 +1063,5 @@
+  
+ #ifdef CPMIMAGE_READ_ONLY_NAMES
+-  if (validateDiskGeometry(d,0)<0) { boo="Invalid Amstrad geometry"; return -1; }
++  if (validateDiskGeometry(d,0,0)<0) { boo="Invalid Amstrad geometry"; return -1; }
+   if (!d->extents) d->extents=1;
+ #endif
+@@ -1212,5 +1232,5 @@
+   if (!checkPhase)
+   {
+-    d->alvSize= ((((d->sectrk * d->tracks)-bootOffset(d)) * d->secLength)/d->blksiz+INTBITS-1)/INTBITS;
++    d->alvSize=(d->size+INTBITS-1)/INTBITS;
+     if ((d->alv=malloc(d->alvSize*sizeof(int)))==(int*)0) 
+     {

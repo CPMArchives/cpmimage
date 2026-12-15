@@ -138,6 +138,76 @@ END
         self.assertEqual(self.image.read_bytes(), before)
         self.assertFalse(self.sidecar.exists())
 
+    def test_capped_blocks_survive_restart_and_reject_out_of_range_pointers(self):
+        source = """BEGIN TESTCAP
+DENSITY MFM LOW
+CYLINDERS 2 SIDES 2 SECTORS 4 512
+SIDE1 0 1,2,3,4
+SIDE2 1 1,2,3,4
+ORDER SIDES
+BSH 3 BLM 7 EXM 0 DSM 4 DRM 31 AL0 80H AL1 0 OFS 1
+END
+"""
+        record = self.success('definition_import', text=source)['record']
+        exported = self.success('definition_export', record=record)
+        self.assertEqual(json.loads(exported['record_json']), record)
+        self.assertEqual(exported['geometry']['allocation_blocks'], 5)
+        self.success('definition_save', record=record)
+        self.close_broker(self.broker)
+        self.start_broker()
+        path = self.directory/'limit.raw'
+        data = bytearray(b'\xe5'*8192)
+        data[2048:2080] = b'\0LAST    BIN' + bytes([0,0,0,1,5]) + bytes(15)
+        path.write_bytes(data)
+        opening = dict(image=str(path),format='testcap',container='raw')
+        self.assertFalse(self.request('open', **opening)['ok'])
+        self.assertEqual(path.read_bytes(),data)
+        data[2048+16] = 4
+        path.write_bytes(data)
+        opened = self.success('open', **opening)
+        self.assertEqual(opened['free_bytes'], 3072)
+        failed = self.request('save_plan', session=opened['session'], sidecar=False)
+        self.assertEqual(failed['error'], 'physical_mapping')
+        record['schema_version']=2
+        del record['definition']['allocation_blocks']
+        self.assertFalse(self.request('definition_save',record=record,resolved_import=True)['ok'])
+        Path(str(path)+'.cpmformat.json').write_text(json.dumps(record), encoding='utf-8')
+        self.assertEqual(self.request('open', **opening, sidecar=True)['error'], 'invalid_sidecar')
+        self.assertEqual(path.read_bytes(), data)
+
+    def test_physical_capacity_above_256_preserves_byte_pointers_and_tail(self):
+        source = """BEGIN TEST256
+DENSITY MFM, LOW
+CYLINDERS 33 SIDES 1 SECTORS 8,1024
+SIDE1 0 1,2,3,4,5,6,7,8
+BSH 3 BLM 7 EXM 0 DSM 255 DRM 63 AL0 0C0H AL1 0 OFS 0
+END
+"""
+        record = self.success('definition_import',text=source)['record']
+        self.success('definition_save',record=record)
+        image = self.directory/'256.raw'
+        tail = bytes(range(256))*32
+        original = b'\xe5'*(256*1024) + tail
+        image.write_bytes(original)
+        opening = dict(format='test256',container='raw')
+        token = self.success('open',image=str(image),**opening)['session']
+        layout = self.success('filesystem_structure',session=token,view='directory',limit=1)
+        self.assertEqual((layout['block_count'],layout['pointer_bytes']), (256,1))
+        content = self.directory/'fill.bin'
+        content.write_bytes(b'F'*(254*1024))
+        edit = dict(session=token,action='import',confirmed=True,path=str(content))
+        self.success('edit',**edit,name='00FILL.BIN')
+        content.write_bytes(b'X'*128)
+        self.assertEqual(self.request('edit',**edit,name='00EXTRA.BIN')['error'],'edit_failed')
+        copy = self.directory/'copy.raw'
+        save = dict(session=token,destination=str(copy),container='raw')
+        plan = self.success('save_plan',**save)
+        self.success('save',**save,plan=plan,confirm_sidecar=True)
+        reopened = self.success('open',image=str(copy),sidecar=True,**opening)
+        self.assertEqual(reopened['free_bytes'],0)
+        self.assertEqual(copy.read_bytes()[256*1024:],tail)
+        self.assertEqual(image.read_bytes(), original)
+
     def test_import_preserves_nonuniform_ids(self):
         source = """BEGIN TEST2 Sparse IDs
 DENSITY MFM LOW
@@ -450,7 +520,7 @@ END
         record = self.success('definition_import', text=RAW)['record']
         self.store.mkdir()
         path = self.store / (record['record_id'] + '.json')
-        future = b'{"schema_version": 4, "future": "preserve"}\n'
+        future = b'{"schema_version": 5, "future": "preserve"}\n'
         path.write_bytes(future)
         self.assertEqual(self.success('definition_list')['unsupported'], [path.name])
         self.assertEqual(self.request('definition_save', record=record)['error'], 'definition_store')

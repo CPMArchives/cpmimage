@@ -9,7 +9,7 @@ from collections import defaultdict
 
 def quarantine(directory, geometry):
     g=geometry;block=g['block_size']
-    blocks=((g['tracks']*g['sectors_per_track']-g['boot_sectors'])*g['sector_size'])//block
+    blocks=g.get('allocation_blocks', ((g['tracks']*g['sectors_per_track']-g['boot_sectors'])*g['sector_size'])//block)
     reserved=(g['directory_entries']*32+block-1)//block
     width=1 if blocks<=256 else 2
     max_user=31 if g['os_flags']&1 and not g['os_flags']&4 else 15

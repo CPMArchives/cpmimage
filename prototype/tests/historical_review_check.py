@@ -26,6 +26,9 @@ class HistoricalReviewCheck(unittest.TestCase):
         with ledger.open(encoding='utf-8', newline='') as f:
             decisions = {r['Source ID']: r for r in csv.DictReader(f)}
         self.assertEqual(len(decisions), 292)
+        with ledger.with_name('allocation-limits.csv').open(encoding='utf-8', newline='') as f:
+            lower = {r['Source ID']:r for r in csv.DictReader(f)}
+        self.assertEqual(set(lower), controls.LIMITED | {'JR01','VAR1'})
         additional = set()
         complete = 0
         for item in controls.index_blocks(text):
@@ -45,7 +48,18 @@ class HistoricalReviewCheck(unittest.TestCase):
                     self.assertIsInstance(result, dict)
                     continue
                 self.assertEqual(int(decision['Source line']), item['line'])
-                if isinstance(result, str):
+                limit = lower.pop(name, None)
+                if limit:
+                    self.assertEqual(decision['Decision'], 'Review only')
+                    self.assertEqual(int(limit['Source line']), item['line'])
+                    if name in controls.LIMITED:
+                        self.assertEqual(limit['Decision'], 'Provisional interpretation')
+                        self.assertEqual(result['definition']['allocation_blocks'], int(limit['DSM']) + 1)
+                        self.assertEqual(result['schema_version'], 4)
+                    else:
+                        self.assertEqual(limit['Decision'], 'Review only')
+                        self.assertIn('AL0/AL1', result)
+                elif isinstance(result, str):
                     self.assertEqual(decision['Decision'], 'Review only')
                     self.assertEqual(decision['Current finding'], result)
                 else:
@@ -53,4 +67,5 @@ class HistoricalReviewCheck(unittest.TestCase):
                     additional.add(name)
         self.assertEqual(complete, 574)
         self.assertFalse(decisions)
+        self.assertFalse(lower)
         self.assertEqual(additional, controls.ADDITIONAL)

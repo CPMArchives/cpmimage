@@ -53,4 +53,4 @@ def geometry_key(g):
         if len(pattern)%period==0 and all(pattern[i]==(i//period)*period+pattern[i%period] for i in range(len(pattern))):
             pattern=pattern[:period];break
     return (g.get('offset',0),g['tracks']*n*size,g['boot_sectors']*size,g['block_size'],
-            g['directory_entries'],g['directory_blocks'],g['extent_factor'],g['os_flags'],tuple(pattern))
+            g['directory_entries'],g['directory_blocks'],g['extent_factor'],g['os_flags'],g.get('allocation_blocks'),tuple(pattern))

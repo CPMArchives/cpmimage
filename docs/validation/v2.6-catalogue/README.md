@@ -128,7 +128,8 @@ matched their archive references on each target.
 
 Check native Linux x64 recognition latency after emulated searches exceeded
 the GUI deadline. The [historical import checks](../v2.6-historical-import.md)
-passed on all five targets. Investigate the remaining allocation limits
-with independent evidence.
+passed on all five targets at the 310-entry checkpoint. Repeat the
+[allocation limit checks](../v2.6-historical-import.md#smaller-allocation-limits)
+on the four Windows and Linux targets with rebuilt helpers.
 Reserve the whole-corpus comparison for the release checkpoint. Keep
 provisional definitions provisional.

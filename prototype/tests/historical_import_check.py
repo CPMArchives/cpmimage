@@ -7,7 +7,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import catalogue
-from disk_format import render_definition
+from disk_format import DiskFormatError, RenderedDefinition, render_definition
 from historical_import import convert, select, ReviewOnly
 
 
@@ -37,6 +37,26 @@ class HistoricalImportCheck(unittest.TestCase):
             self.assertEqual((g['boot_sectors'],g['directory_entries'],g['block_size']), (52,64,1024))
             self.assertEqual(g['skew_table'], [0,6,12,18,24,4,10,16,22,2,8,14,20,
                                               1,7,13,19,25,5,11,17,23,3,9,15,21])
+
+    def test_lower_allocation_limit_and_native_bounds(self):
+        helper = os.environ['CPMIMAGE_HELPER']
+        source = sample().replace('DSM 242','DSM 239')
+        draft = convert(source)
+        self.assertIn('240 of 243', str(draft.diagnostics))
+        rendered = render_definition(draft.record)
+        complemented = convert(source.replace('HIGH', 'HIGH COMPLEMENT')).record
+        self.assertIn('version-4', render_definition(complemented).text)
+        self.assertNotEqual(rendered.revision, render_definition(complemented).revision)
+        g = rendered.describe(helper)
+        self.assertEqual((g['allocation_blocks'],g['tracks'],g['boot_sectors']), (240,77,52))
+        with self.assertRaises(catalogue.CatalogueError):
+            catalogue.import_definition(rendered.text)
+        for invalid in ['244', '0', '-1', '7junk', '65537', '1', '240 extra', '240\n  workbench:blocks=241']:
+            with self.subTest(value=invalid), self.assertRaises(DiskFormatError):
+                RenderedDefinition(rendered.identifier, rendered.text.replace('blocks=240','blocks='+invalid)).describe(helper)
+        for field, value in [('allocation_blocks',241), ('blocksize',2048), ('boot',dict(unit='tracks',count=1))]:
+            with self.subTest(field=field), self.assertRaises(DiskFormatError):
+                render_definition(dict(draft.record, definition={**draft.record['definition'],field:value}))
 
     def test_controls_and_addressing(self):
         source = sample().replace('OFS 2','SOFS 52').replace('HIGH','HIGH COMPLEMENT')
@@ -77,7 +97,7 @@ END
         self.assertEqual(r['definition']['logicalextents'], 1)
         self.assertIn('logicalextents 1', render_definition(r).text)
         for old, new in [('101,105,103,107','101,103,105,107'), ('105,103','103,103'),
-                         ('SIDE2 1','SIDE2 0'), ('EXM 0','EXM 3'), ('DSM 77','DSM 76'),
+                         ('SIDE2 1','SIDE2 0'), ('EXM 0','EXM 3'), ('DSM 77','DSM 78'),
                          ('BSH 4 BLM 15 EXM 0 DSM 77','BSH 5 BLM 31 EXM 2 DSM 38')]:
             with self.subTest(new=new), self.assertRaises(ReviewOnly):
                 convert(source.replace(old,new))

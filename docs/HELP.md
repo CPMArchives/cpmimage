@@ -57,6 +57,12 @@ Open **File → Disk Format Editor…**, or choose **Disk Format Editor…** fro
 3. Check the proposed sector order, recording mode, reserved space and CP/M version. **View source…** shows the original entry, including after saving. A 22DISK import assumes CP/M 2.2. Annotated diskdefs can specify `sides`, `datarate`, `fm`, `heads`, `cylinders` and `secbase`. Review any assumed values before use.
 4. If a setting needs evidence from a disk, the editor shows the source and the reason for review without replacing the current draft. For example, investigate the first FM track before deciding how to count a `SKIP` prefix. A missing `END` prevents selection of that block.
 
+**A smaller allocation limit.** The last block CP/M may use is called DSM. For example, DSM 255 lets CP/M use blocks 0 through 255, including the directory. A disk can have additional sectors beyond this range. Workbench keeps the full disk geometry and excludes those sectors from file allocation.
+
+When a 22DISK definition sets a smaller limit, **Calculated layout** shows the limit and how many complete blocks it excludes. Check the geometry and reservation against a known image before editing. You can rename the interpretation. The editor locks the layout because changing the block size, skew or boot reservation would move the protected sectors. Select **New definition** to investigate another layout.
+
+Use **Export interpretation…** to transfer this format. Save keeps a version-4 `.cpmformat.json` file with the image. Keep the two files together. Earlier versions of Workbench cannot apply these records. The `workbench:blocks` line in the preview is private to Workbench’s helper. A standalone cpmtools diskdefs file cannot carry the complete interpretation.
+
 When a two-sided 22DISK entry omits `ORDER`, Workbench reports the alternating-side default. The editor keeps a valid smaller extent mask as an explicit **Logical extent factor**. To check it, compare a file large enough to span two directory entries.
 
 The two sides can have different sector IDs if both use the same relative sector order. The explicit layout also preserves gaps in the numbering. For RAW, store just the recorded sectors in ascending ID order on each track. Leave out padding for absent IDs. If a change would erase an imported sector map, the editor asks you to use **New** for the different layout.

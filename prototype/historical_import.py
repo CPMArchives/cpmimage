@@ -87,7 +87,10 @@ def _profile(cylinders, heads, size, ids, order, rate, fm, complement=False):
 
 
 def _draft(record, source, profile, notes):
-    record.update(layout=profile, schema_version=3 if profile.get('complement_data') else 2,
+    version = 3 if profile.get('complement_data') else 2
+    if 'allocation_blocks' in record['definition']:
+        version = 4
+    record.update(layout=profile, schema_version=version,
                   import_source=dict(diskdefs_text=source))
     return DefinitionImport(record, tuple(ImportDiagnostic(1, 'layout_note', note) for note in notes))
 
@@ -252,9 +255,10 @@ def _twentytwo(source):
     block = 128 << d['BSH']
     entries = d['DRM'] + 1
     reserved = d['OFS'] * width if 'OFS' in d else d['SOFS']
-    total = (cylinders * heads * width - reserved) * size // block
-    if total != d['DSM'] + 1:
-        raise ReviewOnly(f'DSM describes {d["DSM"]+1} blocks. Geometry and reservation give {total}.')
+    available = (cylinders * heads * width - reserved) * size // block
+    total = d['DSM'] + 1
+    if total > available:
+        raise ReviewOnly(f'DSM describes {d["DSM"]+1} blocks. Geometry and reservation give {available}.')
     mask = (d['AL0'] << 8) | d['AL1']
     directory = mask.bit_count()
     if (max(d['AL0'], d['AL1']) > 255 or not 1 <= directory < total
@@ -276,6 +280,11 @@ def _twentytwo(source):
     if len(header) == 3:
         record['display_name'] = header[2]
     notes = [f'22DISK {header[1]} · {order}. Review the CP/M 2.2 default and check against an image.']
+    if total < available:
+        fields['allocation_blocks'] = total
+        notes.append(f'DSM {total-1} limits allocation to {total} of {available} complete blocks. '
+                     'Check the reservation and geometry against an image. Keep this layout together '
+                     'or use New for a different interpretation.')
     if heads == 2 and 'ORDER' not in p:
         notes.append('ORDER omitted. Using the 22DISK default of alternating sides.')
     if factor < capacity:

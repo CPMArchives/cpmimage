@@ -183,6 +183,8 @@ def import_definition(text):
         if not syntax:
             continue
         key = syntax[0]
+        if key.startswith('workbench:blocks'):
+            raise CatalogueError('Import the Workbench interpretation JSON to retain its allocation limit and layout.')
         if key == 'diskdef':
             begin = number - 1
             continue

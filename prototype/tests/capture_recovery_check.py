@@ -11,6 +11,20 @@ from teledisk_check import td0_crc
 
 
 class DirectoryQuarantineCheck(unittest.TestCase):
+    def test_recovery_cannot_use_a_block_beyond_dsm(self):
+        from capture_recovery import RecoveryError
+        g = dict(tracks=4, sectors_per_track=2, sector_size=512, block_size=1024,
+                 directory_entries=16, boot_sectors=2, extent_factor=1, os_flags=1, skew=1)
+        data = bytearray(b'\xe5'*4096)
+        data[1024:1056] = b'\0FILE    BIN' + bytes([0,0,0,1,2]) + bytes(15)
+        tracks = [dict(cylinder=c, head=0, sectors=[
+            dict(id=j+1, size=512, healthy=True, payload=bytes(data[k:k+512]))
+            for j,k in enumerate((c*1024,c*1024+512))]) for c in range(4)]
+        tracks[-1]['sectors'][-1]['healthy'] = False  # Unrelated missing sector triggers recovery.
+        self.assertIn('00FILE.BIN', plan(tracks,g)['exports'])
+        with self.assertRaises(RecoveryError):
+            plan(tracks,dict(g,allocation_blocks=2))
+
     def test_identical_empty_records_are_retained_and_their_file_group_withheld(self):
         from directory_recovery import quarantine
         g=dict(tracks=8,sectors_per_track=2,sector_size=512,block_size=1024,directory_entries=16,boot_sectors=2,extent_factor=1,os_flags=1)

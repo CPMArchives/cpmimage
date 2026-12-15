@@ -21,6 +21,7 @@ class ContentEvidenceCheck(unittest.TestCase):
                directory_entries=128,directory_blocks=2,boot_sectors=20,extent_factor=2,os_flags=1,skew=0)
         equivalent=dict(g,sector_size=256,sectors_per_track=20,boot_sectors=40,skew=1)
         self.assertEqual(geometry_key(g),geometry_key(equivalent))
+        self.assertNotEqual(geometry_key(g),geometry_key(dict(g,allocation_blocks=180)))
         self.assertNotEqual(geometry_key(g),geometry_key(dict(g,skew=3)))
     def test_shipped_hashes_have_multiple_qualified_format_sources(self):
         db=load_signatures(Path(__file__).resolve().parents[2]/'fixtures/known-file-signatures.json')
