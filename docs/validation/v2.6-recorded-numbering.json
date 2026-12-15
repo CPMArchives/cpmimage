@@ -1,0 +1,257 @@
+{
+  "date": "2026-12-16",
+  "version": "2.6.0 Preview",
+  "source_commit": "9c77ec4e83daf830035b366e5e28bfaba9de847f",
+  "scope": "Read-only comparisons using synthetic COLUMBIA and EVEN-ODD headers in IMD and ordinary TD0. Xerox TD0 images are regression controls. Installer, hardware identification and writes are outside this check.",
+  "source_sha256": {
+    "prototype/broker.py": "bc73282ea88141a319793eb4822ee262a02fe836e113cc1d7c5d830633f78f06",
+    "prototype/physical_comparison.py": "43d603c57c90591ec207d477aa0f4356d4d624aeac35fa788c8cad6667cebb5d",
+    "prototype/teledisk_inspection.py": "c91166ea43c871b3b548fdd8211ba5560bbf03681607f0fb5cd6310cd1f985ec",
+    "prototype/tests/source_inspector_check.py": "8da51a8ceca17be0ebff51e7e068709f33cd3636962ea4832d735f9c5e0fe30c",
+    "prototype/tests/teledisk_inspection_check.py": "e3114d9666d3b9335b8d165ab95f78602d0badd219f0fc9c97c161c45b044834",
+    "prototype/helper_guard.py": "1eacd92c08021919fa738a4244dabe7b698ad66eb3f714b099f4390a2a806185",
+    "prototype/container_mapping.py": "d58e8f13d6e31c55533899be8402457de72700862e6a75d1696189e57709ceb2",
+    "prototype/investigation.py": "e42a0cde5fe85059b1e56d5dd337db67a227e5ca2f75e258688b437763689488",
+    "prototype/src/investigation_dialog.h": "8dd7a090d89a87d3c6a4fa25a1c9287523cfb491814c08d6455dab3edb891a58",
+    "prototype/tests/gui_check.cpp": "611165748810d634225e3c1f3f04c4b724da9654f8cd20178c319a2759139ddd",
+    "prototype/tests/outback_check.py": "499adaa7e50fbb6af403531b8beb522e564d9b14ef50a4c00e5853a13ef39e18",
+    "prototype/tests/outback_xerox_check.py": "a2ad20ffc1979fb7bf7043340033d04659936368e204b80dd9707949f7947dae",
+    "prototype/tests/investigation_check.py": "c17cc3cfcaf6ee274109a6a8333d5a614ca8c2f8478a8f96a0e958c989987a9c",
+    "docs/HELP.md": "5a588c2a6dcc3da2c2df8cf324882a00a9d7d983e8eeb7fb631fc95d12ce52d0",
+    "fixtures/diskdefs": "e64e8ff1ed07ef3b01d70e12a3b1b7465e247872ee1896309758f8ed37fc4fd6",
+    "experiments/process-comparison/helper.c": "f218a0b9d4c39451e528f96757e5741f28c190e609b46c96f8011a8ff0d9cf14"
+  },
+  "xerox_controls_sha256": {
+    "16-8cpm5.td0": "c0fd0b25e2d18bf011f8e4b8010dd9ae8c5fc6a5941529445e95eaed16f394d4",
+    "16-8dev5.td0": "93bfcc1b7b0d7a3518c2d884da651b23c04bf685a4fc5bc955a9a8cde434a81a",
+    "16-8dev8.td0": "42fad9446dd8a23ace6a7da24a398c46bdc97a2e516e6dc0aa55a5b9e4b85772",
+    "16-8sys8.td0": "8f7641b794be2f7e9966e3a7987a21a6398f91df98b6f062aaf6c63b73186188"
+  },
+  "synthetic_expected_sha256": {
+    "CROSS.BIN": {
+      "ALT": "bd5e53197089ae374daf62c40ff382674995cbfe23325805246dc42fe1422c38",
+      "OUTOUT": "1898fbf37262aac15c962d97648ee82ab3455ae21b3010ece377b730a338f0a3",
+      "OUTBACK": "877afa647c77232cb689fc1d86d64d7ae19fdcdbaf705b06616bf372802fc926"
+    },
+    "ACROSS.BIN": {
+      "ALT": "20408ff12442cf3339b869d3c70c42ba0ace9ee79f523170e47958229aa310b1"
+    }
+  },
+  "cases": {
+    "source_inspector_check": [
+      "test_capture_inspector_keeps_duplicate_missing_and_error_records",
+      "test_even_odd_arc2_shape_uses_definition_skew_across_heads",
+      "test_imd_original_inventory_and_scan_identity",
+      "test_investigation_exports_numbering_as_observation_only",
+      "test_numbered_comparison_follows_physical_positions_in_all_orders",
+      "test_numbered_comparison_requires_exact_shape_and_no_explicit_mapping",
+      "test_numbering_requires_consistent_capture_evidence",
+      "test_raw_original_payload_survives_working_edits_and_checks_fingerprint",
+      "test_recorded_numbering_preserves_storage_scan_and_physical_addresses"
+    ],
+    "teledisk_inspection_check": [
+      "test_clean_archive_retains_the_normal_format_picker",
+      "test_empty_track_is_reported_without_inventing_sectors",
+      "test_inspection_does_not_replace_an_open_working_image",
+      "test_malformed_archive_is_not_accepted_as_recorded_damage",
+      "test_recorded_errors_are_visible_without_an_editable_session"
+    ],
+    "outback_check": [
+      "test_compare_orders_hashes_files_without_applying_a_profile",
+      "test_explicit_profile_extraction_save_edit_discard_and_reopen",
+      "test_explicit_raw_outback_hypothesis_can_establish_a_unique_reading_order",
+      "test_rejected_ambiguous_definition_can_be_compared_but_stays_rejected",
+      "test_wrong_order_can_list_the_same_directory_but_yield_wrong_file_bytes",
+      "test_comparison_distinguishes_absence_equal_bytes_and_incomplete_checks",
+      "test_comparison_requires_complete_uniform_tracks_and_reliable_ids",
+      "test_imd_inverse_preserves_headers_scan_order_and_unrelated_bytes",
+      "test_orders_are_explicit_and_raw_transforms_are_bijective"
+    ],
+    "investigation_check": [
+      "test_invalid_capture_findings_can_be_exported_without_claiming_a_filesystem",
+      "test_known_parameters_are_bounded_and_do_not_infer_raw_geometry",
+      "test_no_known_parameters_reports_dynamic_geometry_instead_of_aborting",
+      "test_observed_layout_constraints_are_hypotheses_and_reject_uncertainty",
+      "test_skip_trials_keep_measured_offset_and_logical_reservation_separate",
+      "test_skip_two_sided_trial_without_matching_catalogue_entry",
+      "test_supplied_parameters_filter_hypotheses_without_saving"
+    ],
+    "outback_xerox_check": [
+      "test_development_files_match_eight_inch_capture",
+      "test_system_file_matches_eight_inch_capture"
+    ],
+    "gui": [
+      "investigationComparesFilesAcrossSideOrders(ordinary)",
+      "investigationComparesFilesAcrossSideOrders(columbia)",
+      "physicalInspectorsShowRecordedNumberingWithoutChangingScanOrder()",
+      "guidedInvestigationKeepsCandidatesAsHypotheses()",
+      "mixedDensityPreservesFirstTrackInBothInspectors()"
+    ]
+  },
+  "targets": {
+    "macos-arm64": {
+      "evidence": "Existing macOS Preview run from the working tree immediately before 9c77ec4.",
+      "qt": "6.12.0",
+      "architecture": "arm64-little_endian-lp64",
+      "backend_passed": 32,
+      "gui_passed": 5,
+      "skipped": 0
+    },
+    "windows-arm64": {
+      "execution": "ARM64 guest",
+      "qt": "6.12.0",
+      "architecture": "arm64-little_endian-llp64",
+      "backend_passed": 32,
+      "gui_passed": 5,
+      "skipped": 0,
+      "binaries_sha256": {
+        "helper": "7e071f694f45efb232965fbe8ab11a9bc96ef8c4147f572d1b1aee9ab85ee924",
+        "python": "46851212e3a4fc1846086dc9c7be10aeb156320b1f68dfbd86eafa56a4b0d8b4",
+        "gui": "7ed308c683f6e454fd0381ba088ab4d320cd74f99142ebd574692b05684a822f"
+      },
+      "checks": {
+        "source_inspector": {
+          "exit": 0,
+          "seconds": 33.6
+        },
+        "teledisk_inspection": {
+          "exit": 0,
+          "seconds": 11.2
+        },
+        "outback": {
+          "exit": 0,
+          "seconds": 43.8
+        },
+        "investigation": {
+          "exit": 0,
+          "seconds": 64.7
+        },
+        "outback_xerox": {
+          "exit": 0,
+          "seconds": 110.6
+        },
+        "gui": {
+          "exit": 0,
+          "seconds": 14.8
+        }
+      }
+    },
+    "windows-x86-64": {
+      "execution": "Windows x64 emulation",
+      "qt": "6.12.0",
+      "architecture": "x86_64-little_endian-llp64",
+      "backend_passed": 32,
+      "gui_passed": 5,
+      "skipped": 0,
+      "binaries_sha256": {
+        "helper": "e131c9bd21ae4bbe06a1cc33ab63531a074868b541f11b47aa574d635e8d8e2d",
+        "python": "7c2fc2b303a4ee3cc14cc17b47bc6e8bca98c78792edd123b846a560da44b203",
+        "gui": "8cfb1e46d3148ee515a1b3f831167ae97bb2782ac15ba91f9957695ff8723eec"
+      },
+      "checks": {
+        "source_inspector": {
+          "exit": 0,
+          "seconds": 51.9
+        },
+        "teledisk_inspection": {
+          "exit": 0,
+          "seconds": 23.9
+        },
+        "outback": {
+          "exit": 0,
+          "seconds": 51.8
+        },
+        "investigation": {
+          "exit": 0,
+          "seconds": 74.8
+        },
+        "outback_xerox": {
+          "exit": 0,
+          "seconds": 94.6
+        },
+        "gui": {
+          "exit": 0,
+          "seconds": 19.0
+        }
+      }
+    },
+    "linux-arm64": {
+      "execution": "ARM64 guest",
+      "qt": "6.12.0",
+      "architecture": "arm64-little_endian-lp64",
+      "backend_passed": 32,
+      "gui_passed": 5,
+      "skipped": 0,
+      "binaries_sha256": {
+        "helper": "b3a217b12de392033b3693e76359c7de24049d33547f6c4357ae14a1f8fed5bb",
+        "python": "3e01debfc85f5b41a9bd088ac8981309a5369ab78dcafb3174ae52fa58ad0e6c",
+        "gui": "d157632c405002cda9f2a51ae4e7b7a52d632408fac5327eef65105e324706ad"
+      },
+      "checks": {
+        "source_inspector": {
+          "exit": 0,
+          "seconds": 21.9
+        },
+        "teledisk_inspection": {
+          "exit": 0,
+          "seconds": 9.4
+        },
+        "outback": {
+          "exit": 0,
+          "seconds": 13.1
+        },
+        "investigation": {
+          "exit": 0,
+          "seconds": 31.2
+        },
+        "outback_xerox": {
+          "exit": 0,
+          "seconds": 40.9
+        },
+        "gui": {
+          "exit": 0,
+          "seconds": 6.5
+        }
+      }
+    },
+    "linux-x86-64": {
+      "execution": "QEMU user emulation",
+      "qt": "6.8.2",
+      "architecture": "x86_64-little_endian-lp64",
+      "backend_passed": 32,
+      "gui_passed": 5,
+      "skipped": 0,
+      "binaries_sha256": {
+        "helper": "e4d2949a5c7d3e6b1bc04ca823227ab2ff938ec3747474e5c2dcdc238d8c7ab7",
+        "python": "9f6141a7161b6d338d027cd4c94f41817584ac1358a16d649b3629af520b0a0f",
+        "gui": "9625f2f7f29f6e59a8402e644d7c1ebcd650357b8d6e8b090840720e749a0cb6"
+      },
+      "checks": {
+        "source_inspector": {
+          "exit": 0,
+          "seconds": 243.1
+        },
+        "teledisk_inspection": {
+          "exit": 0,
+          "seconds": 35.6
+        },
+        "outback": {
+          "exit": 0,
+          "seconds": 61.2
+        },
+        "investigation": {
+          "exit": 0,
+          "seconds": 86.2
+        },
+        "outback_xerox": {
+          "exit": 0,
+          "seconds": 97.2
+        },
+        "gui": {
+          "exit": 0,
+          "seconds": 42.7
+        }
+      }
+    }
+  }
+}
