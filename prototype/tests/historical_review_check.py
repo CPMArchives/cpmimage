@@ -173,6 +173,17 @@ class HistoricalReviewCheck(unittest.TestCase):
                 self.assertEqual(int(decision['Source line']), item['line'])
                 limit = lower.pop(name, None)
                 head = heads.pop(name, None)
+                if name in ('ARC2', 'COLA', 'COLB'):
+                    self.assertEqual(decision['Decision'], 'Review only')
+                    self.assertIsInstance(result, str)
+                    self.assertIn('physical track 1/1', result)
+                    self.assertIn('CP/M traversal separately', result)
+                    self.assertEqual('complemented data' in result, name != 'ARC2')
+                    for finding in {'ARC2': ('SIDES EVEN-ODD', 'cylinder/head 3/1'),
+                                    'COLA': ('cylinder/head 41/1', '191 of 195'),
+                                    'COLB': ('cylinder/head 81/1', '198 blocks', '197 fit', '2,048 bytes')}[name]:
+                        self.assertIn(finding, result)
+                    continue
                 if name in directories:
                     self.assertEqual(decision['Decision'], 'Review only')
                     if limit:

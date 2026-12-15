@@ -77,6 +77,8 @@ Choose **Test against image** with an IMD to check all recorded labels, cylinder
 
 A complete RAW image can be used if you know it already follows the declared track and sector order. It has no sector headers to check. Use IMD for a definition that also requires complemented data, such as SHA1. Keep original TD0 captures for inspection.
 
+**Recorded cylinder numbers.** If a 22DISK definition specifies COLUMBIA or EVEN-ODD, the editor suggests an address to check in Physical Disk Inspector. For example, on a 40-cylinder COLUMBIA disk, look at physical track `1/1` for sector headers marked `41/1`. EVEN-ODD predicts `3/1` there. Check the pattern across both sides of an IMD or TD0 capture. A matching address alone cannot tell you the order in which CP/M reads files. These definitions remain under review.
+
 When a two-sided 22DISK entry omits `ORDER`, Workbench reports the alternating-side default. The editor keeps a valid smaller extent mask as an explicit **Logical extent factor**. To check it, compare a file large enough to span two directory entries.
 
 **Different sector orders on the two sides.** With alternating sides (`ORDER SIDES`), Workbench can keep a separate sector order for each head. For example, the Sharp MZ 3541 entry SHA5 has 40 cylinders with five sectors on each side. The editor shows 40 logical tracks of ten sectors. The first five positions in the skew table describe head 0 and the last five describe head 1. The two reserved physical tracks occupy one logical track. The inspector still shows each side separately.

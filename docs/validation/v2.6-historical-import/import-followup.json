@@ -1,0 +1,172 @@
+{
+  "base": "bca8551df4c4afe6a2ac0c4cf5107d354b732d4d",
+  "scope": "Source checks using Preview runtimes and native helpers. No package or GUI claim.",
+  "source_sha256": {
+    "prototype/historical_import.py": "4b59c570f06b120ded7d869a72ac1065bd857eb0b96418d703a85fa36a324c64",
+    "prototype/broker.py": "cb17e8dde385b48e0f7ef0624c3b4b91c32252e3c0fc16684c1656e002ba3f37",
+    "prototype/physical_comparison.py": "43d603c57c90591ec207d477aa0f4356d4d624aeac35fa788c8cad6667cebb5d",
+    "prototype/tests/historical_import_check.py": "7fa99c911a5c38134f39282a18bd79db61f7087439e5b5522642a21c6f1f3944",
+    "prototype/tests/historical_review_check.py": "fd381538d2345610b9c2d8a4f50577cd4580c79b0c2958c0b2bf2746a5b13254",
+    "prototype/tests/source_inspector_check.py": "d20684fcb79caf5f6e24d4c70a4fc69c99c7db85ba56339be853712920233422",
+    "prototype/tests/physical_comparison_check.py": "3e7165460ac5c055f056f6024b30fb65b4d8d4cf12860a5437ae7b18c0657b25",
+    "prototype/tests/historical_collection_check.py": "c28881c3c3d9ffdd8fe5054ac2802e1c94fe4b37bde58aebee8f544a403722e4",
+    "prototype/tests/historical_write_check.py": "7b30a8851d0a48a4c0af73f719fa1e90d6897e2e58ee78d57a4efde2417c473c",
+    "fixtures/diskdefs": "e64e8ff1ed07ef3b01d70e12a3b1b7465e247872ee1896309758f8ed37fc4fd6",
+    "fixtures/diskdefs-associations.json": "cba54fe9a5e07ea069ecd8fed6bd989c56b66839a3c5447a733f9278dcaa5310",
+    "fixtures/diskdefs-provenance.json": "db65f928e7930e32b000fd0af595b546fdbd94dab9dd7867db8b5d0407b3b56c"
+  },
+  "followup_sha256": {
+    "prototype/historical_import.py": "38303f164a186857b7924f7dd50fce19fe9e98c2c67b10843b6589a48c443ac7",
+    "prototype/broker.py": "d21a9ecc62785c06a44ce95bcea6a502ddd298f2fc26d817e502dde0d1bd0341",
+    "prototype/tests/historical_import_check.py": "5f8a7b96a6c7b25430b259c4871ac371193e048ea6e170ef3010988d0d89d80e",
+    "prototype/tests/historical_review_check.py": "941d472aef8c8ec065e887155c8a6b054cc839fea07a7ed35616f8edabefa48d",
+    "prototype/tests/source_inspector_check.py": "1d4a07f8891335d214e36a5e2e4207c788350353b05cff99aede443f3d54b318",
+    "prototype/tests/physical_comparison_check.py": "aee1741fbbfccc0448b6e5acd5c597822aa54be25aa00aa5d8f241e658052d61"
+  },
+  "checks": {
+    "main": [
+      "test_directory_and_extent_failures_are_independent",
+      "test_oversized_allocations_stay_under_review",
+      "test_skip_review_keeps_reservation_hypotheses_separate",
+      "test_two_permutations_share_one_logical_cylinder",
+      "test_restored_commas_and_review_decisions",
+      "test_disputed_sources_and_ibx2_boundary",
+      "test_independent_side_orders",
+      "test_independent_side_writes",
+      "test_boot_and_files_against_system_parameters"
+    ],
+    "number": [
+      "test_numbering_is_a_prediction_only",
+      "test_restored_commas_and_review_decisions",
+      "test_investigation_exports_numbering_as_observation_only",
+      "test_numbering_requires_consistent_capture_evidence",
+      "test_recorded_numbering_preserves_storage_scan_and_physical_addresses"
+    ],
+    "utf8": [
+      "test_investigation_exports_numbering_as_observation_only"
+    ],
+    "after": [
+      "test_investigation_exports_numbering_as_observation_only",
+      "test_report_protects_inputs_aliases_and_stale_sources"
+    ],
+    "before": [
+      "test_investigation_exports_numbering_as_observation_only",
+      "test_report_protects_inputs_aliases_and_stale_sources"
+    ]
+  },
+  "targets": {
+    "linux-arm64": {
+      "helper_sha256": "018351f62a05bc382bbaa18b58268d85af7442df814f585b6fd2c7642d158ca4",
+      "python_sha256": "3e01debfc85f5b41a9bd088ac8981309a5369ab78dcafb3174ae52fa58ad0e6c",
+      "results": {
+        "main": {
+          "seconds": 33.27,
+          "failures": []
+        },
+        "number": {
+          "seconds": 4.41,
+          "failures": []
+        },
+        "utf8": {
+          "seconds": 0.92,
+          "failures": []
+        },
+        "after": {
+          "seconds": 0.88,
+          "failures": []
+        }
+      }
+    },
+    "linux-x86-64": {
+      "helper_sha256": "cdc4482a8883b45892efaacdff4d43eafae12152fc36aca9e992e17f929996aa",
+      "python_sha256": "9f6141a7161b6d338d027cd4c94f41817584ac1358a16d649b3629af520b0a0f",
+      "results": {
+        "main": {
+          "seconds": 229.84,
+          "failures": []
+        },
+        "number": {
+          "seconds": 38.88,
+          "failures": []
+        },
+        "utf8": {
+          "seconds": 7.33,
+          "failures": []
+        },
+        "after": {
+          "seconds": 8.12,
+          "failures": []
+        }
+      }
+    },
+    "windows-arm64": {
+      "helper_sha256": "7e071f694f45efb232965fbe8ab11a9bc96ef8c4147f572d1b1aee9ab85ee924",
+      "python_sha256": "46851212e3a4fc1846086dc9c7be10aeb156320b1f68dfbd86eafa56a4b0d8b4",
+      "results": {
+        "main": {
+          "seconds": 76.7,
+          "failures": []
+        },
+        "number": {
+          "seconds": 6.05,
+          "failures": [
+            "FAIL: test_investigation_exports_numbering_as_observation_only (source_inspector_check.SourceInspectorCheck.test_investigation_exports_numbering_as_observation_only)"
+          ]
+        },
+        "utf8": {
+          "seconds": 1.86,
+          "failures": []
+        },
+        "before": {
+          "seconds": 3.09,
+          "failures": [
+            "FAIL: test_investigation_exports_numbering_as_observation_only (source_inspector_check.SourceInspectorCheck.test_investigation_exports_numbering_as_observation_only)",
+            "FAIL: test_report_protects_inputs_aliases_and_stale_sources (physical_comparison_check.PhysicalComparisonCheck.test_report_protects_inputs_aliases_and_stale_sources) (fmt='json')",
+            "FAIL: test_report_protects_inputs_aliases_and_stale_sources (physical_comparison_check.PhysicalComparisonCheck.test_report_protects_inputs_aliases_and_stale_sources) (fmt='txt')"
+          ]
+        },
+        "after": {
+          "seconds": 2.19,
+          "failures": []
+        }
+      }
+    },
+    "windows-x86-64": {
+      "helper_sha256": "e131c9bd21ae4bbe06a1cc33ab63531a074868b541f11b47aa574d635e8d8e2d",
+      "python_sha256": "7c2fc2b303a4ee3cc14cc17b47bc6e8bca98c78792edd123b846a560da44b203",
+      "results": {
+        "main": {
+          "seconds": 86.53,
+          "failures": []
+        },
+        "number": {
+          "seconds": 9.15,
+          "failures": [
+            "FAIL: test_investigation_exports_numbering_as_observation_only (source_inspector_check.SourceInspectorCheck.test_investigation_exports_numbering_as_observation_only)"
+          ]
+        },
+        "utf8": {
+          "seconds": 2.52,
+          "failures": []
+        },
+        "before": {
+          "seconds": 3.74,
+          "failures": [
+            "FAIL: test_investigation_exports_numbering_as_observation_only (source_inspector_check.SourceInspectorCheck.test_investigation_exports_numbering_as_observation_only)",
+            "FAIL: test_report_protects_inputs_aliases_and_stale_sources (physical_comparison_check.PhysicalComparisonCheck.test_report_protects_inputs_aliases_and_stale_sources) (fmt='json')",
+            "FAIL: test_report_protects_inputs_aliases_and_stale_sources (physical_comparison_check.PhysicalComparisonCheck.test_report_protects_inputs_aliases_and_stale_sources) (fmt='txt')"
+          ]
+        },
+        "after": {
+          "seconds": 2.74,
+          "failures": []
+        }
+      }
+    }
+  },
+  "macos_arm64": {
+    "python_sha256": "35ffa2b4b2a02f2b51e4abd06144a76d7023bb103e0a50ede10011784e67c545",
+    "helper_sha256": "83c3493f8a052bce237b21466835f70bd70193d8c310fa82e1b1d71400a9cbb8",
+    "scope": "Reuse SHA5, P112 and IBX2 results from the merged revision. Numbering and report checks passed locally on the follow-up."
+  }
+}
