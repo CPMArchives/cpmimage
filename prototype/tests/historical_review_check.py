@@ -19,6 +19,37 @@ def outcome(source):
 
 @unittest.skipUnless(os.environ.get('CPMWB_KRAEMER_FILE'), 'external 22DISK definitions')
 class HistoricalReviewCheck(unittest.TestCase):
+    def check_shortfall(self, row, source, line, result):
+        # Use the independent comparison parser and count bytes before division.
+        from compare_kraemer_catalogue import physical
+        p = physical(source)
+        disk = p['size'] * p['sectors'] * p['cylinders'] * p['sides']
+        reserved = p['OFS'] * p['sectors'] if 'OFS' in p else p['SOFS']
+        block = (p['BLM'] + 1) * 128
+        count = p['DSM'] + 1
+        space = disk - reserved * p['size']
+        capacity, tail = divmod(space, block)
+        shortfall = count * block - space
+        self.assertGreater(shortfall, 0)
+        self.assertEqual(row['Decision'], 'Review only')
+        for key, value in [('Source line', line), ('DSM', count - 1), ('Block bytes', block),
+                           ('Reserved sectors', reserved), ('Whole blocks after reservation', capacity),
+                           ('Tail bytes', tail), ('Missing blocks', count - capacity),
+                           ('Shortfall bytes', shortfall)]:
+            self.assertEqual(int(row[key]), value, key)
+        self.assertIn(f'short by {shortfall} bytes', result)
+        self.assertEqual('cannot form' in result, bool(tail))
+        for key, phrase, applies in [('Exceeds whole disk', 'whole disk', count * block > disk),
+                                     ('Pointer width would change', 'width of file block pointers',
+                                      capacity <= 256 < count)]:
+            self.assertEqual(row[key], 'yes' if applies else 'no')
+            self.assertEqual(phrase in result, applies)
+        # A diagnostic experiment only. Never save or substitute this candidate.
+        trial = re.sub(r'\bDSM\s+\w+', f'DSM {capacity-1}', source)
+        followup = outcome(trial)
+        issue = followup.split()[0] if isinstance(followup, str) else ''
+        self.assertEqual(row['Next issue at capacity'], issue)
+
     def test_restored_commas_and_review_decisions(self):
         text = controls.collection()
         lines = text.splitlines(keepends=True)
@@ -32,6 +63,9 @@ class HistoricalReviewCheck(unittest.TestCase):
         with ledger.with_name('recorded-heads.csv').open(encoding='utf-8', newline='') as f:
             heads = {r['Source ID']:r for r in csv.DictReader(f)}
         self.assertEqual(len(heads), 62)
+        with ledger.with_name('oversized-allocations.csv').open(encoding='utf-8', newline='') as f:
+            oversized = {r['Source ID']:r for r in csv.DictReader(f)}
+        self.assertEqual(len(oversized), 141)
         self.assertEqual(set(heads), {k for k, row in decisions.items() if 'records head' in row['Current finding']})
         additional = set()
         complete = 0
@@ -54,6 +88,13 @@ class HistoricalReviewCheck(unittest.TestCase):
                 self.assertEqual(int(decision['Source line']), item['line'])
                 limit = lower.pop(name, None)
                 head = heads.pop(name, None)
+                if name in oversized:
+                    prior = head or decision
+                    self.assertEqual(prior['Decision'], 'Review only')
+                    self.assertIsInstance(result, str)
+                    self.assertEqual(result.split(' After reserving ')[0], prior['Current finding'])
+                    self.check_shortfall(oversized.pop(name), source, item['line'], result)
+                    continue
                 if head:
                     self.assertEqual(int(head['Source line']), item['line'])
                     if name in controls.LABELLED:
@@ -84,4 +125,5 @@ class HistoricalReviewCheck(unittest.TestCase):
         self.assertFalse(decisions)
         self.assertFalse(lower)
         self.assertFalse(heads)
+        self.assertFalse(oversized)
         self.assertEqual(additional, controls.ADDITIONAL)

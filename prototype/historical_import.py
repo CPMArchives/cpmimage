@@ -259,10 +259,27 @@ def _twentytwo(source):
     block = 128 << d['BSH']
     entries = d['DRM'] + 1
     reserved = d['OFS'] * width if 'OFS' in d else d['SOFS']
-    available = (cylinders * heads * width - reserved) * size // block
+    sectors = cylinders * heads * width
+    if reserved >= sectors:
+        raise ReviewOnly(f'The boot reservation uses {reserved} sectors out of {sectors}. '
+                         'Check OFS (tracks), SOFS (sectors) and geometry. No space remains for CP/M.')
+    available, tail = divmod((sectors - reserved) * size, block)
     total = d['DSM'] + 1
     if total > available:
-        raise ReviewOnly(f'DSM describes {d["DSM"]+1} blocks. Geometry and reservation give {available}.')
+        # Keep the source DSM. Even a one-block difference could be caused by
+        # the reservation, and changing DSM can change the width of pointers.
+        detail = (f'DSM describes {total} blocks. Geometry and reservation give {available}. '
+                  f'After reserving {reserved} sectors, the disk is short by '
+                  f'{(total - available) * block - tail} bytes.')
+        if tail:
+            detail += f' The last {tail} bytes cannot form a {block}-byte block.'
+        if total * block > sectors * size:
+            detail += ' Even the whole disk is too small. Check geometry, block size and DSM.'
+        else:
+            detail += ' Check the boot reservation and DSM (last block number, starting at zero).'
+        if available <= 256 < total:
+            detail += ' Reducing DSM to fit would change the width of file block pointers.'
+        raise ReviewOnly(detail)
     mask = (d['AL0'] << 8) | d['AL1']
     directory = mask.bit_count()
     if (max(d['AL0'], d['AL1']) > 255 or not 1 <= directory < total

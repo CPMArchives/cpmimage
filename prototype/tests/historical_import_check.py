@@ -25,6 +25,24 @@ END
 
 
 class HistoricalImportCheck(unittest.TestCase):
+    def test_oversized_allocations_stay_under_review(self):
+        # 77 x 26 x 128, less 52 sectors, leaves 243 KiB and 768 bytes.
+        for reservation in ('OFS 2', 'SOFS 52'):
+            source = sample().replace('OFS 2', reservation).replace('DSM 242', 'DSM 243')
+            with self.assertRaises(ReviewOnly) as error:
+                convert(source)
+            self.assertIn('short by 256 bytes', str(error.exception))
+            self.assertIn('last 768 bytes', str(error.exception))
+            self.assertNotIn('whole disk', str(error.exception))
+        with self.assertRaises(ReviewOnly) as error:
+            convert(sample().replace('OFS 2', 'SOFS 50').replace('DSM 242', 'DSM 256'))
+        self.assertIn('whole disk is too small', str(error.exception))
+        self.assertIn('width of file block pointers', str(error.exception))
+        self.assertNotIn('last 0 bytes', str(error.exception))
+        for reservation in ('OFS 77', 'SOFS 2003'):
+            with self.assertRaisesRegex(ReviewOnly, 'No space remains'):
+                convert(sample().replace('OFS 2', reservation))
+
     def test_both_syntaxes_and_source_retention(self):
         original = sample()
         for source in [original, original.replace('FM, HIGH','FM HIGH').replace('26,128','26 128'),

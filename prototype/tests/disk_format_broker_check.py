@@ -111,6 +111,11 @@ END
         self.image.write_bytes(imd_bytes())
         before = self.image.read_bytes()
         for i, source in [(0, original), (2, modified)]:
+            oversized = source.replace('DSM 5', 'DSM 6')
+            review = self.success('definition_import', text=oversized)
+            self.assertEqual(set(review), {'review_only', 'source'})
+            self.assertEqual(review['source'], oversized)
+            self.assertIn('short by 1024 bytes', review['review_only'])
             result = self.success('definition_import', text=file, block_index=i)
             record = result['record']
             self.assertEqual(record['import_source']['diskdefs_text'], source)

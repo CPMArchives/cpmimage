@@ -57,7 +57,9 @@ Open **File → Disk Format Editor…**, or choose **Disk Format Editor…** fro
 3. Check the proposed sector order, recording mode, reserved space and CP/M version. **View source…** shows the original entry, including after saving. A 22DISK import assumes CP/M 2.2. Annotated diskdefs can specify `sides`, `datarate`, `fm`, `heads`, `cylinders` and `secbase`. Review any assumed values before use.
 4. If a setting needs evidence from a disk, the editor shows the source and the reason for review without replacing the current draft. For example, investigate the first FM track before deciding how to count a `SKIP` prefix. A missing `END` prevents selection of that block.
 
-**A smaller allocation limit.** The last block CP/M may use is called DSM. For example, DSM 255 lets CP/M use blocks 0 through 255, including the directory. A disk can have additional sectors beyond this range. Workbench keeps the full disk geometry and excludes those sectors from file allocation.
+**Allocation limits.** DSM is the last block CP/M may use. For example, DSM 255 lets CP/M use blocks 0 through 255, including the directory. A disk can have additional sectors beyond this range. Workbench keeps the full disk geometry and excludes those sectors from file allocation.
+
+If the declared blocks exceed the available space, Workbench keeps the source under review and shows the byte shortfall. Check the block size, the number of sides and cylinders, and the boot reservation against a system disk. `OFS` counts tracks and `SOFS` counts sectors. A partial block cannot hold a complete allocation block. Check the disk parameter block before editing DSM. Changing from 257 blocks to 256 changes how CP/M reads file pointers.
 
 When a 22DISK definition sets a smaller limit, **Calculated layout** shows the limit and how many complete blocks it excludes. Check the geometry and reservation against a known image before editing. You can rename the interpretation. The editor locks the layout because changing the block size, skew or boot reservation would move the protected sectors. Select **New definition** to investigate another layout.
 
