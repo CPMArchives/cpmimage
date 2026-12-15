@@ -137,7 +137,7 @@ copies only. The catalogue and associations are unchanged.
 
 ## Comparing side orders
 
-On December 16 the macOS ARM64 Preview compared ALT, OUTOUT and OUTBACK
+On December 16 all five Preview targets compared ALT, OUTOUT and OUTBACK
 in Format Investigation. The test used the same two temporary IMDs described
 above, before attaching any mapping. OUTOUT and OUTBACK both read all 25
 development files and all 30 system files. Each of the four independent
@@ -157,23 +157,56 @@ The report stores each result under `side_order_comparisons`, keyed by
 file sets contribute to byte and presence comparisons. The limits are 128
 files and 32 MiB per order, and 16 distinct definitions per investigation.
 
-The focused run passed 28 backend cases without skips across
+The macOS ARM64 run passed 28 backend cases without skips across
 `outback_check`, `outback_xerox_check`, `investigation_check`,
 `near_match_check` and `side_order_check`. These include synthetic IMD
 and TD0 data, ambiguous and incomplete cases, report export, source changes,
 and the existing Bondwell and Ampro TD0 controls. The three offscreen Qt
 cases were `investigationComparesFilesAcrossSideOrders`,
 `guidedInvestigationKeepsCandidatesAsHypotheses` and
-`mixedDensityPreservesFirstTrackInBothInspectors`. Windows and Linux
-qualification for the comparison remains open.
+`mixedDensityPreservesFirstTrackInBothInspectors`.
+
+The [five-target results](side-order-comparison.json) include 18 shared
+backend cases and three Qt cases per target, all passing after the follow-up
+below. The macOS ARM64 run described above supplied those cases plus ten
+additional backend checks. Windows 11 and Debian 13 each ran ARM64 and
+emulated x64 builds from `c4c1931`. The guests used their staged Python and
+Qt dependencies. Windows used the existing helpers and Linux rebuilt both
+helpers. These checks cover the Preview source and interface. Installer
+qualification remains separate.
+
+Both Windows GUI runs returned success with empty redirected logs. Qt's
+file logger confirmed every case on rerun with the same binaries. On Linux
+x64 under QEMU, the comparison passed on the first run. The guided
+investigation test timed out waiting for the Format Editor catalogue.
+Qt reported that it needed 10.9 seconds, then 10.45 seconds in isolation.
+The isolated check passed after increasing its five-second wait to match the
+15-second wait for investigation results. Only the test changed. The results
+retain both failures and the rebuilt test's hashes.
 
 ## Reproduction
 
 Set `CPMIMAGE_ROOT` to the checkout, `CPMIMAGE_HELPER` to the target helper and
 `CPMWB_XEROX_DIR` to the directory containing the four original TD0 files.
-Set `CPMWB_KRAEMER_FILE` to the December 13 export for the additional
-RAW and IMD write checks. Use the target Python runtime with the Workbench
-dependencies and a writable temporary home for the test locks.
+Use the target Python runtime with the Workbench dependencies and a writable
+temporary home for the test locks.
+
+For the side-order comparison, set `CPMIMAGE_PYTHON` to that runtime and
+`GUI_CHECK` to the matching Qt test executable. Run from the checkout with
+the target Qt libraries and platform plugin available. Use `xvfb-run -a`
+for the GUI command on headless Linux.
+
+```sh
+"$CPMIMAGE_PYTHON" -I -B -m unittest discover -v -s prototype/tests -p outback_check.py
+"$CPMIMAGE_PYTHON" -I -B -m unittest discover -v -s prototype/tests -p outback_xerox_check.py -k eight_inch_capture
+"$CPMIMAGE_PYTHON" -I -B -m unittest discover -v -s prototype/tests -p investigation_check.py
+"$GUI_CHECK" -o side-order-qt.txt,txt investigationComparesFilesAcrossSideOrders \
+    guidedInvestigationKeepsCandidatesAsHypotheses \
+    mixedDensityPreservesFirstTrackInBothInspectors
+```
+
+For the separate XER7 allocation and write checks, set `CPMWB_KRAEMER_FILE`
+to the December 13 export and run the full historical test and boundary cases.
 
 ```sh
 python3 -I -B -m unittest discover -v -s prototype/tests -p outback_xerox_check.py

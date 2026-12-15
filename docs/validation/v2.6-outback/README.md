@@ -4,6 +4,10 @@ December 14, 2026. The [historical comparison](historical.md) and
 [five-target Preview checks](five-target/README.md) extend the initial macOS
 development checks below. Release qualification remains separate.
 
+The [December 16 follow-up](historical.md#comparing-side-orders) covers
+file comparison in Format Investigation. It uses the Xerox reference files
+to distinguish two orders that produce the same directory listing.
+
 ## Scope
 
 The Disk Format Editor can author and recognize a uniform OUTBACK profile:

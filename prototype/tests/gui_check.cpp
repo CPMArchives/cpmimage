@@ -1447,7 +1447,8 @@ private slots:
         QCOMPARE(window.entryCount(),1);QVERIFY(!QFileInfo::exists(temp.filePath("ibm3740-independent.FDF")));
         const int resultCount=rows->rowCount();create->click();
         QPointer<QDialog> custom=window.findChild<QDialog *>("diskFormatEditor");QVERIFY(custom);QCOMPARE(custom->windowTitle(),QString("Format Editor"));
-        QTRY_VERIFY(custom->findChild<QComboBox *>("diskFormatRecords")->count()>1);
+        // The editor loads the catalogue asynchronously, as the investigation does above.
+        QTRY_VERIFY_WITH_TIMEOUT(custom->findChild<QComboBox *>("diskFormatRecords")->count()>1, 15000);
         QCOMPARE(custom->findChild<QLineEdit *>("diskFormatIdentifier")->text(),QString());
         QVERIFY(custom->findChild<QPlainTextEdit *>("diskFormatGeneratedDiskdefs"));
         QVERIFY(!custom->findChild<QPushButton *>("diskFormatSave")->isEnabled());custom->reject();QTRY_VERIFY(!custom);
