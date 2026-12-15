@@ -2,6 +2,9 @@
 """Bounded ImageDisk decoding that preserves physical and recorded addresses."""
 
 
+ADDRESS_MISMATCH = 'Recorded sector addresses differ from their physical track addresses.'
+
+
 class ImdError(ValueError):
     pass
 
@@ -53,7 +56,7 @@ def decode_imd(data):
             if status not in (1, 2):
                 reasons.add('Missing, deleted or error-marked sectors require read-only inspection.')
             if (cylinders[index], heads[index]) != (cylinder, head):
-                reasons.add('Recorded sector addresses differ from their physical track addresses.')
+                reasons.add(ADDRESS_MISMATCH)
             label = ('unavailable', 'normal', 'compressed', 'deleted data mark',
                      'compressed, deleted data mark', 'data error', 'compressed, data error',
                      'deleted data mark, data error', 'compressed, deleted data mark, data error')[status]

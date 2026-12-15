@@ -63,6 +63,16 @@ static QFileDialog *fileDialog() {
     return nullptr;
 }
 
+// Display labels include aliases and verification status. Select by stable ID.
+static QList<QListWidgetItem *> formatItems(QListWidget *list, const QString &id) {
+    QList<QListWidgetItem *> matches;
+    for (int i = 0; i < list->count(); ++i) {
+        auto *item = list->item(i);
+        if (item->data(Qt::UserRole).toJsonObject()["id"].toString() == id) matches.append(item);
+    }
+    return matches;
+}
+
 class GuiCheck : public QObject {
     Q_OBJECT
 private slots:
@@ -222,11 +232,161 @@ private slots:
         QTRY_VERIFY(window.findChild<QDialog *>("originalByteInspector"));auto *bytes=window.findChild<QPlainTextEdit *>("originalSourceBytes");QVERIFY(bytes && bytes->isReadOnly());QTRY_VERIFY(!bytes->toPlainText().isEmpty());
         QVERIFY(bytes->toPlainText().startsWith("00000000"));QFile original(path);QVERIFY(original.open(QIODevice::ReadOnly));QFile fixture(root+"/fixtures/ibm3740-independent.raw");QVERIFY(fixture.open(QIODevice::ReadOnly));QCOMPARE(original.readAll(),fixture.readAll());window.findChild<QDialog *>("originalByteInspector")->close();
     }
+    void originalXeroxReadingChoice() {
+        const auto folder = qEnvironmentVariable("CPMWB_XEROX_DIR");
+        if (folder.isEmpty()) QSKIP("External Xerox 16/8 captures not configured");
+        QTemporaryDir temp;
+        const auto image = temp.filePath("capture.td0");
+        QVERIFY(QFile::copy(folder + "/16-8dev5.td0", image));
+        Window window(qEnvironmentVariable("CPMIMAGE_ROOT"), qEnvironmentVariable("CPMIMAGE_PYTHON"),
+                      qEnvironmentVariable("CPMIMAGE_HELPER"), 30000, 2000, {},
+                      temp.filePath("settings.ini"), temp.filePath("definitions"));
+        window.show();
+        QSignalSpy done(&window, &Window::completed);
+        window.loadCatalogue();
+        QVERIFY(done.wait(15000));
+        QVERIFY(done.takeFirst()[0].toBool());
+        QTimer choose;
+        bool offered = false;
+        connect(&choose, &QTimer::timeout, &window, [&] {
+            auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+            if (!dialog) return;
+            choose.stop();
+            auto *items = dialog->findChild<QListWidget *>("formatPickerList");
+            auto *buttons = dialog->findChild<QDialogButtonBox *>();
+            if (!items || !items->currentItem() || !buttons ||
+                !items->currentItem()->text().contains("XER7") ||
+                buttons->button(QDialogButtonBox::Open)->text() != "Open read-only") {
+                dialog->reject();
+                return;
+            }
+            offered = true;
+            buttons->button(QDialogButtonBox::Open)->click();
+        });
+        choose.start(30);
+        window.inspectImage(image);
+        QVERIFY(done.wait(45000));
+        QVERIFY(offered);
+        QVERIFY(done.takeFirst()[0].toBool());
+        QCOMPARE(window.entryCount(), 25);
+        auto *notice = window.findChild<QLabel *>("readOnlyNotice");
+        QVERIFY(notice && notice->isVisible());
+        QVERIFY(notice->text().contains("OUTBACK"));
+    }
+
+    void expandedCatalogueExplainsStatusAndWithholdsResearchTrials() {
+        const auto root=qEnvironmentVariable("CPMIMAGE_ROOT");QTemporaryDir temp;
+        Window window(root,qEnvironmentVariable("CPMIMAGE_PYTHON","python3"),qEnvironmentVariable("CPMIMAGE_HELPER"),30000,2000,{},temp.filePath("settings.ini"),temp.filePath("definitions"));window.show();
+        QSignalSpy done(&window,&Window::completed);window.loadCatalogue();QVERIFY(done.wait(15000));QVERIFY(done.takeFirst()[0].toBool());
+        window.openImage(root+"/fixtures/ibm3740-independent.raw","ibm-3740","raw");QVERIFY(done.wait(15000));QVERIFY(done.takeFirst()[0].toBool());
+        bool checked=false;QTimer poll;QElapsedTimer elapsed;elapsed.start();
+        connect(&poll,&QTimer::timeout,&window,[&]{
+            auto *dialog=qobject_cast<QDialog *>(QApplication::activeModalWidget());if(!dialog || dialog->objectName()!="formatPicker")return;
+            if(elapsed.elapsed()>15000){poll.stop();dialog->reject();return;}
+            auto *list=dialog->findChild<QListWidget *>("formatPickerList");if(!list || !list->count())return;
+            if(!list->item(0)->data(Qt::UserRole).toJsonObject()["compatibility"].isObject())return;
+            auto *group=dialog->findChild<QComboBox *>();group->setCurrentIndex(1);
+            auto *search=dialog->findChild<QLineEdit *>("formatPickerSearch");
+            for (const auto &pair : QList<QPair<QString, QString>>{
+                    {"Mitsubishi PLC", "22disk-mit2"}, {"Seiko · 5.25-inch", "22disk-sei1"},
+                    {"PCW 8256 · 5.25-inch", "22disk-ams1"}, {"PCW 9256", "22disk-amsd"},
+                    {"Ampro · medium disputed", "amp3"}, {"Ampro · 3.5-inch", "amp5"},
+                    {"CCS 40DS preset", "bettercpm-ccs-40ds"}, {"CPMSIM default preset", "bettercpm-default"}}) {
+                search->setText(pair.first);
+                if (list->count()!=1 || list->item(0)->data(Qt::UserRole).toJsonObject()["id"]!=pair.second
+                    || !list->item(0)->text().contains(pair.first)
+                    || !dialog->findChild<QPlainTextEdit *>("formatPickerDiagnostics")->toPlainText().contains("Shares RAW parameters")) {
+                    poll.stop();dialog->reject();QFAIL(qPrintable("Missing separate RAW choice for " + pair.first));
+                }
+            }
+            for (const auto &pair : QList<QPair<QString, QString>>{
+                    {"zen9", "ibm-3740"}, {"Zenith Z-100", "ibm-3740"},
+                    {"22disk-trsc", "morsddd"}, {"Hurricane CP/M", "morsddd"},
+                    {"22disk-cas2", "22disk-fuj2"}, {"Casio FP-1100", "22disk-fuj2"},
+                    {"22disk-zeng", "22disk-osbb"}, {"Zenith Z-37 ED", "22disk-osbb"}}) {
+                search->setText(pair.first);
+                // A machine such as the Zenith Z-100 has other valid layouts.
+                int matches = 0;
+                for (int i=0; i<list->count(); ++i) {
+                    if (list->item(i)->data(Qt::UserRole).toJsonObject()["id"] == pair.second) {
+                        list->setCurrentRow(i);
+                        ++matches;
+                    }
+                }
+                if (matches!=1 || (!pair.first.contains(' ') && list->count()!=1)
+                    || !dialog->findChild<QPlainTextEdit *>("formatPickerDiagnostics")->toPlainText().contains("Layout alias")) {
+                    poll.stop();dialog->reject();QFAIL(qPrintable("Expected one shared layout for " + pair.first));
+                }
+            }
+            search->setText("22disk-A1");
+            bool matched=false;
+            for(int i=0;i<list->count();++i)
+                if(list->item(i)->data(Qt::UserRole).toJsonObject()["id"]=="ibm-3740")
+                    matched=list->item(i)->text().contains("22disk-A1");
+            if(!matched){poll.stop();dialog->reject();QFAIL("Missing A1 alias for ibm-3740");}
+            search->setText("scopy-IBM3740");
+            if (list->count()!=1 || list->item(0)->data(Qt::UserRole).toJsonObject()["id"]!="ibm-3740"
+                || !list->item(0)->text().contains("scopy-IBM3740")
+                || !dialog->findChild<QPlainTextEdit *>("formatPickerDiagnostics")->toPlainText().contains("row 102")) {
+                poll.stop();dialog->reject();QFAIL("SCopy must find IBM 3740 and identify its worksheet row");
+            }
+            search->setText("22disk-JET1");
+            if (list->count()!=1 || list->item(0)->data(Qt::UserRole).toJsonObject()["id"]!="22disk-cal1"
+                || !dialog->findChild<QPlainTextEdit *>("formatPickerDiagnostics")->toPlainText().contains("ORDER SIDES")) {
+                poll.stop();dialog->reject();QFAIL("JET1 must locate the reviewed Jet-80 layout");
+            }
+            search->setText("22disk-TRSI");
+            if (list->count()!=1 || list->item(0)->data(Qt::UserRole).toJsonObject()["id"]!="22disk-trs9"
+                || !dialog->findChild<QPlainTextEdit *>("formatPickerDiagnostics")->toPlainText().contains("Single-sided Montezuma")) {
+                poll.stop();dialog->reject();QFAIL("Kraemer TRSI must find the single-sided layout and explain the identifier collision");
+            }
+            for (const auto query : {"22disk-SEE2", "Seequa Chameleon"}) {
+                search->setText(query);
+                if (list->count()!=1 || list->item(0)->data(Qt::UserRole).toJsonObject()["id"]!="22disk-ibm2"
+                    || !list->item(0)->text().contains("22disk-SEE2")
+                    || dialog->findChild<QDialogButtonBox *>()->button(QDialogButtonBox::Open)->isEnabled()) {
+                    poll.stop();dialog->reject();QFAIL("Research aliases must keep the source name searchable and opening disabled");
+                }
+            }
+            search->setText("scopy-siemens6");
+            const auto scopyFindings=dialog->findChild<QPlainTextEdit *>("formatPickerDiagnostics")->toPlainText();
+            if (list->count()!=1 || !list->item(0)->text().contains("research only")
+                || !list->item(0)->text().contains("Siemens SMP-SYS 900 Format 2")
+                || !scopyFindings.contains("DISKDEF row 268") || !scopyFindings.contains("head ID 2")
+                || scopyFindings.contains("available for a directory-only trial")
+                || dialog->findChild<QDialogButtonBox *>()->button(QDialogButtonBox::Open)->isEnabled()) {
+                poll.stop();dialog->reject();QFAIL("SCopy research must retain source and head labels with opening disabled");
+            }
+            search->setText("22disk-XER7");
+            const auto findings=dialog->findChild<QPlainTextEdit *>("formatPickerDiagnostics")->toPlainText();
+            if(list->count()!=1 || !list->item(0)->text().contains("research only")
+               || !list->item(0)->text().contains("XEROX 16/8")
+               || !findings.contains("Larry Kraemer") || !findings.contains("163 blocks")
+               || findings.contains("available for a directory-only trial")
+               || dialog->findChild<QDialogButtonBox *>()->button(QDialogButtonBox::Open)->isEnabled()) {
+                poll.stop();dialog->reject();QFAIL("Provisional XER7 must explain its source and block discrepancy without allowing a trial");
+            }
+            search->clear();
+            for(int i=0;i<list->count();++i)if(list->item(i)->data(Qt::UserRole).toJsonObject()["id"]=="trsf") {
+                list->setCurrentRow(i);poll.stop();const auto close=qScopeGuard([dialog]{dialog->reject();});
+                QVERIFY(list->item(i)->text().contains("unsupported research entry"));
+                QVERIFY(!dialog->findChild<QDialogButtonBox *>()->button(QDialogButtonBox::Open)->isEnabled());
+                QVERIFY(dialog->findChild<QPlainTextEdit *>("formatPickerDiagnostics")->toPlainText().contains("Unknown directive sides"));
+                QVERIFY(dialog->findChild<QLabel *>("formatPreviewStatus")->text().contains("Research entry"));
+                checked=true;return;
+            }
+        });poll.start(20);window.findChild<QPushButton *>("chooseFormat")->click();QVERIFY(checked);
+    }
+
     void liveFormatPreviewKeepsSessionUntilApply() {
         const auto root=qEnvironmentVariable("CPMIMAGE_ROOT");QTemporaryDir temp;QVERIFY(temp.isValid());
         const auto path=temp.filePath("directory.raw");QVERIFY(QFile::copy(root+"/fixtures/ibm3740-independent.raw",path));
         Window window(root,qEnvironmentVariable("CPMIMAGE_PYTHON","python3"),qEnvironmentVariable("CPMIMAGE_HELPER"),30000,2000,{},temp.filePath("settings.ini"),temp.filePath("definitions"));window.show();
-        QSignalSpy done(&window,&Window::completed);window.loadCatalogue();QVERIFY(done.wait(15000));QVERIFY(done.takeFirst()[0].toBool());window.openImage(path,"ibm-3740","raw");QVERIFY(done.wait(15000));QVERIFY(done.takeFirst()[0].toBool());
+        // Only this test needs two names for identical IBM 3740 geometry.
+        QSignalSpy done(&window,&Window::completed);
+        window.loadCatalogue(root+"/prototype/tests/preview-alias.diskdefs");
+        QVERIFY(done.wait(15000));QVERIFY(done.takeFirst()[0].toBool());
+        window.openImage(path,"ibm-3740","raw");QVERIFY(done.wait(15000));QVERIFY(done.takeFirst()[0].toBool());
         auto *chooser=window.findChild<QPushButton *>("chooseFormat");QVERIFY(chooser->isEnabled());
         for(bool apply:{false,true}) {
             QTimer poll;int stage=0;bool checked=false;QElapsedTimer elapsed;elapsed.start();
@@ -238,7 +398,8 @@ private slots:
                 auto *files=preview->findChild<QTableWidget *>("formatPreviewFiles");
                 if(stage==0 && files->rowCount()==3) {
                     QCOMPARE(chooser->text(),QString("ibm-3740"));
-                    for(int n=0;n<list->count();++n)if(list->item(n)->data(Qt::UserRole).toJsonObject()["id"]=="ibm-3740-alias") {list->setCurrentRow(n);stage=1;return;}
+                    const auto aliases = formatItems(list, "ibm-3740-alias");
+                    if (aliases.size() == 1) {list->setCurrentItem(aliases.first());stage=1;return;}
                     poll.stop();dialog->reject();return;
                 }
                 if(stage==1 && preview->property("previewFormat").toString()=="ibm-3740-alias") {
@@ -437,6 +598,90 @@ private slots:
             box->accept();
         });poll.start(20);conversion->trigger();poll.stop();QVERIFY(explained);
     }
+    void diskFormatEditorSelectsHistoricalBlock() {
+        // This test supplies its own path and dismisses the chooser immediately.
+        // Do not race the Windows native picker while its thread is starting.
+        const bool nativeDisabled = QApplication::testAttribute(Qt::AA_DontUseNativeDialogs);
+        QApplication::setAttribute(Qt::AA_DontUseNativeDialogs);
+        const auto restoreDialogs = qScopeGuard([nativeDisabled] {
+            QApplication::setAttribute(Qt::AA_DontUseNativeDialogs, nativeDisabled);
+        });
+        QTemporaryDir temp;
+        Window window(qEnvironmentVariable("CPMIMAGE_ROOT"), qEnvironmentVariable("CPMIMAGE_PYTHON"),
+                      qEnvironmentVariable("CPMIMAGE_HELPER"), 30000, 2000, {},
+                      temp.filePath("settings.ini"), temp.filePath("definitions"));
+        window.show();
+        QFile file(temp.filePath("definitions.txt"));
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        const QByteArray block("BEGIN ZZ9 Test historical import\r\nDENSITY MFM, LOW\r\n"
+            "CYLINDERS 2 SIDES 2 SECTORS 4,512\r\nSIDE1 0 1,3,2,4\r\n"
+            "SIDE2 242 1,3,2,4\r\nORDER CYLINDERS\r\n"
+            "BSH 3 BLM 7 EXM 0 DSM 4 DRM 31 AL0 80H AL1 0 OFS 1\r\nEND\r\n");
+        auto skip = block;
+        skip.replace("ZZ9", "SK9").replace("4,512", "4 512 SKIP").replace("MFM, LOW", "MFM LOW");
+        file.write("NOTE review\r\n" + skip + block);
+        file.close();
+        bool passed = false;
+        QTimer::singleShot(0, &window, [&] {
+            auto *editor = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+            QVERIFY(editor);
+            const auto close = qScopeGuard([editor] { editor->done(QDialog::Rejected); });
+            auto *records = editor->findChild<QComboBox *>("diskFormatRecords");
+            QTRY_VERIFY_WITH_TIMEOUT(records->count() > 1, 15000);
+            auto *name = editor->findChild<QLineEdit *>("diskFormatIdentifier");
+            auto *validation = editor->findChild<QLabel *>("diskFormatValidation");
+            name->setText("keep-me");
+            for (const QString &id : {QString("SK9"), QString("ZZ9")}) {
+                editor->findChild<QPushButton *>("diskFormatImport")->click();
+                auto *chooser = editor->findChild<QFileDialog *>("diskFormatImportDialog");
+                QVERIFY(chooser);
+                emit chooser->fileSelected(file.fileName());
+                chooser->reject();
+                QTRY_VERIFY(editor->findChild<QDialog *>("diskFormatImportChoices"));
+                auto *list = editor->findChild<QTableWidget *>("diskFormatImportRows");
+                QCOMPARE(list->rowCount(), 2);
+                auto *search = editor->findChild<QLineEdit *>("diskFormatImportSearch");
+                auto *review = editor->findChild<QPushButton *>("diskFormatImportReview");
+                search->setText("no results");
+                QVERIFY(!review->isEnabled());
+                search->setText(id.toLower());
+                QCOMPARE(list->item(list->currentRow(), 2)->text(), id);
+                QVERIFY(review->isEnabled());
+                review->click();
+                if (id == "SK9") {
+                    QTRY_VERIFY(editor->findChild<QDialog *>("diskFormatSourceDialog"));
+                    auto *info = editor->findChild<QDialog *>("diskFormatSourceDialog");
+                    QVERIFY(info->findChild<QLabel *>()->text().contains("SKIP"));
+                    info->reject();
+                    QTRY_VERIFY(!editor->findChild<QDialog *>("diskFormatSourceDialog"));
+                    QCOMPARE(name->text(), QString("keep-me"));
+                }
+            }
+            QTRY_COMPARE(name->text(), QString("zz9"));
+            QVERIFY(editor->findChild<QPlainTextEdit *>("diskFormatGeneratedLayout")->toPlainText().contains("recorded_heads"));
+            QVERIFY(editor->findChild<QLabel *>("diskFormatDerived")->text().contains("DSM 4"));
+            QVERIFY(!editor->findChild<QComboBox *>("diskFormatSideOrder")->isEnabled());
+            QVERIFY(editor->findChild<QPlainTextEdit *>("diskFormatGeneratedDiskdefs")->toPlainText().contains("workbench:blocks=5"));
+            QCOMPARE(editor->findChild<QComboBox *>("diskFormatSideOrder")->currentIndex(), 2);
+            QCOMPARE(editor->findChild<QLineEdit *>("diskFormatSlots")->text(), QString("0,2,1,3"));
+            QCOMPARE(editor->findChild<QPushButton *>("diskFormatExport")->text(), QString("Export interpretation…"));
+            editor->findChild<QPushButton *>("diskFormatSource")->click();
+            auto *source = editor->findChild<QDialog *>("diskFormatSourceDialog");
+            QVERIFY(source);
+            QCOMPARE(source->findChild<QPlainTextEdit *>()->toPlainText(), QString::fromUtf8(block).replace("\r\n","\n"));
+            source->reject();
+            editor->findChild<QPushButton *>("diskFormatValidate")->click();
+            QTRY_VERIFY(validation->text().contains("accepted"));
+            editor->findChild<QPushButton *>("diskFormatSave")->click();
+            QTRY_VERIFY(records->findData("zz9") >= 0);
+            passed = true;
+        });
+        window.findChild<QAction *>("diskFormatEditorAction")->trigger();
+        QVERIFY(passed);
+        QVERIFY(file.open(QIODevice::ReadOnly));
+        QCOMPARE(file.readAll(), "NOTE review\r\n" + skip + block);
+    }
+
     void diskFormatEditorShowsUnspecifiedLayout() {
         DiskFormatEditor editor([](QJsonObject, DiskFormatEditor::Reply reply) { reply({}, {}); }, {}, {}, {}, nullptr);
         auto *preview = editor.findChild<QPlainTextEdit *>("diskFormatGeneratedLayout");
@@ -448,6 +693,21 @@ private slots:
         QVERIFY(text.contains("Physical geometry: not yet resolved"));
         QVERIFY(!editor.hasUnsavedWork());
     }
+    void diskFormatEditorRetainsAndAuthorsOutbackOrder() {
+        const auto record=QJsonDocument::fromJson(R"JSON({"schema_version":2,"record_id":"12345678-1234-4234-8234-123456789012","identifier":"outback-test","definition":{"seclen":128,"tracks":8,"sectrk":8,"blocksize":1024,"maxdir":32,"dirblks":null,"os":"2.2","boot":{"unit":"tracks","count":2},"skew":{"mode":"step","step":1},"logicalextents":null,"offset":{"unit":"bytes","value":0},"libdsk_format":null},"layout":{"track_order":[[0,0],[1,0],[2,0],[3,0],[3,1],[2,1],[1,1],[0,1]],"default":{"mode":5,"size":128,"sectors":[9,10,11,12,13,14,15,16]}}})JSON").object();
+        QJsonObject sent;
+        DiskFormatEditor editor([&](QJsonObject message,DiskFormatEditor::Reply reply){
+            if(message["op"]=="definition_import")reply({{"record",record},{"diagnostics",QJsonArray{}}},{});
+            else {if(message["op"]=="definition_validate")sent=message["record"].toObject();reply({},{});}
+        },{},{},{},nullptr);
+        editor.importText(QString::fromUtf8(QJsonDocument(record).toJson()));editor.show();
+        auto *order=editor.findChild<QComboBox *>("diskFormatSideOrder");QVERIFY(order);QCOMPARE(order->currentIndex(),2);QVERIFY(order->currentText().contains("OUTBACK"));
+        editor.findChild<QPushButton *>("diskFormatValidate")->click();QCOMPARE(sent["layout"],record["layout"]);
+        order->setCurrentIndex(1);order->setCurrentIndex(2);
+        editor.findChild<QPushButton *>("diskFormatValidate")->click();QCOMPARE(sent["layout"],record["layout"]);
+        QCOMPARE(sent["schema_version"].toInt(),2);
+    }
+
     void diskFormatEditorReviewsComplementedInterpretation() {
         const auto record=QJsonDocument::fromJson(R"JSON({"schema_version":3,"record_id":"12345678-1234-4234-8234-123456789012","identifier":"complemented-test","definition":{"seclen":512,"tracks":4,"sectrk":4,"blocksize":1024,"maxdir":32,"dirblks":null,"os":"2.2","boot":{"unit":"sectors","count":4},"skew":{"mode":"default"},"logicalextents":null,"offset":{"unit":"bytes","value":0},"libdsk_format":null},"layout":{"track_order":[[0,0],[0,1],[1,0],[1,1]],"default":{"mode":5,"size":512,"sectors":[1,3,2,4]},"tracks":{"0/1":{"mode":4}},"complement_data":true}})JSON").object();
         QJsonObject sent;
@@ -725,7 +985,7 @@ private slots:
             QVERIFY(editor);
             const auto close = qScopeGuard([editor] { editor->done(QDialog::Rejected); });
             auto *records = editor->findChild<QComboBox *>("diskFormatRecords");
-            QTRY_VERIFY(records->count() > 1);
+            QTRY_VERIFY_WITH_TIMEOUT(records->count() > 1, 15000);
             editor->findChild<QPushButton *>("diskFormatImport")->click();
             auto *chooser = editor->findChild<QFileDialog *>("diskFormatImportDialog");
             QVERIFY(chooser);
@@ -836,6 +1096,116 @@ private slots:
         window.openImage(root+"/fixtures/ibm3740-truncated.raw","ibm-3740","raw");
         QVERIFY(done.wait(15000));QVERIFY(!done.takeFirst()[0].toBool());
         QVERIFY(!information->isEnabled());QVERIFY(name->toolTip().isEmpty());
+    }
+
+    void physicalInspectorsShowRecordedNumberingWithoutChangingScanOrder() {
+        QTemporaryDir temp;
+        Window window(qEnvironmentVariable("CPMIMAGE_ROOT"), qEnvironmentVariable("CPMIMAGE_PYTHON", "python3"),
+                      qEnvironmentVariable("CPMIMAGE_HELPER"), 30000, 2000, {}, temp.filePath("settings.ini"));
+        window.show();
+        window.findChild<QAction *>("physicalCompareAction")->trigger();
+        auto *dialog = window.findChild<QDialog *>("physicalComparison");
+        QVERIFY(dialog);
+        for (const auto &side : {QString("Left"), QString("Right")}) {
+            QByteArray imd("IMD 1.18: numbered tracks\x1a");
+            for (int c = 0; c < 4; ++c) {
+                for (int h = 0; h < 2; ++h) {
+                    const int recorded = side == "Left" ? c + h*4 : 2*c + h;
+                    for (int value : {5, c, 128+h, 2, 0, 2, 1, recorded, recorded, 2, 65+c*2+h, 2, 97+c*2+h})
+                        imd.append(char(value));
+                }
+            }
+            QFile file(temp.filePath(side + ".imd"));
+            QVERIFY(file.open(QIODevice::WriteOnly));
+            QCOMPARE(file.write(imd), imd.size());
+            file.close();
+            dialog->findChild<QLineEdit *>("physical" + side)->setText(file.fileName());
+        }
+        dialog->findChild<QPushButton *>("physicalCompareRun")->click();
+        QTRY_VERIFY_WITH_TIMEOUT(dialog->findChild<QTableWidget *>("physicalComparisonRows")->rowCount() > 0, 15000);
+        dialog->findChild<QTabBar *>("physicalComparisonPages")->setCurrentIndex(3);
+        QTRY_COMPARE_WITH_TIMEOUT(dialog->findChildren<QLabel *>("physicalDiskNumbering").size(), 2, 15000);
+        for (const auto &side : {QString("Left"), QString("Right")}) {
+            auto *inspector = dialog->findChild<QWidget *>("physical" + side + "Pane");
+            const QString type = side == "Left" ? "COLUMBIA" : "EVEN-ODD";
+            QCOMPARE(inspector->findChild<QLabel *>("physicalDiskNumbering")->text(), type + " numbering");
+            QVERIFY(inspector->findChild<QLabel *>("physicalDiskSource")->text().contains("16 sector headers"));
+            auto *picker = inspector->findChild<QComboBox *>("physicalDiskTrack");
+            QTRY_VERIFY(picker->isEnabled());
+            picker->setCurrentIndex(3);
+            auto *status = inspector->findChild<QLabel *>("physicalDiskByteStatus");
+            QTRY_VERIFY(status->text().contains(side == "Left" ? "Recorded 5/1" : "Recorded 3/1"));
+            QVERIFY(status->text().contains("Track 1/1"));
+            QVERIFY(status->text().contains("scan position 1 · Recorded"));
+            QVERIFY(status->text().contains("sector ID 2"));
+            QTRY_VERIFY(inspector->findChild<QPlainTextEdit *>("physicalDiskBytes")->toPlainText().contains("44 44"));
+        }
+        dialog->reject();
+        window.findChild<QAction *>("investigateFormatAction")->trigger();
+        auto *investigation = window.findChild<QDialog *>("formatInvestigation");
+        QVERIFY(investigation);
+        investigation->findChild<QLineEdit *>("investigationSource")->setText(temp.filePath("Left.imd"));
+        investigation->findChild<QLineEdit *>("known-tracks")->setText("8");
+        investigation->findChild<QPushButton *>("investigateRun")->click();
+        auto *summary = investigation->findChild<QLabel *>("investigationSummary");
+        QTRY_VERIFY_WITH_TIMEOUT(summary->text().contains("COLUMBIA numbering"), 15000);
+        investigation->findChild<QTabBar *>("investigationPages")->setCurrentIndex(2);
+        auto *tracks = investigation->findChild<QTableWidget *>("investigationRows");
+        QTRY_COMPARE(tracks->rowCount(), 8);
+        QCOMPARE(tracks->item(3, 0)->text(), QString("Track 1/1"));
+        QCOMPARE(tracks->item(3, 1)->text(), QString("2 recorded sectors · recorded as 5/1"));
+        QVERIFY(!investigation->findChild<QPushButton *>("reviewInvestigationHypothesis")->isEnabled());
+    }
+
+    void mixedDensityPreservesFirstTrackInBothInspectors() {
+        QTemporaryDir temp;
+        Window window(qEnvironmentVariable("CPMIMAGE_ROOT"), qEnvironmentVariable("CPMIMAGE_PYTHON", "python3"),
+                      qEnvironmentVariable("CPMIMAGE_HELPER"), 30000, 2000, {}, temp.filePath("settings.ini"));
+        window.show();
+        window.findChild<QAction *>("physicalCompareAction")->trigger();
+        auto *dialog = window.findChild<QDialog *>("physicalComparison");
+        QVERIFY(dialog);
+        for (const auto &side : {QString("Left"), QString("Right")}) {
+            QByteArray imd("IMD 1.18: density only\x1a");
+            for (int c = 0; c < 4; ++c) {
+                const int mode = c == 0 && side == "Left" ? 2 : 5;
+                for (int value : {mode, c, 0, 2, 0, 2, 1, 2, 65+c, 2, 97+c})
+                    imd.append(char(value));
+            }
+            QFile file(temp.filePath(side + ".imd"));
+            QVERIFY(file.open(QIODevice::WriteOnly));
+            QCOMPARE(file.write(imd), imd.size());
+            file.close();
+            dialog->findChild<QLineEdit *>("physical" + side)->setText(file.fileName());
+        }
+        dialog->findChild<QPushButton *>("physicalCompareRun")->click();
+        QTRY_VERIFY_WITH_TIMEOUT(dialog->findChild<QTableWidget *>("physicalComparisonRows")->rowCount() > 0, 15000);
+        dialog->findChild<QTabBar *>("physicalComparisonPages")->setCurrentIndex(3);
+        auto *inspector = dialog->findChild<QWidget *>("physicalLeftPane");
+        QTRY_VERIFY_WITH_TIMEOUT(inspector->findChild<QLabel *>("physicalDiskDensity"), 15000);
+        QVERIFY(inspector->findChild<QLabel *>("physicalDiskSource")->text().contains("256 bytes"));
+        QTRY_VERIFY(inspector->findChild<QPlainTextEdit *>("physicalDiskBytes")->toPlainText().contains("41 41"));
+        auto *control = dialog->findChild<QWidget *>("physicalRightPane");
+        QTRY_VERIFY(control->findChild<QLabel *>("physicalDiskSource"));
+        // The right pane can still be reading its sector after the left is ready.
+        // Finish both requests before starting another operation on this window.
+        QTRY_VERIFY(control->findChild<QPlainTextEdit *>("physicalDiskBytes")->toPlainText().contains("41 41"));
+        QVERIFY(!control->findChild<QLabel *>("physicalDiskDensity"));
+        dialog->reject();
+        window.findChild<QAction *>("investigateFormatAction")->trigger();
+        auto *investigation = window.findChild<QDialog *>("formatInvestigation");
+        QVERIFY(investigation);
+        investigation->findChild<QLineEdit *>("investigationSource")->setText(temp.filePath("Left.imd"));
+        investigation->findChild<QLineEdit *>("known-tracks")->setText("4");
+        // This tiny fixture exercises the density observation. Constrain the
+        // filesystem search to one trial, especially on emulated targets.
+        investigation->findChild<QLineEdit *>("known-block_size")->setText("1024");
+        investigation->findChild<QLineEdit *>("known-directory_entries")->setText("16");
+        investigation->findChild<QLineEdit *>("known-boot_sectors")->setText("0");
+        investigation->findChild<QLineEdit *>("known-skew")->setText("0");
+        investigation->findChild<QPushButton *>("investigateRun")->click();
+        auto *summary = investigation->findChild<QLabel *>("investigationSummary");
+        QTRY_VERIFY_WITH_TIMEOUT(summary->text().contains("22DISK SKIP is a hypothesis"), 15000);
     }
 
     void physicalComparisonReadsOriginalCaptureEvidence() {
@@ -3294,16 +3664,18 @@ private slots:
             QVERIFY(list && findings && group);
             group->setCurrentIndex(1);
             QCOMPARE(list->count(), 4);
-            const auto alpha=list->findItems("alpha",Qt::MatchExactly);QCOMPARE(alpha.size(),1);list->setCurrentItem(alpha.first());
+            const auto alpha=formatItems(list, "alpha");QCOMPARE(alpha.size(),1);list->setCurrentItem(alpha.first());
             QVERIFY(findings->isReadOnly());
             QVERIFY(findings->toPlainText().contains("Candidate 1 of 3"));
             QVERIFY(findings->toPlainText().contains("equal evidence are ordered by format ID"));
             QVERIFY(findings->toPlainText().contains("128 bytes short"));
             QVERIFY(findings->toPlainText().contains("CP/M directory readable"));
-            list->setCurrentItem(list->findItems("larger",Qt::MatchExactly).first());
+            const auto larger = formatItems(list, "larger");
+            QCOMPARE(larger.size(), 1);
+            list->setCurrentItem(larger.first());
             QVERIFY(findings->toPlainText().contains("Ranks below beta because fewer missing bytes rank higher"));
             group->setCurrentIndex(1);
-            const auto rejected = list->findItems("too-small", Qt::MatchExactly);
+            const auto rejected = formatItems(list, "too-small");
             QCOMPARE(rejected.size(), 1);
             list->setCurrentItem(rejected.first());
             QVERIFY(findings->toPlainText().contains("Not an automatic recognition candidate"));
@@ -3622,6 +3994,49 @@ private slots:
         QVERIFY(!done.takeFirst().first().toBool());
     }
 
+    void rememberedLayoutAlias() {
+        QTemporaryDir temp;
+        const auto root = qEnvironmentVariable("CPMIMAGE_ROOT");
+        const auto path = temp.filePath("legacy.raw");
+        QVERIFY(QFile::copy(root + "/fixtures/ibm3740-independent.raw", path));
+        QFile image(path);
+        QVERIFY(image.open(QIODevice::ReadOnly));
+        const auto fingerprint = QString::fromLatin1(QCryptographicHash::hash(image.readAll(), QCryptographicHash::Sha256).toHex());
+        image.close();
+        const auto key = "imageFormats/" + QString::fromLatin1(QCryptographicHash::hash(
+            (QDir::cleanPath(path) + '\n' + root + "/fixtures/diskdefs").toUtf8(), QCryptographicHash::Sha256).toHex());
+        QSettings saved(temp.filePath("settings.ini"), QSettings::IniFormat);
+        saved.setValue(key, QStringList{fingerprint, "zen9",
+            "61f4b95d3ec86e8369cdb22440abf7aa997cb7672695360bac12c8b9c8c259c8", "raw"});
+        saved.setValue("formatFavorites", QStringList{"zen9"});
+        saved.sync();
+        Window window(root, qEnvironmentVariable("CPMIMAGE_PYTHON","python3"), qEnvironmentVariable("CPMIMAGE_HELPER"),
+                      30000, 2000, {}, saved.fileName(), temp.filePath("definitions"));
+        window.show();
+        QSignalSpy done(&window, &Window::completed);
+        bool reopened = false, favorite = false;
+        QTimer poll;
+        connect(&poll, &QTimer::timeout, &window, [&] {
+            auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+            if (!dialog || dialog->objectName() != "formatPicker") return;
+            if (reopened) {
+                dialog->findChild<QComboBox *>()->setCurrentIndex(4);
+                auto *list = dialog->findChild<QListWidget *>("formatPickerList");
+                favorite = list->count() == 1 && list->item(0)->data(Qt::UserRole).toJsonObject()["id"] == "ibm-3740";
+            }
+            dialog->reject();
+        });
+        poll.start(20);
+        window.inspectImage(path);
+        QVERIFY(done.wait(30000));
+        QVERIFY2(done.takeFirst().first().toBool(), qPrintable(window.lastError()));
+        auto *format = window.findChild<QPushButton *>("chooseFormat");
+        QCOMPARE(format->text(), QString("zen9"));
+        reopened = true;
+        format->click();
+        QVERIFY(favorite);
+    }
+
     void formatSelection() {
         QTemporaryDir temp;
         QVERIFY(temp.isValid());
@@ -3652,7 +4067,7 @@ private slots:
             QTest::keyClick(list, Qt::Key_Down);
             const bool keyboardNavigation = dialog->focusWidget() == list && list->currentRow() == firstRow + 1;
             search->setText("ibm-3740");
-            const auto exact = list->findItems("ibm-3740", Qt::MatchExactly);
+            const auto exact = formatItems(list, "ibm-3740");
             chose = keyboardNavigation && exact.size() == 1;
             if (chose) list->setCurrentItem(exact.first());
             for (auto *button : dialog->findChildren<QPushButton *>())
@@ -4202,7 +4617,7 @@ private slots:
             if (!dialog || dialog->objectName() != "formatPicker") return;
             dialog->findChild<QComboBox *>()->setCurrentIndex(1);
             auto *list = dialog->findChild<QListWidget *>();
-            const auto items = list->findItems("ibm-3740", Qt::MatchExactly);
+            const auto items = formatItems(list, "ibm-3740");
             if (items.size() == 1) {
                 list->setCurrentItem(items.first());
                 dialog->accept();

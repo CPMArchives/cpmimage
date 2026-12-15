@@ -40,6 +40,8 @@ def plan(tracks, geometry, *, directory_findings=False):
         raise RecoveryError('Recovery requires contiguous recorded sector IDs on each head.')
     if labels[0]==labels[1] and set(conventions[0])&set(conventions[1]):
         raise RecoveryError('Shared recorded head labels require disjoint sector-ID ranges.')
+    if extras and labels[0] != labels[1] and labels != {0: 0, 1: 1}:
+        raise RecoveryError('Labelled sides with terminal samples require independent traversal evidence.')
     extra_report=[]
     all_ids=set(conventions[0])|set(conventions[1])
     for t in extras:
@@ -183,7 +185,7 @@ def _single_head_plan(tracks, geometry, *, allow_complete=False,directory_findin
         suffix=bytes(v&127 for v in e[9:12]).decode('ascii').rstrip()
         name=f'{e[0]:02d}'+stem+('.'+suffix if suffix else '')
         groups[name].append(e)
-    total_blocks=((count*spt-boot)*size)//block
+    total_blocks=g.get('allocation_blocks', ((count*spt-boot)*size)//block)
     width=1 if total_blocks<=256 else 2
     exports={};blocked=list(quarantined['blocked_files']) if quarantined else [];lengths={}
     for name,extents in groups.items():

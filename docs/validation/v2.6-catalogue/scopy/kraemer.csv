@@ -1,0 +1,267 @@
+SCopy,Row,1.45B ID,Reason,Kraemer → SCopy
+ABC-24,6,SIE2,parameters,
+ATARIDS,14,TEL5,parameters,interleave 3 → 1
+AVL,17,EAG1,parameters,DSM 194 → 193
+BASF2,19,DIG1,parameters,
+BASISSD,22,CRO1,parameters,skip True → False
+BASISST2,24,CRO7,parameters,skip True → False
+BITSCH,25,SIE4,parameters,order SIDES → EAGLE
+BITSCH,25,WAN1,parameters,order SIDES → EAGLE
+BITSCH2,26,ABC1,parameters,"side1.sectors [1, 8, 15, 6, 13, 4, 11, 2, 9, 16, 7, 14, 5, 12, 3, 10] → [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]"
+BITSCH2,26,FAC3,parameters,"side1.sectors [1, 8, 15, 6, 13, 4, 11, 2, 9, 16, 7, 14, 5, 12, 3, 10] → [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]"
+BITSCH2,26,NEC5,parameters,
+BITSCH2,26,PHI1,parameters,"side1.sectors [1, 3, 5, 7, 9, 11, 13, 15, 2, 4, 6, 8, 10, 12, 14, 16] → [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]"
+BONDW-12,27,BON1,parameters,interleave 2 → 1
+BONDW-12,27,TRS9,parameters,"side1.sectors [1, 3, 5, 7, 9, 11, 13, 15, 17, 2, 4, 6, 8, 10, 12, 14, 16, 18] → [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]"
+BONDW-12,27,TRSI,parameters,"side1.sectors [1, 3, 5, 7, 9, 11, 13, 15, 17, 2, 4, 6, 8, 10, 12, 14, 16, 18] → [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]"
+BONDW-14,28,BON2,named,interleave 2 → 1
+BONDW-2,29,BON3,parameters,interleave 2 → 1
+BONDW-2,29,TRSL,parameters,"side1.sectors [1, 3, 5, 7, 9, 11, 13, 15, 17, 2, 4, 6, 8, 10, 12, 14, 16, 18] → [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]"
+CADCOM,30,PMC2,parameters,DSM 395 → 393
+CASIO,32,CAS2,parameters,interleave 3 → 1
+CASIO,32,FUJ2,parameters,interleave 3 → 1
+CASIO,32,NEC7,parameters,interleave 3 → 1
+CASIO,32,PAN1,parameters,interleave 3 → 1
+CASIO,32,ROY1,parameters,
+CONITEC,38,OSB6,parameters,cylinders 40 → 80
+CPC-1,43,ACT1,parameters,"side1.sectors [1, 4, 7, 2, 5, 8, 3, 6, 9] → [65, 66, 67, 68, 69, 70, 71, 72, 73]"
+CPC-1,43,DEC3,parameters,"side1.sectors [1, 3, 5, 7, 9, 2, 4, 6, 8] → [65, 66, 67, 68, 69, 70, 71, 72, 73]"
+CPC-3,45,SCH1,parameters,DSM 180 → 179
+CROMEMC2,46,CRO3,parameters,skip True → False
+DEC,49,BEE3,parameters,"side1.sectors [2, 5, 8, 1, 4, 7, 10, 3, 6, 9] → [1, 3, 5, 7, 9, 2, 4, 6, 8, 10]"
+DEC,49,CLX1,parameters,"side1.sectors [1, 5, 9, 3, 7, 2, 6, 10, 4, 8] → [1, 3, 5, 7, 9, 2, 4, 6, 8, 10]"
+DEC,49,DEC1,parameters,DSM 195 → 194
+DEC,49,DEC2,named,DSM 195 → 194
+DEC,49,TRSR,parameters,EXM 0 → 1
+DOLCH-2,54,AMA1,parameters,DSM 390 → 388
+DOLCH-2,54,IMS2,parameters,DSM 390 → 388
+DOLCH-2,54,PBM1,parameters,DSM 390 → 388
+DOLCH-2,54,REM1,parameters,DSM 390 → 388
+DRS20,55,ICL1,parameters,DSM 158 → 157
+DRS300,56,ICL2,parameters,
+DTW-3,60,ABC1,parameters,"side1.sectors [1, 8, 15, 6, 13, 4, 11, 2, 9, 16, 7, 14, 5, 12, 3, 10] → [1, 9, 2, 10, 3, 11, 4, 12, 5, 13, 6, 14, 7, 15, 8, 16]"
+DTW-3,60,FAC3,parameters,"side1.sectors [1, 8, 15, 6, 13, 4, 11, 2, 9, 16, 7, 14, 5, 12, 3, 10] → [1, 9, 2, 10, 3, 11, 4, 12, 5, 13, 6, 14, 7, 15, 8, 16]"
+DTW-3,60,NEC5,parameters,"side1.sectors [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16] → [1, 9, 2, 10, 3, 11, 4, 12, 5, 13, 6, 14, 7, 15, 8, 16]"
+DTW-3,60,PHI1,parameters,"side1.sectors [1, 3, 5, 7, 9, 11, 13, 15, 2, 4, 6, 8, 10, 12, 14, 16] → [1, 9, 2, 10, 3, 11, 4, 12, 5, 13, 6, 14, 7, 15, 8, 16]"
+ELSA2,66,SIL1,parameters,DSM 189 → 188
+ELTRON1,68,NAS1,parameters,interleave 3 → 1
+ELTRON1,68,TRA1,parameters,interleave 3 → 1
+ELZET-SS,72,OSB2,parameters,DSM 184 → 183
+ELZET-SS,72,OSB3,parameters,DSM 184 → 183
+ETV250,73,OLI3,parameters,
+ETV250,73,TEL8,parameters,
+ETV250-2,74,OLI6,parameters,EXM 0 → 1
+ETV300,75,OLI1,parameters,skip True → False
+ETXII-1,76,ABC1,parameters,"side1.sectors [1, 8, 15, 6, 13, 4, 11, 2, 9, 16, 7, 14, 5, 12, 3, 10] → [1, 3, 5, 7, 9, 11, 13, 15, 2, 4, 6, 8, 10, 12, 14, 16]"
+ETXII-1,76,FAC3,parameters,"side1.sectors [1, 8, 15, 6, 13, 4, 11, 2, 9, 16, 7, 14, 5, 12, 3, 10] → [1, 3, 5, 7, 9, 11, 13, 15, 2, 4, 6, 8, 10, 12, 14, 16]"
+ETXII-1,76,NEC5,parameters,"side1.sectors [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16] → [1, 3, 5, 7, 9, 11, 13, 15, 2, 4, 6, 8, 10, 12, 14, 16]"
+ETXII-1,76,PHI1,parameters,
+ETXII-2,77,OLY3,parameters,DSM 312 → 311
+ETXII-2,77,OLY4,parameters,DSM 312 → 311
+EUROCOM1,78,IMS1,parameters,"side1.sectors [1, 9, 2, 10, 3, 11, 4, 12, 5, 13, 6, 14, 7, 15, 8, 16] → [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]"
+EUROCOM3,80,JET2,parameters,DSM 394 → 393
+EUROCOM3,80,WAV2,parameters,DSM 394 → 393
+EX-100,82,OLY1,parameters,interleave 2 → 1
+EX-100,82,SYS3,parameters,interleave 2 → 1
+FELTRON2,87,ABC1,parameters,"side1.sectors [1, 8, 15, 6, 13, 4, 11, 2, 9, 16, 7, 14, 5, 12, 3, 10] → [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]"
+FELTRON2,87,FAC3,parameters,"side1.sectors [1, 8, 15, 6, 13, 4, 11, 2, 9, 16, 7, 14, 5, 12, 3, 10] → [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]"
+FELTRON2,87,NEC5,parameters,
+FELTRON2,87,PHI1,parameters,"side1.sectors [1, 3, 5, 7, 9, 11, 13, 15, 2, 4, 6, 8, 10, 12, 14, 16] → [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]"
+FM7,88,CAS2,parameters,interleave 3 → 1
+FM7,88,FUJ2,parameters,interleave 3 → 1
+FM7,88,NEC7,parameters,interleave 3 → 1
+FM7,88,PAN1,parameters,interleave 3 → 1
+FM7,88,ROY1,parameters,
+FORMULA,90,FOR1,parameters,
+HKM-2,95,FG1,parameters,
+HKM-2,95,MIC7,parameters,
+HOOKSTAR,97,NECA,parameters,
+IBM3740,102,A1,parameters,
+IBM3740,102,A2,parameters,reserved 78 → 52
+IBM3740,102,ALT1,parameters,
+IBM3740,102,ZEN9,parameters,
+IBMDS,103,FUJ1,parameters,
+IBMDS,103,IBM2,parameters,
+IBMDS,103,SEE2,parameters,
+IBMSS,104,IBM1,parameters,
+IBMSS,104,SEE1,parameters,
+IBMSS,104,TI1,parameters,
+IBMSS,104,TRSB,parameters,interleave 4 → 1
+IBMSS,104,XERA,parameters,
+ICL-1,105,ICL3,parameters,DSM 391 → 390
+IF800,107,BMC1,parameters,EXM 0 → 1
+IF800,107,OKI1,parameters,EXM 0 → 1
+ITTDT,109,ITT3,parameters,
+JAMES,111,GEM1,parameters,
+JOYCE,115,AMS0,parameters,DSM 175 → 174
+JOYCE,115,AMS4,parameters,DSM 175 → 174
+JOYCE-2,116,AMS1,parameters,interleave 2 → 1
+JOYCE-2,116,AMS5,parameters,cylinders 40 → 80
+JOYCE-2,116,AMS6,parameters,interleave 2 → 1
+JOYCE-2,116,AMSD,parameters,interleave 2 → 1
+JOYCE-2,116,SIN1,parameters,interleave 2 → 1
+KAYPROII,118,KAY1,named,DSM 194 → 192 | interleave 4 → 1
+KD-TURBO,120,HCL1,parameters,
+KD-TURBO,120,JCI1,parameters,
+KD-TURBO,120,MC1,parameters,
+KD-TURBO,120,NDR1,parameters,
+KONTRON1,124,KON3,parameters,
+KRAUSE2,129,SHL1,parameters,
+KRAUSE2,129,SUP2,parameters,
+KRAUSE2,129,WRE1,parameters,
+LANIER,131,TOS2,parameters,DSM 318 → 317
+M8820,134,MON1,parameters,
+MAYON,135,NAS1,parameters,interleave 3 → 1
+MAYON,135,TRA1,parameters,interleave 3 → 1
+MC-FLO2,140,HCL1,parameters,
+MC-FLO2,140,JCI1,parameters,
+MC-FLO2,140,MC1,named,
+MC-FLO2,140,NDR1,named,
+MC-FLO4,142,AMA1,parameters,DSM 390 → 388
+MC-FLO4,142,IMS2,parameters,DSM 390 → 388
+MC-FLO4,142,PBM1,parameters,DSM 390 → 388
+MC-FLO4,142,REM1,parameters,DSM 390 → 388
+MC68000,145,HCL1,parameters,
+MC68000,145,JCI1,parameters,
+MC68000,145,MC1,parameters,
+MC68000,145,NDR1,parameters,
+MEMOTECH,148,INS1,parameters,reserved 32 → 26
+MEMOTECH,148,MEM2,parameters,interleave 2 → 1
+MES03,150,OSM1,parameters,
+MIRO,151,JET2,parameters,DSM 394 → 393
+MIRO,151,WAV2,parameters,DSM 394 → 393
+MISTRAL,152,HCL1,parameters,
+MISTRAL,152,JCI1,parameters,
+MISTRAL,152,MC1,parameters,
+MISTRAL,152,NDR1,parameters,
+MODULAR1,153,SAG1,parameters,order CYLINDERS → SIDES
+MORROW-1,159,MOR1,named,DSM 94 → 93
+MORROW-1,159,TRSC,parameters,DSM 94 → 93
+MORROW-2,160,MOR2,parameters,DSM 194 → 193
+MULTI,164,INT1,parameters,interleave 4 → 1
+NASCOM,166,EST1,parameters,order EAGLE → SIDES
+NASCOM,166,NEW2,parameters,
+NCR1,167,NCR1,named,interleave 2 → 1
+NEC8000,170,INS1,parameters,
+NEC8000,170,NEC6,named,interleave 3 → 1
+NEC8001A,171,ABC1,parameters,"side1.sectors [1, 8, 15, 6, 13, 4, 11, 2, 9, 16, 7, 14, 5, 12, 3, 10] → [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]"
+NEC8001A,171,FAC3,parameters,"side1.sectors [1, 8, 15, 6, 13, 4, 11, 2, 9, 16, 7, 14, 5, 12, 3, 10] → [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]"
+NEC8001A,171,NEC5,parameters,
+NEC8001A,171,PHI1,parameters,"side1.sectors [1, 3, 5, 7, 9, 11, 13, 15, 2, 4, 6, 8, 10, 12, 14, 16] → [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]"
+NEC8434B,172,NECA,parameters,
+NEC8800,173,CAS2,parameters,interleave 3 → 1
+NEC8800,173,FUJ2,parameters,interleave 3 → 1
+NEC8800,173,NEC7,named,interleave 3 → 1
+NEC8800,173,PAN1,parameters,interleave 3 → 1
+NEC8800,173,ROY1,parameters,
+NEWBRAIN,179,AMP1,parameters,interleave 2 → 1
+NEWBRAIN,179,MM3,parameters,interleave 2 → 1
+NEWBRAIN,179,OEM1,parameters,"side1.sectors [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] → [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]"
+NEWBRAIN,179,YAS1,parameters,interleave 2 → 1
+NIXDORF,180,NIX1,parameters,
+OLYTEXT,189,OLY3,parameters,DSM 312 → 311
+OLYTEXT,189,OLY4,parameters,DSM 312 → 311
+OSBORNE,191,OSB2,parameters,DSM 184 → 183
+OSBORNE,191,OSB3,parameters,DSM 184 → 183
+OSBORNE2,192,OSB1,parameters,
+P2,195,ABC1,parameters,"side1.sectors [1, 8, 15, 6, 13, 4, 11, 2, 9, 16, 7, 14, 5, 12, 3, 10] → [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]"
+P2,195,FAC3,parameters,"side1.sectors [1, 8, 15, 6, 13, 4, 11, 2, 9, 16, 7, 14, 5, 12, 3, 10] → [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]"
+P2,195,NEC5,parameters,
+P2,195,PHI1,parameters,"side1.sectors [1, 3, 5, 7, 9, 11, 13, 15, 2, 4, 6, 8, 10, 12, 14, 16] → [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]"
+P2-96,197,JET2,parameters,DSM 394 → 393
+P2-96,197,WAV2,parameters,DSM 394 → 393
+P2000,200,ABC1,parameters,"side1.sectors [1, 8, 15, 6, 13, 4, 11, 2, 9, 16, 7, 14, 5, 12, 3, 10] → [1, 3, 5, 7, 9, 11, 13, 15, 2, 4, 6, 8, 10, 12, 14, 16]"
+P2000,200,FAC3,parameters,"side1.sectors [1, 8, 15, 6, 13, 4, 11, 2, 9, 16, 7, 14, 5, 12, 3, 10] → [1, 3, 5, 7, 9, 11, 13, 15, 2, 4, 6, 8, 10, 12, 14, 16]"
+P2000,200,NEC5,parameters,"side1.sectors [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16] → [1, 3, 5, 7, 9, 11, 13, 15, 2, 4, 6, 8, 10, 12, 14, 16]"
+P2000,200,PHI1,parameters,
+P2012,201,PHI2,parameters,
+P2500/2,203,PHI2,parameters,track_offset None → 1
+P3500,207,PHI4,parameters,DSM 320 → 319
+PC,210,CAS2,parameters,interleave 3 → 1
+PC,210,FUJ2,parameters,interleave 3 → 1
+PC,210,NEC7,parameters,interleave 3 → 1
+PC,210,PAN1,parameters,interleave 3 → 1
+PC,210,ROY1,parameters,
+PC+2,211,EST1,parameters,order EAGLE → SIDES
+PC+2,211,NEW2,parameters,
+PEOPLE,218,OLY3,parameters,DSM 312 → 311
+PEOPLE,218,OLY4,named,DSM 312 → 311
+PROF-4A,222,NIX1,parameters,side1.head 0 → 1
+PROF80-4,225,OSB6,parameters,cylinders 40 → 80
+PROF80-6,227,ECH1,parameters,"side2.sectors [1, 3, 5, 7, 9, 2, 4, 6, 8, 10] → [2, 4, 6, 8, 10, 1, 3, 5, 7, 9]"
+PROF80-8,228,COMD,parameters,
+PX-8,230,EPS3,parameters,cylinders 40 → 39
+QX10,231,EPS2,parameters,DSM 139 → 143
+QX10-2,232,CAS2,parameters,interleave 3 → 1
+QX10-2,232,FUJ2,parameters,interleave 3 → 1
+QX10-2,232,NEC7,parameters,interleave 3 → 1
+QX10-2,232,PAN1,parameters,interleave 3 → 1
+QX10-2,232,ROY1,parameters,
+QX16,234,EPS4,parameters,
+RENTIKI,237,AMI1,parameters,interleave 3 → 1
+RENTIKI,237,CWP1,parameters,interleave 3 → 1
+RENTIKI,237,TIK1,parameters,interleave 3 → 1
+ROBOT-4,241,AMA1,parameters,DSM 390 → 388
+ROBOT-4,241,IMS2,parameters,DSM 390 → 388
+ROBOT-4,241,PBM1,parameters,DSM 390 → 388
+ROBOT-4,241,REM1,parameters,DSM 390 → 388
+ROBOT-5,242,OLY3,parameters,DSM 312 → 311
+ROBOT-5,242,OLY4,parameters,DSM 312 → 311
+RTS-80,243,SIE4,parameters,order SIDES → EAGLE
+RTS-80,243,WAN1,parameters,order SIDES → EAGLE
+SAGE,244,SAG2,parameters,
+SAN1000,245,SAN1,parameters,
+SAN1160,246,BAR1,parameters,
+SAN1160,246,SAN2,parameters,
+SCP-1,249,AMA1,parameters,DSM 390 → 388
+SCP-1,249,IMS2,parameters,DSM 390 → 388
+SCP-1,249,PBM1,parameters,DSM 390 → 388
+SCP-1,249,REM1,parameters,DSM 390 → 388
+SCP-4,252,OLY3,parameters,DSM 312 → 311
+SCP-4,252,OLY4,parameters,DSM 312 → 311
+SCP-5,253,MON1,parameters,"side1.sectors [1, 5, 9, 13, 2, 6, 10, 14, 3, 7, 11, 15, 4, 8, 12, 16] → [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]"
+SHARP,258,SHA2,named,DSM 195 → 169 | cylinders 40 → 35 | interleave 2 → 1
+SHARP5,262,FUJ1,parameters,
+SHARP5,262,IBM2,parameters,
+SHARP5,262,SEE2,parameters,
+SIEMENS1,263,SIE2,parameters,
+SIEMENS3,265,JET2,parameters,DSM 394 → 393
+SIEMENS3,265,WAV2,parameters,DSM 394 → 393
+SIEMENS4,266,SIE1,parameters,
+SIEMENS4,266,SIE3,parameters,
+SPECTRO,272,FG1,parameters,
+SPECTRO,272,MIC7,parameters,
+SUPERBR2,275,FG1,parameters,
+SUPERBR2,275,MIC7,parameters,
+SV328,276,SPE1,parameters,interleave 2 → 1
+SV328,276,SPE4,parameters,DSM 157 → 156
+SV328,276,XER3,parameters,interleave 3 → 1
+SVI738,278,SPE7,parameters,DSM 163 → 172
+SYNELEC,279,MIT2,parameters,
+SYNELEC,279,NECB,parameters,
+SYNELEC,279,SEI1,parameters,
+SYNELEC,279,WAL2,parameters,
+SYSTEK1,280,A1,parameters,
+SYSTEK1,280,A2,parameters,reserved 78 → 52
+SYSTEK1,280,ALT1,parameters,
+SYSTEK1,280,ZEN9,parameters,
+TANDY,286,TRS9,parameters,
+TANDY,286,TRSI,parameters,
+TOPPER,291,BEE1,parameters,interleave 2 → 1
+TOPPER,291,TIK2,parameters,interleave 2 → 1
+TOSHIBA,292,TOS1,parameters,cylinders 40 → 35
+TRS-M4.2,295,LNW1,parameters,"side1.sectors [1, 6, 11, 16, 3, 8, 13, 18, 5, 10, 15, 2, 7, 12, 17, 4, 9, 14] → [1, 3, 5, 7, 9, 11, 13, 15, 17, 2, 4, 6, 8, 10, 12, 14, 16, 18]"
+TRS-M4.4,297,TRSN,named,
+TRS-M4.5,298,IBM1,parameters,
+TRS-M4.5,298,SEE1,parameters,
+TRS-M4.5,298,TI1,parameters,
+TRS-M4.5,298,TRSB,parameters,interleave 4 → 1
+TRS-M4.5,298,XERA,parameters,
+TV1603,299,TEL5,parameters,interleave 3 → 1
+TV803,300,TEL7,parameters,interleave 6 → 1
+VT180,311,ACT1,parameters,"side1.sectors [1, 4, 7, 2, 5, 8, 3, 6, 9] → [1, 3, 5, 7, 9, 2, 4, 6, 8]"
+VT180,311,DEC3,parameters,
+Z90,316,ZEN5,parameters,interleave 3 → 1
+ZENITH,317,ZEN8,parameters,
+ZENITH2,318,ZEN2,parameters,interleave 3 → 1
+ZENITH2,318,ZEN4,parameters,interleave 3 → 1

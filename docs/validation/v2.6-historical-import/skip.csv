@@ -1,0 +1,17 @@
+Source ID,Source line,Data encoding,OFS,Data track bytes,Required blocks,First track in OFS,First track extra,Capacity result,Decision,Evidence or next check
+AMSA,2179,MFM,80,4608,181,360,355,Both,Review only,EAGLE and OFS 80 span one side. Both heads labelled 0. Need a complete CPC capture with IDs 193–201.
+CRO1,6060,FM,3,2304,83,83,81,Included only,Review only,FM body. Check track 0/0 and OFS 3 on single-sided CDOS.
+CRO2,6104,FM,3,2304,173,173,171,Included only,Review only,FM body. Confirm alternating sides and OFS 3 on double-sided CDOS.
+CRO3,6151,MFM,2,5120,190,190,185,Included only,Review only,SCopy CROMEMC2 lacks SKIP. Check the first track on single-sided CDOS.
+CRO4,6195,MFM,2,5120,195,195,192,Included only,Review only,Primary EXM 0 differs from the exported factor. Need a multi-extent CDOS file.
+CRO5,6242,MFM,2,8192,609,608,604,Neither,Review only,Both CDOS 2.56 directories start at 11520. Need a clean original to settle DSM and track count.
+CRO6,6289,MFM,2,5120,95,95,92,Included only,Review only,Synthetic directory at 7424. Need single-sided Cromemco CP/M.
+CRO7,6333,MFM,2,5120,195,195,192,Included only,Review only,Synthetic directory at 7424. Need double-sided Cromemco CP/M with data crossing heads.
+GRA1,9228,MFM,2,6656,249,247,245,Neither,Review only,Need a Graco OM-5000 capture and boot parameters. Matching sector dimensions do not identify this format.
+NEC9,15312,MFM,4,5120,190,190,187,Included only,Review only,8801-ar is uniform. Need the SKIP variant with 5 sectors of 1024 bytes.
+NECC,15450,MFM,2,6656,495,494,490,Neither,Review only,tdos-cmd has a directory at 9984. Need NEC APC CP/M-86 evidence for DSM.
+NECE,15541,MFM,4,6656,495,487,484,Neither,Review only,Need PC-8001 media with boot parameters confirming OFS 4 and allocation.
+OLI1,16053,MFM,2,4608,171,171,166,Included only,Review only,SCopy ETV300 lacks SKIP. Need original Olivetti system disk.
+SAN5,19133,MFM,2,5120,195,195,192,Included only,Review only,Primary EXM 0 differs from the exported factor. Need a multi-extent Sanco file.
+SCH2,19225,MFM,40,4608,181,180,175,Neither,Review only,EAGLE and OFS 40 span one side. Both heads labelled 0. Check DSM and side two on the Schneider.
+XER8,25236,MFM,3,4608,167,166,162,Neither,Review only,5sys-ii has 17 MFM sectors. Need the 18-sector Software Publishers variant.

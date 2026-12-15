@@ -2,8 +2,35 @@
 import sys,unittest
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from extent_evidence import extent_gaps,cpm_plus_timestamps
+from extent_evidence import extent_gaps,cpm_plus_timestamps,sector_order,directory_bytes
 class ExtentEvidenceCheck(unittest.TestCase):
+    def test_dsm_selects_pointer_width_and_excludes_tail(self):
+        from directory_recovery import quarantine
+        g = dict(os_flags=1, sector_size=128, sectors_per_track=64, skew=1, boot_sectors=0,
+                 directory_entries=4, extent_factor=1, tracks=40, block_size=1024,
+                 directory_blocks=1, allocation_blocks=255)
+        data = bytearray(b'\xe5'*(320*1024))
+        data[:32] = b'\0FILE    BIN' + bytes([0,0,0,9,1,254]) + bytes(14)
+        self.assertFalse(extent_gaps(data,g))
+        self.assertIsNone(quarantine(data[:128],g))
+        data[17] = 255
+        self.assertEqual(extent_gaps(data,g)[0]['code'],'incomplete_allocation')
+        with self.assertRaises(ValueError):
+            quarantine(data[:128],g)
+
+    def test_large_sequential_tracks_and_skew_collisions(self):
+        for step in (0, 1):
+            g = dict(sectors_per_track=32768, skew=step)
+            self.assertEqual(sector_order(g), range(32768))
+        g = dict(sectors_per_track=10, skew=4, boot_sectors=9, sector_size=128, directory_entries=8)
+        self.assertEqual(sector_order(g), [0,4,8,2,6,1,5,9,3,7])
+        data = b''.join(bytes([i])*128 for i in range(20))
+        self.assertEqual(directory_bytes(data, g), bytes([7])*128+bytes([10])*128)
+        g['skew_table'] = list(reversed(range(10)))
+        self.assertEqual(directory_bytes(data, g), bytes(128)+bytes([19])*128)
+        g['skew_table'][0] = 0
+        self.assertIsNone(directory_bytes(data, g))
+
     def test_timestamp_dialect_needs_slot_and_active_bcd_time_evidence(self):
         g=dict(sector_size=128,sectors_per_track=8,skew=0,boot_sectors=0,directory_entries=8)
         data=bytearray(b'\xe5'*1024);e=bytearray(32);e[1:12]=b'EXAMPLE COM';data[:32]=e

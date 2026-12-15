@@ -162,6 +162,11 @@ class HistoricalTd0SideOrderCheck(unittest.TestCase):
                 found = self.result('inspect',image=str(path))
                 candidate = next(row for row in found['candidates'] if row['id']==fmt)
                 self.assertEqual(candidate['evaluation']['layout']['side_order'],order)
+                if fmt == 'bw14':
+                    # The recorded DPB disagrees with bw14. Check the complete
+                    # working view via export evidence without permitting Save.
+                    investigation = self.result('investigate', image=str(path),
+                        known=dict(tracks=80, sector_size=256, sectors_per_track=18))
                 opened = self.result('open',image=str(path),format=fmt,container='td0')
                 self.assertEqual(len(opened['entries']),len(expected['files']))
                 token = opened['session']
@@ -171,9 +176,23 @@ class HistoricalTd0SideOrderCheck(unittest.TestCase):
                     self.assertEqual(digest(destination.read_bytes()),entry['sha256'])
                 output = self.directory/(fmt+'-view.raw')
                 options = dict(session=token,destination=str(output),container='raw')
-                plan = self.result('save_plan',**options)
-                self.result('save',plan=plan,confirm_sidecar=True,**options)
-                self.assertEqual(digest(output.read_bytes()),expected['raw_sha256'])
+                if fmt == 'bw14':
+                    view = opened['read_only_view']
+                    self.assertEqual(view['kind'], 'recorded_parameter_conflict')
+                    self.assertEqual(view['recorded_parameter_conflicts'][0]['differences'],
+                                     {'directory_entries': {'recorded': 128, 'interpretation': 64}})
+                    self.assertEqual(self.request('save_plan', **options)['error'], 'read_only')
+                    self.assertFalse(output.exists())
+                    report = self.directory / 'bondwell-report.json'
+                    self.result('investigation_report', token=investigation['token'], destination=str(report))
+                    exports = json.loads(report.read_text())['extraction_results']
+                    self.assertEqual(len(exports), len(expected['files']))
+                    self.assertEqual({row['working_snapshot_sha256'] for row in exports},
+                                     {expected['raw_sha256']})
+                else:
+                    plan = self.result('save_plan',**options)
+                    self.result('save',plan=plan,confirm_sidecar=True,**options)
+                    self.assertEqual(digest(output.read_bytes()),expected['raw_sha256'])
                 self.assertFalse(self.request('save_plan',session=token,destination=str(path))['ok'])
                 self.assertEqual(path.read_bytes(),original)
                 self.assertEqual(source.read_bytes(),original)

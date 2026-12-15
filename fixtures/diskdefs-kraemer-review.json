@@ -1,0 +1,734 @@
+{
+  "comparison_sha256": "fddc2fdf123a1e088c5a8a60e6221b58148736e54b4ed7e7e84bdebf1e4e0451",
+  "entries": {
+    "22disk-adv1": {
+      "aliases": [],
+      "definition_sha256": "28ce7c333b7e34d09c9d3f1978357ff73ac9e53753445711f7ee51ca7ff27c5d",
+      "notes": [
+        "Kraemer ADV1 \u2014 EXM 0 gives 1 logical extent per entry. The export gives 2."
+      ],
+      "reviewed": [
+        "ADV1"
+      ]
+    },
+    "22disk-adv2": {
+      "aliases": [],
+      "definition_sha256": "862b1573688bd763d57dbd81e0297b2b984383fbcf70e79d2dfb83bddc987f3a",
+      "notes": [
+        "Kraemer ADV2 \u2014 EXM 0 gives 1 logical extent per entry. The export gives 2."
+      ],
+      "reviewed": [
+        "ADV2"
+      ]
+    },
+    "22disk-atr2": {
+      "aliases": [],
+      "definition_sha256": "609aaf92de08118fe623b29a548d65bdc480262739ee5355eb3e25121347f107",
+      "notes": [
+        "Kraemer ATR3 \u2014 ATR2 uses alternate sides and four reserved tracks. ATR3 specifies EAGLE and two, with a capacity discrepancy."
+      ],
+      "reviewed": [
+        "ATR3"
+      ]
+    },
+    "22disk-bee2": {
+      "aliases": [],
+      "definition_sha256": "fa3d5b228c951adc953c7e113f299a7f5736fc7fe8372788249e510363c115e3",
+      "notes": [
+        "Kraemer BEE2 \u2014 The explicit master skew follows the recorded SIDE list. The exported scalar skew changes its order."
+      ],
+      "reviewed": [
+        "BEE2"
+      ]
+    },
+    "22disk-bee3": {
+      "aliases": [],
+      "definition_sha256": "fb1eef5d0c55a2685624ba82b82781a7a165115061bd9c92abad57647862edc6",
+      "notes": [
+        "Kraemer BEE3 \u2014 The explicit master skew follows the recorded SIDE list. The exported scalar skew changes its order."
+      ],
+      "reviewed": [
+        "BEE3"
+      ]
+    },
+    "22disk-bee4": {
+      "aliases": [],
+      "definition_sha256": "6ccb74cee1fd3a386d7be4860b7bf65c7db62ed97a3a2b2fc17bb18cf0d51fd0",
+      "notes": [
+        "Kraemer BEE4 \u2014 The explicit master skew follows the recorded SIDE list. The exported scalar skew changes its order."
+      ],
+      "reviewed": [
+        "BEE4"
+      ]
+    },
+    "22disk-clx2": {
+      "aliases": [],
+      "definition_sha256": "4cbe4ba1f5df3620241ea6a583532e601bdeb30a441dcb8cb3136372b14b07ac",
+      "notes": [
+        "Kraemer CLX2 \u2014 Both start data at byte 20480. The combined-track export extends 20480 bytes beyond the primary geometry. Combining both sides also changes sector order."
+      ],
+      "reviewed": [
+        "CLX2"
+      ]
+    },
+    "22disk-com8": {
+      "aliases": [
+        "TRS5"
+      ],
+      "definition_sha256": "861131945ca3b8f676f6419326a42ac2498e262f25b2b49f73db4d301872ca40",
+      "notes": [
+        "Kraemer TRS5 \u2014 Uniform 77-track layout. Keep the mixed 11,520-byte prefix scoped to trs5 captures."
+      ],
+      "reviewed": []
+    },
+    "22disk-comb": {
+      "aliases": [],
+      "definition_sha256": "403633aa6137697074fcc3c64dd3bcbaaa6aacfbb40dfde5a5fe27256990db07",
+      "notes": [
+        "Kraemer COMB \u2014 EXM 0 gives 1 logical extent per entry. The export gives 2.",
+        "Kraemer TRS4 \u2014 EXM 0 gives 1 logical extent per entry. The export gives 2."
+      ],
+      "reviewed": [
+        "COMB",
+        "TRS4"
+      ]
+    },
+    "22disk-cro4": {
+      "aliases": [],
+      "definition_sha256": "3fe90bb477d65353942de8a5702291889f7f9352ee0a4a06e1e691c7c28d9316",
+      "notes": [
+        "Kraemer CRO4 \u2014 EXM 0 gives 1 logical extent per entry. The export gives 2. The initial SKIP track still needs a capture check."
+      ],
+      "reviewed": [
+        "CRO4"
+      ]
+    },
+    "22disk-cyk1": {
+      "aliases": [],
+      "definition_sha256": "85f4bcb797a3082c8a41c5e4d0eb1f170cc7e45b5b9cff07e5ca7f53ceca38bb",
+      "notes": [
+        "Kraemer CYK1 \u2014 Allocation mask C000 reserves 2 blocks. The export reserves 1."
+      ],
+      "reviewed": [
+        "CYK1"
+      ]
+    },
+    "22disk-dic1": {
+      "aliases": [
+        "DIC1"
+      ],
+      "definition_sha256": "87018e7174c7affbcd95c413cbee18ac45d09766c517121aa531c1f5672cb281",
+      "notes": [
+        "Kraemer DIC1 \u2014 Dictaphone 6000 with 128 directory entries and three reserved tracks. The LibDsk and FlashFloppy exports count side tracks as cylinders.",
+        "Kraemer DIC2 \u2014 Matches 22disk-dic2. Dictaphone 6000 with 320 directory entries and six reserved tracks. The LibDsk and FlashFloppy exports count side tracks as cylinders."
+      ],
+      "reviewed": [
+        "DIC2"
+      ]
+    },
+    "22disk-dic2": {
+      "aliases": [
+        "DIC2"
+      ],
+      "definition_sha256": "b80b3beecf4ba953f142e3fb54a1846ebfca027a920224c1a0c2c5d148ebe97e",
+      "notes": [
+        "Kraemer DIC1 \u2014 Matches 22disk-dic1. Dictaphone 6000 with 128 directory entries and three reserved tracks. The LibDsk and FlashFloppy exports count side tracks as cylinders.",
+        "Kraemer DIC2 \u2014 Dictaphone 6000 with 320 directory entries and six reserved tracks. The LibDsk and FlashFloppy exports count side tracks as cylinders."
+      ],
+      "reviewed": [
+        "DIC1"
+      ]
+    },
+    "22disk-eps5": {
+      "aliases": [],
+      "definition_sha256": "30bc9edcce1f9d723a4848ca2f822c80529588cd6af5ca4aea01ea1f5f3ab4a4",
+      "notes": [
+        "Kraemer EPS5 \u2014 Allocation mask FC00 reserves 6 blocks. The export reserves 4."
+      ],
+      "reviewed": [
+        "EPS5"
+      ]
+    },
+    "22disk-eur1": {
+      "aliases": [],
+      "definition_sha256": "29e4e65de36221eff1177e5994da65b2c0433c2ececf8b42fb1403728d45ef8d",
+      "notes": [
+        "Kraemer EUR1 \u2014 The explicit master skew follows the recorded SIDE list. The exported scalar skew changes its order."
+      ],
+      "reviewed": [
+        "EUR1"
+      ]
+    },
+    "22disk-eve1": {
+      "aliases": [],
+      "definition_sha256": "c2d0b317e68179cfc04288049514dbb496d81af910a3161740be77cd736ad1dd",
+      "notes": [
+        "Kraemer EVE1 \u2014 EXM 3 gives 4 logical extents per entry. The export gives 8. Allocation mask C000 reserves 2 blocks. The export reserves 1."
+      ],
+      "reviewed": [
+        "EVE1"
+      ]
+    },
+    "22disk-for1": {
+      "aliases": [],
+      "definition_sha256": "4d31a8c97ad9480f49e70de0c1152f21e920bcceabdbdabd363f2504c1f57762",
+      "notes": [
+        "Kraemer FOR1 \u2014 The explicit master skew follows the recorded SIDE list. The exported scalar skew changes its order."
+      ],
+      "reviewed": [
+        "FOR1"
+      ]
+    },
+    "22disk-gna1": {
+      "aliases": [],
+      "definition_sha256": "63254f5b57fb9d6f939575e7c8224fd2a39eba1abd2b276e933a950fa864f35c",
+      "notes": [
+        "Kraemer GNA1 \u2014 EXM 0 gives 1 logical extent per entry. The export gives 2. Both start data at byte 10240. The combined-track export extends 10240 bytes beyond the primary geometry."
+      ],
+      "reviewed": [
+        "GNA1"
+      ]
+    },
+    "22disk-heu1": {
+      "aliases": [],
+      "definition_sha256": "2c3d9ce24a59c3baf649c2c3b1060c596f1dd5b3350f5dc00f5c76ea3bde71f7",
+      "notes": [
+        "Kraemer HEU1 \u2014 The explicit master skew follows the recorded SIDE list. The exported scalar skew changes its order."
+      ],
+      "reviewed": [
+        "HEU1"
+      ]
+    },
+    "22disk-ibx2": {
+      "aliases": [],
+      "definition_sha256": "7beb3aa72d51339454b6ffc15e87b6532a146e6848fd48597e3c1b98e0064824",
+      "notes": [
+        "Kraemer IBX2 \u2014 EXM 2 gives 3 logical extents per entry. The export gives 4. The Sanyo mbc3000 files are all below 48 KiB. Check an IBEX 7301 file above 48 KiB against known bytes. Both settings can give the right length."
+      ],
+      "reviewed": [
+        "IBX2"
+      ]
+    },
+    "22disk-ims1": {
+      "aliases": [],
+      "definition_sha256": "9165cb0361e05af4c8992a8184eb3785dc464b7b333154066ebf138ef05041c7",
+      "notes": [
+        "Kraemer IMS1 \u2014 The primary reserves 12288 bytes. The export uses offset 16384."
+      ],
+      "reviewed": [
+        "IMS1"
+      ]
+    },
+    "22disk-ith1": {
+      "aliases": [],
+      "definition_sha256": "e517674290650aff39c7fcf2c0c42f06bd31b4e4d9dad49334e5a21b1b5d6b0d",
+      "notes": [
+        "Kraemer ITH1 \u2014 The explicit master skew follows the recorded SIDE list. The exported scalar skew changes its order."
+      ],
+      "reviewed": [
+        "ITH1"
+      ]
+    },
+    "22disk-kay2": {
+      "aliases": [],
+      "definition_sha256": "2d7f4dde1a4ed6b66500fa35c1ee3b80c627ad0f18bf981ba3b76dff7b7e457c",
+      "notes": [
+        "Kraemer KAY2 \u2014 Both start data at byte 5120. The combined-track export extends 5120 bytes beyond the primary geometry."
+      ],
+      "reviewed": [
+        "KAY2"
+      ]
+    },
+    "22disk-kay3": {
+      "aliases": [],
+      "definition_sha256": "0b961958c8298bc26d56eca4ac037136d884613e89525837692cbbc5d7b1e241",
+      "notes": [
+        "Kraemer KAY3 \u2014 Both start data at byte 5120. The combined-track export extends 5120 bytes beyond the primary geometry."
+      ],
+      "reviewed": [
+        "KAY3"
+      ]
+    },
+    "22disk-kay4": {
+      "aliases": [],
+      "definition_sha256": "1524be9384a5aff4745954a1fa7a3ba2eec0ba9bef0e502ee3ed7f6aa782813c",
+      "notes": [
+        "Kraemer KAY4 \u2014 Both start data at byte 10240. The combined-track export extends 10240 bytes beyond the primary geometry."
+      ],
+      "reviewed": [
+        "KAY4"
+      ]
+    },
+    "22disk-lob2": {
+      "aliases": [],
+      "definition_sha256": "44368c5639c5da71445ad02d039a9af3236071358b3beab7a90177d6bf1e747c",
+      "notes": [
+        "Kraemer LOB2 \u2014 EXM 0 gives 1 logical extent per entry. The export gives 2."
+      ],
+      "reviewed": [
+        "LOB2"
+      ]
+    },
+    "22disk-lob3": {
+      "aliases": [],
+      "definition_sha256": "dac627b22942f630a46342c32242f6964a98092d6a5c63e8bc51db521a465d74",
+      "notes": [
+        "Kraemer LOB3 \u2014 EXM 0 gives 1 logical extent per entry. The export gives 2."
+      ],
+      "reviewed": [
+        "LOB3"
+      ]
+    },
+    "22disk-mic5": {
+      "aliases": [],
+      "definition_sha256": "5d1efa3912fa44732e8c3e20054ea04477a459f80ea282774f00708be9552b13",
+      "notes": [
+        "Kraemer MIC5 \u2014 EXM 0 gives 1 logical extent per entry. The export gives 2.",
+        "Kraemer MOR6 \u2014 EXM 0 gives 1 logical extent per entry. The export gives 2."
+      ],
+      "reviewed": [
+        "MIC5",
+        "MOR6"
+      ]
+    },
+    "22disk-mic6": {
+      "aliases": [],
+      "definition_sha256": "6b35ef2f07f699a2a46f955a637532db1282a8161ef2642c155b94de76056e56",
+      "notes": [
+        "Kraemer MIC6 \u2014 The primary has 80 side tracks. The export gives 40."
+      ],
+      "reviewed": [
+        "MIC6"
+      ]
+    },
+    "22disk-mol2": {
+      "aliases": [],
+      "definition_sha256": "517ca74b5555c1d0632e3fe41ad5853f3da5d388ea3ed8895b3c7dcb9ebcf8b3",
+      "notes": [
+        "Kraemer MOL2 \u2014 Both start data at byte 20480. The combined-track export extends 20480 bytes beyond the primary geometry."
+      ],
+      "reviewed": [
+        "MOL2"
+      ]
+    },
+    "22disk-mor6": {
+      "aliases": [],
+      "definition_sha256": "1f40b7b85a1496d4df659237f6b03a7eb32ee0a52786881d11d613c1223ffabe",
+      "notes": [
+        "Kraemer MIC5 \u2014 EXM 0 gives 1 logical extent per entry. The export gives 2.",
+        "Kraemer MOR6 \u2014 EXM 0 gives 1 logical extent per entry. The export gives 2."
+      ],
+      "reviewed": [
+        "MIC5",
+        "MOR6"
+      ]
+    },
+    "22disk-mos1": {
+      "aliases": [],
+      "definition_sha256": "fcca7575f5b4f8c800002c8f4b9e169684f887b796c901bf8750b239b183f3a4",
+      "notes": [
+        "Kraemer MOS1 \u2014 EXM 0 gives 1 logical extent per entry. The export gives 4."
+      ],
+      "reviewed": [
+        "MOS1"
+      ]
+    },
+    "22disk-nor1": {
+      "aliases": [],
+      "definition_sha256": "71e06e31c8a31eabe69015e4d2c9e62077505e3a9b81101d81e8a899f87fad3f",
+      "notes": [
+        "Kraemer NOR1 \u2014 EXM 0 gives 1 logical extent per entry. The export gives 2."
+      ],
+      "reviewed": [
+        "NOR1"
+      ]
+    },
+    "22disk-oct1": {
+      "aliases": [],
+      "definition_sha256": "8f438c750d95936905216f806d5903ee3b11a779892b7ccaa603d6acecea8790",
+      "notes": [
+        "Kraemer OCT1 \u2014 EXM 1 gives 2 logical extents per entry. The export gives 4."
+      ],
+      "reviewed": [
+        "OCT1"
+      ]
+    },
+    "22disk-oli6": {
+      "aliases": [],
+      "definition_sha256": "ed551a2a6bd7e0aee7265b4a4ad52a29289482895e8c567a5d30e66cfd37d0b1",
+      "notes": [
+        "Kraemer OLI6 \u2014 EXM 0 gives 1 logical extent per entry. The export gives 2. lcpm30c uses 256-byte logical units on 512-byte sectors."
+      ],
+      "reviewed": [
+        "OLI6"
+      ]
+    },
+    "22disk-osb4": {
+      "aliases": [],
+      "definition_sha256": "a0d87e59efc0c3fef17894108f6e6749d05c5700e8f61d5cfaa2218c980cc3a5",
+      "notes": [
+        "Kraemer OSB4 \u2014 EXM 0 gives 1 logical extent per entry. The export gives 2. Both start data at byte 20480. The combined-track export extends 20480 bytes beyond the primary geometry."
+      ],
+      "reviewed": [
+        "OSB4"
+      ]
+    },
+    "22disk-osb5": {
+      "aliases": [],
+      "definition_sha256": "0364514570f7a48531d99e234a315a40259e29a71f7e62f69fb2cc02db68cc3b",
+      "notes": [
+        "Kraemer OSB5 \u2014 Both start data at byte 20480. The combined-track export extends 20480 bytes beyond the primary geometry."
+      ],
+      "reviewed": [
+        "OSB5"
+      ]
+    },
+    "22disk-osb7": {
+      "aliases": [],
+      "definition_sha256": "05c12befe78173175e80aff3776c4d1e2cdcf9b440a6fb0c5ecc90e18765b0d6",
+      "notes": [
+        "Kraemer OSB7 \u2014 Both start data at byte 10240. The combined-track export extends 10240 bytes beyond the primary geometry. Combining both sides also changes sector order."
+      ],
+      "reviewed": [
+        "OSB7"
+      ]
+    },
+    "22disk-osba": {
+      "aliases": [],
+      "definition_sha256": "ebfc68f0e01ca1602d70169181850142bdb563bdf9a95bc8df08ce3923bada6d",
+      "notes": [
+        "Kraemer OSBA \u2014 Allocation mask F800 reserves 5 blocks. The export reserves 2."
+      ],
+      "reviewed": [
+        "OSBA"
+      ]
+    },
+    "22disk-san5": {
+      "aliases": [],
+      "definition_sha256": "e3ffaf3aef4238566e46b777e3fa2cc7018fafc24417172f9572815e433f61e9",
+      "notes": [
+        "Kraemer SAN5 \u2014 EXM 0 gives 1 logical extent per entry. The export gives 2. The initial SKIP track still needs a capture check."
+      ],
+      "reviewed": [
+        "SAN5"
+      ]
+    },
+    "22disk-sds2": {
+      "aliases": [],
+      "definition_sha256": "c3d891d9b1544f4bf7da57e9718b9b5e302fc937bd08ccdf5622a3c6648ddd81",
+      "notes": [
+        "Kraemer SDS2 \u2014 EXM 0 gives 1 logical extent per entry. The export gives 4."
+      ],
+      "reviewed": [
+        "SDS2"
+      ]
+    },
+    "22disk-spe2-2": {
+      "aliases": [],
+      "definition_sha256": "4128e07661044240bad7b0294c29b627269dcac409d91257e9832373919b176c",
+      "notes": [
+        "Kraemer SPE2 \u2014 Older SPE2 index 378 describes Spectravideo. Index 379 is Sperry, now SPE3. Keep the two machines separate."
+      ],
+      "reviewed": [
+        "SPE2"
+      ]
+    },
+    "22disk-tel4": {
+      "aliases": [],
+      "definition_sha256": "c2c01838224d8c934188aea1f0b5ac4eae4f9c41285c24792a3a16ffb663a08b",
+      "notes": [
+        "Kraemer TEL4 \u2014 EXM 0 gives 1 logical extent per entry. The export gives 2. Keep the TeleVideo capture-tail view separate from the generic layout."
+      ],
+      "reviewed": [
+        "TEL4"
+      ]
+    },
+    "22disk-trs9": {
+      "aliases": [
+        "TRSI"
+      ],
+      "definition_sha256": "8fd43652fd0579b8fb3a42f5e3bad0fd12c35dbf64889ce9039b0ed6b7d1feb5",
+      "notes": [
+        "Kraemer TRSI \u2014 Single-sided Montezuma 170K. The bare trsi identifier describes a double-sided system disk."
+      ],
+      "reviewed": []
+    },
+    "22disk-trsd": {
+      "aliases": [
+        "TRSO"
+      ],
+      "definition_sha256": "1410d78d26c0c38aa647708f8ddf1392918a183449fc3a77ff2b5231ceaeb050",
+      "notes": [
+        "Kraemer TRSO \u2014 Montezuma 800K data disk. The bare trso identifier describes a 190K system disk. The LibDsk and FlashFloppy exports count side tracks as cylinders."
+      ],
+      "reviewed": []
+    },
+    "22disk-zen3": {
+      "aliases": [],
+      "definition_sha256": "bdcdab80a262c40fd1283f08f9a480fa8c3d3a5dbcf58b1d2dfd3b4f02abdc8f",
+      "notes": [
+        "Kraemer ZEN3 \u2014 EXM 0 gives 1 logical extent per entry. The export gives 2.",
+        "Kraemer ZEN6 \u2014 EXM 0 gives 1 logical extent per entry. The export gives 2.",
+        "Kraemer ZENI \u2014 EXM 0 gives 1 logical extent per entry. The export gives 2."
+      ],
+      "reviewed": [
+        "ZEN3",
+        "ZEN6",
+        "ZENI"
+      ]
+    },
+    "22disk-zor1": {
+      "aliases": [],
+      "definition_sha256": "20e049ede4b42ef21c80d48a1ce05a983905ccbfa78159d43a7848435fcad6da",
+      "notes": [
+        "Kraemer ZOR1 \u2014 Both start data at byte 10240. The combined-track export extends 10240 bytes beyond the primary geometry. The zorba-dsdd capture definition reserves a combined track without adding trailing capacity."
+      ],
+      "reviewed": [
+        "ZOR1"
+      ]
+    },
+    "alspa-acidos": {
+      "aliases": [],
+      "definition_sha256": "3b00e41e4d28244e46802d950e7dc796c6832dda2500503c19900023350e40c7",
+      "notes": [
+        "Kraemer ALS1 \u2014 61kcpm3b has an 11,520-byte mixed prefix. ALS1 assumes 16,384 bytes and its block count needs review."
+      ],
+      "reviewed": [
+        "ALS1"
+      ]
+    },
+    "kpii": {
+      "aliases": [],
+      "definition_sha256": "f56ff475fdd7d044ff6287aa333896244896a60675db084faac3bfac64d2dba7",
+      "notes": [
+        "Kraemer KAY1 \u2014 Allocation mask F000 reserves 4 blocks. The export reserves 2. kii-ssdd and kpii-old contain the F0 directory mask for four blocks."
+      ],
+      "reviewed": [
+        "KAY1"
+      ]
+    },
+    "multitech-mic540": {
+      "aliases": [],
+      "definition_sha256": "a24c8347df46569bebcef7d7c952cadb2ca3a80f175a8eaf763533ffb07365a5",
+      "notes": [
+        "Kraemer MUL1 \u2014 mic504_1 uses 80 combined tracks with two reserved. MUL1 specifies 160 side tracks and its DSM implies 357 blocks where 351 fit."
+      ],
+      "reviewed": [
+        "MUL1"
+      ]
+    },
+    "ncr-dmv-cpm80": {
+      "aliases": [],
+      "definition_sha256": "a3fa3ee16094396488d64752aa730842f2060ba875199bc1e52712107e335372",
+      "notes": [
+        "Kraemer NCR1 \u2014 dm5-cpm uses a 64-entry directory in a side-major view. NCR1 specifies 128. Check a second image."
+      ],
+      "reviewed": [
+        "NCR1"
+      ]
+    },
+    "otrona-attache-380": {
+      "aliases": [],
+      "definition_sha256": "b8cae22336d853c30b2cdae05587ce12d671f62a16038b47f2ec60b584581623",
+      "notes": [
+        "Kraemer OTR1 \u2014 oattache uses a 76-track view. OTR1 specifies 80 tracks and a different capacity. Check the recorded boundary."
+      ],
+      "reviewed": [
+        "OTR1"
+      ]
+    },
+    "televideo-802": {
+      "aliases": [],
+      "definition_sha256": "9465a4d0013f822b9ca05a1fdae9225206439e8a486aa25d593129a3150a9efe",
+      "notes": [
+        "Kraemer TEL4 \u2014 The 802 capture view combines both sides and excludes the unaddressed tail. Preserve that scope."
+      ],
+      "reviewed": [
+        "TEL4"
+      ]
+    },
+    "trs5": {
+      "aliases": [],
+      "definition_sha256": "46cdb62c55f90c4eccd1fd86227063d1583fa9559849b55aa72d78cdd37db0b4",
+      "notes": [
+        "Kraemer TRS5 \u2014 Matches 22disk-com8. Uniform 77-track layout. Keep the mixed 11,520-byte prefix scoped to trs5 captures."
+      ],
+      "reviewed": [
+        "TRS5"
+      ]
+    },
+    "trsg": {
+      "aliases": [],
+      "definition_sha256": "12ff94b547e1b7511be14156ef7ce5915a5b6b3458ab44b577c8c1f87c29e0af",
+      "notes": [
+        "Kraemer TRSG \u2014 Pickles & Trout on 8-inch media differs from the Montezuma 170K disk called trsg. Requires explicit layout or transform. DSM gives 609 blocks, RAW gives 608."
+      ],
+      "reviewed": [
+        "TRSG"
+      ]
+    },
+    "trsh": {
+      "aliases": [],
+      "definition_sha256": "f67b79d0334c91ac09307138e317e9f280c927a77bdd250ae13b354b9a91060a",
+      "notes": [
+        "Kraemer TRSH \u2014 Montezuma 256-byte system layout with EAGLE order. Bare trsh uses 512-byte data sectors. Requires explicit layout or transform."
+      ],
+      "reviewed": [
+        "TRSH"
+      ]
+    },
+    "trsi": {
+      "aliases": [],
+      "definition_sha256": "4dd7281101b4baeecd434345f6358367362c8ce34ff5374673e38745d4a0cd7a",
+      "notes": [
+        "Kraemer TRSI \u2014 Matches 22disk-trs9. Single-sided Montezuma 170K. The bare trsi identifier describes a double-sided system disk."
+      ],
+      "reviewed": [
+        "TRSI"
+      ]
+    },
+    "trsj": {
+      "aliases": [],
+      "definition_sha256": "81a1df39981bddbaef845e5b3e752dd489a7bad93e8f89ed09f8b390bc42d8ec",
+      "notes": [
+        "Kraemer TRSJ \u2014 RAW parameters match trsh while the bare trsj code describes another layout. Verify physical ordering before linking."
+      ],
+      "reviewed": [
+        "TRSJ"
+      ]
+    },
+    "trsk": {
+      "aliases": [],
+      "definition_sha256": "2b47f4d729b4872ad3a931f434cdccf6fc93ec993c9bcb2998e6a134e40230c6",
+      "notes": [
+        "Kraemer TRSK \u2014 RAW parameters match trsj while the bare trsk code describes another layout. Verify physical ordering before linking. Requires explicit layout or transform."
+      ],
+      "reviewed": [
+        "TRSK"
+      ]
+    },
+    "trsl": {
+      "aliases": [],
+      "definition_sha256": "65b4901d4e379a07fe68450c30cf2168d07f5124a4d788bc77097fc490243fc6",
+      "notes": [
+        "Kraemer TRSL \u2014 RAW parameters match trsk while the bare trsl code describes another layout. Verify physical ordering before linking."
+      ],
+      "reviewed": [
+        "TRSL"
+      ]
+    },
+    "trsm": {
+      "aliases": [],
+      "definition_sha256": "1a4239dc4ecef26447601020d12a636c2fa676f50a4ec1034b93d04fbd192521",
+      "notes": [
+        "Kraemer TRSM \u2014 RAW parameters match trsl while the bare trsm code describes another layout. Verify physical ordering before linking."
+      ],
+      "reviewed": [
+        "TRSM"
+      ]
+    },
+    "trsn": {
+      "aliases": [],
+      "definition_sha256": "16bf0391fd83da2e533da07b0c10b3c4de280ace2814e14ec9c2912b58c37776",
+      "notes": [
+        "Kraemer TRSN \u2014 RAW parameters match trsm while the bare trsn code describes another layout. Verify physical ordering before linking."
+      ],
+      "reviewed": [
+        "TRSN"
+      ]
+    },
+    "trso": {
+      "aliases": [],
+      "definition_sha256": "c0c01dd5faa0146722f56444ec3bba41b6e408389bd54993a9a9bc0d3e4c0736",
+      "notes": [
+        "Kraemer TRSO \u2014 Matches 22disk-trsd. Montezuma 800K data disk. The bare trso identifier describes a 190K system disk. The LibDsk and FlashFloppy exports count side tracks as cylinders."
+      ],
+      "reviewed": [
+        "TRSO"
+      ]
+    },
+    "trsp": {
+      "aliases": [],
+      "definition_sha256": "fd9d00fd1b2c5f726314aa7e0a04f7419d54cf7c9e7970583a1d82bd42525d33",
+      "notes": [
+        "Kraemer TRSP \u2014 RAW parameters match trso while the bare trsp code describes another layout. Verify physical ordering before linking."
+      ],
+      "reviewed": [
+        "TRSP"
+      ]
+    },
+    "trsr": {
+      "aliases": [],
+      "definition_sha256": "f571688245023216cf9e75f6b260e5b198be50488ca9e444cb492de696ee44ce",
+      "notes": [
+        "Kraemer TRSR \u2014 RAW parameters match trsq while the bare trsr code describes another layout. Verify physical ordering before linking. extent_factor differs from 22DISK."
+      ],
+      "reviewed": [
+        "TRSR"
+      ]
+    },
+    "trss": {
+      "aliases": [],
+      "definition_sha256": "9b13c877ecf7006e158d7f564347c89f699b3a388d99f584d26be5108674c95c",
+      "notes": [
+        "Kraemer TRSS \u2014 RAW parameters match trsr while the bare trss code describes another layout. Verify physical ordering before linking."
+      ],
+      "reviewed": [
+        "TRSS"
+      ]
+    },
+    "trst": {
+      "aliases": [],
+      "definition_sha256": "fa7ad8d8d38bef0da4dfd7aa9e506972f5e70719eef457df06eb90c3feb1da7d",
+      "notes": [
+        "Kraemer TRST \u2014 RAW parameters match trss while the bare trst code describes another layout. Verify physical ordering before linking. DSM gives 110 blocks, RAW gives 120."
+      ],
+      "reviewed": [
+        "TRST"
+      ]
+    },
+    "trsv": {
+      "aliases": [],
+      "definition_sha256": "61f45117629d2c2214fa631250870566218ce8855b6353d444412bdaf71b27c1",
+      "notes": [
+        "Kraemer TRSV \u2014 RAW parameters match trsu while the bare trsv code describes another layout. Verify physical ordering before linking. DSM gives 220 blocks, RAW gives 240."
+      ],
+      "reviewed": [
+        "TRSV"
+      ]
+    },
+    "trsw": {
+      "aliases": [],
+      "definition_sha256": "c1398fea6cc3abf914435ce86aa93420f5dd48c19daec74894c834046c081d60",
+      "notes": [
+        "Kraemer TRSW \u2014 RAW parameters match trsv while the bare trsw code describes another layout. Verify physical ordering before linking. DSM gives 440 blocks, RAW gives 480."
+      ],
+      "reviewed": [
+        "TRSW"
+      ]
+    },
+    "zen8": {
+      "aliases": [],
+      "definition_sha256": "b4b4296137f1cffac8f127997c60dd053cab5362c3cf34dca383e328ef3cfefd",
+      "notes": [
+        "Kraemer ZEN8 \u2014 The z100cpm parameter block at byte 13 records EXM 0. Keep logicalextents 1 for that sample. The source assumes EXM 1."
+      ],
+      "reviewed": [
+        "ZEN8"
+      ]
+    },
+    "zorba-dsdd": {
+      "aliases": [],
+      "definition_sha256": "e90be306f6f9f9f262e6c0e2a69f21ec662eb53f42e3f2ec1504663981ad6a14",
+      "notes": [
+        "Kraemer ZOR1 \u2014 The capture view reserves one combined track. Adding the same prefix to a full-size export inflates capacity."
+      ],
+      "reviewed": [
+        "ZOR1"
+      ]
+    }
+  },
+  "master_sha256": "8f999e21d97bf13d1c7d5ef88d2d400f051a922b6152d8f57ce959453da8be5c",
+  "schema_version": 1,
+  "source_sha256": "0c1803f56f6fdd10548becbe5d0bccddb5251e41a13bf58e3a3e5f7f90fe1481"
+}

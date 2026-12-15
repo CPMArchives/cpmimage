@@ -32,6 +32,39 @@ class ExtentEvidenceCheck(unittest.TestCase):
         short=copy.deepcopy(source[:4]);short.append(dict(cylinder=2,head=0,sectors=[dict(id=1,size=256,payload=b'Q'*256,identified=True,payload_healthy=True,recorded_cylinder=2,recorded_head=0)]))
         self.assertIsNotNone(terminal_sample_region(short,g))
 
+    def test_xer7_source_constraints_and_order(self):
+        from capture_extent import xer7_region
+        tracks = []
+        for c in range(42):
+            for h in (0, 1):
+                sectors = []
+                for sid in ([100] if c >= 40 else [1, 8, 6, 4, 2, 9, 7, 5, 3]):
+                    payload = bytes([c, h, sid]).ljust(512, b'Z')
+                    if (c, h) == (2, 0) and sid <= 4:
+                        payload = bytes([229])*512
+                    sectors.append(dict(id=sid, size=512, identified=c < 40, payload=payload,
+                                        payload_healthy=True, recorded_cylinder=min(c, 39),
+                                        recorded_head=242 if c >= 40 else 240 + h*2))
+                tracks.append(dict(cylinder=c, head=h, sectors=sectors))
+        original = copy.deepcopy(tracks)
+        region = xer7_region(tracks)
+        view, = views(region, dict(tracks=80, sector_size=512, sectors_per_track=9), 'test')
+        self.assertEqual(view['order'], 'outback')
+        self.assertEqual(view['payload'][40*4608:40*4608+3], bytes([39, 1, 1]))
+        self.assertEqual(view['payload'][-512:-509], bytes([0, 1, 9]))
+        self.assertEqual(original, tracks)
+        for index, patch in [(7, dict(payload_healthy=False)), (1, dict(recorded_head=240)),
+                             (5, dict(deleted=True)), (0, dict(id=2)), (2, dict(recorded_cylinder=0)),
+                             (80, dict(identified=True)), (81, dict(id=1)), (82, dict(payload=b'')),
+                             (83, dict(recorded_head=1)), (80, dict(recorded_cylinder=37)),
+                             (4, dict(payload=bytes(16)+bytes([163])+bytes(495)))]:
+            changed = copy.deepcopy(tracks)
+            changed[index]['sectors'][0].update(patch)
+            with self.subTest(index=index, fields=list(patch)):
+                self.assertIsNone(xer7_region(changed))
+        self.assertIsNone(xer7_region(tracks[:-1]))
+        self.assertIsNone(xer7_region(tracks[2:]))
+
     def test_sector_units_change_only_with_equal_track_byte_coverage(self):
         source=self.records();qualified=unaddressed_tail(source)
         g=dict(tracks=4,sector_size=256,sectors_per_track=1,offset=0)

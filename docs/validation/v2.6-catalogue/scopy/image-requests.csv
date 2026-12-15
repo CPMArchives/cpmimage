@@ -1,0 +1,81 @@
+Priority,SCopy,Description,Media,Evidence sought
+first,CANON,Canon AS-100,"5.25"" 80 cylinders x 2 x 8 x 512","AS-100. Check CP/M version, directory offset and odd/even order with known data from both sides."
+first,JK82,"Janich & Klaas jk82 3,5"" 'fast'","3.5"" 80 cylinders x 2 x 5 x 1024","JK82 fast, 80 cylinders. Does the BIOS give DSM 393 or 394? Please identify the drive size."
+first,PC8000,Oettle+Reichler System PC8000,"5.25"" 80 cylinders x 2 x 5 x 1024",Oettle & Reichler Format 1 (Robert_99 if available). Does the BIOS give DSM 193 or 194?
+first,PROF80-6,Prof-80 Format 6,"5.25"" 80 cylinders x 2 x 10 x 512",Format 6. Does side two start with even IDs? A file spanning both sides or a BIOS table would help.
+first,SANCO2,Sanco-Ibex 7102/2,"5.25"" 40 cylinders x 2 x 16 x 256","Ibex 7102/2. Need the BIOS block size, extent mask and DSM to settle the 257-block claim."
+first,SHARP2,Sharp EOS,"5.25"" 40 cylinders x 2 x 5 x 1024","40-cylinder EOS. Preserve head IDs, density changes and both sector lists. Need DSM and translation table."
+first,TEXASS,Alphatronic P2 TexAss - Format,"5.25"" 40 cylinders x 1 x 16 x 256",Alphatronic P2 TexAss. Locate the directory after one or two tracks and check for 256 entries.
+first,TRS-M3,TRS 80 MIII / FEC CP/M,"5.25"" 40 cylinders x 1 x 18 x 256","Model III FEC CP/M. Need the boot track sizes, reserved area and final usable block."
+follow-up,ATARIDS2,Atari 260 ST/520 ST Format 2,"5.25"" 80 cylinders x 2 x 9 x 512",Check OUTBACK with known file bytes on side two.
+follow-up,CETIS,Cetis Biomec 1,"5.25"" 80 cylinders x 2 x 10 x 512",Check OUTOUT with known file bytes on side two. Check inversion against a known file and original unconverted bytes.
+follow-up,CHRIST,Christiani,"5.25"" 40 cylinders x 2 x 16 x 256",Need both head maps and BIOS sector translation.
+follow-up,COSTEC,Costec CP/M 3.0,"5.25"" 80 cylinders x 2 x 5 x 1024",Identify OS version and directory conventions. Check the BIOS limit of 393 blocks (DSM 392) against 395 whole blocks after 2T. Check whether the BIOS reserves 5 blocks for a directory needing 4.
+follow-up,DISYS40,Disys,"5.25"" 40 cylinders x 2 x 5 x 1024",Check the BIOS limit of 194 blocks (DSM 193) against 195 whole blocks after 2T. Check OUTOUT with known file bytes on side two.
+follow-up,DISYS80,Disys,"5.25"" 80 cylinders x 2 x 5 x 1024",Check the BIOS limit of 394 blocks (DSM 393) against 395 whole blocks after 2T. Check OUTOUT with known file bytes on side two.
+follow-up,DOLCH,Dolch Colt 300 (Atlas MP/M II),"5.25"" 40 cylinders x 2 x 16 x 256",Identify OS version and directory conventions. Check whether the BIOS reserves 2 blocks for a directory needing 1. Check OUTBACK with known file bytes on side two.
+follow-up,DTW-1,DeTeWe IMS 5000 Format 1,"5.25"" 40 cylinders x 2 x 16 x 256",Need both head maps and BIOS sector translation.
+follow-up,DTW-2,DeTeWe IMS 5000 Format 2,"5.25"" 80 cylinders x 2 x 16 x 256",Need both head maps and BIOS sector translation.
+follow-up,ELAB-2,ELAB Format 2 (CP/M 3),"5.25"" 40 cylinders x 2 x 10 x 512",Need both head maps and BIOS sector translation. Identify OS version and directory conventions.
+follow-up,ELTRON2,Eltronix Compu Profi,"5.25"" 80 cylinders x 2 x 10 x 512",Check for a directory two tracks into side two. Preserve both sides.
+follow-up,EUROCOM4,Eurocom TurboDOS (Multi User),"5.25"" 80 cylinders x 2 x 8 x 1024",Identify OS version and directory conventions. Check the BIOS limit of 639 blocks (DSM 638) against 640 whole blocks after 0T.
+follow-up,HECKLER,Heckler & Koch MT4,"5.25"" 40 cylinders x 2 x 5 x 1024",Check OUTOUT with known file bytes on side two.
+follow-up,IMA-77,IMA-77,"5.25"" 77 cylinders x 2 x 16 x 256",Check OUTOUT with known file bytes on side two.
+follow-up,JK82-3,Janich & Klass jk82 Format 3,"5.25"" 40 cylinders x 2 x 5 x 1024",Check OUTOUT with known file bytes on side two.
+follow-up,KISS,KISS 3248,"5.25"" 35 cylinders x 2 x 16 x 256",Check the BIOS limit of 256 blocks (DSM 255) against 272 whole blocks after 2T. Check OUTOUT with known file bytes on side two.
+follow-up,KISS2K,KISS 3464/ 2k Blocklaenge,"5.25"" 35 cylinders x 2 x 16 x 256",Check OUTOUT with known file bytes on side two.
+follow-up,KOCH,T. Koch CP/M 3.0,"5.25"" 80 cylinders x 2 x 9 x 1024",Identify OS version and directory conventions. Check the BIOS limit of 701 blocks (DSM 700) against 702 whole blocks after 4T.
+follow-up,KONTRON2,Kontron CP/M 2.2 V5.42,"5.25"" 40 cylinders x 2 x 16 x 256",Check OUTOUT with known file bytes on side two.
+follow-up,KONTRON4,Kontron PSI 80 DD,"5.25"" 77 cylinders x 2 x 16 x 256",Check OUTOUT with known file bytes on side two.
+follow-up,KRAUSE,Krause Format 1,"5.25"" 77 cylinders x 2 x 10 x 512",Check OUTOUT with known file bytes on side two. Check inversion against a known file and original unconverted bytes.
+follow-up,KRAUSE3,Krause Format 3,"5.25"" 77 cylinders x 2 x 15 x 512",Check OUTOUT with known file bytes on side two. Check inversion against a known file and original unconverted bytes.
+follow-up,LOS-25,"LOS-25 (""Apothekencomputer"")","5.25"" 80 cylinders x 2 x 16 x 256",Check inversion against a known file and original unconverted bytes.
+follow-up,MAYON-RS,Mayon-Rueckseite,"5.25"" 80 cylinders x 2 x 10 x 512",Check for a directory two tracks into side two. Preserve both sides.
+follow-up,MEDACO2,medacomp System 2,"5.25"" 80 cylinders x 2 x 26 x 256",Preserve recorded cylinder and head IDs on every track. Check OUTBACK with known file bytes on side two.
+follow-up,MOPPEL,Moppel CP/M,"5.25"" 80 cylinders x 2 x 16 x 256",Check the BIOS limit of 256 blocks (DSM 255) against 624 whole blocks after 4T. Check OUTOUT with known file bytes on side two.
+follow-up,MOPPEL-3,Moppel CP/M Format 2,"5.25"" 80 cylinders x 2 x 16 x 256",Check OUTOUT with known file bytes on side two.
+follow-up,MORROW-3,Morrow Design CP/M 2.2E,"5.25"" 40 cylinders x 2 x 18 x 256",Check OUTBACK with known file bytes on side two.
+follow-up,MUPID,Mupid,"5.25"" 80 cylinders x 2 x 10 x 256",Preserve recorded cylinder and head IDs on every track. Check OUTOUT with known file bytes on side two.
+follow-up,NCR2,NCR Decision Mate V,"5.25"" 80 cylinders x 2 x 5 x 1024",Check OUTOUT with known file bytes on side two.
+follow-up,P2-RS,Alphatronic P2 Rueckseite,"5.25"" 40 cylinders x 2 x 16 x 256",Check for a directory two tracks into side two. Preserve both sides.
+follow-up,P2-RS2,Alphatronic P2 Rueckseite (F2),"5.25"" 40 cylinders x 2 x 16 x 256",Check for a directory two tracks into side two. Preserve both sides.
+follow-up,P2500/1,Philips P2500 300K,"5.25"" 80 cylinders x 1 x 16 x 256",Preserve recorded cylinder and head IDs on every track.
+follow-up,P3500-2,Philips P3500 Format 2,"5.25"" 80 cylinders x 2 x 16 x 256",Preserve recorded cylinder and head IDs on every track. Check the BIOS limit of 256 blocks (DSM 255) against 320 whole blocks after 0T. Check OUTOUT with known file bytes on side two.
+follow-up,PC3201-1,Sharp PC3201,"5.25"" 40 cylinders x 2 x 5 x 1024",Need both head maps and BIOS sector translation. Check the BIOS limit of 189 blocks (DSM 188) against 190 whole blocks after 4T.
+follow-up,PC3201-2,Sharp PC3201 (Micro Techn.),"5.25"" 35 cylinders x 2 x 16 x 256",Need both head maps and BIOS sector translation.
+follow-up,PEP1,PEP Elektronik-Systeme,"5.25"" 40 cylinders x 2 x 16 x 256",Check OUTOUT with known file bytes on side two.
+follow-up,PEP2,PEP Elektronik-Systeme,"5.25"" 80 cylinders x 2 x 16 x 256",Check OUTOUT with known file bytes on side two.
+follow-up,PROTOTEC,Prototec,"5.25"" 80 cylinders x 2 x 16 x 256",Check inversion against a known file and original unconverted bytes.
+follow-up,RC-750,RC - 750,"5.25"" 80 cylinders x 2 x 8 x 1024",Check the BIOS limit of 619 blocks (DSM 618) against 624 whole blocks after 4T. Check whether the BIOS reserves 8 blocks for a directory needing 4.
+follow-up,SHARP3,Sharp EOS V3Q Format 1,"5.25"" 80 cylinders x 2 x 5 x 1024",Need both head maps and BIOS sector translation.
+follow-up,SYSTEK4,"Systek-HD (8"") Format 2","8"" 77 cylinders x 2 x 16 x 512",Check the BIOS limit of 606 blocks (DSM 605) against 616 whole blocks after 0T. Check whether the BIOS reserves 14 blocks for a directory needing 4.
+follow-up,SYSTEK5,"Systek 5 (3,5"" DD)","3.5"" 80 cylinders x 2 x 10 x 512",Check whether the BIOS reserves 2 blocks for a directory needing 1.
+follow-up,TAYLOR-2,Taylorix,"5.25"" 80 cylinders x 2 x 26 x 256",Check the BIOS limit of 511 blocks (DSM 510) against 513 whole blocks after 2T. Check whether the BIOS reserves 6 blocks for a directory needing 4.
+follow-up,TYCOM,Tycom CP/M86,"5.25"" 80 cylinders x 2 x 9 x 512",Identify OS version and directory conventions.
+follow-up,UNICOM,Unicom,"5.25"" 80 cylinders x 2 x 16 x 256",Check OUTOUT with known file bytes on side two.
+follow-up,VIDEO1,Video Genie III Format 1,"5.25"" 80 cylinders x 2 x 5 x 1024",Preserve recorded cylinder and head IDs on every track. Check the BIOS limit of 194 blocks (DSM 193) against 195 whole blocks after 4T.
+follow-up,VIDEO3A,Video Genie III (Vers. 2),"5.25"" 80 cylinders x 2 x 5 x 1024",Preserve recorded cylinder and head IDs on every track. Check the BIOS limit of 199 blocks (DSM 198) against 200 whole blocks after 0T.
+DPB first,BASF1,BASF 7120 Format 1,"5.25"" 35 cylinders x 1 x 5 x 1024",Check the BIOS limit of 79 blocks (DSM 78) against 80 whole blocks after 3T.
+DPB first,CT-HSP,C't 68000 HSP-Format,"5.25"" 80 cylinders x 2 x 5 x 1024",Check the BIOS limit of 199 blocks (DSM 198) against 200 whole blocks after 0T.
+DPB first,ECMA70-2,"ECMA 70, MC CP/M-Format","5.25"" 80 cylinders x 1 x 16 x 256",Check the BIOS limit of 256 blocks (DSM 255) against 304 whole blocks after 4T.
+DPB first,ELSA,"Elsa 3,5""-Format","3.5"" 80 cylinders x 2 x 5 x 1024",Check the BIOS limit of 389 blocks (DSM 388) against 390 whole blocks after 4T.
+DPB first,ELZET-HD,"Elzet-HD, Giesler & Danne","5.25"" 80 cylinders x 2 x 8 x 1024",Check the BIOS limit of 623 blocks (DSM 622) against 624 whole blocks after 4T.
+DPB first,HP125-SS,HP125 / HP86 / HP87,"5.25"" 70 cylinders x 2 x 16 x 256",Check the BIOS limit of 256 blocks (DSM 255) against 548 whole blocks after 3T.
+DPB first,IBC-HD,IBC dIMA(S) System High-Density,"5.25"" 80 cylinders x 2 x 8 x 1024",Check the BIOS limit of 631 blocks (DSM 630) against 632 whole blocks after 2T.
+DPB first,MC-FLO,MC CP/M - Computer Format 1,"5.25"" 80 cylinders x 2 x 5 x 1024",Check the BIOS limit of 194 blocks (DSM 193) against 195 whole blocks after 4T.
+DPB first,MC-FLO5,"MC CP/M Format 5 (8"")","8"" 77 cylinders x 2 x 9 x 1024",Check the BIOS limit of 687 blocks (DSM 686) against 688 whole blocks after 1T.
+DPB first,OLYMPST1,Olympia Boss (ST) Format 1,"5.25"" 35 cylinders x 2 x 16 x 256",Check the BIOS limit of 256 blocks (DSM 255) against 268 whole blocks after 3T.
+DPB first,P5020,Philips P5020,"5.25"" 80 cylinders x 2 x 16 x 256",Check the BIOS limit of 256 blocks (DSM 255) against 314 whole blocks after 3T.
+DPB first,PROF80-2,Prof-80 Format 2 (DS),"5.25"" 80 cylinders x 2 x 5 x 1024",Check the BIOS limit of 384 blocks (DSM 383) against 385 whole blocks after 6T.
+DPB first,QX20,Epson QX20,"5.25"" 80 cylinders x 2 x 16 x 256",Check the BIOS limit of 256 blocks (DSM 255) against 304 whole blocks after 8T.
+DPB first,ROBOT-2,Robotron Format 2 (200k),"5.25"" 40 cylinders x 1 x 5 x 1024",Check the BIOS limit of 199 blocks (DSM 198) against 200 whole blocks after 0T.
+DPB first,SANCO1,Sanco-Ibex 2100,"5.25"" 40 cylinders x 2 x 5 x 1024",Check the BIOS limit of 194 blocks (DSM 193) against 195 whole blocks after 2T.
+DPB first,SET,SET Skiba,"5.25"" 80 cylinders x 2 x 5 x 1024",Check the BIOS limit of 389 blocks (DSM 388) against 390 whole blocks after 4T.
+DPB first,SHARP4,Sharp EOS V3Q Format 2,"5.25"" 80 cylinders x 2 x 5 x 1024",Check the BIOS limit of 194 blocks (DSM 193) against 195 whole blocks after 4T.
+DPB first,SIEMENS7,PMS T85D Format 2,"5.25"" 80 cylinders x 2 x 9 x 512",Check the BIOS limit of 256 blocks (DSM 255) against 353 whole blocks after 3T.
+DPB first,SONY,Sony Serie 35,"5.25"" 80 cylinders x 2 x 5 x 1024",Check the BIOS limit of 389 blocks (DSM 388) against 390 whole blocks after 4T.
+DPB first,SYSTEK2,"Systek-HD (8"")","8"" 77 cylinders x 2 x 9 x 1024",Check the BIOS limit of 343 blocks (DSM 342) against 344 whole blocks after 1T.
+DPB first,SYSTEK3,"Systek 3 (5,25"", HD)","5.25"" 77 cylinders x 2 x 9 x 1024",Check the BIOS limit of 343 blocks (DSM 342) against 344 whole blocks after 1T.
+DPB first,UNI-SB,Uni-SB 3,"5.25"" 80 cylinders x 2 x 8 x 1024",Check the BIOS limit of 639 blocks (DSM 638) against 640 whole blocks after 0T.
+DPB first,VIDEO3,Video Genie III,"5.25"" 80 cylinders x 2 x 5 x 1024",Check the BIOS limit of 199 blocks (DSM 198) against 200 whole blocks after 0T.
+DPB first,WEMPE,Wempe,"5.25"" 77 cylinders x 2 x 8 x 1024",Check the BIOS limit of 607 blocks (DSM 606) against 608 whole blocks after 2T.

@@ -1,0 +1,216 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Generate runtime definitions and evidence metadata without modifying the master.
+
+Unknown directives are retained as research material, never silently ignored.
+The native cpmtools helper must accept each executable definition.
+"""
+import argparse, hashlib, json, re, subprocess, sys, tempfile
+from pathlib import Path
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'tools'))
+sys.path.insert(0, str(ROOT / 'prototype'))
+import catalogue
+from compare_kraemer_catalogue import slots
+from layout_aliases import reviewed
+
+
+def active(text):
+    return [re.split(r'[#;]', line, maxsplit=1)[0].split()
+            for line in text.splitlines() if re.split(r'[#;]', line, maxsplit=1)[0].split()]
+
+
+def check_raw_pairs(pairs, blocks):
+    """Only explicitly reviewed, separately named presets can share RAW settings."""
+    seen = set()
+    for pair in pairs:
+        members = pair['members']
+        if len(members) != 2 or seen.intersection(members):
+            raise ValueError(f"Invalid RAW pair {pair['group']}")
+        for name, item in members.items():
+            if name not in blocks or catalogue.digest(blocks[name]) != item['definition_sha256']:
+                raise ValueError(f'Review the RAW pairing for {name} again.')
+        left, right = members
+        if active(blocks[left])[1:] != active(blocks[right])[1:]:
+            raise ValueError(f'Different RAW settings for {left} and {right}.')
+        seen.update(members)
+    return seen
+
+
+def raw_evidence(text, rows):
+    """Use only reviewed RAW checks bound to this exact catalogue revision."""
+    for row in rows:
+        if (row.get('definition_sha256') != catalogue.digest(text)
+                or not all(re.fullmatch(r'[0-9a-f]{64}', row.get(k, ''))
+                           for k in ('raw_sha256', 'boot_sha256'))
+                or not all(row.get(k, 0) > 0 for k in ('boot_bytes', 'files', 'file_bytes'))
+                or not row.get('verification_path') or not row.get('url')):
+            continue
+        yield dict(row, collection_path=row['url'])
+
+
+def build(master, ledger, helper):
+    associations = ledger['associations']
+    blocks = catalogue.definitions(master)
+    raw_pairs = json.loads((ROOT/'fixtures/diskdefs-raw-pairs.json').read_text(encoding='utf-8'))
+    variants = check_raw_pairs(raw_pairs, blocks)
+    layout_aliases = reviewed(master, blocks)
+    # Apply the same provenance, hold and native checks to the archived revisions.
+    blocks.update({name: item['definition'] for name, item in layout_aliases.items()})
+    linked = variants | set(layout_aliases) | {item['target'] for item in layout_aliases.values()}
+    geometries = {}
+    crosswalk = json.loads((ROOT/'fixtures/diskdefs-kraemer.json').read_text(encoding='utf-8'))
+    review = json.loads((ROOT/'fixtures/diskdefs-kraemer-review.json').read_text(encoding='utf-8'))
+    matches = json.loads((ROOT/'fixtures/diskdefs-kraemer-matches.json').read_text(encoding='utf-8'))
+    if (review['source_sha256'] != crosswalk['source_sha256'] or
+            any(review[k] != matches[k] for k in ('source_sha256','master_sha256','comparison_sha256'))):
+        raise ValueError('Kraemer decisions refer to different inputs')
+    scopy = json.loads((ROOT/'fixtures/diskdefs-scopy.json').read_text(encoding='utf-8'))
+    if scopy['inputs_sha256'].get(crosswalk['source']) != crosswalk['source_sha256']:
+        raise ValueError('SCopy and Kraemer decisions refer to different inputs')
+    upstream = json.loads((ROOT/'fixtures/diskdefs-upstream-index.json').read_text(encoding='utf-8'))
+    entries, executable = {}, {}
+    with tempfile.TemporaryDirectory(prefix='cpmwb-catalogue-') as temporary:
+        directory = Path(temporary)
+        for name, text in blocks.items():
+            imported = catalogue.import_definition(text)
+            issues = [d.message for d in imported.diagnostics if d.code != 'noncanonical_offset']
+            held = any(line.startswith(catalogue.RESEARCH_HOLD) for line in text.splitlines())
+            if held:
+                issues.append('Research only pending image qualification.')
+                issues.extend(line[2:] for line in text.splitlines()
+                              if line.startswith(('# Review ', '# Secondary projection ', '# Matching primary ')))
+            if not issues:
+                (directory / 'diskdefs').write_bytes(text.encode('utf-8'))
+                result = subprocess.run([str(helper), 'describe', name], cwd=directory,
+                                        capture_output=True, text=True, timeout=10)
+                try:
+                    geometry = json.loads(result.stdout)
+                    if result.returncode or not geometry.get('ok'):
+                        issues.append('Native engine rejected the definition.')
+                    elif name in linked:
+                        step = geometry.pop('skew')
+                        if not geometry['skew_table']:
+                            geometry['skew_table'] = slots(geometry['sectors_per_track'], step)
+                        geometries[name] = geometry
+                except ValueError:
+                    issues.append('Native engine did not return a valid geometry.')
+            evidence = list(raw_evidence(text, ledger.get('external_raw', {}).get(name, [])))
+            related = []
+            for row in associations.get(name, []):
+                # Stored placement alone and a modified effective view cannot
+                # establish this exact catalogue revision as image-verified.
+                reference = {k: row.get(k) for k in ('disk', 'collection_path', 'td0_sha256',
+                    'verification_path', 'verification_sha256', 'archive_heading',
+                    'archive_description', 'observed_views', 'effective_geometry')}
+                tested = row.get('tested_definition')
+                fingerprinted = all(re.fullmatch(r'[0-9a-f]{64}', row.get(key) or '')
+                                    for key in ('td0_sha256','verification_sha256'))
+                if (row.get('stored_verification') and fingerprinted and row.get('verification_path')
+                        and tested and active(tested) == active(text) and not row.get('observed_views')):
+                    evidence.append(reference)
+                else:
+                    related.append(reference)
+            sources = [line.lstrip('# ').strip() for line in text.splitlines()
+                       if line.lstrip().startswith('#') and
+                       any(word in line.lower() for word in ('source', '22disk', 'assumption', 'provisional', 'aliases:'))]
+            provisional = any('22disk' in v.lower() or 'provisional' in v.lower() for v in sources)
+            status = 'image_verified' if evidence and not issues else 'provisional' if provisional else 'no_recorded_verification'
+            origins = []
+            if name in upstream['identifiers']:
+                origins.append('cpmtools 2.23 identifier; master may include documented corrections')
+            if held and any(note.startswith('Source Larry Kraemer, SCopy340,') for note in sources):
+                origins.append('SCopy340 worksheet supplied by Larry Kraemer. Provisional Workbench conversion.')
+            elif provisional:
+                origins.append('22DISK-derived or provisional research; see source notes')
+            if not origins:
+                origins.append('Workbench master addition; see source/evidence comments')
+            origin = '; '.join(origins)
+            summary = {'image_verified': 'Image-verified for the recorded exact definition and evidence scope.',
+                       'provisional': 'Provisional definition; source attribution is not verification.',
+                       'no_recorded_verification': 'No recorded Workbench verification for this exact definition.'}[status]
+            entries[name] = dict(definition_sha256=catalogue.digest(text), status=status,
+                origin=origin, summary=summary, source_notes=sources, evidence=evidence,
+                related_image_evidence=related, executable=not issues, capability_findings=issues,
+                definition=text if issues else None)
+            if held:
+                entries[name]['research_only'] = True
+                entries[name]['display_name'] = next((line.removeprefix('# Source description ')
+                    for line in text.splitlines() if line.startswith('# Source description ')), name)
+                # Keep layout aliases inside the research block. They inherit
+                # its hold and never supply evidence to executable definitions.
+                aliases = re.findall(r'^# Source alias ([A-Z0-9]+) \| ', text, re.M)
+                if aliases:
+                    entries[name]['kraemer_aliases'] = aliases
+                    # The picker shows four notes. Keep both machine names in view.
+                    entries[name]['source_notes'] = sorted(sources, key=lambda note: note.startswith('Historical link '))
+            # Cross-catalogue equivalence adds provenance only. A revision
+            # change invalidates both the aliases and the comparison findings.
+            revision = entries[name]['definition_sha256']
+            records = [ledger['entries'][name] for ledger in (crosswalk, review, matches)
+                       if ledger['entries'].get(name, {}).get('definition_sha256') == revision]
+            if records:
+                notes = []
+                aliases = sorted({code for r in records for code in r['aliases']})
+                if aliases:
+                    entries[name]['kraemer_aliases'] = aliases
+                    notes.append('Larry Kraemer 22DISK 1.45B equivalent definitions — '
+                                 + ', '.join(aliases) + '.')
+                pending = sorted({code for r in records for code in r.get('investigate', [])}
+                                 - {code for r in records for code in r.get('reviewed', [])})
+                if pending:
+                    notes.append('Review before use. Larry Kraemer 22DISK 1.45B differs for '
+                                 + ', '.join(pending) + '.')
+                entries[name]['source_notes'] = notes + [n for r in records for n in r.get('notes', [])] + sources
+            scopy_record = scopy['entries'].get(name, {})
+            if scopy_record.get('definition_sha256') == revision:
+                aliases = scopy_record['aliases']
+                pending = scopy_record['investigate']
+                notes = []
+                if aliases:
+                    entries[name]['scopy_aliases'] = [item['id'] for item in aliases]
+                    names = ', '.join(f"{a['id']} ({a['description']}, row {a['row']})" for a in aliases)
+                    notes.append('SCopy340 layout aliases from Larry Kraemer, DISKDEF — ' + names
+                                 + '. Machine associations remain unverified by this comparison.')
+                if pending:
+                    names = ', '.join(f"{a['id']} (row {a['row']})" for a in pending)
+                    notes.append('SCopy340 comparison from Larry Kraemer, DISKDEF — '
+                                 + names + ' differs. Check the variant before use.')
+                entries[name]['scopy_notes'] = notes
+            if not issues and name not in layout_aliases:
+                executable[name] = text
+    for pair in raw_pairs:
+        left, right = pair['members']
+        if left not in geometries or geometries[left] != geometries.get(right):
+            raise ValueError(f'Incompatible or unavailable RAW layouts {left} and {right}.')
+    for name, alias in layout_aliases.items():
+        target = alias['target']
+        if name not in geometries or geometries[name] != geometries.get(target):
+            raise ValueError(f'Incompatible or unavailable alias {name} for {target}.')
+        layout_aliases[name] = {**entries.pop(name), **alias}
+    return ''.join(executable.values()), dict(schema_version=1,
+        master_sha256=hashlib.sha256(master.encode()).hexdigest(),
+        associations_sha256=hashlib.sha256(json.dumps(ledger,sort_keys=True).encode()).hexdigest(),
+        upstream=upstream, entries=entries, layout_aliases=layout_aliases, raw_pairs=raw_pairs)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--helper', required=True, type=Path)
+    parser.add_argument('--check', action='store_true')
+    args = parser.parse_args()
+    runtime, metadata = build((ROOT/'fixtures/diskdefs-master').read_text(encoding='utf-8'),
+        json.loads((ROOT/'fixtures/diskdefs-associations.json').read_text(encoding='utf-8')), args.helper.resolve())
+    outputs = {'diskdefs': runtime, 'diskdefs-provenance.json': json.dumps(metadata, indent=2, ensure_ascii=False)+'\n'}
+    for name, text in outputs.items():
+        path = ROOT/'fixtures'/name
+        if args.check:
+            if not path.exists() or path.read_bytes() != text.encode('utf-8'):
+                raise SystemExit('Regenerate '+str(path))
+        else:
+            path.write_bytes(text.encode('utf-8'))
+    counts = {status: sum(e['status']==status for e in metadata['entries'].values())
+              for status in ('image_verified','provisional','no_recorded_verification')}
+    print(json.dumps(dict(entries=len(metadata['entries']), executable=sum(e['executable'] for e in metadata['entries'].values()), statuses=counts)))
+
+if __name__ == '__main__':
+    main()

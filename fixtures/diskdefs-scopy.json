@@ -1,0 +1,969 @@
+{
+  "schema_version": 1,
+  "source": "scopy_diskdefs.ods",
+  "sheet": "DISKDEF",
+  "received_from": "Larry Kraemer",
+  "received": "2026-12-14",
+  "source_label": "SCopy340",
+  "inputs_sha256": {
+    "german_formatdefinitionen.zip": "c35578feab530ab8132e847ee998edcb2fb55ba932f493f7c8da0c736ef5f29b",
+    "scopy_diskdefs.ods": "911deb0dbed2ed5809f2569a57986ce1e9ac560692cd062f56f0bcdb47215be3",
+    "diskdefs-master": "8f999e21d97bf13d1c7d5ef88d2d400f051a922b6152d8f57ce959453da8be5c",
+    "diskdefs-provenance.json": "dd4c53007ab1355142a1b3c06f1ca74c46643b467f176a77524c0f3cddf87119",
+    "LKREGCPM2017145-exp-comp.txt": "0c1803f56f6fdd10548becbe5d0bccddb5251e41a13bf58e3a3e5f7f90fe1481"
+  },
+  "comparison_sha256": "cbf9d9d45633555d1c5e44bbacbbc5b0e9df9bd3a0de10ded619446c80d6edb2",
+  "entries": {
+    "22disk-acn1": {
+      "aliases": [],
+      "investigate": [
+        {
+          "id": "ACORN",
+          "row": 7
+        }
+      ],
+      "definition_sha256": "59f704d8e6c5af650a628222d415bde410087d9b9f25eb9c2bc192997a1e00e7"
+    },
+    "22disk-acn2": {
+      "aliases": [],
+      "investigate": [
+        {
+          "id": "ACORN",
+          "row": 7
+        }
+      ],
+      "definition_sha256": "51e7b20b6ca640f7b27c52f2da1c7af947a62a23020721f5158d2156d818f538"
+    },
+    "22disk-alt5": {
+      "aliases": [],
+      "investigate": [
+        {
+          "id": "ALTOS",
+          "row": 13
+        }
+      ],
+      "definition_sha256": "1ea1215caad2764ccdb34043cbdadfd5b14e5025e47687da00ad77c3a6663367"
+    },
+    "22disk-ams0": {
+      "aliases": [],
+      "investigate": [
+        {
+          "id": "JOYCE",
+          "row": 115
+        }
+      ],
+      "definition_sha256": "45494d09f3290968fffbf9a53ca35e72ae0a20f67b5bd64746d97b1b38a24526"
+    },
+    "22disk-ams1": {
+      "aliases": [],
+      "investigate": [
+        {
+          "id": "JOYCE-2",
+          "row": 116
+        }
+      ],
+      "definition_sha256": "eea69c5dc19abaa8302e25698072bc7c3c4321b4517cf032e0f1d9bd9b705ba1"
+    },
+    "22disk-ams4": {
+      "aliases": [],
+      "investigate": [
+        {
+          "id": "JOYCE",
+          "row": 115
+        }
+      ],
+      "definition_sha256": "cf8cb36495c0f7dfeb88aa46f1f1bd8b32400ce76d850cd6c3ed20cb64f2a8f0"
+    },
+    "22disk-amsc": {
+      "aliases": [],
+      "investigate": [
+        {
+          "id": "CPC-2",
+          "row": 44
+        }
+      ],
+      "definition_sha256": "b33824beda27cfe25e6e1c8c2202dd683e4dbdc9a774e1528d7a1de7d6902176"
+    },
+    "22disk-bee1": {
+      "aliases": [],
+      "investigate": [
+        {
+          "id": "TOPPER",
+          "row": 291
+        }
+      ],
+      "definition_sha256": "bfe9de5857a0d0be4097b4a585e9c64d8974d43327b88d5dd2ac3fbcb4757d0b"
+    },
+    "22disk-bmc1": {
+      "aliases": [],
+      "investigate": [
+        {
+          "id": "IF800",
+          "row": 107
+        }
+      ],
+      "definition_sha256": "3297b38a359b2cff7fb8500d801025dc1c7a64ec245f0ebecb7e309703b9d84f"
+    },
+    "22disk-bon1": {
+      "aliases": [],
+      "investigate": [
+        {
+          "id": "BONDW-12",
+          "row": 27
+        }
+      ],
+      "definition_sha256": "5f8c81fcc5be2569f4743b82cfb133b06f287f3ff339f5055941ec48a38d7bc6"
+    },
+    "22disk-bon3": {
+      "aliases": [],
+      "investigate": [
+        {
+          "id": "BONDW-2",
+          "row": 29
+        }
+      ],
+      "definition_sha256": "ef1e2ec53fec5b73a9cf3d1d44e7e57d2839239ffa108d7f0f5c5d8ca2a56790"
+    },
+    "22disk-cas2": {
+      "aliases": [],
+      "investigate": [
+        {
+          "id": "CASIO",
+          "row": 32
+        }
+      ],
+      "definition_sha256": "6325523e734577057dbd355c6b9846a92c84783eaf85e98be3c4e22e2aa5fa5f"
+    },
+    "22disk-cro3": {
+      "aliases": [],
+      "investigate": [
+        {
+          "id": "CROMEMC2",
+          "row": 46
+        }
+      ],
+      "definition_sha256": "ca5e747a76f66d7d3b0f01253c94f8e53010f9c09b9dc85174379d8e2c830801"
+    },
+    "22disk-cro4": {
+      "aliases": [],
+      "investigate": [
+        {
+          "id": "CROMEMCO",
+          "row": 47
+        }
+      ],
+      "definition_sha256": "3fe90bb477d65353942de8a5702291889f7f9352ee0a4a06e1e691c7c28d9316"
+    },
+    "22disk-eag1": {
+      "aliases": [],
+      "investigate": [
+        {
+          "id": "AVL",
+          "row": 17
+        }
+      ],
+      "definition_sha256": "4ebaebda96bb855a96e3876c7139a3b236add3af14544bec359737f366af6417"
+    },
+    "22disk-eps1": {
+      "aliases": [],
+      "investigate": [
+        {
+          "id": "QX10-V",
+          "row": 233
+        }
+      ],
+      "definition_sha256": "90ff822c039c05d6a023f9476cf2b7747849c982d351f1428b0a2943697bab61"
+    },
+    "22disk-eps2": {
+      "aliases": [],
+      "investigate": [
+        {
+          "id": "QX10",
+          "row": 231
+        },
+        {
+          "id": "QX10-2",
+          "row": 232
+        }
+      ],
+      "definition_sha256": "9f84579adaf57e75806b6ba95432ed380857b78103f33b6d8bb3337414cf82a9"
+    },
+    "22disk-eps3": {
+      "aliases": [],
+      "investigate": [
+        {
+          "id": "PX-8",
+          "row": 230
+        }
+      ],
+      "definition_sha256": "90935d6118dee8e2e945a455ff1737b8cebcf59412c2b9de8cb5be47aa6a883a"
+    },
+    "22disk-eps4": {
+      "aliases": [],
+      "investigate": [
+        {
+          "id": "QX16",
+          "row": 234
+        }
+      ],
+      "definition_sha256": "4444eca3ef6505dcd5338d498f08266d9aee8936c3063a52a03c5fc6c9afa677"
+    },
+    "22disk-exi1": {
+      "aliases": [],
+      "investigate": [
+        {
+          "id": "EXIDY2",
+          "row": 84
+        }
+      ],
+      "definition_sha256": "4201b27e4e6cc33122d4ca5970507f7ccf28021ede438653070b5c7ac71924ea"
+    },
+    "22disk-for1": {
+      "aliases": [
+        {
+          "id": "FORMULA",
+          "row": 90,
+          "description": "Formula - 80"
+        }
+      ],
+      "investigate": [],
+      "definition_sha256": "4d31a8c97ad9480f49e70de0c1152f21e920bcceabdbdabd363f2504c1f57762"
+    },
+    "22disk-fuj4": {
+      "aliases": [],
+      "investigate": [
+        {
+          "id": "FM7",
+          "row": 88
+        }
+      ],
+      "definition_sha256": "8e68973baa04f2aae43241f18f7fff830cac2708c7d20b785245b4ee18e0f9ba"
+    },
+    "22disk-hew1": {
+      "aliases": [],
+      "investigate": [
+        {
+          "id": "HP125",
+          "row": 98
+        }
+      ],
+      "definition_sha256": "5aaebab1fc843d48cf23d3186765abb1c98472fc95160aacb71725aa6191e55c"
+    },
+    "22disk-ibm1": {
+      "aliases": [
+        {
+          "id": "IBMSS",
+          "row": 104,
+          "description": "IBM PC"
+        }
+      ],
+      "investigate": [],
+      "definition_sha256": "12e144aeeaafdad344f8d6307d43dded1493cc59e045aa430ef2f8e4ab5f5451"
+    },
+    "22disk-icl1": {
+      "aliases": [],
+      "investigate": [
+        {
+          "id": "DRS20",
+          "row": 55
+        }
+      ],
+      "definition_sha256": "8d7919e72bf59b74ae252b7a82834baf0293e88eeb08190ccb9ea52fc3a1eb4a"
+    },
+    "22disk-icl2": {
+      "aliases": [
+        {
+          "id": "DRS300",
+          "row": 56,
+          "description": "ICL System DRS300 (ICL7C310)"
+        }
+      ],
+      "investigate": [],
+      "definition_sha256": "9a437a8949c7d5a359416d88c180cc3b7b2a1d1cd37ff0370024087da61a4cb9"
+    },
+    "22disk-icl3": {
+      "aliases": [],
+      "investigate": [
+        {
+          "id": "ICL-1",
+          "row": 105
+        }
+      ],
+      "definition_sha256": "c40f59d473622fec0de9715895f867fc39d97ed8ab5887568b2a4c89b83fa491"
+    },
+    "22disk-itt1": {
+      "aliases": [],
+      "investigate": [
+        {
+          "id": "ITTST",
+          "row": 110
+        }
+      ],
+      "definition_sha256": "57b3100faf3a3b0b4377664f0004e5aa4e0d20ff3544418d51140b133bb91080"
+    },
+    "22disk-kay2": {
+      "aliases": [],
+      "investigate": [
+        {
+          "id": "KAYPROIV",
+          "row": 119
+        }
+      ],
+      "definition_sha256": "2d7f4dde1a4ed6b66500fa35c1ee3b80c627ad0f18bf981ba3b76dff7b7e457c"
+    },
+    "22disk-kay3": {
+      "aliases": [],
+      "investigate": [
+        {
+          "id": "KAYPROIV",
+          "row": 119
+        }
+      ],
+      "definition_sha256": "0b961958c8298bc26d56eca4ac037136d884613e89525837692cbbc5d7b1e241"
+    },
+    "22disk-kay4": {
+      "aliases": [],
+      "investigate": [
+        {
+          "id": "KAYPRO8",
+          "row": 117
+        }
+      ],
+      "definition_sha256": "1524be9384a5aff4745954a1fa7a3ba2eec0ba9bef0e502ee3ed7f6aa782813c"
+    },
+    "22disk-lan1": {
+      "aliases": [],
+      "investigate": [
+        {
+          "id": "LANIER",
+          "row": 131
+        }
+      ],
+      "definition_sha256": "0091840230d6db1dfec78beff71f09f96e5f61a26f8f18f8dac294b141b2c61b"
+    },
+    "22disk-mem2": {
+      "aliases": [],
+      "investigate": [
+        {
+          "id": "MEMOTECH",
+          "row": 148
+        }
+      ],
+      "definition_sha256": "c46c728e55c9f6bf376fd556f30e50fc949039ba3cd2c8153878ab1dc530e3ab"
+    },
+    "22disk-mol1": {
+      "aliases": [],
+      "investigate": [
+        {
+          "id": "MOLECUL",
+          "row": 155
+        }
+      ],
+      "definition_sha256": "3a7509a001d7689b788d852e4db67ae4c5c9b2bc0ea54e225517208175c3a75a"
+    },
+    "22disk-mon1": {
+      "aliases": [
+        {
+          "id": "M8820",
+          "row": 134,
+          "description": "Monroe 8820"
+        }
+      ],
+      "investigate": [],
+      "definition_sha256": "a3d3e65a5c357a9e4538a03f43b3b5aebae6017e3fc6f07af7b32899623e762b"
+    },
+    "22disk-mor2": {
+      "aliases": [],
+      "investigate": [
+        {
+          "id": "MORROW-2",
+          "row": 160
+        }
+      ],
+      "definition_sha256": "348c2ea3b7298eae70390db624d451b69285a34ec78f7e74457529017586371a"
+    },
+    "22disk-nec5": {
+      "aliases": [
+        {
+          "id": "BITSCH2",
+          "row": 26,
+          "description": "Bitsch Computertechnik"
+        },
+        {
+          "id": "FELTRON2",
+          "row": 87,
+          "description": "Feltron 5080 Format 2"
+        },
+        {
+          "id": "NEC8001A",
+          "row": 171,
+          "description": "NEC 8001 A"
+        },
+        {
+          "id": "P2",
+          "row": 195,
+          "description": "Alphatronic P2 (Vorderseite)"
+        }
+      ],
+      "investigate": [],
+      "definition_sha256": "0ec8bbecbb68d3df26ec8837a4cd6a708398e0f95de8e39909f561381ff4bf8e"
+    },
+    "22disk-neca": {
+      "aliases": [
+        {
+          "id": "NEC8434B",
+          "row": 172,
+          "description": "NEC PC-8434 B (3,5\")"
+        }
+      ],
+      "investigate": [],
+      "definition_sha256": "1440c97ce7cc7848fc00c06934e0e394a4a5d18795fd7842d91fd54050b3934d"
+    },
+    "22disk-new2": {
+      "aliases": [],
+      "investigate": [
+        {
+          "id": "NEWBRAIN",
+          "row": 179
+        }
+      ],
+      "definition_sha256": "12982690f35aff73df3d33075dfac4ec0678912b23f8621621cf80e39af5d955"
+    },
+    "22disk-new3": {
+      "aliases": [],
+      "investigate": [
+        {
+          "id": "NEWBRAIN",
+          "row": 179
+        }
+      ],
+      "definition_sha256": "faff84ab71b72e1729a03137492a4a1920c4269992231cfa111de760b7ef960e"
+    },
+    "22disk-nix1": {
+      "aliases": [
+        {
+          "id": "NIXDORF",
+          "row": 180,
+          "description": "Nixdorf PC 8810"
+        }
+      ],
+      "investigate": [],
+      "definition_sha256": "2e49aa5b7e3a4185821f33ac6a0f3a9fe612f9e27385f6d2bcf0f6a171b4a571"
+    },
+    "22disk-oli1": {
+      "aliases": [],
+      "investigate": [
+        {
+          "id": "ETV300",
+          "row": 75
+        }
+      ],
+      "definition_sha256": "26ae23730d9c9c1a13b054a5bf9b25bf25dd24abe987906b83623fd8b79dd878"
+    },
+    "22disk-oli3": {
+      "aliases": [],
+      "investigate": [
+        {
+          "id": "ETV250",
+          "row": 73
+        }
+      ],
+      "definition_sha256": "c44f06f021d82ed27e57bcce2850bdf4784e8958c302b020fe351ee2b68e216a"
+    },
+    "22disk-oli6": {
+      "aliases": [],
+      "investigate": [
+        {
+          "id": "ETV250-2",
+          "row": 74
+        }
+      ],
+      "definition_sha256": "ed551a2a6bd7e0aee7265b4a4ad52a29289482895e8c567a5d30e66cfd37d0b1"
+    },
+    "22disk-oly1": {
+      "aliases": [],
+      "investigate": [
+        {
+          "id": "EX-100",
+          "row": 82
+        }
+      ],
+      "definition_sha256": "246d83a412bd3bd147c89e0083a65ff40e7f10af9a40b977c54bd3f1d8652b8a"
+    },
+    "22disk-oly3": {
+      "aliases": [],
+      "investigate": [
+        {
+          "id": "OLYTEXT",
+          "row": 189
+        }
+      ],
+      "definition_sha256": "61f67d3f90c60a2452b3f411eaf5631f796fa8684389512ccad71878a9201235"
+    },
+    "22disk-osb5": {
+      "aliases": [],
+      "investigate": [
+        {
+          "id": "OSBORNE4",
+          "row": 194
+        }
+      ],
+      "definition_sha256": "0364514570f7a48531d99e234a315a40259e29a71f7e62f69fb2cc02db68cc3b"
+    },
+    "22disk-osb9": {
+      "aliases": [],
+      "investigate": [
+        {
+          "id": "OSBORNE3",
+          "row": 193
+        }
+      ],
+      "definition_sha256": "d96792606ebbd23438f06c40b55f80fb5fd86ba98efe26648d87766675e18952"
+    },
+    "22disk-osm1": {
+      "aliases": [
+        {
+          "id": "MES03",
+          "row": 150,
+          "description": "MES03"
+        }
+      ],
+      "investigate": [],
+      "definition_sha256": "92d6d0482e7519f59132a70c399c32551288425401cf4d18868c0f68b0450e78"
+    },
+    "22disk-phi1": {
+      "aliases": [
+        {
+          "id": "ETXII-1",
+          "row": 76,
+          "description": "Olympia ETX-II, Philips P-2000"
+        },
+        {
+          "id": "P2000",
+          "row": 200,
+          "description": "Philips P2000"
+        }
+      ],
+      "investigate": [],
+      "definition_sha256": "f9ec84f32abcb227e74015613a961e55e20db06fea48685f3d75c6e9f40151a7"
+    },
+    "22disk-phi2": {
+      "aliases": [
+        {
+          "id": "P2012",
+          "row": 201,
+          "description": "Philips P2012"
+        }
+      ],
+      "investigate": [],
+      "definition_sha256": "fb65e0b6767964d128429189c2ab1df4062d438d5ff49eef651bd72da798bebe"
+    },
+    "22disk-phi4": {
+      "aliases": [],
+      "investigate": [
+        {
+          "id": "P3500",
+          "row": 207
+        }
+      ],
+      "definition_sha256": "698b60a456a2d419feef91b69a7a1481f8322a4d857f5d215c6c3eac0b31d3c1"
+    },
+    "22disk-roy1": {
+      "aliases": [
+        {
+          "id": "PC",
+          "row": 210,
+          "description": "Alphatronic PC"
+        }
+      ],
+      "investigate": [],
+      "definition_sha256": "19a448582dd489ef1554c0934d52d2297b84264f21853617573e3b88a95eb890"
+    },
+    "22disk-san1": {
+      "aliases": [
+        {
+          "id": "SAN1000",
+          "row": 245,
+          "description": "Sanyo 1000"
+        }
+      ],
+      "investigate": [],
+      "definition_sha256": "9752c48f129c66edb001996b579d779312b999bcb400ccfda3e001af56c0ee8f"
+    },
+    "22disk-san2": {
+      "aliases": [
+        {
+          "id": "SAN1160",
+          "row": 246,
+          "description": "Sanyo 1160"
+        }
+      ],
+      "investigate": [],
+      "definition_sha256": "182df813f056195ce93ac61bbd32b36c10c7e4bef213a89419ab02f65c08648b"
+    },
+    "22disk-san3": {
+      "aliases": [],
+      "investigate": [
+        {
+          "id": "MBC2000",
+          "row": 138
+        }
+      ],
+      "definition_sha256": "590b8091c2b2ba379aa60c39a628535f5e34f85ae114f68ed2a16edb58707701"
+    },
+    "22disk-sch1": {
+      "aliases": [],
+      "investigate": [
+        {
+          "id": "CPC-1",
+          "row": 43
+        },
+        {
+          "id": "CPC-3",
+          "row": 45
+        }
+      ],
+      "definition_sha256": "cfd9450c14f1b365bb45edee6814a7e2c7188d0f918d6b2c34ad2ec2cc53ce66"
+    },
+    "22disk-sei1": {
+      "aliases": [
+        {
+          "id": "SYNELEC",
+          "row": 279,
+          "description": "Synelec"
+        }
+      ],
+      "investigate": [],
+      "definition_sha256": "e2d3e0c8aaf4ecda6d1da39e75bce2153774be5f82c37299b0676a56d603e880"
+    },
+    "22disk-sha5": {
+      "aliases": [],
+      "investigate": [
+        {
+          "id": "SHA3541",
+          "row": 257
+        }
+      ],
+      "definition_sha256": "acdf4d82bc3ad668360be320258a563da815b89969fdde532c1e0e60fc97adb9"
+    },
+    "22disk-sie1": {
+      "aliases": [
+        {
+          "id": "SIEMENS4",
+          "row": 266,
+          "description": "Siemens PC16-11, PG635,685,695"
+        }
+      ],
+      "investigate": [],
+      "definition_sha256": "121ec7f94e0882d5bb37b1681e7a0008308cd7251cca77da4e3bd9668927db05"
+    },
+    "22disk-sie2": {
+      "aliases": [
+        {
+          "id": "ABC-24",
+          "row": 6,
+          "description": "ABC - 24 SG"
+        },
+        {
+          "id": "SIEMENS1",
+          "row": 263,
+          "description": "Siemens PC 16-10 (PGS675)"
+        }
+      ],
+      "investigate": [],
+      "definition_sha256": "cace4d418a2b1e213bb95b52b310e81c601e8c7a500c91bd83db0fcbab08ccff"
+    },
+    "22disk-spe1": {
+      "aliases": [],
+      "investigate": [
+        {
+          "id": "SV328",
+          "row": 276
+        }
+      ],
+      "definition_sha256": "e4fcec1b290614f0ea516fbf5d72d7f0e5cdb29bfa7d79722c8f8d69fe2787fd"
+    },
+    "22disk-spe2-2": {
+      "aliases": [],
+      "investigate": [
+        {
+          "id": "SPERRY",
+          "row": 273
+        }
+      ],
+      "definition_sha256": "4128e07661044240bad7b0294c29b627269dcac409d91257e9832373919b176c"
+    },
+    "22disk-spe5": {
+      "aliases": [],
+      "investigate": [
+        {
+          "id": "SV328D",
+          "row": 277
+        }
+      ],
+      "definition_sha256": "6c67b913456eab0bf02e0de0fa94aed544de2778df480b3b6ed15c6cd023829c"
+    },
+    "22disk-spe7": {
+      "aliases": [],
+      "investigate": [
+        {
+          "id": "SVI738",
+          "row": 278
+        }
+      ],
+      "definition_sha256": "6f88dda7b1ba7e9d118959465e2e96a5debaa39fc73038d63438ef62b31d3200"
+    },
+    "22disk-sup1": {
+      "aliases": [],
+      "investigate": [
+        {
+          "id": "SUPERBR",
+          "row": 274
+        }
+      ],
+      "definition_sha256": "a305c2c9b5238e643a2cbfd8e4a5b3fbb0a5bc6527756073a8a2941728748aef"
+    },
+    "22disk-sup4": {
+      "aliases": [],
+      "investigate": [
+        {
+          "id": "SUPERBR2",
+          "row": 275
+        }
+      ],
+      "definition_sha256": "c4e9319d316587662910f80084711fd291971b288d25ce92bd6c98d2717a60f4"
+    },
+    "22disk-tel4": {
+      "aliases": [],
+      "investigate": [
+        {
+          "id": "TV803",
+          "row": 300
+        }
+      ],
+      "definition_sha256": "c2c01838224d8c934188aea1f0b5ac4eae4f9c41285c24792a3a16ffb663a08b"
+    },
+    "22disk-tel5": {
+      "aliases": [],
+      "investigate": [
+        {
+          "id": "TV1603",
+          "row": 299
+        }
+      ],
+      "definition_sha256": "ce1e8c3bae9ba487bbc9916df4e3decc41a399e394b554af4728ee802c6f3c2d"
+    },
+    "22disk-tos1": {
+      "aliases": [],
+      "investigate": [
+        {
+          "id": "TOSHIBA",
+          "row": 292
+        }
+      ],
+      "definition_sha256": "d23f3e662fad482603726a286e0f2dfd241fb801a8b9e8e92d8e9f4283a9835b"
+    },
+    "22disk-tos4": {
+      "aliases": [],
+      "investigate": [
+        {
+          "id": "TOSHIBA",
+          "row": 292
+        }
+      ],
+      "definition_sha256": "f2d96b8bc5a6212535d3fccc9c48fafceb3dda228dbea9145481998e76273776"
+    },
+    "22disk-trs9": {
+      "aliases": [
+        {
+          "id": "TANDY",
+          "row": 286,
+          "description": "Tandy Radio Shack Model IV"
+        }
+      ],
+      "investigate": [
+        {
+          "id": "TRS-M4.1",
+          "row": 294
+        }
+      ],
+      "definition_sha256": "8fd43652fd0579b8fb3a42f5e3bad0fd12c35dbf64889ce9039b0ed6b7d1feb5"
+    },
+    "22disk-trsb": {
+      "aliases": [],
+      "investigate": [
+        {
+          "id": "TRS-M4.5",
+          "row": 298
+        }
+      ],
+      "definition_sha256": "b93efe4c8d0c7115441fe437b7b2d05f6ba8e8a2d4f7c0a7aed7de1957ea6586"
+    },
+    "22disk-xer7": {
+      "aliases": [],
+      "investigate": [
+        {
+          "id": "XEROX",
+          "row": 314
+        }
+      ],
+      "definition_sha256": "c9419c3841f37f683221bfb018e6cb26d12720f86a5c9d9a9a50a992fb228a14"
+    },
+    "22disk-xer9": {
+      "aliases": [],
+      "investigate": [
+        {
+          "id": "XEROX-2",
+          "row": 315
+        }
+      ],
+      "definition_sha256": "753e4a8000a53086116d6ebc1c8cdd812918b89ba025d935ce40c8e64aa151e9"
+    },
+    "22disk-xerg": {
+      "aliases": [],
+      "investigate": [
+        {
+          "id": "XEROX-2",
+          "row": 315
+        }
+      ],
+      "definition_sha256": "5b2403c3e13d258fecddb5b3828c8c758b322a152cd9ca797b733b35d1992f9b"
+    },
+    "22disk-zen2": {
+      "aliases": [],
+      "investigate": [
+        {
+          "id": "ZENITH2",
+          "row": 318
+        }
+      ],
+      "definition_sha256": "1c8b4f6771c7afc7f58875225837db3dd8fce8deb11e915cd417b26540204f02"
+    },
+    "22disk-zen5": {
+      "aliases": [],
+      "investigate": [
+        {
+          "id": "Z90",
+          "row": 316
+        }
+      ],
+      "definition_sha256": "3cf065025f07e7f5a4cef7c0a5c8693f032ee887707ad27300cd644ec9d7cd60"
+    },
+    "bw14": {
+      "aliases": [],
+      "investigate": [
+        {
+          "id": "BONDW-14",
+          "row": 28
+        }
+      ],
+      "definition_sha256": "931ff3c19525e8385fe9a175e0a9eeb331e74be2e30fea76bb603f8fb91d2ff9"
+    },
+    "ibm-3740": {
+      "aliases": [
+        {
+          "id": "IBM3740",
+          "row": 102,
+          "description": "8\"-Standardformat SS SD"
+        },
+        {
+          "id": "SYSTEK1",
+          "row": 280,
+          "description": "Systek SS/SD (8\")"
+        }
+      ],
+      "investigate": [],
+      "definition_sha256": "2cf021009de48e1a2fa5e96296db98d6e8fdd4bf67c80f0cbccbb824c804d175"
+    },
+    "kpii": {
+      "aliases": [],
+      "investigate": [
+        {
+          "id": "KAYPROII",
+          "row": 118
+        }
+      ],
+      "definition_sha256": "f56ff475fdd7d044ff6287aa333896244896a60675db084faac3bfac64d2dba7"
+    },
+    "morsddd": {
+      "aliases": [],
+      "investigate": [
+        {
+          "id": "MORROW-1",
+          "row": 159
+        }
+      ],
+      "definition_sha256": "19b6c71847d388d3de78221f815c704eb44e3b5470b8113b6d6c0b388e2c8abc"
+    },
+    "ncr-dmv-cpm80": {
+      "aliases": [],
+      "investigate": [
+        {
+          "id": "NCR1",
+          "row": 167
+        }
+      ],
+      "definition_sha256": "a3fa3ee16094396488d64752aa730842f2060ba875199bc1e52712107e335372"
+    },
+    "osb1sssd": {
+      "aliases": [
+        {
+          "id": "OSBORNE2",
+          "row": 192,
+          "description": "Osborne Single Density"
+        }
+      ],
+      "investigate": [],
+      "definition_sha256": "8004244150289794e809cf892147188b0850e9703d113e2db8e3ef6621733a39"
+    },
+    "scp624": {
+      "aliases": [],
+      "investigate": [
+        {
+          "id": "ROBOT-5",
+          "row": 242
+        },
+        {
+          "id": "SCP-4",
+          "row": 252
+        }
+      ],
+      "definition_sha256": "8b96d50aa777e7ab796cbe160431a8bea9cf0997bad90c99f4b90a1202994ea9"
+    },
+    "scp780": {
+      "aliases": [],
+      "investigate": [
+        {
+          "id": "ROBOT-4",
+          "row": 241
+        },
+        {
+          "id": "SCP-1",
+          "row": 249
+        }
+      ],
+      "definition_sha256": "432f73e4434b251b6537348fdfc1d53de63fe76e041717af92e1bc6a5b1e4025"
+    },
+    "vt180": {
+      "aliases": [
+        {
+          "id": "VT180",
+          "row": 311,
+          "description": "DEC VT 180"
+        }
+      ],
+      "investigate": [],
+      "definition_sha256": "0e399fb1b96e1c7736e6234a5c1cad29454113ccc9d46c18e207d1bda0e0ab97"
+    },
+    "zen8": {
+      "aliases": [],
+      "investigate": [
+        {
+          "id": "ZENITH",
+          "row": 317
+        }
+      ],
+      "definition_sha256": "b4b4296137f1cffac8f127997c60dd053cab5362c3cf34dca383e328ef3cfefd"
+    }
+  }
+}

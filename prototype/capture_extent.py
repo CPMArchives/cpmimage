@@ -106,8 +106,17 @@ def views(extent, geometry, definition):
     sector_units=sorted({(t['size'],len(t['ids'])) for t in tracks})
     reblocked=any(observed_size!=size for observed_size,observed_count in sector_units)
     result, seen = [], set()
-    for order, key in (('alternating', lambda t: (t['cylinder'], t['head'])),
-                       ('side_major', lambda t: (t['head'], t['cylinder']))):
+    orders = [('alternating', lambda t: (t['cylinder'], t['head'])),
+              ('side_major', lambda t: (t['head'], t['cylinder']))]
+    if extent.get('required_order') == 'outback':
+        from container_mapping import side_track_orders
+        addresses = [(t['cylinder'], t['head']) for t in tracks]
+        order = dict(side_track_orders(addresses, include_outback=True)).get('outback')
+        if not order:
+            return []
+        slots = {address: index for index, address in enumerate(order)}
+        orders = [('outback', lambda t: slots[t['cylinder'], t['head']])]
+    for order, key in orders:
         if extent.get('required_order') and order!=extent['required_order']:continue
         payload = b''.join(t['payload'] for t in sorted(tracks, key=key))
         digest = hashlib.sha256(payload).digest()
@@ -118,6 +127,8 @@ def views(extent, geometry, definition):
                            order=order, logical_track_grouping=grouping, excluded_tracks=extent['excluded_tracks'],
                            retained_source_bytes=extent['retained_source_bytes'],
                            address_convention=extent['address_convention']))
+        if 'head_labels' in extent:
+            result[-1].update(head_labels=extent['head_labels'], view_payload_bytes=len(payload))
         if extent.get('logical_extent_notice'):result[-1]['logical_extent_notice']=extent['logical_extent_notice']
         if reblocked:result[-1].update(recorded_sector_units=[dict(bytes=s,sectors_per_track=n) for s,n in sector_units],
                                       filesystem_sector_bytes=size,filesystem_sectors_per_track=count,
@@ -271,6 +282,66 @@ def parameter_bounded_region(tracks):
     return region
 
 
+def labelled_head_region(tracks, cylinders, labels, ids, size):
+    """Check physical sides separately from their recorded labels and traversal.
+
+    Allow at most two complete extra cylinders of isolated no-ID samples.
+    Their address fields describe the last recorded cylinder, not necessarily
+    the side on which the scanner emitted the sample.
+    """
+    if not tracks or len(tracks) not in (2*cylinders, 2*cylinders+2, 2*cylinders+4):
+        return None
+    ordered = sorted(tracks, key=lambda t: (t['cylinder'], t['head']))
+    if any((t['cylinder'], t['head']) != divmod(i, 2) for i, t in enumerate(ordered)):
+        return None
+    core, tail = ordered[:2*cylinders], ordered[2*cylinders:]
+    if any(s.get('deleted') for t in ordered for s in t['sectors']):
+        return None
+    region = complete_uniform_region(core)
+    if not region:
+        return None
+    first = region['recorded'][0]
+    observed = first.get('address_convention', {}).get('head_labels')
+    if observed != labels or first['size'] != size or first['ids'] != tuple(ids):
+        return None
+    for t in tail:
+        if len(t['sectors']) != 1:
+            return None
+        s = t['sectors'][0]
+        if (s['identified'] or not s['payload_healthy'] or s['size'] != size
+                or len(s['payload']) != size or s['id'] in ids
+                or s['recorded_cylinder'] != cylinders-1 or s['recorded_head'] not in labels.values()):
+            return None
+        region['excluded_tracks'].append(dict(
+            cylinder=t['cylinder'], head=t['head'], records=1, bytes=size,
+            identified=False, id=s['id'], recorded_cylinder=s['recorded_cylinder'],
+            recorded_head=s['recorded_head'], reason='Terminal sample without a sector ID'))
+        region['retained_source_bytes'] += size
+    region.update(kind='recorded_head_labels', head_labels=observed,
+                  address_convention=f"Side 0 records head 0x{observed[0]:02X} and side 1 records head 0x{observed[1]:02X}. "
+                                     f"{len(tail)} trailing no-ID samples remain outside this view.")
+    return region
+
+
+def xer7_region(tracks):
+    """22DISK XER7 reading hypothesis. F0/F2 alone does not select OUTBACK."""
+    region = labelled_head_region(tracks, 40, {0: 0xF0, 1: 0xF2}, range(1, 10), 512)
+    if not region:
+        return None
+    # XER7 has two reserved tracks, a 64-entry directory and one-byte
+    # allocation pointers. cpmtools derives 175 blocks from the geometry,
+    # but the historical DSM is only 162. Do not use the extra space.
+    directory = region['recorded'][2*2]['payload'][:64*32]
+    for offset in range(0, len(directory), 32):
+        entry = directory[offset:offset+32]
+        if entry[0] != 0xE5 and (entry[0] > 31 or max(entry[16:]) > 162):
+            return None
+    region.update(required_order='outback', logical_extent_notice=(
+        'XER7 assumes OUTBACK and 163 allocation blocks. The geometry allows 175. '
+        'Only read-only access is available.'))
+    return region
+
+
 def terminal_sample_region(tracks, geometry):
     """Complete catalogue volume plus bounded, distinguishable terminal records."""
     if geometry.get('offset') or geometry.get('boot_geometry'):return None
@@ -286,6 +357,12 @@ def terminal_sample_region(tracks, geometry):
         selected,tail=ordered[:count],ordered[count:]
         region=complete_uniform_region(selected)
         if not region or any(t['size']!=size or len(t['ids'])!=spt//grouping for t in region['recorded']):continue
+        # Labelled sides with missing IDs require independent traversal
+        # evidence. A generic alternating order can pass a directory check
+        # while returning unrelated file data.
+        if region['recorded'][0].get('address_convention') and any(
+                not r['identified'] for t in tail for r in t['sectors']):
+            continue
         last=max(t['cylinder'] for t in selected)
         nominal_ids={r['id'] for t in selected for r in t['sectors']}
         labels={r['recorded_head'] for t in selected if t['cylinder']==last for r in t['sectors']}

@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "source": "scopy_diskdefs.ods",
+  "sheet": "DISKDEF",
+  "received_from": "Larry Kraemer",
+  "received": "2026-12-14",
+  "inputs_sha256": {
+    "german_formatdefinitionen.zip": "c35578feab530ab8132e847ee998edcb2fb55ba932f493f7c8da0c736ef5f29b",
+    "scopy_diskdefs.ods": "911deb0dbed2ed5809f2569a57986ce1e9ac560692cd062f56f0bcdb47215be3",
+    "diskdefs-master": "8f999e21d97bf13d1c7d5ef88d2d400f051a922b6152d8f57ce959453da8be5c",
+    "diskdefs-provenance.json": "dd4c53007ab1355142a1b3c06f1ca74c46643b467f176a77524c0f3cddf87119",
+    "LKREGCPM2017145-exp-comp.txt": "0c1803f56f6fdd10548becbe5d0bccddb5251e41a13bf58e3a3e5f7f90fe1481"
+  },
+  "research_sha256": "9c67ef110a404ea58ed477c4ddadf141609a90346b128d1c40db79b78af93cd7",
+  "comparison_sha256": "cbf9d9d45633555d1c5e44bbacbbc5b0e9df9bd3a0de10ded619446c80d6edb2",
+  "assembly_sha256": "b98ed1c1a3092b30f84add236df64ad5f84d6e0cd8c54c6a8c1a0164f969414c",
+  "master_sha256": "d5a52aa641e9b20fa10886971314e6b1942a854334b0b467afcda597e6d4991c",
+  "added": 56,
+  "status": "provisional research"
+}

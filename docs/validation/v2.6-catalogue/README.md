@@ -1,0 +1,137 @@
+# Expanded catalogue — first v2.6 increment
+
+December 15, 2026. Preview development and qualification.
+
+## Current master after layout consolidation
+
+The [layout review](LAYOUT-REVIEW.md) consolidated four pairs. The master
+contains 656 definitions with 365 executable layouts, 286 research holds
+and five unsupported entries. The picker has 657 rows including Amstrad.
+The [P112 kit checks](../v2.6-historical-import.md#p112) added RAW evidence
+for two existing definitions. There are now 24 image-verified definitions,
+484 provisional definitions and 148 without recorded verification.
+The four former identifiers retain
+their own source records and statuses in `layout_aliases`.
+
+Three [media pairs and one CPMSIM preset pair](LAYOUT-REVIEW.md#separate-media-and-presets-that-share-raw-parameters)
+have matching RAW parameters. The picker lists each choice separately and
+shows the relationship and source disagreements. These links leave the
+catalogue counts and verification statuses unchanged.
+
+## Previous master after the duplicate audit
+
+The [duplicate audit](DUPLICATES.md) moved one synthetic IBM 3740 alias into
+the GUI tests. The 660 remaining definitions include 369 executable entries,
+286 research holds and five unsupported entries. The picker adds one
+boot-derived Amstrad option, giving 661 rows.
+
+## Previous master after the SCopy import
+
+The [SCopy assembly](scopy/ASSEMBLY.md) added 56 provisional research
+definitions to the previous 605. That assembly contained 661 definitions.
+The picker listed 662 options including boot-derived Amstrad. The 370
+executable definitions remained byte-identical.
+
+## Previous master after the Kraemer import
+
+The [duplicate review](kraemer/PEERS.md) reconciled the 11 groups from the
+[615-entry assembly](kraemer/ASSEMBLY.md). Those 605 definitions
+include 431 provisional, 22 image-verified and 152 without recorded verification.
+The picker has 606 rows including boot-derived Amstrad.
+The 370 executable definitions are byte-identical to the first increment.
+The [conflict review](kraemer/CONFLICTS.md) added five source links and
+explains the remaining discrepancies in the picker. The five-target
+evidence below applies to the earlier increment. The [remaining match review](kraemer/MATCHES.md)
+adds three more source links and prioritizes six sample requests.
+
+The [SCopy comparison](scopy/README.md) reconciles 313 additional source
+records. It adds 26 searchable layout aliases on 20 master entries. It
+leaves the 605 definitions and their verification statuses unchanged.
+
+## First increment
+
+The generated default catalogue accounts for all 375 master definitions:
+370 native-engine accepted executable definitions and five preserved unsupported
+research entries (`trse`, `trsf`, `all1`, `JC`, `nkcmini`). Boot-derived Amstrad
+remains a separate runtime option, making 376 visible catalogue rows.
+
+Metadata records 22 image-verified, 201 provisional and 152 entries without
+recorded verification. Verification requires matching active definition tokens,
+source/proof hashes, an evidence path and no recorded transformed view. The exact
+bundled text is fingerprinted; later changes or overrides invalidate its status.
+Image-specific and unmatched association evidence is retained separately, not
+promoted to a definition-wide or machine/model verification claim. These are
+classifications of existing evidence, not new verified discoveries. The local
+master and association ledger were not modified; no discovery sync is required.
+
+Upstream identifiers are traced to the pinned cpmtools 2.23 archive by the
+upstream index. This identifies origin, not unchanged semantics or verification.
+22DISK and research attribution and assumptions remain in source comments and
+metadata. Unknown directives are retained for editor review and excluded from
+automatic trials; they are never silently stripped to make a definition run.
+
+All three platform packaging recipes and both staging recipes include metadata.
+The picker shows status and source notes; the editor shows catalogue status and
+source/evidence references in its status tooltip. Existing saved records that
+collide with newly bundled names retain precedence, with explicit override
+findings and no inherited bundled status. New conflicting identifiers remain
+refused. External catalogue selection stays independent.
+
+## Validation
+
+- Every executable entry accepted by the existing native cpmtools helper.
+- Three expanded-catalogue tests: complete accounting/fingerprints; reproducible
+  generation/native acceptance; actual broker research import, saved-name
+  migration and external override status invalidation. See expanded-tests.txt.
+- Existing catalogue suite: eight passed, including candidate ordering,
+  precedence, sidecars, independent RAW layouts and Save As.
+- Existing directory-preview suite: seven passed, including private edits,
+  original-byte preservation and changed-source handling.
+- macOS ARM64 Preview compiled successfully. Four focused Qt UI tests passed:
+  status/research Apply gating, live preview, stale asynchronous replies and
+  short-RAW candidate retention. See macos-gui.txt (six Qt passes including
+  setup/cleanup; no skips).
+- Cold local broker/catalogue load: see catalogue-load.json. Response is about
+  341 KB, beyond the former 256 KiB GUI limit; catalogue responses now have a
+  dedicated 2 MiB bound. Format trial replies retain their existing limits.
+- Initial host-Python checks lacked jsonschema; bundled Python was used for
+  final checks. Sandboxed write tests initially could not create ownership
+  locks; affected suites passed with normal lock-file access.
+
+## Reproduction
+
+```
+python3 tools/build_bundled_catalogue.py --helper /path/to/cpmimage-helper
+python3 tools/build_bundled_catalogue.py --helper /path/to/cpmimage-helper --check
+```
+
+The generator never edits the master. Generated runtime definitions retain the
+master's executable blocks; metadata retains complete unsupported blocks. Use a
+Python runtime with the application's dependencies for broker tests.
+
+## Five-target follow-up for the original 375 definitions
+
+The [Preview matrix](../v2.6-outback/five-target/README.md) covers staged
+packages, catalogue status, editor and picker behavior, and regeneration
+through each target's native helper. The original Windows generator decoded
+an em dash in the master with its local code page and changed the master hash.
+The generator now reads UTF-8, writes UTF-8 bytes without platform newline
+conversion and checks the exact output bytes. All five targets reproduce the
+tracked catalogue and metadata. No definitions or statuses changed.
+
+## Five-target follow-up for the current 656 definitions
+
+The [December 15 results](five-target.md) cover the expanded catalogue,
+Windows label decoding, recognition and cancellation timing, ambiguity,
+empty directories and the three SIG/M regression volumes. All 56 files
+matched their archive references on each target.
+
+## Still required for the v2.6 milestone
+
+Check native Linux x64 recognition latency after emulated searches exceeded
+the GUI deadline. The [historical import checks](../v2.6-historical-import.md)
+passed on all five targets at the 310-entry checkpoint. Repeat the
+[allocation limit checks](../v2.6-historical-import.md#smaller-allocation-limits)
+on the four Windows and Linux targets with rebuilt helpers.
+Reserve the whole-corpus comparison for the release checkpoint. Keep
+provisional definitions provisional.

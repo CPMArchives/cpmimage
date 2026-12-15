@@ -1,0 +1,468 @@
+{
+  "comparison_sha256": "fddc2fdf123a1e088c5a8a60e6221b58148736e54b4ed7e7e84bdebf1e4e0451",
+  "entries": {
+    "22disk-ams1": {
+      "aliases": [],
+      "definition_sha256": "eea69c5dc19abaa8302e25698072bc7c3c4321b4517cf032e0f1d9bd9b705ba1",
+      "notes": [
+        "Kraemer LFT1 \u2014 RAW parameters agree. Physical equivalence remains unconfirmed."
+      ]
+    },
+    "22disk-amsd": {
+      "aliases": [],
+      "definition_sha256": "51a446b9a3c74c7896b44965296004098aa85ca08a2258a734af1ce161c23e22",
+      "notes": [
+        "Kraemer LFT1 \u2014 RAW parameters agree. Physical equivalence remains unconfirmed."
+      ]
+    },
+    "22disk-bee1": {
+      "aliases": [],
+      "definition_sha256": "bfe9de5857a0d0be4097b4a585e9c64d8974d43327b88d5dd2ac3fbcb4757d0b",
+      "notes": [
+        "Kraemer SHA1, SHA2, XER1 \u2014 RAW parameters agree. Physical equivalence remains unconfirmed."
+      ]
+    },
+    "22disk-big3": {
+      "aliases": [],
+      "definition_sha256": "3aa99a901f2c2b02614b9cc423035a9bc24507e42ede8b7f3181f76b8dc711e2",
+      "notes": [
+        "Kraemer BIG3 \u2014 Recorded head 0. Resolve datarate ED against HIGH and the 500 kbps export. Keep BIG3 and BIG4 distinct."
+      ]
+    },
+    "22disk-big4": {
+      "aliases": [],
+      "definition_sha256": "6d79a91e1ec483e4e04a7a422080981bc0ca94306f0962877d203194b4afe6f0",
+      "notes": [
+        "Kraemer BIG4 \u2014 Recorded head 18. Resolve datarate ED against HIGH and the 500 kbps export. Keep BIG3 and BIG4 distinct."
+      ]
+    },
+    "22disk-bon3": {
+      "aliases": [],
+      "definition_sha256": "ef1e2ec53fec5b73a9cf3d1d44e7e57d2839239ffa108d7f0f5c5d8ca2a56790",
+      "notes": [
+        "RAW comparison only, Kraemer BON2 \u2014 BON2 has 40 cylinders and two sides versus 80 single-sided tracks in BON3. The tested bw14 has 64 directory entries versus 128 here.",
+        "Kraemer SDS1, SDS3 \u2014 RAW parameters agree. Physical equivalence remains unconfirmed."
+      ]
+    },
+    "22disk-cal1": {
+      "aliases": [
+        "JET1"
+      ],
+      "definition_sha256": "be244941e58930f7e5f6e0702c6ebd38c980c8f0b4d0af858bf8ce363a3e3a16",
+      "notes": [
+        "Kraemer JET1 \u2014 Jet-80 sides = alt agrees with ORDER SIDES. The secondary exports count side tracks as cylinders."
+      ]
+    },
+    "22disk-ccs4": {
+      "aliases": [],
+      "definition_sha256": "6b4de06f831f23e8f5f35448ada4805ad2c40988641c4c1fb655450c80763c8c",
+      "notes": [
+        "Kraemer IMS6 \u2014 RAW parameters agree. Physical equivalence remains unconfirmed."
+      ]
+    },
+    "22disk-cmc1": {
+      "aliases": [],
+      "definition_sha256": "31c56a5eddde4c4b188a670aa063a0291ceb5c160cff43b930d870ee55fa51df",
+      "notes": [
+        "Kraemer COI1, DIG2, DOM1, ESP1 \u2014 RAW parameters agree. Physical equivalence remains unconfirmed."
+      ]
+    },
+    "22disk-cro1": {
+      "aliases": [],
+      "definition_sha256": "d419e1eb1f92b1a96039eba85cf7e9547dc6b9639235beffea03d338efcc42c1",
+      "notes": [
+        "Kraemer CRO1 \u2014 Both catalogues agree on the primary and RAW fields. Check how SKIP affects the initial track and OFS 3 on the original."
+      ]
+    },
+    "22disk-cro2": {
+      "aliases": [],
+      "definition_sha256": "9fe96cabd8331bf23cb02aea61f28e4e3559ca73b57bddb65bcd1173e25d9d9f",
+      "notes": [
+        "Kraemer CRO2 \u2014 Both catalogues agree on the primary and RAW fields. Check how SKIP affects the initial track and OFS 3 on the original."
+      ]
+    },
+    "22disk-cro3": {
+      "aliases": [],
+      "definition_sha256": "ca5e747a76f66d7d3b0f01253c94f8e53010f9c09b9dc85174379d8e2c830801",
+      "notes": [
+        "Kraemer CRO3 \u2014 Both catalogues agree on the primary and RAW fields. Check how SKIP affects the initial track and OFS 2 on the original."
+      ]
+    },
+    "22disk-cro6": {
+      "aliases": [],
+      "definition_sha256": "84d8809e5da4fe48f724227adf919d62785fe08f316e056ec1c3c1a53c352f8a",
+      "notes": [
+        "Kraemer CRO6 \u2014 Both catalogues agree on the primary and RAW fields. Check how SKIP affects the initial track and OFS 2 on the original."
+      ]
+    },
+    "22disk-cro7": {
+      "aliases": [],
+      "definition_sha256": "d2134d61ed297fbe8a47d0609f05044b6c9428ce278544b63772c2c97ac73add",
+      "notes": [
+        "Kraemer CRO7 \u2014 Both catalogues agree on the primary and RAW fields. Check how SKIP affects the initial track and OFS 2 on the original.",
+        "RAW comparison only, Kraemer BEE5 \u2014 Sector numbering and SKIP differ. Check the Beehive head labels and skew separately."
+      ]
+    },
+    "22disk-dav1": {
+      "aliases": [],
+      "definition_sha256": "e0fe9d02aa7ed0f3d31f3a08f05b8d317f79c427390f3a3eeb3df2e631efeab6",
+      "notes": [
+        "Kraemer ADV7 \u2014 RAW parameters agree. Physical equivalence remains unconfirmed."
+      ]
+    },
+    "22disk-haz2": {
+      "aliases": [
+        "TRSE"
+      ],
+      "definition_sha256": "dff62b0e1d3ea3ad8c46ee44d0c20ad1fd9f108d78a85ebca7ccddf501955f12",
+      "notes": [
+        "Kraemer TRSE \u2014 The uniform Aton layout matches 22disk-haz2. Preserve the separate 11520-byte prefix on bare trse."
+      ]
+    },
+    "22disk-ins1": {
+      "aliases": [],
+      "definition_sha256": "6f1f082e7912aa644d4d2e68e288e0cdbf8533484b0c6fbd91f4bb48d9b3a823",
+      "notes": [
+        "RAW comparison only, Kraemer NEC6 \u2014 Formatting interleave 3 is unspecified in INS1. The older NEC6 also used DSM 151 versus 155. Check a capture.",
+        "RAW comparison only, Kraemer WAL1 \u2014 WAL1 uses 80 cylinders on one side. INS1 uses 40 cylinders on two sides."
+      ]
+    },
+    "22disk-jet2": {
+      "aliases": [
+        "JET2"
+      ],
+      "definition_sha256": "8f1c5e9f95f3a77968eadc076c22dfb3af64b9cf7e057097264d09e414ac131f",
+      "notes": [
+        "Kraemer JET2 \u2014 Jet-80 sides = alt agrees with ORDER SIDES. The secondary exports count side tracks as cylinders."
+      ]
+    },
+    "22disk-lob1": {
+      "aliases": [],
+      "definition_sha256": "2561dcb738c6a8e128af9d8811b67c7c8570ee01422445e6f9b58046f9e95649",
+      "notes": [
+        "Kraemer XER8 \u2014 RAW parameters agree. Physical equivalence remains unconfirmed."
+      ]
+    },
+    "22disk-nec3": {
+      "aliases": [],
+      "definition_sha256": "d34fd36408254ca7b44abcc494d4f7113eb92a3278b21065fb7f5a443428d206",
+      "notes": [
+        "RAW comparison only, Kraemer SOR2 \u2014 NEC3 specifies formatting interleave 6. SOR2 leaves it unspecified. Check physical sector order."
+      ]
+    },
+    "22disk-nec9": {
+      "aliases": [],
+      "definition_sha256": "9125be815c99aacf1b5d4ee2de3fe56bcca980b204ae9b66564198f1ccfd4383",
+      "notes": [
+        "Kraemer NEC9 \u2014 Both catalogues agree on the primary and RAW fields. Check how SKIP affects the initial track and OFS 4 on the original."
+      ]
+    },
+    "22disk-oli1": {
+      "aliases": [],
+      "definition_sha256": "26ae23730d9c9c1a13b054a5bf9b25bf25dd24abe987906b83623fd8b79dd878",
+      "notes": [
+        "Kraemer OLI1 \u2014 Both catalogues agree on the primary and RAW fields. Check how SKIP affects the initial track and OFS 2 on the original."
+      ]
+    },
+    "22disk-oly1": {
+      "aliases": [],
+      "definition_sha256": "246d83a412bd3bd147c89e0083a65ff40e7f10af9a40b977c54bd3f1d8652b8a",
+      "notes": [
+        "Kraemer AMS7, BTI1 \u2014 RAW parameters agree. Physical equivalence remains unconfirmed."
+      ]
+    },
+    "22disk-osb5": {
+      "aliases": [],
+      "definition_sha256": "0364514570f7a48531d99e234a315a40259e29a71f7e62f69fb2cc02db68cc3b",
+      "notes": [
+        "Kraemer HCL1, JCI1, MC1, NDR1 \u2014 RAW parameters agree. Physical equivalence remains unconfirmed."
+      ]
+    },
+    "22disk-osbb": {
+      "aliases": [],
+      "definition_sha256": "d5d09a422f44e594e29014e0088e334a1d045bafe9260541b71dd498fc9de74b",
+      "notes": [
+        "Kraemer IMS4, PMC2 \u2014 RAW parameters agree. Physical equivalence remains unconfirmed."
+      ]
+    },
+    "22disk-sie4": {
+      "aliases": [],
+      "definition_sha256": "3ab3f16626b46261ec7075ee0da7acceb757a1caf2535f5aeecdcb6199bf7273",
+      "notes": [
+        "RAW comparison only, Kraemer IMSB \u2014 The source lacks a primary 22DISK record. Obtain the original layout before linking."
+      ]
+    },
+    "22disk-spe1": {
+      "aliases": [],
+      "definition_sha256": "e4fcec1b290614f0ea516fbf5d72d7f0e5cdb29bfa7d79722c8f8d69fe2787fd",
+      "notes": [
+        "Kraemer SPE4 \u2014 RAW parameters agree. Physical equivalence remains unconfirmed."
+      ]
+    },
+    "22disk-tel5": {
+      "aliases": [],
+      "definition_sha256": "ce1e8c3bae9ba487bbc9916df4e3decc41a399e394b554af4728ee802c6f3c2d",
+      "notes": [
+        "RAW comparison only, Kraemer TAT1 \u2014 EAGLE traversal and recorded IDs differ from TEL5. Check both heads on a Tatung capture."
+      ]
+    },
+    "22disk-tra1": {
+      "aliases": [],
+      "definition_sha256": "66225d7814d707805c9cacb96a9c012d161e4cb04bf89d388c23ccd8abb8ad32",
+      "notes": [
+        "Kraemer AMI2, COLA, DIM1, MAG1 \u2014 RAW parameters agree. Physical equivalence remains unconfirmed."
+      ]
+    },
+    "22disk-trs6": {
+      "aliases": [],
+      "definition_sha256": "a22e2db8f9eecc3616c04c072ac5df90fd396ce9553fa150ae8075f2bdd1ad29",
+      "notes": [
+        "Kraemer ACT3, BIG5 \u2014 RAW parameters agree. Physical equivalence remains unconfirmed."
+      ]
+    },
+    "22disk-vis1": {
+      "aliases": [],
+      "definition_sha256": "4bc8ba3791f218feaa77c0deb8fff77753fe6f00827efe130d6eac59cb87f8ed",
+      "notes": [
+        "Kraemer SHA1, SHA2, XER1 \u2014 RAW parameters agree. Physical equivalence remains unconfirmed."
+      ]
+    },
+    "22disk-xer3": {
+      "aliases": [],
+      "definition_sha256": "508dd3c74cc2788cd92de7b877f777d92295c0fbe11e6909b3882adc1df294dd",
+      "notes": [
+        "Kraemer SPE4 \u2014 RAW parameters agree. Physical equivalence remains unconfirmed."
+      ]
+    },
+    "22disk-xerb": {
+      "aliases": [],
+      "definition_sha256": "6dc344ce911944e7fa0ca1c4a8697fc1942382e43fd0b45c4ab5045aa7ab539c",
+      "notes": [
+        "Kraemer SPE4 \u2014 RAW parameters agree. Physical equivalence remains unconfirmed."
+      ]
+    },
+    "22disk-xerc": {
+      "aliases": [],
+      "definition_sha256": "392358b993a6c1e70419334dde3bde19433f8148fdab08222837499f6c9d1e8b",
+      "notes": [
+        "Kraemer AMS2 \u2014 RAW parameters agree. Physical equivalence remains unconfirmed."
+      ]
+    },
+    "22disk-zen2": {
+      "aliases": [],
+      "definition_sha256": "1c8b4f6771c7afc7f58875225837db3dd8fce8deb11e915cd417b26540204f02",
+      "notes": [
+        "RAW comparison only, Kraemer ZENB \u2014 The half-drive record specifies 156 blocks versus 316 in the export. Check its allocation boundary."
+      ]
+    },
+    "22disk-zeng": {
+      "aliases": [],
+      "definition_sha256": "336e871f25c47bf420e009ecdd73a5d0c73f4716fcf55d5ab99d6ae57e449680",
+      "notes": [
+        "Kraemer IMS4, PMC2 \u2014 RAW parameters agree. Physical equivalence remains unconfirmed."
+      ]
+    },
+    "22disk-zor1": {
+      "aliases": [],
+      "definition_sha256": "20e049ede4b42ef21c80d48a1ce05a983905ccbfa78159d43a7848435fcad6da",
+      "notes": [
+        "RAW comparison only, Kraemer COLA \u2014 COLUMBIA and complemented data need separate handling. The older COLA says CYLINDERS. Check recorded addresses.",
+        "Kraemer AMI2, DIM1, MAG1 \u2014 RAW parameters agree. Physical equivalence remains unconfirmed."
+      ]
+    },
+    "all1": {
+      "aliases": [],
+      "definition_sha256": "4bffbf3f86f1da2a7d8fbacba8bba7d120e88fedf786e0295c78246888c61377",
+      "notes": [
+        "Kraemer ALL1 \u2014 SOFS 1 and the 512-byte export offset differ from one 4096-byte master track. Check the directory start on an original."
+      ]
+    },
+    "amp2": {
+      "aliases": [],
+      "definition_sha256": "236cdeba22ab8c6ed5f5fc225cb5182cd4fd7e88cd4e071932e100e79d398c10",
+      "notes": [
+        "Kraemer SHA1, SHA2, XER1 \u2014 RAW parameters agree. Physical equivalence remains unconfirmed."
+      ]
+    },
+    "amp4": {
+      "aliases": [],
+      "definition_sha256": "e6930901198c959d95215722f2d00376203741ce4d92577a513281da6ca97eb0",
+      "notes": [
+        "Kraemer IMS4, PMC2 \u2014 RAW parameters agree. Physical equivalence remains unconfirmed."
+      ]
+    },
+    "amp6": {
+      "aliases": [],
+      "definition_sha256": "e1c3f38403db5997ffc82b7b416609ea3cb68b15a9969c01a32cd78dcbb96d2d",
+      "notes": [
+        "Kraemer IMS4, PMC2 \u2014 RAW parameters agree. Physical equivalence remains unconfirmed."
+      ]
+    },
+    "ampro800": {
+      "aliases": [],
+      "definition_sha256": "b3dd6f63731d72bada15ae5e57213daf36385c9b4f54cc94e40b57552c15a7a7",
+      "notes": [
+        "Kraemer IMS4, PMC2 \u2014 RAW parameters agree. Physical equivalence remains unconfirmed."
+      ]
+    },
+    "avatar-tc1": {
+      "aliases": [],
+      "definition_sha256": "99190e6abaf22b433075ab60f83c7d11fd49fa11c89eed45fca97eb84ff84e4b",
+      "notes": [
+        "RAW comparison only, Kraemer AVA1 \u2014 The boot bytes require side 0 first. All side 1 tracks on avtr-tc1 are identical. Check OUTBACK with a populated second side."
+      ]
+    },
+    "bettercpm-ampro-little-board-ds": {
+      "aliases": [],
+      "definition_sha256": "639875b2894bfe485ba9c48851769f97e10abd6e154a606b4ec907ba468c2ce7",
+      "notes": [
+        "Kraemer SHA1, SHA2, XER1 \u2014 RAW parameters agree. Physical equivalence remains unconfirmed."
+      ]
+    },
+    "cdc-110": {
+      "aliases": [],
+      "definition_sha256": "7289458181f1a2d4dc31e1f7f98cf354415c3066f49047bd52a62d4c57185a41",
+      "notes": [
+        "Kraemer CDC1 \u2014 The CDC-110 Viking images support DSM 607 and IDs 0\u201315. The older record gives 608. cd110sys lacks sector 11 at cylinder 30, head 1."
+      ]
+    },
+    "cpm86-144feat": {
+      "aliases": [],
+      "definition_sha256": "49c3c1253176e3b4698abd0dd4118364cc63edd8d83c59692605b313d12ab0ee",
+      "notes": [
+        "RAW comparison only, Kraemer FEA1 \u2014 CYLINDERS requires OUTBACK. Matching the RAW geometry and ibm1440 preset does not establish traversal."
+      ]
+    },
+    "dec_pro": {
+      "aliases": [],
+      "definition_sha256": "848dcad2b22ea8d7f74e69feea8166a1e8fab3a8f65a2dae6c41cda44af8279c",
+      "notes": [
+        "RAW comparison only, Kraemer DEC2 \u2014 Rainbow samples contain DSM 194 versus 195 in the source. FlashFloppy gives 256-byte sectors where the primary specifies 512.",
+        "Kraemer DEC1 \u2014 RAW parameters agree. Physical equivalence remains unconfirmed."
+      ]
+    },
+    "eagle-iii-dsqd": {
+      "aliases": [],
+      "definition_sha256": "3b99ccde9590211c5261a8346d0e30d8cc6b846ee2d93f486b85e66926ada452",
+      "notes": [
+        "Kraemer EAG2 \u2014 EAGLE order and skew 2 fit eagliii. Preserve side-major order and read-only recovery pending interpretation of directory slot 2."
+      ]
+    },
+    "heassdd8": {
+      "aliases": [],
+      "definition_sha256": "7580faafccab5d28a795dfa1221c079e0785ec4450596e7ea42f93ed101ec052",
+      "notes": [
+        "Kraemer ACT3, BIG5 \u2014 RAW parameters agree. Physical equivalence remains unconfirmed."
+      ]
+    },
+    "heath-h37-ssdd-cpm": {
+      "aliases": [],
+      "definition_sha256": "23e6ed68dcff7ee4f83e04608afcf7e523f1d0bdb0d2c5661fd57f0599d06752",
+      "notes": [
+        "Kraemer ZENF \u2014 RAW parameters agree. Physical equivalence remains unconfirmed."
+      ]
+    },
+    "korvet3": {
+      "aliases": [],
+      "definition_sha256": "d9167cc27ec988878ae1e86e6710e1ab85ad54239ff25b2222a0d985dc073588",
+      "notes": [
+        "Kraemer COI1, DIG2, DOM1, ESP1 \u2014 RAW parameters agree. Physical equivalence remains unconfirmed."
+      ]
+    },
+    "p112": {
+      "aliases": [],
+      "definition_sha256": "31f7ecace3afe56aa30857bbd96aae809d03af2e321e0dfc2754cc26bc2950ba",
+      "notes": [
+        "Kraemer P112 \u2014 The 2005 Z-System disks use F000 for 256 entries after two tracks. The source uses C000 as on the 1996 disk with 128 entries after one track. Use p112 for the 2005 RAW images."
+      ]
+    },
+    "p112-old": {
+      "aliases": [],
+      "definition_sha256": "55d8823d689742224130109dafd5ef97b6edc56f203113f6515250b4e35adb9e",
+      "notes": [
+        "Kraemer P110 \u2014 The older SBC export agrees on one boot track and 128 directory entries. Confirm physical interleave 2 and head labels on a capture."
+      ]
+    },
+    "rm-sd": {
+      "aliases": [],
+      "definition_sha256": "d064c7a849d44070620f14353fca01eddbe06ce0b85f1060133eb5fc109f3c02",
+      "notes": [
+        "RAW comparison only, Kraemer RML1 \u2014 rml22c56 contains DSM 73 versus 74 in the source. Repeated IDs require inspection before normalization."
+      ]
+    },
+    "trse": {
+      "aliases": [],
+      "definition_sha256": "01bffc021c20d41f4447b3f326be508fefe2446e6ecdca10eabbbf085f7cbe65",
+      "notes": [
+        "Kraemer TRSE \u2014 The uniform Aton layout matches 22disk-haz2. Preserve the separate 11520-byte prefix on bare trse."
+      ]
+    },
+    "trsf": {
+      "aliases": [],
+      "definition_sha256": "d86e382482a1770af48ebfeec5839a4d60f575a54ea6d9e4400c582825149559",
+      "notes": [
+        "Kraemer TRSF \u2014 Aton reserves 16384 bytes here versus the 11520-byte capture prefix. The primary requires 609 blocks where 608 fit."
+      ]
+    },
+    "trsj": {
+      "aliases": [],
+      "definition_sha256": "81a1df39981bddbaef845e5b3e752dd489a7bad93e8f89ed09f8b390bc42d8ec",
+      "notes": [
+        "Kraemer TRSX \u2014 RAW parameters agree. Physical equivalence remains unconfirmed."
+      ]
+    },
+    "trsl": {
+      "aliases": [],
+      "definition_sha256": "65b4901d4e379a07fe68450c30cf2168d07f5124a4d788bc77097fc490243fc6",
+      "notes": [
+        "Kraemer TRSX \u2014 RAW parameters agree. Physical equivalence remains unconfirmed."
+      ]
+    },
+    "trsn": {
+      "aliases": [],
+      "definition_sha256": "16bf0391fd83da2e533da07b0c10b3c4de280ace2814e14ec9c2912b58c37776",
+      "notes": [
+        "Kraemer CBM1, COMF \u2014 RAW parameters agree. Physical equivalence remains unconfirmed."
+      ]
+    },
+    "trsp": {
+      "aliases": [],
+      "definition_sha256": "fd9d00fd1b2c5f726314aa7e0a04f7419d54cf7c9e7970583a1d82bd42525d33",
+      "notes": [
+        "Kraemer DEC1, DEC2 \u2014 RAW parameters agree. Physical equivalence remains unconfirmed."
+      ]
+    },
+    "trsq": {
+      "aliases": [],
+      "definition_sha256": "e679e92236771509884345768ff33403f64b317a649e89f6eca5ea63773878eb",
+      "notes": [
+        "Kraemer TRSQ \u2014 The 40-cylinder two-sided layout resembles trsp. Bare trsq is 80 cylinders, one side. Check recorded heads.",
+        "Kraemer DEC1, DEC2 \u2014 RAW parameters agree. Physical equivalence remains unconfirmed."
+      ]
+    },
+    "trsr": {
+      "aliases": [],
+      "definition_sha256": "f571688245023216cf9e75f6b260e5b198be50488ca9e444cb492de696ee44ce",
+      "notes": [
+        "Kraemer FG1, MIC7 \u2014 RAW parameters agree. Physical equivalence remains unconfirmed."
+      ]
+    },
+    "trsu": {
+      "aliases": [],
+      "definition_sha256": "1d3940fc1a494aa9e7da8cd6d4e5a5754a376e77124f823ecab2340cd8515d77",
+      "notes": [
+        "Kraemer TRSU \u2014 The two-sided EAGLE layout resembles trst. Bare trsu is single-sided. Resolve 220 versus 240 blocks."
+      ]
+    },
+    "trsw": {
+      "aliases": [],
+      "definition_sha256": "c1398fea6cc3abf914435ce86aa93420f5dd48c19daec74894c834046c081d60",
+      "notes": [
+        "RAW comparison only, Kraemer TRSX \u2014 The 3.5-inch system description fits trsw. TRSM has matching parameters but describes 5.25-inch data media. Confirm recorded IDs."
+      ]
+    }
+  },
+  "master_sha256": "8f999e21d97bf13d1c7d5ef88d2d400f051a922b6152d8f57ce959453da8be5c",
+  "schema_version": 1,
+  "source_sha256": "0c1803f56f6fdd10548becbe5d0bccddb5251e41a13bf58e3a3e5f7f90fe1481"
+}

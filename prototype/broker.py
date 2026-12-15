@@ -203,7 +203,7 @@ def main():
     sys.path.insert(0, str(args.root / 'prototype'))
     import catalogue
     from imd_inspection import decode_imd, description as describe_imd, export_head, export_complete_double_sided, export_mixed_boot_view, export_filesystem_head_view, ImdError
-    from container_mapping import MappingError, MappingProfileRequired, PhysicalMapping, imd_header_timestamp, imd_summary, inspect_imd, transfer_dmk, dmk_template, replace_imd_comment, verify_jv3, derive_mapping, strict_profile, update_imd_payloads, side_order_candidates, side_track_orders
+    from container_mapping import MappingError, MappingProfileRequired, PhysicalMapping, imd_header_timestamp, imd_summary, inspect_imd, transfer_dmk, dmk_template, replace_imd_comment, verify_jv3, derive_mapping, strict_profile, update_imd_payloads, side_order_candidates, side_track_orders, is_outback_order
     from publication import fingerprint as file_hash, publish, recovery_directory, require_recovery_clear
     from source_ownership import Ownership, OwnershipError, identity, native_lock
     from disk_format_store import DefinitionStore, DefinitionStoreError, atomic_write, encode_record
@@ -213,12 +213,87 @@ def main():
     bundled_path = args.root / 'fixtures/diskdefs'
     definitions = catalogue.definitions(catalogue.read_text(bundled_path), bundled=True)
     definitions['amstrad'] = ''
-    bundled_identifiers = frozenset(definitions)
     base_definitions = definitions.copy()
     saved_loaded = False
+    bundled_active = True
     definition_layouts = {}
     definition_records = {}
     metadata = json.loads((args.root / 'fixtures/diskdefs-metadata.json').read_text(encoding='utf-8'))
+    provenance_path = args.root / 'fixtures/diskdefs-provenance.json'
+    provenance = json.loads(provenance_path.read_text(encoding='utf-8')) if provenance_path.exists() else {}
+    catalogue_provenance = provenance.get('entries', {})
+    layout_aliases = provenance.get('layout_aliases', {})
+    # Keep old names out of all enumeration, recognition and ranking paths.
+    # An explicit lookup uses its own original text, hash and evidence.
+    def active_aliases(blocks, bundled):
+        if not bundled:
+            return {}
+        return {name: item for name, item in layout_aliases.items()
+                if name not in blocks and item['target'] in blocks
+                and catalogue.digest(blocks[item['target']]) == item['target_sha256']
+                and catalogue.digest(item['definition']) == item['definition_sha256']}
+
+    def lookup(name):
+        if not isinstance(name, str):
+            return None
+        if name in definitions:
+            return definitions[name]
+        return active_aliases(definitions, bundled_active).get(name, {}).get('definition')
+
+    bundled_identifiers = set(definitions) | catalogue_provenance.keys() | layout_aliases.keys()
+    bundled_identifiers.update('22disk-' + code.lower() for item in catalogue_provenance.values()
+                               if item.get('research_only') for code in item.get('kraemer_aliases', ()))
+
+    def catalogue_links(blocks, bundled):
+        peers = catalogue.raw_peers(provenance.get('raw_pairs', ()), blocks) if bundled else {}
+        return active_aliases(blocks, bundled), peers
+
+    def provenance_for(name, text, detailed=False, links=None):
+        aliases, peers = links if links is not None else catalogue_links(definitions, bundled_active)
+        bundled = catalogue_provenance.get(name) or layout_aliases.get(name)
+        record = catalogue.catalogue_status(text, bundled)
+        result = {key: record[key] for key in ('status','origin','summary','capability_findings','kraemer_aliases','scopy_aliases') if key in record}
+        if record.get('evidence'):
+            result['summary'] += f" {len(record['evidence'])} recorded image evidence item(s); machine associations are separate."
+        result['source_notes'] = record.get('source_notes', [])[:4]
+        if detailed:
+            result['source_notes'] = record.get('source_notes', [])
+            result['evidence'] = record.get('evidence', [])
+        result['source_notes'] = result['source_notes'] + record.get('scopy_notes', [])
+        if record is bundled:
+            if name in peers:
+                peer = peers[name]
+                result['raw_peer'] = peer
+                result['source_notes'] += [
+                    f"Shares RAW parameters with {peer['id']} ({peer['peer_label']}). "
+                    "Each name retains its own verification and physical description.",
+                    peer['source'], peer['note']]
+            for alias, item in aliases.items():
+                if item['target'] != name:
+                    continue
+                result.setdefault('layout_aliases', []).append(dict(
+                    id=alias, display_name=item['display_name'], status=item['status'],
+                    definition_sha256=item['definition_sha256']))
+                status = item['status'].replace('_', ' ')
+                result['source_notes'].append(f"Layout alias {alias} ({item['display_name']}) — {status}.")
+                result['source_notes'].extend(item.get('scopy_notes', []))
+            if name in aliases:
+                result['layout_target'] = aliases[name]['target']
+        if bundled and bundled['definition_sha256'] != catalogue.digest(text):
+            result['summary'] += ' This saved or external definition overrides a bundled identifier; bundled verification does not transfer.'
+        return result
+
+    def research_rows():
+        if not bundled_active:
+            return []
+        links = catalogue_links(definitions, bundled_active)
+        return [dict(id=name, display_name=record.get('display_name', name),
+                     research_only=record.get('research_only', False),
+                     catalogue_status=provenance_for(name, record['definition'], links=links), executable=False,
+                     compatibility=dict(plausible=False, reason='; '.join(record['capability_findings'])))
+                for name, record in sorted(catalogue_provenance.items())
+                if not record['executable'] and name not in definitions]
+
     from content_evidence import load_signatures,manifest_matches,shortlist,geometry_key
     try:known_signatures=load_signatures(args.root/'fixtures/known-file-signatures.json')
     except (OSError,ValueError,KeyError,TypeError):known_signatures={}
@@ -321,8 +396,9 @@ def main():
             descriptions[key] = adapter().native(directory, 'describe', fmt)
         return descriptions[key]
 
-    def validate_catalogue(blocks):
+    def validate_catalogue(blocks, bundled=None):
         rows = []
+        links = catalogue_links(blocks, bundled_active if bundled is None else bundled)
         with tempfile.TemporaryDirectory(prefix='cpmimage-catalogue-') as temp:
             directory = Path(temp)
             (directory / 'diskdefs').write_text(''.join(blocks.values()), encoding='utf-8')
@@ -337,7 +413,7 @@ def main():
                     descriptions[fmt, digest] = geometry
                     manufacturer, model, family = metadata.get(fmt, ('', '', ''))
                     rows.append(dict(id=fmt, manufacturer=manufacturer, model=model, family=family,
-                                     definition_sha256=digest, geometry=geometry))
+                                     definition_sha256=digest, geometry=geometry, catalogue_status=provenance_for(fmt, blocks[fmt], links=links)))
         return sorted(rows, key=lambda row: (row['id'].casefold(), row['id']))
 
     def resolve_sidecar(source, directory):
@@ -348,7 +424,7 @@ def main():
                 contents=read_image(path)
                 if len(contents)>2*1024*1024:raise backend.Failure('invalid_sidecar','Interpretation record exceeds the storage limit.')
                 record=json.loads(contents);rendered=render_record(record)
-                if record.get('schema_version')!=3:raise backend.Failure('invalid_sidecar','Expected a version-3 interpretation record.')
+                if record.get('schema_version') not in (2,3,4,5) or not record.get('layout'):raise backend.Failure('invalid_sidecar','Expected a physical interpretation record (version 2, 3, 4 or 5).')
                 definition_layouts[rendered.identifier,rendered.revision]=record['layout']
                 definition_records[rendered.identifier,rendered.revision]=record
                 return rendered.identifier,rendered.text,describe(rendered.identifier,rendered.text,directory)
@@ -418,6 +494,8 @@ def main():
             else:
                 try:
                     legacy_profile=json.loads(catalogue.read_text(profile))
+                    if 'recorded_heads' in legacy_profile:
+                        raise MappingError('Recorded head labels require a saved version-5 definition.')
                     if 'complement_data' in legacy_profile:raise MappingError('Complemented data requires a saved version-3 definition, not a legacy mapping sidecar.')
                     mapping = PhysicalMapping.from_profile(legacy_profile, geometry)
                     mapping_source = 'sidecar'
@@ -431,6 +509,8 @@ def main():
                             lambda candidate: transfer(container,candidate,directory,raw,data,False),
                             raw,directory,interpretation,geometry,candidates[0][1].tracks[0].sectors[0],mapping_details)
                     mapping_source = 'inferred'
+            if mapping.recorded_heads and container != 'imd':
+                raise MappingError('Recorded head verification requires an IMD capture.')
             if mapping_details is not None:
                 mapping_details['mapping_source'] = mapping_source
                 if mapping.complement_data:mapping_details['interpretation']=dict(complement_data=True,transform_order=['physical_track_and_sector_slots','payload_complement','filesystem_skew'])
@@ -441,14 +521,18 @@ def main():
                 return mapping
             if container == 'imd':
                 inventory, comment = inspect_imd(
-                    data, statuses=observations.statuses if observations is not None else None)
-                mapping.verify_inventory(inventory)
+                    data, statuses=observations.statuses if observations is not None else None,
+                    mapping=mapping, raw=raw if mapping.recorded_heads else None)
                 if observations is not None:
                     for key, track in inventory.items():
                         observations[key] = tuple((sector, track.size) for sector in track.sectors)
                     observations.imd_comment = comment
                     observations.imd_summary = imd_summary(inventory)
                     observations.modes = {key: track.mode for key, track in inventory.items()}
+                if mapping.recorded_heads:
+                    if mapping_details is not None:
+                        mapping_details['recorded_heads'] = list(mapping.recorded_heads)
+                    return mapping
             if container == 'jv3':
                 inventory = verify_jv3(data, mapping)
                 if observations is not None:
@@ -507,6 +591,8 @@ def main():
                 raise MappingError('TeleDisk tracks do not match the selected RAW definition.')
             if profile.is_file():
                 mapping = PhysicalMapping.from_profile(json.loads(catalogue.read_text(profile)), geometry)
+                if mapping.recorded_heads:
+                    raise MappingError('Recorded head labels cannot be supplied by a legacy mapping.')
                 order = [(t.cylinder, t.head, t.sectors) for t in mapping.tracks]
                 mapping_source = 'sidecar'
             else:
@@ -673,6 +759,8 @@ def main():
 
     recovery_cache={}
     def recovery_tracks(data,container,directory):
+        if container == 'raw':
+            return []  # No physical records to decode or cache.
         key=(container,hashlib.sha256(data).digest())
         if key in recovery_cache:return recovery_cache[key]
         tracks=[]
@@ -708,6 +796,8 @@ def main():
             sibling=source.with_suffix(suffix)
             if sibling.is_file() and all(sibling!=p for p,k,b in inputs):
                 inputs.append((sibling,kind,read_image(sibling)))
+        if not inputs:
+            return None  # Avoid hashing an unpaired RAW image for every candidate.
         key=(str(source),hashlib.sha256(data).digest(),tuple((str(p),hashlib.sha256(b).digest()) for p,k,b in inputs))
         if key in linked_capture_cache:return linked_capture_cache[key]
         linked_capture_cache.clear();linked_capture_cache[key]=None
@@ -897,6 +987,23 @@ def main():
         empty_tail_cache.clear();empty_tail_cache[key]=qualified
         return qualified
 
+    density_cache = {}
+    def observed_density(data, container, directory):
+        # Supplemental evidence only. Avoid re-reading a TD0 for each definition.
+        from physical_comparison import inventory, mixed_density_prefix
+        key = (container, hashlib.sha256(data).digest())
+        if key not in density_cache:
+            density_cache.clear()
+            try:
+                with tempfile.TemporaryDirectory(dir=directory) as scratch:
+                    tracks = inventory(data, container, Path(scratch), adapter().native)
+                    density_cache[key] = mixed_density_prefix(tracks)
+            except (backend.Failure, ValueError) as error:
+                if getattr(error, 'code', None) == 'cancelled':
+                    raise
+                density_cache[key] = None
+        return density_cache[key]
+
     def evaluate_scoped_view(source,data,container,fmt,definition,geometry,directory,rid,inventory=None,extent=None,convention=None,observed_mixed=False):
         from scoped_view import candidates
         if extent:
@@ -953,13 +1060,21 @@ def main():
                 evaluation['evidence']='Read-only filesystem view · '+str(len(listing['entries']))+' files fully read · original capture unchanged'
                 if detail.get('kind')=='unaddressed_capture_tail':
                     evaluation['evidence']+=' · '+str(len(detail['excluded_tracks']))+' trailing scan tracks excluded from this filesystem view; all original records retained'
-                elif detail.get('kind')=='mixed_boot_prefix':
-                    evaluation['evidence']+=' · recorded boot prefix retained ('+str(detail['prefix_bytes'])+' bytes)'
                 accepted.append((view,evaluation,listing))
             except backend.Failure as error:
                 if error.code=='cancelled':raise
         if len(accepted)!=1:return None
         view,evaluation,listing=accepted[0]
+        detail = evaluation['layout']['source_view']
+        if detail['kind'] == 'mixed_boot_prefix':
+            from scoped_view import skip_evidence
+            density = observed_density(data, container, directory) if container in ('imd','td0') else None
+            skip = skip_evidence(density, detail, evaluation['effective_geometry'])
+            if skip:
+                detail['skip_hypothesis'] = skip
+                evaluation['evidence'] += ' · ' + skip['summary']
+            else:
+                evaluation['evidence'] += f" · recorded boot prefix retained ({detail['prefix_bytes']} bytes)"
         (directory/'candidate.raw').write_bytes(view['payload'])
         (directory/'diskdefs').write_text(view['definition'],encoding='utf-8')
         return evaluation,listing,None
@@ -973,8 +1088,6 @@ def main():
                            *, inventory=None, detecting=False, proposed_profile=None, raw_layout=None,allow_scoped=True):
         """Stage one interpretation in scratch storage and probe its directory read-only."""
         if proposed_profile is None:proposed_profile=definition_layouts.get((fmt,catalogue.digest(definition)))
-        if proposed_profile and proposed_profile.get('complement_data') and container not in structured:
-            raise backend.Failure('unsupported_transform','Complemented data is currently supported only through explicit IMD, JV3 and DMK interpretations.')
         if allow_scoped and proposed_profile is None and not raw_layout and container in ('imd','td0','raw'):
             extent=bounded_capture_extent(source,data,container,directory)
             if extent:
@@ -1057,6 +1170,13 @@ def main():
                     if viewed:return viewed
             return evaluate_scoped_view(source,data,container,fmt,definition,geometry,directory,rid,inventory)
         try:
+            if proposed_profile and proposed_profile.get('recorded_heads'):
+                if container not in ('raw', 'imd') or raw_layout:
+                    raise backend.Failure('unsupported_mapping', 'Use this recorded-head layout with its original IMD or declared linear RAW order.')
+                if container == 'raw' and raw_extent(data, geometry, backend) != len(data):
+                    raise backend.Failure('image_size', 'Recorded-head interpretations require the complete RAW image.')
+            if proposed_profile and proposed_profile.get('complement_data') and container not in structured:
+                raise backend.Failure('unsupported_transform','Complemented data is currently supported only through explicit IMD, JV3 and DMK interpretations.')
             if container != 'raw':
                 layout['expected'] = {key: geometry[key] for key in
                                       ('tracks', 'sectors_per_track', 'sector_size', 'offset')
@@ -1075,7 +1195,7 @@ def main():
                                        mapping_details=layout, proposed_profile=proposed_profile, interpretation=(fmt,definition))
                 evidence = 'Verified sector mapping and readable directory'
                 if layout.get('side_order'):
-                    evidence += (' · alternating sides' if layout['side_order']=='alternating' else ' · all of side 0, then side 1')
+                    evidence += {'alternating':' · alternating sides','side_major':' · all of side 0, then side 1','outback':' · OUTBACK: side 0 ascending, side 1 descending'}[layout['side_order']]
             elif container == 'dsk':
                 check_standard_dsk(data, geometry, backend)
                 if not raw.exists():
@@ -1191,6 +1311,32 @@ def main():
             if gaps:return 'findings',len(gaps)
         return report['status'], report['finding_count']
 
+    def xer7_reading(source, data, directory, rid):
+        """Rebuild the private, evidence-bound layout on both inspect and open."""
+        from capture_extent import xer7_region
+        region = xer7_region(recovery_tracks(data, 'td0', directory))
+        if not region:
+            return None
+        fmt = 'xer7-outback'
+        definition = (f'diskdef {fmt}\n'
+                      '# Provisional 22DISK XER7 read-only projection for this TD0.\n'
+                      '# Recorded heads 0xF0 and 0xF2. OUTBACK, ascending sector IDs.\n'
+                      '# Source SHA-256: ' + hashlib.sha256(data).hexdigest() + '\n'
+                      '  tracks 80\n  sectrk 9\n  seclen 512\n  boottrk 2\n'
+                      '  maxdir 64\n  blocksize 2048\n  skew 1\n  os 2.2\nend\n')
+        geometry = describe(fmt, definition, directory)
+        viewed = evaluate_scoped_view(source, data, 'td0', fmt, definition, geometry,
+                                      directory, rid, extent=region)
+        if not viewed:
+            return None
+        evaluation, listing, _ = viewed
+        evidence = (f"22DISK XER7 · Xerox 16/8 · OUTBACK · {len(listing['entries'])} files fully read"
+                    " · recorded heads 0xF0/0xF2 · provisional")
+        row = dict(id=fmt, origin='recorded_address', status='hypothesis', support='plausible',
+                   definition=definition, definition_sha256=catalogue.digest(definition),
+                   geometry=geometry, files=len(listing['entries']), evaluation=evaluation, evidence=evidence)
+        return row, viewed
+
     def propose_near_matches(source,data,container,directory,rid,*,inventory=None,raw_hypothesis=None,known=None):
         from near_match import variants,layout_comments,MAX_RESULTS
         from types import SimpleNamespace
@@ -1266,6 +1412,7 @@ def main():
             from dpb_probe import variants as dpb_variants
             extra,dpb_limited=dpb_variants(tables);candidates=extra+candidates;limited=limited or dpb_limited
         results=[];tested=0;matches=0;verification_limited=0;extracted_bytes=0;extracted_files=0
+        ambiguous_order = False
         confirmed_record_orders=set();confirmed_skips=0
         for candidate in candidates:
             if stop.is_set():raise backend.Failure('cancelled')
@@ -1364,6 +1511,10 @@ def main():
                 if len(results)<MAX_RESULTS:results.append(candidate)
             except backend.Failure as error:
                 if error.code=='cancelled' or stop.is_set():raise backend.Failure('cancelled') from error
+                if isinstance(error, CandidateFailure):
+                    trials = error.evaluation['layout'].get('side_order_trials', [])
+                    if sum(t['accepted'] for t in trials) > 1:
+                        ambiguous_order = True
         results.sort(key=lambda row:(-row['evaluation']['content_evidence'].get('matched_files',0),
                                      -row['evaluation']['content_evidence'].get('matched_bytes',0),row['id']))
         incomplete=limited or verification_limited>0
@@ -1376,7 +1527,10 @@ def main():
         if confirmed_skips:note+=f' {confirmed_skips} further trials for the same DPB were omitted after a deblocking model matched multiple complete known files.'
         if incomplete:note+=' The bounded search or extraction limit was reached; investigation is incomplete.'
         if matches>MAX_RESULTS:note+=f' Showing {MAX_RESULTS} of {matches} supported alternatives.'
+        if ambiguous_order and not results:
+            note += ' Multiple side orders passed. Select a physical mapping before trying wider geometry changes.'
         return results,tested,matches,note,dict(tested=tested,matches=matches,incomplete=incomplete,
+            ambiguous_side_order=ambiguous_order,
             recorded_parameter_tables=[{key:value for key,value in table.items() if key!='body'} for table in tables],
             verification_limited=verification_limited,extracted_files=extracted_files,extracted_bytes=extracted_bytes)
 
@@ -1498,14 +1652,14 @@ def main():
                 working, definition = session['image'], session['definitions']
             else:
                 fmt = request.get('format')
-                if not isinstance(fmt, str) or fmt not in definitions:
+                definition = lookup(fmt)
+                if definition is None:
                     raise backend.Failure('unknown_format', 'Select an explicit definition from the active catalogue.')
                 if not isinstance(request.get('image'), str) or not request['image']:
                     raise backend.Failure('invalid_request', 'Choose an image to check.')
                 source = Path(request['image']).absolute()
                 data = read_image(source)
                 container = image_container(source, data, request.get('container'))
-                definition = definitions[fmt]
                 context = dict(mode='external', source_name=source.name, format=fmt,
                                container=container, source_sha256=hashlib.sha256(data).hexdigest(),
                                definition_sha256=catalogue.digest(definition))
@@ -1518,10 +1672,15 @@ def main():
                         working.write_bytes(data)
                     else:
                         geometry = describe(fmt, definition, directory)
+                        profile = definition_layouts.get((fmt, catalogue.digest(definition)))
+                        if profile and profile.get('recorded_heads') and container != 'imd':
+                            raise backend.Failure('unsupported_mapping', 'Use the original IMD for recorded head checks.')
                         if container == 'td0':
                             teledisk_raw(source, teledisk_inventory(data, directory), geometry, working, interpretation=(fmt,definition))
                         else:
-                            working, _, _ = stage_image(source, data, container, geometry, directory, interpretation=(fmt,definition))
+                            working, _, _ = stage_image(source, data, container, geometry, directory,
+                                                        proposed_profile=profile if profile and profile.get('recorded_heads') else None,
+                                                        interpretation=(fmt,definition))
                 except backend.Failure as error:
                     if stop.is_set() or error.code == 'cancelled':
                         raise backend.Failure('cancelled') from error
@@ -1589,7 +1748,13 @@ def main():
         for record in records:
             rendered = render_record(record)
             if rendered.identifier in combined:
-                raise backend.Failure('definition_conflict', f'Duplicate format identifier {rendered.identifier}.')
+                bundled = catalogue_provenance.get(rendered.identifier)
+                if not bundled or bundled.get('definition_sha256') != catalogue.digest(combined[rendered.identifier]):
+                    raise backend.Failure('definition_conflict', f'Duplicate format identifier {rendered.identifier}.')
+                # A newly bundled name must not prevent opening an existing user
+                # store. Preserve its explicitly saved interpretation and explain
+                # the shadowed bundled entry; neither stored record is changed.
+
             combined[rendered.identifier] = rendered.text
             if record.get("layout") is not None:layouts[rendered.identifier, rendered.revision] = record["layout"]
             definition_records[rendered.identifier,rendered.revision]=record
@@ -1598,6 +1763,7 @@ def main():
 
     def editor(request):
         nonlocal definitions, saved_loaded
+        import historical_import as historical
         op = request['op']
         if op == 'definition_list':
             records, unsupported = store.records()
@@ -1612,32 +1778,68 @@ def main():
         if op == 'definition_import':
             text = request.get('text')
             if 'catalogue_identifier' in request:
-                text = base_definitions.get(request['catalogue_identifier'])
+                identifier = request['catalogue_identifier']
+                text = lookup(identifier) if identifier in layout_aliases else base_definitions.get(identifier)
+                if not text:
+                    text = catalogue_provenance.get(request['catalogue_identifier'], {}).get('definition')
                 if not text:
                     raise backend.Failure('unknown_format', 'Select a standalone catalogue definition.')
             if isinstance(text,str) and text.lstrip().startswith('{'):
                 imported_record=json.loads(text);render_record(imported_record)
                 from uuid import uuid4
                 imported_record['record_id']=str(uuid4())
-                return dict(record=imported_record,diagnostics=[])
+                source = imported_record.get('import_source', {}).get('diskdefs_text', '')
+                notes = []
+                if historical.is_historical(source):
+                    notes = [asdict(d) for d in historical.convert(source, check_record=imported_record).diagnostics]
+                return dict(record=imported_record, diagnostics=notes)
+            if 'catalogue_identifier' not in request:
+                selected = historical.select(text, request.get('block_index'))
+                if isinstance(selected, list):
+                    return dict(choices=selected)
+                text = selected
+                if historical.is_historical(text):
+                    try:
+                        imported = historical.convert(text)
+                    except historical.ReviewOnly as error:
+                        return dict(review_only=str(error), source=text)
+                    return dict(record=imported.record, diagnostics=[asdict(d) for d in imported.diagnostics])
             imported = catalogue.import_definition(text)
-            return dict(record=imported.record, diagnostics=[asdict(item) for item in imported.diagnostics])
+            return dict(record=imported.record, diagnostics=[asdict(item) for item in imported.diagnostics],
+                        catalogue_status=provenance_for(imported.record['identifier'], text, detailed=True))
 
         record = request['record']
         rendered = render_record(record)
-        if op in ('definition_save', 'definition_export') and 'import_source' in record:
-            imported = catalogue.import_definition(record['import_source']['diskdefs_text'])
-            unresolved = any(item.code != 'noncanonical_offset' for item in imported.diagnostics)
-            if unresolved and request.get('resolved_import') is not True:
-                raise backend.Failure('unresolved_import', 'Resolve the imported directives before saving or exporting.')
+        historical_profile = False
+        if 'import_source' in record:
+            source = record['import_source']['diskdefs_text']
+            if historical.is_historical(source):
+                try:
+                    historical.convert(source, check_record=record)
+                except catalogue.CatalogueError as error:
+                    raise backend.Failure('unresolved_import', str(error)) from error
+                if not record.get('layout'):
+                    raise backend.Failure('unresolved_import', 'Keep the imported physical layout or create a new definition.')
+                historical_profile = True
+            elif op in ('definition_save', 'definition_export'):
+                imported = catalogue.import_definition(source)
+                unresolved = any(item.code != 'noncanonical_offset' for item in imported.diagnostics)
+                if unresolved and request.get('resolved_import') is not True:
+                    raise backend.Failure('unresolved_import', 'Resolve the imported directives before saving or exporting.')
         fmt, definition = rendered.identifier, rendered.text
         with tempfile.TemporaryDirectory(prefix='cpmimage-editor-') as temp:
             directory = Path(temp)
             geometry = describe(fmt, definition, directory)
             result = dict(diskdefs=definition, definition_sha256=rendered.revision, geometry=geometry)
-            if op=='definition_export' and record.get('layout',{}).get('complement_data'):
-                if request.get('representation')!='record':raise backend.Failure('unsupported_transform','Standalone diskdefs cannot encode payload complementation. Export the versioned interpretation instead.')
-                result['record_json']=encode_record(record).decode('utf-8')
+            if op == 'definition_export' and record.get('layout'):
+                layout = record['layout']
+                if historical_profile or request.get('representation') == 'record':
+                    # Retain the original block and all physical fields.
+                    result['record_json'] = encode_record(record).decode('utf-8')
+                elif is_outback_order([tuple(a) for a in layout['track_order']]):
+                    raise backend.Failure('unsupported_mapping', 'Standalone diskdefs cannot encode OUTBACK traversal. Export the versioned interpretation instead.')
+                elif layout.get('complement_data'):
+                    raise backend.Failure('unsupported_transform', 'Standalone diskdefs cannot encode payload complementation. Export the versioned interpretation instead.')
             if op in ('definition_check_image', 'mapping_preview', 'mapping_write'):
                 source = Path(request['image']).absolute()
                 data = read_image(source)
@@ -1664,6 +1866,8 @@ def main():
                         result['mapping_source'] = evaluation['layout']['mapping_source']
                     return result
                 profile = record.get('layout')
+                if op == 'mapping_write' and profile and profile.get('recorded_heads'):
+                    raise backend.Failure('unsupported_mapping', 'Keep recorded labels in the versioned interpretation.')
                 if op == 'mapping_write':
                     if request.get('confirmed') is not True or container not in structured:
                         raise backend.Failure('confirmation_required', 'Confirm writing a structured image mapping.')
@@ -1692,7 +1896,7 @@ def main():
                     if len(contents) > catalogue.MAX_CATALOGUE_BYTES:
                         contents = (json.dumps(profile, separators=(',', ':')) + '\n').encode('utf-8')
                     if len(contents) > catalogue.MAX_CATALOGUE_BYTES:
-                        raise backend.Failure('invalid_mapping', 'Mapping exceeds the 256 KiB sidecar limit.')
+                        raise backend.Failure('invalid_mapping', 'Mapping exceeds the 2 MiB sidecar limit.')
                     store.directory.mkdir(mode=0o700, parents=True, exist_ok=True)
                     with native_lock(store.directory / '.mapping-write.lock'):
                         if mapping_hash(mapping_bytes(path)) != request['mapping_sha256']:
@@ -1720,14 +1924,14 @@ def main():
         except FileNotFoundError:
             return None
         if len(data) > catalogue.MAX_CATALOGUE_BYTES:
-            raise backend.Failure('invalid_mapping', 'Mapping exceeds the 256 KiB sidecar limit.')
+            raise backend.Failure('invalid_mapping', 'Mapping exceeds the 2 MiB sidecar limit.')
         return data
 
     def mapping_hash(data):
         return hashlib.sha256(data).hexdigest() if data is not None else None
 
     def perform(request):
-        nonlocal snapshot, session, definitions, base_definitions, saved_loaded, td0_inspection, imd_inspection, imd_conversion, physical_comparison, investigation
+        nonlocal snapshot, session, definitions, base_definitions, saved_loaded, bundled_active, td0_inspection, imd_inspection, imd_conversion, physical_comparison, investigation
         rid = request['id']
         try:
             op = request.get('op')
@@ -1758,6 +1962,9 @@ def main():
             elif op == 'console_context':
                 records, _ = store.records()
                 current = merged_definitions(base_definitions, records)
+                # cpmtools commands need literal diskdef blocks for legacy -f names.
+                console_aliases = active_aliases(current, bundled_active)
+                current.update({n: item['definition'] for n, item in console_aliases.items()})
                 if session:
                     current[session['format']] = session['definitions']
                 reply = dict(v=1, id=rid, ok=True, result=dict(
@@ -1769,19 +1976,24 @@ def main():
                     blocks = catalogue.definitions(catalogue.read_text(path), bundled=path == bundled_path)
                 except (OSError, catalogue.CatalogueError) as error:
                     raise backend.Failure('invalid_catalogue', str(error)) from error
+                if any(catalogue.RESEARCH_HOLD in block for block in blocks.values()):
+                    raise backend.Failure('invalid_catalogue',
+                        'This research master contains provisional entries held for review. '
+                        'Use the bundled catalogue to browse them or import a single definition in the editor.')
                 if path == bundled_path:
                     blocks['amstrad'] = ''
                 records, _ = store.records()
                 combined = merged_definitions(blocks, records)
-                rows = validate_catalogue(combined)
+                rows = validate_catalogue(combined, bundled=path == bundled_path)
                 names = {record['identifier']: record.get('display_name') for record in records}
                 for row in rows:
                     if names.get(row['id']):
                         row['display_name'] = names[row['id']]
                 base_definitions = blocks
+                bundled_active = path == bundled_path
                 definitions = combined
                 saved_loaded = True
-                reply = dict(v=1, id=rid, ok=True, result=dict(formats=rows, catalogue=str(path)))
+                reply = dict(v=1, id=rid, ok=True, result=dict(formats=rows + (research_rows() if path == bundled_path else []), catalogue=str(path)))
             elif op in ('imd_conversion_plan', 'imd_convert'):
                 if not imd_inspection or request.get('inspection') != imd_inspection['token']:
                     raise backend.Failure('stale_inspection', 'Reopen the original image.')
@@ -1951,24 +2163,25 @@ def main():
                         if signature(info)!=signature(source.stat()):raise backend.Failure('source_changed','The image changed while reading recorded geometry.')
                     if all((name, catalogue.digest(text)) in descriptions for name, text in definitions.items()):
                         rows = []
+                        links = catalogue_links(definitions, bundled_active)
                         for name, text in sorted(definitions.items()):
                             manufacturer, model, family = metadata.get(name, ('', '', ''))
                             digest = catalogue.digest(text)
                             rows.append(dict(id=name, manufacturer=manufacturer, model=model, family=family,
-                                definition_sha256=digest, geometry=descriptions[name, digest]))
+                                definition_sha256=digest, geometry=descriptions[name, digest], catalogue_status=provenance_for(name, text, links=links)))
                     else:
                         rows = validate_catalogue(definitions)
                     for row in rows:
                         row['compatibility'] = compatibility(info.st_size, preview_container, row['geometry'], observed)
                         record = definition_records.get((row['id'], row['definition_sha256']), {})
                         if record.get('display_name'): row['display_name'] = record['display_name']
-                    result = dict(formats=rows, container=preview_container, directory_only=True,
+                    result = dict(formats=rows + research_rows(), container=preview_container, directory_only=True,
                         scope='Current private filesystem view' if working else 'Original image; no changes are applied')
                 else:
                     fmt = request.get('format')
-                    if not isinstance(fmt, str) or fmt not in definitions:
+                    definition = lookup(fmt)
+                    if definition is None:
                         raise backend.Failure('unknown_format', 'Select a catalogued disk definition.')
-                    definition = definitions[fmt]
                     if request.get('definition_sha256', catalogue.digest(definition)) != catalogue.digest(definition):
                         raise backend.Failure('definition_changed', 'The definition changed; select it again.')
                     with tempfile.TemporaryDirectory(prefix='cpmimage-directory-preview-') as temporary:
@@ -2000,6 +2213,29 @@ def main():
                     except ImdError as error:
                         raise backend.Failure('physical_mapping', str(error)) from error
                     unsafe=[reason for reason in inventory['reasons'] if not reason.startswith('Mixed sector sizes')]
+                    # Only a selected interpretation may override the generic
+                    # inspection fallback. The open path rechecks the whole image.
+                    from imd_inspection import ADDRESS_MISMATCH
+                    if unsafe == [ADDRESS_MISMATCH] and not request.get('inspection_only'):
+                        explicit = request.get('explicit_format')
+                        with tempfile.TemporaryDirectory(prefix='cpmimage-labels-') as temp:
+                            try:
+                                if explicit and lookup(explicit):
+                                    definition = lookup(explicit)
+                                    selected = explicit, definition, describe(explicit, definition, Path(temp))
+                                else:
+                                    selected = resolve_sidecar(source, Path(temp)) if not explicit else None
+                                if selected:
+                                    fmt, definition, geometry = selected
+                                    profile = definition_layouts.get((fmt, catalogue.digest(definition)), {})
+                                    if profile.get('recorded_heads'):
+                                        inspect_imd(data, mapping=PhysicalMapping.from_profile(profile, geometry))
+                                        unsafe = []
+                            except MappingError:
+                                pass
+                            except backend.Failure as error:
+                                if error.code != 'invalid_sidecar':
+                                    raise
                     if (unsafe and not recorded_head_convention(data,container,None) and not recovery_tracks(data,container,None)) or request.get('inspection_only') is True:
                         imd_inspection = dict(inventory=inventory, token=str(uuid.uuid4()), source=source,
                                               sha=hashlib.sha256(data).hexdigest())
@@ -2046,7 +2282,7 @@ def main():
                     try: raw_hypothesis=checked_layout(raw_hypothesis,len(data))
                     except ValueError as error: raise backend.Failure('raw_layout',str(error)) from error
                 explicit = request.get('explicit_format')
-                if explicit and explicit not in definitions:
+                if explicit and lookup(explicit) is None:
                     raise backend.Failure('unknown_format', f'{explicit} is absent from the selected catalogue.')
                 fingerprint = hashlib.sha256(data).hexdigest()
                 selected = None
@@ -2069,6 +2305,7 @@ def main():
                     rejected_count = 0
                     mapping_warning = False
                     choices = () if selected or explicit else sorted(definitions.items())
+                    links = catalogue_links(definitions, bundled_active)
                     recorded_tables=source_parameter_evidence(source,data,container,directory) if choices else []
                     content_budget=[32,2*1024*1024]
                     for fmt, definition in choices:
@@ -2115,7 +2352,7 @@ def main():
                         evaluation['rank'].append(int(bool(conflicts)))
                         maker, model, family = metadata.get(fmt, ('', '', ''))
                         ranked.append((*evaluation['rank'], fmt, dict(id=fmt, manufacturer=maker,
-                            model=model, family=family, evidence=evaluation['evidence'],
+                            model=model, family=family, catalogue_status=provenance_for(fmt, definition, links=links), evidence=evaluation['evidence'],
                             definition_sha256=catalogue.digest(definition), evaluation=evaluation, raw_layout=raw_hypothesis)))
                     candidates = [row for *_, row in sorted(ranked)]
                     near_summary={}
@@ -2130,7 +2367,15 @@ def main():
                     if not strong and not recorded_recovery and not selected and not explicit and not catalogue_only:
                         proposed,tested,matches,proposal_note,near_summary=propose_near_matches(
                             source,data,container,directory,rid,inventory=inventory,raw_hypothesis=raw_hypothesis)
-                    if not proposed and not strong and not recorded_recovery and not selected and not explicit and not catalogue_only:
+                        if container == 'td0' and not proposed:
+                            reading = xer7_reading(source, data, directory, rid)
+                            if reading:
+                                proposed = [reading[0]]
+                                tested += 1
+                                matches += 1
+                                proposal_note = 'Recorded side labels support a read-only XER7 trial. The traversal comes from 22DISK.'
+                    if (not proposed and not strong and not recorded_recovery and not selected
+                            and not explicit and not catalogue_only and not near_summary.get('ambiguous_side_order')):
                         legacy,old_tested,old_matches,old_note=propose_diskdefs(
                             source,data,container,directory,rid,inventory=inventory,working=working)
                         proposed=legacy;tested+=old_tested;matches+=old_matches
@@ -2162,10 +2407,17 @@ def main():
                               detection_warning=('No verified container mapping found during detection. '
                                                  'Select a definition to check its mapping and sector diagnostics.'
                                                  if mapping_warning and not candidates and not proposed else ''))
-                if not candidates and recovery_inspection_fallback:result['td0_inspection']=recovery_inspection_fallback
+                if not candidates and recovery_inspection_fallback and not any(
+                        row.get('origin') == 'recorded_address' and 'reading_hypothesis' in row for row in proposed):
+                    result['td0_inspection'] = recovery_inspection_fallback
                 if archive_warning:result['detection_warning']=' '.join(part for part in (archive_warning,result['detection_warning']) if part)
-                populated_clean=sum(bool(row['evaluation']['directory']['entries']) and row['evaluation']['consistency']['status']=='clean' for row in candidates)
-                if container=='raw' and populated_clean>1:
+                populated_clean = [row for row in candidates if row['evaluation']['directory']['entries']
+                                   and row['evaluation']['consistency']['status'] == 'clean']
+                if container == 'raw' and catalogue.shared_raw_result(populated_clean):
+                    result['detection_warning'] = (
+                        "Two definitions share a RAW layout. Check the source history to choose the medium "
+                        "or preset. Directory checks alone cannot verify file contents.")
+                elif container == 'raw' and len(populated_clean) > 1:
                     result['detection_warning']='Format ambiguous: multiple filesystem interpretations fit these RAW bytes. The first row is not an identification. Directory and allocation checks do not verify file contents; compare extracted data before choosing.'
                 if candidates and not any(row['evaluation']['directory']['entries'] for row in candidates):
                     result['detection_warning']='Format not identified. Only weak empty-directory interpretations were found; these do not prove the disk is empty.'
@@ -2183,7 +2435,7 @@ def main():
                         row.pop('evaluation')
                     result.update(rejected=[], diagnostics_truncated=True)
             elif op == 'investigate':
-                from investigation import checked_known, proposals, observations, observed_layout_hypothesis
+                from investigation import checked_known, proposals, observations, observed_layout_hypothesis, trial_parameters
                 from physical_comparison import inventory as physical_inventory
                 investigation=None
                 known=checked_known(request.get('known',{}))
@@ -2204,16 +2456,20 @@ def main():
                             decode_error=dict(code=error.code,message=error.message)
                         except ValueError as error:decode_error=dict(code='invalid_capture',message=str(error))
                     observed=observations(data,container,tracks)
+                    if tracks:
+                        density_cache.clear()
+                        density_cache[container, hashlib.sha256(data).digest()] = observed.get('mixed_density')
                     if decode_error:observed['decoder_finding']=decode_error
                     # The native catalogue parser remains authoritative for all definitions.
                     parsed={row['id']:row['geometry'] for row in validate_catalogue(definitions)}
                     layout_hint=observed_layout_hypothesis(tracks)
-                    effective=dict(layout_hint,**known)
                     if layout_hint:observed['layout_hypothesis_constraints']=layout_hint
+                    trials = trial_parameters(observed, known)
                     def hypothesis_rows():
                         yield from sorted(definitions.items())
                         if not any(row['files'] and row['evaluation']['consistency']['status']=='clean' and not row['evaluation']['layout'].get('missing_bytes') for row in rows):
-                            yield from proposals(effective)
+                            for parameters in trials:
+                                yield from proposals(parameters)
                     hypotheses=hypothesis_rows()
                     td_inventory=None
                     td_error=None
@@ -2254,7 +2510,7 @@ def main():
                                 mapping_note=dict(mode=view_mode,head=head,prefix_bytes=geo.get('offset',0),all_selected_side_payload_bytes_retained=True,
                                                   unselected_heads=sorted({track['head'] for track in decoded['tracks']} - {head}),
                                                   original_tracks_unchanged=True,reverse_mapping_verified=False)
-                            quality,count=consistency_evidence(directory/'candidate.raw',fmt,definition,directory)
+                            quality,count=consistency_evidence(directory/'candidate.raw',fmt,evaluation.get('effective_definition',definition),directory)
                             evaluation['consistency']=dict(status=quality,findings=count)
                             rows.append(dict(id=fmt,definition=definition,geometry=geo,evaluation=evaluation,
                                              files=len(listing['entries']),status='hypothesis',
@@ -2662,6 +2918,8 @@ def main():
                         fields['track_index'] = matching[0]
                     observed = inspector_view(session['physical_inventory'], dict(provenance,path=str(original)), fields, [])
                     observed['source'] = provenance
+                    if 'mixed_density' in observed and session.get('skip_hypothesis'):
+                        observed['skip_hypothesis'] = session['skip_hypothesis']
                     if 'tracks' in observed:
                         for row, track in zip(observed['tracks'], session['physical_inventory']):
                             row['map_states'] = [3 if not sector['available'] else 2 if sector.get('crc_error') else 4 if sector.get('deleted') else 1 for sector in track['sectors']]
@@ -2753,9 +3011,9 @@ def main():
                 if not session or request.get('session') != session['token']:
                     raise backend.Failure('stale_session', 'Open the image again.')
                 fmt = request.get('format')
-                if fmt not in definitions:
+                definition = lookup(fmt)
+                if definition is None:
                     raise backend.Failure('unknown_format', 'Select a catalogued disk definition.')
-                definition = definitions[fmt]
                 if request.get('definition_sha256', catalogue.digest(definition)) != catalogue.digest(definition):
                     raise backend.Failure('definition_changed', 'The definition changed; select it again.')
                 # Reinterpret the private working bytes, including unsaved edits.
@@ -2776,6 +3034,8 @@ def main():
                     declared = definition_layouts.get((fmt,catalogue.digest(definition)))
                     if session.get('mapping') and session['mapping'].complement_data and not (declared and declared.get('complement_data')):
                         raise backend.Failure('incompatible_format','This source requires its complemented-data interpretation; review a different interpretation against the original capture.')
+                    if session.get('recorded_heads') and definition != session['definitions']:
+                        raise backend.Failure('incompatible_format', 'Reopen the original image to change recorded head interpretations.')
                     if declared is not None and PhysicalMapping.from_profile(declared,geometry) != session.get('mapping'):
                         raise backend.Failure('incompatible_format', 'This definition requires a different physical mapping; review it against the original capture separately.')
                     if session.get('mapping') is not None:
@@ -2849,9 +3109,9 @@ def main():
                     if selected != fmt:
                         raise backend.Failure('invalid_sidecar', 'The matching FDF identifier changed.')
                 else:
-                    if fmt not in definitions:
+                    definition = lookup(fmt)
+                    if definition is None:
                         raise backend.Failure('unknown_format', f'{fmt} is absent from the selected catalogue.')
-                    definition = definitions[fmt]
                     geometry = describe(fmt, definition, directory)
                 if request.get('definition_sha256', catalogue.digest(definition)) != catalogue.digest(definition):
                     raise backend.Failure('definition_changed', 'The disk definition changed. Select it again.')
@@ -2862,7 +3122,13 @@ def main():
                     from raw_layout import checked_layout
                     try: raw_hypothesis=checked_layout(raw_hypothesis,len(data))
                     except ValueError as error: raise backend.Failure('raw_layout',str(error)) from error
-                preflight,opened_listing,_=evaluate_candidate(source,data,container,fmt,definition,geometry,directory,rid,raw_layout=raw_hypothesis)
+                if reading_selection and reading_selection['row'].get('origin') == 'recorded_address':
+                    reading = xer7_reading(source, data, directory, rid)
+                    if not reading or reading[0]['definition'] != definition:
+                        raise backend.Failure('stale_hypothesis', 'The recorded addresses no longer support this reading layout.')
+                    preflight, opened_listing, _ = reading[1]
+                else:
+                    preflight,opened_listing,_=evaluate_candidate(source,data,container,fmt,definition,geometry,directory,rid,raw_layout=raw_hypothesis)
                 from dpb_probe import parameter_conflicts
                 order=preflight['layout'].get('source_view',{}).get('order') or preflight['layout'].get('side_order')
                 conflicts=parameter_conflicts(geometry,source_parameter_evidence(source,data,container,directory),order=order)
@@ -2938,6 +3204,7 @@ def main():
                                format=fmt, container='raw', definitions=definition,
                                original_container=container, owner=None, identity=source_identity,
                                geometry=geometry, dirty=False, confirmed=False, mapping=mapping, read_only=scoped or bool(reading_selection) or request.get('read_only') is True,
+                               recorded_heads=definition_layouts.get((fmt,catalogue.digest(definition)), {}).get('recorded_heads'),
                                template=data if container in ('dmk', 'imd') else None,
                                comment=observations.imd_comment)
                 order = dict(td0='scan', imd='sector_map', dmk='track_offset',
@@ -2969,6 +3236,7 @@ def main():
                         reply['result']['interpretation_notice'] = 'RAW layout hypothesis applied to a private copy. Save As preserves the original.'
                 if scoped:
                     reply['result'].update(read_only_view=preflight['layout']['source_view'],interpretation_notice=preflight['evidence'])
+                    session['skip_hypothesis'] = preflight['layout']['source_view'].get('skip_hypothesis')
                     linked=preflight['layout']['source_view'].get('linked_capture')
                     if linked:
                         session['linked_capture']=linked
@@ -2992,6 +3260,9 @@ def main():
                     view=reply['result']['read_only_view']
                     if view.get('kind')=='short_raw_dpb':
                         reply['result']['interpretation_notice']+=f" {view['missing_bytes']} unused tail bytes are absent; no missing bytes have been filled."
+                    if reading_selection['row'].get('origin') == 'recorded_address':
+                        reply['result']['interpretation_notice'] = (
+                            'Read-only XER7 hypothesis. ' + view['address_convention'] + ' ' + view['logical_extent_notice'])
                     if view.get('recorded_parameter_conflicts'):
                         reply['result']['interpretation_notice']+=' Boot parameter evidence conflicts with this reading layout; directory completeness is unconfirmed.'
                 reply['result'].update(session=token, source_sha256=fingerprint, unused_tail_filled=trimmed,
@@ -3007,10 +3278,12 @@ def main():
                 fmt = request['format'] if creating else session['format']
                 if fmt == 'amstrad':
                     raise backend.Failure('unsupported_backend', 'Formatting requires a standalone disk definition.')
-                definition = definitions.get(fmt) if creating else session['definitions']
+                definition = lookup(fmt) if creating else session['definitions']
                 if definition is None:
                     raise backend.Failure('unknown_format', 'Select a catalogued disk definition.')
                 revision = catalogue.digest(definition)
+                if creating and definition_layouts.get((fmt,revision),{}).get('recorded_heads'):
+                    raise backend.Failure('unsupported_mapping', 'Recorded head interpretations require an existing image.')
                 if creating and definition_layouts.get((fmt,revision),{}).get('complement_data'):
                     raise backend.Failure('unsupported_transform','Create a normal image first. Complemented interpretations apply to existing structured captures.')
                 if creating and request.get('definition_sha256', revision) != revision:
@@ -3272,6 +3545,19 @@ def main():
                 if output_container not in ('raw', 'dsk', *structured) or (same and output_container != session['original_container']):
                     raise backend.Failure('unsupported_container', 'Choose a supported container using Save As.')
                 transformed=session.get('mapping') is not None and session['mapping'].complement_data
+                mapping=session.get('mapping')
+                addresses=[(t.cylinder,t.head) for t in mapping.tracks] if mapping else []
+                outback=is_outback_order(addresses)
+                labelled = session.get('recorded_heads')
+                if labelled and (not request.get('sidecar', True) or output_container != session['original_container']):
+                    raise backend.Failure('physical_mapping', 'Keep the original container and the recorded head interpretation sidecar.')
+                limited = 'allocation_blocks' in session['geometry']
+                if limited and not request.get('sidecar', True):
+                    raise backend.Failure('physical_mapping', 'Keep the interpretation sidecar to preserve the 22DISK allocation limit.')
+                persist_outback=outback and output_container in structured
+                if persist_outback and not request.get('sidecar',True):
+                    raise backend.Failure('physical_mapping','OUTBACK output requires its interpretation sidecar so the saved image can reopen with the same track order.')
+
                 if transformed and output_container!=session['original_container']:
                     raise backend.Failure('unsupported_transform','Save this complemented interpretation in its original container type; export files separately for decoded content.')
                 sidecar = None;sidecar_contents=None
@@ -3279,9 +3565,19 @@ def main():
                     definition = session['definitions']
                     if not definition:
                         raise backend.Failure('unsupported_backend', 'This format has no standalone definition.')
-                    if transformed:
+                    if transformed or limited or labelled:
                         record=definition_records.get((session['format'],catalogue.digest(definition)))
-                        if not record or record.get('schema_version')!=3:raise backend.Failure('unsupported_transform','The saved interpretation record is unavailable. Save the format before publishing the image.')
+                        if not record or record.get('schema_version') != (5 if labelled else 4 if limited else 3):
+                            raise backend.Failure('unsupported_transform','The saved interpretation record is unavailable. Save the format before publishing the image.')
+                        target=destination.with_name(destination.name+'.cpmformat.json');sidecar_contents=encode_record(record)
+                    elif persist_outback:
+                        imported=catalogue.import_definition(definition)
+                        if imported.diagnostics:
+                            raise backend.Failure('physical_mapping','Resolve definition import findings before saving an OUTBACK interpretation.')
+                        record=dict(imported.record,schema_version=2,layout=strict_profile(mapping))
+                        from uuid import uuid5,NAMESPACE_URL
+                        record['record_id']=str(uuid5(NAMESPACE_URL,'cpmimage:outback:'+catalogue.digest(definition)+json.dumps(record['layout'],sort_keys=True)))
+                        render_record(record)
                         target=destination.with_name(destination.name+'.cpmformat.json');sidecar_contents=encode_record(record)
                     else:
                         target = catalogue.sidecar(destination) or destination.with_suffix('.FDF')
@@ -3348,6 +3644,8 @@ def main():
                                     else:
                                         mapping = PhysicalMapping.from_profile(
                                             json.loads(catalogue.read_text(profile)), session['geometry'])
+                                    if mapping.recorded_heads and not labelled:
+                                        raise MappingError('Recorded head labels require the original versioned interpretation.')
                                     if session['mapping'] is not None and mapping != session['mapping']:
                                         raise MappingError('Destination profile differs from the source RAW slot mapping.')
                                     if output_container == 'dmk':
@@ -3367,12 +3665,14 @@ def main():
                                     verified.write_bytes(transfer_dmk(encoded_bytes, mapping))
                                 else:
                                     if output_container == 'imd':
-                                        encoded_bytes = replace_imd_comment(encoded_bytes, session['comment'])
+                                        encoded_bytes = replace_imd_comment(encoded_bytes, session['comment'], mapping=mapping)
                                         encoded.write_bytes(encoded_bytes)
-                                        mapping.verify_inventory(inspect_imd(encoded_bytes)[0])
+                                        inspect_imd(encoded_bytes, mapping=mapping,
+                                                    raw=verified if mapping.recorded_heads else None)
                                     if output_container == 'jv3':
                                         verify_jv3(encoded_bytes, mapping)
-                                    transfer(output_container, mapping, folder, verified, encoded_bytes, False)
+                                    if not mapping.recorded_heads:
+                                        transfer(output_container, mapping, folder, verified, encoded_bytes, False)
                                 if file_hash(verified) != file_hash(output):
                                     raise backend.Failure('image_incompatible', 'Container failed its RAW round trip.')
                                 output = encoded

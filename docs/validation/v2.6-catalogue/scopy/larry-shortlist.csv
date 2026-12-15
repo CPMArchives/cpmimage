@@ -1,0 +1,9 @@
+SCopy,Description,Media,Evidence sought
+CANON,Canon AS-100,"5.25"" 80 cylinders x 2 x 8 x 512","AS-100. Check CP/M version, directory offset and odd/even order with known data from both sides."
+JK82,"Janich & Klaas jk82 3,5"" 'fast'","3.5"" 80 cylinders x 2 x 5 x 1024","JK82 fast, 80 cylinders. Does the BIOS give DSM 393 or 394? Please identify the drive size."
+PC8000,Oettle+Reichler System PC8000,"5.25"" 80 cylinders x 2 x 5 x 1024",Oettle & Reichler Format 1 (Robert_99 if available). Does the BIOS give DSM 193 or 194?
+PROF80-6,Prof-80 Format 6,"5.25"" 80 cylinders x 2 x 10 x 512",Format 6. Does side two start with even IDs? A file spanning both sides or a BIOS table would help.
+SANCO2,Sanco-Ibex 7102/2,"5.25"" 40 cylinders x 2 x 16 x 256","Ibex 7102/2. Need the BIOS block size, extent mask and DSM to settle the 257-block claim."
+SHARP2,Sharp EOS,"5.25"" 40 cylinders x 2 x 5 x 1024","40-cylinder EOS. Preserve head IDs, density changes and both sector lists. Need DSM and translation table."
+TEXASS,Alphatronic P2 TexAss - Format,"5.25"" 40 cylinders x 1 x 16 x 256",Alphatronic P2 TexAss. Locate the directory after one or two tracks and check for 256 entries.
+TRS-M3,TRS 80 MIII / FEC CP/M,"5.25"" 40 cylinders x 1 x 18 x 256","Model III FEC CP/M. Need the boot track sizes, reserved area and final usable block."

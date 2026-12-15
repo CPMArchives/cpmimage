@@ -8,7 +8,8 @@ import re
 import stat
 from uuid import uuid4
 
-MAX_CATALOGUE_BYTES = 256 * 1024
+MAX_CATALOGUE_BYTES = 2 * 1024 * 1024
+RESEARCH_HOLD = '# Workbench research only.'
 IDENTIFIER = re.compile(r'[^\s\x00-\x1f\x7f#;]{1,160}')
 
 
@@ -23,7 +24,7 @@ def read_text(path):
             raise CatalogueError('Choose a regular disk-definition file.')
         data = stream.read(MAX_CATALOGUE_BYTES + 1)
     if len(data) > MAX_CATALOGUE_BYTES or b'\0' in data:
-        raise CatalogueError('Disk definitions must be text no larger than 256 KiB.')
+        raise CatalogueError('Disk definitions must be text no larger than 2 MiB.')
     try:
         return data.decode('utf-8-sig')
     except UnicodeError as error:
@@ -69,6 +70,37 @@ def definitions(text, bundled=False):
 
 def digest(text):
     return hashlib.sha256(text.encode('utf-8')).hexdigest()
+
+
+def raw_peers(pairs, blocks):
+    """Expose the pair only while both original bundled revisions are active."""
+    peers = {}
+    for pair in pairs:
+        members = pair['members']
+        if len(members) != 2 or any(name not in blocks or digest(blocks[name]) != item['definition_sha256']
+                                    for name, item in members.items()):
+            continue
+        left, right = members
+        for name, other in ((left, right), (right, left)):
+            peers[name] = dict(id=other, label=members[name]['label'], peer_label=members[other]['label'],
+                               source=pair['source'], note=pair['note'])
+    return peers
+
+
+def shared_raw_result(clean_rows):
+    """A reviewed pair can explain a tie only for identical, ordinary RAW results."""
+    if len(clean_rows) != 2:
+        return False
+    left, right = clean_rows
+    for row, other in ((left, right), (right, left)):
+        peer = row.get('catalogue_status', {}).get('raw_peer')
+        layout = row['evaluation']['layout']
+        if (not peer or peer['id'] != other['id'] or row.get('raw_layout')
+                or layout.get('kind') != 'raw_extent' or layout.get('missing_bytes') != 0
+                or layout.get('source_view') or row['evaluation'].get('recorded_parameter_conflicts')
+                or 'effective_definition' in row['evaluation']):
+            return False
+    return left['evaluation'] == right['evaluation']
 
 
 def sidecar(image):
@@ -124,7 +156,7 @@ def import_definition(text):
     The existing catalogue and FDF loading path continues to use definitions().
     """
     if '\0' in text or len(text.encode('utf-8')) > MAX_CATALOGUE_BYTES:
-        raise CatalogueError('Disk definitions must be text no larger than 256 KiB.')
+        raise CatalogueError('Disk definitions must be text no larger than 2 MiB.')
     lines = text.splitlines(keepends=True)
     for number, line in enumerate(lines, 1):
         if len(line.removesuffix('\n').encode('utf-8')) > 254:
@@ -151,6 +183,8 @@ def import_definition(text):
         if not syntax:
             continue
         key = syntax[0]
+        if key.startswith('workbench:blocks'):
+            raise CatalogueError('Import the Workbench interpretation JSON to retain its allocation limit and layout.')
         if key == 'diskdef':
             begin = number - 1
             continue
@@ -213,3 +247,11 @@ def import_definition(text):
               if line.lstrip().startswith(('#',';'))]
     if comments:record['comments']=comments
     return DefinitionImport(record, tuple(diagnostics))
+
+
+def catalogue_status(text, record=None):
+    """Do not transfer bundled evidence to overrides or changed revisions."""
+    if not record or record.get('definition_sha256') != digest(text):
+        return dict(status='no_recorded_verification', origin='External or modified definition',
+                    summary='No recorded Workbench verification for this exact definition.')
+    return record

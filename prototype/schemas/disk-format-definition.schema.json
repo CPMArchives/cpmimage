@@ -15,7 +15,9 @@
       "enum": [
         1,
         2,
-        3
+        3,
+        4,
+        5
       ]
     },
     "record_id": {
@@ -112,6 +114,12 @@
             "$ref": "#/$defs/layoutTrackFields"
           }
         },
+        "recorded_heads": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 2,
+          "items": {"type": "integer", "minimum": 0, "maximum": 255}
+        },
         "complement_data": {
           "const": true
         }
@@ -150,6 +158,11 @@
         "sectrk": {
           "type": "integer",
           "minimum": 1,
+          "maximum": 65536
+        },
+        "allocation_blocks": {
+          "type": "integer",
+          "minimum": 2,
           "maximum": 65536
         },
         "blocksize": {
@@ -365,7 +378,9 @@
           "schema_version": {
             "enum": [
               2,
-              3
+              3,
+              4,
+              5
             ]
           }
         }
@@ -402,16 +417,28 @@
         }
       },
       "else": {
-        "properties": {
-          "layout": {
-            "not": {
-              "required": [
-                "complement_data"
-              ]
-            }
-          }
-        }
+        "if": {"properties": {"schema_version": {"const": 2}}},
+        "then": {"properties": {"layout": {"not": {"required": ["complement_data"]}}}}
       }
+    },
+    {
+      "if": {"properties": {"schema_version": {"const": 4}}},
+      "then": {
+        "required": ["layout", "import_source"],
+        "properties": {"definition": {"required": ["allocation_blocks"]}}
+      },
+      "else": {
+        "if": {"properties": {"schema_version": {"const": 5}}},
+        "else": {"properties": {"definition": {"not": {"required": ["allocation_blocks"]}}}}
+      }
+    },
+    {
+      "if": {"properties": {"schema_version": {"const": 5}}},
+      "then": {
+        "required": ["layout", "import_source"],
+        "properties": {"layout": {"required": ["recorded_heads"]}}
+      },
+      "else": {"properties": {"layout": {"not": {"required": ["recorded_heads"]}}}}
     }
   ]
 }

@@ -28,7 +28,8 @@ public:
     }
     void selected(const QJsonObject &row) {
         selection=row;++generation;table->setRowCount(0);setProperty("previewFormat",QVariant());
-        if(row["id"].toString().isEmpty()){debounce.stop();status->setText("Select a definition to preview its directory.");}
+        if(row["executable"]==QJsonValue(false)){debounce.stop();selection={};status->setText("Research entry. Review the findings in the Disk Format Editor before testing a copy.");}
+        else if(row["id"].toString().isEmpty()){debounce.stop();status->setText("Select a definition to preview its directory.");}
         else{status->setText("Reading directory only… Apply runs the normal image checks.");debounce.start();}
         if(changed)changed();
     }

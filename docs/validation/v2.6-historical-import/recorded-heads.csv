@@ -1,0 +1,63 @@
+Source ID,Source line,Physical 0 label,Physical 1 label,Sector IDs,Decision,Current finding
+ABD1,191,0,0,Consecutive ranges,Provisional interpretation,"RAW and IMD, DSM 255 enforced"
+ACN1,239,0,128,Identical,Provisional interpretation,RAW and IMD
+ACN2,288,128,129,Identical,Provisional interpretation,RAW and IMD
+ACN3,337,128,129,Identical,Provisional interpretation,RAW and IMD
+ACN4,386,0,128,Identical,Provisional interpretation,RAW and IMD
+ACT2,479,1,1,Identical,Provisional interpretation,RAW and IMD
+ADV2,658,0,0,Identical,Provisional interpretation,RAW and IMD
+ADV5,799,0,0,Identical,Provisional interpretation,RAW and IMD
+ATR2,2643,0,0,Identical,Provisional interpretation,RAW and IMD
+BEE4,3020,0,0,Identical,Provisional interpretation,RAW and IMD
+BEE5,3068,0,0,Identical,Provisional interpretation,RAW and IMD
+BEE6,3116,0,0,Identical,Provisional interpretation,"RAW and IMD, DSM 194 enforced"
+BEE7,3164,0,0,Identical,Provisional interpretation,RAW and IMD
+BIG4,3397,18,,Single side,Provisional interpretation,RAW and IMD
+CBM1,4137,1,0,Identical,Provisional interpretation,"RAW and IMD, DSM 397 enforced"
+CCS1,4184,0,0,Identical,Provisional interpretation,RAW and IMD
+CCS2,4231,0,0,Identical,Provisional interpretation,RAW and IMD
+CCS3,4278,0,0,Identical,Provisional interpretation,RAW and IMD
+COI1,4736,0,0,Identical,Review only,DSM describes 393 blocks. Geometry and reservation give 392.
+COL2,4828,0,0,Identical,Provisional interpretation,"RAW and IMD, DSM 255 enforced"
+COL3,4876,0,0,Identical,Provisional interpretation,RAW and IMD
+COL4,4924,0,0,Identical,Review only,DSM describes 355 blocks. Geometry and reservation give 353.
+COL7,5068,0,0,Identical,Provisional interpretation,RAW and IMD
+COMF,5919,1,0,Identical,Provisional interpretation,"RAW and IMD, DSM 397 enforced"
+DIG1,6887,0,0,Identical,Provisional interpretation,RAW and IMD
+DOM1,7355,0,0,Identical,Review only,DSM describes 393 blocks. Geometry and reservation give 392.
+ELE1,7683,240,242,Identical,Review only,DSM describes 159 blocks. Geometry and reservation give 158.
+ELE2,7730,240,242,Identical,Review only,DSM describes 398 blocks. Geometry and reservation give 397.
+ESP1,8151,0,0,Identical,Review only,DSM describes 393 blocks. Geometry and reservation give 392.
+FUT1,9036,0,4,Identical,Provisional interpretation,RAW and IMD
+IMS4,10732,0,0,Identical,Review only,DSM describes 396 blocks. Geometry and reservation give 395.
+KAY2,11827,0,0,Consecutive ranges,Provisional interpretation,RAW and IMD
+KAY4,11927,0,0,Different,Provisional interpretation,RAW and IMD
+KON2,12204,0,0,Identical,Review only,DSM describes 107 blocks. Geometry and reservation give 106.
+MIC6,13369,0,0,Consecutive ranges,Provisional interpretation,RAW and IMD
+MOL1,13888,240,242,Identical,Review only,DSM describes 180 blocks. Geometry and reservation give 171.
+MUP2,14622,0,0,Identical,Review only,DSM describes 97 blocks. Geometry and reservation give 96.
+PER1,17732,0,0,Identical,Review only,DSM describes 396 blocks. Geometry and reservation give 395.
+PER2,17779,0,0,Identical,Review only,DSM describes 396 blocks. Geometry and reservation give 395.
+PRO1,18245,0,0,Identical,Provisional interpretation,"RAW and IMD, DSM 388 enforced"
+RML2,18711,0,0,Identical,Review only,DSM describes 75 blocks. Geometry and reservation give 74.
+SDS2,19317,128,129,Identical,Provisional interpretation,RAW and IMD
+SDS5,19452,128,129,Identical,Review only,DSM describes 247 blocks. Geometry and reservation give 245.
+SHA1,19783,1,0,Identical,Provisional interpretation,"IMD only, complemented, DSM 169 enforced"
+SHA2,19833,1,0,Different,Review only,DSM describes 196 blocks. Geometry and reservation give 195.
+SHA5,19978,16,17,Identical,Review only,SIDE lists require different CP/M sector orders.
+SPE2,20908,1,1,Identical,Provisional interpretation,RAW and IMD
+SPE6,21095,0,0,Identical,Review only,DSM describes 198 blocks. Geometry and reservation give 197.
+TAR1,21567,0,0,Identical,Review only,DSM describes 304 blocks. Geometry and reservation give 285.
+TAT1,21614,0,0,Identical,Provisional interpretation,RAW and IMD
+TOS4,22636,0,0,Identical,Provisional interpretation,"RAW and IMD, DSM 255 enforced"
+VEC1,24407,240,242,Identical,Provisional interpretation,RAW and IMD
+XER7,25188,240,242,Identical,Provisional interpretation,"RAW and IMD, DSM 162 enforced"
+XER9,25280,240,242,Identical,Provisional interpretation,RAW and IMD
+XERB,25372,240,,Single side,Provisional interpretation,RAW and IMD
+XERC,25416,240,,Single side,Provisional interpretation,RAW and IMD
+XERD,25460,240,,Single side,Provisional interpretation,RAW and IMD
+XERE,25504,240,242,Identical,Provisional interpretation,RAW and IMD
+XERF,25551,240,242,Identical,Provisional interpretation,RAW and IMD
+XOR1,25647,0,0,Identical,Provisional interpretation,RAW and IMD
+ZOR1,26891,0,0,Consecutive ranges,Provisional interpretation,RAW and IMD
+ZOR2,26939,0,0,Consecutive ranges,Provisional interpretation,"RAW and IMD, DSM 194 enforced"

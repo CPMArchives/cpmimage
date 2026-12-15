@@ -1,0 +1,122 @@
+{
+  "date": "2026-12-15",
+  "prior": "557e422",
+  "target": "macOS ARM64",
+  "scope": "Checkout with rebuilt helper, Qt tests and Preview Python. Synthetic images and separate SIG/M controls.",
+  "source_sha256": "0c1803f56f6fdd10548becbe5d0bccddb5251e41a13bf58e3a3e5f7f90fe1481",
+  "decisions_sha256": "4a88b8b8280c11fdc6512b036fbc53962f5afa9b2ba8d2016f20ecad4ec798b8",
+  "helper_sha256": "83c3493f8a052bce237b21466835f70bd70193d8c310fa82e1b1d71400a9cbb8",
+  "gui_sha256": "dd4d01910ab25b26fb2da2c1a22a8ef33883642b89faac6dcba2378a4ac54251",
+  "native_patch_sha256": "ffdbb3baec9119c649d38517c6ef9fb4036096ab1d605d023e2631365ed39112",
+  "previous_imports_unchanged": 310,
+  "additional": 53,
+  "review_only": 211,
+  "incomplete": 8,
+  "synthetic_images": {
+    "previous": 56,
+    "limited": 106
+  },
+  "sigm_reference_files": 56,
+  "passed": {
+    "historical_review": [
+      "test_restored_commas_and_review_decisions"
+    ],
+    "historical_import": [
+      "test_annotated_orders_and_rates",
+      "test_both_syntaxes_and_source_retention",
+      "test_controls_and_addressing",
+      "test_lower_allocation_limit_and_native_bounds",
+      "test_ranked_ids_and_smaller_extent_mask"
+    ],
+    "historical_collection": [
+      "test_a1_against_sigm",
+      "test_additional_layouts_cross_entry_and_last_block",
+      "test_native_validation_of_conversions"
+    ],
+    "write": [
+      "test_private_copy_round_trip"
+    ],
+    "disk_format": [
+      "test_complement_requires_versioned_interpretation_not_legacy_sidecar",
+      "test_definition_structure",
+      "test_examples_round_trip",
+      "test_explicit_layout_round_trip_and_geometry_conflicts",
+      "test_import_errors_and_legacy_numeric_spellings",
+      "test_import_preserves_source_and_precedence",
+      "test_native_description_and_divisibility",
+      "test_render_offset_and_line_limits",
+      "test_strict_sidecar"
+    ],
+    "disk_format_broker": [
+      "test_22disk_original_and_modified_order_and_exports",
+      "test_annotated_diskdefs_profile_export",
+      "test_capped_blocks_survive_restart_and_reject_out_of_range_pointers",
+      "test_complement_and_filesystem_skew_are_applied_once",
+      "test_complemented_interpretation_persists_exports_and_round_trips",
+      "test_complemented_jv3_and_dmk_inverse_writes",
+      "test_explicit_mapping_conversion",
+      "test_import_historical_conflicts_cannot_be_approved_away",
+      "test_import_preserves_nonuniform_ids",
+      "test_inventory_mismatch_and_malformed_json_preserve_inputs",
+      "test_legacy_sidecars_open_and_export",
+      "test_native_divisibility_rejection",
+      "test_persistence_collision_revision_and_session_isolation",
+      "test_saved_explicit_layout_is_used_after_restart_without_sidecar",
+      "test_shared_candidate_evaluation_for_short_raw",
+      "test_shared_td0_candidate_evaluation_and_profile_failure",
+      "test_unsupported_record_and_unresolved_import",
+      "test_physical_capacity_above_256_preserves_byte_pointers_and_tail"
+    ],
+    "capture_recovery": [
+      "test_deleted_marks_preserve_readable_payload_but_crc_errors_do_not",
+      "test_files_with_gaps_or_conflicting_copies_are_withheld",
+      "test_imd_missing_id_evidence_requires_exact_original_and_stays_live",
+      "test_intact_exports_boot_export_and_original_metadata",
+      "test_missing_boot_is_blocked_and_missing_directory_remains_inspection",
+      "test_raw_recovery_requires_exact_sibling_payload_match",
+      "test_shared_allocation_recovery_requires_recorded_parameters_and_withholds_both_owners",
+      "test_side_major_boot_table_is_not_mistaken_for_file_data",
+      "test_terminal_read_repeats_are_bounded_and_preserve_missing_boot",
+      "test_unknown_nonallocating_record_is_discovered_from_dpb_without_a_catalogue_exception",
+      "test_unlinked_raw_recovery_reports_byte_units_without_physical_claims",
+      "test_all_shared_owners_are_withheld_and_original_records_are_retained",
+      "test_identical_empty_records_are_retained_and_their_file_group_withheld",
+      "test_reference_details_are_bounded_without_losing_any_affected_owner",
+      "test_unknown_nonallocating_record_is_retained_without_inventing_a_file",
+      "test_cpm_plus_metadata_is_not_mistaken_for_file_allocation",
+      "test_each_heads_recorded_id_range_is_preserved",
+      "test_head_zero_labels_and_unaddressed_tail_do_not_hide_real_errors",
+      "test_missing_file_or_directory_bytes_are_never_exported",
+      "test_missing_track_does_not_prevent_intact_files_and_boot",
+      "test_recovery_cannot_use_a_block_beyond_dsm"
+    ],
+    "extent_evidence": [
+      "test_declared_file_bytes_require_allocation_pointers",
+      "test_dsm_selects_pointer_width_and_excludes_tail",
+      "test_large_sequential_tracks_and_skew_collisions",
+      "test_later_extent_requires_complete_predecessor",
+      "test_missing_file_payload_is_not_treated_as_zero_filled_data",
+      "test_packing_factor_disambiguates_readable_listing",
+      "test_timestamp_dialect_needs_slot_and_active_bcd_time_evidence"
+    ],
+    "content_evidence": [
+      "test_equivalent_sector_units_share_a_cache_key",
+      "test_matches_are_positive_and_do_not_identify_a_machine",
+      "test_shipped_hashes_have_multiple_qualified_format_sources",
+      "test_shortlist_is_bounded_and_uses_name_and_size"
+    ],
+    "structure": [
+      "test_cpm_plus_and_wide_block_pointers",
+      "test_working_extents_blocks_and_revisions"
+    ],
+    "gui": [
+      "diskFormatEditorSelectsHistoricalBlock",
+      "diskFormatEditorShowsUnspecifiedLayout",
+      "diskFormatEditorRetainsAndAuthorsOutbackOrder",
+      "diskFormatEditorReviewsComplementedInterpretation",
+      "diskFormatEditorProtectsUnsavedClose",
+      "diskFormatEditorRefreshesPickerAndPinsOpenImage",
+      "diskFormatEditorChecksMappingAndCancelsConversion"
+    ]
+  }
+}

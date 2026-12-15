@@ -1,0 +1,142 @@
+Source ID,Source line,Prior comparison,Research entry,DSM,Block bytes,Reserved sectors,Whole blocks after reservation,Tail bytes,Missing blocks,Shortfall bytes,Exceeds whole disk,Pointer width would change,Next issue at capacity,Decision,Evidence or next check
+A2,103,unmatched,22disk-a2,242,1024,78,240,512,3,2560,no,no,,Review only,Check CP/M 3 reservation. A1 and IBM3740 use two tracks.
+ADV4,752,unmatched,22disk-adv4,608,2048,16,608,0,1,2048,no,no,,Review only,Check last block number against DPB.
+ADV7,893,raw_only,,385,2048,30,385,0,1,2048,no,no,,Review only,DAV1 parameters fit at DSM 384. Need Advanced Controls evidence.
+ALS1,1032,conflict,,300,2048,16,300,0,1,2048,no,no,,Review only,61kcpm3b has a different mixed prefix. Check boot layout.
+AMA1,1305,unmatched,22disk-ama1,390,2048,20,390,0,1,2048,no,no,,Review only,Check last block number against DPB.
+AMI2,1396,raw_only,,195,2048,20,195,0,1,2048,no,no,,Review only,Check last block number against DPB.
+AMS0,1719,unmatched,22disk-ams0,175,1024,9,175,512,1,512,no,no,,Review only,Check partial final block against DPB.
+AMS2,1810,raw_only,,171,1024,18,171,0,1,1024,no,no,,Review only,Check last block number against DPB.
+AMS3,1855,unmatched,22disk-ams3,87,4096,18,87,3072,1,1024,no,no,,Review only,Check partial final block against DPB.
+AMS4,1900,unmatched,22disk-ams4,175,1024,9,175,512,1,512,no,no,,Review only,Check partial final block against DPB.
+AMS5,1944,unmatched,22disk-ams5,356,2048,9,177,1536,180,367104,yes,yes,,Review only,Check 40 vs 80 cylinders. SCopy JOYCE-2 uses 80.
+AMS7,2038,raw_only,,175,2048,18,175,1024,1,1024,no,no,,Review only,Check partial final block against DPB.
+AMSB,2227,unmatched,22disk-amsb,198,4096,10,198,3072,1,1024,no,no,,Review only,Check partial final block against DPB.
+AMSC,2274,unmatched,22disk-amsc,178,4096,18,177,3072,2,5120,no,no,,Review only,Check boot DPB and directory start.
+ASO1,2503,unmatched,22disk-aso1,195,2048,20,195,0,1,2048,no,no,,Review only,Check last block number against DPB.
+AST1,2551,unmatched,22disk-ast1,394,2048,20,390,0,5,10240,no,no,,Review only,aster-ct supports 389 with 17153. Check CP/M version and track units.
+ATT1,2737,unmatched,22disk-att1,316,2048,32,316,0,1,2048,no,no,,Review only,Check last block number against DPB.
+BEL1,3212,unmatched,22disk-bel1,192,2048,30,192,1024,1,1024,no,no,,Review only,Check partial final block against DPB.
+BOS1,3806,unmatched,22disk-bos1,616,2048,0,616,0,1,2048,yes,no,,Review only,Check disk geometry and boot DPB.
+BTI1,3853,raw_only,,175,2048,18,175,1024,1,1024,no,no,,Review only,Check partial final block against DPB.
+BU60,3901,unmatched,22disk-bu60,394,2048,15,392,1024,3,5120,no,no,,Review only,Check boot DPB and directory start.
+COI1,4736,raw_only,,392,2048,15,392,1024,1,1024,no,no,,Review only,Check partial final block against DPB.
+COL4,4924,unmatched,22disk-col4,354,2048,26,353,1024,2,3072,no,no,,Review only,Check boot DPB and directory start.
+COL5,4972,unmatched,22disk-col5,179,2048,4,179,0,1,2048,no,no,,Review only,Check last block number against DPB.
+COL6,5020,unmatched,22disk-col6,354,2048,26,353,1024,2,3072,no,no,,Review only,Check boot DPB and directory start.
+COLC,5313,unmatched,22disk-colc,190,1024,20,190,0,1,1024,no,no,,Review only,Check last block number against DPB.
+COMC,5779,unmatched,22disk-comc,487,1024,104,487,512,1,512,no,no,EXM,Review only,Check partial final block against DPB.
+COME,5873,unmatched,22disk-come,487,2048,104,487,1024,1,1024,no,no,,Review only,Check partial final block against DPB.
+CPT1,6013,unmatched,22disk-cpt1,355,2048,18,355,1024,1,1024,no,no,,Review only,Check partial final block against DPB.
+DEC1,6661,raw_only,,195,2048,20,195,0,1,2048,no,no,,Review only,Need DECMate II evidence independent of Rainbow.
+DEC2,6705,raw_only,,195,2048,20,195,0,1,2048,no,no,,Review only,pcom-cpm supports 194 with dec_pro. Check IMD rate and empty tracks.
+DIG2,6934,raw_only,,392,2048,15,392,1024,1,1024,no,no,,Review only,Check partial final block against DPB.
+DIG5,7075,unmatched,22disk-dig5,342,2048,9,342,0,1,2048,no,no,,Review only,Check last block number against DPB.
+DIM1,7119,raw_only,,195,2048,20,195,0,1,2048,no,no,,Review only,Check last block number against DPB.
+DMS1,7308,unmatched,22disk-dms1,487,2048,104,487,1024,1,1024,no,no,,Review only,Check partial final block against DPB.
+DOM1,7355,raw_only,,392,2048,15,392,1024,1,1024,no,no,,Review only,Check partial final block against DPB.
+DUE1,7451,unmatched,22disk-due1,355,2048,18,355,1024,1,1024,no,no,,Review only,Check partial final block against DPB.
+ELE1,7683,unmatched,22disk-ele1,158,2048,8,158,0,1,2048,no,no,,Review only,Check last block number against DPB.
+ELE2,7730,unmatched,22disk-ele2,397,2048,10,397,1024,1,1024,no,no,,Review only,Check partial final block against DPB.
+EPS4,7918,unmatched,22disk-eps4,304,2048,128,304,0,1,2048,no,no,,Review only,Check last block number against DPB.
+ESP1,8151,raw_only,,392,2048,15,392,1024,1,1024,no,no,,Review only,Check partial final block against DPB.
+EXI1,8340,unmatched,22disk-exi1,76,2048,33,75,1792,2,2304,no,no,,Review only,Check boot DPB and directory start.
+EXO2,8429,unmatched,22disk-exo2,303,4096,30,285,0,19,77824,yes,no,,Review only,Check disk geometry and boot DPB.
+FEA2,8525,unmatched,22disk-fea2,354,2048,18,175,1024,180,367616,yes,yes,AL0/AL1,Review only,720 KB description conflicts with one head. Check SIDE2 and directory mask.
+FUJ3,8945,unmatched,22disk-fuj3,80,2048,0,80,0,1,2048,yes,no,,Review only,Check disk geometry and boot DPB.
+FUJ4,8989,unmatched,22disk-fuj4,160,2048,0,160,0,1,2048,yes,no,,Review only,Check disk geometry and boot DPB.
+GLO1,9132,unmatched,22disk-glo1,319,2048,13,316,1536,4,6656,no,no,,Review only,Check boot DPB and directory start.
+HEA3,9552,unmatched,22disk-hea3,176,4096,27,176,2560,1,1536,no,no,,Review only,Check partial final block against DPB.
+HEU2,9703,unmatched,22disk-heu2,300,2048,16,300,0,1,2048,no,no,,Review only,Check last block number against DPB.
+HIT2,9930,unmatched,22disk-hit2,494,2048,52,494,0,1,2048,no,no,,Review only,Check last block number against DPB.
+HOL1,9977,unmatched,22disk-hol1,608,2048,16,608,0,1,2048,no,no,,Review only,Check last block number against DPB.
+HOU1,10024,unmatched,22disk-hou1,174,2048,8,158,0,17,34816,yes,no,,Review only,Check disk geometry and boot DPB.
+HUB1,10072,unmatched,22disk-hub1,195,2048,20,195,0,1,2048,no,no,,Review only,Check last block number against DPB.
+IBM3,10213,unmatched,22disk-ibm3,159,2048,1,159,1536,1,512,no,no,,Review only,Check partial final block against DPB.
+ICL1,10403,unmatched,22disk-icl1,158,4096,32,158,0,1,4096,no,no,,Review only,Check last block number against DPB.
+ICL3,10497,unmatched,22disk-icl3,391,2048,36,391,0,1,2048,no,no,,Review only,Check last block number against DPB.
+IMS2,10640,unmatched,22disk-ims2,390,2048,20,390,0,1,2048,no,no,,Review only,Check last block number against DPB.
+IMS3,10688,unmatched,22disk-ims3,308,2048,0,308,0,1,2048,yes,no,,Review only,Check disk geometry and boot DPB.
+IMS4,10732,raw_only,,395,2048,10,395,0,1,2048,no,no,,Review only,Check last block number against DPB.
+IMS6,10824,raw_only,,150,8192,32,150,0,1,8192,no,no,,Review only,Check last block number against DPB.
+IMS7,10871,unmatched,22disk-ims7,616,2048,0,616,0,1,2048,yes,no,,Review only,Check disk geometry and boot DPB.
+INT2,11092,unmatched,22disk-int2,190,1024,10,190,0,1,1024,no,no,,Review only,Check last block number against DPB.
+JAD1,11459,unmatched,22disk-jad1,225,2048,96,225,0,1,2048,no,no,,Review only,Check last block number against DPB.
+KAY5,11976,unmatched,22disk-kay5,195,2048,10,195,0,1,2048,no,no,,Review only,Check last block number against DPB.
+KAY6,12024,unmatched,22disk-kay6,185,1024,15,185,0,1,1024,no,no,,Review only,Check last block number against DPB.
+KAY7,12068,unmatched,22disk-kay7,395,2048,10,395,0,1,2048,no,no,,Review only,Check last block number against DPB.
+KON2,12204,unmatched,22disk-kon2,106,1024,272,106,0,1,1024,no,no,,Review only,Check last block number against DPB.
+LAN1,12299,unmatched,22disk-lan1,318,2048,8,318,0,1,2048,no,no,,Review only,Check last block number against DPB.
+LFT1,12436,raw_only,,357,2048,9,357,1536,1,512,no,no,,Review only,Check partial final block against DPB.
+MAG1,12899,raw_only,,195,2048,20,195,0,1,2048,no,no,,Review only,magic-s supports 194 with magic-cpm224. Preserve EXM 0.
+MAR1,12993,unmatched,22disk-mar1,197,4096,20,197,2048,1,2048,no,no,,Review only,Check partial final block against DPB.
+MEG1,13088,unmatched,22disk-meg1,77,2048,40,77,1024,1,1024,no,no,,Review only,Check partial final block against DPB.
+MIC8,13466,unmatched,22disk-mic8,194,2048,20,170,0,25,51200,yes,no,,Review only,Check disk geometry and boot DPB.
+MM7,13840,unmatched,22disk-mm7,200,2048,0,200,0,1,2048,yes,no,,Review only,Check disk geometry and boot DPB.
+MOL1,13888,unmatched,22disk-mol1,179,2048,36,171,0,9,18432,no,no,,Review only,Check boot DPB and directory start.
+MOR8,14439,unmatched,22disk-mor8,92,2048,15,92,1024,1,1024,no,no,,Review only,Check partial final block against DPB.
+MUL1,14530,conflict,,356,2048,72,351,0,6,12288,no,no,,Review only,mic504_1 has fewer tracks. Check original MIC-540 variant.
+MUP1,14577,unmatched,22disk-mup1,96,2048,30,96,512,1,1536,no,no,,Review only,Check partial final block against DPB.
+MUP2,14622,unmatched,22disk-mup2,96,2048,830,96,512,1,1536,no,no,,Review only,Check partial final block against DPB.
+NCH1,14801,unmatched,22disk-nch1,84,1024,54,83,256,2,1792,no,no,,Review only,Check boot DPB and directory start.
+NECD,15497,unmatched,22disk-necd,308,2048,0,308,0,1,2048,yes,no,AL0/AL1,Review only,Check disk geometry and boot DPB.
+NEW1,15588,unmatched,22disk-new1,97,4096,20,97,2048,1,2048,no,no,,Review only,Check partial final block against DPB.
+OLI4,16188,unmatched,22disk-oli4,316,2048,32,316,0,1,2048,no,no,,Review only,Check last block number against DPB.
+OLI5,16236,unmatched,22disk-oli5,198,2048,10,197,1024,2,3072,no,no,,Review only,Check boot DPB and directory start.
+OLY3,16419,unmatched,22disk-oly3,312,2048,64,312,0,1,2048,no,no,,Review only,Check last block number against DPB.
+OLY4,16466,unmatched,22disk-oly3,312,2048,64,312,0,1,2048,no,no,,Review only,SCopy PEOPLE suggests 311. Need Olympia People system disk.
+OSB6,16741,unmatched,22disk-osb6,384,2048,60,185,0,200,409600,yes,yes,,Review only,Check 40 vs 80 cylinders on Osborne Osmosis media.
+OSB9,16883,unmatched,22disk-osb9,395,2048,10,395,0,1,2048,no,no,,Review only,Check last block number against DPB.
+PAN2,17452,unmatched,22disk-pan2,497,2048,52,494,0,4,8192,no,no,,Review only,Check boot DPB and directory start.
+PB1,17499,unmatched,22disk-pb1,83,1024,54,83,256,1,768,no,no,,Review only,Check partial final block against DPB.
+PBM1,17543,unmatched,22disk-ims2,390,2048,20,390,0,1,2048,no,no,,Review only,Check last block number against DPB.
+PEG1,17590,unmatched,22disk-peg1,170,2048,54,166,1024,5,9216,no,no,,Review only,Check boot DPB and directory start.
+PEO1,17637,unmatched,22disk-peo1,398,2048,0,200,0,199,407552,yes,yes,AL0/AL1,Review only,Check cylinders and sides against original media and directory mask.
+PEO2,17684,unmatched,22disk-peo2,397,2048,0,200,0,198,405504,yes,yes,,Review only,SSDD description conflicts with two heads. Check cylinders and sides.
+PER1,17732,unmatched,22disk-per1,395,2048,10,395,0,1,2048,no,no,,Review only,Check last block number against DPB.
+PER2,17779,unmatched,22disk-per2,395,2048,20,395,0,1,2048,no,no,,Review only,Check last block number against DPB.
+PHI4,17961,unmatched,22disk-phi4,320,2048,0,320,0,1,2048,yes,no,,Review only,Check disk geometry and boot DPB.
+PHY1,18008,unmatched,22disk-phy1,173,2048,54,173,512,1,1536,no,no,,Review only,Check partial final block against DPB.
+PMC2,18151,raw_only,,395,2048,10,395,0,1,2048,no,no,,Review only,Check last block number against DPB.
+QDP1,18336,unmatched,22disk-qdp1,624,2048,16,608,0,17,34816,yes,no,,Review only,Check disk geometry and boot DPB.
+QUA1,18428,unmatched,22disk-qua1,195,2048,10,195,0,1,2048,no,no,,Review only,Check last block number against DPB.
+REM1,18620,unmatched,22disk-ims2,390,2048,20,390,0,1,2048,no,no,,Review only,Check last block number against DPB.
+RML1,18667,raw_only,,74,1024,48,74,0,1,1024,no,no,,Review only,rml22c56 suggests 73. Repeated sector IDs need inspection.
+RML2,18711,unmatched,22disk-rml2,74,1024,688,74,0,1,1024,no,no,,Review only,Check last block number against DPB.
+SAN3,19042,unmatched,22disk-san3,152,2048,64,152,0,1,2048,no,no,,Review only,Check last block number against DPB.
+SCH1,19180,unmatched,22disk-sch1,180,1024,0,180,0,1,1024,yes,no,,Review only,Check disk geometry and boot DPB.
+SDS3,19364,raw_only,,175,2048,36,175,1024,1,1024,no,no,,Review only,cpm30-1 has two heads and 40 cylinders. Need the single-sided variant.
+SDS4,19408,unmatched,22disk-sds4,240,2048,78,240,1024,1,1024,no,no,,Review only,Check partial final block against DPB.
+SDS5,19452,unmatched,22disk-sds5,246,4096,78,245,1536,2,6656,no,no,,Review only,Check boot DPB and directory start.
+SEM3,19736,unmatched,22disk-sem3,562,2048,60,562,1024,1,1024,no,no,,Review only,Check partial final block against DPB.
+SHA2,19833,raw_only,,195,2048,20,195,0,1,2048,no,no,,Review only,SCopy SHARP changes cylinders and interleave too. Need MZ-80B capture.
+SHA4,19931,unmatched,22disk-sha4,312,2048,64,312,0,1,2048,no,no,,Review only,Check last block number against DPB.
+SHL2,20073,unmatched,22disk-shl2,195,2048,20,195,0,1,2048,no,no,,Review only,Check last block number against DPB.
+SHL3,20123,unmatched,22disk-shl3,395,2048,20,395,0,1,2048,no,no,,Review only,Check last block number against DPB.
+SIN4,20543,unmatched,22disk-sin4,160,2048,0,160,0,1,2048,yes,no,,Review only,Check disk geometry and boot DPB.
+SOR4,20817,unmatched,22disk-sor4,308,4096,0,308,0,1,4096,yes,no,,Review only,Check disk geometry and boot DPB.
+SPE4,21003,raw_only,,157,1024,51,157,256,1,768,no,no,,Review only,Check partial final block against DPB.
+SPE5,21047,unmatched,22disk-spe5,163,2048,51,163,1280,1,768,no,no,,Review only,Check partial final block against DPB.
+SPE6,21095,unmatched,22disk-spe6,197,2048,10,197,1024,1,1024,no,no,,Review only,Check partial final block against DPB.
+SUP4,21331,unmatched,22disk-sup4,196,4096,30,196,1024,1,3072,no,no,,Review only,Check partial final block against DPB.
+SUP5,21381,unmatched,22disk-sup5,142,1024,60,142,512,1,512,no,no,,Review only,Check partial final block against DPB.
+TAR1,21567,unmatched,22disk-tar1,303,4096,30,285,0,19,77824,yes,no,,Review only,Check disk geometry and boot DPB.
+TEC2,21709,unmatched,22disk-tec2,670,2048,68,663,0,8,16384,no,no,,Review only,Check boot DPB and directory start.
+TEL3,21896,unmatched,22disk-tel3,353,2048,54,353,512,1,1536,no,no,,Review only,Check partial final block against DPB.
+TEL6,22037,unmatched,22disk-tel6,200,2048,0,200,0,1,2048,yes,no,,Review only,Check disk geometry and boot DPB.
+TELA,22219,unmatched,22disk-tela,616,2048,8,612,0,5,10240,yes,no,,Review only,Check disk geometry and boot DPB.
+TOK1,22448,unmatched,22disk-tok1,160,8192,0,154,0,7,57344,yes,no,,Review only,Check disk geometry and boot DPB.
+TOS2,22542,unmatched,22disk-tos2,318,2048,8,318,0,1,2048,no,no,,Review only,Check last block number against DPB.
+TOS3,22589,unmatched,22disk-tos3,487,2048,104,487,1024,1,1024,no,no,,Review only,Check partial final block against DPB.
+TRS2,22771,unmatched,22disk-trs2,243,2048,52,243,1536,1,512,no,no,,Review only,Check partial final block against DPB.
+TRSF,23354,review,,608,2048,16,608,0,1,2048,no,no,,Review only,Aton capture has a different prefix. Check sector sizes on system tracks.
+TRSG,23401,conflict,,608,2048,32,608,0,1,2048,no,no,,Review only,trsg names another format. Need Pickles and Trout 8-inch capture.
+UMI1,24265,unmatched,22disk-umi1,395,2048,20,395,0,1,2048,no,no,,Review only,Check last block number against DPB.
+UNK1,24312,unmatched,22disk-unk1,711,2048,18,711,0,1,2048,no,no,,Review only,Check last block number against DPB.
+VID1,24454,unmatched,22disk-vid1,395,2048,20,395,0,1,2048,no,no,,Review only,Check last block number against DPB.
+XER2,24961,unmatched,22disk-xer2,83,1024,54,83,256,1,768,no,no,,Review only,Check partial final block against DPB.
+XYZ1,25694,unmatched,22disk-xyz1,194,2048,40,190,0,5,10240,no,no,,Review only,Check boot DPB and directory start.
+ZENC,26568,unmatched,22disk-zenc,195,2048,10,195,0,1,2048,no,no,,Review only,Check last block number against DPB.
+ZEND,26615,unmatched,22disk-adv4,608,2048,16,608,0,1,2048,no,no,,Review only,Check last block number against DPB.
+ZENE,26662,unmatched,22disk-zene,497,2048,52,494,0,4,8192,no,no,,Review only,Check boot DPB and directory start.
+ZENF,26709,raw_only,,190,1024,10,190,0,1,1024,no,no,,Review only,Check last block number against DPB.

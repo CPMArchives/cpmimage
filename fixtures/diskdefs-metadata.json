@@ -24,7 +24,6 @@
   "td143ssdd8": ["", "8-inch single-sided", "TurboDOS"],
   "teletek-systemaster": ["Teletek", "Systemaster", "Standard CP/M"],
   "ibm-3740": ["IBM", "3740", "Standard CP/M"],
-  "ibm-3740-alias": ["IBM", "3740", "Standard CP/M"],
   "apple-do": ["Apple", "Apple II", "Microsoft SoftCard"],
   "apple-po": ["Apple", "Apple II", "Microsoft SoftCard"],
   "amstrad": ["Amstrad", "Boot-sector geometry", "CP/M Plus"],

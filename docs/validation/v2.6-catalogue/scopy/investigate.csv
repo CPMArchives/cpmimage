@@ -1,0 +1,95 @@
+SCopy,Row,Description,Decision,SCopy checks,Evidence and differences → SCopy
+ACORN,7,Acorn B CP/M,conflict,Review traversal CYLINDERS,22disk-acn1 — AL0 192 → 128 | DRM 127 → 63 | side2.head 128 → 1 / 22disk-acn2 — AL0 192 → 128 | DRM 127 → 63 | side1.head 128 → 0 | side2.head 129 → 1
+ALTOS,13,Altos,conflict,,22disk-alt5 — DRM 176 → 255 | interleave 2 → 1 | directory_entries 177 → 256
+AVL,17,AVL Eagle II,conflict,"DSM gives 194 blocks, uniform layout gives 195",22disk-eag1 — DSM 194 → 193
+BASF2,19,BASF 7120 Format 2,review,Review traversal EAGLE,Compare 22disk-dig1 / Kraemer primary agrees for DIG1
+BONDW-12,27,Bondwell - 12,conflict,,22disk-bon1 — interleave 2 → 1
+BONDW-14,28,Bondwell - 14,conflict,Review traversal EAGLE,bw14 — directory_blocks 1 → 2 | directory_entries 64 → 128 / Kraemer/BON2 — interleave 2 → 1
+BONDW-2,29,Bondwell 2,conflict,,22disk-bon3 — interleave 2 → 1
+CASIO,32,Casio FP 1100,conflict,,22disk-cas2 — interleave 3 → 1
+CPC-1,43,Schneider CPC 128/464,conflict,,"22disk-sch1 — DSM 180 → 170 | reserved 0 → 18 | side1.sectors [193, 194, 195, 196, 197, 198, 199, 200, 201] → [65, 66, 67, 68, 69, 70, 71, 72, 73]"
+CPC-2,44,Schneider CPC (Vortex-Format),conflict,,22disk-amsc — DSM 178 → 176 | interleave 2 → 1 / Partial projection only for 22disk-ams8
+CPC-3,45,Schneider CPC 128/464 Format 2,conflict,,22disk-sch1 — DSM 180 → 179 / Partial projection only for 22disk-sch1
+CROMEMC2,46,Cromemco CDOS,conflict,Check OS variant,22disk-cro3 — skip True → False
+CROMEMCO,47,Cromemco CDOS (DS),conflict,Check OS variant,22disk-cro4 — EXM 0 → 1 | skip True → False | extent_factor 1 → 2
+DEC,49,DEC Rainbow,conflict,,Kraemer/DEC2 — DSM 195 → 194
+DRS20,55,ICL System DRS20,conflict,,22disk-icl1 — DSM 158 → 157
+ETV250,73,Olivetti ETV 250,conflict,,"22disk-oli3 — Diameter 3.5"" → 5.25"""
+ETV250-2,74,Olivetti ETV 250 Format 2,conflict,,22disk-oli6 — EXM 0 → 1 | extent_factor 1 → 2
+ETV300,75,Olivetti ETV 300,conflict,,22disk-oli1 — skip True → False
+EX-100,82,Olympia EX-100,conflict,,22disk-oly1 — interleave 2 → 1
+EXIDY2,84,Exidy Sorcerer CP/M 1.42/3,conflict,Check OS variant | Invalid or repeated ID on side 1,"22disk-exi1 — DRM 63 → 127 | DSM 76 → 75 | EXM 0 → 1 | reserved 33 → 32 | side1.sectors [1, 6, 11, 16, 5, 10, 15, 4, 9, 14, 3, 8, 13, 2, 7, 12] → [5, 10, 15, 4, 9, 14, 3, 8, 13, 2, 7, 12, 1, 6, 11, 2]"
+FM7,88,Fujitsu Micro 7,conflict,,"22disk-fuj4 — DSM 160 → 151 | reserved 0 → 64 | side1.sectors [1, 4, 7, 10, 13, 16, 3, 6, 9, 12, 15, 2, 5, 8, 11, 14] → [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16] | side2.sectors [1, 4, 7, 10, 13, 16, 3, 6, 9, 12, 15, 2, 5, 8, 11, 14] → [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16] | boot_sectors 0 → 64 | skew_table [0, 3, 6, 9, 12, 15, 2, 5, 8, 11, 14, 1, 4, 7, 10, 13] → [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]"
+HKM-2,95,H.K.M. - ZDOS 5.B,review,Check OS variant | Complemented bytes | Review traversal EAGLE,"Kraemer primary agrees for FG1, MIC7"
+HOOKSTAR,97,Hookstar 24,review,,Check disk diameter / Compare 22disk-neca / Kraemer primary agrees for NECA
+HP125,98,HP125 / HP86 / HP87,conflict,"DSM gives 256 blocks, uniform layout gives 268",22disk-hew1 — DSM 251 → 255 | cylinders 40 → 35 | interleave 4 → 1
+IBMDS,103,IBM PC,review,Review traversal CYLINDERS,"Compare 22disk-ibm2 / Kraemer primary agrees for FUJ1, IBM2, SEE2"
+ICL-1,105,"ICL, RAIR CCP/M 3.2",conflict,Check OS variant,22disk-icl3 — DSM 391 → 390 | boot_sectors 0 → 36 | offset 18432 → 0
+IF800,107,BMC IF 800,conflict,Noncontiguous sector IDs on side 1 | Noncontiguous sector IDs on side 2,22disk-bmc1 — EXM 0 → 1
+ITTDT,109,ITT 3030,review,Review traversal EAGLE,Compare 22disk-itt3 / Kraemer primary agrees for ITT3
+ITTST,110,ITT 3030,conflict,"Review traversal EAGLE | DSM gives 256 blocks, uniform layout gives 264",22disk-itt1 — DSM 247 → 255 | order CYLINDERS → EAGLE
+JAMES,111,James 800k,review,Review traversal EAGLE,"Partial projection only for 22disk-gem1, 22disk-mar1 / Compare 22disk-gem1 / Kraemer primary agrees for GEM1"
+JOYCE,115,Schneider Joyce,conflict,,22disk-ams0 — DSM 175 → 174 / 22disk-ams4 — DSM 175 → 174
+JOYCE-2,116,Schneider Joyce Format 2,conflict,,22disk-ams1 — interleave 2 → 1
+KAYPRO8,117,Kaypro Pro 8 (Micro Cornucopia),conflict,,"22disk-kay4 — DRM 95 → 127 | interleave 4 → 1 | directory_entries 96 → 128 / Partial projection only for 22disk-gem1, 22disk-mar1"
+KAYPROII,118,Kaypro II,conflict,"DSM gives 193 blocks, uniform layout gives 195 | Check directory allocation mask",kpii — DSM 194 → 192 | interleave 4 → 1 | directory_blocks 4 → 2 / Kraemer/KAY1 — DSM 194 → 192 | interleave 4 → 1
+KAYPROIV,119,"Kaypro IV, Kaypro 10",conflict,,22disk-kay2 — AL0 192 → 128 | interleave 4 → 1 | directory_blocks 2 → 1 / 22disk-kay3 — AL0 192 → 128 | interleave 4 → 1 | side2.head 1 → 0 | directory_blocks 2 → 1 / Partial projection only for 22disk-spe6
+KD-TURBO,120,Kneiser & Doering TurboDOS,review,"Check OS variant | DSM gives 389 blocks, uniform layout gives 390","Partial projection only for nkcmini / Kraemer primary agrees for HCL1, JCI1, MC1, NDR1"
+KONTRON1,124,Kontron SMR,review,Review traversal EAGLE,Compare 22disk-kon3 / Kraemer primary agrees for KON3
+KRAUSE2,129,Krause Format 2,review,Complemented bytes,"Compare 22disk-sup2, 22disk-wre1 / Kraemer primary agrees for SHL1, SUP2, WRE1"
+LANIER,131,Lanier,conflict,,22disk-lan1 — DSM 318 → 317 | interleave 3 → 1 / Partial projection only for all1
+MBC2000,138,MBC2000,conflict,,"22disk-san3 — DSM 152 → 151 | side1.sectors [1, 6, 11, 16, 5, 10, 15, 4, 9, 14, 3, 8, 13, 2, 7, 12] → [1, 6, 11, 16, 2, 7, 12, 3, 8, 13, 4, 9, 14, 5, 10, 15] | skew_table [0, 5, 10, 15, 4, 9, 14, 3, 8, 13, 2, 7, 12, 1, 6, 11] → [0, 5, 10, 15, 1, 6, 11, 2, 7, 12, 3, 8, 13, 4, 9, 14]"
+MC-FLO2,140,"MC - Flo 2, NDR- Kleincomputer",review,"DSM gives 389 blocks, uniform layout gives 390","Partial projection only for nkcmini / Compare nkcmini / Kraemer primary agrees for HCL1, JCI1, MC1, NDR1"
+MC-FLO6,144,MC CP/M Format 6,review,Review traversal EAGLE,Partial projection only for 22disk-otr2
+MC68000,145,MC 68000- Computer,review,"DSM gives 389 blocks, uniform layout gives 390","Partial projection only for nkcmini / Kraemer primary agrees for HCL1, JCI1, MC1, NDR1"
+MEMOTECH,148,Memotech,conflict,,22disk-mem2 — interleave 2 → 1 | boot_sectors 0 → 26 | offset 6656 → 0
+MISTRAL,152,Mistral-II,review,"DSM gives 389 blocks, uniform layout gives 390","Partial projection only for nkcmini / Kraemer primary agrees for HCL1, JCI1, MC1, NDR1"
+MOLECUL,155,Molecular (USA),conflict,,22disk-mol1 — DSM 179 → 170 | interleave 2 → 1
+MORROW-1,159,Morrow Design,conflict,"DSM gives 94 blocks, uniform layout gives 95",morsddd — DSM 94 → 93 / Kraemer/MOR1 — DSM 94 → 93
+MORROW-2,160,Morrow Design,conflict,"DSM gives 194 blocks, uniform layout gives 195",22disk-mor2 — DSM 194 → 193
+MPA,162,MPA,review,Review traversal EAGLE,Partial projection only for 22disk-phy1
+NASCOM,166,Nascom,review,,Check disk diameter / Compare 22disk-new2 / Kraemer primary agrees for NEW2
+NCR1,167,NCR Decision Mate V,conflict,Review traversal EAGLE,ncr-dmv-cpm80 — directory_blocks 1 → 2 | directory_entries 64 → 128 / Kraemer/NCR1 — interleave 2 → 1
+NEC8000,170,Nec - 8000,conflict,,Kraemer/NEC6 — interleave 3 → 1
+NEC8800,173,Nec - 8800,conflict,,Kraemer/NEC7 — interleave 3 → 1
+NEWBRAIN,179,"Newbrain, Mayon",conflict,,"22disk-new2 — AL0 240 → 128 | DRM 255 → 63 | DSM 394 → 94 | EXM 0 → 1 | cylinders 80 → 40 | order SIDES → single | side2.head 1 → None | side2.sectors [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] → None | sides 2 → 1 | directory_blocks 4 → 1 | directory_entries 256 → 64 | extent_factor 1 → 2 | tracks 160 → 40 / 22disk-new3 — BLM 31 → 15 | BSH 5 → 4 | DRM 127 → 63 | DSM 196 → 94 | EXM 3 → 1 | cylinders 80 → 40 | interleave 2 → 1 | order SIDES → single | side2.head 1 → None | side2.sectors [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] → None | sides 2 → 1 | block_size 4096 → 2048 | directory_entries 128 → 64 | extent_factor 4 → 2 | tracks 160 → 40"
+OLYTEXT,189,Olytest 20,conflict,,22disk-oly3 — DSM 312 → 311
+OSBORNE3,193,Osborne (Executive),conflict,"System side OSBORNE3 | DSM gives 391 blocks, uniform layout gives 392","22disk-osb9 — AL0 248 → 224 | DRM 127 → 191 | DSM 395 → 390 | reserved 10 → 15 | side1.sectors [1, 3, 5, 2, 4] → [1, 2, 3, 4, 5] | side2.sectors [1, 3, 5, 2, 4] → [1, 2, 3, 4, 5] | system_side None → OSBORNE3 | boot_sectors 10 → 15 | directory_blocks 2 → 3 | directory_entries 128 → 192 | skew_table [0, 2, 4, 1, 3] → [0, 1, 2, 3, 4]"
+OSBORNE4,194,Osborne Mega Disk,conflict,"DSM gives 394 blocks, uniform layout gives 395",22disk-osb5 — DSM 389 → 393 | reserved 20 → 10 | boot_sectors 20 → 10
+P3500,207,Philips P3000/P3500/P3800,conflict,,22disk-phi4 — DSM 320 → 319
+PC+2,211,PC+ (Uni Karlsr.) 2k- Blockung,review,,Check disk diameter / Compare 22disk-new2 / Kraemer primary agrees for NEW2
+PEOPLE,218,Olympia People,conflict,,Kraemer/OLY4 — DSM 312 → 311
+PROF80-8,228,Prof-80 Format 8 (HD),review,,Check disk diameter / Compare 22disk-comd / Kraemer primary agrees for COMD
+PX-8,230,Epson PX-8 (Laufwerk PF-10),conflict,,22disk-eps3 — cylinders 40 → 39 | tracks 80 → 78
+QX10,231,Epson QX-10 (TF-20),conflict,,22disk-eps2 — DSM 139 → 143
+QX10-2,232,Epson QX-10 Format 2,conflict,,22disk-eps2 — AL0 128 → 192 | DRM 63 → 127 | DSM 139 → 151 | reserved 128 → 64 | boot_sectors 128 → 64 | directory_blocks 1 → 2 | directory_entries 64 → 128
+QX10-V,233,Epson QX-10 Valdocs,conflict,"DSM gives 189 blocks, uniform layout gives 190 | Check directory allocation mask",22disk-eps1 — DRM 127 → 63 | DSM 189 → 188 | interleave 5 → 1 | directory_blocks 2 → 1 | directory_entries 128 → 64
+QX16,234,Epson QX-16,conflict,"DSM gives 305 blocks, uniform layout gives 304","22disk-eps4 — Diameter 3.5"" → 5.25"""
+ROBOT-3,240,Robotron Format 3 (800k),review,"DSM gives 399 blocks, uniform layout gives 400",Compare z9001
+ROBOT-4,241,Robotron SCP 0.5,conflict,"DSM gives 389 blocks, uniform layout gives 390",scp780 — boot_sectors 10 → 20 / Partial projection only for 22disk-ast1
+ROBOT-5,242,Robotron CP/A (624k Standard),conflict,,scp624 — boot_sectors 32 → 64
+SAGE,244,Sage II CP/M-68k,review,Check OS variant,Compare 22disk-sag2 / Kraemer primary agrees for SAG2
+SCP-1,249,Robotron SCP Format 1,conflict,"DSM gives 389 blocks, uniform layout gives 390",scp780 — boot_sectors 10 → 20 / Partial projection only for 22disk-ast1
+SCP-4,252,Robotron SCP Format 4,conflict,,scp624 — boot_sectors 32 → 64
+SHA3541,257,Sharp-3541 EOS,conflict,"Review traversal WRAP | DSM gives 147 blocks, uniform layout gives 148 | Check directory allocation mask | Noncontiguous sector IDs on side 1 | Noncontiguous sector IDs on side 2","22disk-sha5 — DRM 127 → 63 | DSM 194 → 146 | order SIDES → WRAP | reserved 10 → 96 | sectors 5 → 16 | side1.head 16 → 0 | side1.sectors [1, 3, 5, 2, 4] → [1, 5, 9, 13, 17, 21, 25, 29, 2, 6, 10, 14, 18, 22, 26, 30] | side2.head 17 → 1 | side2.sectors [2, 4, 1, 3, 5] → [3, 7, 11, 15, 19, 23, 27, 31, 4, 8, 12, 16, 20, 24, 28, 32] | size 1024 → 256"
+SHARP,258,Sharp MZ80B,conflict,Complemented bytes,Kraemer/SHA2 — DSM 195 → 169 | cylinders 40 → 35 | interleave 2 → 1
+SHARP5,262,Sharp MZ-800,review,Review traversal CYLINDERS,"Compare 22disk-ibm2 / Kraemer primary agrees for FUJ1, IBM2, SEE2"
+SPECTRO,272,Spectro Test M,review,Complemented bytes | Review traversal EAGLE,"Kraemer primary agrees for FG1, MIC7"
+SPERRY,273,Sperry UTS 30 CP/M+,conflict,"Check OS variant | DSM gives 353 blocks, uniform layout gives 355 | Check directory allocation mask",22disk-spe2-2 — DRM 383 → 255 | DSM 354 → 352 | interleave 2 → 1 | directory_blocks 6 → 4 | directory_entries 384 → 256
+SUPERBR,274,Superbrain,conflict,Complemented bytes,22disk-sup1 — AL0 128 → 192 | DRM 63 → 127 | directory_blocks 1 → 2 | directory_entries 64 → 128
+SUPERBR2,275,Superbrain Format 2,conflict,Complemented bytes | Review traversal EAGLE,22disk-sup4 — BLM 31 → 15 | BSH 5 → 4 | DSM 196 → 394 | EXM 3 → 0 | order CYLINDERS → EAGLE | reserved 30 → 20 | block_size 4096 → 2048 | boot_sectors 30 → 20 | directory_blocks 1 → 2 | extent_factor 4 → 1
+SV328,276,Spectra Video 328,conflict,,22disk-spe1 — interleave 2 → 1
+SV328D,277,Spectra Video 328 Super Exp.,conflict,Review traversal EAGLE,22disk-spe5 — DSM 163 → 162 | order CYLINDERS → EAGLE | side1.head 0 → 1
+SVI738,278,SVI X'PRESS,conflict,,22disk-spe7 — DSM 163 → 172
+TOPPER,291,Topper Beehive,conflict,,22disk-bee1 — interleave 2 → 1
+TOSHIBA,292,Toshiba T100,conflict,,22disk-tos1 — cylinders 40 → 35 | tracks 80 → 70 / 22disk-tos4 — cylinders 40 → 35 | side2.head 0 → 1 | tracks 80 → 70
+TRS-M4.1,294,TRS-M4,conflict,,22disk-trs9 — AL0 192 → 128 | DRM 127 → 63 | directory_blocks 2 → 1 | directory_entries 128 → 64
+TRS-M4.4,297,TRS-M4,review,,Compare trsm / Kraemer primary agrees for TRSN
+TRS-M4.5,298,TRS 80 M4P,conflict,,22disk-trsb — interleave 4 → 1
+TV1603,299,Televideo 1603,conflict,,22disk-tel5 — interleave 3 → 1
+TV803,300,Televideo 803,conflict,,22disk-tel4 — EXM 0 → 1 | interleave 6 → 1 | extent_factor 1 → 2
+XEROX,314,XEROX 16/8 (820 II),conflict,Review traversal CYLINDERS,22disk-xer7 — DSM 162 → 174 | interleave 2 → 1
+XEROX-2,315,XEROX 3700,conflict,Review traversal EAGLE,22disk-xer9 — DRM 63 → 127 | interleave 3 → 1 | order CYLINDERS → EAGLE | side1.head 240 → 0 | side2.head 242 → 1 | directory_blocks 1 → 2 | directory_entries 64 → 128 / 22disk-xerg — DRM 63 → 127 | interleave 3 → 1 | order CYLINDERS → EAGLE | directory_blocks 1 → 2 | directory_entries 64 → 128
+Z90,316,Zenith Z90,conflict,,22disk-zen5 — interleave 3 → 1
+ZENITH,317,Zenith,conflict,,zen8 — extent_factor 1 → 2
+ZENITH2,318,Zenith Z90,conflict,,22disk-zen2 — interleave 3 → 1

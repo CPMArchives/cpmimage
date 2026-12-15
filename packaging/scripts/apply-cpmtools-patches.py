@@ -46,3 +46,7 @@ if 'CPMImage extension-only filename qualification' not in (source/'cpmfs.c').re
 # The bridge rejects differently spelled case-fold collisions before lookup.
 if 'Historical disks may store lowercase names' not in (source/'cpmfs.c').read_text():
  subprocess.run(['patch','-p1','-i',str(patch.parent/'cpmtools-2.23-readonly-casefold.patch')],cwd=source,check=True)
+
+# Preserve explicit 22DISK allocation limits independently of device geometry.
+if 'workbench:blocks' not in (source/'cpmfs.c').read_text():
+ subprocess.run(['patch','-p1','-i',str(patch.parent/'cpmtools-2.23-allocation-limit.patch')],cwd=source,check=True)

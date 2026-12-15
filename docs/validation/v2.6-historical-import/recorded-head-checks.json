@@ -1,0 +1,109 @@
+{
+  "base": "b59ad30f609b0f4a7a8aa7e4c4a4cc5e5aa4d2ad",
+  "counts": {
+    "also_limited": 10,
+    "imd": 44,
+    "importable": 407,
+    "incomplete": 8,
+    "new": 44,
+    "raw": 43,
+    "review": 167,
+    "unchanged": 363
+  },
+  "date": "2026-12-15",
+  "files_sha256": {
+    "docs/validation/v2.6-historical-import/recorded-heads.csv": "c476b6d1803189b0bb2926945688a7e2c4b99a096699bb852395daca1196d06e",
+    "prototype/broker.py": "cb17e8dde385b48e0f7ef0624c3b4b91c32252e3c0fc16684c1656e002ba3f37",
+    "prototype/container_mapping.py": "d58e8f13d6e31c55533899be8402457de72700862e6a75d1696189e57709ceb2",
+    "prototype/disk_format.py": "37aef38aa574347c34b9a239b0911df1b83b7daf7ee9cf27ba15dc2675524e24",
+    "prototype/disk_format_store.py": "1b3f1c68fbb4d0748f47ec3d265510d642da2dc17d0d2a88faed69dadee9d5e7",
+    "prototype/historical_import.py": "1a666124c85f6dd2e6387d915d80abc81331f903b8de1ce7d82da86c73eaa35d",
+    "prototype/imd_inspection.py": "ae935ecd9894fa154d86f3c84259af8a594df84c924757b7eac505e57c04d2c3",
+    "prototype/schemas/disk-format-definition.schema.json": "db006430c5a6da2ad83ed44a210b0c028d7d5eafdcd16be3809496de1f4c51bb",
+    "prototype/tests/disk_format_broker_check.py": "ca91e5521b78a773ec995216549f80908bb518a5aed904f82f6d11e0c6044323",
+    "prototype/tests/historical_collection_check.py": "7a3096efbd7901ec87a2e4c63c912c45d25853cc13e55e5b781a5bdb0d982b8c",
+    "prototype/tests/historical_import_check.py": "1aafb62b83c00c1ec89ffdf41ec41e6bed57d5324f6fb01880273185b89ff698",
+    "prototype/tests/historical_review_check.py": "72cf70843344871494a1e8f3b270f773f992d9d2e2fed0b3bd17d3d260165cc6",
+    "prototype/tests/historical_write_check.py": "84bacb4af730f6d362b95eee56ed120ea176f29687029e96fc88737c87651829",
+    "prototype/tests/outback_xerox_check.py": "ca8c23f0ca5e99646ce95ff926b2114403097f1357e8a376075a66653265e7aa"
+  },
+  "scope": "Recorded-head follow-up using changed sources with the same native helpers and target Python runtimes. Qt editor checks and Xerox controls on macOS ARM64 only.",
+  "source_sha256": "0c1803f56f6fdd10548becbe5d0bccddb5251e41a13bf58e3a3e5f7f90fe1481",
+  "targets": {
+    "linux-arm64": {
+      "helper": "0e7650b4660f44eb452e9f17d3975398c77790317b903e32b7c4461355e012ab",
+      "seconds": 220.41,
+      "status": 0
+    },
+    "linux-x86-64": {
+      "additional_in_13_batches": [
+        "ABD1",
+        "ACN1",
+        "ACN2",
+        "ACN3",
+        "ACN4",
+        "ADV2",
+        "ADV5",
+        "ATR2",
+        "BEE4",
+        "BEE5",
+        "BEE6",
+        "BEE7",
+        "BIG4",
+        "CBM1",
+        "CCS1",
+        "CCS2",
+        "CCS3",
+        "COL2",
+        "COL3",
+        "COL7",
+        "COMF",
+        "DIG1",
+        "FUT1",
+        "KAY2",
+        "MIC6",
+        "PRO1",
+        "SDS2",
+        "SPE2",
+        "TAT1",
+        "TOS4",
+        "VEC1",
+        "XER9",
+        "XERC",
+        "XERD",
+        "XERE",
+        "XERF",
+        "XOR1",
+        "ZOR1",
+        "ZOR2"
+      ],
+      "helper": "3af2343a33892c0eb14d4e2b3e6fe584dc7f587eded9d5bfdc2efba202ecf922",
+      "primary": [
+        "ACT2",
+        "KAY4",
+        "SHA1",
+        "XER7",
+        "XERB"
+      ],
+      "seconds": 257.45,
+      "status": 0
+    },
+    "macos-arm64": {
+      "gui": "5f642e7da98c03478f6f8ab9a127b20d4eb0176b564f67f5b420b772fc9394f1",
+      "helper": "83c3493f8a052bce237b21466835f70bd70193d8c310fa82e1b1d71400a9cbb8",
+      "original_xerox_reference_files": 4,
+      "status": 0,
+      "xerox_reference_bytes": 37504
+    },
+    "windows-arm64": {
+      "helper": "7e071f694f45efb232965fbe8ab11a9bc96ef8c4147f572d1b1aee9ab85ee924",
+      "seconds": 252.06,
+      "status": 0
+    },
+    "windows-x86-64": {
+      "helper": "e131c9bd21ae4bbe06a1cc33ab63531a074868b541f11b47aa574d635e8d8e2d",
+      "seconds": 314.97,
+      "status": 0
+    }
+  }
+}

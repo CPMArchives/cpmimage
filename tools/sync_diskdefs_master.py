@@ -12,6 +12,7 @@ sys.path.insert(0,str(ROOT/'prototype'))
 import catalogue
 BEGIN='# BEGIN WORKBENCH ASSOCIATIONS'
 END='# END WORKBENCH ASSOCIATIONS'
+MANAGED=re.compile(r'^'+re.escape(BEGIN)+r'\n.*?^'+re.escape(END)+r'\n?',re.M|re.S)
 BLOCK=re.compile(r'^\s*diskdef\s+(\S+)[^\n]*\n.*?^\s*end\s*(?:[#;][^\n]*)?(?:\n|$)',re.M|re.S)
 sha=lambda data:hashlib.sha256(data).hexdigest()
 
@@ -49,17 +50,21 @@ def merge(master, curated, associations, date):
     added=sorted(set(updates)-set(original));changed=[]
     def replace(match):
         name=match[1];block=match[0]
-        block=re.sub(r'^'+re.escape(BEGIN)+r'\n.*?^'+re.escape(END)+r'\n?', '',block,flags=re.M|re.S)
+        # The bundled catalogue now includes the master's managed comments.
+        # Retain the original observations, never re-import the generated ledger.
+        managed=MANAGED.search(block)
+        observations=[c for c in comments(managed[0]) if c.startswith('Workbench observation: ')] if managed else []
+        block=MANAGED.sub('',block)
         current=updates.get(name)
         if current and fields(block)!=fields(current):
             changed.append(name);lines=block.splitlines(keepends=True);positions=[i for i,line in enumerate(lines) if syntax(line) and syntax(line)[0] not in ('diskdef','end')]
             history=noted('Previous active directives retained; verified Workbench correction '+date+':')+''.join(noted(lines[i].rstrip()) for i in positions)
             new=''.join('  '+' '.join(row)+'\n' for row in fields(current));first=positions[0] if positions else len(lines)-1
             block=''.join((history+new if i==first else '')+(line if i not in positions else '') for i,line in enumerate(lines))
-        observations=[]
         if current:
             existing=set(comments(block))
-            observations += ['Workbench observation: '+c for c in comments(current) if c and c not in existing]
+            observations += ['Workbench observation: '+c for c in comments(MANAGED.sub('', current))
+                             if c and c not in existing and 'Workbench observation: '+c not in observations]
         disks=associations.get(name,[])
         if disks:
             observations.append(f'Associated collection disk sets: {len(disks)}. Disk sets, ROM variants and hardware models are recorded separately.')
@@ -97,12 +102,25 @@ def atomic(path, data):
     finally:
         if os.path.exists(temp):os.unlink(temp)
 
+def association_ledger(path, associations):
+    # External RAW checks are reviewed separately. A collection rescan can
+    # replace TD0 associations only, never the pinned public image evidence.
+    ledger = json.loads(path.read_bytes()) if path.exists() else dict(schema_version=1)
+    ledger['associations'] = associations
+    return (json.dumps(ledger, indent=2)+'\n').encode()
+
+
 def main():
     ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('--master',type=Path,required=True);ap.add_argument('--collection',type=Path,required=True);ap.add_argument('--write',action='store_true');ap.add_argument('--output',type=Path)
     args=ap.parse_args();before=args.master.read_bytes();date=datetime.datetime.now(ZoneInfo('Asia/Taipei')).date().isoformat();curated=(ROOT/'fixtures/diskdefs').read_text();associations=collect_associations(args.collection/'_VERIFIED',json.loads((ROOT/'fixtures/diskdefs-metadata.json').read_text()))
     rendered,added,changed=merge(before.decode('utf-8-sig'),curated,associations,date);after=rendered.encode();assert merge(rendered,curated,associations,date)[0]==rendered
     info=dict(date=date,master_entries=len(catalogue.definitions(rendered)),curated_entries=len(catalogue.definitions(curated,bundled=True)),added=added,corrected=changed,associated_disks=sum(map(len,associations.values())),formats_with_associations=len(associations),unindexed_association_formats=sorted(set(associations)-set(catalogue.definitions(rendered))),source_before_sha256=sha(before),master_sha256=sha(after))
     if args.output:atomic(args.output,after)
+    ledger = ROOT/'fixtures/diskdefs-associations.json'
+    ledger_data = association_ledger(ledger, associations)
+    external = json.loads(ledger_data).get('external_raw', {})
+    info['external_raw_disks'] = sum(map(len, external.values()))
+    info['external_raw_formats'] = sorted(external)
     if args.write:
         assert args.master.read_bytes()==before,'Master changed while preparing the merge; no replacement published.'
         if before!=after:
@@ -110,7 +128,8 @@ def main():
             with backup.open('xb') as stream:stream.write(before)
             atomic(args.master,after);info['backup']=str(backup)
         atomic(ROOT/'fixtures/diskdefs-master',after)
-        atomic(ROOT/'fixtures/diskdefs-associations.json',(json.dumps(dict(schema_version=1,associations=associations),indent=2)+'\n').encode())
-        atomic(ROOT/'docs/validation/v2.4-recognition/master-sync.json',(json.dumps(info,indent=2)+'\n').encode())
+        atomic(ledger, ledger_data)
+        # Preserve the v2.4 snapshot with its original backup path and hashes.
+        atomic(ROOT/'docs/validation/master-sync.json',(json.dumps(info,indent=2)+'\n').encode())
     print(json.dumps(info,indent=2))
 if __name__=='__main__':main()

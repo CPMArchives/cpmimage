@@ -1,9 +1,9 @@
 # CP/M Image Workbench — Development Roadmap
 
-**Status:** Released baseline through v2.2.2; post-v2.2 milestones and visual investigation direction agreed\
+**Status:** v2.5.1 released; v2.6 catalogue and layout work in development\
 **Project:** CPMArchives/cpmimage\
 **Roadmap through:** v3.0, with Recovery Projects and linked visual investigation agreed as its direction\
-**Current reconciliation:** December 2, 2026 — Larry workflow priorities approved\
+**Current reconciliation:** December 15, 2026 — v2.6 expanded catalogue qualification\
 **Original 1.0 roadmap date:** November 14, 2026
 
 This roadmap retains the historical development checkpoints, records the delivered v2.2 release work, and assigns the remaining backlog to milestones v2.3–v2.7. The [Engineering Specification](ENGINEERING_SPEC.md) governs product behavior and safety. Historical v1.4–v1.8 checkpoints were incorporated into v2.0 rather than implying separate releases. Later milestone implementation and release publication require their own review.
@@ -410,6 +410,8 @@ User-confirmed December 6 (rename “Properties…” to “Attributes…” in 
 
 ### v2.6 — Additional evidence-based repair operations and mixed-layout investigation
 
+**Delivery order agreed December 14:** Start with the expanded default catalogue and explicit provenance/verification status. Explicit OUTBACK comes next, followed by independently qualified recorded-address conventions and mixed-prefix coverage. Additional repairs require a concrete admitted operation and follow trustworthy interpretation; no unspecified repair class blocks the catalogue increment. CP/M remains the filesystem scope.
+
 - Review additional repair classes against real and synthetic findings. Admit an operation only when its exact byte effects, preconditions and verification can be specified; otherwise retain an explanatory finding and recovery guidance.
 - Extend existing repair plans and reference-image comparison with per-operation evidence, before/after values, affected structures, assumptions and source/revision fingerprints.
 - Require explicit approval, revalidate the evidence immediately before applying, change only the private working image, and rerun relevant checks afterward.
@@ -424,6 +426,76 @@ User-confirmed December 6 (rename “Properties…” to “Attributes…” in 
 - Enable editing only for individually qualified complete reverse mappings. Keep unsupported or ambiguous layouts available for physical inspection and read-only recovery.
 
 **Investigation acceptance:** Exercise real and synthetic mixed layouts with independent extracted-byte oracles, misleading parameter records and incomplete captures. Test preservation and any enabled inverse writes on all five targets; extend the unfamiliar-image holdout without tuning to individual samples.
+
+#### RAW and IMD read/write coverage
+
+The long-term target is read/write access to every CP/M format representable
+in RAW or IMD. Track read and write evidence separately for each format and
+container. Keep TD0 interpretation and archive publication separate.
+
+The [December comparison](validation/v2.6-catalogue/kraemer/README.md)
+joins the expanded master with Larry Kraemer’s 1.45B source. Investigate
+disputed definitions against independent samples. Prioritize mixed-prefix
+and recorded-address cases. Keep provisional entries distinct from
+image-verified definitions and distinguish both from write qualification.
+
+For each RAW and IMD interpretation, compare extracted files and reserved
+bytes with independent references. Exercise edits on private copies, save,
+reopen and verify changed and unrelated files. Check that the inverse mapping
+preserves every unaffected sector, boot prefix, recorded address, error marker
+and relevant container metadata. Require explicit mappings where evidence is
+ambiguous. Report unsupported combinations and retain inspection or read-only
+access when a lossless inverse has not been established.
+
+#### Track traversal and recorded addressing — Larry Kraemer’s layout notes
+
+**Explicit OUTBACK, December 14.** The editor and RAW investigation support explicit OUTBACK. Five-target Preview checks cover order trials, synthetic cross-head reads and inverse writes, versioned Save As/reopen and editor behavior. Two historical Xerox 16/8 disks reproduce four independent file references on normalized copies. The macOS Preview also reads both original TD0s through a provisional XER7 view. Resolve the allocation limit before enabling writes. Automatic structured-capture trials remain ALT/OUTOUT pending handling of competing orders. See [historical evidence](validation/v2.6-outback/historical.md) and [platform results](validation/v2.6-outback/five-target/README.md).
+
+**Recorded numbering, December 15.** The Physical Disk Inspector and Format Investigation show COLUMBIA and EVEN-ODD sector-header patterns on consistent IMD and unambiguous TD0 observations. The [inspection checks](validation/v2.6-recorded-numbering.md) cover synthetic COLA, COLB and ARC2 geometries and four historical negative controls. Positive archival examples, traversal, file extraction and inverse writes remain open.
+
+**Mixed-density boot tracks, December 15.** Preview measures one FM track at 0/0 followed by a uniform MFM region. Format Investigation tests read-only SKIP hypotheses with the first track either included in the reservation or accounted for by an external offset. [Focused qualification](validation/v2.6-skip.md#five-target-preview-qualification) passed on all five targets, including synthetic CRO6/CRO7 IMD and TD0 cases and a historical Lifeboat IMD. Six historical IMDs were checked on macOS. Next, seek original CRO6/CRO7 samples with independent file references. Literal `SKIP` import now explains the unresolved prefix. Catalogue promotion and reverse mapping remain open.
+
+**Provenance:** Larry Kraemer’s communication, supplied by the maintainer on December 13, 2026, cites his printed 22DISK v1.39 documentation. The historical meanings below are recorded as supplied; qualification against documentation and sample-image bytes is required before claiming additional support.
+
+| Layout terminology | Meaning reported by Larry | v2.6 treatment |
+| --- | --- | --- |
+| ALT / SIDES | Alternate sides before advancing the cylinder. | Retain and test existing alternating traversal. |
+| OUTOUT / EAGLE | Read all of side 0 from the outermost track inward, then side 1 in the same direction. | Retain and test existing ascending side-major traversal. |
+| OUTBACK / CYLINDERS | Read side 0 ascending, then side 1 descending back to cylinder zero. | Explicit traversal selection and bounded investigation trials are in Preview. |
+| COLUMBIA | Track numbering continues from side 0 onto side 1. For 40 cylinders, recorded track numbers span 0–79. | Inspection only. Check original COLA or COLB addresses, byte complementation and allocation limits independently. |
+| EVEN-ODD | Side 0 carries even-numbered tracks and side 1 carries odd-numbered tracks. | Inspection only. Seek an original ARC2 capture and test traversal separately. |
+| SKIP | Skip the initial single-density track for filesystem interpretation. | Inspect the original FM track and show its contribution to the directory offset in qualified read-only views. A missing track supplies no density evidence. |
+
+- Keep container storage order, physical cylinder/head position, recorded sector-header addresses and CP/M logical mapping distinct. A traversal choice alone does not establish COLUMBIA or EVEN-ODD support. Show the mapping and its evidence explicitly.
+- Larry identifies LibDsk’s `rawoo` and `rawob` drivers as useful for OUTOUT and OUTBACK. These are available through bundled utilities; their availability does not establish equivalent automatic GUI recognition, editable mappings or support for literal imported directives.
+- Keep OUTBACK in the existing layout workflow. Test catalogue-independent hypotheses within existing work limits, retain competing interpretations and require review before persisting a profile.
+- **Historical definition import, December 15.** Disk Format Editor accepts original and Kraemer 22DISK text and annotated diskdefs. Choose one block, review defaults, and retain its source with the explicit layout. Unsupported conventions stay available for inspection. The [five-target import checks](validation/v2.6-historical-import.md) cover 28 new provisional drafts with explicit extent limits, head-specific or sparse sector IDs, or the documented default traversal. Of Larry’s 582 headers, 310 convert, 264 need review and eight are incomplete. All five targets read synthetic RAW and IMD images for the 28 layouts and matched all 56 SIG/M reference files.
+- **22DISK allocation limits, December 15.** [Reviewed all 55 lower limits](validation/v2.6-historical-import.md#smaller-allocation-limits). The 53 provisional interpretations passed the rebuilt helper checks on all five targets. JR01 and VAR1 still have directory and extent conflicts.
+- **Recorded head labels, December 15.** [Reviewed 62 entries](validation/v2.6-historical-import.md#recorded-head-labels). Version 5 preserves the original labels on 44 more provisional interpretations. The 582 source entries now yield 407 importable, 167 under review and eight incomplete. The master and bundled catalogue are unchanged.
+- **Oversized allocations, December 15.** [Reviewed all 141](validation/v2.6-historical-import.md#oversized-allocations). The importer explains the shortfall and retains the original source for review. AST1, DEC2 and MAG1 have sample-specific alternatives with matching file and boot hashes. Keep the five cases that cross the block pointer width boundary on hold for geometry evidence.
+- **SKIP import review, December 15.** [Compared all 16 reservations](validation/v2.6-skip.md#historical-import-review). Nine fit only with the first track counted in OFS, six exceed both capacities and one fits either count. The editor shows the comparison. All remain under review.
+- **Independent sector orders, December 15.** [Alternating sides](validation/v2.6-historical-import.md#independent-sector-orders) can now have different CP/M sector sequences. SHA5 imports provisionally. COL8 and NUM1 each exceed capacity by two blocks. Current totals are 408 importable, 166 held and eight incomplete.
+- **Directory and extent conflicts, December 15.** [Investigated JR01, P112, VAR1 and IBX2](validation/v2.6-historical-import.md#directory-and-extent-conflicts). Three public kit disks verify the existing `p112` and `p112-old` RAW interpretations. The original four source blocks stay under review. Seek Junior 80 and Varian system disks and a known IBEX 7301 file larger than 48 KiB.
+- Keep reserved CP/M system space distinct from an excluded physical prefix. State whether a track count describes physical tracks, cylinders or CP/M logical tracks; do not apply `tracks = cylinders × sides` blindly to layouts with logical track grouping.
+
+**Layout acceptance:** Use documented archival samples and synthetic fixtures with distinguishable track/sector payloads for each admitted traversal/address convention. Include mixed first-track density, misleading IDs, incomplete captures and wrong-order candidates. Compare complete extracted-file bytes with independent results, preserve original hashes/observations, and qualify on all five targets. Enable writes only after a complete inverse mapping independently passes round-trip, Save/reopen and Discard checks. Unqualified variants remain explicit hypotheses or read-only inspection cases.
+
+**Release boundary:** These additions belong to the existing v2.6 mixed-layout investigation increment. Keep v2.5.1 focused on regression fixes; do not add new layout coverage to that patch release. An independently demonstrated regression in already supported behavior is handled separately. This remains CP/M layout work, not foreign-filesystem support.
+
+#### Expanded default catalogue — provenance and verification status
+
+**Expanded catalogue, December 15.** The [Kraemer review](validation/v2.6-catalogue/kraemer/MATCHES.md), [SCopy assembly](validation/v2.6-catalogue/scopy/ASSEMBLY.md) and [layout review](validation/v2.6-catalogue/LAYOUT-REVIEW.md) leave 656 definitions including 365 executable entries. Four former names remain searchable as aliases. Four additional pairs share RAW settings and retain their own identities. The [December 15 five-target checks](validation/v2.6-catalogue/five-target.md) covered the expanded metadata, recognition latency, cancellation, ambiguous and empty directories, and all 56 files on SIGMV001, SIGMV006 and SIGMV008. Check recognition time on native Linux x64 before release because emulated searches crossed the 30-second GUI deadline. Keep the whole-corpus comparison for the release checkpoint. See [implementation evidence](validation/v2.6-catalogue/README.md).
+
+**Scope approved December 13, 2026:** Make the expanded master catalogue the source of Workbench’s default bundled catalogue, including usable provisional definitions. This belongs to v2.6; keep v2.5.1 focused on regression fixes.
+
+- Generate runtime definitions and structured provenance/qualification metadata from the authoritative `diskdefs-master`, its tracked mirror and association ledger. Preserve research entries, comments, aliases and physical variants in the master. Do not replace the master with the smaller bundled catalogue or silently omit entries: retain unsupported research entries with explicit capability/import findings, outside executable candidate trials where necessary.
+- Record origin separately from verification: upstream cpmtools, 22DISK-derived or other documented sources describe provenance, not correctness. Show image-verified, provisional and no recorded Workbench verification distinctly; upstream inclusion alone must not imply verification. Retain source/version, assumptions, evidence references, exact definition fingerprint and tested physical profile/view.
+- Scope verification to the exact tested definition/layout and image evidence. Keep machine/model/ROM associations separately qualified; aliases and related machine names do not inherit verification automatically. Changed definitions must not silently retain verification status, and prior verified revisions must remain traceable.
+- Make provisional definitions available in normal search/selection and show status, origin and assumptions in picker/editor diagnostics. Keep catalogue qualification separate from confidence in the current image: a verified definition can be wrong for that image, while a provisional definition can fit its evidence. Preserve competing interpretations and existing explicit write confirmation and integrity checks.
+- Reconcile unsupported historical directives and aliases through existing import/profile mechanisms. Preserve significant geometry, addressing, skew, reservation and OS assumptions; explain unrepresentable fields rather than dropping them. Reuse Larry’s traversal/address-convention qualification above.
+- Adjust bounded catalogue size and response limits for the expanded source and metadata, paginate/batch where needed, and measure candidate-search latency, cancellation and ambiguity. Preserve deterministic ranking and disclose bounded-search limits rather than presenting an incomplete search as an identification.
+
+**Catalogue acceptance:** Account for every master entry as executable or explicitly unsupported research material; validate executable entries through the native engine. Verify metadata/fingerprint round trips, stale-status invalidation, aliases, source attribution and separately qualified machine associations. Compare established recognition and independent extracted-file hashes before/after expansion; exercise false positives, provisional matches, empty and ambiguous directories, external catalogues and unsupported directives. Qualify packaging, status presentation, performance/cancellation and source preservation on all five targets. Reuse completed evidence where inputs are unchanged; reserve whole-corpus comparison for the release checkpoint. Synchronize verified discoveries through the existing master workflow; bundling provisional entries does not promote them to verified.
 
 ### v2.7 — Standalone Amstrad disk-definition interchange and reusable investigation results
 

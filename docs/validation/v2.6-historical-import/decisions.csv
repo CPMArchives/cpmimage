@@ -1,0 +1,293 @@
+Source ID,Source line,Prior finding (38deb63),Decision,Current finding
+A2,103,DSM describes 243 blocks. Geometry and reservation give 240.,Review only,DSM describes 243 blocks. Geometry and reservation give 240.
+ABD1,191,SIDE2 records head 0. Verify the recorded addresses separately.,Review only,SIDE2 records head 0. Verify the recorded addresses separately.
+ACN1,239,SIDE2 records head 128. Verify the recorded addresses separately.,Review only,SIDE2 records head 128. Verify the recorded addresses separately.
+ACN2,288,SIDE1 records head 128. Verify the recorded addresses separately.,Review only,SIDE1 records head 128. Verify the recorded addresses separately.
+ACN3,337,SIDE1 records head 128. Verify the recorded addresses separately.,Review only,SIDE1 records head 128. Verify the recorded addresses separately.
+ACN4,386,SIDE2 records head 128. Verify the recorded addresses separately.,Review only,SIDE2 records head 128. Verify the recorded addresses separately.
+ACT2,479,SIDE1 records head 1. Verify the recorded addresses separately.,Review only,SIDE1 records head 1. Verify the recorded addresses separately.
+ACT3,526,DSM describes 292 blocks. Geometry and reservation give 300.,Review only,DSM describes 292 blocks. Geometry and reservation give 300.
+ADV1,614,EXM or allocation block size conflicts with this disk capacity.,Provisional draft,explicit EXM 0 (logicalextents 1)
+ADV2,658,SIDE2 records head 0. Verify the recorded addresses separately.,Review only,SIDE2 records head 0. Verify the recorded addresses separately.
+ADV3,705,DSM describes 301 blocks. Geometry and reservation give 316.,Review only,DSM describes 301 blocks. Geometry and reservation give 316.
+ADV4,752,DSM describes 609 blocks. Geometry and reservation give 608.,Review only,DSM describes 609 blocks. Geometry and reservation give 608.
+ADV5,799,SIDE2 records head 0. Verify the recorded addresses separately.,Review only,SIDE2 records head 0. Verify the recorded addresses separately.
+ADV6,846,DSM describes 183 blocks. Geometry and reservation give 185.,Review only,DSM describes 183 blocks. Geometry and reservation give 185.
+ADV7,893,DSM describes 386 blocks. Geometry and reservation give 385.,Review only,DSM describes 386 blocks. Geometry and reservation give 385.
+ALS1,1032,DSM describes 301 blocks. Geometry and reservation give 300.,Review only,DSM describes 301 blocks. Geometry and reservation give 300.
+AMA1,1305,DSM describes 391 blocks. Geometry and reservation give 390.,Review only,DSM describes 391 blocks. Geometry and reservation give 390.
+AMI2,1396,DSM describes 196 blocks. Geometry and reservation give 195.,Review only,DSM describes 196 blocks. Geometry and reservation give 195.
+AMS0,1719,DSM describes 176 blocks. Geometry and reservation give 175.,Review only,DSM describes 176 blocks. Geometry and reservation give 175.
+AMS2,1810,DSM describes 172 blocks. Geometry and reservation give 171.,Review only,DSM describes 172 blocks. Geometry and reservation give 171.
+AMS3,1855,DSM describes 88 blocks. Geometry and reservation give 87.,Review only,DSM describes 88 blocks. Geometry and reservation give 87.
+AMS4,1900,DSM describes 176 blocks. Geometry and reservation give 175.,Review only,DSM describes 176 blocks. Geometry and reservation give 175.
+AMS5,1944,DSM describes 357 blocks. Geometry and reservation give 177.,Review only,DSM describes 357 blocks. Geometry and reservation give 177.
+AMS7,2038,DSM describes 176 blocks. Geometry and reservation give 175.,Review only,DSM describes 176 blocks. Geometry and reservation give 175.
+AMS8,2086,DSM describes 176 blocks. Geometry and reservation give 177.,Review only,DSM describes 176 blocks. Geometry and reservation give 177.
+AMS9,2134,DSM describes 181 blocks. Geometry and reservation give 360.,Review only,DSM describes 181 blocks. Geometry and reservation give 360.
+AMSA,2179,SKIP needs mixed-density investigation. Inspect the first FM track and establish whether it is already reserved before choosing an offset.,Review only,SKIP needs mixed-density investigation. Inspect the first FM track and establish whether it is already reserved before choosing an offset.
+AMSB,2227,DSM describes 199 blocks. Geometry and reservation give 198.,Review only,DSM describes 199 blocks. Geometry and reservation give 198.
+AMSC,2274,DSM describes 179 blocks. Geometry and reservation give 177.,Review only,DSM describes 179 blocks. Geometry and reservation give 177.
+ARC2,2412,ORDER SIDES EVEN-ODD needs a separately established traversal and recorded addresses.,Review only,ORDER SIDES EVEN-ODD needs a separately established traversal and recorded addresses.
+ARI1,2459,DSM describes 148 blocks. Geometry and reservation give 171.,Review only,DSM describes 148 blocks. Geometry and reservation give 171.
+ASO1,2503,Different SIDE lists require a per-head mapping.,Review only,DSM describes 196 blocks. Geometry and reservation give 195.
+AST1,2551,DSM describes 395 blocks. Geometry and reservation give 390.,Review only,DSM describes 395 blocks. Geometry and reservation give 390.
+ATR2,2643,SIDE2 records head 0. Verify the recorded addresses separately.,Review only,SIDE2 records head 0. Verify the recorded addresses separately.
+ATR3,2690,DSM describes 190 blocks. Geometry and reservation give 195.,Review only,DSM describes 190 blocks. Geometry and reservation give 195.
+ATT1,2737,Different SIDE lists require a per-head mapping.,Review only,DSM describes 317 blocks. Geometry and reservation give 316.
+BEE4,3020,SIDE2 records head 0. Verify the recorded addresses separately.,Review only,SIDE2 records head 0. Verify the recorded addresses separately.
+BEE5,3068,SIDE2 records head 0. Verify the recorded addresses separately.,Review only,SIDE2 records head 0. Verify the recorded addresses separately.
+BEE6,3116,SIDE2 records head 0. Verify the recorded addresses separately.,Review only,SIDE2 records head 0. Verify the recorded addresses separately.
+BEE7,3164,SIDE2 records head 0. Verify the recorded addresses separately.,Review only,SIDE2 records head 0. Verify the recorded addresses separately.
+BEL1,3212,DSM describes 193 blocks. Geometry and reservation give 192.,Review only,DSM describes 193 blocks. Geometry and reservation give 192.
+BIG4,3397,SIDE1 records head 18. Verify the recorded addresses separately.,Review only,SIDE1 records head 18. Verify the recorded addresses separately.
+BIG5,3442,DSM describes 292 blocks. Geometry and reservation give 300.,Review only,DSM describes 292 blocks. Geometry and reservation give 300.
+BIG6,3486,DSM describes 292 blocks. Geometry and reservation give 300.,Review only,DSM describes 292 blocks. Geometry and reservation give 300.
+BIO1,3530,DSM describes 154 blocks. Geometry and reservation give 158.,Review only,DSM describes 154 blocks. Geometry and reservation give 158.
+BIT1,3577,DSM describes 132 blocks. Geometry and reservation give 152.,Review only,DSM describes 132 blocks. Geometry and reservation give 152.
+BMC1,3621,SIDE1 requires unique consecutive sector IDs.,Provisional draft,nonconsecutive sector IDs + explicit EXM 0 (logicalextents 1)
+BOS1,3806,DSM describes 617 blocks. Geometry and reservation give 616.,Review only,DSM describes 617 blocks. Geometry and reservation give 616.
+BTI1,3853,DSM describes 176 blocks. Geometry and reservation give 175.,Review only,DSM describes 176 blocks. Geometry and reservation give 175.
+BU60,3901,DSM describes 395 blocks. Geometry and reservation give 392.,Review only,DSM describes 395 blocks. Geometry and reservation give 392.
+CAS1,4043,DSM describes 304 blocks. Geometry and reservation give 316.,Review only,DSM describes 304 blocks. Geometry and reservation give 316.
+CBM1,4137,SIDE1 records head 1. Verify the recorded addresses separately.,Review only,SIDE1 records head 1. Verify the recorded addresses separately.
+CCS1,4184,SIDE2 records head 0. Verify the recorded addresses separately.,Review only,SIDE2 records head 0. Verify the recorded addresses separately.
+CCS2,4231,SIDE2 records head 0. Verify the recorded addresses separately.,Review only,SIDE2 records head 0. Verify the recorded addresses separately.
+CCS3,4278,SIDE2 records head 0. Verify the recorded addresses separately.,Review only,SIDE2 records head 0. Verify the recorded addresses separately.
+CLX2,4641,Different SIDE lists require a per-head mapping.,Provisional draft,separate sector IDs by head
+COI1,4736,SIDE2 records head 0. Verify the recorded addresses separately.,Review only,SIDE2 records head 0. Verify the recorded addresses separately.
+COL2,4828,SIDE2 records head 0. Verify the recorded addresses separately.,Review only,SIDE2 records head 0. Verify the recorded addresses separately.
+COL3,4876,SIDE2 records head 0. Verify the recorded addresses separately.,Review only,SIDE2 records head 0. Verify the recorded addresses separately.
+COL4,4924,SIDE2 records head 0. Verify the recorded addresses separately.,Review only,SIDE2 records head 0. Verify the recorded addresses separately.
+COL5,4972,DSM describes 180 blocks. Geometry and reservation give 179.,Review only,DSM describes 180 blocks. Geometry and reservation give 179.
+COL6,5020,DSM describes 355 blocks. Geometry and reservation give 353.,Review only,DSM describes 355 blocks. Geometry and reservation give 353.
+COL7,5068,SIDE2 records head 0. Verify the recorded addresses separately.,Review only,SIDE2 records head 0. Verify the recorded addresses separately.
+COL8,5116,Different SIDE lists require a per-head mapping.,Review only,SIDE lists require different CP/M sector orders.
+COL9,5165,DSM describes 256 blocks. Geometry and reservation give 307.,Review only,DSM describes 256 blocks. Geometry and reservation give 307.
+COLA,5213,ORDER COLUMBIA needs a separately established traversal and recorded addresses.,Review only,ORDER COLUMBIA needs a separately established traversal and recorded addresses.
+COLB,5263,ORDER COLUMBIA needs a separately established traversal and recorded addresses.,Review only,ORDER COLUMBIA needs a separately established traversal and recorded addresses.
+COLC,5313,DSM describes 191 blocks. Geometry and reservation give 190.,Review only,DSM describes 191 blocks. Geometry and reservation give 190.
+COMB,5735,EXM or allocation block size conflicts with this disk capacity.,Provisional draft,explicit EXM 0 (logicalextents 1)
+COMC,5779,DSM describes 488 blocks. Geometry and reservation give 487.,Review only,DSM describes 488 blocks. Geometry and reservation give 487.
+COME,5873,Missing ORDER for a two-sided definition.,Review only,DSM describes 488 blocks. Geometry and reservation give 487.
+COMF,5919,SIDE1 records head 1. Verify the recorded addresses separately.,Review only,SIDE1 records head 1. Verify the recorded addresses separately.
+CPT1,6013,DSM describes 356 blocks. Geometry and reservation give 355.,Review only,DSM describes 356 blocks. Geometry and reservation give 355.
+CRO1,6060,SKIP needs mixed-density investigation. Inspect the first FM track and establish whether it is already reserved before choosing an offset.,Review only,SKIP needs mixed-density investigation. Inspect the first FM track and establish whether it is already reserved before choosing an offset.
+CRO2,6104,SKIP needs mixed-density investigation. Inspect the first FM track and establish whether it is already reserved before choosing an offset.,Review only,SKIP needs mixed-density investigation. Inspect the first FM track and establish whether it is already reserved before choosing an offset.
+CRO3,6151,SKIP needs mixed-density investigation. Inspect the first FM track and establish whether it is already reserved before choosing an offset.,Review only,SKIP needs mixed-density investigation. Inspect the first FM track and establish whether it is already reserved before choosing an offset.
+CRO4,6195,SKIP needs mixed-density investigation. Inspect the first FM track and establish whether it is already reserved before choosing an offset.,Review only,SKIP needs mixed-density investigation. Inspect the first FM track and establish whether it is already reserved before choosing an offset.
+CRO5,6242,SKIP needs mixed-density investigation. Inspect the first FM track and establish whether it is already reserved before choosing an offset.,Review only,SKIP needs mixed-density investigation. Inspect the first FM track and establish whether it is already reserved before choosing an offset.
+CRO6,6289,SKIP needs mixed-density investigation. Inspect the first FM track and establish whether it is already reserved before choosing an offset.,Review only,SKIP needs mixed-density investigation. Inspect the first FM track and establish whether it is already reserved before choosing an offset.
+CRO7,6333,SKIP needs mixed-density investigation. Inspect the first FM track and establish whether it is already reserved before choosing an offset.,Review only,SKIP needs mixed-density investigation. Inspect the first FM track and establish whether it is already reserved before choosing an offset.
+DEC1,6661,DSM describes 196 blocks. Geometry and reservation give 195.,Review only,DSM describes 196 blocks. Geometry and reservation give 195.
+DEC2,6705,DSM describes 196 blocks. Geometry and reservation give 195.,Review only,DSM describes 196 blocks. Geometry and reservation give 195.
+DIG1,6887,SIDE2 records head 0. Verify the recorded addresses separately.,Review only,SIDE2 records head 0. Verify the recorded addresses separately.
+DIG2,6934,DSM describes 393 blocks. Geometry and reservation give 392.,Review only,DSM describes 393 blocks. Geometry and reservation give 392.
+DIG4,7027,DSM describes 399 blocks. Geometry and reservation give 400.,Review only,DSM describes 399 blocks. Geometry and reservation give 400.
+DIG5,7075,DSM describes 343 blocks. Geometry and reservation give 342.,Review only,DSM describes 343 blocks. Geometry and reservation give 342.
+DIM1,7119,DSM describes 196 blocks. Geometry and reservation give 195.,Review only,DSM describes 196 blocks. Geometry and reservation give 195.
+DIR1,7167,DSM describes 153 blocks. Geometry and reservation give 154.,Review only,DSM describes 153 blocks. Geometry and reservation give 154.
+DIR2,7214,DSM describes 313 blocks. Geometry and reservation give 314.,Review only,DSM describes 313 blocks. Geometry and reservation give 314.
+DMS1,7308,Missing ORDER for a two-sided definition.,Review only,DSM describes 488 blocks. Geometry and reservation give 487.
+DOM1,7355,SIDE2 records head 0. Verify the recorded addresses separately.,Review only,SIDE2 records head 0. Verify the recorded addresses separately.
+DUE1,7451,DSM describes 356 blocks. Geometry and reservation give 355.,Review only,DSM describes 356 blocks. Geometry and reservation give 355.
+ELE1,7683,SIDE1 records head 240. Verify the recorded addresses separately.,Review only,SIDE1 records head 240. Verify the recorded addresses separately.
+ELE2,7730,SIDE1 records head 240. Verify the recorded addresses separately.,Review only,SIDE1 records head 240. Verify the recorded addresses separately.
+EPS2,7824,DSM describes 140 blocks. Geometry and reservation give 144.,Review only,DSM describes 140 blocks. Geometry and reservation give 144.
+EPS3,7871,DSM describes 140 blocks. Geometry and reservation give 144.,Review only,DSM describes 140 blocks. Geometry and reservation give 144.
+EPS4,7918,DSM describes 305 blocks. Geometry and reservation give 304.,Review only,DSM describes 305 blocks. Geometry and reservation give 304.
+ESP1,8151,SIDE2 records head 0. Verify the recorded addresses separately.,Review only,SIDE2 records head 0. Verify the recorded addresses separately.
+EVE1,8245,EXM or allocation block size conflicts with this disk capacity.,Provisional draft,explicit EXM 3 (logicalextents 4)
+EXI1,8340,DSM describes 77 blocks. Geometry and reservation give 75.,Review only,DSM describes 77 blocks. Geometry and reservation give 75.
+EXO2,8429,DSM describes 304 blocks. Geometry and reservation give 285.,Review only,DSM describes 304 blocks. Geometry and reservation give 285.
+FEA2,8525,DSM describes 355 blocks. Geometry and reservation give 175.,Review only,DSM describes 355 blocks. Geometry and reservation give 175.
+FUJ3,8945,DSM describes 81 blocks. Geometry and reservation give 80.,Review only,DSM describes 81 blocks. Geometry and reservation give 80.
+FUJ4,8989,DSM describes 161 blocks. Geometry and reservation give 160.,Review only,DSM describes 161 blocks. Geometry and reservation give 160.
+FUT1,9036,SIDE2 records head 4. Verify the recorded addresses separately.,Review only,SIDE2 records head 4. Verify the recorded addresses separately.
+GLO1,9132,DSM describes 320 blocks. Geometry and reservation give 316.,Review only,DSM describes 320 blocks. Geometry and reservation give 316.
+GNA1,9180,Different SIDE lists require a per-head mapping.,Provisional draft,separate sector IDs by head + explicit EXM 0 (logicalextents 1)
+GRA1,9228,SKIP needs mixed-density investigation. Inspect the first FM track and establish whether it is already reserved before choosing an offset.,Review only,SKIP needs mixed-density investigation. Inspect the first FM track and establish whether it is already reserved before choosing an offset.
+HCL1,9413,DSM describes 389 blocks. Geometry and reservation give 390.,Review only,DSM describes 389 blocks. Geometry and reservation give 390.
+HEA3,9552,DSM describes 177 blocks. Geometry and reservation give 176.,Review only,DSM describes 177 blocks. Geometry and reservation give 176.
+HEU2,9703,DSM describes 301 blocks. Geometry and reservation give 300.,Review only,DSM describes 301 blocks. Geometry and reservation give 300.
+HEW1,9747,DSM describes 252 blocks. Geometry and reservation give 308.,Review only,DSM describes 252 blocks. Geometry and reservation give 308.
+HIT2,9930,DSM describes 495 blocks. Geometry and reservation give 494.,Review only,DSM describes 495 blocks. Geometry and reservation give 494.
+HOL1,9977,DSM describes 609 blocks. Geometry and reservation give 608.,Review only,DSM describes 609 blocks. Geometry and reservation give 608.
+HOU1,10024,DSM describes 175 blocks. Geometry and reservation give 158.,Review only,DSM describes 175 blocks. Geometry and reservation give 158.
+HUB1,10072,Different SIDE lists require a per-head mapping.,Review only,DSM describes 196 blocks. Geometry and reservation give 195.
+IBM3,10213,DSM describes 160 blocks. Geometry and reservation give 159.,Review only,DSM describes 160 blocks. Geometry and reservation give 159.
+IBS1,10261,DSM describes 398 blocks. Geometry and reservation give 400.,Review only,DSM describes 398 blocks. Geometry and reservation give 400.
+IBX2,10356,EXM or allocation block size conflicts with this disk capacity.,Review only,EXM or allocation block size conflicts with this disk capacity.
+ICL1,10403,DSM describes 159 blocks. Geometry and reservation give 158.,Review only,DSM describes 159 blocks. Geometry and reservation give 158.
+ICL3,10497,DSM describes 392 blocks. Geometry and reservation give 391.,Review only,DSM describes 392 blocks. Geometry and reservation give 391.
+ICL4,10545,DSM describes 251 blocks. Geometry and reservation give 288.,Review only,DSM describes 251 blocks. Geometry and reservation give 288.
+IMS2,10640,DSM describes 391 blocks. Geometry and reservation give 390.,Review only,DSM describes 391 blocks. Geometry and reservation give 390.
+IMS3,10688,DSM describes 309 blocks. Geometry and reservation give 308.,Review only,DSM describes 309 blocks. Geometry and reservation give 308.
+IMS4,10732,SIDE2 records head 0. Verify the recorded addresses separately.,Review only,SIDE2 records head 0. Verify the recorded addresses separately.
+IMS6,10824,DSM describes 151 blocks. Geometry and reservation give 150.,Review only,DSM describes 151 blocks. Geometry and reservation give 150.
+IMS7,10871,DSM describes 617 blocks. Geometry and reservation give 616.,Review only,DSM describes 617 blocks. Geometry and reservation give 616.
+INT2,11092,DSM describes 191 blocks. Geometry and reservation give 190.,Review only,DSM describes 191 blocks. Geometry and reservation give 190.
+ITH3,11271,DSM describes 285 blocks. Geometry and reservation give 286.,Review only,DSM describes 285 blocks. Geometry and reservation give 286.
+ITT1,11318,DSM describes 248 blocks. Geometry and reservation give 264.,Review only,DSM describes 248 blocks. Geometry and reservation give 264.
+ITT2,11366,DSM describes 271 blocks. Geometry and reservation give 272.,Review only,DSM describes 271 blocks. Geometry and reservation give 272.
+JAD1,11459,DSM describes 226 blocks. Geometry and reservation give 225.,Review only,DSM describes 226 blocks. Geometry and reservation give 225.
+JCI1,11504,DSM describes 389 blocks. Geometry and reservation give 390.,Review only,DSM describes 389 blocks. Geometry and reservation give 390.
+JR01,11690,DSM describes 171 blocks. Geometry and reservation give 297.,Review only,DSM describes 171 blocks. Geometry and reservation give 297.
+KAY2,11827,SIDE2 records head 0. Verify the recorded addresses separately.,Review only,SIDE2 records head 0. Verify the recorded addresses separately.
+KAY3,11877,Different SIDE lists require a per-head mapping.,Provisional draft,separate sector IDs by head
+KAY4,11927,SIDE2 records head 0. Verify the recorded addresses separately.,Review only,SIDE2 records head 0. Verify the recorded addresses separately.
+KAY5,11976,Different SIDE lists require a per-head mapping.,Review only,DSM describes 196 blocks. Geometry and reservation give 195.
+KAY6,12024,DSM describes 186 blocks. Geometry and reservation give 185.,Review only,DSM describes 186 blocks. Geometry and reservation give 185.
+KAY7,12068,Different SIDE lists require a per-head mapping.,Review only,DSM describes 396 blocks. Geometry and reservation give 395.
+KON2,12204,SIDE2 records head 0. Verify the recorded addresses separately.,Review only,SIDE2 records head 0. Verify the recorded addresses separately.
+LAN1,12299,DSM describes 319 blocks. Geometry and reservation give 318.,Review only,DSM describes 319 blocks. Geometry and reservation give 318.
+LEX2,12390,Missing ORDER for a two-sided definition.,Provisional draft,ORDER defaults to SIDES
+LFT1,12436,DSM describes 358 blocks. Geometry and reservation give 357.,Review only,DSM describes 358 blocks. Geometry and reservation give 357.
+LOB2,12528,EXM or allocation block size conflicts with this disk capacity.,Provisional draft,explicit EXM 0 (logicalextents 1)
+LOB3,12576,EXM or allocation block size conflicts with this disk capacity.,Provisional draft,explicit EXM 0 (logicalextents 1)
+MAG1,12899,DSM describes 196 blocks. Geometry and reservation give 195.,Review only,DSM describes 196 blocks. Geometry and reservation give 195.
+MAI1,12946,DSM describes 313 blocks. Geometry and reservation give 314.,Review only,DSM describes 313 blocks. Geometry and reservation give 314.
+MAR1,12993,DSM describes 198 blocks. Geometry and reservation give 197.,Review only,DSM describes 198 blocks. Geometry and reservation give 197.
+MC1,13041,DSM describes 389 blocks. Geometry and reservation give 390.,Review only,DSM describes 389 blocks. Geometry and reservation give 390.
+MEG1,13088,DSM describes 78 blocks. Geometry and reservation give 77.,Review only,DSM describes 78 blocks. Geometry and reservation give 77.
+MIC5,13322,EXM or allocation block size conflicts with this disk capacity.,Provisional draft,explicit EXM 0 (logicalextents 1)
+MIC6,13369,SIDE2 records head 0. Verify the recorded addresses separately.,Review only,SIDE2 records head 0. Verify the recorded addresses separately.
+MIC8,13466,DSM describes 195 blocks. Geometry and reservation give 170.,Review only,DSM describes 195 blocks. Geometry and reservation give 170.
+MM7,13840,DSM describes 201 blocks. Geometry and reservation give 200.,Review only,DSM describes 201 blocks. Geometry and reservation give 200.
+MOL1,13888,SIDE1 records head 240. Verify the recorded addresses separately.,Review only,SIDE1 records head 240. Verify the recorded addresses separately.
+MOL2,13935,Different SIDE lists require a per-head mapping.,Provisional draft,separate sector IDs by head
+MOR6,14345,EXM or allocation block size conflicts with this disk capacity.,Provisional draft,explicit EXM 0 (logicalextents 1)
+MOR8,14439,DSM describes 93 blocks. Geometry and reservation give 92.,Review only,DSM describes 93 blocks. Geometry and reservation give 92.
+MOS1,14483,EXM or allocation block size conflicts with this disk capacity.,Provisional draft,explicit EXM 0 (logicalextents 1)
+MUL1,14530,DSM describes 357 blocks. Geometry and reservation give 351.,Review only,DSM describes 357 blocks. Geometry and reservation give 351.
+MUP1,14577,DSM describes 97 blocks. Geometry and reservation give 96.,Review only,DSM describes 97 blocks. Geometry and reservation give 96.
+MUP2,14622,SIDE2 records head 0. Verify the recorded addresses separately.,Review only,SIDE2 records head 0. Verify the recorded addresses separately.
+NCH1,14801,DSM describes 85 blocks. Geometry and reservation give 83.,Review only,DSM describes 85 blocks. Geometry and reservation give 83.
+NCR2,14892,DSM describes 276 blocks. Geometry and reservation give 308.,Review only,DSM describes 276 blocks. Geometry and reservation give 308.
+NDR1,14939,DSM describes 389 blocks. Geometry and reservation give 390.,Review only,DSM describes 389 blocks. Geometry and reservation give 390.
+NEC9,15312,SKIP needs mixed-density investigation. Inspect the first FM track and establish whether it is already reserved before choosing an offset.,Review only,SKIP needs mixed-density investigation. Inspect the first FM track and establish whether it is already reserved before choosing an offset.
+NECC,15450,SKIP needs mixed-density investigation. Inspect the first FM track and establish whether it is already reserved before choosing an offset.,Review only,SKIP needs mixed-density investigation. Inspect the first FM track and establish whether it is already reserved before choosing an offset.
+NECD,15497,DSM describes 309 blocks. Geometry and reservation give 308.,Review only,DSM describes 309 blocks. Geometry and reservation give 308.
+NECE,15541,SKIP needs mixed-density investigation. Inspect the first FM track and establish whether it is already reserved before choosing an offset.,Review only,SKIP needs mixed-density investigation. Inspect the first FM track and establish whether it is already reserved before choosing an offset.
+NEW1,15588,DSM describes 98 blocks. Geometry and reservation give 97.,Review only,DSM describes 98 blocks. Geometry and reservation give 97.
+NOR1,15821,EXM or allocation block size conflicts with this disk capacity.,Provisional draft,explicit EXM 0 (logicalextents 1)
+NUM1,15868,Different SIDE lists require a per-head mapping.,Review only,SIDE lists require different CP/M sector orders.
+OCT1,15916,EXM or allocation block size conflicts with this disk capacity.,Provisional draft,explicit EXM 1 (logicalextents 2)
+OKI1,16006,SIDE1 requires unique consecutive sector IDs.,Provisional draft,nonconsecutive sector IDs + explicit EXM 0 (logicalextents 1)
+OLI1,16053,SKIP needs mixed-density investigation. Inspect the first FM track and establish whether it is already reserved before choosing an offset.,Review only,SKIP needs mixed-density investigation. Inspect the first FM track and establish whether it is already reserved before choosing an offset.
+OLI2,16097,DSM describes 256 blocks. Geometry and reservation give 308.,Review only,DSM describes 256 blocks. Geometry and reservation give 308.
+OLI4,16188,Different SIDE lists require a per-head mapping.,Review only,DSM describes 317 blocks. Geometry and reservation give 316.
+OLI5,16236,DSM describes 199 blocks. Geometry and reservation give 197.,Review only,DSM describes 199 blocks. Geometry and reservation give 197.
+OLI6,16284,EXM or allocation block size conflicts with this disk capacity.,Provisional draft,explicit EXM 0 (logicalextents 1)
+OLY3,16419,DSM describes 313 blocks. Geometry and reservation give 312.,Review only,DSM describes 313 blocks. Geometry and reservation give 312.
+OLY4,16466,DSM describes 313 blocks. Geometry and reservation give 312.,Review only,DSM describes 313 blocks. Geometry and reservation give 312.
+OSB4,16645,Different SIDE lists require a per-head mapping.,Provisional draft,separate sector IDs by head + explicit EXM 0 (logicalextents 1)
+OSB5,16693,Different SIDE lists require a per-head mapping.,Provisional draft,separate sector IDs by head
+OSB6,16741,DSM describes 385 blocks. Geometry and reservation give 185.,Review only,DSM describes 385 blocks. Geometry and reservation give 185.
+OSB7,16788,Different SIDE lists require a per-head mapping.,Provisional draft,separate sector IDs by head
+OSB9,16883,DSM describes 396 blocks. Geometry and reservation give 395.,Review only,DSM describes 396 blocks. Geometry and reservation give 395.
+OTF1,17024,DSM describes 163 blocks. Geometry and reservation give 175.,Review only,DSM describes 163 blocks. Geometry and reservation give 175.
+OTR1,17118,DSM describes 182 blocks. Geometry and reservation give 192.,Review only,DSM describes 182 blocks. Geometry and reservation give 192.
+OTR2,17167,DSM describes 387 blocks. Geometry and reservation give 392.,Review only,DSM describes 387 blocks. Geometry and reservation give 392.
+P112,17217,AL0/AL1 must reserve contiguous leading blocks covering the directory.,Review only,AL0/AL1 must reserve contiguous leading blocks covering the directory.
+P111,17311,DSM describes 175 blocks. Geometry and reservation give 355.,Review only,DSM describes 175 blocks. Geometry and reservation give 355.
+PAN2,17452,DSM describes 498 blocks. Geometry and reservation give 494.,Review only,DSM describes 498 blocks. Geometry and reservation give 494.
+PB1,17499,DSM describes 84 blocks. Geometry and reservation give 83.,Review only,DSM describes 84 blocks. Geometry and reservation give 83.
+PBM1,17543,DSM describes 391 blocks. Geometry and reservation give 390.,Review only,DSM describes 391 blocks. Geometry and reservation give 390.
+PEG1,17590,DSM describes 171 blocks. Geometry and reservation give 166.,Review only,DSM describes 171 blocks. Geometry and reservation give 166.
+PEO1,17637,DSM describes 399 blocks. Geometry and reservation give 200.,Review only,DSM describes 399 blocks. Geometry and reservation give 200.
+PEO2,17684,DSM describes 398 blocks. Geometry and reservation give 200.,Review only,DSM describes 398 blocks. Geometry and reservation give 200.
+PER1,17732,SIDE2 records head 0. Verify the recorded addresses separately.,Review only,SIDE2 records head 0. Verify the recorded addresses separately.
+PER2,17779,SIDE2 records head 0. Verify the recorded addresses separately.,Review only,SIDE2 records head 0. Verify the recorded addresses separately.
+PHI3,17917,DSM describes 148 blocks. Geometry and reservation give 154.,Review only,DSM describes 148 blocks. Geometry and reservation give 154.
+PHI4,17961,DSM describes 321 blocks. Geometry and reservation give 320.,Review only,DSM describes 321 blocks. Geometry and reservation give 320.
+PHY1,18008,DSM describes 174 blocks. Geometry and reservation give 173.,Review only,DSM describes 174 blocks. Geometry and reservation give 173.
+PMC2,18151,DSM describes 396 blocks. Geometry and reservation give 395.,Review only,DSM describes 396 blocks. Geometry and reservation give 395.
+PRO1,18245,SIDE2 records head 0. Verify the recorded addresses separately.,Review only,SIDE2 records head 0. Verify the recorded addresses separately.
+QDP1,18336,DSM describes 625 blocks. Geometry and reservation give 608.,Review only,DSM describes 625 blocks. Geometry and reservation give 608.
+QDP2,18384,EXM or allocation block size conflicts with this disk capacity.,Provisional draft,explicit EXM 0 (logicalextents 1)
+QUA1,18428,DSM describes 196 blocks. Geometry and reservation give 195.,Review only,DSM describes 196 blocks. Geometry and reservation give 195.
+RC70,18477,DSM describes 135 blocks. Geometry and reservation give 175.,Review only,DSM describes 135 blocks. Geometry and reservation give 175.
+RC71,18524,DSM describes 135 blocks. Geometry and reservation give 175.,Review only,DSM describes 135 blocks. Geometry and reservation give 175.
+RC72,18572,DSM describes 450 blocks. Geometry and reservation give 570.,Review only,DSM describes 450 blocks. Geometry and reservation give 570.
+REM1,18620,DSM describes 391 blocks. Geometry and reservation give 390.,Review only,DSM describes 391 blocks. Geometry and reservation give 390.
+RML1,18667,DSM describes 75 blocks. Geometry and reservation give 74.,Review only,DSM describes 75 blocks. Geometry and reservation give 74.
+RML2,18711,SIDE2 records head 0. Verify the recorded addresses separately.,Review only,SIDE2 records head 0. Verify the recorded addresses separately.
+SAN3,19042,DSM describes 153 blocks. Geometry and reservation give 152.,Review only,DSM describes 153 blocks. Geometry and reservation give 152.
+SAN4,19086,DSM describes 238 blocks. Geometry and reservation give 243.,Review only,DSM describes 238 blocks. Geometry and reservation give 243.
+SAN5,19133,SKIP needs mixed-density investigation. Inspect the first FM track and establish whether it is already reserved before choosing an offset.,Review only,SKIP needs mixed-density investigation. Inspect the first FM track and establish whether it is already reserved before choosing an offset.
+SCH1,19180,DSM describes 181 blocks. Geometry and reservation give 180.,Review only,DSM describes 181 blocks. Geometry and reservation give 180.
+SCH2,19225,SKIP needs mixed-density investigation. Inspect the first FM track and establish whether it is already reserved before choosing an offset.,Review only,SKIP needs mixed-density investigation. Inspect the first FM track and establish whether it is already reserved before choosing an offset.
+SDS1,19273,DSM describes 85 blocks. Geometry and reservation give 175.,Review only,DSM describes 85 blocks. Geometry and reservation give 175.
+SDS2,19317,SIDE1 records head 128. Verify the recorded addresses separately.,Review only,SIDE1 records head 128. Verify the recorded addresses separately.
+SDS3,19364,DSM describes 176 blocks. Geometry and reservation give 175.,Review only,DSM describes 176 blocks. Geometry and reservation give 175.
+SDS4,19408,DSM describes 241 blocks. Geometry and reservation give 240.,Review only,DSM describes 241 blocks. Geometry and reservation give 240.
+SDS5,19452,SIDE1 records head 128. Verify the recorded addresses separately.,Review only,SIDE1 records head 128. Verify the recorded addresses separately.
+SEM3,19736,DSM describes 563 blocks. Geometry and reservation give 562.,Review only,DSM describes 563 blocks. Geometry and reservation give 562.
+SHA1,19783,SIDE1 records head 1. Verify the recorded addresses separately.,Review only,SIDE1 records head 1. Verify the recorded addresses separately.
+SHA2,19833,SIDE1 records head 1. Verify the recorded addresses separately.,Review only,SIDE1 records head 1. Verify the recorded addresses separately.
+SHA4,19931,DSM describes 313 blocks. Geometry and reservation give 312.,Review only,DSM describes 313 blocks. Geometry and reservation give 312.
+SHA5,19978,SIDE1 records head 16. Verify the recorded addresses separately.,Review only,SIDE1 records head 16. Verify the recorded addresses separately.
+SHL2,20073,DSM describes 196 blocks. Geometry and reservation give 195.,Review only,DSM describes 196 blocks. Geometry and reservation give 195.
+SHL3,20123,DSM describes 396 blocks. Geometry and reservation give 395.,Review only,DSM describes 396 blocks. Geometry and reservation give 395.
+SIN2,20455,DSM describes 176 blocks. Geometry and reservation give 355.,Review only,DSM describes 176 blocks. Geometry and reservation give 355.
+SIN4,20543,Missing ORDER for a two-sided definition.,Review only,DSM describes 161 blocks. Geometry and reservation give 160.
+SOR4,20817,DSM describes 309 blocks. Geometry and reservation give 308.,Review only,DSM describes 309 blocks. Geometry and reservation give 308.
+SPE2,20908,SIDE1 records head 1. Verify the recorded addresses separately.,Review only,SIDE1 records head 1. Verify the recorded addresses separately.
+SPE4,21003,DSM describes 158 blocks. Geometry and reservation give 157.,Review only,DSM describes 158 blocks. Geometry and reservation give 157.
+SPE5,21047,DSM describes 164 blocks. Geometry and reservation give 163.,Review only,DSM describes 164 blocks. Geometry and reservation give 163.
+SPE6,21095,SIDE2 records head 0. Verify the recorded addresses separately.,Review only,SIDE2 records head 0. Verify the recorded addresses separately.
+SPE7,21143,DSM describes 164 blocks. Geometry and reservation give 173.,Review only,DSM describes 164 blocks. Geometry and reservation give 173.
+SUP4,21331,DSM describes 197 blocks. Geometry and reservation give 196.,Review only,DSM describes 197 blocks. Geometry and reservation give 196.
+SUP5,21381,DSM describes 143 blocks. Geometry and reservation give 142.,Review only,DSM describes 143 blocks. Geometry and reservation give 142.
+TAR1,21567,SIDE2 records head 0. Verify the recorded addresses separately.,Review only,SIDE2 records head 0. Verify the recorded addresses separately.
+TAT1,21614,SIDE2 records head 0. Verify the recorded addresses separately.,Review only,SIDE2 records head 0. Verify the recorded addresses separately.
+TEC2,21709,DSM describes 671 blocks. Geometry and reservation give 663.,Review only,DSM describes 671 blocks. Geometry and reservation give 663.
+TEK1,21756,DSM describes 154 blocks. Geometry and reservation give 158.,Review only,DSM describes 154 blocks. Geometry and reservation give 158.
+TEL3,21896,DSM describes 354 blocks. Geometry and reservation give 353.,Review only,DSM describes 354 blocks. Geometry and reservation give 353.
+TEL4,21943,EXM or allocation block size conflicts with this disk capacity.,Provisional draft,explicit EXM 0 (logicalextents 1)
+TEL6,22037,DSM describes 201 blocks. Geometry and reservation give 200.,Review only,DSM describes 201 blocks. Geometry and reservation give 200.
+TELA,22219,DSM describes 617 blocks. Geometry and reservation give 612.,Review only,DSM describes 617 blocks. Geometry and reservation give 612.
+TOK1,22448,DSM describes 161 blocks. Geometry and reservation give 154.,Review only,DSM describes 161 blocks. Geometry and reservation give 154.
+TOS1,22495,DSM describes 256 blocks. Geometry and reservation give 296.,Review only,DSM describes 256 blocks. Geometry and reservation give 296.
+TOS2,22542,DSM describes 319 blocks. Geometry and reservation give 318.,Review only,DSM describes 319 blocks. Geometry and reservation give 318.
+TOS3,22589,DSM describes 488 blocks. Geometry and reservation give 487.,Review only,DSM describes 488 blocks. Geometry and reservation give 487.
+TOS4,22636,SIDE2 records head 0. Verify the recorded addresses separately.,Review only,SIDE2 records head 0. Verify the recorded addresses separately.
+TRS2,22771,DSM describes 244 blocks. Geometry and reservation give 243.,Review only,DSM describes 244 blocks. Geometry and reservation give 243.
+TRS4,22859,EXM or allocation block size conflicts with this disk capacity.,Provisional draft,explicit EXM 0 (logicalextents 1)
+TRS7,22991,Different SIDE lists require a per-head mapping.,Review only,DSM describes 191 blocks. Geometry and reservation give 195.
+TRSF,23354,DSM describes 609 blocks. Geometry and reservation give 608.,Review only,DSM describes 609 blocks. Geometry and reservation give 608.
+TRSG,23401,DSM describes 609 blocks. Geometry and reservation give 608.,Review only,DSM describes 609 blocks. Geometry and reservation give 608.
+TRSR,23904,EXM or allocation block size conflicts with this disk capacity.,Provisional draft,explicit EXM 0 (logicalextents 1)
+TRST,23995,DSM describes 110 blocks. Geometry and reservation give 120.,Review only,DSM describes 110 blocks. Geometry and reservation give 120.
+TRSU,24039,DSM describes 220 blocks. Geometry and reservation give 240.,Review only,DSM describes 220 blocks. Geometry and reservation give 240.
+TRSV,24086,DSM describes 220 blocks. Geometry and reservation give 240.,Review only,DSM describes 220 blocks. Geometry and reservation give 240.
+TRSW,24130,DSM describes 440 blocks. Geometry and reservation give 480.,Review only,DSM describes 440 blocks. Geometry and reservation give 480.
+UMI1,24265,DSM describes 396 blocks. Geometry and reservation give 395.,Review only,DSM describes 396 blocks. Geometry and reservation give 395.
+UNK1,24312,DSM describes 712 blocks. Geometry and reservation give 711.,Review only,DSM describes 712 blocks. Geometry and reservation give 711.
+VAR1,24359,DSM describes 318 blocks. Geometry and reservation give 359.,Review only,DSM describes 318 blocks. Geometry and reservation give 359.
+VEC1,24407,SIDE1 records head 240. Verify the recorded addresses separately.,Review only,SIDE1 records head 240. Verify the recorded addresses separately.
+VID1,24454,DSM describes 396 blocks. Geometry and reservation give 395.,Review only,DSM describes 396 blocks. Geometry and reservation give 395.
+XER1,24913,DSM describes 171 blocks. Geometry and reservation give 195.,Review only,DSM describes 171 blocks. Geometry and reservation give 195.
+XER2,24961,DSM describes 84 blocks. Geometry and reservation give 83.,Review only,DSM describes 84 blocks. Geometry and reservation give 83.
+XER7,25188,SIDE1 records head 240. Verify the recorded addresses separately.,Review only,SIDE1 records head 240. Verify the recorded addresses separately.
+XER8,25236,SKIP needs mixed-density investigation. Inspect the first FM track and establish whether it is already reserved before choosing an offset.,Review only,SKIP needs mixed-density investigation. Inspect the first FM track and establish whether it is already reserved before choosing an offset.
+XER9,25280,SIDE1 records head 240. Verify the recorded addresses separately.,Review only,SIDE1 records head 240. Verify the recorded addresses separately.
+XERB,25372,SIDE1 records head 240. Verify the recorded addresses separately.,Review only,SIDE1 records head 240. Verify the recorded addresses separately.
+XERC,25416,SIDE1 records head 240. Verify the recorded addresses separately.,Review only,SIDE1 records head 240. Verify the recorded addresses separately.
+XERD,25460,SIDE1 records head 240. Verify the recorded addresses separately.,Review only,SIDE1 records head 240. Verify the recorded addresses separately.
+XERE,25504,SIDE1 records head 240. Verify the recorded addresses separately.,Review only,SIDE1 records head 240. Verify the recorded addresses separately.
+XERF,25551,SIDE1 records head 240. Verify the recorded addresses separately.,Review only,SIDE1 records head 240. Verify the recorded addresses separately.
+XOR1,25647,SIDE2 records head 0. Verify the recorded addresses separately.,Review only,SIDE2 records head 0. Verify the recorded addresses separately.
+XYZ1,25694,Different SIDE lists require a per-head mapping.,Review only,DSM describes 195 blocks. Geometry and reservation give 190.
+ZEI1,26018,DSM describes 300 blocks. Geometry and reservation give 312.,Review only,DSM describes 300 blocks. Geometry and reservation give 312.
+ZEN3,26157,EXM or allocation block size conflicts with this disk capacity.,Provisional draft,explicit EXM 0 (logicalextents 1)
+ZEN6,26295,EXM or allocation block size conflicts with this disk capacity.,Provisional draft,explicit EXM 0 (logicalextents 1)
+ZENB,26521,DSM describes 156 blocks. Geometry and reservation give 316.,Review only,DSM describes 156 blocks. Geometry and reservation give 316.
+ZENC,26568,DSM describes 196 blocks. Geometry and reservation give 195.,Review only,DSM describes 196 blocks. Geometry and reservation give 195.
+ZEND,26615,DSM describes 609 blocks. Geometry and reservation give 608.,Review only,DSM describes 609 blocks. Geometry and reservation give 608.
+ZENE,26662,DSM describes 498 blocks. Geometry and reservation give 494.,Review only,DSM describes 498 blocks. Geometry and reservation give 494.
+ZENF,26709,DSM describes 191 blocks. Geometry and reservation give 190.,Review only,DSM describes 191 blocks. Geometry and reservation give 190.
+ZENI,26844,EXM or allocation block size conflicts with this disk capacity.,Provisional draft,explicit EXM 0 (logicalextents 1)
+ZOR1,26891,SIDE2 records head 0. Verify the recorded addresses separately.,Review only,SIDE2 records head 0. Verify the recorded addresses separately.
+ZOR2,26939,SIDE2 records head 0. Verify the recorded addresses separately.,Review only,SIDE2 records head 0. Verify the recorded addresses separately.

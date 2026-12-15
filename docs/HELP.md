@@ -48,11 +48,48 @@ This development increment previews ordinary catalogue definitions, including th
 
 The **Workbench** menu is always available. Use **View → Workbench Toolbar** to show or hide its icons. The toolbar starts hidden.
 
-Open **File → Disk Format Editor…**, or choose **Disk Format Editor…** from the format picker. Use **New** to enter a definition, **Duplicate** to copy a catalogue entry under a new identifier, or **Import diskdefs…** to review a standalone definition. Review any import diagnostics before saving or exporting.
+Open **File → Disk Format Editor…**, or choose **Disk Format Editor…** from the format picker. Use **New** to enter a definition, **Duplicate** to copy a catalogue entry under a new identifier, or **Import format…** to review a diskdefs file, a 22DISK text definition or a Workbench interpretation.
+
+### Import a 22DISK definition
+
+1. Select the text file. Workbench accepts both the original spelling (`DENSITY FM, HIGH` and `SECTORS 26,128`) and Larry Kraemer’s spelling (`DENSITY FM HIGH` and `SECTORS 26 128`). Leave the sector lists as supplied.
+2. If the file contains several definitions, search by name or description. For Larry’s combined file, select the **22DISK** row for the desired name and choose **Review definition**. A **diskdefs** row with the same name is a separate conversion that may omit physical details.
+3. Check the proposed sector order, recording mode, reserved space and CP/M version. **View source…** shows the original entry, including after saving. A 22DISK import assumes CP/M 2.2. Annotated diskdefs can specify `sides`, `datarate`, `fm`, `heads`, `cylinders` and `secbase`. Review any assumed values before use.
+4. If a setting needs evidence from a disk, the editor shows the source and the reason for review without replacing the current draft. A missing `END` prevents selection of that block.
+
+**Directory and extent conflicts.** `AL0/AL1` marks the blocks reserved for the directory. Each entry needs 32 bytes. `EXM` controls how much file data one entry describes. The editor reports both problems when they occur together. Check the disk parameter block on a system disk before changing either value.
+
+For the **P112** kit, choose `p112` for the 2005 Z-System RAW images (two system tracks, 256 directory entries) or `p112-old` for the original 1996 boot image (one system track, 128 entries). The 22DISK P112 entry in Larry’s file combines the larger directory with the smaller reservation and stays under review.
+
+**SKIP and boot tracks.** For a 22DISK entry with a track reservation (`OFS`), the editor compares how many blocks fit if track 0/0 counts toward the reservation or comes before it. Open the Physical Disk Inspector and check **Source details** on a capture. If OFS is 2 and includes track 0/0, look for the directory after the measured first track and one more track. A 3,328-byte first track followed by an 8,192-byte track puts the directory at byte 11,520 in the decoded data. Check the sector contents before choosing a layout. The definition stays under review even if only one count fits.
+
+**Allocation limits.** DSM is the last block CP/M may use. For example, DSM 255 lets CP/M use blocks 0 through 255, including the directory. A disk can have additional sectors beyond this range. Workbench keeps the full disk geometry and excludes those sectors from file allocation.
+
+If the declared blocks exceed the available space, Workbench keeps the source under review and shows the byte shortfall. Check the block size, the number of sides and cylinders, and the boot reservation against a system disk. `OFS` counts tracks and `SOFS` counts sectors. A partial block cannot hold a complete allocation block. Check the disk parameter block before editing DSM. Changing from 257 blocks to 256 changes how CP/M reads file pointers.
+
+When a 22DISK definition sets a smaller limit, **Calculated layout** shows the limit and how many complete blocks it excludes. Check the geometry and reservation against a known image before editing. You can rename the interpretation. The editor locks the layout because changing the block size, skew or boot reservation would move the protected sectors. Select **New definition** to investigate another layout.
+
+Use **Export interpretation…** to transfer this format. Save keeps a `.cpmformat.json` file with the image. A smaller allocation limit uses version 4, or version 5 when the definition also specifies unusual head labels. Keep the two files together. Earlier versions of Workbench cannot apply these records. The `workbench:blocks` line in the preview is private to Workbench’s helper. A standalone cpmtools diskdefs file cannot carry the complete interpretation.
+
+**Recorded head labels.** The first number after `SIDE1` or `SIDE2` is the head label written into sector headers. For example, Xerox XER7 uses 240 and 242 on physical sides 0 and 1. Two sides can even use the same label. Workbench keeps these labels in a version-5 interpretation and locks the layout to the source definition.
+
+Choose **Test against image** with an IMD to check all recorded labels, cylinders, sector IDs, sizes and recording modes. A missing side, a wrong label or a damaged sector prevents an editable open under that definition. Save a copy in the original container and keep its `.cpmformat.json` file. The IMD copy retains the physical sides, scan order and recorded labels.
+
+A complete RAW image can be used if you know it already follows the declared track and sector order. It has no sector headers to check. Use IMD for a definition that also requires complemented data, such as SHA1. Keep original TD0 captures for inspection.
+
+When a two-sided 22DISK entry omits `ORDER`, Workbench reports the alternating-side default. The editor keeps a valid smaller extent mask as an explicit **Logical extent factor**. To check it, compare a file large enough to span two directory entries.
+
+**Different sector orders on the two sides.** With alternating sides (`ORDER SIDES`), Workbench can keep a separate sector order for each head. For example, the Sharp MZ 3541 entry SHA5 has 40 cylinders with five sectors on each side. The editor shows 40 logical tracks of ten sectors. The first five positions in the skew table describe head 0 and the last five describe head 1. The two reserved physical tracks occupy one logical track. The inspector still shows each side separately.
+
+Keep the version-5 interpretation with the image. The two sides can have different sector IDs and gaps in the numbering. For RAW, store just the recorded sectors in ascending ID order on each physical track. Leave out padding for absent IDs. If a change would erase an imported sector map, the editor asks you to use **New** for the different layout.
+
+### Check and save a format
 
 Enter the sector size, track groups, and sectors per track as cpmtools should see them. For a synthetic RAW layout, these groups can be logical. An IMD, JV3, or DMK may supply physical sector IDs and track information, while the definition still supplies the CP/M allocation, directory, and boot settings. **Use mapped sector layout** fills only the sector size, track count, and sectors per track from a verified mapping. CP/M skew applies to the resulting RAW slots.
 
-Use **Validate** to check the definition and **Check against image** to test it against a specific image. Use **Save definition** to add or update the entry in the picker, or **Export diskdefs…** to write a standalone file. To apply a changed definition to an open image, reopen it with the updated entry.
+Use **Validate** to check the definition. Use **Test against image** with an IMD, JV3 or DMK to check the explicit physical layout. RAW bytes alone cannot confirm recording mode or sector IDs. Check that the RAW file is already in the expected track order.
+
+Use **Save format…** to add a personal definition under a unique identifier or update an existing personal entry. To apply a change, reopen the image with that entry. **Export interpretation…** saves the source, CP/M definition and physical layout together in a `.cpmformat.json` file. **Export diskdefs…** is available for ordinary standalone definitions.
 
 The editor continues to read compatible existing mapping sidecars. Opening, checking, or exporting from an image preserves those sidecars. Use **Preview mapping conversion…** to compare an existing sidecar with the proposed strict form. Confirm the replacement only after reviewing supplied defaults and any metadata that would be removed.
 ## Browse and export files
@@ -102,7 +139,15 @@ For headless operation, use a utility selector such as `/cpmls -f ibm-3740 disk.
 
 Open **Workbench → Physical Disk Inspector**. The fitted map shows recorded tracks and scan positions; choose a head or click a cell to inspect that specific observation. Repeated sector IDs and track records remain separate. The inline read-only viewer shows hexadecimal bytes beside ASCII; selecting either highlights the matching byte in both. Nonprintable bytes appear as dots. Unavailable payloads are explicitly marked and never filled in. Recorded error flags remain visible alongside readable data.
 
-The inline viewer reads the original source and verifies its fingerprint. For a newly created image without a source it explicitly identifies working RAW bytes. **Source details** expands provenance and complete fingerprints. **Technical evidence** retains the full sector table and a separate working-byte viewer for mapped image sessions; the separate viewer can include unsaved changes. A RAW definition supplies logical slots, not inferred historical physical geometry.
+The inline viewer reads the original source and verifies its fingerprint. For a newly created image it identifies working RAW bytes. **Source details** expands provenance and complete fingerprints. **Technical evidence** replaces the sector table with JSON for the current selection. Mapped image sessions also offer a separate working-byte viewer that can include unsaved changes. RAW images show logical slots.
+
+For IMD and TD0 captures, compare **Track** (the physical cylinder/head) with **Recorded** (the address in the selected sector header). The latter appears when they differ. On a 40-cylinder disk, physical track 1/1 would record 41/1 under **COLUMBIA** numbering and 3/1 under **EVEN-ODD** numbering. The scan position still picks the same sector.
+
+When the sector headers consistently follow one of these patterns, the inspector shows its name beside **Source details**. Expand the details to see the range on each side. **Investigate Unknown Format → Recorded tracks** also shows the addresses side by side. Numbering alone cannot establish the order in which CP/M reads the tracks. Incomplete or ambiguous observations can leave the pattern unnamed.
+
+**FM → MFM · possible 22DISK SKIP** means track 0/0 uses FM and the remaining observed tracks use a consistent MFM layout. Open **Source details** to see the measured sizes. Track 0/0 is still available for inspection. A RAW file by itself cannot establish recording density.
+
+In **Investigate Unknown Format**, enter only the counts you know. If a definition counts track 0/0 in its reserved tracks, use the full logical track count and leave **Prefix bytes** at zero. If the logical volume starts after track 0/0, enter its measured size in **Prefix bytes**, count only the remaining tracks, and enter only the additional **Reserved sectors**. For example, a 2,304-byte FM track followed by one reserved track of ten 512-byte sectors puts the directory at byte 7,424 in the decoded view. Select a candidate to check the calculation. Different side orders can give the same filenames. Compare file contents before choosing.
 
 Choose **Edit → View Reserved System Tracks…** to inspect the reserved region defined by the current disk definition. Use **Previous Page** and **Next Page** to browse the bytes. The viewer includes private edits and never writes to the image.
 
@@ -163,7 +208,7 @@ Select a candidate and choose **Review this format…** to check and refine its 
 
 The compact **Format Editor** places two-column cpmtools fields beside live generated diskdefs, followed by two-column LibDsk layout fields and their profile preview. The **Matching existing formats** section updates as settings change and distinguishes exact displayed settings, incomplete possibilities and similar definitions with differences. **Use this definition** explicitly replaces the draft with an editable copy; browsing alone never changes it. A settings match does not establish image readability.
 
-Supported LibDsk presets are referenced by name. **Use explicit physical layout** enables cylinders, heads, starting sector ID, side order and recording mode; logical track groups are calculated from cylinders and heads. These explicit mappings are saved with the definition separately from diskdefs and verified before structured-image reads. They cannot be combined with a preset or a RAW prefix offset. Explicit profile checks currently support IMD, JV3 and DMK; other source containers are rejected for that check rather than guessed. Physical-profile records use schema version 2; earlier releases preserve and ignore them. Complemented-payload interpretations use version 3 and carry their complete interpretation separately from plain diskdefs. Imported per-track overrides are retained. RAW files do not record density or physical sector IDs.
+Supported LibDsk presets are referenced by name. **Use explicit physical layout** enables cylinders, heads, starting sector ID, side order and recording mode; logical track groups are calculated from cylinders and heads. These explicit mappings are saved with the definition separately from diskdefs and verified before structured-image reads. They cannot be combined with a preset or a RAW prefix offset. Explicit profile checks currently support IMD, JV3 and DMK; other source containers are rejected for that check rather than guessed. Ordinary physical profiles use version 2 and complemented payloads use version 3. Imported allocation limits use version 4. Recorded head labels use version 5, which can also carry a limit or complementation. Older releases preserve and ignore unsupported versions. Imported per-track overrides are retained. RAW files do not record density or physical sector IDs.
 
 Calculations update immediately. Incomplete or conflicting definitions cannot be saved; native validation remains authoritative. **Test against image** checks source layout, directory readability and applicable filesystem consistency. Changes invalidate the displayed image test. Advanced fields retain explicit skew tables, directory reservations, extent factors and mapping conversion. Mapping-sidecar publication is a separate confirmed operation. A valid definition can still describe a different image; checking compatibility is separate from internal validity.
 
@@ -249,3 +294,48 @@ An image without a working filesystem can remain open for physical inspection. *
 The sector table normally shows scan order, recorded sector ID, size in bytes, available density and status. Checking **Technical evidence** replaces that table with diagnostic JSON; the selected sector bytes remain visible. Uncheck it to restore the sector table.
 
 The interpretation chooser initially selects a recognized candidate when one is available, while retaining other physically plausible definitions for investigation. Recognition does not establish historical machine identity. Some scoped mixed-track interpretations cannot produce a directory-only native preview; checked **Apply** can still succeed. The original capture remains unchanged.
+
+
+## Expanded catalogue status (2.6 development)
+
+The default catalogue is generated from Workbench's expanded master. Format
+selection shows **image verified**, **provisional**, or **no recorded verification**
+separately from the evidence for the currently opened image. Source notes identify
+upstream cpmtools, 22DISK-derived research and Workbench additions. Upstream
+inclusion and machine-name associations do not establish correctness.
+
+Verification belongs to the exact tested definition and recorded image/view.
+Changed or user-overridden definitions do not inherit it. Existing saved
+definitions take precedence when an expanded bundled identifier collides with
+them; the picker explains that override. New saved definitions still require a
+nonconflicting identifier.
+
+Unsupported research entries are visible in All definitions and the Disk Format
+Editor, with the significant unsupported directives reported. They cannot be
+applied or tried automatically. Duplicate an entry and resolve its import
+findings before saving a supported definition. Source notes remain in the
+bundled definition comments; the editor's catalogue-status tooltip includes
+source notes and exact verification references where recorded.
+
+Catalogue status never replaces the current-image checks or write confirmation.
+Loading an external catalogue continues to use that catalogue's definitions.
+
+
+## Explicit OUTBACK layout (2.6 development)
+
+In the Disk Format Editor, enable **Use explicit physical layout** and choose
+**Side 0 ascending, side 1 descending (OUTBACK)**. This changes traversal, not
+recorded cylinder/head addresses or sector interleave. Existing explicit
+profiles retain their track order when reloaded.
+
+OUTBACK structured output and **Export interpretation…** retain the mapping in
+a versioned interpretation record. Keep the matching **image-name.cpmformat.json**
+with the image, and use that interpretation on reopen. A plain FDF cannot carry
+OUTBACK traversal; output requires its interpretation sidecar.
+
+**Try RAW layouts…** also accepts an explicit OUTBACK source-order hypothesis.
+RAW geometry and source order are assumptions rather than observed evidence.
+Trials require an exact size match and refuse competing successful orders;
+a readable directory alone does not settle them. Automatic structured-capture
+OUTBACK identification and historical/cross-platform qualification remain work
+in progress.

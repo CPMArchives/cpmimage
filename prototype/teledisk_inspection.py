@@ -47,6 +47,9 @@ def decode_inventory(data):
             reasons.append('Archive payload checksum mismatch')
         if not track_ok:
             reasons.append('Archive track-header checksum mismatch')
+            findings = track_findings.setdefault((c, h), [])
+            if reasons[-1] not in findings:
+                findings.append(reasons[-1])
         if (c, h) != (ic, ih):
             reasons.append(f'Recorded ID address {ic}/{ih} differs from track {c}/{h}')
         row = dict(index=len(records), id=sid, size=size, flags=flags,

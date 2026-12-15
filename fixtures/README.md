@@ -1,6 +1,6 @@
 # Synthetic fixture corpus
 
-All committed image files are generated test data, not operating-system distributions or copies of SIG/M/BetterCP/M disks. New fixture-generation code and data are GPL-3.0-or-later. `diskdefs` retains the pinned cpmtools definitions and explicit experimental layout additions; it is not a promise of support for every listed format.
+All committed image files are generated test data, not operating-system distributions or copies of SIG/M/BetterCP/M disks. New fixture-generation code and data are GPL-3.0-or-later. `diskdefs` is generated from the complete `diskdefs-master` using `tools/build_bundled_catalogue.py`. `diskdefs-provenance.json` accounts for every master entry, its source notes, exact definition fingerprint and scoped image evidence. Unsupported directives remain research entries rather than executable candidates. `diskdefs-upstream-index.json` records identifiers from the pinned cpmtools 2.23 archive; upstream origin does not imply image verification. Catalogue inclusion is not a promise of support for every listed layout.
 
 - `ibm3740-independent.raw`: independently constructed CP/M 2.2 entries in user areas 0, 7 and 15, known binary payloads, record padding and patterned boot tracks.
 - `ibm3740-empty.raw`: cleared directory, illustrating detection ambiguity.

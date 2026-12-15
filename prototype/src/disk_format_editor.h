@@ -34,10 +34,14 @@ private:
     void send(QJsonObject request, Reply reply);
     void buildApprovedLayout();
     void updatePreviews();
+    bool exportInterpretation() const;
     void updateMatches();
     QJsonObject layoutProfile() const;
     void load(const QJsonObject &record);
     void updateDerived();
+    void importBlock(const QString &text, int index);
+    void chooseImport(const QString &text, const QJsonArray &items);
+    void showSource(const QString &text, const QString &reason = {});
     void showImportDiagnostics(const QJsonArray &items);
     void duplicateSelected();
     void runDefinition(const QString &operation);
