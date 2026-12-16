@@ -281,19 +281,31 @@ read directory rules out that order for the supplied copy. An unreadable
 directory leaves the file untested. No order can satisfy two incompatible
 copies of one target.
 
-The macOS ARM64 follow-up passed 36 backend cases across `investigation_check`,
-`outback_check`, `source_inspector_check`, `mixed_boot_history_check` and
-`outback_xerox_check` filtered with `-k eight_inch_capture`. Only OUTBACK
+At `1db8087`, [all five Preview targets](reference-conflicts.json) passed
+the same 36 backend and six interface cases without skips or retries.
+The backend suites included `investigation_check`, `outback_check`,
+`source_inspector_check`, `mixed_boot_history_check` and
+`outback_xerox_check` filtered with `-k eight_inch_capture`. The seven
+historical images retained their original SHA-256 hashes.
+
+On the Xerox 16/8 comparisons, only OUTBACK
 matched all three development files together and the system file in its
 separate comparison. Synthetic SKIP captures in IMD and TD0 paired an ALT
 boot match with an OUTOUT file match. Both reports recorded
 `conflicting_orders` and kept the definition rejected.
 
-Five `investigationComparesFilesAcrossSideOrders` rows and
-`guidedInvestigationKeepsCandidatesAsHypotheses` passed offscreen.
-These include compatible and conflicting SKIP references, conflicting
-copies of a file, and reopening the comparison. The five-target record
-above predates this summary.
+The six interface cases cover five `investigationComparesFilesAcrossSideOrders`
+rows and `guidedInvestigationKeepsCandidatesAsHypotheses`. They exercise
+compatible and conflicting SKIP references, conflicting copies of a file
+and reopening the comparison.
+
+The macOS ARM64 run used the offscreen Qt plugin. Windows and Debian
+ran in ARM64 guests. Windows emulated x64, and Debian used QEMU user
+emulation for x64. The guest suites ran sequentially with the original
+time limits. Linux used private temporary directories in `/dev/shm`.
+Windows automation used the Qt file chooser. The native Windows picker
+was outside the scope of these tests. The Windows guest paused and
+resumed during the x64 run, so avoid using its timings as a benchmark.
 
 ## Reproduction
 
