@@ -154,10 +154,12 @@ extends comparison to consistent COLUMBIA and EVEN-ODD headers.
 The original Xerox TD0s retain their special XER7 path. No order or
 editor setting changes on comparison.
 
-The report stores each result under `side_order_comparisons`, keyed by
+The report stores each ordinary result under `side_order_comparisons`, keyed by
 `comparison_id` on the associated candidate or rejection. Only complete
 file sets contribute to byte and presence comparisons. The limits are 128
-files and 32 MiB per order, and 16 distinct definitions per investigation.
+files and 32 MiB per order, and 16 comparisons per investigation. The
+[COLUMBIA option](../v2.6-recorded-numbering.md#trying-complemented-bytes)
+counts each byte setting separately.
 
 The macOS ARM64 run passed 28 backend cases without skips across
 `outback_check`, `outback_xerox_check`, `investigation_check`,

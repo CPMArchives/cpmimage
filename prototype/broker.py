@@ -1318,7 +1318,7 @@ def main():
         return report['status'], report['finding_count']
 
     def numbered_comparison_fits(source, fmt, definition, geometry, shape):
-        # A private, untransformed track for each physical position. Do not
+        # A private, ungrouped track for each physical position. Do not
         # bypass a stored mapping or guess offsets, grouping or complementation.
         return (not geometry.get('offset') and not geometry.get('boot_geometry')
                 and (geometry['tracks'], geometry['sectors_per_track'], geometry['sector_size']) == shape
@@ -1326,7 +1326,8 @@ def main():
                 and not any(source.with_name(source.name + suffix).exists()
                             for suffix in ('.mapping.json', '.cpmformat.json')))
 
-    def compare_orders(document, fmt, definition, directory):
+    def compare_orders(document, fmt, definition, directory, *, complement_data):
+        from container_mapping import complement_payload
         from investigation import comparison_layout, compare_manifests
         from near_match import compatible
         from physical_comparison import inventory
@@ -1355,7 +1356,8 @@ def main():
             trials.append(trial)
             with raw.open('wb') as stream:
                 for address in addresses:
-                    stream.writelines(slots[address])
+                    sectors = slots[address]
+                    stream.writelines(map(complement_payload, sectors) if complement_data else sectors)
             probe = adapter().request(dict(v=1, id='compare-orders', op='list', image=str(raw),
                                            format=fmt, container='raw'), defs_override=definition)
             if stop.is_set() or probe.get('error') == 'cancelled':
@@ -1394,9 +1396,11 @@ def main():
                       **compare_manifests(trials))
         if numbering:
             result.update(recorded_numbering=numbering['pattern'], track_basis='physical_cylinder_head',
-                          complement_data=False)
+                          complement_data=complement_data)
             result['summary'] += (f" {numbering['pattern']} describes the sector headers. "
-                                  "Each trial uses physical track positions and uncomplemented bytes.")
+                                  "Each trial uses physical track positions. ")
+            result['summary'] += ("Payload bits were inverted before filesystem skew." if complement_data
+                                  else "Payload bytes were read as captured.")
         return result
 
     def xer7_reading(source, data, directory, rid):
@@ -2660,12 +2664,22 @@ def main():
                     key = request.get('comparison_id')
                     if not isinstance(key, str) or key not in investigation['comparison_defs']:
                         raise backend.Failure('invalid_request', 'Select a two-sided trial from this investigation.')
-                    comparisons = document.setdefault('side_order_comparisons', {})
-                    if key not in comparisons and len(comparisons) >= 16:
-                        raise backend.Failure('verification_limit', 'Export this report and start a new investigation to compare more formats.')
+                    complement = request.get('complement_data', False)
+                    if type(complement) is not bool:
+                        raise backend.Failure('invalid_request', 'Choose whether to complement the sector data.')
+                    numbering = document['observations'].get('recorded_numbering')
+                    if complement and (not numbering or numbering['pattern'] != 'COLUMBIA'):
+                        raise backend.Failure('invalid_request', 'Only COLUMBIA comparisons can request complemented bytes.')
+                    # Preserve both readings of the same definition within the original report budget.
+                    sections = ('side_order_comparisons', 'complemented_side_order_comparisons')
+                    section = sections[1] if complement else sections[0]
+                    count = sum(len(document.get(name, {})) for name in sections)
+                    if key not in document.get(section, {}) and count >= 16:
+                        raise backend.Failure('verification_limit', 'Export this report and start a new investigation to run more comparisons.')
                     with tempfile.TemporaryDirectory(prefix='cpmwb-orders-') as temporary:
-                        result = compare_orders(document, *investigation['comparison_defs'][key], Path(temporary))
-                    comparisons[key] = result
+                        result = compare_orders(document, *investigation['comparison_defs'][key], Path(temporary),
+                                                complement_data=complement)
+                    document.setdefault(section, {})[key] = result
                 elif op=='investigation_page':
                     view=request.get('view','candidates');start=request.get('start',0);limit=request.get('limit',16)
                     if view not in ('candidates','rejected','tracks') or type(start) is not int or start<0 or type(limit) is not int or not 1<=limit<=16:

@@ -150,6 +150,9 @@ class BrokerOutbackCheck(unittest.TestCase):
                 token = self.result('investigate', image=str(source))['token']
                 row, = self.result('investigation_page', token=token)['rows']
                 key = row['comparison_id']
+                refused = self.request('investigation_compare_orders', token=token, comparison_id=key,
+                                       complement_data=True)
+                self.assertEqual(refused['error'], 'invalid_request')
                 result = self.result('investigation_compare_orders', token=token, comparison_id=key)
                 self.assertEqual(result['differences'], [dict(name='00TEST.BIN', reason='different_bytes')])
                 self.assertEqual([t['order'] for t in result['trials']], ['alternating','side_major','outback'])
