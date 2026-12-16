@@ -236,6 +236,17 @@ class InvestigationCheck(unittest.TestCase):
                 for t, marker in ((out, b'M'), (back, b'\xe5')):
                     self.assertEqual(t['files']['00SIDE.BIN']['sha256'], hashlib.sha256(marker*2048).hexdigest())
                 self.assertIn(dict(name='00SIDE.BIN', reason='different_directory'), result['differences'])
+                reference = self.directory/'boot.bin'
+                reference.write_bytes(boot)
+                args = dict(token=token, comparison_id=key, reference=str(reference))
+                boot_check = self.result('investigation_check_reference', **args, target='boot')
+                self.assertEqual(boot_check['outcomes'], dict(alternating='match', side_major='different',
+                                                              outback='different'))
+                reference.write_bytes(b'M'*2048)
+                file_check = self.result('investigation_check_reference', **args, target='00SIDE.BIN')
+                self.assertEqual(file_check['outcomes'], dict(alternating='absent', side_major='match',
+                                                              outback='different'))
+                result['reference_checks'] = [boot_check, file_check]
                 report = self.directory / (kind+'.json')
                 self.result('investigation_report', token=token, destination=str(report))
                 saved = json.loads(report.read_bytes())

@@ -1450,7 +1450,7 @@ private slots:
         button->click();
         QTRY_VERIFY_WITH_TIMEOUT(dialog->findChild<QTableWidget *>("orderComparisonFiles"), 15000);
         auto *table = dialog->findChild<QTableWidget *>("orderComparisonFiles");
-        QCOMPARE(table->rowCount(), 1);
+        QCOMPARE(table->rowCount(), mixed ? 2 : 1);
         QCOMPARE(table->item(0, 0)->text(), QString("00 / TEST.BIN"));
         QCOMPARE(table->item(0, 1)->text(), QString("Bytes differ"));
         if (mixed) {
@@ -1464,6 +1464,53 @@ private slots:
             QVERIFY(table->item(0, col)->toolTip().contains(QString::fromLatin1(hash)));
             table->setCurrentCell(0, col);
             QCOMPARE(dialog->findChild<QLineEdit *>("comparisonHash")->text(), QString::fromLatin1(hash));
+        }
+        auto *check = dialog->findChild<QPushButton *>("orderReferenceCheck");
+        auto *status = dialog->findChild<QLabel *>("orderReferenceStatus");
+        QVERIFY(check && check->isEnabled() && status);
+        check->click();
+        auto *cancelled = dialog->findChild<QFileDialog *>("orderReferenceChooser");
+        QVERIFY(cancelled);
+        cancelled->reject();
+        QTRY_VERIFY(!dialog->findChild<QFileDialog *>("orderReferenceChooser"));
+        QVERIFY(check->isEnabled());
+        check->click();
+        auto *invalid = dialog->findChild<QFileDialog *>("orderReferenceChooser");
+        QVERIFY(invalid);
+        emit invalid->fileSelected(file.fileName());
+        invalid->reject();
+        QTRY_VERIFY_WITH_TIMEOUT(check->isEnabled(), 15000);
+        QVERIFY2(status->text().contains("separate from the disk image"), qPrintable(status->text()));
+        QVERIFY(table->isEnabled());
+        auto compare = [&](const QByteArray &data) {
+            QFile reference(temp.filePath("known copy.bin"));
+            QVERIFY(reference.open(QIODevice::WriteOnly));
+            QCOMPARE(reference.write(data), data.size());
+            reference.close();
+            check->click();
+            auto *picker = dialog->findChild<QFileDialog *>("orderReferenceChooser");
+            QVERIFY(picker);
+            emit picker->fileSelected(reference.fileName());
+            picker->reject();
+            QTRY_VERIFY_WITH_TIMEOUT(check->isEnabled(), 15000);
+            QVERIFY2(status->text().contains("Reference "), qPrintable(status->text()));
+        };
+        compare(QByteArray(128, 'D'));
+        QVERIFY(status->text().contains("OUTOUT differs"));
+        QVERIFY(status->text().contains("OUTBACK matches"));
+        const auto fileStatus = status->text();
+        if (mixed) {
+            QCOMPARE(table->item(1, 0)->text(), QString("Boot region"));
+            QCOMPARE(table->item(1, 1)->text(), QString("Bytes differ"));
+            table->setCurrentCell(1, 2);
+            QVERIFY(!status->text().contains("OUTBACK matches"));
+            const auto boot = QByteArray(512, 'F') + QByteArray(1024, char(0xe5));
+            compare(boot);
+            QVERIFY(status->text().contains("ALT differs"));
+            QVERIFY(status->text().contains("OUTOUT matches"));
+            QVERIFY(status->text().contains("OUTBACK matches"));
+            table->setCurrentCell(0, 3);
+            QCOMPARE(status->text(), fileStatus);
         }
         dialog->findChild<QDialog *>("investigationOrderComparison")->reject();
         dialog->findChild<QTabBar *>("investigationPages")->setCurrentIndex(2);

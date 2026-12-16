@@ -216,7 +216,13 @@ For **COLUMBIA**, first run **Compare side orders…** with the bytes as capture
 
 ALT alternates sides at each cylinder. OUTOUT reads all of side 0 and then all of side 1, both in ascending order. OUTBACK reverses side 1. The comparison reads files from private copies in each order that passes the directory and allocation checks. It lists differences first. **Absent** means the file was missing from a fully read directory. A dash means there was no complete file set to compare for that order.
 
-Select a hash to copy its full SHA-256 value. Check a file marked **Bytes differ** against a known copy, especially a file that extends onto the second side. Matching hashes for every file can leave the order unresolved if the files all fit on side 0. No order is applied. **Export investigation…** includes each comparison. Each order is limited to 128 files and 32 MiB of file data. A report holds up to 16 comparisons. Trying both byte settings for one definition counts as two.
+To test a side order, select a file marked **Bytes differ**, preferably one that extends onto side 1. Choose **Check against known copy…** and pick an independent binary copy of that file. The filename can differ. Workbench compares the length and SHA-256 of the exact bytes, including any padding. Text conversion or trimming can cause a difference. Select any displayed hash to copy its full value.
+
+For a SKIP comparison you can also select **Boot region**. Use a binary copy of all decoded bytes before the directory, including the FM track, in ascending sector ID order within each track. Workbench can check these bytes even when the directory is unreadable.
+
+Each order shows whether the bytes match, differ, are absent or are unavailable. Several orders can match if the file fits on side 0. Even a single match applies only to the selected bytes. Workbench leaves the layout unchanged.
+
+**Export investigation…** includes the checks, reference sizes and hashes. Reference paths and contents stay out of the report. Each order is limited to 128 files and 32 MiB of file data. Each comparison holds up to 16 distinct reference checks using files up to 128 MiB each. A report holds up to 16 comparisons. Trying both byte settings for one definition counts as two.
 
 Select a candidate and choose **Review this format…** to check and refine its definition against the investigated source. **Create custom format…**, beside Review, opens a blank editor without requiring a candidate. The investigation results remain available while the editor is open.
 

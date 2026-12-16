@@ -188,6 +188,36 @@ The isolated check passed after increasing its five-second wait to match the
 15-second wait for investigation results. Only the test changed. The results
 retain both failures and the rebuilt test's hashes.
 
+## Checking a known copy
+
+December 16, 2026. In **Compare side orders…**, select a file and choose
+**Check against known copy…**. For example, on the temporary development
+IMD described above, select user 0's `XERBAK.BOS` and supply the 19,712
+bytes from the 8-inch system disk. OUTOUT returns the right length, but
+only OUTBACK matches the reference hash. The same check succeeded for
+the other three files in the table. The 51 files without independent
+references remain untested against known copies.
+
+The broker checks a named CP/M user and file or the measured SKIP boot
+region against an existing comparison. A reference applies only to the
+selected investigation, definition and byte setting. An unavailable file
+set cannot establish absence. The SKIP boot hash covers the bytes before
+the directory even if file checks fail. No result selects a layout.
+
+Each comparison retains up to 16 distinct `reference_checks`. Each record
+contains the target, reference length and SHA-256, and one outcome per
+order. Repeating a check moves it to the end. The window shows the latest
+check per row. A changed source invalidates the request. The report omits
+reference paths and bytes.
+
+On macOS ARM64, 34 backend and five offscreen Qt checks passed without
+skips. Run the `outback_check`, filtered `outback_xerox_check` and
+`investigation_check` commands below plus `source_inspector_check` and
+`mixed_boot_history_check` with the [historical controls](../v2.6-skip.md#reproducing-the-side-comparison-checks).
+The four `investigationComparesFilesAcrossSideOrders` cases and
+`guidedInvestigationKeepsCandidatesAsHypotheses` cover the interface.
+The previous five-target results predate this control.
+
 ## Reproduction
 
 Set `CPMIMAGE_ROOT` to the checkout, `CPMIMAGE_HELPER` to the target helper and

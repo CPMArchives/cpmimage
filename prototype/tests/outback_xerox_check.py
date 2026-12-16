@@ -325,6 +325,13 @@ class XeroxOutbackCheck(unittest.TestCase):
             digest = hashlib.sha256(data).hexdigest()
             self.assertEqual(outback['files'][name]['sha256'], digest)
             self.assertNotEqual(outout['files'][name]['sha256'], digest)
+            reference = self.directory/'eight-inch reference.bin'
+            reference.write_bytes(data)
+            check = self.result('investigation_check_reference', token=token, comparison_id=row['comparison_id'],
+                                target=name, reference=str(reference))
+            self.assertEqual([k for k, v in check['outcomes'].items() if v == 'match'], ['outback'])
+            self.assertEqual(check['reference']['sha256'], digest)
+            self.assertEqual(reference.read_bytes(), data)
         self.assertEqual(unprofiled.read_bytes(), imd)
         for reverse in (False, True):
             image = self.directory / ('outback.imd' if reverse else 'outout.imd')

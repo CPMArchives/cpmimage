@@ -1329,6 +1329,67 @@ def main():
                 and (geometry['tracks'], geometry['sectors_per_track'], geometry['sector_size']) == shape
                 and not has_stored_mapping(source, fmt, definition))
 
+    def reference_digest(path, source):
+        fd = os.open(path, os.O_RDONLY | getattr(os, 'O_NONBLOCK', 0))
+        with os.fdopen(fd, 'rb') as stream:
+            info = os.fstat(fd)
+            if not stat.S_ISREG(info.st_mode) or info.st_size > MAX_IMAGE_BYTES:
+                raise backend.Failure('input_limit', 'Choose a regular reference file no larger than 128 MiB.')
+            if os.path.samestat(info, source.stat()):
+                raise backend.Failure('invalid_request', 'Choose a reference separate from the disk image.')
+            digest = hashlib.sha256()
+            size = 0
+            while size <= info.st_size:
+                if stop.is_set():
+                    raise backend.Failure('cancelled')
+                chunk = stream.read(min(1024 * 1024, info.st_size + 1 - size))
+                if not chunk:
+                    break
+                size += len(chunk)
+                digest.update(chunk)
+            current = os.stat(path)
+            if (size != info.st_size or current.st_size != size or current.st_mtime_ns != info.st_mtime_ns
+                    or not os.path.samestat(info, current)):
+                raise backend.Failure('reference_changed', 'The reference changed during the check. Choose it again.')
+            return dict(bytes=size, sha256=digest.hexdigest())
+
+    def check_order_reference(document, comparison, request):
+        """Compare only bytes recorded by this investigation, never a client-supplied trial."""
+        name = request.get('target')
+        path = request.get('reference')
+        trials = comparison['trials']
+        if name == 'boot' and 'skip_hypothesis' in comparison:
+            observed = {t['order']: dict(bytes=comparison['skip_hypothesis']['directory_offset'],
+                                         sha256=t['boot_sha256']) for t in trials}
+        elif isinstance(name, str) and any(name in t.get('files', {}) for t in trials):
+            observed = {t['order']: t['files'][name] for t in trials if name in t.get('files', {})}
+        else:
+            raise backend.Failure('invalid_request', 'Choose a file or boot region from this comparison.')
+        if not isinstance(path, str) or not path:
+            raise backend.Failure('invalid_request', 'Choose a reference file.')
+        source = Path(document['source']['path'])
+        reference = reference_digest(path, source)
+        if hashlib.sha256(read_image(source)).hexdigest() != document['source']['sha256']:
+            raise backend.Failure('source_changed', 'The source changed. Analyze it again.')
+        if stop.is_set():
+            raise backend.Failure('cancelled')
+        outcomes = {}
+        for trial in trials:
+            order = trial['order']
+            if order in observed:
+                outcomes[order] = 'match' if observed[order] == reference else 'different'
+            else:
+                outcomes[order] = 'absent' if trial['status'] in ('complete', 'empty') else 'unavailable'
+        record = dict(target=name, reference=reference, outcomes=outcomes)
+        checks = comparison.setdefault('reference_checks', [])
+        if record in checks:
+            checks.remove(record)  # Keep the last check visible when reopening the comparison.
+        elif len(checks) >= 16:
+            raise backend.Failure('verification_limit', 'Export this report before starting a new investigation. '
+                                  'Each comparison holds up to 16 reference checks.')
+        checks.append(record)
+        return record
+
     def compare_orders(document, fmt, definition, directory, *, complement_data):
         from container_mapping import complement_payload
         from investigation import comparison_layout, compare_manifests, skip_comparison_layout, skip_comparison_plan
@@ -2705,11 +2766,12 @@ def main():
                 reply=dict(v=1,id=rid,ok=True,result=dict(token=investigation['token'],source=document['source'],
                     candidate_count=len(rows),rejected_count=len(rejected),limitations=document['limitations'],
                     observations={key:value for key,value in observed.items() if key!='tracks'}))
-            elif op in ('investigation_page','investigation_report','investigation_compare_orders'):
+            elif op in ('investigation_page','investigation_report','investigation_compare_orders',
+                        'investigation_check_reference'):
                 if not investigation or request.get('token')!=investigation['token']:
                     raise backend.Failure('stale_investigation','Analyze the source again.')
                 document=investigation['document']
-                if op == 'investigation_compare_orders':
+                if op in ('investigation_compare_orders', 'investigation_check_reference'):
                     key = request.get('comparison_id')
                     if not isinstance(key, str) or key not in investigation['comparison_defs']:
                         raise backend.Failure('invalid_request', 'Select a two-sided trial from this investigation.')
@@ -2722,13 +2784,23 @@ def main():
                     # Preserve both readings of the same definition within the original report budget.
                     sections = ('side_order_comparisons', 'complemented_side_order_comparisons')
                     section = sections[1] if complement else sections[0]
-                    count = sum(len(document.get(name, {})) for name in sections)
-                    if key not in document.get(section, {}) and count >= 16:
-                        raise backend.Failure('verification_limit', 'Export this report and start a new investigation to run more comparisons.')
-                    with tempfile.TemporaryDirectory(prefix='cpmwb-orders-') as temporary:
-                        result = compare_orders(document, *investigation['comparison_defs'][key], Path(temporary),
-                                                complement_data=complement)
-                    document.setdefault(section, {})[key] = result
+                    previous = document.get(section, {}).get(key)
+                    if op == 'investigation_check_reference':
+                        if not previous:
+                            raise backend.Failure('invalid_request', 'Compare side orders with these byte settings first.')
+                        result = check_order_reference(document, previous, request)
+                    else:
+                        count = sum(len(document.get(name, {})) for name in sections)
+                        if not previous and count >= 16:
+                            raise backend.Failure('verification_limit', 'Export this report and start a new investigation to run more comparisons.')
+                        with tempfile.TemporaryDirectory(prefix='cpmwb-orders-') as temporary:
+                            result = compare_orders(document, *investigation['comparison_defs'][key], Path(temporary),
+                                                    complement_data=complement)
+                        if previous and previous.get('reference_checks'):
+                            if previous['trials'] != result['trials']:
+                                raise backend.Failure('stale_investigation', 'Trial results changed. Export the earlier checks and analyze again.')
+                            result['reference_checks'] = previous['reference_checks']
+                        document.setdefault(section, {})[key] = result
                 elif op=='investigation_page':
                     view=request.get('view','candidates');start=request.get('start',0);limit=request.get('limit',16)
                     if view not in ('candidates','rejected','tracks') or type(start) is not int or start<0 or type(limit) is not int or not 1<=limit<=16:

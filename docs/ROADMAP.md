@@ -463,6 +463,8 @@ access when a lossless inverse has not been established.
 
 **Mixed-density side comparisons, December 16.** [Read-only SKIP trials](validation/v2.6-skip.md#comparing-side-orders) show the directory track and report boot and file hashes for ALT, OUTOUT and OUTBACK. [All five targets](validation/v2.6-skip.md#five-target-side-comparison-qualification) passed 46 backend and six Qt checks each. Only ALT matched both boot regions and all 204 files from the NEC APC and IBEX controls. CRO7 coverage remains synthetic.
 
+**Checking known copies, December 16.** [Compare side orders](validation/v2.6-outback/historical.md#checking-a-known-copy) can check a file or SKIP boot region against an independent binary copy and retain the results in the investigation report. On macOS ARM64, only OUTBACK matched each of the four Xerox reference files. Qualify the new control on Windows and Linux ARM64 and x64.
+
 **Provenance:** Larry Kraemer’s communication, supplied by the maintainer on December 13, 2026, cites his printed 22DISK v1.39 documentation. The historical meanings below are recorded as supplied; qualification against documentation and sample-image bytes is required before claiming additional support.
 
 | Layout terminology | Meaning reported by Larry | v2.6 treatment |
