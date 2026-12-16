@@ -1,0 +1,57 @@
+{
+  "scope": "Workbench capability probes, not VDK differential qualification",
+  "results": [
+    {
+      "case": "JV3 ordinary MFM",
+      "result": "accepted"
+    },
+    {
+      "case": "JV3 valid write-protect extension",
+      "result": "rejected",
+      "reason": "Unsupported JV3 write protection or header flag."
+    },
+    {
+      "case": "JV3 CRC flag",
+      "result": "rejected",
+      "reason": "JV3 sector (0, 0, 1) is damaged, deleted, or uses an unsupported data mark."
+    },
+    {
+      "case": "JV3 deleted mark",
+      "result": "rejected",
+      "reason": "JV3 sector (0, 0, 1) is damaged, deleted, or uses an unsupported data mark."
+    },
+    {
+      "case": "JV3 short payload",
+      "result": "rejected",
+      "reason": "Truncated JV3 sector (0, 0, 1)."
+    },
+    {
+      "case": "DMK ordinary MFM",
+      "result": "accepted"
+    },
+    {
+      "case": "DMK write-protected read",
+      "result": "accepted"
+    },
+    {
+      "case": "DMK write-protected write",
+      "result": "rejected",
+      "reason": "DMK source is write protected."
+    },
+    {
+      "case": "DMK FM IDAM pointer (capability boundary)",
+      "result": "rejected",
+      "reason": "Unsupported DMK density or ID pointer."
+    },
+    {
+      "case": "dmk capture inventory",
+      "result": "unsupported",
+      "reason": "Physical comparison currently supports IMD and TD0 captures."
+    },
+    {
+      "case": "jv3 capture inventory",
+      "result": "unsupported",
+      "reason": "Physical comparison currently supports IMD and TD0 captures."
+    }
+  ]
+}
