@@ -39,6 +39,28 @@ def fixture():
     return bytes(result),bytes(logical)
 
 class OrderCheck(unittest.TestCase):
+    def test_reference_summary_preserves_ties_and_incomplete_evidence(self):
+        from investigation import reference_summary
+        def check(name, alt, out, back):
+            return dict(target=name, reference=dict(bytes=128, sha256='a'*64),
+                        outcomes=dict(alternating=alt, side_major=out, outback=back))
+        boot = check('boot', 'different', 'match', 'match')
+        partial = check('00A.COM', 'absent', 'unavailable', 'match')
+        tied = reference_summary([boot])
+        self.assertEqual(tied['matching_orders'], ['side_major', 'outback'])
+        one = reference_summary([boot, partial])
+        self.assertEqual(one, dict(status='matches', check_count=2, target_count=2,
+                                   matching_orders=['outback'], unresolved_orders=['side_major'],
+                                   conflicting_targets=[]))
+        self.assertEqual(reference_summary([partial, boot]), one)
+        third = check('00B.COM', 'different', 'match', 'different')
+        incomplete = reference_summary([boot, partial, third])
+        self.assertEqual(incomplete['status'], 'incomplete')
+        self.assertEqual(incomplete['matching_orders'], [])
+        self.assertEqual(incomplete['unresolved_orders'], ['side_major'])
+        wrong = check('00C.COM', 'different', 'absent', 'different')
+        self.assertEqual(reference_summary([boot, wrong])['status'], 'no_match')
+
     def test_interrupted_competing_trial_cannot_establish_a_side_order(self):
         from broker import side_order_choice
         from container_mapping import MappingProfileRequired
@@ -223,6 +245,9 @@ class BrokerOutbackCheck(unittest.TestCase):
         self.assertNotIn('match', second['outcomes'].values())
         rerun = self.result('investigation_compare_orders', **args)
         self.assertEqual(rerun['reference_checks'], [first, second])
+        self.assertEqual(rerun['reference_summary'], dict(
+            status='conflicting_copies', check_count=2, target_count=1, matching_orders=[],
+            unresolved_orders=[], conflicting_targets=['00TEST.BIN']))
         for i in range(14):
             ref.write_bytes(bytes([i]))
             self.result(check, **request)
@@ -235,6 +260,8 @@ class BrokerOutbackCheck(unittest.TestCase):
         self.assertNotIn(ref.name, report.read_text(encoding='utf-8'))
         saved = json.loads(report.read_bytes())
         records = saved['side_order_comparisons'][row['comparison_id']]['reference_checks']
+        summary = saved['side_order_comparisons'][row['comparison_id']]['reference_summary']
+        self.assertEqual(summary, dict(rerun['reference_summary'], check_count=16))
         self.assertEqual(len(records), 16)
         self.assertEqual(records[0], second)
         self.assertEqual(records[-1], first)

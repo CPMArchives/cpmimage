@@ -222,6 +222,10 @@ For a SKIP comparison you can also select **Boot region**. Use a binary copy of 
 
 Each order shows whether the bytes match, differ, are absent or are unavailable. Several orders can match if the file fits on side 0. Even a single match applies only to the selected bytes. Workbench leaves the layout unchanged.
 
+Below the selected row's result, Workbench shows which orders match **all the copies checked in this comparison**. For example, if the boot region matches OUTOUT and OUTBACK but a file matches only OUTBACK, only OUTBACK matches both. An order with missing evidence stays unresolved unless another check rules it out.
+
+If the references point to incompatible orders, check that the copies come from the same disk version. Supplying different bytes for the same file or boot region flags conflicting copies. The latest result for that row remains visible and the summary retains both checks. Export the report and start a new investigation to test a different set of copies. COLUMBIA comparisons keep captured and complemented bytes separate.
+
 **Export investigation…** includes the checks, reference sizes and hashes. Reference paths and contents stay out of the report. Each order is limited to 128 files and 32 MiB of file data. Each comparison holds up to 16 distinct reference checks using files up to 128 MiB each. A report holds up to 16 comparisons. Trying both byte settings for one definition counts as two.
 
 Select a candidate and choose **Review this format…** to check and refine its definition against the investigated source. **Create custom format…**, beside Review, opens a blank editor without requiring a candidate. The investigation results remain available while the editor is open.

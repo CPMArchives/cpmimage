@@ -258,6 +258,55 @@ The four `investigationComparesFilesAcrossSideOrders` cases and
 For the timeout regression, include `side_order_check` with
 `-k interrupted_order` and `outback_check` with `-k interrupted_competing`.
 
+### Combining reference checks
+
+December 16, 2026. After the first successful reference check, the
+comparison includes a `reference_summary` in the window and JSON report.
+The summary covers one investigation, definition and byte setting.
+Repeating the same check updates the row without increasing `check_count`.
+Different copies of a single file count separately toward the 16 checks
+but count once in `target_count`.
+
+| Status | Evidence |
+| --- | --- |
+| `matches` | Each order in `matching_orders` reproduces every checked byte. Multiple orders can remain. |
+| `incomplete` | No full match yet. At least one order has unavailable evidence and no contradiction. |
+| `conflicting_orders` | Every reference has a match somewhere, but no order can satisfy them together. |
+| `conflicting_copies` | The same target has different reference lengths or hashes. See `conflicting_targets`. |
+| `no_match` | Every order has a known discrepancy and at least one reference has no match. |
+
+`unresolved_orders` lists orders with unavailable evidence and no known
+discrepancy, even when another order matches. A missing file in a fully
+read directory rules out that order for the supplied copy. An unreadable
+directory leaves the file untested. No order can satisfy two incompatible
+copies of one target.
+
+At `1db8087`, [all five Preview targets](reference-conflicts.json) passed
+the same 36 backend and six interface cases without skips or retries.
+The backend suites included `investigation_check`, `outback_check`,
+`source_inspector_check`, `mixed_boot_history_check` and
+`outback_xerox_check` filtered with `-k eight_inch_capture`. The seven
+historical images retained their original SHA-256 hashes.
+
+On the Xerox 16/8 comparisons, only OUTBACK
+matched all three development files together and the system file in its
+separate comparison. Synthetic SKIP captures in IMD and TD0 paired an ALT
+boot match with an OUTOUT file match. Both reports recorded
+`conflicting_orders` and kept the definition rejected.
+
+The six interface cases cover five `investigationComparesFilesAcrossSideOrders`
+rows and `guidedInvestigationKeepsCandidatesAsHypotheses`. They exercise
+compatible and conflicting SKIP references, conflicting copies of a file
+and reopening the comparison.
+
+The macOS ARM64 run used the offscreen Qt plugin. Windows and Debian
+ran in ARM64 guests. Windows emulated x64, and Debian used QEMU user
+emulation for x64. The guest suites ran sequentially with the original
+time limits. Linux used private temporary directories in `/dev/shm`.
+Windows automation used the Qt file chooser. The native Windows picker
+was outside the scope of these tests. The Windows guest paused and
+resumed during the x64 run, so avoid using its timings as a benchmark.
+
 ## Reproduction
 
 Set `CPMIMAGE_ROOT` to the checkout, `CPMIMAGE_HELPER` to the target helper and

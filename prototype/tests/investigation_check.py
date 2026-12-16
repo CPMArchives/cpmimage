@@ -243,9 +243,14 @@ class InvestigationCheck(unittest.TestCase):
                 self.assertEqual(boot_check['outcomes'], dict(alternating='match', side_major='different',
                                                               outback='different'))
                 reference.write_bytes(b'M'*2048)
-                file_check = self.result('investigation_check_reference', **args, target='00SIDE.BIN')
+                file_check = self.result('investigation_check_reference', **args, target='00SIDE.BIN',
+                                         include_summary=True)
                 self.assertEqual(file_check['outcomes'], dict(alternating='absent', side_major='match',
                                                               outback='different'))
+                summary = file_check.pop('reference_summary')
+                self.assertEqual(summary, dict(status='conflicting_orders', check_count=2, target_count=2,
+                                               matching_orders=[], unresolved_orders=[], conflicting_targets=[]))
+                result['reference_summary'] = summary
                 result['reference_checks'] = [boot_check, file_check]
                 report = self.directory / (kind+'.json')
                 self.result('investigation_report', token=token, destination=str(report))

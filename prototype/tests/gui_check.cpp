@@ -1374,16 +1374,19 @@ private slots:
         QTest::addColumn<bool>("numbered");
         QTest::addColumn<bool>("complemented");
         QTest::addColumn<bool>("mixed");
-        QTest::newRow("ordinary") << false << false << false;
-        QTest::newRow("columbia") << true << false << false;
-        QTest::newRow("columbia-complemented") << true << true << false;
-        QTest::newRow("skip") << false << false << true;
+        QTest::addColumn<bool>("conflictingBoot");
+        QTest::newRow("ordinary") << false << false << false << false;
+        QTest::newRow("columbia") << true << false << false << false;
+        QTest::newRow("columbia-complemented") << true << true << false << false;
+        QTest::newRow("skip") << false << false << true << false;
+        QTest::newRow("skip-conflict") << false << false << true << true;
     }
 
     void investigationComparesFilesAcrossSideOrders() {
         QFETCH(bool, numbered);
         QFETCH(bool, complemented);
         QFETCH(bool, mixed);
+        QFETCH(bool, conflictingBoot);
 #ifdef Q_OS_WIN
         // The test selects and dismisses the chooser while the Windows
         // native picker could still be starting on its own thread.
@@ -1476,6 +1479,9 @@ private slots:
         }
         auto *check = dialog->findChild<QPushButton *>("orderReferenceCheck");
         auto *status = dialog->findChild<QLabel *>("orderReferenceStatus");
+        auto *overview = dialog->findChild<QLabel *>("orderReferenceOverview");
+        QVERIFY(overview);
+        const auto initialOverview = overview->text();
         QVERIFY(check && check->isEnabled() && status);
         check->click();
         auto *cancelled = dialog->findChild<QFileDialog *>("orderReferenceChooser");
@@ -1490,6 +1496,7 @@ private slots:
         invalid->reject();
         QTRY_VERIFY_WITH_TIMEOUT(check->isEnabled(), 15000);
         QVERIFY2(status->text().contains("separate from the disk image"), qPrintable(status->text()));
+        QCOMPARE(overview->text(), initialOverview);
         QVERIFY(table->isEnabled());
         auto compare = [&](const QByteArray &data) {
             QFile reference(temp.filePath("known copy.bin"));
@@ -1507,20 +1514,36 @@ private slots:
         compare(QByteArray(128, 'D'));
         QVERIFY(status->text().contains("OUTOUT differs"));
         QVERIFY(status->text().contains("OUTBACK matches"));
+        QVERIFY2(overview->text().endsWith("OUTBACK."), qPrintable(overview->text()));
         const auto fileStatus = status->text();
         if (mixed) {
             QCOMPARE(table->item(1, 0)->text(), QString("Boot region"));
             QCOMPARE(table->item(1, 1)->text(), QString("Bytes differ"));
             table->setCurrentCell(1, 2);
             QVERIFY(!status->text().contains("OUTBACK matches"));
-            const auto boot = QByteArray(512, 'F') + QByteArray(1024, char(0xe5));
+            const auto boot = QByteArray(512, 'F') + QByteArray(1024, conflictingBoot ? 'A' : char(0xe5));
             compare(boot);
-            QVERIFY(status->text().contains("ALT differs"));
-            QVERIFY(status->text().contains("OUTOUT matches"));
-            QVERIFY(status->text().contains("OUTBACK matches"));
+            if (conflictingBoot) {
+                QVERIFY(status->text().contains("ALT matches"));
+                QVERIFY2(overview->text().contains("No order matches them all"), qPrintable(overview->text()));
+            } else {
+                QVERIFY(status->text().contains("ALT differs"));
+                QVERIFY(status->text().contains("OUTOUT matches"));
+                QVERIFY(status->text().contains("OUTBACK matches"));
+                QCOMPARE(overview->text(), QString("All 2 checks match OUTBACK."));
+            }
             table->setCurrentCell(0, 3);
             QCOMPARE(status->text(), fileStatus);
         }
+        compare(QByteArray(128, 'A'));
+        QVERIFY(status->text().contains("OUTOUT matches"));
+        QVERIFY2(overview->text().contains("Conflicting copies for 00 / TEST.BIN"), qPrintable(overview->text()));
+        const auto conflict = overview->text();
+        dialog->findChild<QDialog *>("investigationOrderComparison")->reject();
+        QTRY_VERIFY(!dialog->findChild<QDialog *>("investigationOrderComparison"));
+        button->click();
+        QTRY_VERIFY_WITH_TIMEOUT(dialog->findChild<QLabel *>("orderReferenceOverview"), 15000);
+        QCOMPARE(dialog->findChild<QLabel *>("orderReferenceOverview")->text(), conflict);
         dialog->findChild<QDialog *>("investigationOrderComparison")->reject();
         dialog->findChild<QTabBar *>("investigationPages")->setCurrentIndex(2);
         QTRY_VERIFY(button->isHidden());

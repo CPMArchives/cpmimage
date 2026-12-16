@@ -1376,6 +1376,7 @@ def main():
 
     def check_order_reference(document, comparison, request):
         """Compare only bytes recorded by this investigation, never a client-supplied trial."""
+        from investigation import reference_summary
         name = request.get('target')
         path = request.get('reference')
         trials = comparison['trials']
@@ -1409,6 +1410,9 @@ def main():
             raise backend.Failure('verification_limit', 'Export this report before starting a new investigation. '
                                   'Each comparison holds up to 16 reference checks.')
         checks.append(record)
+        comparison['reference_summary'] = reference_summary(checks)
+        if request.get('include_summary') is True:
+            return dict(record, reference_summary=comparison['reference_summary'])
         return record
 
     def compare_orders(document, fmt, definition, directory, *, complement_data):
@@ -2822,6 +2826,7 @@ def main():
                             if previous['trials'] != result['trials']:
                                 raise backend.Failure('stale_investigation', 'Trial results changed. Export the earlier checks and analyze again.')
                             result['reference_checks'] = previous['reference_checks']
+                            result['reference_summary'] = previous['reference_summary']
                         document.setdefault(section, {})[key] = result
                 elif op=='investigation_page':
                     view=request.get('view','candidates');start=request.get('start',0);limit=request.get('limit',16)

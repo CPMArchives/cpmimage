@@ -77,6 +77,37 @@ def compare_manifests(trials):
     return dict(trials=trials, differences=changes, summary=summary + ' No order was selected.')
 
 
+def reference_summary(checks):
+    """Intersect retained reference outcomes for one definition and byte setting."""
+    copies = {}
+    for check in checks:
+        ref = check['reference']
+        copies.setdefault(check['target'], set()).add((ref['bytes'], ref['sha256']))
+    conflicts = sorted(name for name, values in copies.items() if len(values) > 1)
+    matching, unresolved = [], []
+    for order in checks[0]['outcomes']:
+        outcomes = {check['outcomes'][order] for check in checks}
+        if outcomes == {'match'}:
+            matching.append(order)
+        elif outcomes <= {'match', 'unavailable'}:
+            unresolved.append(order)
+
+    if conflicts:
+        # Even an unreadable order cannot yield two different copies of one target.
+        status = 'conflicting_copies'
+        unresolved = []
+    elif matching:
+        status = 'matches'
+    elif unresolved:
+        status = 'incomplete'
+    elif all('match' in check['outcomes'].values() for check in checks):
+        status = 'conflicting_orders'
+    else:
+        status = 'no_match'
+    return dict(status=status, check_count=len(checks), target_count=len(copies),
+                matching_orders=matching, unresolved_orders=unresolved, conflicting_targets=conflicts)
+
+
 def checked_known(known):
     if not isinstance(known,dict) or set(known)-FIELDS.keys():
         raise ValueError('Use only the supported known disk parameters.')
