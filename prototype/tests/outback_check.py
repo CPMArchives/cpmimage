@@ -39,6 +39,19 @@ def fixture():
     return bytes(result),bytes(logical)
 
 class OrderCheck(unittest.TestCase):
+    def test_interrupted_competing_trial_cannot_establish_a_side_order(self):
+        from broker import side_order_choice
+        from container_mapping import MappingProfileRequired
+        clean = dict(accepted=True, consistency='clean', error=None)
+        empty = dict(accepted=False, consistency='not checked', error=None)
+        for incomplete in (dict(empty, error='timeout'), dict(empty, error='backend_crash'),
+                           dict(empty, consistency='unavailable')):
+            for trials in ([clean, incomplete], [incomplete, clean], [empty, incomplete, clean]):
+                with self.assertRaisesRegex(MappingProfileRequired, 'incomplete'):
+                    side_order_choice(trials)
+        self.assertEqual(side_order_choice([empty, clean]), 1)
+        self.assertEqual(side_order_choice([clean, dict(empty, consistency='findings')]), 0)
+
     def test_comparison_requires_complete_uniform_tracks_and_reliable_ids(self):
         from investigation import comparison_layout
         from physical_comparison import inventory

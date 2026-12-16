@@ -6,7 +6,9 @@ import unittest
 import json
 import os
 import hashlib
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import subprocess
+import tempfile
+sys.path[:0] = [str(Path(__file__).resolve().parents[i]) for i in (1, 0)]
 import catalogue_check
 
 DEFINITION = """diskdef unfamiliar-format
@@ -42,6 +44,57 @@ def capture(order, *, empty=False, ambiguous=False):
             chunk = slots[c,h][(sid-9)*128:(sid-8)*128]
             output.extend(bytes((1,)) + chunk)
     return bytes(output)
+
+
+def interrupted_broker():
+    """Run the real broker, interrupting only the competing side-major view."""
+    import runpy
+    root = catalogue_check.ROOT
+    sys.path.insert(0, str(root/'experiments/process-comparison'))
+    import adapters
+    stage = sys.argv.pop(1)
+    request, native = adapters.Adapter.request, adapters.Adapter.native
+
+    def competing(image):
+        # Only alternating puts the test file's X record on logical track 1.
+        return Path(image).read_bytes()[1024:1152] != b'X'*128
+
+    def listing(self, req, *args, **kwargs):
+        if stage == 'list' and req['id'] == 'side-order' and competing(req['image']):
+            return dict(ok=False, error='timeout', message='simulated timeout')
+        return request(self, req, *args, **kwargs)
+
+    def consistency(self, cwd, op, image, *args, **kwargs):
+        if stage == 'check' and op == 'filesystem-check' and competing(image):
+            raise adapters.Failure('timeout')
+        return native(self, cwd, op, image, *args, **kwargs)
+
+    adapters.Adapter.request, adapters.Adapter.native = listing, consistency
+    runpy.run_path(str(root/'prototype/broker.py'), run_name='__main__')
+
+
+class InterruptedOrderCheck(unittest.TestCase):
+    request = catalogue_check.CatalogueCheck.request
+
+    def test_interrupted_order_cannot_open_through_fallback(self):
+        original = capture('alternating', ambiguous=True)
+        for stage in ('list', 'check'):
+            with self.subTest(stage=stage), tempfile.TemporaryDirectory() as temp:
+                path = Path(temp)/'ambiguous.imd'
+                path.write_bytes(original)
+                definitions = Path(temp)/'diskdefs'
+                definitions.write_text(DEFINITION.replace('BOOT', '0'))
+                args = [sys.executable, '-I', '-B', '-u', __file__, '--interrupt', stage,
+                        '--root', str(catalogue_check.ROOT), '--helper', str(catalogue_check.HELPER),
+                        '--definition-store', str(Path(temp)/'formats')]
+                with subprocess.Popen(args, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True) as self.broker:
+                    self.assertTrue(self.request('catalogue', path=str(definitions))['ok'])
+                    report = self.request('investigate', image=str(path), known=dict(boot_sectors=0))['result']
+                    self.assertEqual((report['candidate_count'], report['rejected_count']), (0, 1))
+                    reply = self.request('open', image=str(path), format='unfamiliar-format', container='imd')
+                    self.assertFalse(reply['ok'])
+                    self.assertIn('incomplete', reply['message'])
+                self.assertEqual(path.read_bytes(), original)
 
 
 class SideOrderCheck(unittest.TestCase):
@@ -199,4 +252,8 @@ class HistoricalTd0SideOrderCheck(unittest.TestCase):
 
 
 if __name__ == '__main__':
-    unittest.main(verbosity=2)
+    if sys.argv[1:2] == ['--interrupt']:
+        sys.argv.pop(1)
+        interrupted_broker()
+    else:
+        unittest.main(verbosity=2)

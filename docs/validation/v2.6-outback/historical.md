@@ -210,13 +210,53 @@ order. Repeating a check moves it to the end. The window shows the latest
 check per row. A changed source invalidates the request. The report omits
 reference paths and bytes.
 
-On macOS ARM64, 34 backend and five offscreen Qt checks passed without
-skips. Run the `outback_check`, filtered `outback_xerox_check` and
+### Known-copy qualification
+
+The [case list, hashes and run results](reference-qualification.json)
+cover 2.6 Preview at `e24d7b9`. The existing macOS ARM64 run used the
+identical source tree at `c9bc37c`. Each target passed 34 backend and
+five Qt cases with no skips, counting each case once across attempts.
+The guest runs used ARM64 Windows and Debian, with Windows x64 emulation
+and QEMU user emulation for Linux x64. These checks cover the comparison
+feature and its regression controls. They do not qualify installers or writes.
+
+| Target | Backend cases repeated | Interface results |
+| --- | ---: | --- |
+| macOS ARM64 | 0 | Five passed offscreen |
+| Windows ARM64 | 3 | Five passed after the test change below |
+| Windows x64 | 0 | Five passed after the same test change |
+| Linux ARM64 | 2 | Five passed on the first run |
+| Linux x64 | 10 | Three passed initially, two passed on later runs |
+
+The first concurrent runs included timeouts and missing or incomplete
+comparison results. Failed backend cases passed serially on the original
+binaries. Both Windows test programs crashed twice while driving the native
+file picker. In `70dce65` the automated comparison test uses the Qt chooser
+on Windows while it supplies and dismisses a selection. The application
+continues to use its usual chooser. This run did not exercise manual use
+of the native picker.
+
+Linux x64 missed the 15-second button readiness limit in the ordinary and
+SKIP cases, including on their first isolated retry. SKIP passed after the
+Windows VM stopped. Ordinary took 18.4 seconds on that attempt and passed
+separately with a private temporary directory in `/dev/shm`. The binary
+and deadline stayed the same. Timing under emulation remains sensitive to
+load and temporary storage.
+
+The Linux ARM64 ambiguity failure prompted a separate check. On the merged
+broker, a simulated timeout in either the directory read or the consistency
+check allowed an ambiguous IMD to open. With `dd56caf`, investigation keeps
+the definition rejected and opening fails with an incomplete-check message.
+The image remains byte-identical. Seven focused checks passed on each
+guest target. The macOS follow-up passed 46 backend and five Qt checks.
+
+Run the `outback_check`, filtered `outback_xerox_check` and
 `investigation_check` commands below plus `source_inspector_check` and
 `mixed_boot_history_check` with the [historical controls](../v2.6-skip.md#reproducing-the-side-comparison-checks).
 The four `investigationComparesFilesAcrossSideOrders` cases and
 `guidedInvestigationKeepsCandidatesAsHypotheses` cover the interface.
-The previous five-target results predate this control.
+For the timeout regression, include `side_order_check` with
+`-k interrupted_order` and `outback_check` with `-k interrupted_competing`.
 
 ## Reproduction
 
