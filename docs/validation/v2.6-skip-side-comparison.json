@@ -1,0 +1,323 @@
+{
+  "date": "2026-12-16",
+  "version": "2.6.0 Preview",
+  "source_commit": "240d699edbc8ca7f55719573ccd194e61118765b",
+  "scope": "Read-only SKIP side-order comparisons on synthetic two-sided IMD and TD0 captures and historical IMDs. Guest CLI checks used the packaged cpmcp. No historical CRO7 identification, write support or installer qualification.",
+  "source_sha256": {
+    "prototype/broker.py": "c75b37b07a64b8386ef8fe18dd785b3736d004d295fa8085ff62753d9f4e21be",
+    "prototype/physical_comparison.py": "43d603c57c90591ec207d477aa0f4356d4d624aeac35fa788c8cad6667cebb5d",
+    "prototype/teledisk_inspection.py": "c91166ea43c871b3b548fdd8211ba5560bbf03681607f0fb5cd6310cd1f985ec",
+    "prototype/tests/source_inspector_check.py": "a34e4f62d6468b91bec723eaf7af0eceec4399013ca73eb205c7abc6c9695823",
+    "prototype/tests/mixed_boot_history_check.py": "f2e56f8ded2847ac57b5d77c170efe26008955bba58e222820b6c4af22c4ecd3",
+    "prototype/tests/mixed_boot_check.py": "05e85714bc6d6432cb57c4207c4c9d00252e0e18db1c0d3d0ecf1741f459b363",
+    "prototype/scoped_view.py": "0867abdf05be66446593a779116d7e2fbf08a2833be68e151aca2ddea3676a0c",
+    "prototype/helper_guard.py": "1eacd92c08021919fa738a4244dabe7b698ad66eb3f714b099f4390a2a806185",
+    "prototype/container_mapping.py": "44a22704af2a26481cada551ae69ecccbd07d38b604f3b738963bbe5c189add5",
+    "prototype/investigation.py": "b064c7007d7728afc46a4388157908eba85c6f06262e0e20b7608bfc9878a9d5",
+    "prototype/src/investigation_dialog.h": "f9a5e22f0e2318c205018204b34214ccf521db160523623235ed5d65b50b6dfa",
+    "prototype/tests/gui_check.cpp": "0e174dd96fef79683cf1a0b04012bdee4af1d5294c1853acde668b63c17d0329",
+    "prototype/tests/outback_check.py": "09a104f66a5052ed71edb6493babc80dce1118c991de11b3113dcdf306eafc4b",
+    "prototype/tests/outback_xerox_check.py": "a2ad20ffc1979fb7bf7043340033d04659936368e204b80dd9707949f7947dae",
+    "prototype/tests/investigation_check.py": "6fd8bc115073671ce294f07bee6d4397930c5eda3137c99a29d868f6b3185ad3",
+    "docs/HELP.md": "f08a9a997136a119ecb567b841e2e85f924d0b3630f13d21225165cb4e32a4b4",
+    "fixtures/diskdefs": "e64e8ff1ed07ef3b01d70e12a3b1b7465e247872ee1896309758f8ed37fc4fd6",
+    "experiments/process-comparison/helper.c": "f218a0b9d4c39451e528f96757e5741f28c190e609b46c96f8011a8ff0d9cf14",
+    "docs/validation/v2.4-candidates/qualification.json": "9d4ab971513fa4c8f0f7f29ed247d30260af79917a36a7215735ea9f5fa411de",
+    "docs/validation/v2.4-nec-apc/qualification.json": "c1cf0e70d4831879bbd5d8b1ae4095d308e3f021aece6ef33b2cb95d327fbb40",
+    "docs/validation/v2.4-recognition/research-master-qualification.json": "dab0f9313796c606ca1896d64c4c27db82bcaa5eb739a7143c5738ecda362e54"
+  },
+  "control_sha256": {
+    "16-8cpm5.td0": "c0fd0b25e2d18bf011f8e4b8010dd9ae8c5fc6a5941529445e95eaed16f394d4",
+    "16-8dev5.td0": "93bfcc1b7b0d7a3518c2d884da651b23c04bf685a4fc5bc955a9a8cde434a81a",
+    "16-8dev8.td0": "42fad9446dd8a23ace6a7da24a398c46bdc97a2e516e6dc0aa55a5b9e4b85772",
+    "16-8sys8.td0": "8f7641b794be2f7e9966e3a7987a21a6398f91df98b6f062aaf6c63b73186188",
+    "mbc3000.imd": "a4209a56d4bbe49deafebeaaca8c5d774d73f8758cc5e69d228243234246d163",
+    "tdos-cmd.imd": "3a6a0ddc4f3146887a659d14e2a5eae2813c77c67f5c927df9b0a039e7ca6835",
+    "lifeboat.imd": "72068be65c3369668d0ab07906a3a136c0564c47bdbce36b237cff961e5a3b0e"
+  },
+  "reference_matches": {
+    "tdos-cmd": {
+      "order": "alternating",
+      "directory_track": [
+        1,
+        0
+      ],
+      "boot_bytes": 9984,
+      "boot_sha256": "6ac15c5516fc779e1c413492a21e165d589d4e504fbd91896e37afb0002d9bc3",
+      "files_matched": 116
+    },
+    "mbc3000": {
+      "order": "alternating",
+      "directory_track": [
+        2,
+        0
+      ],
+      "boot_bytes": 23296,
+      "boot_sha256": "0a6f690a3b1497ec9099fec430021650f899635ddc353b783833efb9aaaa2492",
+      "files_matched": 88
+    }
+  },
+  "synthetic_expected_sha256": {
+    "SKIP.BIN": {
+      "ALT": "291b808471ca4772e260dd50604e93082c22fbcf821fa3db7531e51343473717"
+    },
+    "SIDE.BIN": {
+      "OUTOUT": "2668f357fc1e9993bec740f7c960b973ce475ba5b947c708be6acbd05506ed85",
+      "OUTBACK": "aaafc2af763e500950a1fd302b07eb92d2e86d3dbe016cb16f25c2d66d268ca4"
+    }
+  },
+  "cases": {
+    "investigation_check": [
+      "test_invalid_capture_findings_can_be_exported_without_claiming_a_filesystem",
+      "test_known_parameters_are_bounded_and_do_not_infer_raw_geometry",
+      "test_no_known_parameters_reports_dynamic_geometry_instead_of_aborting",
+      "test_observed_layout_constraints_are_hypotheses_and_reject_uncertainty",
+      "test_skip_ambiguous_comparison_keeps_all_three_file_readings",
+      "test_skip_comparison_requires_complete_tracks_and_consistent_counts",
+      "test_skip_trials_keep_measured_offset_and_logical_reservation_separate",
+      "test_skip_two_sided_trial_without_matching_catalogue_entry",
+      "test_supplied_parameters_filter_hypotheses_without_saving"
+    ],
+    "mixed_boot_history_check": [
+      "test_lifeboat_preserves_fm_and_mfm_boot_bytes_and_files",
+      "test_skip_comparisons_reproduce_archived_files_and_boot_hashes"
+    ],
+    "mixed_boot_check": [
+      "test_declared_prefix_retains_bytes_and_rejects_wrong_offsets",
+      "test_explicit_prefix_keeps_reserved_logical_tracks_in_td0_and_imd",
+      "test_generated_prefix_definition_works_with_stock_cpmtools",
+      "test_large_but_fully_recorded_boot_tracks_are_preserved",
+      "test_mixed_prefix_keeps_all_identified_bytes_and_retains_unaddressed_observations",
+      "test_mixed_prefix_near_search_uses_effective_definition_in_all_containers",
+      "test_no_padding_no_partial_boot_no_uncertain_bytes",
+      "test_qualified_mixed_boot_preserves_all_payload_bytes_and_files",
+      "test_record_spaced_sector_ids_preserve_mixed_track_payloads",
+      "test_skip_cannot_choose_between_two_readable_side_orders",
+      "test_skip_counts_first_track_once_in_cro6_and_cro7",
+      "test_skip_requires_one_intact_fm_track_and_a_consistent_mfm_body",
+      "test_uniform_head_view_rejects_incomplete_or_uncertain_mapping"
+    ],
+    "source_inspector_check": [
+      "test_capture_inspector_keeps_duplicate_missing_and_error_records",
+      "test_columbia_complement_is_explicit_and_keeps_both_readings",
+      "test_columbia_report_shares_limit_across_payload_modes",
+      "test_even_odd_arc2_shape_uses_definition_skew_across_heads",
+      "test_imd_original_inventory_and_scan_identity",
+      "test_investigation_exports_numbering_as_observation_only",
+      "test_numbered_comparison_follows_physical_positions_in_all_orders",
+      "test_numbered_comparison_requires_exact_shape_and_no_explicit_mapping",
+      "test_numbering_requires_consistent_capture_evidence",
+      "test_raw_original_payload_survives_working_edits_and_checks_fingerprint",
+      "test_recorded_numbering_preserves_storage_scan_and_physical_addresses"
+    ],
+    "outback_check": [
+      "test_compare_orders_hashes_files_without_applying_a_profile",
+      "test_comparison_distinguishes_absence_equal_bytes_and_incomplete_checks",
+      "test_comparison_requires_complete_uniform_tracks_and_reliable_ids",
+      "test_explicit_profile_extraction_save_edit_discard_and_reopen",
+      "test_explicit_raw_outback_hypothesis_can_establish_a_unique_reading_order",
+      "test_imd_inverse_preserves_headers_scan_order_and_unrelated_bytes",
+      "test_orders_are_explicit_and_raw_transforms_are_bijective",
+      "test_rejected_ambiguous_definition_can_be_compared_but_stays_rejected",
+      "test_wrong_order_can_list_the_same_directory_but_yield_wrong_file_bytes"
+    ],
+    "outback_xerox_check": [
+      "test_development_files_match_eight_inch_capture",
+      "test_system_file_matches_eight_inch_capture"
+    ],
+    "gui": [
+      "guidedInvestigationKeepsCandidatesAsHypotheses()",
+      "investigationComparesFilesAcrossSideOrders(columbia)",
+      "investigationComparesFilesAcrossSideOrders(columbia-complemented)",
+      "investigationComparesFilesAcrossSideOrders(ordinary)",
+      "investigationComparesFilesAcrossSideOrders(skip)",
+      "mixedDensityPreservesFirstTrackInBothInspectors()"
+    ]
+  },
+  "targets": {
+    "macos-arm64": {
+      "evidence": "Existing runs before 240d699, including the single-sided assertion and SKIP UI follow-ups. The CLI control used stock cpmcp.",
+      "qt": "6.12.0",
+      "architecture": "arm64-little_endian-lp64",
+      "backend_passed": 46,
+      "gui_passed": 6,
+      "skipped": 0
+    },
+    "windows-arm64": {
+      "execution": "ARM64 guest",
+      "qt": "6.12.0",
+      "architecture": "arm64-little_endian-llp64",
+      "backend_passed": 46,
+      "gui_passed": 6,
+      "skipped": 0,
+      "binaries_sha256": {
+        "helper": "7e071f694f45efb232965fbe8ab11a9bc96ef8c4147f572d1b1aee9ab85ee924",
+        "python": "46851212e3a4fc1846086dc9c7be10aeb156320b1f68dfbd86eafa56a4b0d8b4",
+        "packaged_cpmcp": "7461e117e84aa39ed809ad453d71a2d85f964b78b6498cbb710a7890b9370317",
+        "gui": "f6f07f7f2612c8f72da4890f45fb327f91ead9621a04f47f2c75b9ef61428bd2"
+      },
+      "checks": {
+        "investigation": {
+          "exit": 0,
+          "seconds": 100.3
+        },
+        "mixed_boot_history": {
+          "exit": 0,
+          "seconds": 75.7
+        },
+        "mixed_boot": {
+          "exit": 0,
+          "seconds": 121.5
+        },
+        "source_inspector": {
+          "exit": 0,
+          "seconds": 73.5
+        },
+        "outback": {
+          "exit": 0,
+          "seconds": 25.2
+        },
+        "outback_xerox": {
+          "exit": 0,
+          "seconds": 71.0
+        },
+        "gui": {
+          "exit": 0,
+          "seconds": 22.6
+        }
+      }
+    },
+    "windows-x86-64": {
+      "execution": "Windows x64 emulation",
+      "qt": "6.12.0",
+      "architecture": "x86_64-little_endian-llp64",
+      "backend_passed": 46,
+      "gui_passed": 6,
+      "skipped": 0,
+      "binaries_sha256": {
+        "helper": "e131c9bd21ae4bbe06a1cc33ab63531a074868b541f11b47aa574d635e8d8e2d",
+        "python": "7c2fc2b303a4ee3cc14cc17b47bc6e8bca98c78792edd123b846a560da44b203",
+        "packaged_cpmcp": "2ace62b3fad9576fcd33c70db1d42370e92b15c7b7bd063cb61e0fefcec3cc06",
+        "gui": "99e2a0e154c86355e229c1fe6c788d10d72947084460d9c6a03082a68352c3cc"
+      },
+      "checks": {
+        "investigation": {
+          "exit": 0,
+          "seconds": 129.9
+        },
+        "mixed_boot_history": {
+          "exit": 0,
+          "seconds": 92.0
+        },
+        "mixed_boot": {
+          "exit": 0,
+          "seconds": 176.3
+        },
+        "source_inspector": {
+          "exit": 0,
+          "seconds": 72.9
+        },
+        "outback": {
+          "exit": 0,
+          "seconds": 19.7
+        },
+        "outback_xerox": {
+          "exit": 0,
+          "seconds": 39.0
+        },
+        "gui": {
+          "exit": 0,
+          "seconds": 17.1
+        }
+      }
+    },
+    "linux-arm64": {
+      "execution": "ARM64 guest",
+      "qt": "6.12.0",
+      "architecture": "arm64-little_endian-lp64",
+      "backend_passed": 46,
+      "gui_passed": 6,
+      "skipped": 0,
+      "binaries_sha256": {
+        "helper": "2e364d33a9012a90bd72741401e15d542782118e0138591bebd98109c26700ea",
+        "python": "3e01debfc85f5b41a9bd088ac8981309a5369ab78dcafb3174ae52fa58ad0e6c",
+        "packaged_cpmcp": "d3f79211e114e01308babdabe10a852cc5ab90a448ad2716b707f91dd582a045",
+        "gui": "4ca5b74d4c837e4c08a6429a2d7cf9c11d02d63bb7f3cd2d484f01befd425670"
+      },
+      "checks": {
+        "investigation": {
+          "exit": 0,
+          "seconds": 39.5
+        },
+        "mixed_boot_history": {
+          "exit": 0,
+          "seconds": 28.5
+        },
+        "mixed_boot": {
+          "exit": 0,
+          "seconds": 61.5
+        },
+        "source_inspector": {
+          "exit": 0,
+          "seconds": 36.4
+        },
+        "outback": {
+          "exit": 0,
+          "seconds": 14.0
+        },
+        "outback_xerox": {
+          "exit": 0,
+          "seconds": 36.3
+        },
+        "gui": {
+          "exit": 0,
+          "seconds": 8.3
+        }
+      }
+    },
+    "linux-x86-64": {
+      "execution": "QEMU user emulation",
+      "qt": "6.8.2",
+      "architecture": "x86_64-little_endian-lp64",
+      "backend_passed": 46,
+      "gui_passed": 6,
+      "skipped": 0,
+      "binaries_sha256": {
+        "helper": "b4e6908edfab77adc43be72000e76831dc14038e721d67337cc0c3b15ebb677d",
+        "python": "9f6141a7161b6d338d027cd4c94f41817584ac1358a16d649b3629af520b0a0f",
+        "packaged_cpmcp": "3439c13fa9ada35e287d330446e50c2ae0946d13d289c87ae8d4f631f4f23a77",
+        "gui": "2ed8a0cf3995588ae0661352c1e825358fac8e72074d8d255c64344a56aa408c"
+      },
+      "checks": {
+        "investigation": {
+          "exit": 0,
+          "seconds": 403.9
+        },
+        "mixed_boot_history": {
+          "exit": 0,
+          "seconds": 134.4
+        },
+        "mixed_boot": {
+          "exit": 0,
+          "seconds": 162.0
+        },
+        "source_inspector": {
+          "exit": 0,
+          "seconds": 94.5
+        },
+        "outback": {
+          "exit": 0,
+          "seconds": 33.3
+        },
+        "outback_xerox": {
+          "exit": 0,
+          "seconds": 84.1
+        },
+        "gui": {
+          "exit": 0,
+          "seconds": 39.5
+        }
+      }
+    }
+  }
+}
