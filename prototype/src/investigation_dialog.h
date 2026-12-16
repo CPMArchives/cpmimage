@@ -199,7 +199,15 @@ class InvestigationDialog : public QDialog {
                                          "can help identify the disk format; it does not establish "
                                          "which filesystem was used.");
                 }
-                if (item.contains("recorded_numbering")) {
+                if (item.contains("skip_comparison")) {
+                    const auto plan = item["skip_comparison"].toObject();
+                    const QString reservation = plan["fm_in_boot"].toBool()
+                        ? "The reserved tracks include FM track 0/0."
+                        : "FM track 0/0 precedes the logical volume.";
+                    explanation->setText(explanation->text() + "\n" + reservation +
+                        QString(" Compare side orders to see which physical track contains the directory at byte %1.")
+                            .arg(plan["directory_offset"].toInt()));
+                } else if (item.contains("recorded_numbering")) {
                     const auto geo = item["geometry"].toObject();
                     const QString translation = geo["skew_table"].toArray().isEmpty()
                         ? QString("skew %1").arg(geo["skew"].toInt()) : QString("a sector translation table");
@@ -277,7 +285,11 @@ class InvestigationDialog : public QDialog {
                                   : status == "empty" ? "Empty directory"
                                   : status == "findings" ? "Check failed"
                                   : status == "limit" ? "Limit reached" : "Unavailable";
-            headers << title + "\n" + outcome;
+            const auto address = trial["directory_track"].toArray();
+            const auto position = address.size() == 2
+                ? QString("\nDirectory at %1/%2").arg(address.at(0).toInt()).arg(address.at(1).toInt())
+                : QString();
+            headers << title + position + "\n" + outcome;
         }
         grid->setHorizontalHeaderLabels(headers);
         names.removeDuplicates();
@@ -423,6 +435,8 @@ class InvestigationDialog : public QDialog {
                  const auto density = result["observations"].toObject()["mixed_density"].toObject();
                  if (!density.isEmpty())
                      sourceSummary += "\n" + density["summary"].toString();
+                 if (result["observations"].toObject()["skip_rejected_comparisons"].toInt() > 0)
+                     sourceSummary += " See Formats that did not work for SKIP comparisons.";
                  page(0);
              });
     }
@@ -459,7 +473,9 @@ class InvestigationDialog : public QDialog {
                          }
                      }
                      if (view->currentData() == "rejected" && row.contains("comparison_id")) {
-                         evidence = row.contains("recorded_numbering")
+                         if (row.contains("skip_comparison"))
+                             evidence = "SKIP trial with the FM boot track retained";
+                         else evidence = row.contains("recorded_numbering")
                              ? row["recorded_numbering"].toString() + " headers · geometry fits"
                              : "Side order unresolved";
                          status = "Compare side orders";

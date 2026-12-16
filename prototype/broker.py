@@ -1317,18 +1317,21 @@ def main():
             if gaps:return 'findings',len(gaps)
         return report['status'], report['finding_count']
 
+    def has_stored_mapping(source, fmt, definition):
+        return ((fmt, catalogue.digest(definition)) in definition_layouts
+                or any(source.with_name(source.name + suffix).exists()
+                       for suffix in ('.mapping.json', '.cpmformat.json')))
+
     def numbered_comparison_fits(source, fmt, definition, geometry, shape):
         # A private, ungrouped track for each physical position. Do not
         # bypass a stored mapping or guess offsets, grouping or complementation.
         return (not geometry.get('offset') and not geometry.get('boot_geometry')
                 and (geometry['tracks'], geometry['sectors_per_track'], geometry['sector_size']) == shape
-                and (fmt, catalogue.digest(definition)) not in definition_layouts
-                and not any(source.with_name(source.name + suffix).exists()
-                            for suffix in ('.mapping.json', '.cpmformat.json')))
+                and not has_stored_mapping(source, fmt, definition))
 
     def compare_orders(document, fmt, definition, directory, *, complement_data):
         from container_mapping import complement_payload
-        from investigation import comparison_layout, compare_manifests
+        from investigation import comparison_layout, compare_manifests, skip_comparison_layout, skip_comparison_plan
         from near_match import compatible
         from physical_comparison import inventory
         source = Path(document['source']['path'])
@@ -1338,11 +1341,25 @@ def main():
                 raise backend.Failure('source_changed', 'The source changed. Analyze it again.')
             return data
 
-        layout = comparison_layout(inventory(checked_bytes(), document['observations']['container'],
-                                             directory, adapter().native))
+        tracks = inventory(checked_bytes(), document['observations']['container'], directory, adapter().native)
         geometry = describe(fmt, definition, directory)
-        if not layout or not compatible(geometry, shape=layout[2]):
-            raise backend.Failure('physical_mapping', 'Side comparison requires complete uniform tracks on both sides.')
+        density = document['observations'].get('mixed_density')
+        skip = skip_comparison_plan(density, geometry)
+        trial_definition = definition
+        if density:
+            from scoped_view import definition_for_view
+            layout = skip_comparison_layout(tracks, density)
+            if not layout or not skip or has_stored_mapping(source, fmt, definition):
+                raise backend.Failure('physical_mapping', 'The mixed boot layout no longer qualifies. Analyze it again.')
+            if skip['fm_in_boot']:
+                # As in the scoped reader, replace the nominal reservation with
+                # the measured byte prefix. Keep the original definition identity.
+                remaining = layout[2][0] - skip['directory_track_index']
+                trial_definition = definition_for_view(definition, remaining, skip['directory_offset'])
+        else:
+            layout = comparison_layout(tracks)
+            if not layout or not compatible(geometry, shape=layout[2]):
+                raise backend.Failure('physical_mapping', 'Side comparison requires complete uniform tracks on both sides.')
         slots, orders, shape = layout
         numbering = document['observations'].get('recorded_numbering')
         if numbering and not numbered_comparison_fits(source, fmt, definition, geometry, shape):
@@ -1354,12 +1371,22 @@ def main():
                 raise backend.Failure('cancelled')
             trial = dict(order=order, status='unavailable')
             trials.append(trial)
+            if skip:
+                trial['directory_track'] = list(addresses[skip['directory_track_index']])
+                boot_hash = hashlib.sha256()
             with raw.open('wb') as stream:
-                for address in addresses:
+                for index, address in enumerate(addresses):
                     sectors = slots[address]
+                    if skip and index < skip['directory_track_index']:
+                        for payload in sectors:
+                            boot_hash.update(payload)
+                    if skip and index == skip['directory_track_index']:
+                        if stream.tell() != skip['directory_offset']:
+                            raise backend.Failure('physical_mapping', 'The recorded boot length differs from the trial.')
+                        trial['boot_sha256'] = boot_hash.hexdigest()
                     stream.writelines(map(complement_payload, sectors) if complement_data else sectors)
             probe = adapter().request(dict(v=1, id='compare-orders', op='list', image=str(raw),
-                                           format=fmt, container='raw'), defs_override=definition)
+                                           format=fmt, container='raw'), defs_override=trial_definition)
             if stop.is_set() or probe.get('error') == 'cancelled':
                 raise backend.Failure('cancelled')
             if not probe['ok']:
@@ -1370,7 +1397,7 @@ def main():
             if not entries:
                 trial['status'] = 'empty'
                 continue
-            quality, findings = consistency_evidence(raw, fmt, definition, directory)
+            quality, findings = consistency_evidence(raw, fmt, trial_definition, directory)
             trial.update(consistency=quality, findings=findings)
             if quality != 'clean':
                 if quality == 'findings':
@@ -1380,7 +1407,7 @@ def main():
                 trial['status'] = 'limit'
                 continue
             try:
-                manifest = extraction_manifest(raw, fmt, definition, entries, directory)
+                manifest = extraction_manifest(raw, fmt, trial_definition, entries, directory)
             except backend.Failure as error:
                 if error.code == 'cancelled' or stop.is_set():
                     raise
@@ -1394,6 +1421,11 @@ def main():
         result = dict(id=fmt, definition_sha256=catalogue.digest(definition), sector_order='ascending_id',
                       physical_tracks=shape[0], sectors_per_track=shape[1], sector_bytes=shape[2],
                       **compare_manifests(trials))
+        if skip:
+            result.update(skip_hypothesis=skip, fm_track=density['fm'], track_basis='physical_cylinder_head')
+            mfm_bytes = skip['additional_prefix_bytes'] + skip['reserved_mfm_bytes']
+            result['summary'] += (f" SKIP trial. The directory starts at byte {skip['directory_offset']:,} "
+                                  f"after {skip['fm_bytes']:,} FM bytes and {mfm_bytes:,} MFM bytes.")
         if numbering:
             result.update(recorded_numbering=numbering['pattern'], track_basis='physical_cylinder_head',
                           complement_data=complement_data)
@@ -2530,6 +2562,7 @@ def main():
                         row.pop('evaluation')
                     result.update(rejected=[], diagnostics_truncated=True)
             elif op == 'investigate':
+                from investigation import can_compare_skip, skip_comparison_plan
                 from investigation import checked_known, proposals, observations, observed_layout_hypothesis, trial_parameters, comparison_layout
                 from physical_comparison import inventory as physical_inventory
                 investigation=None
@@ -2553,6 +2586,8 @@ def main():
                     observed=observations(data,container,tracks)
                     comparison_defs = {}
                     comparison = comparison_layout(tracks) if not decode_error else None
+                    density = observed.get('mixed_density')
+                    skip_eligible = can_compare_skip(tracks, density)
                     numbering = observed.get('recorded_numbering')
                     if tracks:
                         density_cache.clear()
@@ -2579,6 +2614,7 @@ def main():
                     for fmt,definition in hypotheses:
                         if stop.is_set():raise backend.Failure('cancelled')
                         numbered_trial = False
+                        skip_trial = None
                         try:
                             geo=parsed.get(fmt) or describe(fmt,definition,directory)
                             if geo.get('boot_geometry'):
@@ -2592,6 +2628,10 @@ def main():
                             if comparison and numbering:
                                 numbered_trial = numbered_comparison_fits(source, fmt, definition, geo, comparison[2])
                             if td_error:raise td_error
+                            if skip_eligible:
+                                skip_trial = skip_comparison_plan(density, geo)
+                                if skip_trial and has_stored_mapping(source, fmt, definition):
+                                    skip_trial = None
                             mapping_note=None
                             try:
                                 evaluation,listing,mapping=evaluate_candidate(source,data,container,fmt,definition,geo,directory,rid,inventory=td_inventory,detecting=True)
@@ -2617,16 +2657,22 @@ def main():
                                              files=len(listing['entries']),status='hypothesis',
                                              mapping=strict_profile(mapping) if mapping else mapping_note,
                                              definition_sha256=catalogue.digest(definition)))
+                            if skip_trial and evaluation['layout'].get('source_view', {}).get('skip_hypothesis'):
+                                digest = rows[-1]['definition_sha256']
+                                rows[-1].update(comparison_id=digest, skip_comparison=skip_trial)
+                                comparison_defs[digest] = (fmt, definition)
                         except backend.Failure as error:
                             if error.code=='cancelled':raise
                             rejected.append(dict(id=fmt,stage='check',code=error.code,detail=error.message,
                                                  evaluation=getattr(error,'evaluation',None)))
-                            if numbered_trial or (comparison and not numbering and isinstance(error, CandidateFailure)
+                            if skip_trial or numbered_trial or (comparison and not numbering and isinstance(error, CandidateFailure)
                                                   and error.evaluation['layout'].get('side_order_trials')):
                                 digest = catalogue.digest(definition)
                                 rejected[-1]['comparison_id'] = digest
                                 if numbered_trial:
                                     rejected[-1].update(recorded_numbering=numbering['pattern'], geometry=geo)
+                                if skip_trial:
+                                    rejected[-1].update(skip_comparison=skip_trial, geometry=geo)
                                 comparison_defs[digest] = (fmt, definition)
                     if not decode_error and not td_error and not any(row['files'] and row['evaluation']['consistency']['status']=='clean' and not row['evaluation']['layout'].get('missing_bytes') for row in rows):
                         near,_,_,near_note,near_summary=propose_near_matches(source,data,container,directory,rid,inventory=td_inventory,known=known)
@@ -2636,6 +2682,9 @@ def main():
                     if comparison and numbering and comparison_defs:
                         rejected.sort(key=lambda row: 'comparison_id' not in row)
                         observed['numbered_comparison_count'] = len(comparison_defs)
+                    if skip_eligible and any('skip_comparison' in row for row in rejected):
+                        rejected.sort(key=lambda row: 'skip_comparison' not in row)
+                        observed['skip_rejected_comparisons'] = sum('skip_comparison' in row for row in rejected)
                     if comparison and not numbering:
                         for row in rows:
                             if row['evaluation']['layout'].get('side_order_trials'):

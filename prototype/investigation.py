@@ -153,6 +153,53 @@ def skip_hypothesis(density, known, *, counted_in_boot=False):
     return hint
 
 
+def skip_comparison_plan(density, geometry):
+    """Locate a whole-track directory boundary without counting 0/0 twice."""
+    if not density or density['heads'] != 2 or geometry.get('boot_geometry'):
+        return None
+    body = density['mfm']
+    if (body['first_id'] != 1 or geometry['sector_size'] != body['sector_size']
+            or geometry['sectors_per_track'] != body['sectors_per_track']):
+        return None
+    fm = density['fm']['track_bytes']
+    inclusive = geometry['offset'] == 0
+    # An explicit byte offset may already contain additional MFM tracks.
+    extra = 0 if inclusive else geometry['offset'] - fm
+    prefix, partial = divmod(extra, body['track_bytes'])
+    if (partial or not 0 <= prefix < 8
+            or geometry['tracks'] != density['body_tracks'] - prefix + int(inclusive)):
+        return None
+    boot, remainder = divmod(geometry['boot_sectors'], geometry['sectors_per_track'])
+    reserved = boot - int(inclusive)
+    if remainder or reserved < 0 or prefix + reserved >= density['body_tracks']:
+        return None
+    mfm = reserved * body['track_bytes']
+    # Use the same bounds as the scoped reader for a converted reservation.
+    if inclusive and (boot > 8 or fm + mfm > 65536):
+        return None
+    return dict(fm_in_boot=inclusive, fm_bytes=fm, additional_prefix_bytes=extra, reserved_mfm_bytes=mfm,
+                directory_offset=fm + extra + mfm, directory_track_index=1 + prefix + reserved)
+
+
+def can_compare_skip(tracks, density):
+    """Use the measured prefix only for two complete, clean sides."""
+    return bool(density and density['heads'] == 2 and density['mfm']['first_id'] == 1
+                and not any(s['findings'] for t in tracks for s in t['sectors']))
+
+
+def skip_comparison_layout(tracks, density):
+    """Recheck every recorded sector before making the three private views."""
+    from physical_comparison import mixed_density_prefix
+    from container_mapping import side_track_orders
+    if mixed_density_prefix(tracks) != density or not can_compare_skip(tracks, density):
+        return None
+    slots = {tuple(t['address']): [s['payload'] for s in sorted(t['sectors'], key=lambda s: s['id'][2])]
+             for t in tracks}
+    body = density['mfm']
+    return slots, side_track_orders(slots, include_outback=True), (
+        len(slots), body['sectors_per_track'], body['sector_size'])
+
+
 def trial_parameters(observed, known):
     """Keep alternate representations separate and respect supplied counts."""
     density = observed.get('mixed_density')
