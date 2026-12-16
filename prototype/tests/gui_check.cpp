@@ -1384,6 +1384,15 @@ private slots:
         QFETCH(bool, numbered);
         QFETCH(bool, complemented);
         QFETCH(bool, mixed);
+#ifdef Q_OS_WIN
+        // The test selects and dismisses the chooser while the Windows
+        // native picker could still be starting on its own thread.
+        const bool nativeDisabled = QApplication::testAttribute(Qt::AA_DontUseNativeDialogs);
+        QApplication::setAttribute(Qt::AA_DontUseNativeDialogs);
+        const auto restoreDialogs = qScopeGuard([nativeDisabled] {
+            QApplication::setAttribute(Qt::AA_DontUseNativeDialogs, nativeDisabled);
+        });
+#endif
         QTemporaryDir temp;
         Window window(qEnvironmentVariable("CPMIMAGE_ROOT"), qEnvironmentVariable("CPMIMAGE_PYTHON", "python3"),
                       qEnvironmentVariable("CPMIMAGE_HELPER"), 30000, 2000, {}, temp.filePath("settings.ini"));
