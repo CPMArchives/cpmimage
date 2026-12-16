@@ -1317,18 +1317,82 @@ def main():
             if gaps:return 'findings',len(gaps)
         return report['status'], report['finding_count']
 
+    def has_stored_mapping(source, fmt, definition):
+        return ((fmt, catalogue.digest(definition)) in definition_layouts
+                or any(source.with_name(source.name + suffix).exists()
+                       for suffix in ('.mapping.json', '.cpmformat.json')))
+
     def numbered_comparison_fits(source, fmt, definition, geometry, shape):
         # A private, ungrouped track for each physical position. Do not
         # bypass a stored mapping or guess offsets, grouping or complementation.
         return (not geometry.get('offset') and not geometry.get('boot_geometry')
                 and (geometry['tracks'], geometry['sectors_per_track'], geometry['sector_size']) == shape
-                and (fmt, catalogue.digest(definition)) not in definition_layouts
-                and not any(source.with_name(source.name + suffix).exists()
-                            for suffix in ('.mapping.json', '.cpmformat.json')))
+                and not has_stored_mapping(source, fmt, definition))
+
+    def reference_digest(path, source):
+        fd = os.open(path, os.O_RDONLY | getattr(os, 'O_NONBLOCK', 0))
+        with os.fdopen(fd, 'rb') as stream:
+            info = os.fstat(fd)
+            if not stat.S_ISREG(info.st_mode) or info.st_size > MAX_IMAGE_BYTES:
+                raise backend.Failure('input_limit', 'Choose a regular reference file no larger than 128 MiB.')
+            if os.path.samestat(info, source.stat()):
+                raise backend.Failure('invalid_request', 'Choose a reference separate from the disk image.')
+            digest = hashlib.sha256()
+            size = 0
+            while size <= info.st_size:
+                if stop.is_set():
+                    raise backend.Failure('cancelled')
+                chunk = stream.read(min(1024 * 1024, info.st_size + 1 - size))
+                if not chunk:
+                    break
+                size += len(chunk)
+                digest.update(chunk)
+            current = os.stat(path)
+            if (size != info.st_size or current.st_size != size or current.st_mtime_ns != info.st_mtime_ns
+                    or not os.path.samestat(info, current)):
+                raise backend.Failure('reference_changed', 'The reference changed during the check. Choose it again.')
+            return dict(bytes=size, sha256=digest.hexdigest())
+
+    def check_order_reference(document, comparison, request):
+        """Compare only bytes recorded by this investigation, never a client-supplied trial."""
+        name = request.get('target')
+        path = request.get('reference')
+        trials = comparison['trials']
+        if name == 'boot' and 'skip_hypothesis' in comparison:
+            observed = {t['order']: dict(bytes=comparison['skip_hypothesis']['directory_offset'],
+                                         sha256=t['boot_sha256']) for t in trials}
+        elif isinstance(name, str) and any(name in t.get('files', {}) for t in trials):
+            observed = {t['order']: t['files'][name] for t in trials if name in t.get('files', {})}
+        else:
+            raise backend.Failure('invalid_request', 'Choose a file or boot region from this comparison.')
+        if not isinstance(path, str) or not path:
+            raise backend.Failure('invalid_request', 'Choose a reference file.')
+        source = Path(document['source']['path'])
+        reference = reference_digest(path, source)
+        if hashlib.sha256(read_image(source)).hexdigest() != document['source']['sha256']:
+            raise backend.Failure('source_changed', 'The source changed. Analyze it again.')
+        if stop.is_set():
+            raise backend.Failure('cancelled')
+        outcomes = {}
+        for trial in trials:
+            order = trial['order']
+            if order in observed:
+                outcomes[order] = 'match' if observed[order] == reference else 'different'
+            else:
+                outcomes[order] = 'absent' if trial['status'] in ('complete', 'empty') else 'unavailable'
+        record = dict(target=name, reference=reference, outcomes=outcomes)
+        checks = comparison.setdefault('reference_checks', [])
+        if record in checks:
+            checks.remove(record)  # Keep the last check visible when reopening the comparison.
+        elif len(checks) >= 16:
+            raise backend.Failure('verification_limit', 'Export this report before starting a new investigation. '
+                                  'Each comparison holds up to 16 reference checks.')
+        checks.append(record)
+        return record
 
     def compare_orders(document, fmt, definition, directory, *, complement_data):
         from container_mapping import complement_payload
-        from investigation import comparison_layout, compare_manifests
+        from investigation import comparison_layout, compare_manifests, skip_comparison_layout, skip_comparison_plan
         from near_match import compatible
         from physical_comparison import inventory
         source = Path(document['source']['path'])
@@ -1338,11 +1402,25 @@ def main():
                 raise backend.Failure('source_changed', 'The source changed. Analyze it again.')
             return data
 
-        layout = comparison_layout(inventory(checked_bytes(), document['observations']['container'],
-                                             directory, adapter().native))
+        tracks = inventory(checked_bytes(), document['observations']['container'], directory, adapter().native)
         geometry = describe(fmt, definition, directory)
-        if not layout or not compatible(geometry, shape=layout[2]):
-            raise backend.Failure('physical_mapping', 'Side comparison requires complete uniform tracks on both sides.')
+        density = document['observations'].get('mixed_density')
+        skip = skip_comparison_plan(density, geometry)
+        trial_definition = definition
+        if density:
+            from scoped_view import definition_for_view
+            layout = skip_comparison_layout(tracks, density)
+            if not layout or not skip or has_stored_mapping(source, fmt, definition):
+                raise backend.Failure('physical_mapping', 'The mixed boot layout no longer qualifies. Analyze it again.')
+            if skip['fm_in_boot']:
+                # As in the scoped reader, replace the nominal reservation with
+                # the measured byte prefix. Keep the original definition identity.
+                remaining = layout[2][0] - skip['directory_track_index']
+                trial_definition = definition_for_view(definition, remaining, skip['directory_offset'])
+        else:
+            layout = comparison_layout(tracks)
+            if not layout or not compatible(geometry, shape=layout[2]):
+                raise backend.Failure('physical_mapping', 'Side comparison requires complete uniform tracks on both sides.')
         slots, orders, shape = layout
         numbering = document['observations'].get('recorded_numbering')
         if numbering and not numbered_comparison_fits(source, fmt, definition, geometry, shape):
@@ -1354,12 +1432,22 @@ def main():
                 raise backend.Failure('cancelled')
             trial = dict(order=order, status='unavailable')
             trials.append(trial)
+            if skip:
+                trial['directory_track'] = list(addresses[skip['directory_track_index']])
+                boot_hash = hashlib.sha256()
             with raw.open('wb') as stream:
-                for address in addresses:
+                for index, address in enumerate(addresses):
                     sectors = slots[address]
+                    if skip and index < skip['directory_track_index']:
+                        for payload in sectors:
+                            boot_hash.update(payload)
+                    if skip and index == skip['directory_track_index']:
+                        if stream.tell() != skip['directory_offset']:
+                            raise backend.Failure('physical_mapping', 'The recorded boot length differs from the trial.')
+                        trial['boot_sha256'] = boot_hash.hexdigest()
                     stream.writelines(map(complement_payload, sectors) if complement_data else sectors)
             probe = adapter().request(dict(v=1, id='compare-orders', op='list', image=str(raw),
-                                           format=fmt, container='raw'), defs_override=definition)
+                                           format=fmt, container='raw'), defs_override=trial_definition)
             if stop.is_set() or probe.get('error') == 'cancelled':
                 raise backend.Failure('cancelled')
             if not probe['ok']:
@@ -1370,7 +1458,7 @@ def main():
             if not entries:
                 trial['status'] = 'empty'
                 continue
-            quality, findings = consistency_evidence(raw, fmt, definition, directory)
+            quality, findings = consistency_evidence(raw, fmt, trial_definition, directory)
             trial.update(consistency=quality, findings=findings)
             if quality != 'clean':
                 if quality == 'findings':
@@ -1380,7 +1468,7 @@ def main():
                 trial['status'] = 'limit'
                 continue
             try:
-                manifest = extraction_manifest(raw, fmt, definition, entries, directory)
+                manifest = extraction_manifest(raw, fmt, trial_definition, entries, directory)
             except backend.Failure as error:
                 if error.code == 'cancelled' or stop.is_set():
                     raise
@@ -1394,6 +1482,11 @@ def main():
         result = dict(id=fmt, definition_sha256=catalogue.digest(definition), sector_order='ascending_id',
                       physical_tracks=shape[0], sectors_per_track=shape[1], sector_bytes=shape[2],
                       **compare_manifests(trials))
+        if skip:
+            result.update(skip_hypothesis=skip, fm_track=density['fm'], track_basis='physical_cylinder_head')
+            mfm_bytes = skip['additional_prefix_bytes'] + skip['reserved_mfm_bytes']
+            result['summary'] += (f" SKIP trial. The directory starts at byte {skip['directory_offset']:,} "
+                                  f"after {skip['fm_bytes']:,} FM bytes and {mfm_bytes:,} MFM bytes.")
         if numbering:
             result.update(recorded_numbering=numbering['pattern'], track_basis='physical_cylinder_head',
                           complement_data=complement_data)
@@ -2530,6 +2623,7 @@ def main():
                         row.pop('evaluation')
                     result.update(rejected=[], diagnostics_truncated=True)
             elif op == 'investigate':
+                from investigation import can_compare_skip, skip_comparison_plan
                 from investigation import checked_known, proposals, observations, observed_layout_hypothesis, trial_parameters, comparison_layout
                 from physical_comparison import inventory as physical_inventory
                 investigation=None
@@ -2553,6 +2647,8 @@ def main():
                     observed=observations(data,container,tracks)
                     comparison_defs = {}
                     comparison = comparison_layout(tracks) if not decode_error else None
+                    density = observed.get('mixed_density')
+                    skip_eligible = can_compare_skip(tracks, density)
                     numbering = observed.get('recorded_numbering')
                     if tracks:
                         density_cache.clear()
@@ -2579,6 +2675,7 @@ def main():
                     for fmt,definition in hypotheses:
                         if stop.is_set():raise backend.Failure('cancelled')
                         numbered_trial = False
+                        skip_trial = None
                         try:
                             geo=parsed.get(fmt) or describe(fmt,definition,directory)
                             if geo.get('boot_geometry'):
@@ -2592,6 +2689,10 @@ def main():
                             if comparison and numbering:
                                 numbered_trial = numbered_comparison_fits(source, fmt, definition, geo, comparison[2])
                             if td_error:raise td_error
+                            if skip_eligible:
+                                skip_trial = skip_comparison_plan(density, geo)
+                                if skip_trial and has_stored_mapping(source, fmt, definition):
+                                    skip_trial = None
                             mapping_note=None
                             try:
                                 evaluation,listing,mapping=evaluate_candidate(source,data,container,fmt,definition,geo,directory,rid,inventory=td_inventory,detecting=True)
@@ -2617,16 +2718,22 @@ def main():
                                              files=len(listing['entries']),status='hypothesis',
                                              mapping=strict_profile(mapping) if mapping else mapping_note,
                                              definition_sha256=catalogue.digest(definition)))
+                            if skip_trial and evaluation['layout'].get('source_view', {}).get('skip_hypothesis'):
+                                digest = rows[-1]['definition_sha256']
+                                rows[-1].update(comparison_id=digest, skip_comparison=skip_trial)
+                                comparison_defs[digest] = (fmt, definition)
                         except backend.Failure as error:
                             if error.code=='cancelled':raise
                             rejected.append(dict(id=fmt,stage='check',code=error.code,detail=error.message,
                                                  evaluation=getattr(error,'evaluation',None)))
-                            if numbered_trial or (comparison and not numbering and isinstance(error, CandidateFailure)
+                            if skip_trial or numbered_trial or (comparison and not numbering and isinstance(error, CandidateFailure)
                                                   and error.evaluation['layout'].get('side_order_trials')):
                                 digest = catalogue.digest(definition)
                                 rejected[-1]['comparison_id'] = digest
                                 if numbered_trial:
                                     rejected[-1].update(recorded_numbering=numbering['pattern'], geometry=geo)
+                                if skip_trial:
+                                    rejected[-1].update(skip_comparison=skip_trial, geometry=geo)
                                 comparison_defs[digest] = (fmt, definition)
                     if not decode_error and not td_error and not any(row['files'] and row['evaluation']['consistency']['status']=='clean' and not row['evaluation']['layout'].get('missing_bytes') for row in rows):
                         near,_,_,near_note,near_summary=propose_near_matches(source,data,container,directory,rid,inventory=td_inventory,known=known)
@@ -2636,6 +2743,9 @@ def main():
                     if comparison and numbering and comparison_defs:
                         rejected.sort(key=lambda row: 'comparison_id' not in row)
                         observed['numbered_comparison_count'] = len(comparison_defs)
+                    if skip_eligible and any('skip_comparison' in row for row in rejected):
+                        rejected.sort(key=lambda row: 'skip_comparison' not in row)
+                        observed['skip_rejected_comparisons'] = sum('skip_comparison' in row for row in rejected)
                     if comparison and not numbering:
                         for row in rows:
                             if row['evaluation']['layout'].get('side_order_trials'):
@@ -2656,11 +2766,12 @@ def main():
                 reply=dict(v=1,id=rid,ok=True,result=dict(token=investigation['token'],source=document['source'],
                     candidate_count=len(rows),rejected_count=len(rejected),limitations=document['limitations'],
                     observations={key:value for key,value in observed.items() if key!='tracks'}))
-            elif op in ('investigation_page','investigation_report','investigation_compare_orders'):
+            elif op in ('investigation_page','investigation_report','investigation_compare_orders',
+                        'investigation_check_reference'):
                 if not investigation or request.get('token')!=investigation['token']:
                     raise backend.Failure('stale_investigation','Analyze the source again.')
                 document=investigation['document']
-                if op == 'investigation_compare_orders':
+                if op in ('investigation_compare_orders', 'investigation_check_reference'):
                     key = request.get('comparison_id')
                     if not isinstance(key, str) or key not in investigation['comparison_defs']:
                         raise backend.Failure('invalid_request', 'Select a two-sided trial from this investigation.')
@@ -2673,13 +2784,23 @@ def main():
                     # Preserve both readings of the same definition within the original report budget.
                     sections = ('side_order_comparisons', 'complemented_side_order_comparisons')
                     section = sections[1] if complement else sections[0]
-                    count = sum(len(document.get(name, {})) for name in sections)
-                    if key not in document.get(section, {}) and count >= 16:
-                        raise backend.Failure('verification_limit', 'Export this report and start a new investigation to run more comparisons.')
-                    with tempfile.TemporaryDirectory(prefix='cpmwb-orders-') as temporary:
-                        result = compare_orders(document, *investigation['comparison_defs'][key], Path(temporary),
-                                                complement_data=complement)
-                    document.setdefault(section, {})[key] = result
+                    previous = document.get(section, {}).get(key)
+                    if op == 'investigation_check_reference':
+                        if not previous:
+                            raise backend.Failure('invalid_request', 'Compare side orders with these byte settings first.')
+                        result = check_order_reference(document, previous, request)
+                    else:
+                        count = sum(len(document.get(name, {})) for name in sections)
+                        if not previous and count >= 16:
+                            raise backend.Failure('verification_limit', 'Export this report and start a new investigation to run more comparisons.')
+                        with tempfile.TemporaryDirectory(prefix='cpmwb-orders-') as temporary:
+                            result = compare_orders(document, *investigation['comparison_defs'][key], Path(temporary),
+                                                    complement_data=complement)
+                        if previous and previous.get('reference_checks'):
+                            if previous['trials'] != result['trials']:
+                                raise backend.Failure('stale_investigation', 'Trial results changed. Export the earlier checks and analyze again.')
+                            result['reference_checks'] = previous['reference_checks']
+                        document.setdefault(section, {})[key] = result
                 elif op=='investigation_page':
                     view=request.get('view','candidates');start=request.get('start',0);limit=request.get('limit',16)
                     if view not in ('candidates','rejected','tracks') or type(start) is not int or start<0 or type(limit) is not int or not 1<=limit<=16:

@@ -50,6 +50,9 @@ def cromemco_capture(heads, container, competing_directory=False):
             payload = bytes([value]) * (128 << shift)
             if sid == 1 and (index == 2 or (competing_directory and index == 4)):
                 payload = entry + payload[32:]
+                if index == 4:
+                    side = b'\0SIDE    BIN' + bytes([0, 0, 0, 16, 95]) + bytes(15)
+                    payload = entry + side + payload[64:]
             if container == 'imd':
                 data.append(1)
             else:

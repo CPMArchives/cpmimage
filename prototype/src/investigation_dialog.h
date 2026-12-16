@@ -199,7 +199,15 @@ class InvestigationDialog : public QDialog {
                                          "can help identify the disk format; it does not establish "
                                          "which filesystem was used.");
                 }
-                if (item.contains("recorded_numbering")) {
+                if (item.contains("skip_comparison")) {
+                    const auto plan = item["skip_comparison"].toObject();
+                    const QString reservation = plan["fm_in_boot"].toBool()
+                        ? "The reserved tracks include FM track 0/0."
+                        : "FM track 0/0 precedes the logical volume.";
+                    explanation->setText(explanation->text() + "\n" + reservation +
+                        QString(" Compare side orders to see which physical track contains the directory at byte %1.")
+                            .arg(plan["directory_offset"].toInt()));
+                } else if (item.contains("recorded_numbering")) {
                     const auto geo = item["geometry"].toObject();
                     const QString translation = geo["skew_table"].toArray().isEmpty()
                         ? QString("skew %1").arg(geo["skew"].toInt()) : QString("a sector translation table");
@@ -243,6 +251,85 @@ class InvestigationDialog : public QDialog {
     }
 
   private:
+    enum { ReferenceTarget = Qt::UserRole + 1, ReferenceResult };
+
+    static QString referenceSummary(const QJsonObject &record) {
+        const auto outcomes = record["outcomes"].toObject();
+        const auto ref = record["reference"].toObject();
+        auto outcome = [&](const QString &key) {
+            const auto value = outcomes[key].toString();
+            return value == "match" ? "matches" : value == "different" ? "differs"
+                 : value == "absent" ? "absent" : "unavailable";
+        };
+        return QString("Reference %1… (%2 bytes)  ·  ALT %3  ·  OUTOUT %4  ·  OUTBACK %5")
+            .arg(ref["sha256"].toString().left(12)).arg(ref["bytes"].toInteger())
+            .arg(outcome("alternating"), outcome("side_major"), outcome("outback"));
+    }
+
+    void addReferenceCheck(QDialog *dialog, QVBoxLayout *layout, QTableWidget *grid,
+                           const QJsonObject &result) {
+        auto *status = new QLabel;
+        status->setObjectName("orderReferenceStatus");
+        status->setTextFormat(Qt::PlainText);
+        status->setWordWrap(true);
+        auto *check = new QPushButton("Check against known copy…");
+        check->setObjectName("orderReferenceCheck");
+        auto *row = new QHBoxLayout;
+        row->addWidget(status, 1);
+        row->addWidget(check);
+        layout->addLayout(row);
+        // Show the most recent check for the selected row. The report retains earlier checks.
+        for (const auto &value : result["reference_checks"].toArray()) {
+            const auto record = value.toObject();
+            for (int i = 0; i < grid->rowCount(); ++i) {
+                auto *item = grid->item(i, 0);
+                if (item->data(ReferenceTarget).toString() == record["target"].toString())
+                    item->setData(ReferenceResult, referenceSummary(record));
+            }
+        }
+        auto refresh = [grid, status, check] {
+            auto *item = grid->item(grid->currentRow(), 0);
+            check->setEnabled(item != nullptr);
+            const auto last = item ? item->data(ReferenceResult).toString() : QString();
+            status->setText(!last.isEmpty() ? last : item ? "Choose a binary copy for the selected row."
+                                                        : "Select a row to check against a known copy.");
+        };
+        connect(grid, &QTableWidget::currentItemChanged, dialog, refresh);
+        refresh();
+        const auto key = result["definition_sha256"].toString();
+        const bool inverted = result["complement_data"].toBool();
+        connect(check, &QPushButton::clicked, dialog, [=] {
+            auto *item = grid->item(grid->currentRow(), 0);
+            if (!item)
+                return;
+            auto *chooser = new QFileDialog(dialog, "Choose a binary reference for " + item->text());
+            chooser->setObjectName("orderReferenceChooser");
+            chooser->setFileMode(QFileDialog::ExistingFile);
+            chooser->setAttribute(Qt::WA_DeleteOnClose);
+            connect(chooser, &QFileDialog::fileSelected, dialog, [=](const QString &file) {
+                grid->setEnabled(false);
+                check->setEnabled(false);
+                status->setText("Checking the reference…");
+                QPointer<QDialog> guard(dialog);
+                request({{"op", "investigation_check_reference"}, {"token", token}, {"comparison_id", key},
+                         {"complement_data", inverted}, {"target", item->data(ReferenceTarget).toString()},
+                         {"reference", file}}, [=](QJsonObject record, QString error) {
+                    if (!guard)
+                        return;
+                    grid->setEnabled(true);
+                    check->setEnabled(true);
+                    if (!error.isEmpty()) {
+                        status->setText(error);
+                        return;
+                    }
+                    item->setData(ReferenceResult, referenceSummary(record));
+                    refresh();
+                });
+            });
+            chooser->open();
+        });
+    }
+
     void showComparison(const QJsonObject &result) {
         auto *dialog = new QDialog(this);
         dialog->setAttribute(Qt::WA_DeleteOnClose);
@@ -259,6 +346,7 @@ class InvestigationDialog : public QDialog {
         grid->setObjectName("orderComparisonFiles");
         grid->setEditTriggers(QAbstractItemView::NoEditTriggers);
         grid->setSelectionBehavior(QAbstractItemView::SelectRows);
+        grid->setSelectionMode(QAbstractItemView::SingleSelection);
         grid->verticalHeader()->hide();
         QStringList headers{"User / file", "Comparison"}, names;
         QMap<QString, QString> differences;
@@ -277,7 +365,11 @@ class InvestigationDialog : public QDialog {
                                   : status == "empty" ? "Empty directory"
                                   : status == "findings" ? "Check failed"
                                   : status == "limit" ? "Limit reached" : "Unavailable";
-            headers << title + "\n" + outcome;
+            const auto address = trial["directory_track"].toArray();
+            const auto position = address.size() == 2
+                ? QString("\nDirectory at %1/%2").arg(address.at(0).toInt()).arg(address.at(1).toInt())
+                : QString();
+            headers << title + position + "\n" + outcome;
         }
         grid->setHorizontalHeaderLabels(headers);
         names.removeDuplicates();
@@ -285,28 +377,39 @@ class InvestigationDialog : public QDialog {
         for (const auto &name : differences.keys())
             names.removeAll(name);
         names = differences.keys() + names;
+        if (result.contains("skip_hypothesis"))
+            names.append("boot");
         for (const auto &name : names) {
             int row = grid->rowCount();
             grid->insertRow(row);
-            grid->setItem(row, 0, new QTableWidgetItem(name.left(2) + " / " + name.mid(2)));
+            const bool boot = name == "boot";
+            auto *title = new QTableWidgetItem(boot ? "Boot region" : name.left(2) + " / " + name.mid(2));
+            title->setData(ReferenceTarget, name);
+            grid->setItem(row, 0, title);
             int count = 0;
+            QString firstHash;
+            bool differs = false;
             for (int i = 0; i < trials.size(); ++i) {
                 const auto trial = trials[i].toObject();
                 const auto file = trial["files"].toObject()[name].toObject();
-                const auto hash = file["sha256"].toString();
+                const auto hash = boot ? trial["boot_sha256"].toString() : file["sha256"].toString();
                 auto *cell = new QTableWidgetItem;
                 if (!hash.isEmpty()) {
+                    if (!count)
+                        firstHash = hash;
+                    differs |= firstHash != hash;
                     ++count;
                     cell->setText(hash.left(12));
                     cell->setData(Qt::UserRole, hash);
-                    cell->setToolTip(QString("%1 bytes\nSHA-256 %2").arg(file["bytes"].toInteger()).arg(hash));
+                    const auto size = boot ? result["skip_hypothesis"].toObject()["directory_offset"] : file["bytes"];
+                    cell->setToolTip(QString("%1 bytes\nSHA-256 %2").arg(size.toInteger()).arg(hash));
                 } else {
-                    cell->setText(trial["status"] == "complete" ? "Absent" : "—");
+                    cell->setText(trial["status"] == "complete" || trial["status"] == "empty" ? "Absent" : "—");
                 }
                 grid->setItem(row, i + 2, cell);
             }
             const QString label = differences.value(name) == "different_directory" ? "Presence differs"
-                                : differences.contains(name) ? "Bytes differ"
+                                : differs ? "Bytes differ"
                                 : count > 1 ? "Same bytes" : "Only one read";
             grid->setItem(row, 1, new QTableWidgetItem(label));
         }
@@ -322,8 +425,9 @@ class InvestigationDialog : public QDialog {
             hash->selectAll();
         });
         layout->addWidget(hash);
-        auto *help = new QLabel("Only fully read orders are compared. Check a differing file against a known copy. "
-                                "Export investigation includes the full hashes and sizes.");
+        addReferenceCheck(dialog, layout, grid, result);
+        auto *help = new QLabel("A match applies only to the selected bytes. No order is applied. "
+                                "Export investigation includes reference hashes and sizes without local reference paths.");
         help->setWordWrap(true);
         layout->addWidget(help);
         auto *close = new QPushButton("Close");
@@ -423,6 +527,8 @@ class InvestigationDialog : public QDialog {
                  const auto density = result["observations"].toObject()["mixed_density"].toObject();
                  if (!density.isEmpty())
                      sourceSummary += "\n" + density["summary"].toString();
+                 if (result["observations"].toObject()["skip_rejected_comparisons"].toInt() > 0)
+                     sourceSummary += " See Formats that did not work for SKIP comparisons.";
                  page(0);
              });
     }
@@ -459,7 +565,9 @@ class InvestigationDialog : public QDialog {
                          }
                      }
                      if (view->currentData() == "rejected" && row.contains("comparison_id")) {
-                         evidence = row.contains("recorded_numbering")
+                         if (row.contains("skip_comparison"))
+                             evidence = "SKIP trial with the FM boot track retained";
+                         else evidence = row.contains("recorded_numbering")
                              ? row["recorded_numbering"].toString() + " headers · geometry fits"
                              : "Side order unresolved";
                          status = "Compare side orders";

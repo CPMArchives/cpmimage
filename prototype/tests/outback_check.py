@@ -175,6 +175,61 @@ class BrokerOutbackCheck(unittest.TestCase):
                     error = self.request('investigation_compare_orders', token=tok, comparison_id=choice)
                     self.assertEqual(error['error'], reason)
 
+    def test_known_copy_checks_are_bound_to_the_report_and_leave_both_inputs_unchanged(self):
+        source = self.directory/'orders.imd'
+        original, _ = fixture()
+        source.write_bytes(original)
+        defs = self.directory/'diskdefs'
+        defs.write_text(DEFINITION)
+        self.result('catalogue', path=str(defs))
+        token = self.result('investigate', image=str(source))['token']
+        row, = self.result('investigation_page', token=token)['rows']
+        args = dict(token=token, comparison_id=row['comparison_id'])
+        ref = self.directory/'unrelated reference name.bin'
+        ref.write_bytes(PAYLOAD)
+        check = 'investigation_check_reference'
+        request = dict(**args, target='00TEST.BIN', reference=str(ref))
+        self.assertEqual(self.request(check, **request)['error'], 'invalid_request')
+        self.result('investigation_compare_orders', **args)
+        for change in (dict(target='01TEST.BIN'), dict(target='boot'), dict(target=[]),
+                       dict(reference=str(source)), dict(comparison_id='wrong'), dict(complement_data=True)):
+            self.assertEqual(self.request(check, **dict(request, **change))['error'], 'invalid_request')
+        self.assertEqual(self.request(check, **dict(request, token='old'))['error'], 'stale_investigation')
+        with ref.open('wb') as stream:
+            stream.truncate(128 * 1024 * 1024 + 1)
+        self.assertEqual(self.request(check, **request)['error'], 'input_limit')
+        ref.write_bytes(PAYLOAD)
+        first = self.result(check, **request)
+        self.assertEqual(first, dict(target='00TEST.BIN', reference=dict(bytes=len(PAYLOAD),
+                         sha256=hashlib.sha256(PAYLOAD).hexdigest()),
+                         outcomes=dict(alternating='absent', side_major='different', outback='match')))
+        self.assertEqual(ref.read_bytes(), PAYLOAD)
+        self.assertEqual(self.result(check, **request), first)
+        ref.write_bytes(PAYLOAD[:-1])
+        second = self.result(check, **request)
+        self.assertNotIn('match', second['outcomes'].values())
+        rerun = self.result('investigation_compare_orders', **args)
+        self.assertEqual(rerun['reference_checks'], [first, second])
+        for i in range(14):
+            ref.write_bytes(bytes([i]))
+            self.result(check, **request)
+        ref.write_bytes(b'over limit')
+        self.assertEqual(self.request(check, **request)['error'], 'verification_limit')
+        ref.write_bytes(PAYLOAD)
+        self.assertEqual(self.result(check, **request), first)
+        report = self.directory/'investigation.json'
+        self.result('investigation_report', token=token, destination=str(report))
+        self.assertNotIn(ref.name, report.read_text(encoding='utf-8'))
+        saved = json.loads(report.read_bytes())
+        records = saved['side_order_comparisons'][row['comparison_id']]['reference_checks']
+        self.assertEqual(len(records), 16)
+        self.assertEqual(records[0], second)
+        self.assertEqual(records[-1], first)
+        self.assertIsNone(saved['selected_hypothesis'])
+        self.assertEqual(source.read_bytes(), original)
+        source.write_bytes(original[:-1])
+        self.assertEqual(self.request(check, **request)['error'], 'source_changed')
+
     def test_explicit_profile_extraction_save_edit_discard_and_reopen(self):
         definitions=self.directory/'diskdefs';definitions.write_text(DEFINITION)
         self.result('catalogue',path=str(definitions));original,logical=fixture()

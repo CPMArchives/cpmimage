@@ -206,7 +206,9 @@ Physical inspection continues to show original recorded bytes, with a note expla
 
 Choose **Workbench → Investigate Unknown Format…** and select the original source. Start with **Look for a disk format**. Optional parameters are hidden under **I know some disk parameters**; enter only values you know. The results explain possible formats, how many files can be read, formats that did not work and recorded tracks where available. Select a result to see its meaning and next step; use **Show technical evidence** for the detailed record. Recorded capture geometry can constrain draft hypotheses, including an observed nonuniform prefix. Prefix bytes are an explicit offset before the logical tracks; they are retained, not discarded. File length alone does not establish RAW geometry. A readable directory and a clean consistency check narrow the possibilities without proving the historical format or file contents.
 
-For a complete, uniform two-sided IMD or TD0 with reliable track addresses, select a result that offers **Compare side orders…**. Look under **Formats that did not work** as well as **Possible formats**. A definition can fail because more than one order passed its directory checks. RAW images and explicit mappings follow their existing workflows.
+For a complete two-sided IMD or TD0 with reliable track addresses, select a result that offers **Compare side orders…**. Look under **Formats that did not work** as well as **Possible formats**. A definition can fail because more than one order passed its directory checks. RAW images and explicit mappings follow their existing workflows.
+
+Besides uniform disks, Workbench can compare **SKIP** trials with one FM track at 0/0 followed by uniform MFM tracks. Check whether the definition counts the FM track in its reserved tracks or puts it before the logical volume. The comparison counts its measured length once. Each column shows the physical cylinder and head where that order looks for the directory. For example, after two tracks ALT reaches 1/0, while OUTOUT and OUTBACK reach 2/0. The exported report includes a checksum of the bytes before the directory for each order.
 
 When Workbench recognizes **COLUMBIA** or **EVEN-ODD** headers, look at the top of **Formats that did not work** for definitions matching the physical track count, sector size and sectors per track. If you know the disk parameters, you can also supply them to test a hypothesis. Compare side orders reads the sectors at their physical positions and leaves the recorded cylinder labels intact. The result stays under review.
 
@@ -214,7 +216,13 @@ For **COLUMBIA**, first run **Compare side orders…** with the bytes as capture
 
 ALT alternates sides at each cylinder. OUTOUT reads all of side 0 and then all of side 1, both in ascending order. OUTBACK reverses side 1. The comparison reads files from private copies in each order that passes the directory and allocation checks. It lists differences first. **Absent** means the file was missing from a fully read directory. A dash means there was no complete file set to compare for that order.
 
-Select a hash to copy its full SHA-256 value. Check a file marked **Bytes differ** against a known copy, especially a file that extends onto the second side. Matching hashes for every file can leave the order unresolved if the files all fit on side 0. No order is applied. **Export investigation…** includes each comparison. Each order is limited to 128 files and 32 MiB of file data. A report holds up to 16 comparisons. Trying both byte settings for one definition counts as two.
+To test a side order, select a file marked **Bytes differ**, preferably one that extends onto side 1. Choose **Check against known copy…** and pick an independent binary copy of that file. The filename can differ. Workbench compares the length and SHA-256 of the exact bytes, including any padding. Text conversion or trimming can cause a difference. Select any displayed hash to copy its full value.
+
+For a SKIP comparison you can also select **Boot region**. Use a binary copy of all decoded bytes before the directory, including the FM track, in ascending sector ID order within each track. Workbench can check these bytes even when the directory is unreadable.
+
+Each order shows whether the bytes match, differ, are absent or are unavailable. Several orders can match if the file fits on side 0. Even a single match applies only to the selected bytes. Workbench leaves the layout unchanged.
+
+**Export investigation…** includes the checks, reference sizes and hashes. Reference paths and contents stay out of the report. Each order is limited to 128 files and 32 MiB of file data. Each comparison holds up to 16 distinct reference checks using files up to 128 MiB each. A report holds up to 16 comparisons. Trying both byte settings for one definition counts as two.
 
 Select a candidate and choose **Review this format…** to check and refine its definition against the investigated source. **Create custom format…**, beside Review, opens a blank editor without requiring a candidate. The investigation results remain available while the editor is open.
 

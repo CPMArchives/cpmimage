@@ -113,6 +113,7 @@ class InvestigationCheck(unittest.TestCase):
             self.assertFalse(skip_hypothesis(facts['mixed_density'], conflicting))
         rows = self.result('investigation_page', token=result['token'])['rows']
         candidate = next(row for row in rows if row['geometry']['offset'] == 3328)
+        self.assertFalse(any('comparison_id' in row for row in rows))
         self.assertEqual(candidate['files'], 3)
         self.assertEqual(candidate['status'], 'hypothesis')
         evaluation = candidate['evaluation']
@@ -153,6 +154,20 @@ class InvestigationCheck(unittest.TestCase):
                 self.assertEqual(view['order'], 'alternating')
                 self.assertEqual(view['skip_hypothesis']['directory_offset'], len(boot))
                 self.assertEqual(view['skip_hypothesis']['reserved_bytes'], 5120)
+                args = dict(token=result['token'], comparison_id=row['comparison_id'])
+                trial = self.result('investigation_compare_orders', **args)
+                self.assertEqual(trial['skip_hypothesis'], dict(fm_in_boot=False, fm_bytes=2304,
+                    additional_prefix_bytes=0, reserved_mfm_bytes=5120, directory_offset=len(boot), directory_track_index=2))
+                self.assertEqual(trial['trials'][0]['boot_sha256'], hashlib.sha256(boot).hexdigest())
+                self.assertEqual([t['directory_track'] for t in trial['trials']], [[1,0],[2,0],[2,0]])
+                self.assertEqual(trial['trials'][0]['files']['00SKIP.BIN']['sha256'],
+                                 hashlib.sha256(expected).hexdigest())
+                self.assertEqual(self.request('investigation_compare_orders', **args,
+                                              complement_data=True)['error'], 'invalid_request')
+                other = self.result('investigation_compare_orders', token=result['token'],
+                                    comparison_id=by_order['side_major']['comparison_id'])
+                self.assertEqual(other['skip_hypothesis']['directory_offset'], 2304)
+                self.assertEqual(other['trials'][1]['directory_track'], [1,0])
                 # Reopen the proposal privately and check a file spanning heads.
                 draft = self.directory / ('trial-' + container + '.defs')
                 draft.write_text(row['definition'])
@@ -172,5 +187,81 @@ class InvestigationCheck(unittest.TestCase):
                 self.assertEqual(row['evaluation']['consistency']['status'], 'clean')
                 view = row['evaluation']['layout']['source_view']
                 self.assertEqual(view['skip_hypothesis']['directory_offset'], len(boot))
+                inclusive_trial = self.result('investigation_compare_orders', token=result['token'],
+                                              comparison_id=row['comparison_id'])
+                self.assertEqual(inclusive_trial['skip_hypothesis'], dict(trial['skip_hypothesis'], fm_in_boot=True))
+                self.assertEqual(inclusive_trial['trials'], trial['trials'])
+
+    def test_skip_comparison_requires_complete_tracks_and_consistent_counts(self):
+        from investigation import skip_comparison_layout, skip_comparison_plan
+        from mixed_boot_check import cromemco_capture
+        from physical_comparison import inventory, mixed_density_prefix
+        tracks = inventory(cromemco_capture(2, 'imd')[0], 'imd', self.directory, None)
+        density = mixed_density_prefix(tracks)
+        geo = dict(tracks=80, offset=0, boot_sectors=20, sectors_per_track=10, sector_size=512)
+        self.assertIsNone(skip_comparison_plan(dict(density, heads=1), geo))
+        self.assertIsNone(skip_comparison_plan(dict(density, mfm=dict(density['mfm'], first_id=0)), geo))
+        for change in (dict(tracks=79), dict(offset=2304), dict(boot_sectors=0), dict(boot_sectors=15),
+                       dict(boot_sectors=90), dict(sector_size=256, sectors_per_track=20),
+                       dict(tracks=79, offset=2305), dict(tracks=79, offset=7424)):
+            with self.subTest(change=change):
+                self.assertIsNone(skip_comparison_plan(density, dict(geo, **change)))
+        self.assertIsNone(skip_comparison_layout(tracks[:-1], density))
+        tracks[0]['sectors'][0]['findings'] = ['uncertain sector']
+        self.assertIsNone(skip_comparison_layout(tracks, density))
+        tracks[0]['sectors'][0].update(findings=[], crc_error=True)
+        self.assertIsNone(skip_comparison_layout(tracks, density))
+
+    def test_skip_ambiguous_comparison_keeps_all_three_file_readings(self):
+        from mixed_boot_check import cromemco_capture
+        # A second directory at 2/0 makes the side-major orders readable.
+        # Block 95 starts 380 sectors after that directory, at side 1.
+        for kind in ('imd', 'td0'):
+            with self.subTest(container=kind):
+                image, boot, expected = cromemco_capture(2, kind, competing_directory=True)
+                source = self.directory / ('ambiguous.' + kind)
+                source.write_bytes(image)
+                info = self.result('investigate', image=str(source), known=dict(
+                    tracks=80, sector_size=512, sectors_per_track=10, boot_sectors=20,
+                    block_size=2048, directory_entries=128))
+                token = info['token']
+                rows = self.result('investigation_page', token=token, view='rejected')['rows']
+                row, = [r for r in rows if r['id']=='22disk-cro7']
+                key = row['comparison_id']
+                result = self.result('investigation_compare_orders', token=token, comparison_id=key)
+                self.assertEqual(result['definition_sha256'], key)
+                self.assertEqual(result['skip_hypothesis']['directory_offset'], len(boot))
+                alt, out, back = result['trials']
+                self.assertEqual(alt['files']['00SKIP.BIN']['sha256'], hashlib.sha256(expected).hexdigest())
+                for t, marker in ((out, b'M'), (back, b'\xe5')):
+                    self.assertEqual(t['files']['00SIDE.BIN']['sha256'], hashlib.sha256(marker*2048).hexdigest())
+                self.assertIn(dict(name='00SIDE.BIN', reason='different_directory'), result['differences'])
+                reference = self.directory/'boot.bin'
+                reference.write_bytes(boot)
+                args = dict(token=token, comparison_id=key, reference=str(reference))
+                boot_check = self.result('investigation_check_reference', **args, target='boot')
+                self.assertEqual(boot_check['outcomes'], dict(alternating='match', side_major='different',
+                                                              outback='different'))
+                reference.write_bytes(b'M'*2048)
+                file_check = self.result('investigation_check_reference', **args, target='00SIDE.BIN')
+                self.assertEqual(file_check['outcomes'], dict(alternating='absent', side_major='match',
+                                                              outback='different'))
+                result['reference_checks'] = [boot_check, file_check]
+                report = self.directory / (kind+'.json')
+                self.result('investigation_report', token=token, destination=str(report))
+                saved = json.loads(report.read_bytes())
+                self.assertIsNone(saved['selected_hypothesis'])
+                self.assertIn(row, saved['rejected'])
+                self.assertEqual(saved['side_order_comparisons'][key], result)
+                self.assertEqual(source.read_bytes(), image)
+                sidecar = source.with_name(source.name+'.mapping.json')
+                self.assertFalse(sidecar.exists())
+                sidecar.write_text('{}')
+                self.assertEqual(self.request('investigation_compare_orders', token=token,
+                                              comparison_id=key)['error'], 'physical_mapping')
+                sidecar.unlink()
+                source.write_bytes(image + b'\0')
+                self.assertEqual(self.request('investigation_compare_orders', token=token,
+                                              comparison_id=key)['error'], 'source_changed')
 
 if __name__=='__main__':unittest.main()

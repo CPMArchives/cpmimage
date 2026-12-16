@@ -206,6 +206,13 @@ class SourceInspectorCheck(unittest.TestCase):
                         data = b''.join(bytes([i])*512 for i in [7,8,9,10] + tail)
                         self.assertEqual(trial['files']['00CROSS.BIN'],
                                          dict(bytes=4096, sha256=hashlib.sha256(data).hexdigest()))
+                    reference = self.directory/'cross.bin'
+                    reference.write_bytes(data)
+                    check = dict(**args, reference=str(reference), target='00CROSS.BIN')
+                    self.assertEqual(self.request('investigation_check_reference', **check)['error'], 'invalid_request')
+                    record = self.result('investigation_check_reference', **check, complement_data=True)
+                    self.assertEqual(record['outcomes'], dict(alternating='absent', side_major='different', outback='match'))
+                    result['reference_checks'] = [record]
                     report = self.directory/f'comparison-{cylinders}-{kind}.json'
                     self.result('investigation_report', token=token, destination=str(report))
                     saved = json.loads(report.read_bytes())
