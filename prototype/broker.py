@@ -192,6 +192,26 @@ def classify_comparison(request, backend):
     return dict(view=view, same_definition=same_definition, rows=sorted(results, key=lambda row: row[key]))
 
 
+INTERRUPTED_TRIAL_ERRORS = frozenset({'timeout', 'backend_crash', 'backend_exit', 'protocol_invalid', 'output_limit'})
+
+
+def side_order_incomplete(trials):
+    return any(t['error'] in INTERRUPTED_TRIAL_ERRORS or t['consistency'] == 'unavailable' for t in trials)
+
+
+def side_order_choice(trials):
+    """Return the unique supported trial only after all competing checks finished."""
+    from container_mapping import MappingProfileRequired
+    if side_order_incomplete(trials):
+        raise MappingProfileRequired('Side-order checks were incomplete. Retry the scan or select an explicit mapping profile.')
+    accepted = [i for i, trial in enumerate(trials) if trial['accepted']]
+    if len(accepted) != 1:
+        reason = ('Ambiguous side order: multiple populated, structurally consistent interpretations remain.'
+                  if accepted else 'No side order has both a populated directory and clean structural checks; an empty directory is insufficient evidence.')
+        raise MappingProfileRequired(reason + ' Select an explicit mapping profile.')
+    return accepted[0]
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--root', type=Path, required=True)
@@ -461,7 +481,7 @@ def main():
     def select_side_order(candidates, write_candidate, raw, directory, interpretation, geometry,
                           first_sector_id, mapping_details=None):
         fmt, definition = interpretation
-        trials, accepted = [], []
+        trials = []
         for order, candidate in candidates:
             if stop.is_set(): raise backend.Failure('cancelled')
             write_candidate(candidate)
@@ -474,13 +494,8 @@ def main():
             trials.append(dict(order=order,files=len(entries),directory='populated' if entries else 'empty' if probe['ok'] else 'failed',
                                consistency=quality,findings=findings,accepted=positive,
                                error=probe.get('error') if not probe['ok'] else None))
-            if positive: accepted.append((order,candidate))
         if mapping_details is not None: mapping_details['side_order_trials'] = trials
-        if len(accepted) != 1:
-            reason = ('Ambiguous side order: multiple populated, structurally consistent interpretations remain.'
-                      if accepted else 'No side order has both a populated directory and clean structural checks; an empty directory is insufficient evidence.')
-            raise MappingProfileRequired(reason + ' Select an explicit mapping profile.')
-        order,candidate = accepted[0]
+        order,candidate = candidates[side_order_choice(trials)]
         if mapping_details is not None:
             mapping_details.update(mapping_rule='general_side_order',side_order=order,
                 mapping_basis=dict(track_order=order,sector_order='ascending_id',
@@ -1057,6 +1072,8 @@ def main():
                 evaluation,listing,_=evaluate_candidate(source,view['payload'],'raw',fmt,view['definition'],effective,directory,rid,detecting=True,allow_scoped=False)
                 if not listing['entries'] or evaluation['layout'].get('missing_bytes'):continue
                 quality,count=consistency_evidence(directory/'candidate.raw',fmt,view['definition'],directory)
+                if quality == 'unavailable':
+                    return None
                 if quality!='clean':continue
                 verified=complete_extraction(directory/'candidate.raw',fmt,view['definition'],listing['entries'],directory)
                 evaluation.update(consistency=dict(status='clean',findings=0),file_verification=verified,
@@ -1069,6 +1086,8 @@ def main():
                 accepted.append((view,evaluation,listing))
             except backend.Failure as error:
                 if error.code=='cancelled':raise
+                if error.code in INTERRUPTED_TRIAL_ERRORS:
+                    return None
         if len(accepted)!=1:return None
         view,evaluation,listing=accepted[0]
         detail = evaluation['layout']['source_view']
@@ -1232,7 +1251,9 @@ def main():
         except backend.Failure as error:
             if error.code == 'cancelled':
                 raise
-            if allow_scoped and proposed_profile is None and not raw_layout:
+            # A fallback view cannot establish uniqueness after an interrupted trial.
+            if (allow_scoped and proposed_profile is None and not raw_layout
+                    and not side_order_incomplete(layout.get('side_order_trials', []))):
                 try:viewed=alternate_view()
                 except MappingError:viewed=None
                 except backend.Failure as scoped_error:
@@ -2696,8 +2717,9 @@ def main():
                             mapping_note=None
                             try:
                                 evaluation,listing,mapping=evaluate_candidate(source,data,container,fmt,definition,geo,directory,rid,inventory=td_inventory,detecting=True)
-                            except CandidateFailure:
-                                if container!='imd':raise
+                            except CandidateFailure as failure:
+                                if container!='imd' or side_order_incomplete(failure.evaluation['layout'].get('side_order_trials', [])):
+                                    raise
                                 decoded=decode_imd(data)
                                 available=[]
                                 for head in sorted({track['head'] for track in decoded['tracks']}):
