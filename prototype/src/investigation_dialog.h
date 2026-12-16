@@ -253,6 +253,45 @@ class InvestigationDialog : public QDialog {
   private:
     enum { ReferenceTarget = Qt::UserRole + 1, ReferenceResult };
 
+    static QString orderName(const QString &order) {
+        return order == "alternating" ? "ALT" : order == "side_major" ? "OUTOUT" : "OUTBACK";
+    }
+
+    static QString referenceOverview(const QJsonObject &summary) {
+        if (summary.isEmpty())
+            return "Check files or boot bytes against independent copies to compare the orders.";
+        auto names = [](const QJsonArray &orders) {
+            QStringList labels;
+            for (const auto &order : orders)
+                labels << orderName(order.toString());
+            return labels.join(", ");
+        };
+        const auto status = summary["status"].toString();
+        const auto count = summary["check_count"].toInt();
+        const auto conflicts = summary["conflicting_targets"].toArray();
+        if (!conflicts.isEmpty()) {
+            QStringList targets;
+            for (const auto &value : conflicts) {
+                const auto name = value.toString();
+                targets << (name == "boot" ? QString("the boot region") : name.left(2) + " / " + name.mid(2));
+            }
+            return QString("Conflicting copies for %1. No order can match all versions.").arg(targets.join(", "));
+        }
+        if (status == "conflicting_orders")
+            return "The references agree with different orders. No order matches them all.";
+        if (status == "no_match")
+            return "No order matches all the supplied bytes. Check the copies and disk version.";
+        const auto pending = names(summary["unresolved_orders"].toArray());
+        if (status == "incomplete")
+            return QString("No complete match yet. Checks are incomplete for %1.").arg(pending);
+        const auto matched = names(summary["matching_orders"].toArray());
+        QString message = count == 1 ? QString("This copy matches %1.").arg(matched)
+                                     : QString("All %1 checks match %2.").arg(count).arg(matched);
+        if (!pending.isEmpty())
+            message += QString(" Checks are incomplete for %1.").arg(pending);
+        return message;
+    }
+
     static QString referenceSummary(const QJsonObject &record) {
         const auto outcomes = record["outcomes"].toObject();
         const auto ref = record["reference"].toObject();
@@ -278,6 +317,11 @@ class InvestigationDialog : public QDialog {
         row->addWidget(status, 1);
         row->addWidget(check);
         layout->addLayout(row);
+        auto *overview = new QLabel(referenceOverview(result["reference_summary"].toObject()));
+        overview->setObjectName("orderReferenceOverview");
+        overview->setTextFormat(Qt::PlainText);
+        overview->setWordWrap(true);
+        layout->addWidget(overview);
         // Show the most recent check for the selected row. The report retains earlier checks.
         for (const auto &value : result["reference_checks"].toArray()) {
             const auto record = value.toObject();
@@ -312,6 +356,7 @@ class InvestigationDialog : public QDialog {
                 status->setText("Checking the reference…");
                 QPointer<QDialog> guard(dialog);
                 request({{"op", "investigation_check_reference"}, {"token", token}, {"comparison_id", key},
+                         {"include_summary", true},
                          {"complement_data", inverted}, {"target", item->data(ReferenceTarget).toString()},
                          {"reference", file}}, [=](QJsonObject record, QString error) {
                     if (!guard)
@@ -323,6 +368,7 @@ class InvestigationDialog : public QDialog {
                         return;
                     }
                     item->setData(ReferenceResult, referenceSummary(record));
+                    overview->setText(referenceOverview(record["reference_summary"].toObject()));
                     refresh();
                 });
             });
@@ -357,7 +403,7 @@ class InvestigationDialog : public QDialog {
         for (const auto &value : trials) {
             const auto trial = value.toObject();
             const auto order = trial["order"].toString();
-            const QString title = order == "alternating" ? "ALT" : order == "side_major" ? "OUTOUT" : "OUTBACK";
+            const QString title = orderName(order);
             const auto status = trial["status"].toString();
             const auto files = trial["files"].toObject();
             names.append(files.keys());
@@ -426,8 +472,8 @@ class InvestigationDialog : public QDialog {
         });
         layout->addWidget(hash);
         addReferenceCheck(dialog, layout, grid, result);
-        auto *help = new QLabel("A match applies only to the selected bytes. No order is applied. "
-                                "Export investigation includes reference hashes and sizes without local reference paths.");
+        auto *help = new QLabel("Matches cover only the checked bytes. No order is applied. "
+                                "The report keeps all checks without local reference paths.");
         help->setWordWrap(true);
         layout->addWidget(help);
         auto *close = new QPushButton("Close");

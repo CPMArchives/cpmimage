@@ -258,6 +258,43 @@ The four `investigationComparesFilesAcrossSideOrders` cases and
 For the timeout regression, include `side_order_check` with
 `-k interrupted_order` and `outback_check` with `-k interrupted_competing`.
 
+### Combining reference checks
+
+December 16, 2026. After the first successful reference check, the
+comparison includes a `reference_summary` in the window and JSON report.
+The summary covers one investigation, definition and byte setting.
+Repeating the same check updates the row without increasing `check_count`.
+Different copies of a single file count separately toward the 16 checks
+but count once in `target_count`.
+
+| Status | Evidence |
+| --- | --- |
+| `matches` | Each order in `matching_orders` reproduces every checked byte. Multiple orders can remain. |
+| `incomplete` | No full match yet. At least one order has unavailable evidence and no contradiction. |
+| `conflicting_orders` | Every reference has a match somewhere, but no order can satisfy them together. |
+| `conflicting_copies` | The same target has different reference lengths or hashes. See `conflicting_targets`. |
+| `no_match` | Every order has a known discrepancy and at least one reference has no match. |
+
+`unresolved_orders` lists orders with unavailable evidence and no known
+discrepancy, even when another order matches. A missing file in a fully
+read directory rules out that order for the supplied copy. An unreadable
+directory leaves the file untested. No order can satisfy two incompatible
+copies of one target.
+
+The macOS ARM64 follow-up passed 36 backend cases across `investigation_check`,
+`outback_check`, `source_inspector_check`, `mixed_boot_history_check` and
+`outback_xerox_check` filtered with `-k eight_inch_capture`. Only OUTBACK
+matched all three development files together and the system file in its
+separate comparison. Synthetic SKIP captures in IMD and TD0 paired an ALT
+boot match with an OUTOUT file match. Both reports recorded
+`conflicting_orders` and kept the definition rejected.
+
+Five `investigationComparesFilesAcrossSideOrders` rows and
+`guidedInvestigationKeepsCandidatesAsHypotheses` passed offscreen.
+These include compatible and conflicting SKIP references, conflicting
+copies of a file, and reopening the comparison. The five-target record
+above predates this summary.
+
 ## Reproduction
 
 Set `CPMIMAGE_ROOT` to the checkout, `CPMIMAGE_HELPER` to the target helper and

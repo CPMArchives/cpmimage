@@ -213,6 +213,8 @@ class SourceInspectorCheck(unittest.TestCase):
                     record = self.result('investigation_check_reference', **check, complement_data=True)
                     self.assertEqual(record['outcomes'], dict(alternating='absent', side_major='different', outback='match'))
                     result['reference_checks'] = [record]
+                    result['reference_summary'] = dict(status='matches', check_count=1, target_count=1,
+                        matching_orders=['outback'], unresolved_orders=[], conflicting_targets=[])
                     report = self.directory/f'comparison-{cylinders}-{kind}.json'
                     self.result('investigation_report', token=token, destination=str(report))
                     saved = json.loads(report.read_bytes())
