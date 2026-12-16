@@ -254,6 +254,8 @@ Qualified read-only IMD views handle complete reserved boot tracks with equal by
 
 For complete uniform two-sided IMD captures and strictly validated TD0 inventories, Workbench tests alternating sides and all of side 0 followed by all of side 1. It uses recorded sector IDs in ascending logical order, retains physical scan interleave, and leaves filesystem skew to cpmtools. Automatic selection requires exactly one order with a populated directory and clean structural checks. An empty directory is weak evidence; multiple passing orders remain ambiguous and require an explicit profile. This identifies a usable interpretation, not historical integrity. Explicit mapping files and saved profiles take precedence. Mixed, sparse, damaged or inconsistent-address captures keep their existing inspection/profile paths. RAW files do not retain track/head addresses, so RAW reordering requires a separate geometry hypothesis.
 
+If Workbench reports **Side-order checks were incomplete**, retry the scan. A timeout reading one directory or checking its consistency leaves that order unresolved, even if another order passed. If you already know the layout, you can supply an explicit mapping profile.
+
 Changing the format of an open image checks its private working bytes, including unsaved edits, before committing. An incompatible choice opens a warning dialog and leaves the old filename, format, directory and unsaved changes in place. Cancelling the chooser also leaves them in place. A compatible reinterpretation does not discard edits. A definition requiring a different physical mapping must be reviewed separately against the original capture.
 
 ## RAW layout hypotheses
