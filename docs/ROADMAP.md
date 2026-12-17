@@ -442,10 +442,12 @@ targets, as did the 56 SIG/M file comparisons. The double-sided Tandy IMD
 needed an explicit alternating-side mapping to save.
 
 **December 17, expanded controls.** [Eight more layouts and damaged images](validation/v2.6-catalogue/CONTAINER-DAMAGE.md)
-bring macOS ARM64 coverage to 13 definitions in both containers. The RAW
+bring coverage to 13 definitions in both containers on all five targets. The RAW
 reader now rejects a guessed boot boundary when the directory shows missing
-allocated sectors. Repeat the expanded checks on Windows and Linux ARM64
-and x64. Keep native Linux x64 recognition timing open for the release checkpoint.
+allocated sectors. All 26 complete-image and 88 damage checks passed on each
+target. Keep native Linux x64 recognition timing open for the release checkpoint.
+The [open-message review](validation/v2.6-catalogue/OPEN-EXPLANATIONS.md)
+identifies where the reason for rejection or read-only access is lost.
 
 The [December comparison](validation/v2.6-catalogue/kraemer/README.md)
 joins the expanded master with Larry Kraemer’s 1.45B source. Investigate

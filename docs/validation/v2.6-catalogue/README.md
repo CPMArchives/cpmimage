@@ -20,8 +20,10 @@ catalogue counts and verification statuses unchanged.
 
 ## RAW and IMD save checks
 
-The [expanded macOS run](CONTAINER-DAMAGE.md) covers 13 complete layouts
+The [expanded qualification](CONTAINER-DAMAGE.md) covers 13 complete layouts
 in both containers and exercises damaged copies of eight of them. The
+[open-message review](OPEN-EXPLANATIONS.md) compares the reasons Workbench
+reports with the evidence available during recovery. The original
 five-target results below cover the first five layouts.
 
 ### Initial controls
