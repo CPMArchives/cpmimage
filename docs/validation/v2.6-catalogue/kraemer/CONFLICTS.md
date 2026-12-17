@@ -89,6 +89,6 @@ python3 prototype/tests/kraemer_check.py
 python3 prototype/tests/expanded_catalogue_check.py
 ```
 
-The macOS picker check `expandedCatalogueExplainsStatusAndWithholdsResearchTrials`
-also exercises the TRSI lookup and its explanation. Five-platform qualification
-of the expanded metadata remains pending.
+The picker check `expandedCatalogueExplainsStatusAndWithholdsResearchTrials`
+exercises the TRSI lookup and its explanation. It passed on all five targets
+in the [expanded catalogue qualification](../five-target.md).
