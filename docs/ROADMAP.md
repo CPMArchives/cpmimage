@@ -433,9 +433,9 @@ are unchanged. Independent archival JV3 samples remain open.
 **December 17, DMK inspection.** The inspector now reads FM and MFM
 records independently of filesystem mapping. It distinguishes duplicate IDs,
 bad pointers, deleted marks, separate ID and data CRC failures and incomplete
-records. The [macOS checks](validation/v2.6-dmk-inspection.md) passed 49
-cases. Qualify Windows and Linux ARM64 and x64 next. Seek independent
-archival DMK captures for historical verification.
+records. All 49 [DMK inspection and regression checks](validation/v2.6-dmk-inspection.md)
+passed on each of the five Preview targets. Independent archival DMK
+captures remain outstanding for historical verification.
 
 - Extend the existing read-only mixed-layout foundation to supported differences in boot/data sector sizes, density, numbering, track grouping and side order. Show how physical observations map to filesystem space, with retained/excluded regions and missing records explained.
 - Use parameter evidence from v2.5 to test bounded layout hypotheses. Carry complete-file verification and conflict reporting forward; unknown geometry remains explicit.
