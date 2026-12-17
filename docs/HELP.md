@@ -1,4 +1,6 @@
-# CP/M Image Workbench Help
+# BetterW/B Help
+
+BetterW/B is pronounced **Better Workbench**. The name changed in the 2.6 preview. Existing settings, disk definitions and the `cpmwb` command carry over.
 
 ## Menu keyboard access
 

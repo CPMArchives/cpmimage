@@ -26,6 +26,6 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('app', type=Path)
     parser.add_argument('output', type=Path)
-    parser.add_argument('--volume', default='CPMImage Workbench')
+    parser.add_argument('--volume', default='Better Workbench')
     args = parser.parse_args()
     create(args.app, args.output, args.volume)

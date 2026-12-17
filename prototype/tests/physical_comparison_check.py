@@ -151,7 +151,7 @@ class PhysicalComparisonCheck(unittest.TestCase):
                                      destination=str(path), format=fmt)
                 self.assertEqual(result['sha256'], hashlib.sha256(path.read_bytes()).hexdigest())
                 if fmt == 'txt':
-                    self.assertTrue(path.read_text(encoding='utf-8').startswith('CP/M Image Workbench —'))
+                    self.assertTrue(path.read_text(encoding='utf-8').startswith('BetterW/B —'))
         report=json.loads(target.read_text(encoding='utf-8'));self.assertEqual(len(report['results']),3)
         self.assertEqual(report['sources'][0]['sha256'],hashlib.sha256(before[0]).hexdigest())
         self.assertIn('Unsaved working-image changes',report['coverage'])

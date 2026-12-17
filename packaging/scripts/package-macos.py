@@ -21,8 +21,8 @@ if not (app/'Contents/Resources'/icon).is_file():
  raise SystemExit(f'Missing macOS app icon: {icon}')
 metadata.update(CFBundleExecutable='cpmwb',
                 CFBundleIdentifier='org.cpmarchives.cpmimage.review',
-                CFBundleName='CPMImage Workbench',
-                CFBundleDisplayName='CP/M Image Workbench',
+                CFBundleName='BetterW/B',
+                CFBundleDisplayName='BetterW/B',
                 CFBundleShortVersionString=build_info['version'],
                 CFBundleVersion=build_info['version'],
                 CFBundleIconFile=icon,
@@ -74,5 +74,5 @@ subprocess.run(['codesign','--force','--deep','--sign','-',str(app)],check=True)
 subprocess.run(['codesign','--verify','--deep','--strict',str(app)],check=True)
 dmg = app.parent.parent/'CPMImage-macOS-arm64.dmg'
 subprocess.run([sys.executable, str(Path(__file__).with_name('create-macos-dmg.py')),
-                str(app), str(dmg), '--volume', 'CPMImage Workbench'], check=True)
+                str(app), str(dmg), '--volume', 'Better Workbench'], check=True)
 print(dmg)

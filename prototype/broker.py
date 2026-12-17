@@ -2983,7 +2983,7 @@ def main():
                     if session and any(destination.resolve()==Path(session[key]).resolve() for key in ('source','image','archive_source') if session.get(key)):
                         raise backend.Failure('invalid_destination', 'A report cannot replace the open image.')
                     document=comparison['document']
-                    heading='CP/M Image Workbench — Physical comparison\n' if request.get('format','json')=='txt' else ''
+                    heading='BetterW/B — Physical comparison\n' if request.get('format','json')=='txt' else ''
                     content=(heading+json.dumps(document,indent=2,ensure_ascii=False)+'\n').encode('utf-8')
                     with tempfile.TemporaryDirectory(prefix='cpmwb-report-') as temp:
                         staged=Path(temp)/'report';staged.write_bytes(content)

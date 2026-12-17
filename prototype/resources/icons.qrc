@@ -1,7 +1,8 @@
 <RCC>
   <qresource prefix="/icons">
     <file>cpmimage.png</file>
-    <file>cpmimage-macos.png</file>
+    <file>betterwb-light.png</file>
+    <file>betterwb-dark.png</file>
     <file>toolbar/dark/analyze-disk.png</file>
     <file>toolbar/dark/check-filesystem.png</file>
     <file>toolbar/dark/compare-images.png</file>

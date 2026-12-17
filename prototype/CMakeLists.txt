@@ -5,7 +5,7 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
-set(CPMWB_VERSION "2.4.0" CACHE STRING "Workbench application version")
+set(CPMWB_VERSION "2.6.0" CACHE STRING "Workbench application version")
 set(CPMWB_BUILD_CHANNEL "Preview" CACHE STRING "Preview or Release")
 set_property(CACHE CPMWB_BUILD_CHANNEL PROPERTY STRINGS Preview Release)
 if(NOT CPMWB_BUILD_CHANNEL MATCHES "^(Preview|Release)$")
@@ -51,6 +51,7 @@ if(APPLE)
   target_sources(cpmimage-review PRIVATE resources/cpmimage.icns)
   set_source_files_properties(resources/cpmimage.icns PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
   set_target_properties(cpmimage-review PROPERTIES MACOSX_BUNDLE TRUE
+    MACOSX_BUNDLE_BUNDLE_NAME "BetterW/B"
     MACOSX_BUNDLE_GUI_IDENTIFIER org.cpmarchives.cpmimage.review
     MACOSX_BUNDLE_ICON_FILE cpmimage.icns)
 endif()

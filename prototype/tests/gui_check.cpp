@@ -786,7 +786,21 @@ private slots:
         page.setWindowTitle(workbenchWindowTitle());
         QCOMPARE(tabs->tabText(0), QString("Untitled"));
     }
+    void aboutReportsBuildAndCopiesDetails_data() {
+        QTest::addColumn<bool>("dark");
+        QTest::newRow("light") << false;
+        QTest::newRow("dark") << true;
+    }
     void aboutReportsBuildAndCopiesDetails() {
+        QFETCH(bool, dark);
+        const auto original = QApplication::palette();
+        const auto restore = qScopeGuard([original] { QApplication::setPalette(original); });
+        auto palette = original;
+        palette.setColor(QPalette::Window, dark ? QColor("#202020") : QColor("#eeeeee"));
+        palette.setColor(QPalette::WindowText, dark ? Qt::white : Qt::black);
+        palette.setColor(QPalette::Base, dark ? QColor("#151515") : QColor("#ffffff"));
+        palette.setColor(QPalette::Text, dark ? Qt::white : Qt::black);
+        QApplication::setPalette(palette);
         QTemporaryDir temp;
         Window window(qEnvironmentVariable("CPMIMAGE_ROOT"), "python3",
                       qEnvironmentVariable("CPMIMAGE_HELPER"), 30000, 2000, {},
@@ -796,9 +810,9 @@ private slots:
         QCOMPARE(action->menuRole(), QAction::AboutRole);
         QCOMPARE(window.windowTitle(), workbenchWindowTitle());
         if (QStringLiteral(CPMWB_BUILD_CHANNEL) == "Release")
-            QCOMPARE(window.windowTitle(), QString("CP/M Image Workbench"));
+            QCOMPARE(window.windowTitle(), QString("BetterW/B"));
         else
-            QVERIFY(window.windowTitle().contains(QStringLiteral(CPMWB_VERSION) + " Preview"));
+            QCOMPARE(window.windowTitle(), QStringLiteral("BetterW/B — v" CPMWB_VERSION " Preview"));
         bool checked = false;
         QTimer::singleShot(0, &window, [&] {
             auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget());
@@ -807,7 +821,17 @@ private slots:
             auto *details = dialog->findChild<QPlainTextEdit *>("aboutBuildDetails");
             auto *copy = dialog->findChild<QPushButton *>("copyBuildDetails");
             QVERIFY(details); QVERIFY(copy); QVERIFY(details->isReadOnly());
+            QCOMPARE(dialog->windowTitle(), QString("About BetterW/B"));
+            auto *mark = dialog->findChild<QLabel *>("aboutWordmark");
+            QVERIFY(mark && !mark->pixmap().isNull());
+            const QImage expected(dark ? ":/icons/betterwb-dark.png" : ":/icons/betterwb-light.png");
+            QCOMPARE(mark->pixmap().toImage(), QPixmap::fromImage(expected).toImage());
+            QCOMPARE(mark->accessibleName(), QString("BetterW/B"));
+            QVERIFY(!QPixmap(":/icons/cpmimage.png").isNull());
             const auto text = details->toPlainText();
+            QVERIFY(text.startsWith(QStringLiteral("BetterW/B " CPMWB_VERSION)));
+            const auto capture = qEnvironmentVariable("CPMIMAGE_ABOUT_CAPTURE");
+            if (!capture.isEmpty()) QVERIFY(dialog->grab().save(capture + (dark ? "-dark.png" : "-light.png")));
             for (const auto &field : {"Build date (UTC):", "Git commit:",
                     "Platform:", "Build architecture:", "Runtime architecture:",
                     "cpmtools: 2.23", "LibDsk: 1.5.22", "ImageDisk tools: 0.1.1"})
