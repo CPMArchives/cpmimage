@@ -236,6 +236,56 @@ private slots:
         QTRY_VERIFY(window.findChild<QDialog *>("originalByteInspector"));auto *bytes=window.findChild<QPlainTextEdit *>("originalSourceBytes");QVERIFY(bytes && bytes->isReadOnly());QTRY_VERIFY(!bytes->toPlainText().isEmpty());
         QVERIFY(bytes->toPlainText().startsWith("00000000"));QFile original(path);QVERIFY(original.open(QIODevice::ReadOnly));QFile fixture(root+"/fixtures/ibm3740-independent.raw");QVERIFY(fixture.open(QIODevice::ReadOnly));QCOMPARE(original.readAll(),fixture.readAll());window.findChild<QDialog *>("originalByteInspector")->close();
     }
+    void protectedDmkShowsRecordedBytesAndEmptyTrack() {
+        QTemporaryDir temp;
+        const auto path = temp.filePath("protected.dmk");
+        // Two single-sided 512-byte tracks. Doubled FM, ID 129, deleted mark.
+        QByteArray data = QByteArray::fromHex("ff02000210").leftJustified(16, 0);
+        data += QByteArray::fromHex("8000").leftJustified(128, 0);
+        const auto record = QByteArray::fromHex("fe00008100c95b000000f8") +
+                            QByteArray(128, 'D') + QByteArray::fromHex("5a09"); // bad CRC (5a08)
+        for (char ch : record) { data.append(ch); data.append(ch); }
+        data = data.leftJustified(16 + 1024, 0);
+        QFile image(path);
+        QVERIFY(image.open(QIODevice::WriteOnly));
+        QCOMPARE(image.write(data), data.size());
+        image.close();
+        Window window(qEnvironmentVariable("CPMIMAGE_ROOT"), qEnvironmentVariable("CPMIMAGE_PYTHON","python3"),
+                      qEnvironmentVariable("CPMIMAGE_HELPER"));
+        window.show();
+        QSignalSpy done(&window, &Window::completed);
+        window.inspectImage(path, {}, {});
+        QTRY_VERIFY_WITH_TIMEOUT(!done.isEmpty(), 30000);
+        QVERIFY(window.property("physicalInspectionOnly").toBool());
+        auto *notice = window.findChild<QLabel *>("readOnlyNotice");
+        QVERIFY(notice && notice->isVisible() && notice->text().contains("Read-only DMK"));
+        QVERIFY(notice->text().contains("Deleted data mark"));
+        auto *inspect = window.findChild<QPushButton *>("noticeInspect");
+        QVERIFY(inspect && inspect->isVisible() && inspect->isEnabled());
+        inspect->click();
+        QTRY_VERIFY(window.findChild<QTableWidget *>("physicalDiskSectors"));
+        auto *sectors = window.findChild<QTableWidget *>("physicalDiskSectors");
+        QTRY_COMPARE(sectors->rowCount(), 1);
+        QCOMPARE(sectors->horizontalHeaderItem(0)->text(), QString("Track offset order"));
+        QCOMPARE(sectors->item(0, 1)->text(), QString("129"));
+        QCOMPARE(sectors->item(0, 3)->text(), QString("FM"));
+        QVERIFY(sectors->item(0, 4)->text().contains("CRC mismatch"));
+        QVERIFY(sectors->item(0, 4)->text().contains("Deleted"));
+        auto *bytes = window.findChild<QPlainTextEdit *>("physicalDiskBytes");
+        QTRY_VERIFY(bytes && bytes->toPlainText().contains("|DDDDDDDDDDDDDDDD|"));
+        auto *evidence = window.findChild<QPlainTextEdit *>("physicalDiskEvidence");
+        QVERIFY(evidence && evidence->toPlainText().contains("byte_stride"));
+        auto *tracks = window.findChild<QComboBox *>("physicalDiskTrack");
+        QCOMPARE(tracks->count(), 2);
+        tracks->setCurrentIndex(1);
+        auto *status = window.findChild<QLabel *>("physicalDiskTrackStatus");
+        QTRY_VERIFY(status && status->text().contains("No sector IDs"));
+        QVERIFY(bytes->toPlainText().isEmpty());
+        QCOMPARE(sectors->rowCount(), 0);
+        window.findChild<QDialog *>("physicalDiskInspector")->close();
+        QVERIFY(image.open(QIODevice::ReadOnly));
+        QCOMPARE(image.readAll(), data);
+    }
     void protectedJv3ShowsOriginalDescriptors() {
         QTemporaryDir temporary;
         const auto path = temporary.filePath("protected.jv3");

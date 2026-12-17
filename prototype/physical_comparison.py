@@ -87,9 +87,12 @@ def inventory(data, container, directory, native):
 
 def inspection_inventory(data, container, directory, native):
     """Original bytes for the inspector only. Never supply a filesystem mapping."""
-    if container != 'jv3':
-        return inventory(data, container, directory, native), {}
-    return jv3_inventory(data)
+    if container == 'dmk':
+        from dmk_inspection import dmk_inventory
+        return dmk_inventory(data)
+    if container == 'jv3':
+        return jv3_inventory(data)
+    return inventory(data, container, directory, native), {}
 
 
 def jv3_inventory(data):
@@ -377,10 +380,12 @@ def recorded_numbering(tracks):
                         f'{ranges}. CP/M traversal remains undetermined.')
 
 
-def inspector_view(tracks, source, request, differences, *, jv3=None):
+def inspector_view(tracks, source, request, differences, *, summary=None):
     """Full original-source inventory with positional record identities, not guessed joins."""
     import base64
-    origin=dict(source,name=Path(source['path']).name,sector_order='descriptor' if jv3 else 'scan')
+    container = source['container']
+    order = {'jv3': 'descriptor', 'dmk': 'track_offset'}.get(container, 'scan')
+    origin=dict(source,name=Path(source['path']).name,sector_order=order)
     if 'track_index' not in request:
         rows=[dict(cylinder=t['address'][0],head=t['address'][1],sector_count=len(t['sectors']),map_states=[3 if not s['available'] else 2 if s.get('crc_error') else 4 if s.get('deleted') else 1 for s in t['sectors']]) for t in tracks]
         focus={}
@@ -394,8 +399,8 @@ def inspector_view(tracks, source, request, differences, *, jv3=None):
             elif len(matches)>1:focus['note']='Several recorded tracks share this address. Choose a track explicitly; observations are not paired.'
             elif tracks[matches[0]].get('ambiguous_track'):focus['note']='Original track boundaries are ambiguous in this inventory. Recorded observations remain separate.'
         result=dict(source=origin,tracks=rows,focus=focus)
-        if jv3:
-            result['jv3_summary'] = jv3
+        if summary:
+            result[container + '_summary'] = summary
             return result
         numbering = recorded_numbering(tracks)
         if numbering:
@@ -419,16 +424,16 @@ def inspector_view(tracks, source, request, differences, *, jv3=None):
         sector=track['sectors'][sector_index]
         result = dict(data=base64.b64encode(sector['payload']).decode('ascii'), available=sector['available'],
                       id=sector['id'], address=track['address'], findings=sector['findings'], source=origin)
-        if jv3:
-            result.update(jv3=sector['jv3'], read_only=True,
-                          partial=bool(sector['payload']) and not sector['available'])
+        if summary:
+            result[container] = sector[container]
+            result.update(read_only=True, partial=bool(sector['payload']) and not sector['available'])
         return result
     sectors=[]
     for sector in track['sectors']:
         notes=list(sector['findings'])
         if sector.get('archive_checksum')=='Mismatch':notes.append('Archive checksum mismatch')
         sectors.append(dict(id=sector['id'][2],recorded_id=sector['id'],missing_id=sector['missing_id'],size=sector['size'],
-                            density=sector['jv3']['encoding'] if jv3 else track.get('encoding') or 'Unavailable',
+                            density=sector[container]['encoding'] if summary else track.get('encoding') or 'Unavailable',
                             status='; '.join(notes) or ('Recorded payload' if sector['available'] else 'Payload unavailable')))
     findings=list(track['findings'])
     if track.get('rate_kbps') is not None:findings.insert(0,str(track['rate_kbps'])+' kbps')

@@ -66,13 +66,17 @@ class ContainerSaveCheck(unittest.TestCase):
                 self.assertTrue(track['ok'], track)
                 self.assertEqual(sorted(row['id'] for row in track['result']['sectors']),
                                  list(range(1, 27)))
-                if container == 'jv3':
-                    self.assertFalse(metadata['result']['jv3_summary']['write_protected'])
-                    self.assertEqual(metadata['result']['jv3_summary']['findings'], [])
+                if container in ('jv3', 'dmk'):
+                    summary = metadata['result'][container + '_summary']
+                    self.assertFalse(summary['write_protected'])
+                    self.assertEqual(summary['findings'], [])
                     sample = broker.request('source_metadata', session=token, track=[0, 0], sector_index=0)
                     self.assertTrue(sample['ok'], sample)
                     observation = sample['result']
-                    start = observation['jv3']['data_offset']
+                    start = observation[container]['data_offset']
+                    if container == 'dmk':
+                        self.assertEqual(observation['dmk']['id_crc'], 'Valid')
+                        self.assertEqual(observation['dmk']['data_crc'], 'Valid')
                     expected = (observation['id'][2] - 1) * 128
                     self.assertEqual(base64.b64decode(observation['data']), original[start:start+128])
                     self.assertEqual(original[start:start+128], broker.image.read_bytes()[expected:expected+128])

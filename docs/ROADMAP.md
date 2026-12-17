@@ -428,7 +428,14 @@ read-only sector inspection directly from the opening notice. The
 [five-target checks](validation/v2.6-jv3-inspection.md) cover mixed densities,
 duplicate IDs, data marks, incomplete payloads and two descriptor blocks.
 All 37 cases passed on each target. Filesystem access and write requirements
-are unchanged. Independent archival JV3 samples and DMK inspection remain open.
+are unchanged. Independent archival JV3 samples remain open.
+
+**December 17, DMK inspection.** The inspector now reads FM and MFM
+records independently of filesystem mapping. It distinguishes duplicate IDs,
+bad pointers, deleted marks, separate ID and data CRC failures and incomplete
+records. The [macOS checks](validation/v2.6-dmk-inspection.md) passed 49
+cases. Qualify Windows and Linux ARM64 and x64 next. Seek independent
+archival DMK captures for historical verification.
 
 - Extend the existing read-only mixed-layout foundation to supported differences in boot/data sector sizes, density, numbering, track grouping and side order. Show how physical observations map to filesystem space, with retained/excluded regions and missing records explained.
 - Use parameter evidence from v2.5 to test bounded layout hypotheses. Carry complete-file verification and conflict reporting forward; unknown geometry remains explicit.
@@ -760,9 +767,9 @@ v2.5.0 with pinned VDK-80 source. Existing ranking, DPB evidence, source
 preservation and reviewed recovery are retained. No release-blocking regression
 was established; this work does not alter the v2.5.0 release.
 
-The [JV3 inspector](validation/v2.6-jv3-inspection.md) is the first part
-of the recommended read-only DMK/JV3 inventories. DMK, consistent
-layer-specific recognition outcomes and focused discovery/false-positive
+The [JV3](validation/v2.6-jv3-inspection.md) and
+[DMK](validation/v2.6-dmk-inspection.md) inspectors provide the recommended
+read-only inventories. Consistent layer-specific recognition outcomes and focused discovery/false-positive
 fixtures remain investigation candidates. Broader parameter inference stays within the
 existing intelligent-investigation sequence. Positive foreign-filesystem
 identification is an unassigned pre-3.0 candidate pending documented positive and
