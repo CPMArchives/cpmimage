@@ -146,6 +146,10 @@ class ContainerTestCase(unittest.TestCase):
             self.assertEqual(opened['definition_sha256'], revision)
             self.assertEqual(opened['unused_tail_filled'], trimmed)
             self.assertEqual(opened['source_sha256'], digest(image.read_bytes()))
+            if container == 'imd' and name == 'bettercpm-mm-80t-ds-data' and not image.with_name(image.name + '.mapping.json').exists():
+                self.assertIn('verified mapping', opened['interpretation_notice'])
+                self.assertIn('side order', opened['interpretation_notice'])
+                self.assertIn('failed_check', opened['read_only_view'])
             if prefix:
                 boot_file = self.directory / 'system.bin'
                 self.result('systems_export', session=opened['session'], path=str(boot_file))

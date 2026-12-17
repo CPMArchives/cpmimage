@@ -339,13 +339,41 @@ Window::Window(QString root, QString python, QString helper, int deadlineMs, int
     source->setMinimumWidth(0);
     source->setTextInteractionFlags(Qt::TextSelectableByMouse);
     layout->addWidget(source);
+    openingNotice = new QWidget;
+    auto *noticeLayout = new QVBoxLayout(openingNotice);
+    noticeLayout->setContentsMargins(0, 0, 0, 0);
     readOnlyNotice = new QLabel;
     readOnlyNotice->setObjectName("readOnlyNotice");
     readOnlyNotice->setTextFormat(Qt::PlainText);
     readOnlyNotice->setWordWrap(true);
     readOnlyNotice->setTextInteractionFlags(Qt::TextSelectableByMouse);
-    readOnlyNotice->hide();
-    layout->addWidget(readOnlyNotice);
+    noticeLayout->addWidget(readOnlyNotice);
+    auto *actions = new QHBoxLayout;
+    auto noticeButton = [actions](const char *name, const QString &text) {
+        auto *button = new QPushButton(text);
+        button->setObjectName(name);
+        actions->addWidget(button);
+        return button;
+    };
+    noticeDetails = noticeButton("noticeDetails", "Image details…");
+    noticeInspect = noticeButton("noticeInspect", "Inspect disk…");
+    noticeFormats = noticeButton("noticeFormats", "Try another format…");
+    noticeConvert = noticeButton("noticeConvert", "Convert to Editable Image…");
+    actions->addStretch();
+    noticeLayout->addLayout(actions);
+    connect(noticeDetails, &QPushButton::clicked, this, [this] {
+        if (openingFailure.isEmpty()) { showImageInformation(); return; }
+        QMessageBox box(QMessageBox::Information, "Opening details", {}, QMessageBox::Ok, this);
+        box.setTextFormat(Qt::PlainText);
+        box.setText(openingFailure);
+        box.setInformativeText(openingDiagnostic);
+        box.exec();
+    });
+    connect(noticeInspect, &QPushButton::clicked, this, [this] { showPhysicalDiskInspector(); });
+    connect(noticeFormats, &QPushButton::clicked, formats, &QPushButton::click);
+    connect(noticeConvert, &QPushButton::clicked, this, &Window::offerReadOnlyConversion);
+    openingNotice->hide();
+    layout->addWidget(openingNotice);
     auto *splitter = new QSplitter;
     splitter->setObjectName("browserSplitter");
     userAreas = new QListWidget;
@@ -789,6 +817,7 @@ void Window::sendPending() {
 void Window::resetImage() {
     dirty = false; writeConfirmed = false; unpublished = false;
     session.clear(); image.clear(); directoryEntries = {}; imageNote.clear();
+    openingFailure.clear(); openingDiagnostic.clear(); readOnlyView = {};
     snapshotHash.clear(); exportDiagnostics.clear();
     diskSpace->hide();
     { QSignalBlocker block(userAreas); userAreas->setCurrentItem(nullptr); userAreas->clearSelection(); }
@@ -807,17 +836,51 @@ void Window::resetImage() {
     formats->setText("Open or create an image first");
     setWindowTitle(workbenchWindowTitle()); setBusy(busy);
 }
+void Window::updateOpeningNotice() {
+    const bool failed = !openingFailure.isEmpty();
+    const bool readOnly = !session.isEmpty() && !sideOriginal.isEmpty();
+    const bool retained = session.isEmpty() && !physicalPath.isEmpty() && image == physicalPath;
+    const bool inspectionOnly = retained && !inspectionStatus.isEmpty();
+    openingNotice->setVisible(failed || readOnly || inspectionOnly);
+    if (!failed && !readOnly && !inspectionOnly) return;
+    openingNotice->setEnabled(!busy);
+    noticeDetails->setText(failed ? "Opening details…" : "Image details…");
+    noticeDetails->setVisible(failed ? !openingDiagnostic.isEmpty() : readOnly);
+    noticeInspect->setVisible(retained || readOnly);
+    noticeInspect->setText(retained && physicalContainer != "imd" && physicalContainer != "td0"
+                           ? "Inspect bytes…" : "Inspect disk…");
+    noticeFormats->setVisible(retained && !catalogueRows.isEmpty());
+    noticeConvert->setVisible(!failed && readOnly && !sideInspection.isEmpty() && sideNumber >= 0);
+    if (failed) {
+        readOnlyNotice->setText(openingFailure);
+        return;
+    }
+    QString issue = sideInspection.value("first_sector_issue").toString();
+    const auto reasons = sideInspection.value("reasons").toArray();
+    if (issue.isEmpty() && !reasons.isEmpty()) issue = reasons.first().toString();
+    if (inspectionOnly) {
+        if (physicalContainer == "td0")
+            issue = QString("%1 affected sectors. Their contents may be missing or unreliable.").arg(sideInspection.value("affected").toInt());
+        readOnlyNotice->setText("Read-only inspection — " + issue + " Inspect the original sectors or try another format.");
+        return;
+    }
+    QString reason = imageNote;
+    if (sideNumber >= 0) {
+        reason = QString("Only side %1 is open. Workbench cannot safely save the whole disk from this view.").arg(sideNumber);
+        if (!issue.isEmpty()) reason += " " + issue;
+    } else if (reason.isEmpty() || reason == "None.") {
+        reason = "Workbench could not verify how to save this layout safely.";
+    }
+    if (reason.size() > 480) reason = reason.left(480) + "…";
+    if (readOnlyView.value("kind") != "intact_file_recovery") {
+        if (!reason.startsWith("Read-only")) reason.prepend("Read-only — ");
+        reason += " You can view and export the listed files.";
+    }
+    readOnlyNotice->setText(reason);
+}
 void Window::setBusy(bool value) {
     busy = value;
-    const bool readOnly = !session.isEmpty() && !sideOriginal.isEmpty();
-    readOnlyNotice->setVisible(readOnly);
-    if (readOnly) {
-        const auto reason = imageNote.isEmpty() || imageNote == "None."
-            ? QString("This image is open through a private read-only view.") : imageNote;
-        readOnlyNotice->setText("Read-only — " + reason.left(400) +
-            (reason.size()>400 ? QString("…") : QString()) +
-            "\nFiles can be viewed and exported. File → Convert to Editable Image checks supported conversions or explains the limitation. Image information contains the full details.");
-    }
+    updateOpeningNotice();
     openButton->setEnabled(!busy);
     openAction->setEnabled(!busy);
     findChild<QPushButton *>("toolbarNew")->setEnabled(!busy);
@@ -1267,6 +1330,8 @@ void Window::browseImageDiskSide(const QString &path, const QString &original, i
 void Window::inspectImage(const QString &path, const QString &explicitFormat, const QString &type) {
     if (busy) return;
     inspectionStatus.clear();
+    openingFailure.clear(); openingDiagnostic.clear();
+    if (session.isEmpty()) physicalPath.clear();
     requestedImage = QFileInfo(path).absoluteFilePath();
     requestedFormat = explicitFormat;
     requestedContainer = type;
@@ -1281,6 +1346,8 @@ void Window::openImage(const QString &path, const QString &fmt, const QString &t
     requestedImage.clear();
     requestedFormat.clear();
     retainSource = false;
+    sideOriginal.clear(); sideInspection = {}; sideNumber = -1;
+    physicalPath.clear(); inspectionStatus.clear();
     resetImage();
     image = QFileInfo(path).absoluteFilePath();
     format = fmt;
@@ -1301,6 +1368,10 @@ void Window::openDefinition(const QJsonObject &definition, bool sidecar, bool sw
         return;
     }
     const QString path = switching ? image : requestedImage;
+    if (sideOriginal.isEmpty()) {
+        inspectionStatus.clear();
+        sideInspection = {};
+    }
     requestedImage.clear();
     const auto fingerprint = inspectedHash;
     const auto previousSession = session;
@@ -1439,12 +1510,38 @@ void Window::chooseFormat(const QJsonObject &inspection, bool switching) {
     connect(list, &QListWidget::itemDoubleClicked, &dialog, [&] {
         if (buttons->button(QDialogButtonBox::Open)->isEnabled()) dialog.accept();
     });
+    auto candidates = inspection["candidates"].toArray();
+    if (inspection["diagnostics_truncated"].toBool()) {
+        QHash<QString, QJsonObject> metadata;
+        for (const auto &value : catalogueRows) {
+            const auto row = value.toObject();
+            metadata.insert(row["id"].toString(), row);
+        }
+        for (int i = 0; i < candidates.size(); ++i) {
+            auto candidate = candidates[i].toObject();
+            const auto row = metadata.value(candidate["id"].toString());
+            if (row["definition_sha256"] == candidate["definition_sha256"])
+                candidate["catalogue_status"] = row["catalogue_status"];
+            candidates[i] = candidate;
+        }
+    }
+    QHash<QString, int> candidatePositions;
+    for (int index = 0; index < candidates.size(); ++index)
+        candidatePositions.insert(candidates.at(index).toObject()["id"].toString(), index);
     auto updateButtons = [&] {
         const bool enabled = list->currentItem() && list->currentItem()->data(Qt::UserRole).toJsonObject()["executable"] != QJsonValue(false);
         const bool reviewing = group->currentIndex() == proposalsGroup;
         const bool readable = enabled && list->currentItem()->data(Qt::UserRole).toJsonObject()["reading_hypothesis"].isString();
         buttons->button(QDialogButtonBox::Open)->setEnabled(enabled && (!reviewing || readable) && !loadingChoices && (!directoryPreview || !directoryPreview->pending()));
-        buttons->button(QDialogButtonBox::Open)->setText(reviewing && readable ? "Open read-only" : previewing ? "Apply" : "Open");
+        const auto selected = enabled ? list->currentItem()->data(Qt::UserRole).toJsonObject() : QJsonObject{};
+        const int position = candidatePositions.value(selected["id"].toString(), -1);
+        const auto candidate = position < 0 ? QJsonObject{} : candidates[position].toObject();
+        const auto evaluation = candidate["evaluation"].toObject();
+        const bool readOnly = !switching && !reviewing && !candidate.isEmpty()
+            && candidate["definition_sha256"] == selected["definition_sha256"]
+            && (evaluation["layout"].toObject()["kind"] == "read_only_filesystem_view"
+                || !evaluation["recorded_parameter_conflicts"].toArray().isEmpty());
+        buttons->button(QDialogButtonBox::Open)->setText((reviewing && readable) || readOnly ? "Open read-only" : previewing ? "Apply" : "Open");
         favorite->setVisible(!reviewing);
         favorite->setEnabled(enabled && !reviewing);
         editFormats->setEnabled((!reviewing || enabled) && !loadingChoices && (!directoryPreview || !directoryPreview->pending()));
@@ -1464,14 +1561,14 @@ void Window::chooseFormat(const QJsonObject &inspection, bool switching) {
         hint->setWordWrap(true);
         layout->insertWidget(0, hint);
     }
-    auto candidates = inspection["candidates"].toArray();
-    QHash<QString, int> candidatePositions;
-    for (int index = 0; index < candidates.size(); ++index)
-        candidatePositions.insert(candidates.at(index).toObject()["id"].toString(), index);
     QHash<QString, QJsonObject> rejected;
     for (const auto &value : inspection["rejected"].toArray()) {
         const auto rejection = value.toObject();
         rejected.insert(rejection["id"].toString(), rejection);
+    }
+    for (const auto &value : inspection["rejection_groups"].toArray()) {
+        const auto finding = value.toObject();
+        for (const auto &id : finding["ids"].toArray()) rejected.insert(id.toString(), finding);
     }
     int rejectedCount = inspection["rejected_count"].toInt();
     bool findingsInvalidated = false;
@@ -1495,7 +1592,7 @@ void Window::chooseFormat(const QJsonObject &inspection, bool switching) {
                 lines << compatibility["reason"].toString();
             }
             if (group->currentIndex()==proposalsGroup && selectedRow["evaluation"].isObject()) {
-                lines << selectedRow["evidence"].toString();
+                lines.prepend(selectedRow["evidence"].toString());
                 const auto evaluation=selectedRow["evaluation"].toObject();
                 const auto verified=evaluation["file_verification"].toObject();
                 lines << QString("Complete extraction checked: %1 files, %2 bytes. File contents are readable under this interpretation; historical identity is unconfirmed.")
@@ -1548,14 +1645,15 @@ void Window::chooseFormat(const QJsonObject &inspection, bool switching) {
                     }
                 }
                 const auto recovery=evaluation["layout"].toObject()["source_view"].toObject();
-                if(recovery["kind"]=="intact_file_recovery") {
-                    lines << candidate["evidence"].toString();
-                    for(const auto &value:recovery["blocked_files"].toArray()) {
-                        const auto file=value.toObject();
-                        lines << QString("Not exportable: %1 — %2.").arg(file["name"].toString(),
-                            file["allocation_findings"].toArray().isEmpty() ? "unavailable sector data" : "unresolved allocation references");
-                    }
+                if (!recovery.isEmpty()) {
+                    const auto evidence = candidate["evidence"].toString();
+                    lines.prepend(recovery["kind"] == "intact_file_recovery" ? evidence :
+                                  "Read-only — " + recovery["read_only_reason"].toString(evidence));
+                    const auto affected = FormatDiagnostics::viewDetails(recovery);
+                    if (!affected.isEmpty()) lines.insert(1, affected);
                 }
+                if (!evaluation["recorded_parameter_conflicts"].toArray().isEmpty())
+                    lines.prepend("Read-only — This layout disagrees with the boot parameters. The directory may be incomplete.");
                 const auto details = FormatDiagnostics::describe(evaluation);
                 lines << (details.isEmpty() ? candidate["evidence"].toString() : details);
             } else if (rejected.contains(id)) {
@@ -1563,7 +1661,9 @@ void Window::chooseFormat(const QJsonObject &inspection, bool switching) {
                 lines << "Not an automatic recognition candidate."
                       << FormatDiagnostics::rejection(reason["stage"].toString(), reason["code"].toString());
                 const auto detail = reason["detail"].toString();
-                if (!detail.isEmpty()) lines << detail;
+                const auto summary = FormatDiagnostics::openingReason(reason["code"].toString(), detail);
+                lines.prepend(summary);
+                if (!detail.isEmpty() && !summary.contains(detail)) lines << detail;
             }
         }
         if (!findingsInvalidated && inspection["proposal_tested"].toInt() > 0) {
@@ -1576,14 +1676,15 @@ void Window::chooseFormat(const QJsonObject &inspection, bool switching) {
         if (!findingsInvalidated && !inspection["proposal_note"].toString().isEmpty())
             lines << inspection["proposal_note"].toString();
         if (rejectedCount > 0 && group->currentIndex() != proposalsGroup) {
-            lines << QString("%1 definitions rejected. Select a definition in All formats to see its available findings.")
-                     .arg(rejectedCount);
+            lines << QString("%1 definitions rejected. Select a definition in %2 to see its available findings.")
+                     .arg(rejectedCount).arg(group->itemText(1));
         }
         if (findingsInvalidated)
             lines << "The format catalogue changed. Reopen the image to run detection again.";
         else if (inspection["diagnostics_truncated"].toBool() || rejectedCount > rejected.size())
             lines << "Some detailed findings were omitted.";
         findings->setPlainText(lines.join('\n'));
+        findings->moveCursor(QTextCursor::Start);
         findings->setVisible(!lines.isEmpty());
     };
     connect(list, &QListWidget::currentItemChanged, &dialog, showFindings);
@@ -3043,7 +3144,7 @@ void Window::finishBatch() {
     if (closing) std::exchange(closing, {})();
 }
 void Window::offerReadOnlyConversion() {
-    if(imageNote.startsWith("Read-only recovery:")) {
+    if(readOnlyView.value("kind") == "intact_file_recovery") {
         QMessageBox::information(this,"Read-only recovery","This capture has unavailable or conflicting sectors. Intact files and fully recorded boot tracks can be exported, but this recovery view cannot become a complete editable disk image.");
         return;
     }
@@ -3056,7 +3157,7 @@ void Window::offerReadOnlyConversion() {
             "\n\nWorkbench does not yet provide a verified editable conversion for this type of read-only view. The current conversion path handles specific complete IMD inspection layouts; it does not handle every readable interpretation. This limitation alone does not mean the source is damaged."
             "\n\nThe original is unchanged. You can view and export readable files and inspect the original tracks and sectors."); return;
     }
-    const auto token = sideInspection["token"].toString();
+    const auto token = sideInspection.value("token").toString();
     requestBrokerResult({{"op", "imd_conversion_plan"}, {"inspection", token}},
         [this, token](const QJsonObject &plan, const QString &failure) {
             if (!failure.isEmpty() || !plan["available"].toBool()) {
@@ -3092,18 +3193,20 @@ void Window::showImageInformation() {
         details = QString("Source image: %1\nContainer: IMD\nOriginal image SHA-256: %2\n\nThis complete image is read-only. Workbench displays verified CP/M files through a private read-only view. The image has differing track layouts or recorded addresses; it cannot safely be edited in place. Every original track remains preserved and is available in Physical Disk Inspector.\n\nImage layout for file browsing: %3\nFiles: %4\nFile-browsing view SHA-256: %5\n\nFiles can be viewed and exported. To make changes, use Convert to Editable Image. Workbench offers a new double-sided image only if it can verify that the complete filesystem and every recorded sector payload are preserved. If that cannot be verified, the image remains read-only.\n\nExport retains CP/M record padding.")
             .arg(sideOriginal, sideFingerprint, format).arg(directoryEntries.size()).arg(snapshotHash);
     }
-    const bool recovery=imageNote.startsWith("Read-only recovery:");
+    const bool recovery=readOnlyView.value("kind") == "intact_file_recovery";
     if (!sideOriginal.isEmpty() && sideInspection.isEmpty() && !recovery)
         details=QString("Source image: %1\nContainer: %2\nFormat interpretation: %3\n\nWhy read-only:\n%4\n\nThe original is unchanged. Workbench can view and export files through this private interpretation, but no verified editable conversion is implemented for this view. This does not by itself indicate damage. File → Convert to Editable Image explains the current limitation.\n\nFile-browsing snapshot SHA-256: %5")
             .arg(sideOriginal,container,format,imageNote,snapshotHash);
-    if(recovery)details=QString("Source image: %1\nFormat interpretation: %2\nOriginal SHA-256: %3\n\n%4\n\nOnly files whose recorded bytes are complete are listed. File export preserves CP/M record padding. Export system tracks is available only when every reserved byte is recorded. Editing, disk-image saving and interpretation of the temporary recovery view are blocked. Inspect the original capture for unavailable or conflicting sectors.")
+    if(recovery)details=QString("Source image: %1\nFormat interpretation: %2\nOriginal SHA-256: %3\n\n%4\n\nThis is not a complete disk image. Only files whose recorded bytes are complete are listed. File export preserves CP/M record padding. Export system tracks is available only when every reserved byte is recorded. Editing, disk-image saving and interpretation of the temporary recovery view are blocked. Inspect the original capture for unavailable or conflicting sectors.")
         .arg(sideOriginal,format,snapshotHash,imageNote);
+    const auto findings = FormatDiagnostics::viewDetails(readOnlyView);
+    if (!findings.isEmpty()) details += "\n\n" + findings;
     QDialog dialog(this);dialog.setWindowTitle("Image information");dialog.resize(700,420);
     auto *layout=new QVBoxLayout(&dialog);
     auto *text=new QTextEdit;text->setObjectName("imageInformationText");text->setReadOnly(true);
     text->setPlainText(details+(exportDiagnostics.isEmpty()?QString():"\n\n"+exportDiagnostics));layout->addWidget(text);
     auto *buttons = new QDialogButtonBox(QDialogButtonBox::Close);
-    if (!sideOriginal.isEmpty() && !recovery) {
+    if (!sideOriginal.isEmpty() && !sideInspection.isEmpty() && !recovery) {
         auto *conversion = buttons->addButton("Check Editable Conversion…", QDialogButtonBox::ActionRole);
         conversion->setObjectName("checkEditableConversion");
         connect(conversion, &QPushButton::clicked, &dialog, [this, &dialog] { dialog.accept(); QTimer::singleShot(0, this, &Window::offerReadOnlyConversion); });
@@ -3112,6 +3215,7 @@ void Window::showImageInformation() {
     if (container == "imd") {
         if (!imdTimestamp.isEmpty()) text->append("\nIMD header timestamp: " + imdTimestamp);
         text->append("\nIMD comment:\n" + imdComment.toHtmlEscaped());
+        text->moveCursor(QTextCursor::Start);
     }
     connect(buttons,&QDialogButtonBox::rejected,&dialog,&QDialog::reject);
     dialog.exec();
@@ -3320,6 +3424,7 @@ void Window::showImageDiskInspection(const QJsonObject &inspection, const QStrin
     const auto tracks = inspection["tracks"].toArray();
     inspectionStatus = "Read-only IMD inspection · No editable working image created.";
     status->setText(inspectionStatus);
+    updateOpeningNotice();
     auto *dialog = new QDialog(this);
     dialog->setAttribute(Qt::WA_DeleteOnClose);
     dialog->setWindowModality(Qt::ApplicationModal);
@@ -3344,7 +3449,9 @@ void Window::showImageDiskInspection(const QJsonObject &inspection, const QStrin
         : firstSideOnly && mixedLayout && physicalHeads.size() == 2
         ? QString("The two sides use different disk layouts. Workbench will open the first side separately so you can browse its CP/M files. The original image stays unchanged.")
         : QString("This image's recorded layout cannot be opened as one CP/M disk. Workbench can open a supported side separately to look for its files. The original image stays unchanged.");
-    auto *openingHelp = new QLabel(explanationText, dialog);
+    const auto issue = inspection["first_sector_issue"].toString();
+    auto *openingHelp = new QLabel(issue.isEmpty() ? explanationText : issue + " " + explanationText, dialog);
+    openingHelp->setTextFormat(Qt::PlainText);
     openingHelp->setObjectName("imageDiskOpeningHelp"); openingHelp->setWordWrap(true); layout->addWidget(openingHelp);
     auto *details = new QGroupBox("Track and sector details", dialog);
     details->setObjectName("imageDiskDetails");
@@ -3455,6 +3562,7 @@ void Window::showTeleDiskInspection(const QJsonObject &inspection, const QString
     inspectionStatus = QString("Read-only TD0 inspection · %1 affected sectors · No editable working image created.")
                            .arg(inspection["affected"].toInt());
     status->setText(inspectionStatus);
+    updateOpeningNotice();
     auto *dialog = new QDialog(this);
     dialog->setAttribute(Qt::WA_DeleteOnClose);
     dialog->setWindowModality(Qt::ApplicationModal);
@@ -3719,16 +3827,28 @@ void Window::fail(const QString &message, const QJsonObject &details) {
         batchInFlight=false; finishBatch(); return;
     }
     setBusy(false);
+    const auto attempted = operation == "inspect" ? requestedImage : image;
+    const auto attemptedFormat = operation == "inspect" ? requestedFormat : format;
     if (operation == "open" && !retainSource) {
         if(session.isEmpty() && image==physicalPath && !physicalPath.isEmpty())retainPhysicalImage();else resetImage();
     }
+    if ((operation == "open" || operation == "inspect") && !attempted.isEmpty()
+            && details["code"] != "cancelled" && session.isEmpty()) {
+        openingFailure = "Could not open " + QFileInfo(attempted).fileName()
+            + (attemptedFormat.isEmpty() ? QString() : " with " + attemptedFormat) + ". " + message;
+        openingDiagnostic = details["code"].toString() + "  " + details["detail"].toString();
+        openingDiagnostic = openingDiagnostic.trimmed();
+        updateOpeningNotice();
+    }
     if (operation == "catalogue" || operation == "inspect") requestedImage.clear();
     retainSource = false;
-    status->setText(message);
+    status->setText(!openingFailure.isEmpty() && (operation == "open" || operation == "inspect")
+                    ? "Opening failed. The original image is unchanged." : message);
     if (operation == "change_format") {
         QMessageBox warning(QMessageBox::Warning, "Incompatible disk format",
             "The selected format could not be applied. The current format and all unsaved changes have been kept.",
             QMessageBox::Ok, this);
+        warning.setTextFormat(Qt::PlainText);
         warning.setObjectName("incompatibleFormatWarning");
         warning.setInformativeText(message);
         warning.exec();
@@ -3763,7 +3883,13 @@ void Window::readReply() {
                 message = "The source image changed. Open it again before exporting.";
             } else message = reply["message"].toString();
         }
+        else if (operation == "open" || operation == "inspect" || operation == "change_format" || operation == "directory_preview")
+            message = FormatDiagnostics::openingReason(code, reply["message"].toString());
         else message = "Cannot complete the operation (" + code + "). " + reply["message"].toString();
+        if (operation == "open" || operation == "inspect") {
+            fail(message, {{"code", code}, {"detail", reply["message"]}});
+            return;
+        }
         const auto details = operation == "definition_check_image" && reply["evaluation"].isObject()
             ? QJsonObject{{"evaluation", reply["evaluation"]}} : QJsonObject{};
         fail(message, details); return;
@@ -4022,6 +4148,8 @@ void Window::readReply() {
         imageGeometry = result["geometry"].toObject();
         imdComment = result["imd_comment"].toString();
         imdTimestamp = result["imd_timestamp"].toString();
+        openingFailure.clear(); openingDiagnostic.clear();
+        readOnlyView = result["read_only_view"].toObject();
         if(result["read_only_view"].isObject()) {
             sideOriginal=image;sideNumber=-1;
             imageNote=result["interpretation_notice"].toString();

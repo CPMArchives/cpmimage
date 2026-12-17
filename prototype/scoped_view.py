@@ -147,3 +147,26 @@ def candidates(data,container,geometry,definition,recorded=None,head_zero=False,
         key=(hashlib.sha256(row['payload']).digest(),row['definition'])
         if key not in unique:unique[key]=row
     return list(unique.values())
+
+
+def read_only_reason(view, tracks=()):
+    """Describe why reading these files does not establish a safe write layout."""
+    for track in tracks:
+        for sector in track['sectors']:
+            if sector.get('deleted'):
+                return (f"Sector {sector['id']} on cylinder {track['cylinder']}, head {track['head']} "
+                        "has a deleted data mark. Workbench can read the bytes but cannot safely "
+                        "rewrite the mark. This flag does not mean a CP/M file was deleted.")
+    if view.get('unmapped_tail_bytes'):
+        return f"{view['unmapped_tail_bytes']} trailing bytes fall outside this format. Saving could discard them."
+    if view.get('unmapped_tracks') or view.get('excluded_tracks') or view.get('excluded_observations'):
+        return "This format leaves some recorded tracks or sectors outside the file view. Saving could discard them."
+    if view['kind'] == 'mixed_boot_prefix':
+        return "The boot area uses a different layout from the file area. Workbench cannot safely rewrite both together."
+    if view['kind'] == 'reserved_prefix_hypothesis':
+        return f"The directory was found using an estimated {view['prefix_bytes']}-byte offset. The boot area is unverified."
+    if view['kind'] == 'logical_sector_units':
+        return "The recorded sector sizes differ from the units used to read files. Saving needs a verified sector mapping."
+    if view['kind'].startswith('recorded_head'):
+        return "The recorded sector addresses need a separate interpretation. Workbench cannot safely rewrite these addresses."
+    return "Workbench can read the files, but saving requires a verified mapping from file data to disk sectors."

@@ -228,7 +228,11 @@ private slots:
         window.inspectImage(path,"4mb-hd","raw");QTRY_VERIFY_WITH_TIMEOUT(done.size()>0,30000);
         QVERIFY(window.property("physicalInspectionOnly").toBool());QCOMPARE(window.property("imagePath").toString(),path);
         auto *formats=window.findChild<QPushButton *>("chooseFormat");QVERIFY(formats->isEnabled());QCOMPARE(formats->text(),QString("Interpret using…"));
-        auto *physical=window.findChild<QAction *>("physicalDiskInspectorAction");QVERIFY(physical && physical->isEnabled());physical->trigger();
+        auto *inspect = window.findChild<QPushButton *>("noticeInspect");
+        auto *retry = window.findChild<QPushButton *>("noticeFormats");
+        QVERIFY(inspect && inspect->isVisible() && inspect->isEnabled());
+        QVERIFY(retry && retry->isVisible() && retry->isEnabled());
+        inspect->click();
         QTRY_VERIFY(window.findChild<QDialog *>("originalByteInspector"));auto *bytes=window.findChild<QPlainTextEdit *>("originalSourceBytes");QVERIFY(bytes && bytes->isReadOnly());QTRY_VERIFY(!bytes->toPlainText().isEmpty());
         QVERIFY(bytes->toPlainText().startsWith("00000000"));QFile original(path);QVERIFY(original.open(QIODevice::ReadOnly));QFile fixture(root+"/fixtures/ibm3740-independent.raw");QVERIFY(fixture.open(QIODevice::ReadOnly));QCOMPARE(original.readAll(),fixture.readAll());window.findChild<QDialog *>("originalByteInspector")->close();
     }
@@ -582,17 +586,144 @@ private slots:
         full->trigger();QTRY_VERIFY(!workspace.isFullScreen());QVERIFY(!full->isChecked());
         workspace.showFullScreen();QTRY_VERIFY(full->isChecked());workspace.showNormal();QTRY_VERIFY(!full->isChecked());
     }
-    void readOnlyViewExplainsUnavailableConversion() {
-        const auto path=qEnvironmentVariable("CPMWB_READONLY_VIEW");
-        if(path.isEmpty()) QSKIP("Read-only filesystem fixture not configured");
+    void openingReasonsStayVisible() {
         QTemporaryDir temp;
+        const auto root = qEnvironmentVariable("CPMIMAGE_ROOT");
+        const auto path = temp.filePath("short.raw");
+        const auto fixture = root + "/fixtures/ibm3740-independent.raw";
+        QVERIFY(QFile::copy(fixture, path));
+        QVERIFY(QFile::resize(path, 9984));
+        Window window(root, qEnvironmentVariable("CPMIMAGE_PYTHON","python3"), qEnvironmentVariable("CPMIMAGE_HELPER"),
+                      30000, 2000, {}, temp.filePath("settings.ini"), temp.filePath("definitions"));
+        window.show();
+        QSignalSpy done(&window, &Window::completed);
+        window.inspectImage(path, "ibm-3740", "raw");
+        QVERIFY(done.wait(30000));
+        QVERIFY(!done.takeFirst().first().toBool());
+        auto *notice = window.findChild<QLabel *>("readOnlyNotice");
+        QVERIFY(notice && notice->isVisible());
+        QVERIFY2(notice->text().contains("beyond the end"), qPrintable(notice->text()));
+        QVERIFY(notice->text().contains("short.raw with ibm-3740"));
+        QVERIFY(notice->text().contains("complete copy"));
+        QVERIFY(!notice->text().contains("image_truncated"));
+        auto *details = window.findChild<QPushButton *>("noticeDetails");
+        QVERIFY(details && details->isVisible() && details->isEnabled());
+        bool sawCode = false;
+        QTimer::singleShot(0, &window, [&] {
+            if (auto *box = qobject_cast<QMessageBox *>(QApplication::activeModalWidget())) {
+                sawCode = box->informativeText().contains("image_truncated");
+                box->accept();
+            }
+        });
+        details->click();
+        QVERIFY(sawCode);
+        window.openImage(fixture, "ibm-3740", "raw");
+        QVERIFY(done.wait(30000));
+        QVERIFY2(done.takeFirst().first().toBool(), qPrintable(window.lastError()));
+        QVERIFY(!notice->isVisible() && !details->isVisible());
+    }
+    void recoveryExplainsWithheldFiles() {
+        QTemporaryDir temp;
+        const auto root = qEnvironmentVariable("CPMIMAGE_ROOT");
+        QFile raw(root + "/fixtures/ibm3740-independent.raw");
+        QVERIFY(raw.open(QIODevice::ReadOnly));
+        QFile imd(temp.filePath("partial.imd"));
+        QVERIFY(imd.open(QIODevice::WriteOnly));
+        imd.write("IMD 1.18: Synthetic recovery control\r\n\x1a");
+        for (int c = 0; c < 77; ++c) {
+            const char header[] = {0, char(c), 0, 26, 0};
+            imd.write(header, sizeof header);
+            for (int id = 1; id <= 26; ++id) imd.putChar(char(id));
+            for (int id = 1; id <= 26; ++id) {
+                // User 15's TAIL.BIN starts in block 4, six logical slots into track 3.
+                imd.putChar(char(c == 3 && id == 11 ? 5 : 1));
+                imd.write(raw.read(128));
+            }
+        }
+        imd.close();
+        Window window(root, qEnvironmentVariable("CPMIMAGE_PYTHON","python3"), qEnvironmentVariable("CPMIMAGE_HELPER"),
+                      30000, 2000, {}, temp.filePath("settings.ini"), temp.filePath("definitions"));
+        window.show();
+        QSignalSpy done(&window, &Window::completed);
+        QFile defs(temp.filePath("diskdefs"));
+        QVERIFY(defs.open(QIODevice::WriteOnly));
+        defs.write("diskdef test-3740\n seclen 128\n tracks 77\n sectrk 26\n blocksize 1024\n maxdir 64\n skew 6\n bootsec 52\n os 2.2\nend\n");
+        defs.close();
+        window.loadCatalogue(defs.fileName());
+        QVERIFY(done.wait(30000));
+        QVERIFY(done.takeFirst().first().toBool());
+        bool explained = false;
+        QTimer picker;
+        connect(&picker, &QTimer::timeout, &window, [&] {
+            auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+            if (!dialog || dialog->objectName() != "formatPicker") return;
+            auto *box = dialog->findChild<QDialogButtonBox *>();
+            auto *button = box->button(QDialogButtonBox::Open);
+            if (!button->isEnabled()) return;
+            auto *findings = dialog->findChild<QPlainTextEdit *>("formatPickerDiagnostics");
+            explained = findings->isVisible() && button->text() == "Open read-only"
+                && findings->toPlainText().section('\n', 0, 0).contains("TAIL.BIN (user 15)");
+            picker.stop();
+            button->click();
+        });
+        picker.start(25);
+        window.inspectImage(imd.fileName());
+        QVERIFY(done.wait(30000));
+        picker.stop();
+        QVERIFY2(done.takeFirst().first().toBool(), qPrintable(window.lastError()));
+        QVERIFY(explained);
+        auto *notice = window.findChild<QLabel *>("readOnlyNotice");
+        QVERIFY(notice && notice->isVisible());
+        QVERIFY2(notice->text().contains("TAIL.BIN (user 15)"), qPrintable(notice->text()));
+        QVERIFY(notice->text().contains("recorded read error"));
+        QVERIFY(!window.findChild<QPushButton *>("toolbarSave")->isEnabled());
+        QVERIFY(!window.findChild<QPushButton *>("noticeConvert")->isVisible());
+        auto *details = window.findChild<QPushButton *>("noticeDetails");
+        QVERIFY(details && details->isVisible() && details->isEnabled());
+        bool sawLocation = false;
+        QTimer::singleShot(0, &window, [&] {
+            if (auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget())) {
+                auto *text = dialog->findChild<QTextEdit *>("imageInformationText");
+                sawLocation = text && text->toPlainText().contains("cylinder 3, head 0, sector 11");
+                dialog->accept();
+            }
+        });
+        details->click();
+        QVERIFY(sawLocation);
+        QVERIFY(notice->isVisible());
+    }
+    void readOnlyViewExplainsUnavailableConversion() {
+        QTemporaryDir temp;
+        auto path = qEnvironmentVariable("CPMWB_READONLY_VIEW");
+        if (path.isEmpty()) {
+            path = temp.filePath("extra.raw");
+            QVERIFY(QFile::copy(qEnvironmentVariable("CPMIMAGE_ROOT") + "/fixtures/ibm3740-independent.raw", path));
+            QFile image(path);
+            QVERIFY(image.open(QIODevice::Append));
+            QCOMPARE(image.write(QByteArray(128, 'X')), 128);
+        }
         Window window(qEnvironmentVariable("CPMIMAGE_ROOT"),qEnvironmentVariable("CPMIMAGE_PYTHON","python3"),qEnvironmentVariable("CPMIMAGE_HELPER"),30000,2000,{},temp.filePath("settings.ini"));
         window.show();QSignalSpy done(&window,&Window::completed);
         window.openImage(path,"ibm-3740","raw");
         QTRY_COMPARE_WITH_TIMEOUT(done.size(),1,30000);
         QVERIFY2(done.takeFirst()[0].toBool(),qPrintable(window.lastError()));
         auto *notice=window.findChild<QLabel *>("readOnlyNotice");QVERIFY(notice && notice->isVisible());
-        QVERIFY(notice->text().contains("Read-only"));QVERIFY(notice->text().contains("Convert to Editable Image"));
+        QVERIFY(notice->text().contains("Read-only"));
+        if (qEnvironmentVariable("CPMWB_READONLY_VIEW").isEmpty())
+            QVERIFY(notice->text().contains("128 trailing bytes"));
+        auto *details = window.findChild<QPushButton *>("noticeDetails");
+        QVERIFY(details->isVisible());
+        bool correctView = false;
+        QTimer::singleShot(0, &window, [&] {
+            if (auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget())) {
+                auto *text = dialog->findChild<QTextEdit *>("imageInformationText");
+                correctView = text && text->toPlainText().contains("Why read-only")
+                    && !dialog->findChild<QPushButton *>("checkEditableConversion");
+                dialog->accept();
+            }
+        });
+        details->click();
+        QVERIFY(correctView);
         auto *conversion=window.findChild<QAction *>("convertReadOnlyImage");QVERIFY(conversion);
         auto *menu=qobject_cast<QMenu *>(conversion->parent());QVERIFY(menu);
         QMetaObject::invokeMethod(menu,"aboutToShow",Qt::DirectConnection);QVERIFY(conversion->isEnabled());
@@ -1720,6 +1851,8 @@ private slots:
         QCOMPARE(side.entryCount(), actual.isEmpty() ? 0 : 1);
         QVERIFY(tabs->tabText(0).contains("INTGR.IMD")); QVERIFY(!tabs->tabText(0).contains(".raw"));
         QVERIFY(side.findChild<QLabel *>("selectionStatus")->text().contains("Original unchanged"));
+        QVERIFY(side.findChild<QLabel *>("readOnlyNotice")->text().contains("Only side 0"));
+        QVERIFY(side.findChild<QPushButton *>("noticeConvert")->isVisible());
         QVERIFY(!side.findChild<QPushButton *>("toolbarSave")->isEnabled());
         QVERIFY(!side.findChild<QPushButton *>("toolbarImport")->isEnabled());
         for (auto *action : workspace.menuBar()->actions()) {
@@ -1851,6 +1984,9 @@ private slots:
         QVERIFY(!window.findChild<QPushButton *>("toolbarSave")->isEnabled());
         QVERIFY(window.findChild<QLabel *>("selectionStatus")->text().contains("Read-only IMD inspection"));
         dialog->reject();
+        auto *reason = window.findChild<QLabel *>("readOnlyNotice");
+        QVERIFY(reason->isVisible() && reason->text().contains("deleted data mark"));
+        QVERIFY(window.findChild<QPushButton *>("noticeInspect")->isVisible());
         QVERIFY(source.open(QIODevice::ReadOnly)); QCOMPARE(source.readAll(), data);
     }
 
@@ -1906,7 +2042,11 @@ private slots:
         QTRY_COMPARE(done.size(), 1);
         QVERIFY(done.first().first().toBool());
         QVERIFY(status->text().contains("Read-only TD0 inspection"));
-        auto *fullAction=window.findChild<QAction *>("physicalDiskInspectorAction");QVERIFY(fullAction&&fullAction->isEnabled());fullAction->trigger();
+        auto *reason = window.findChild<QLabel *>("readOnlyNotice");
+        QVERIFY(reason->isVisible() && reason->text().contains("2 affected sectors"));
+        auto *inspect = window.findChild<QPushButton *>("noticeInspect");
+        QVERIFY(inspect && inspect->isVisible() && inspect->isEnabled());
+        inspect->click();
         QTRY_VERIFY(window.findChild<QDialog *>("physicalDiskInspector"));auto *full=window.findChild<QDialog *>("physicalDiskInspector");
         QTRY_VERIFY(full->findChild<QPlainTextEdit *>("physicalDiskBytes")->toPlainText().contains("58 58"));
         QVERIFY(full->findChild<QLabel *>("physicalDiskByteStatus")->text().contains("CRC error"));full->reject();
@@ -3927,6 +4067,8 @@ private slots:
             const auto rejected = formatItems(list, "too-small");
             QCOMPARE(rejected.size(), 1);
             list->setCurrentItem(rejected.first());
+            QVERIFY(findings->toPlainText().startsWith("The image size does not fit this format"));
+            QCOMPARE(findings->verticalScrollBar()->value(), 0);
             QVERIFY(findings->toPlainText().contains("Not an automatic recognition candidate"));
             QVERIFY(findings->toPlainText().contains("RAW image size disagrees"));
             checked = true;

@@ -77,7 +77,7 @@ def plan(tracks, geometry, *, directory_findings=False):
                       missing_physical_tracks=[list(a) for a in addresses if a not in by_address])
         accepted.append(recovery)
     if len(accepted)!=1:
-        raise RecoveryError('The damaged capture does not establish one unique logical side order.')
+        raise RecoveryError('Workbench could not verify a single side order for reading the two sides. Check the format and track order.')
     return accepted[0]
 
 
@@ -164,7 +164,10 @@ def _single_head_plan(tracks, geometry, *, allow_complete=False,directory_findin
     directory=[]
     for lba in range(boot,boot+(dirs*32+size-1)//size):
         payload=read(lba)
-        if payload is None:raise RecoveryError('Directory bytes are unavailable; use sector inspection.')
+        if payload is None:
+            c, h, sid = address(lba)
+            raise RecoveryError(f"Directory sector {sid} on cylinder {c}, head {h} is unavailable. "
+                                "Workbench cannot reliably match filenames to their data.")
         directory.append(payload)
     raw_directory=b''.join(directory)[:dirs*32]
     quarantined=None
@@ -231,3 +234,43 @@ def _single_head_plan(tracks, geometry, *, allow_complete=False,directory_findin
         directory_interpretation='Unresolved directory records or allocation references; original entries retained without judging whether the pattern was intentional.',
         withheld_directory_records=quarantined['withheld_directory_records'])
     return dict(probe=bytes(probe),exports=exports,lengths=lengths,report=report)
+
+
+def recovery_notice(report, tracks):
+    """Explain the first affected file or sector. Keep the full lists in the report."""
+    count = report['files']
+    blocked = report['blocked_files']
+    parts = [f"Read-only recovery: {count} intact file{'s' if count != 1 else ''} available for export."]
+    address = None
+    if blocked:
+        first = blocked[0]
+        name = first['name']
+        if name[:2].isdigit():
+            name = f"{name[2:]} (user {int(name[:2])})"
+        if len(blocked) > 1:
+            parts.append(f"{len(blocked)} files withheld.")
+        if first.get('unavailable_sectors'):
+            address = first['unavailable_sectors'][0]
+            parts.append(f"{name} is withheld because some file data is unavailable.")
+        else:
+            parts.append(f"{name} is withheld because its disk allocation is unresolved.")
+    if not report['boot_complete']:
+        parts.append('Boot export is blocked because reserved bytes are unavailable.')
+        address = address or report['boot_missing_sectors'][0]
+    if report.get('withheld_directory_records'):
+        parts.append('Some directory records could not be verified.')
+    if report['missing_sectors'] and report.get('physical_geometry_confirmed') is not False:
+        c, h, sid = address or report['missing_sectors'][0]
+        codes = [s.get('code') for t in tracks if (t['cylinder'], t['head']) == (c, h)
+                 for s in t['sectors'] if s['id'] == sid]
+        issue = ('has a recorded read error' if any(code in (5, 6, 7, 8) for code in codes)
+                 else 'has no recorded data' if not codes or codes == [0]
+                 else 'could not be verified')
+        parts.append(f"Sector {sid} on cylinder {c}, head {h} {issue}.")
+    elif report.get('identical_duplicates'):
+        parts.append('The image contains repeated sector records.')
+    elif report.get('excluded_records') or report.get('excluded_tracks'):
+        parts.append('Some recorded data falls outside the selected layout.')
+    if report['boot_complete'] and report['boot_bytes']:
+        parts.append('Reserved boot bytes are present and exportable.')
+    return ' '.join(parts)
