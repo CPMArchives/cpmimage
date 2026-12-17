@@ -48,6 +48,40 @@ def raw_evidence(text, rows):
         yield dict(row, collection_path=row['url'])
 
 
+def container_checks(entries, checks, controls):
+    """Attach only reviewed synthetic results, independently of historical status."""
+    fixtures = {row['format']: row for row in controls if not row['trimmed']}
+    for name, record in checks.items():
+        entry, fixture = entries.get(name), fixtures.get(name)
+        if (not entry or not entry['executable'] or not fixture
+                or not isinstance(record, dict) or not {'raw', 'imd'}.intersection(record)
+                or record.get('definition_sha256') != entry['definition_sha256']
+                or record.get('fixture') != fixture['file']
+                or set(record) - {'definition_sha256', 'fixture', 'raw', 'imd'}):
+            raise ValueError(f'Review the container checks for {name} again.')
+        coverage = {}
+        for kind in ('raw', 'imd'):
+            if kind not in record:
+                continue
+            row = record[kind]
+            if (not isinstance(row, dict)
+                    or set(row) - {'source_sha256', 'exported_sha256', 'saved_sha256', 'write_mapping'}
+                    or not isinstance(row.get('source_sha256'), str)
+                    or not re.fullmatch(r'[0-9a-f]{64}', row['source_sha256'])
+                    or row.get('exported_sha256') != fixture['export_sha256']):
+                raise ValueError(f'Invalid {kind} read evidence for {name}.')
+            coverage[kind] = dict(read='synthetic')
+            if 'saved_sha256' in row or 'write_mapping' in row:
+                mappings = ('default', 'explicit_alt') if kind == 'imd' else ('default',)
+                if (row.get('write_mapping') not in mappings
+                        or not isinstance(row.get('saved_sha256'), str)
+                        or not re.fullmatch(r'[0-9a-f]{64}', row['saved_sha256'])
+                        or row['saved_sha256'] == row['source_sha256']):
+                    raise ValueError(f'Invalid {kind} save evidence for {name}.')
+                coverage[kind]['write'] = row['write_mapping']
+        entry['container_checks'] = coverage
+
+
 def build(master, ledger, helper):
     associations = ledger['associations']
     blocks = catalogue.definitions(master)
@@ -187,6 +221,8 @@ def build(master, ledger, helper):
         if name not in geometries or geometries[name] != geometries.get(target):
             raise ValueError(f'Incompatible or unavailable alias {name} for {target}.')
         layout_aliases[name] = {**entries.pop(name), **alias}
+    container_checks(entries, json.loads((ROOT/'fixtures/diskdefs-container-checks.json').read_bytes()),
+                     json.loads((ROOT/'fixtures/final-track-manifest.json').read_bytes()))
     return ''.join(executable.values()), dict(schema_version=1,
         master_sha256=hashlib.sha256(master.encode()).hexdigest(),
         associations_sha256=hashlib.sha256(json.dumps(ledger,sort_keys=True).encode()).hexdigest(),

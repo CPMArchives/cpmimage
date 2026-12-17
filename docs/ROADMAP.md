@@ -435,6 +435,13 @@ The long-term target is read/write access to every CP/M format representable
 in RAW or IMD. Track read and write evidence separately for each format and
 container. Keep TD0 interpretation and archive publication separate.
 
+**December 17.** The picker and Disk Format Editor now report [separate RAW
+and IMD tests](validation/v2.6-catalogue/README.md#raw-and-imd-save-checks)
+for five bundled definitions. All ten synthetic cases passed on macOS ARM64.
+The double-sided Tandy IMD needed an explicit alternating-side mapping to
+save. Remaining work includes Windows and Linux checks on x64 and ARM64,
+coverage for other layouts and tests with damaged images.
+
 The [December comparison](validation/v2.6-catalogue/kraemer/README.md)
 joins the expanded master with Larry Kraemer’s 1.45B source. Investigate
 disputed definitions against independent samples. Prioritize mixed-prefix

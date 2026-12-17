@@ -287,6 +287,11 @@ private slots:
             if(!list->item(0)->data(Qt::UserRole).toJsonObject()["compatibility"].isObject())return;
             auto *group=dialog->findChild<QComboBox *>();group->setCurrentIndex(1);
             auto *search=dialog->findChild<QLineEdit *>("formatPickerSearch");
+            search->setText("bettercpm-mm-80t-ds-data");
+            auto *notes=dialog->findChild<QPlainTextEdit *>("formatPickerDiagnostics");
+            if (list->count()!=1 || !notes || !notes->toPlainText().contains("explicit ALT mapping")) {
+                poll.stop();dialog->reject();QFAIL("Missing IMD save condition in catalogue evidence");
+            }
             for (const auto &pair : QList<QPair<QString, QString>>{
                     {"Mitsubishi PLC", "22disk-mit2"}, {"Seiko · 5.25-inch", "22disk-sei1"},
                     {"PCW 8256 · 5.25-inch", "22disk-ams1"}, {"PCW 9256", "22disk-amsd"},
@@ -880,11 +885,12 @@ private slots:
             QCOMPARE(editor->findChild<QComboBox *>("diskFormatOs")->currentIndex(), 0);
             QTRY_VERIFY(records->findData("ibm-3740") >= 0);
             editor->findChild<QPushButton *>("diskFormatValidate")->click();
-            QTRY_VERIFY(validation->text().contains("invalid_definition"));
+            QTRY_VERIFY2(validation->text().contains("invalid_definition"),qPrintable(validation->text()));
             const auto index = records->findData("ibm-3740");
             records->setCurrentIndex(index);
             emit records->activated(index);
             QTRY_VERIFY(validation->text().contains("Catalogue entry"));
+            QVERIFY(validation->text().contains("Synthetic RAW") && validation->text().contains("Synthetic IMD"));
             QVERIFY(!identifier->isEnabled());
             editor->findChild<QPushButton *>("diskFormatDuplicate")->click();
             QCOMPARE(identifier->text(), QString());

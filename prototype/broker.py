@@ -266,15 +266,17 @@ def main():
 
     def catalogue_links(blocks, bundled):
         peers = catalogue.raw_peers(provenance.get('raw_pairs', ()), blocks) if bundled else {}
-        return active_aliases(blocks, bundled), peers
+        return active_aliases(blocks, bundled), peers, bundled
 
     def provenance_for(name, text, detailed=False, links=None):
-        aliases, peers = links if links is not None else catalogue_links(definitions, bundled_active)
+        aliases, peers, using_bundle = links if links is not None else catalogue_links(definitions, bundled_active)
         bundled = catalogue_provenance.get(name) or layout_aliases.get(name)
         record = catalogue.catalogue_status(text, bundled)
-        result = {key: record[key] for key in ('status','origin','summary','capability_findings','kraemer_aliases','scopy_aliases') if key in record}
-        if record.get('evidence'):
-            result['summary'] += f" {len(record['evidence'])} recorded image evidence item(s); machine associations are separate."
+        result = {key: record[key] for key in ('status','origin','capability_findings','kraemer_aliases','scopy_aliases') if key in record}
+        checks = record.get('container_checks', {}) if using_bundle else {}
+        if checks:
+            result['container_checks'] = checks
+        result['summary'] = catalogue.evidence_summary(record, checks)
         result['source_notes'] = record.get('source_notes', [])[:4]
         if detailed:
             result['source_notes'] = record.get('source_notes', [])
@@ -2035,8 +2037,9 @@ def main():
                         return dict(review_only=str(error), source=text)
                     return dict(record=imported.record, diagnostics=[asdict(d) for d in imported.diagnostics])
             imported = catalogue.import_definition(text)
+            links = catalogue_links(definitions, bundled_active and 'catalogue_identifier' in request)
             return dict(record=imported.record, diagnostics=[asdict(item) for item in imported.diagnostics],
-                        catalogue_status=provenance_for(imported.record['identifier'], text, detailed=True))
+                        catalogue_status=provenance_for(imported.record['identifier'], text, detailed=True, links=links))
 
         record = request['record']
         rendered = render_record(record)
