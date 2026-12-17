@@ -1,0 +1,138 @@
+{
+  "version": "2.6.0 Preview",
+  "date": "2026-12-18",
+  "source_commit": "2d25c84bb21eff599016da1d5b0c2d377709abca",
+  "git_tree": "500b18950673b2863f1b80fd3f6850d3fd6005d7",
+  "macos_reference_commit": "2d25c84bb21eff599016da1d5b0c2d377709abca",
+  "input_manifest_sha256": "f1e9bc26ad3631d44b3ba21b5d92079334176db1ef67d97aa73333feb1127a0e",
+  "lifeboat_imd_sha256": "72068be65c3369668d0ab07906a3a136c0564c47bdbce36b237cff961e5a3b0e",
+  "scope": "macOS ARM64 host, Windows 11 and Debian 13 ARM64 guests. Windows x64 uses emulation and Linux x64 uses QEMU. Each target passed the same 34 backend and 11 desktop cases on the identical source tree. Setup, teardown and application diagnostics are excluded from the case counts.",
+  "backend": {
+    "mixed_boot": 16,
+    "mixed_boot_history": 1,
+    "source_inspector": 14,
+    "filesystem_structure": 2,
+    "teledisk": 1
+  },
+  "selected_tests": {
+    "mixed_boot": [
+      "test_declared_prefix_retains_bytes_and_rejects_wrong_offsets",
+      "test_directory_link_requires_one_physical_observation_after_skew",
+      "test_explicit_prefix_keeps_reserved_logical_tracks_in_td0_and_imd",
+      "test_generated_prefix_definition_works_with_stock_cpmtools",
+      "test_large_but_fully_recorded_boot_tracks_are_preserved",
+      "test_mixed_block_round_trip_crosses_heads_and_tracks",
+      "test_mixed_map_distinguishes_directory_padding_limits_and_identical_sides",
+      "test_mixed_prefix_keeps_all_identified_bytes_and_retains_unaddressed_observations",
+      "test_mixed_prefix_near_search_uses_effective_definition_in_all_containers",
+      "test_no_padding_no_partial_boot_no_uncertain_bytes",
+      "test_qualified_mixed_boot_preserves_all_payload_bytes_and_files",
+      "test_record_spaced_sector_ids_preserve_mixed_track_payloads",
+      "test_skip_cannot_choose_between_two_readable_side_orders",
+      "test_skip_counts_first_track_once_in_cro6_and_cro7",
+      "test_skip_requires_one_intact_fm_track_and_a_consistent_mfm_body",
+      "test_uniform_head_view_rejects_incomplete_or_uncertain_mapping"
+    ],
+    "mixed_boot_history": [
+      "test_lifeboat_preserves_fm_and_mfm_boot_bytes_and_files"
+    ],
+    "source_inspector": [
+      "test_capture_inspector_keeps_duplicate_missing_and_error_records",
+      "test_columbia_complement_is_explicit_and_keeps_both_readings",
+      "test_columbia_report_shares_limit_across_payload_modes",
+      "test_even_odd_arc2_shape_uses_definition_skew_across_heads",
+      "test_imd_original_inventory_and_scan_identity",
+      "test_investigation_exports_numbering_as_observation_only",
+      "test_jv3_free_storage_second_header_and_bounds",
+      "test_jv3_marks_sizes_and_offsets",
+      "test_jv3_protected_duplicate_and_partial_bytes",
+      "test_numbered_comparison_follows_physical_positions_in_all_orders",
+      "test_numbered_comparison_requires_exact_shape_and_no_explicit_mapping",
+      "test_numbering_requires_consistent_capture_evidence",
+      "test_raw_original_payload_survives_working_edits_and_checks_fingerprint",
+      "test_recorded_numbering_preserves_storage_scan_and_physical_addresses"
+    ],
+    "filesystem_structure": [
+      "test_cpm_plus_and_wide_block_pointers",
+      "test_working_extents_blocks_and_revisions"
+    ],
+    "teledisk": [
+      "test_source_metadata_lifetime"
+    ]
+  },
+  "desktop": [
+    "mixedDirectoryJumpUsesRecordedScanPosition",
+    "mixedDensityPreservesFirstTrackInBothInspectors",
+    "physicalInspectorsShowRecordedNumberingWithoutChangingScanOrder",
+    "physicalMapZoomScrollAndFilter",
+    "physicalDiskInspectorUsesActiveTab",
+    "filesystemStructureInspectorLinksWorkingImage",
+    "filesystemCombinedLayoutLinksFilesAndFindings",
+    "filesystemFindingLinksToAllocationBlock",
+    "allocationMapWholeDiskZoomAndMultipleExtents",
+    "allocationMapRejectsPartialSnapshot",
+    "scopedFilesystemViewDisablesWriting"
+  ],
+  "targets": {
+    "macos-arm64": {
+      "passed": 45,
+      "qt": "6.12.0",
+      "binary_sha256": {
+        "gui": "83c25b9367b313618684e264369986ef8fa8e06c461ea67570a65adb22f94a3d",
+        "app": "bd77c19593c3ded39a1d5b1a0415605daf1f04636aa1ccebbe81b437958cc3ce",
+        "helper": "83c3493f8a052bce237b21466835f70bd70193d8c310fa82e1b1d71400a9cbb8",
+        "python": "35ffa2b4b2a02f2b51e4abd06144a76d7023bb103e0a50ede10011784e67c545",
+        "cpmcp": "073857e735958aff4a87dd82ee99a4ed7e3b5c712d2d4603d4b9efbbc110aa28",
+        "imdcmp": "1de5022f1fec3fed4c8446fcfb0e5dfdf1d3b381feacffb45e434882026cc7b1"
+      }
+    },
+    "windows-arm64": {
+      "passed": 45,
+      "qt": "6.12.0",
+      "binary_sha256": {
+        "helper": "a91989032e1451ff5bd3db693f17eec1155dd3f2bc8b03616bb6cf81f2084a40",
+        "python": "46851212e3a4fc1846086dc9c7be10aeb156320b1f68dfbd86eafa56a4b0d8b4",
+        "imdcmp": "d63a738b50d49a43970ae70f8290f407fa83fee5ebad7be35680763bf0b60e22",
+        "cpmcp": "7461e117e84aa39ed809ad453d71a2d85f964b78b6498cbb710a7890b9370317",
+        "gui": "fba3f794894cb0e3712e96a5bfc8d97daadce8bf5b56fe4d7b50083be4f3cca9",
+        "app": "77d99008fa7e948955aa1b3a7377328c7d6e7881bd0e6c74fda8bc2b55eba693"
+      }
+    },
+    "windows-x86-64": {
+      "passed": 45,
+      "qt": "6.12.0",
+      "binary_sha256": {
+        "helper": "ba73097ffd090a5177ce76cbfbf0dbb2f933e37b43cd7ef3a9eba22aebd711fa",
+        "python": "7c2fc2b303a4ee3cc14cc17b47bc6e8bca98c78792edd123b846a560da44b203",
+        "imdcmp": "bafb5e251a0f64c022f145551f0f2e07ddf54e423d0d7ddbfec03368f83b6fdd",
+        "cpmcp": "2ace62b3fad9576fcd33c70db1d42370e92b15c7b7bd063cb61e0fefcec3cc06",
+        "gui": "03c4cc7a75a2c75d953b8cb7cadd98c705a81c18f5e20b13ab90c8ea1e32e8a4",
+        "app": "a9ba91a3fa8105263492135e8bb6ad5387095b19b36ef823a077a6f727bbfa16"
+      }
+    },
+    "linux-arm64": {
+      "passed": 45,
+      "qt": "6.12.0",
+      "binary_sha256": {
+        "helper": "ed87ca55d81c7c801fa03d6c5b8e2aad0d5058d885e1a39a6c9079b5b2b034b5",
+        "python": "3e01debfc85f5b41a9bd088ac8981309a5369ab78dcafb3174ae52fa58ad0e6c",
+        "imdcmp": "a704a807615a65aaa220eb2592f6a36b083084921fe8b789d013fac5212fc9c6",
+        "cpmcp": "d3f79211e114e01308babdabe10a852cc5ab90a448ad2716b707f91dd582a045",
+        "gui": "85556221b205dbd9118b56c432a0a34183db2b6f80e4a51ca1c25d296197fc0f",
+        "app": "915411fc682b06050bf9ffae7a519d4c1fd0dea374b7d91ff1455565ef27ce9a"
+      }
+    },
+    "linux-x86-64": {
+      "passed": 45,
+      "qt": "6.8.2",
+      "binary_sha256": {
+        "helper": "f1707a2d44f5a4197ff9ec8c5b6c28bb7690f616101df13b3dd33c24a60a21da",
+        "python": "9f6141a7161b6d338d027cd4c94f41817584ac1358a16d649b3629af520b0a0f",
+        "imdcmp": "a0e6b1f43c5d647b92b99d7db8713de645ebb0f0c1914a29f3d5a79e3b1cd572",
+        "cpmcp": "3439c13fa9ada35e287d330446e50c2ae0946d13d289c87ae8d4f631f4f23a77",
+        "gui": "c7bba8f752d71a79cbda2218e9652aa07ddc445c9e27d1c9e0c8eca748ec78b7",
+        "app": "d1602ab2ac79e72380db3abec19ea9e7c43c711494f0f3bdf675a563ce756db4"
+      }
+    }
+  }
+}
