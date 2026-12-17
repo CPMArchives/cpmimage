@@ -1,0 +1,202 @@
+{
+  "date": "2026-12-17",
+  "source_commit": "c879d306c79167fc9d41edb7314a7bd0fa199614",
+  "git_tree": "f7aaa74f69751c9b7d370358ab6e1688283afdf5",
+  "version": "2.6.0 Preview",
+  "scope": "Targeted recognition checks. Windows 11 and Debian 13 guests run ARM64 natively. Windows x64 uses emulation and Linux x64 uses QEMU. Single broker requests, with the architectures tested sequentially in each guest.",
+  "shared_backend": [
+    "catalogue_workload",
+    "sigm_exports"
+  ],
+  "shared_desktop": [
+    "openingReasonsStayVisible",
+    "formatPickerRetainsRecognizedShortRaw",
+    "imageDiskSideBrowsesWithoutSaving",
+    "imageDiskSideBrowsesWithoutSaving (historical Osborne INTGR.IMD)"
+  ],
+  "macos_backend": {
+    "container_evidence": 26,
+    "expanded_catalogue": 10,
+    "catalogue_workload": 3,
+    "sigm_exports": 1,
+    "catalogue": 8,
+    "disk_format_broker": 20,
+    "scoped_view": 7,
+    "capture_recovery": 21,
+    "broker": 16,
+    "side_order": 5,
+    "imd_inspection": 10,
+    "near_match": 5,
+    "recognition_variations": 6,
+    "container_damage": 88,
+    "raw_layout": 6
+  },
+  "macos_desktop": "Same 15 scenarios as open-explanations.json with the new broker and helper.",
+  "macos_comparison": "Six identical inspection replies before and after batching, also checked using the new broker with the prior helper. Child counts include hypothesis search and consistency checks. Blank is a 100 KiB E5 side, empty and full are IBM 3740 fixtures, numeric IDs are SIG/M volumes.",
+  "reply_comparison": {
+    "blank": {
+      "reply_sha256": "cf6d6568dada49df09dbf0dc98fd79cfc0ac68ba7c28bdc7e14a139182b3598d",
+      "source_sha256": "7f29f4a0c4ef5d095a9e413b3f16d18a0b62046b685fbd9ccc259f842757629e",
+      "helper_calls_before": 379,
+      "helper_calls_after": 44
+    },
+    "empty": {
+      "reply_sha256": "f7631011bee3cc7c839fe9d87e89f1f0f970968d8c51246de32dadab64ab196c",
+      "source_sha256": "5282acacf2a071353d5955eed018e6d24ab7b7690ddf61b8dc1ea408e1d7f9da",
+      "helper_calls_before": 127,
+      "helper_calls_after": 35
+    },
+    "001": {
+      "reply_sha256": "e146adeefeab1e87cf844bf2c21b9eeaa7de686d917593b5b05db71b9bed3761",
+      "source_sha256": "5ca5e90dcace28c3a8274d3d9fe761c70dfb71c87f1698bf72822f864af54348",
+      "helper_calls_before": 28,
+      "helper_calls_after": 3
+    },
+    "006": {
+      "reply_sha256": "654ef06ca25d39045f985b2d1df71b338729c0dc2c2bc93eaf524b92514c39a0",
+      "source_sha256": "73cb0db67dd02f4b8fda0df91a1e4d9008cadf9d76b2cd4a024d5a78564ea829",
+      "helper_calls_before": 28,
+      "helper_calls_after": 5
+    },
+    "008": {
+      "reply_sha256": "7a13a5332a99030eafad282a061b76106b8c0206d97b533bd2cd85508f20d06e",
+      "source_sha256": "4b0216d28485006a6086b165ebde0b46a820c10b6a6d96a546e3c71481ed38fc",
+      "helper_calls_before": 97,
+      "helper_calls_after": 6
+    },
+    "full": {
+      "reply_sha256": "5aa5db9a76d3a8fff3abcfc493e2b06336c638aa8f41cf7fbd7bd40ac5a712cf",
+      "source_sha256": "1829cb81ca7cb73cf72591458ba8da9fc3582dfe53fb077adf29c15523f0585f",
+      "helper_calls_before": 97,
+      "helper_calls_after": 6
+    }
+  },
+  "blank_side": {
+    "weak_matches": 345
+  },
+  "windows_arm64_historical_retry": {
+    "initial_failure": "The conversionRejected check failed after export and file hash verification. The same scenario passed on three isolated retries with unchanged binaries. Counted once.",
+    "passed_seconds": [
+      2.4,
+      2.6,
+      2.8
+    ]
+  },
+  "input_manifest_sha256": "f2b27492127934e32e26394d41eba207c263afdbc2191ede9b2fe9cd58af8c39",
+  "targets": {
+    "macos-arm64": {
+      "passed": 247,
+      "recognition_ms": {
+        "blank_side": 670.9,
+        "empty": 536.8,
+        "SIGMV001.DSK": 79.3,
+        "SIGMV006.DSK": 107.5,
+        "SIGMV008.DSK": 128.8
+      },
+      "blank_response_bytes": 131116,
+      "cancel_ms": 0.3,
+      "sigm_files_matched": 56,
+      "helper_sha256": "3dfefd1a76c953cb2fdc899b4216b66c0f41a03d53d9c079c3989ebcbf06b6f8"
+    },
+    "linux-arm64": {
+      "passed": 8,
+      "recognition_ms": {
+        "blank_side": 902.7,
+        "empty": 902.7,
+        "SIGMV001.DSK": 164.1,
+        "SIGMV006.DSK": 179.3,
+        "SIGMV008.DSK": 209.5
+      },
+      "blank_response_bytes": 131116,
+      "cancel_ms": 4.0,
+      "sigm_files_matched": 56,
+      "qt": "6.12.0",
+      "binary_sha256": {
+        "helper": "7e748cb9c104813893c5a4259a6930e12cc882c71b82b27b99672fe3a5cc04c1",
+        "python": "3e01debfc85f5b41a9bd088ac8981309a5369ab78dcafb3174ae52fa58ad0e6c",
+        "imdcmp": "a704a807615a65aaa220eb2592f6a36b083084921fe8b789d013fac5212fc9c6",
+        "gui": "d33750c6d835be11f72ce9b03ca61c13a877f510ffad0fcce3acdd6e8882a8c1",
+        "app": "c2f838c82fa22019e9128e33eea137ec62ffb696e0a2214a01c1ec6502b9e473"
+      }
+    },
+    "linux-x86-64": {
+      "passed": 8,
+      "recognition_ms": {
+        "blank_side": 14884.4,
+        "empty": 12304.1,
+        "SIGMV001.DSK": 2469.2,
+        "SIGMV006.DSK": 2758.4,
+        "SIGMV008.DSK": 3299.1
+      },
+      "blank_response_bytes": 131116,
+      "cancel_ms": 273.5,
+      "sigm_files_matched": 56,
+      "qt": "6.8.2",
+      "binary_sha256": {
+        "helper": "4bd8095d1b4db16ff98088f4f42347c0922123261ce30f27d4ced08182b72cd2",
+        "python": "9f6141a7161b6d338d027cd4c94f41817584ac1358a16d649b3629af520b0a0f",
+        "imdcmp": "a0e6b1f43c5d647b92b99d7db8713de645ebb0f0c1914a29f3d5a79e3b1cd572",
+        "gui": "393fd5af795c56e2d5c39a13bc9cc61f85597bfcac3fb6d35c77a0357788f768",
+        "app": "5244ebc0d30ff09daee0a78d25a336b435ca9a126d2859b0070c03904d6b8dce"
+      }
+    },
+    "windows-arm64": {
+      "passed": 8,
+      "recognition_ms": {
+        "blank_side": 2781.8,
+        "empty": 2078.6,
+        "SIGMV001.DSK": 346.9,
+        "SIGMV006.DSK": 365.6,
+        "SIGMV008.DSK": 432.1
+      },
+      "blank_response_bytes": 131117,
+      "cancel_ms": 70.1,
+      "sigm_files_matched": 56,
+      "qt": "6.12.0",
+      "binary_sha256": {
+        "helper": "a91989032e1451ff5bd3db693f17eec1155dd3f2bc8b03616bb6cf81f2084a40",
+        "python": "46851212e3a4fc1846086dc9c7be10aeb156320b1f68dfbd86eafa56a4b0d8b4",
+        "imdcmp": "d63a738b50d49a43970ae70f8290f407fa83fee5ebad7be35680763bf0b60e22",
+        "gui": "879c45fd12f893f12cb8cac68ca7a2b3605f0a35f1f6e29edb5eb47c49c03822",
+        "app": "0e0a63a5a1ed2a1721bdb9989c42f98eed80c1058aba02d2e49fc2598a204f39"
+      }
+    },
+    "windows-x86-64": {
+      "passed": 8,
+      "recognition_ms": {
+        "blank_side": 2942.3,
+        "empty": 2192.1,
+        "SIGMV001.DSK": 362.1,
+        "SIGMV006.DSK": 442.2,
+        "SIGMV008.DSK": 527.4
+      },
+      "blank_response_bytes": 131117,
+      "cancel_ms": 78.4,
+      "sigm_files_matched": 56,
+      "qt": "6.12.0",
+      "binary_sha256": {
+        "helper": "ba73097ffd090a5177ce76cbfbf0dbb2f933e37b43cd7ef3a9eba22aebd711fa",
+        "python": "7c2fc2b303a4ee3cc14cc17b47bc6e8bca98c78792edd123b846a560da44b203",
+        "imdcmp": "bafb5e251a0f64c022f145551f0f2e07ddf54e423d0d7ddbfec03368f83b6fdd",
+        "gui": "8ac5ab00145a12b9b7a3c8c3bc5818148ab45a984f38f550bf7a8c6797c6d030",
+        "app": "1e814ff53ed969fa12a2f1a1fe486d060784887bbfdb66bffbf9b9f1283712f6"
+      }
+    }
+  },
+  "linux_x64_isolated": {
+    "cancel": {
+      "ms": 230.7,
+      "reload_ms": 4244.9
+    },
+    "empty": {
+      "ms": 7260.3,
+      "weak": 44
+    },
+    "blank_side": {
+      "ms": 9494.5,
+      "weak": 345,
+      "response_bytes": 131116
+    }
+  },
+  "comparison_base": "d0272f1ce83eaf837a9cf4501a3ac5f7beccac9d"
+}
