@@ -440,8 +440,9 @@ captures remain outstanding for historical verification.
 **December 17, physical comparison.** Compare Physical Captures now
 accepts DMK and JV3 alongside IMD and TD0. It preserves the distinction
 between descriptor order and track offsets and reports matching bytes
-separately from missing recording details. All 47 [focused Mac checks](validation/v2.6-dmk-jv3-comparison.md)
-passed. Windows and Linux ARM64 and x64 qualification remains open.
+separately from missing recording details. All 47 [comparison and inspector
+checks](validation/v2.6-dmk-jv3-comparison.md) passed on each of the five
+Preview targets. Independent historical DMK and JV3 captures remain open.
 
 - Extend the existing read-only mixed-layout foundation to supported differences in boot/data sector sizes, density, numbering, track grouping and side order. Show how physical observations map to filesystem space, with retained/excluded regions and missing records explained.
 - Use parameter evidence from v2.5 to test bounded layout hypotheses. Carry complete-file verification and conflict reporting forward; unknown geometry remains explicit.

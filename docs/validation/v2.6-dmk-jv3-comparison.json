@@ -1,0 +1,117 @@
+{
+  "version": "2.6.0 Preview",
+  "date": "2026-12-17",
+  "source_commit": "d9fc3b477e6a90b6cd0ed12f136db3c3140dcc05",
+  "git_tree": "950b477b0872e1af5500498974a759c257f58ab9",
+  "macos_reference_commit": "b6778e881a79ffe420f5549426c541539a3fa29b",
+  "input_manifest_sha256": "0ae62d293642676d999f2b7e3a435bdcad6c514e85487632eec19d2f5b103564",
+  "scope": "Windows 11 and Debian 13 ARM64 guests. Windows x64 uses emulation and Linux x64 uses QEMU. The same 40 backend and 7 desktop cases passed on macOS ARM64 on the identical source tree. Setup, teardown and application diagnostics are excluded from the case counts.",
+  "backend": {
+    "source_inspector": 14,
+    "physical_comparison": 17,
+    "dmk_inspection": 9
+  },
+  "selected_tests": {
+    "dmk_inspection": [
+      "test_clean_fm_notice_and_protected_mfm_write_refusal",
+      "test_fm_disagreement_withholds_bytes",
+      "test_fm_representations_and_data_marks",
+      "test_inspection_fallback_integrity_and_partial_sector",
+      "test_missing_and_incomplete_fields",
+      "test_mixed_interior_track_and_both_heads",
+      "test_pointer_order_duplicates_and_bounds",
+      "test_unsupported_header_and_size",
+      "test_wrap_never_reads_table_or_adjacent_track"
+    ],
+    "physical_comparison": [
+      "test_bad_pointer_and_duplicate_descriptors_are_never_joined",
+      "test_changed_bytes_missing_payload_absent_record_and_modes",
+      "test_cross_container_bytes_and_unknown_recording_order",
+      "test_cross_container_missing_metadata_is_not_a_byte_difference",
+      "test_difference_filter_retains_original_record_indexes",
+      "test_dmk_crc_mark_and_payload_evidence",
+      "test_duplicates_never_guessed_and_bytes_are_bounded",
+      "test_equal_payload_different_compression_and_reordered_records",
+      "test_explicit_extensions_required_and_unreadable_headers_refused",
+      "test_full_inspectors_follow_each_source_and_preserve_record_identity",
+      "test_independent_imdcmp_agrees_with_qualified_cases",
+      "test_inspector_ambiguity_missing_tracks_and_unavailable_payload",
+      "test_jv3_marks_and_encoding_are_compared_per_record",
+      "test_malformed_inputs_and_bad_pages_fail_without_writes",
+      "test_partial_jv3_bytes_export_and_source_invalidation",
+      "test_report_protects_inputs_aliases_and_stale_sources",
+      "test_td0_capture_errors_remain_evidence_not_archive_corruption"
+    ],
+    "source_inspector": [
+      "test_capture_inspector_keeps_duplicate_missing_and_error_records",
+      "test_columbia_complement_is_explicit_and_keeps_both_readings",
+      "test_columbia_report_shares_limit_across_payload_modes",
+      "test_even_odd_arc2_shape_uses_definition_skew_across_heads",
+      "test_imd_original_inventory_and_scan_identity",
+      "test_investigation_exports_numbering_as_observation_only",
+      "test_jv3_free_storage_second_header_and_bounds",
+      "test_jv3_marks_sizes_and_offsets",
+      "test_jv3_protected_duplicate_and_partial_bytes",
+      "test_numbered_comparison_follows_physical_positions_in_all_orders",
+      "test_numbered_comparison_requires_exact_shape_and_no_explicit_mapping",
+      "test_numbering_requires_consistent_capture_evidence",
+      "test_raw_original_payload_survives_working_edits_and_checks_fingerprint",
+      "test_recorded_numbering_preserves_storage_scan_and_physical_addresses"
+    ]
+  },
+  "desktop": [
+    "physicalComparisonShowsDmkAndPartialJv3",
+    "physicalComparisonReadsOriginalCaptureEvidence",
+    "physicalComparisonPagesPreserveIndependentObservations",
+    "protectedDmkShowsRecordedBytesAndEmptyTrack",
+    "protectedJv3ShowsOriginalDescriptors",
+    "physicalInspectorsShowRecordedNumberingWithoutChangingScanOrder",
+    "mixedDensityPreservesFirstTrackInBothInspectors"
+  ],
+  "targets": {
+    "windows-arm64": {
+      "passed": 47,
+      "qt": "6.12.0",
+      "binary_sha256": {
+        "helper": "a91989032e1451ff5bd3db693f17eec1155dd3f2bc8b03616bb6cf81f2084a40",
+        "python": "46851212e3a4fc1846086dc9c7be10aeb156320b1f68dfbd86eafa56a4b0d8b4",
+        "imdcmp": "d63a738b50d49a43970ae70f8290f407fa83fee5ebad7be35680763bf0b60e22",
+        "gui": "d21baeb07438b080852b05e42a19a2d5c50b9aff47b6c3892e9c92f4fd7ec335",
+        "app": "507c0b4c545bc5e3ff3dba0782fc7cc87769da5b978e68bb0cf5966fdc7c1ee8"
+      }
+    },
+    "windows-x86-64": {
+      "passed": 47,
+      "qt": "6.12.0",
+      "binary_sha256": {
+        "helper": "ba73097ffd090a5177ce76cbfbf0dbb2f933e37b43cd7ef3a9eba22aebd711fa",
+        "python": "7c2fc2b303a4ee3cc14cc17b47bc6e8bca98c78792edd123b846a560da44b203",
+        "imdcmp": "bafb5e251a0f64c022f145551f0f2e07ddf54e423d0d7ddbfec03368f83b6fdd",
+        "gui": "a41925de2d96d440c2e3c8ad1416648858c3f63404260430f58a2148da3da2f0",
+        "app": "bad14e206ac471bf05fb44f2f430fcc3176a954e367263003fbd1cc0995c5fd7"
+      }
+    },
+    "linux-arm64": {
+      "passed": 47,
+      "qt": "6.12.0",
+      "binary_sha256": {
+        "helper": "d5d9d5f7e2e3dcfb8d46a110c8e0bfb1ee1b5e05677a3c782ed7d5721502bcb9",
+        "python": "3e01debfc85f5b41a9bd088ac8981309a5369ab78dcafb3174ae52fa58ad0e6c",
+        "imdcmp": "a704a807615a65aaa220eb2592f6a36b083084921fe8b789d013fac5212fc9c6",
+        "gui": "d3e4ba0dd3ea36e11ea94e13523eef1a2dac10299cdd3c5344fbeef129bbceba",
+        "app": "3fbd6a89a0b3249b81da8b21c9f344bc631626393560cc812b903a3a8a545409"
+      }
+    },
+    "linux-x86-64": {
+      "passed": 47,
+      "qt": "6.8.2",
+      "binary_sha256": {
+        "helper": "a626b25bb12a23a1b9d65208ca465800f013b9256f46c47f55cd6fbb24900368",
+        "python": "9f6141a7161b6d338d027cd4c94f41817584ac1358a16d649b3629af520b0a0f",
+        "imdcmp": "a0e6b1f43c5d647b92b99d7db8713de645ebb0f0c1914a29f3d5a79e3b1cd572",
+        "gui": "f82323d3c73028e45f330b7e88df37f1ebed1759c8cf64af010a4a661c8c0030",
+        "app": "d2d94d9941f4c84be6f80f85a5b294b2f95979bc99ed480636925daa6e21b12e"
+      }
+    }
+  }
+}
