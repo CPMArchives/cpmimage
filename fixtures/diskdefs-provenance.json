@@ -1410,7 +1410,17 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "container_checks": {
+        "raw": {
+          "read": "synthetic",
+          "write": "default"
+        },
+        "imd": {
+          "read": "synthetic",
+          "write": "default"
+        }
+      }
     },
     "p112-old": {
       "definition_sha256": "55d8823d689742224130109dafd5ef97b6edc56f203113f6515250b4e35adb9e",
@@ -2584,7 +2594,17 @@
       "definition": null,
       "scopy_notes": [
         "SCopy340 comparison from Larry Kraemer, DISKDEF — KAYPROII (row 118) differs. Check the variant before use."
-      ]
+      ],
+      "container_checks": {
+        "raw": {
+          "read": "synthetic",
+          "write": "default"
+        },
+        "imd": {
+          "read": "synthetic",
+          "write": "default"
+        }
+      }
     },
     "kpiv": {
       "definition_sha256": "1aef9d5b0eadbcac8c24243ab3abb6350ec6799a570b3760ceb79519b568ba32",
@@ -23797,7 +23817,17 @@
       ],
       "scopy_notes": [
         "SCopy340 comparison from Larry Kraemer, DISKDEF — MORROW-1 (row 159) differs. Check the variant before use."
-      ]
+      ],
+      "container_checks": {
+        "raw": {
+          "read": "synthetic",
+          "write": "default"
+        },
+        "imd": {
+          "read": "synthetic",
+          "write": "default"
+        }
+      }
     },
     "osb1sssd": {
       "definition_sha256": "8004244150289794e809cf892147188b0850e9703d113e2db8e3ef6621733a39",
@@ -23840,7 +23870,17 @@
       ],
       "scopy_notes": [
         "SCopy340 layout aliases from Larry Kraemer, DISKDEF — OSBORNE2 (Osborne Single Density, row 192). Machine associations remain unverified by this comparison."
-      ]
+      ],
+      "container_checks": {
+        "raw": {
+          "read": "synthetic",
+          "write": "default"
+        },
+        "imd": {
+          "read": "synthetic",
+          "write": "default"
+        }
+      }
     },
     "altdsdd": {
       "definition_sha256": "473fea8427811b1254af2756358b65dfd78d2d51d23ccb41d407342f15c4202b",
@@ -25837,7 +25877,17 @@
         "AMP3",
         "MM4",
         "YAS3"
-      ]
+      ],
+      "container_checks": {
+        "raw": {
+          "read": "synthetic",
+          "write": "default"
+        },
+        "imd": {
+          "read": "synthetic",
+          "write": "default"
+        }
+      }
     },
     "amp4": {
       "definition_sha256": "e6930901198c959d95215722f2d00376203741ce4d92577a513281da6ca97eb0",
@@ -31862,7 +31912,17 @@
       "definition": null,
       "kraemer_aliases": [
         "HEA1"
-      ]
+      ],
+      "container_checks": {
+        "raw": {
+          "read": "synthetic",
+          "write": "default"
+        },
+        "imd": {
+          "read": "synthetic",
+          "write": "default"
+        }
+      }
     },
     "22disk-heu1": {
       "definition_sha256": "2c3d9ce24a59c3baf649c2c3b1060c596f1dd5b3350f5dc00f5c76ea3bde71f7",
@@ -33014,7 +33074,17 @@
       ],
       "scopy_notes": [
         "SCopy340 layout aliases from Larry Kraemer, DISKDEF — M8820 (Monroe 8820, row 134). Machine associations remain unverified by this comparison."
-      ]
+      ],
+      "container_checks": {
+        "raw": {
+          "read": "synthetic",
+          "write": "default"
+        },
+        "imd": {
+          "read": "synthetic",
+          "write": "default"
+        }
+      }
     },
     "22disk-mon2": {
       "definition_sha256": "0d774c7e38dba939e6df198cfed1b76710feff4f4b8ab983d4c7923cb8c5daa8",
@@ -45417,7 +45487,17 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "container_checks": {
+        "raw": {
+          "read": "synthetic",
+          "write": "default"
+        },
+        "imd": {
+          "read": "synthetic",
+          "write": "default"
+        }
+      }
     },
     "teletek-systemaster": {
       "definition_sha256": "4bc36d8a6364be018010de0ce624c4aaad56939ee35540e5a07335bfa6bdfa52",

@@ -1185,8 +1185,13 @@ def main():
         evaluation = dict(layout=layout, directory=dict(status='unavailable'))
         missing = 0
         mapping = None
-        def alternate_view():
+        def alternate_view(failure):
             if proposed_profile is not None:return None
+            # A readable directory already points beyond EOF. Guessing a
+            # shorter boot prefix can rediscover those same entries at later
+            # slots while shifting every file's payload to unrelated bytes.
+            if container == 'raw' and failure == 'image_truncated':
+                return None
             if (container in ('imd','td0') and proposed_profile is None
                     and not recorded_head_convention(data,container,directory)
                     and not source.with_name(source.name+'.mapping.json').is_file()):
@@ -1256,7 +1261,7 @@ def main():
             # A fallback view cannot establish uniqueness after an interrupted trial.
             if (allow_scoped and proposed_profile is None and not raw_layout
                     and not side_order_incomplete(layout.get('side_order_trials', []))):
-                try:viewed=alternate_view()
+                try:viewed=alternate_view(error.code)
                 except MappingError:viewed=None
                 except backend.Failure as scoped_error:
                     if scoped_error.code=='cancelled' or stop.is_set():raise
@@ -1297,7 +1302,7 @@ def main():
                         checked['evidence']='CP/M Plus timestamp directory · all files read; original and catalogue unchanged'
                         return checked,listing,None
             if allow_scoped and not raw_layout:
-                try:viewed=alternate_view()
+                try:viewed=alternate_view(probe['error'])
                 except MappingError:viewed=None
                 except backend.Failure as scoped_error:
                     if scoped_error.code=='cancelled' or stop.is_set():raise

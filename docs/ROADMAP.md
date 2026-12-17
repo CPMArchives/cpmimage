@@ -439,9 +439,13 @@ container. Keep TD0 interpretation and archive publication separate.
 and IMD tests](validation/v2.6-catalogue/README.md#raw-and-imd-save-checks)
 for five bundled definitions. All ten synthetic cases passed on all five
 targets, as did the 56 SIG/M file comparisons. The double-sided Tandy IMD
-needed an explicit alternating-side mapping to save. Extend coverage to
-other layouts and damaged images. Keep native Linux x64 recognition timing
-open for the release checkpoint.
+needed an explicit alternating-side mapping to save.
+
+**December 17, expanded controls.** [Eight more layouts and damaged images](validation/v2.6-catalogue/CONTAINER-DAMAGE.md)
+bring macOS ARM64 coverage to 13 definitions in both containers. The RAW
+reader now rejects a guessed boot boundary when the directory shows missing
+allocated sectors. Repeat the expanded checks on Windows and Linux ARM64
+and x64. Keep native Linux x64 recognition timing open for the release checkpoint.
 
 The [December comparison](validation/v2.6-catalogue/kraemer/README.md)
 joins the expanded master with Larry Kraemer’s 1.45B source. Investigate
