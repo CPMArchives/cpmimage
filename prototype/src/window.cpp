@@ -3770,7 +3770,19 @@ void Window::showPhysicalDiskInspector(int block, QString revision) {
                     if(session!=inspectedSession){ready->stop();ready->deleteLater();reply({},"The image session changed. Reopen the inspector.");return;}
                     if(busy)return;ready->stop();ready->deleteLater();requestBrokerResult(std::move(fields),std::move(reply));
                 });ready->start();
-            }, [this](QJsonObject fields,QString title,QWidget *parent){showDiskHex(std::move(fields),title,parent);}, this);
+            }, [this, inspectedSession](QJsonObject fields,QString title,QWidget *parent){
+                if (session != inspectedSession) {
+                    QMessageBox::warning(parent, "Sector bytes", "The image session changed. Reopen the inspector.");
+                    return;
+                }
+                showDiskHex(std::move(fields),title,parent);
+            }, this, !result.contains("mixed_blocks"), false, [this, inspectedSession](int number, QString token) {
+                if (session != inspectedSession) {
+                    QMessageBox::warning(this, "Filesystem Inspector", "The image session changed. Reopen the inspector.");
+                    return;
+                }
+                showFilesystemInspector(-1, std::move(token), number);
+            });
         registerWorkbenchDialog(dialog);
         dialog->show();
     });

@@ -361,8 +361,93 @@ def _intact(sector):
             and sector.get('archive_checksum', 'Pass') == 'Pass')
 
 
-def mixed_directory_location(tracks, view, geometry, raw):
-    """Link a qualified mixed view to one original observation, preserving scan order."""
+def mixed_mapping_notice(view, tracks):
+    if view.get('recorded_parameter_conflicts') or view.get('directory_completeness_confirmed') is False:
+        return 'Block links unavailable. Recorded disk parameters conflict with this interpretation.'
+    if view.get('excluded_tracks') or view.get('excluded_observations') or view.get('unmapped_tracks'):
+        return 'Block links unavailable. This filesystem view excludes some original observations.'
+    if view.get('sector_id_units') or view.get('recorded_sector_units'):
+        return 'Block links unavailable. CP/M sector units differ from the recorded sectors.'
+    if any(track.get('ambiguous_track') for track in tracks):
+        return 'Block links unavailable. The original track boundaries are ambiguous.'
+    return 'Block links unavailable. The captured sectors cannot be uniquely matched to every CP/M block.'
+
+
+class MixedPhysicalMap:
+    """Translate allocation blocks both ways without changing archive scan order."""
+
+    def __init__(self, sequence, first, order, geometry, unique):
+        self.body = sequence[first:]
+        self.order = order
+        self.inverse = {slot: logical for logical, slot in enumerate(order)}
+        self.by_index = {}
+        start = 0
+        for n, (index, rows, base, size) in enumerate(sequence):
+            self.by_index[index] = (n - first, start, base, size)
+            start += len(rows) * size
+        self.size = geometry['sector_size']
+        self.boot = geometry['boot_sectors']
+        self.prefix = geometry['offset']
+        self.block_size = geometry.get('block_size', 0)
+        self.directory_blocks = geometry.get('directory_blocks', 0)
+        self.entries = geometry.get('directory_entries', 0)
+        self.block_count = 0
+        if unique and self.block_size > 0 and self.block_size % self.size == 0:
+            capacity = (len(self.body) * len(order) - self.boot) * self.size // self.block_size
+            count = geometry.get('allocation_blocks', capacity)
+            if (0 < self.directory_blocks <= count <= capacity
+                    and 0 < self.entries * 32 <= self.directory_blocks * self.block_size):
+                self.block_count = count
+
+    def _link(self, logical):
+        track, offset = divmod(logical, len(self.order))
+        index, rows, _, _ = self.body[track]
+        slot = self.order[offset]
+        scan, sector = rows[slot]
+        c, h, sid = sector['id']
+        return dict(track_index=index, sector_index=scan, cylinder=c, head=h, id=sid,
+                    payload_offset=self.prefix + (track * len(self.order) + slot) * self.size)
+
+    def directory(self):
+        location = self._link(self.boot)
+        location.update(sector_id=location.pop('id'), prefix_bytes=self.prefix,
+                        reserved_bytes=self.boot * self.size,
+                        directory_offset=self.prefix + self.boot * self.size)
+        return location
+
+    def block(self, number):
+        if not 0 <= number < self.block_count:
+            return None
+        count = self.block_size // self.size
+        first = self.boot + number * count
+        return [self._link(first + i) for i in range(count)]
+
+    def describe(self, index, sid):
+        """Called only for a validated observation from the original inventory."""
+        track, start, base, size = self.by_index[index]
+        slot = sid - base
+        result = dict(payload_offset=start + slot * size, size=size)
+        if track < 0:
+            return dict(result, region='prefix')
+        logical = track * len(self.order) + self.inverse[slot]
+        result.update(logical_sector=logical)
+        if logical < self.boot:
+            return dict(result, region='reserved')
+        relative = (logical - self.boot) * size
+        block, offset = divmod(relative, self.block_size)
+        if block >= self.block_count:
+            return dict(result, region='tail')
+        result.update(block=block, block_offset=offset)
+        if block >= self.directory_blocks:
+            return dict(result, region='data')
+        if relative >= self.entries * 32:
+            return dict(result, region='directory_padding')
+        return dict(result, region='directory', first_slot=relative // 32,
+                    last_slot=min(self.entries, (relative + size) // 32) - 1)
+
+
+def mixed_physical_map(tracks, view, geometry, raw):
+    """Prove the whole translation against the private decoded byte stream."""
     from extent_evidence import sector_order
     if (not tracks or view.get('kind') != 'mixed_boot_prefix'
             or view.get('order') not in ('alternating', 'side_major')
@@ -395,7 +480,7 @@ def mixed_directory_location(tracks, view, geometry, raw):
                 return None
         indexed.append((i, rows, base, width))
 
-    def locate(sequence):
+    def matches(sequence):
         position = 0
         for n, (_, rows, base, width) in enumerate(sequence):
             if n == first and position != prefix:
@@ -406,26 +491,22 @@ def mixed_directory_location(tracks, view, geometry, raw):
                 if not raw.startswith(sector['payload'], position):
                     return None
                 position += sector['size']
-        order = sector_order(geometry)
-        if not order:
-            return None
-        index, rows, _, _ = sequence[first + boot // spt]
-        scan, sector = rows[order[0]]
-        c, h, sid = sector['id']
-        return dict(track_index=index, sector_index=scan, cylinder=c, head=h, sector_id=sid,
-                    prefix_bytes=prefix, reserved_bytes=boot * size,
-                    directory_offset=prefix + boot * size, payload_offset=prefix + (boot + order[0]) * size)
+        return position == len(raw)
 
-    target = locate(indexed)
-    if heads == 2:
-        # The view builder collapses identical byte streams. They can still point
-        # to different physical tracks when both side orders reproduce the bytes.
-        other = locate(indexed[::2] + indexed[1::2])
-        if target and other and target != other:
-            return None
-        if view['order'] == 'side_major':
-            return other
-    return target
+    alternate = indexed[::2] + indexed[1::2] if heads == 2 else indexed
+    if view['order'] == 'side_major':
+        indexed, alternate = alternate, indexed
+    if not matches(indexed):
+        return None
+    order = sector_order(geometry)
+    if not order:
+        return None
+    # Identical byte streams can share the directory address yet differ elsewhere.
+    ambiguous = heads == 2 and len(indexed) > 2 and matches(alternate)
+    directory_track = first + boot // spt
+    if ambiguous and indexed[directory_track][0] != alternate[directory_track][0]:
+        return None
+    return MixedPhysicalMap(indexed, first, order, geometry, not ambiguous)
 
 
 def mixed_density_prefix(tracks):

@@ -89,6 +89,33 @@ class MixedBootHistoryCheck(unittest.TestCase):
         # Reference lifeboat.raw[11520:12544], beginning with the PIP.COM entry.
         self.assertEqual(hashlib.sha256(base64.b64decode(sector['data'])).hexdigest(),
                          'a587d468844e1b99380299a3fa73164884fe0d67219a6ffb3c0a849dd324415c')
+        # Follow native extent pointers through the inspector, independently of export.
+        allocation = self.result('filesystem_structure', session=session, view='blocks')
+        self.assertTrue(allocation['physical_links'])
+        self.assertEqual(metadata['mixed_blocks'], allocation['block_count'])
+        self.assertEqual(metadata['revision'], allocation['revision'])
+        extents = self.result('filesystem_structure', session=session, view='extents')
+        self.assertIsNone(extents['next_start'])
+        rebuilt = {}
+        for row in sorted(extents['rows'], key=lambda r: r['extent']):
+            key = f"{row['user']:02d}{row['name']}.{row['extension']}"
+            chunk = bytearray()
+            for block in row['pointers']:
+                if block is None:
+                    continue
+                linked = self.result('source_metadata', session=session, revision=allocation['revision'], block=block)
+                self.assertEqual(len(linked['block_sectors']), 2)
+                for i, link in enumerate(linked['block_sectors']):
+                    record = self.result('source_metadata', session=session, track_index=link['track_index'],
+                                         sector_index=link['sector_index'])
+                    self.assertEqual(record['id'], [link['cylinder'], link['head'], link['id']])
+                    fs = record['filesystem']
+                    self.assertEqual((fs['block'], fs['block_offset'], fs['payload_offset']),
+                                     (block, 1024*i, link['payload_offset']))
+                    chunk.extend(base64.b64decode(record['data']))
+            rebuilt.setdefault(key, bytearray()).extend(chunk[:row['record_count'] * 128])
+        self.assertEqual({k: dict(bytes=len(v), sha256=hashlib.sha256(v).hexdigest())
+                          for k, v in rebuilt.items()}, reference['file_hashes'])
         self.assertEqual(self.request('systems_import', session=session)['error'], 'read_only')
         boot = self.directory / 'boot.bin'
         self.result('systems_export', session=session, path=str(boot))
