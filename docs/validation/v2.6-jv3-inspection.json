@@ -1,0 +1,73 @@
+{
+  "version": "2.6.0 Preview",
+  "date": "2026-12-17",
+  "source_commit": "aef795311aea380dade79e802859f1b7b7c278c5",
+  "git_tree": "c069e3c71096d9d766d48ad7e2d0cd3e0fae8cfb",
+  "macos_reference_commit": "d93b87dcf98c840bb6cd8899fbf30b6f49b1720b",
+  "input_manifest_sha256": "94cddf99c1dbbdaeb1f3640a0c00ee0a146cdcdd9acee098e357010eedb8faa6",
+  "scope": "Windows 11 and Debian 13 ARM64 guests. Windows x64 uses emulation and Linux x64 uses QEMU. The same 26 backend and 11 desktop cases passed on macOS ARM64 on the identical source tree. Setup, teardown and application diagnostics are excluded from the case counts.",
+  "backend": {
+    "source_inspector": 14,
+    "physical_comparison": 11,
+    "container_save": 1
+  },
+  "desktop": [
+    "protectedJv3ShowsOriginalDescriptors",
+    "incompatibleOpenRetainsOriginalPhysicalBytes",
+    "openingReasonsStayVisible",
+    "physicalInspectorsShowRecordedNumberingWithoutChangingScanOrder",
+    "physicalComparisonReadsOriginalCaptureEvidence",
+    "physicalComparisonPagesPreserveIndependentObservations",
+    "mixedImageDiskInspectionPreservesRecordedGeometry",
+    "teleDiskErrorsOpenReadOnlyAndKeepStatusVisible",
+    "physicalMapAxisLabelsDoNotOverlapSelectedTrack",
+    "physicalMapZoomScrollAndFilter",
+    "physicalDiskInspectorUsesActiveTab"
+  ],
+  "targets": {
+    "windows-arm64": {
+      "passed": 37,
+      "qt": "6.12.0",
+      "binary_sha256": {
+        "helper": "a91989032e1451ff5bd3db693f17eec1155dd3f2bc8b03616bb6cf81f2084a40",
+        "python": "46851212e3a4fc1846086dc9c7be10aeb156320b1f68dfbd86eafa56a4b0d8b4",
+        "imdcmp": "d63a738b50d49a43970ae70f8290f407fa83fee5ebad7be35680763bf0b60e22",
+        "gui": "3170feb7853c4da1b3e70a02606cff4a4d9cd4982435205b8b74d65a1883853c",
+        "app": "1e4bb938d1377ccf018f6a1979232f93add1e4d779c9f623d754683e9e0a01fd"
+      }
+    },
+    "windows-x86-64": {
+      "passed": 37,
+      "qt": "6.12.0",
+      "binary_sha256": {
+        "helper": "ba73097ffd090a5177ce76cbfbf0dbb2f933e37b43cd7ef3a9eba22aebd711fa",
+        "python": "7c2fc2b303a4ee3cc14cc17b47bc6e8bca98c78792edd123b846a560da44b203",
+        "imdcmp": "bafb5e251a0f64c022f145551f0f2e07ddf54e423d0d7ddbfec03368f83b6fdd",
+        "gui": "3dc95c3b657feda181cccfe5d8e315271a4857e043e993328e812687d23ac512",
+        "app": "bbeea92edda2e71685a6dfd591d1c46094fc3ca1f0313626e54ac1456b8009ea"
+      }
+    },
+    "linux-arm64": {
+      "passed": 37,
+      "qt": "6.12.0",
+      "binary_sha256": {
+        "helper": "4562a0e701d2f5e63802b50ec62da513016b984e9bdcf100f782c44d8e94ef91",
+        "python": "3e01debfc85f5b41a9bd088ac8981309a5369ab78dcafb3174ae52fa58ad0e6c",
+        "imdcmp": "a704a807615a65aaa220eb2592f6a36b083084921fe8b789d013fac5212fc9c6",
+        "gui": "6bf0ccf9f8c4c09ae3b36839ced600f8ba554e4d55b0d44b75c3d8cc03b53a86",
+        "app": "8c1603d3db78c39ed67cad975a4d37247d020b1cdf7a42e8fd0f6c58b5ef8be7"
+      }
+    },
+    "linux-x86-64": {
+      "passed": 37,
+      "qt": "6.8.2",
+      "binary_sha256": {
+        "helper": "727bddbcd3e5baa25f856cef6e456bf9c15c7d4fb1417c8ed60e43a0f7773699",
+        "python": "9f6141a7161b6d338d027cd4c94f41817584ac1358a16d649b3629af520b0a0f",
+        "imdcmp": "a0e6b1f43c5d647b92b99d7db8713de645ebb0f0c1914a29f3d5a79e3b1cd572",
+        "gui": "102fca9641a359e66730e2016463961fbb945ef98006cad3bfb68569ddcdaf88",
+        "app": "756a25103f1930def3113579b6f7efc883d873587c3665a0706a58b255ad0bc1"
+      }
+    }
+  }
+}
