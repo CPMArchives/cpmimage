@@ -1,0 +1,198 @@
+{
+  "date": "2026-12-17",
+  "version": "2.6.0 Preview",
+  "source_commit": "f0eff081e181da50bc7c5e7c909b0d37a1370996",
+  "git_tree": "5fc17eac3b51f7e0008c64cd096cde4eeae741f1",
+  "scope": "Focused RAW and IMD evidence, catalogue and editor checks on five targets. Private synthetic saves and historical SIG/M reads. Installer and signing checks are separate.",
+  "method": "Count each named test once per target. Exclude Qt setup, teardown and diagnostics. Check binaries, diagnostics and the input manifest before accepting the four VM results.",
+  "reference_manifest_sha256": "a4abd4fc6e54e4c756dac411360dad2abadbc4921b0e7a320a219267b34127d9",
+  "checks_sha256": "d035aec95ab73d99cdd8c779e61389b89b4444a4bfbe22e9e2678d1a3dab5c6f",
+  "sigm_references_sha256": "eff3189c76c1b30545dcac5e13a8c5fa531817cabc674183259d8138e97e5b9f",
+  "sigm_candidates": {
+    "SIGMV001.DSK": [
+      "ibm-3740"
+    ],
+    "SIGMV006.DSK": [
+      "ibm-3740"
+    ],
+    "SIGMV008.DSK": [
+      "ibm-3740",
+      "22disk-mol3",
+      "scp640"
+    ]
+  },
+  "cases": {
+    "container_evidence": [
+      "test_imd_bcm2ss",
+      "test_imd_bettercpm_ampro_little_board",
+      "test_imd_bettercpm_default",
+      "test_imd_bettercpm_mm_80t_ds_data",
+      "test_imd_ibm_3740",
+      "test_raw_bcm2ss",
+      "test_raw_bettercpm_ampro_little_board",
+      "test_raw_bettercpm_default",
+      "test_raw_bettercpm_mm_80t_ds_data",
+      "test_raw_ibm_3740"
+    ],
+    "expanded_catalogue": [
+      "test_archived_revisions_and_sync",
+      "test_catalogue_status_research_and_external_override",
+      "test_container_checks_are_revision_and_container_specific",
+      "test_every_master_entry_accounted_for_and_overrides_invalidate_status",
+      "test_generator_is_reproducible_and_native_accepts_every_runtime_definition",
+      "test_layout_aliases_are_explicit_and_revision_bound",
+      "test_media_and_presets_remain_independently_selectable",
+      "test_only_a_complete_matching_pair_explains_a_raw_tie",
+      "test_public_raw_checks_survive_sync_and_stay_revision_bound",
+      "test_raw_peers_require_both_reviewed_revisions"
+    ],
+    "catalogue_workload": [
+      "test_cancellation_empty_and_competing_formats",
+      "test_sigm_recognition_and_exports"
+    ],
+    "sigm_exports": [
+      "test_expanded_files"
+    ],
+    "catalogue": [
+      "test_bundled_and_reduced_catalogues",
+      "test_candidate_ranking_uses_directory_evidence",
+      "test_explicit_choice_has_precedence",
+      "test_fdf_is_discovered_and_bound_to_content",
+      "test_no_catalogue_match_produces_reviewable_dsk_drafts",
+      "test_raw_without_known_geometry_does_not_guess",
+      "test_save_as_publishes_standalone_sidecar",
+      "test_short_raw_prefers_closer_populated_geometry"
+    ],
+    "disk_format_broker": [
+      "test_22disk_original_and_modified_order_and_exports",
+      "test_annotated_diskdefs_profile_export",
+      "test_capped_blocks_survive_restart_and_reject_out_of_range_pointers",
+      "test_complement_and_filesystem_skew_are_applied_once",
+      "test_complemented_interpretation_persists_exports_and_round_trips",
+      "test_complemented_jv3_and_dmk_inverse_writes",
+      "test_explicit_mapping_conversion",
+      "test_import_historical_conflicts_cannot_be_approved_away",
+      "test_import_preserves_nonuniform_ids",
+      "test_independent_side_orders_with_one_reserved_side",
+      "test_inventory_mismatch_and_malformed_json_preserve_inputs",
+      "test_legacy_sidecars_open_and_export",
+      "test_native_divisibility_rejection",
+      "test_persistence_collision_revision_and_session_isolation",
+      "test_physical_capacity_above_256_preserves_byte_pointers_and_tail",
+      "test_recorded_heads_require_exact_capture_and_sidecar",
+      "test_saved_explicit_layout_is_used_after_restart_without_sidecar",
+      "test_shared_candidate_evaluation_for_short_raw",
+      "test_shared_td0_candidate_evaluation_and_profile_failure",
+      "test_unsupported_record_and_unresolved_import"
+    ],
+    "gui": [
+      "diskFormatEditorRefreshesPickerAndPinsOpenImage()",
+      "expandedCatalogueExplainsStatusAndWithholdsResearchTrials()"
+    ]
+  },
+  "targets": {
+    "macos-arm64": {
+      "execution": "Apple silicon, Qt offscreen. Local checks from development of 7881b40, reused for this merge.",
+      "qt": "6.12.0",
+      "passed": 53,
+      "skipped": 0,
+      "recognition_ms": {
+        "empty": 1893.8,
+        "SIGMV001.DSK": 440.1,
+        "SIGMV006.DSK": 438.7,
+        "SIGMV008.DSK": 1464.8
+      },
+      "sigm_file_matches": 56
+    },
+    "windows-arm64": {
+      "execution": "Native ARM64 in Windows 11",
+      "qt": "6.12.0",
+      "compiler": "MSVC 194435229",
+      "passed": 53,
+      "skipped": 0,
+      "diagnostics": true,
+      "binary_sha256": {
+        "helper": "7e071f694f45efb232965fbe8ab11a9bc96ef8c4147f572d1b1aee9ab85ee924",
+        "python": "46851212e3a4fc1846086dc9c7be10aeb156320b1f68dfbd86eafa56a4b0d8b4",
+        "imdcmp": "d63a738b50d49a43970ae70f8290f407fa83fee5ebad7be35680763bf0b60e22",
+        "gui": "49ecf16d1459d4e134500e399ecdb13d642e83c4440ad70f447482c05a707dd2",
+        "app": "ce4d0f4e960d8ded91f7d5e9c4997b462e1021a32d01af5b4a24bbf5311f384c"
+      },
+      "recognition_ms": {
+        "empty": 17078.0,
+        "SIGMV001.DSK": 5190.6,
+        "SIGMV006.DSK": 4014.5,
+        "SIGMV008.DSK": 13144.7
+      },
+      "sigm_file_matches": 56
+    },
+    "windows-x86-64": {
+      "execution": "x64 emulation in Windows 11 on ARM64",
+      "qt": "6.12.0",
+      "compiler": "MSVC 194435230",
+      "passed": 53,
+      "skipped": 0,
+      "diagnostics": true,
+      "binary_sha256": {
+        "helper": "e131c9bd21ae4bbe06a1cc33ab63531a074868b541f11b47aa574d635e8d8e2d",
+        "python": "7c2fc2b303a4ee3cc14cc17b47bc6e8bca98c78792edd123b846a560da44b203",
+        "imdcmp": "bafb5e251a0f64c022f145551f0f2e07ddf54e423d0d7ddbfec03368f83b6fdd",
+        "gui": "283a17661bd7227619585c12f65647d5a9cd8b6235825fb2b17a1b8e6a339370",
+        "app": "0e4cb9fe4e03ad6d994c8a5cc0eae3ede6451420d7482b26aac6502995fde21a"
+      },
+      "recognition_ms": {
+        "empty": 18690.3,
+        "SIGMV001.DSK": 3576.1,
+        "SIGMV006.DSK": 3780.6,
+        "SIGMV008.DSK": 14824.2
+      },
+      "sigm_file_matches": 56
+    },
+    "linux-arm64": {
+      "execution": "Native ARM64 in Debian 13, XCB under Xvfb",
+      "qt": "6.12.0",
+      "compiler": "14.2.0",
+      "passed": 53,
+      "skipped": 0,
+      "diagnostics": true,
+      "binary_sha256": {
+        "helper": "797cbdce2665ef8c471d306d16ee35cf22c280584f99d6a11a329ce5dcc19b1a",
+        "python": "3e01debfc85f5b41a9bd088ac8981309a5369ab78dcafb3174ae52fa58ad0e6c",
+        "imdcmp": "a704a807615a65aaa220eb2592f6a36b083084921fe8b789d013fac5212fc9c6",
+        "gui": "08de7192b518b77d1a2618ba0b64270671f05e769ddb10e91e7efa736db2e646",
+        "app": "5c5b5a7c3dfd4d0c1907a9a1aa3049a1740cb7cfe86b50272face5f0bf0141c5"
+      },
+      "retry": "The initial Ampro draft test lacked fixtures/manifest.json in the staged test inputs. Added the file from the merged tree, verified its SHA-256 on both VMs and reran that single case successfully. No source change.",
+      "recognition_ms": {
+        "empty": 5048.2,
+        "SIGMV001.DSK": 1270.0,
+        "SIGMV006.DSK": 1359.8,
+        "SIGMV008.DSK": 3710.5
+      },
+      "sigm_file_matches": 56
+    },
+    "linux-x86-64": {
+      "execution": "x86-64 under QEMU user emulation in Debian 13, XCB under Xvfb",
+      "qt": "6.8.2",
+      "compiler": "14.2.0",
+      "passed": 53,
+      "skipped": 0,
+      "diagnostics": true,
+      "binary_sha256": {
+        "helper": "cac7e185133a1d973d2d2776676effca66a42d8eb05c150541e9f5cd4fb49476",
+        "python": "9f6141a7161b6d338d027cd4c94f41817584ac1358a16d649b3629af520b0a0f",
+        "imdcmp": "a0e6b1f43c5d647b92b99d7db8713de645ebb0f0c1914a29f3d5a79e3b1cd572",
+        "gui": "7c145e381a512bef313911a09ce7c86a6665332cf2b64884d19b3de60f17a74c",
+        "app": "b1d3cd89693e8164b3c7f549f6bf6e6ae342644386b4519a15f79f46537c858b"
+      },
+      "recognition_ms": {
+        "empty": 30538.7,
+        "SIGMV001.DSK": 7082.6,
+        "SIGMV006.DSK": 7003.5,
+        "SIGMV008.DSK": 19725.9
+      },
+      "sigm_file_matches": 56,
+      "isolated_empty_ms": 21353.5
+    }
+  }
+}

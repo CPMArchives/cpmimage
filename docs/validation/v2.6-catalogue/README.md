@@ -20,8 +20,8 @@ catalogue counts and verification statuses unchanged.
 
 ## RAW and IMD save checks
 
-December 17, 2026, macOS ARM64. All five complete [final-track controls](../../../fixtures/final-track-manifest.json)
-passed the read, discard, save and reopen checks in both containers.
+December 17, 2026. All five complete [final-track controls](../../../fixtures/final-track-manifest.json)
+passed the read, discard, save and reopen checks in both containers on all five targets.
 
 | Bundled definition | RAW | IMD |
 | --- | --- | --- |
@@ -57,9 +57,30 @@ Run `python3 prototype/tests/container_evidence_check.py` and
 `python3 prototype/tests/expanded_catalogue_check.py` with the target runtime,
 `CPMIMAGE_ROOT` and `CPMIMAGE_HELPER`. The Qt checks are
 `expandedCatalogueExplainsStatusAndWithholdsResearchTrials` and
-`diskFormatEditorRefreshesPickerAndPinsOpenImage`. The macOS SIG/M regression
-checks also matched all 56 file references across volumes 001, 006 and 008.
-Windows and Linux x64 and ARM64 qualification remains open for this change.
+`diskFormatEditorRefreshesPickerAndPinsOpenImage`.
+
+### Five-target results
+
+The [qualification record](container-checks.json) lists 53 passing tests per
+target with no skips. The tests cover ten container cases, ten expanded
+catalogue checks, eight catalogue tests, two workload tests, one SIG/M
+export test, twenty editor and broker checks and two Qt interface checks.
+Each target matched all 56 [SIG/M file references](sigm-file-references.json)
+across volumes 001, 006 and 008. Only `ibm-3740` yielded a populated directory
+on each volume. Volume 006 offered only that definition.
+
+The Windows 11 and Debian 13 Preview builds reported merge `f0eff08` and
+passed application diagnostics. Both guests ran ARM64 natively and x64
+under emulation. The macOS ARM64 results came from the local work on
+`7881b40`, whose tree matches the merge. The Linux ARM64 Ampro draft test
+initially lacked its reference manifest. After restoring the file from
+the merged tree and checking its hash, that case passed on its own.
+
+The emulated Linux x64 empty-image search took 30.54 seconds during
+concurrent qualification and 21.35 seconds in isolation. Both returned
+44 weak matches. The first exceeded the interface's 30-second deadline.
+These timings measure individual broker requests. Native Linux x64
+performance, installers and signing remain separate release checks.
 
 ## Previous master after the duplicate audit
 

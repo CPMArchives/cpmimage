@@ -437,10 +437,11 @@ container. Keep TD0 interpretation and archive publication separate.
 
 **December 17.** The picker and Disk Format Editor now report [separate RAW
 and IMD tests](validation/v2.6-catalogue/README.md#raw-and-imd-save-checks)
-for five bundled definitions. All ten synthetic cases passed on macOS ARM64.
-The double-sided Tandy IMD needed an explicit alternating-side mapping to
-save. Remaining work includes Windows and Linux checks on x64 and ARM64,
-coverage for other layouts and tests with damaged images.
+for five bundled definitions. All ten synthetic cases passed on all five
+targets, as did the 56 SIG/M file comparisons. The double-sided Tandy IMD
+needed an explicit alternating-side mapping to save. Extend coverage to
+other layouts and damaged images. Keep native Linux x64 recognition timing
+open for the release checkpoint.
 
 The [December comparison](validation/v2.6-catalogue/kraemer/README.md)
 joins the expanded master with Larry Kraemer’s 1.45B source. Investigate
