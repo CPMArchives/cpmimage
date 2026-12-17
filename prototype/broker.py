@@ -3359,7 +3359,7 @@ def main():
                     result.update(block=block, block_sectors=links)
 
                 if source_snapshot and source_snapshot[0]['container'] in ('imd', 'td0', 'jv3', 'dmk'):
-                    from physical_comparison import inspection_inventory, inspector_view
+                    from physical_comparison import inspection_inventory, inspector_view, mixed_directory_location
                     provenance = source_snapshot[0]
                     original = Path(session.get('archive_source') or session['source'])
                     payload = read_image(original)
@@ -3379,6 +3379,11 @@ def main():
                     observed['source'] = provenance
                     if 'mixed_density' in observed and session.get('skip_hypothesis'):
                         observed['skip_hypothesis'] = session['skip_hypothesis']
+                    if 'tracks' in observed and session.get('mixed_view'):
+                        location = mixed_directory_location(tracks, session['mixed_view'],
+                                                            session['geometry'], read_image(session['image']))
+                        if location:
+                            observed['directory_location'] = location
                     result.update(observed)
                 elif 'sector_index' in request and request.get('include_raw') is True and (source_snapshot is None or source_snapshot[0]['container'] == 'raw'):
                     import base64
@@ -3691,9 +3696,12 @@ def main():
                         reply['result']['raw_layout'] = raw_hypothesis
                         reply['result']['interpretation_notice'] = 'RAW layout hypothesis applied to a private copy. Save As preserves the original.'
                 if scoped:
-                    reply['result'].update(read_only_view=preflight['layout']['source_view'],interpretation_notice=preflight['evidence'])
-                    session['skip_hypothesis'] = preflight['layout']['source_view'].get('skip_hypothesis')
-                    linked=preflight['layout']['source_view'].get('linked_capture')
+                    source_view = preflight['layout']['source_view']
+                    reply['result'].update(read_only_view=source_view,interpretation_notice=preflight['evidence'])
+                    session['skip_hypothesis'] = source_view.get('skip_hypothesis')
+                    if container in ('imd', 'td0') and source_view.get('kind') == 'mixed_boot_prefix':
+                        session['mixed_view'] = source_view
+                    linked=source_view.get('linked_capture')
                     if linked:
                         session['linked_capture']=linked
                         if container=='raw':

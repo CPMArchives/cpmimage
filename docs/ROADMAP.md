@@ -444,6 +444,12 @@ separately from missing recording details. All 47 [comparison and inspector
 checks](validation/v2.6-dmk-jv3-comparison.md) passed on each of the five
 Preview targets. Independent historical DMK and JV3 captures remain open.
 
+**December 17, mixed boot layouts.** The Physical Disk Inspector now shows
+the [first directory sector](validation/v2.6-mixed-directory.md) for
+read-only IMD and TD0 views with a unique mapping. **Go to directory**
+selects its original scan position. The macOS ARM64 checks passed.
+Windows and Debian qualification on ARM64 and x64 remains open.
+
 - Extend the existing read-only mixed-layout foundation to supported differences in boot/data sector sizes, density, numbering, track grouping and side order. Show how physical observations map to filesystem space, with retained/excluded regions and missing records explained.
 - Use parameter evidence from v2.5 to test bounded layout hypotheses. Carry complete-file verification and conflict reporting forward; unknown geometry remains explicit.
 - Enable editing only for individually qualified complete reverse mappings. Keep unsupported or ambiguous layouts available for physical inspection and read-only recovery.

@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Exercise the staged broker on a private copy of a reference mixed-density IMD."""
+import base64
 import hashlib
 import json
 import os
@@ -79,6 +80,15 @@ class MixedBootHistoryCheck(unittest.TestCase):
         self.assertEqual((skip['fm_bytes'], skip['additional_prefix_bytes'], skip['reserved_bytes']),
                          (3328, 8192, 0))
         self.assertEqual(skip['directory_offset'], reference['boot']['bytes'])
+        location = metadata['directory_location']
+        self.assertEqual(location['directory_offset'], 11520)
+        self.assertEqual((location['cylinder'], location['head'], location['sector_id']), (2, 0, 1))
+        sector = self.result('source_metadata', session=session, track_index=location['track_index'],
+                             sector_index=location['sector_index'])
+        self.assertEqual(sector['id'], [2, 0, 1])
+        # Reference lifeboat.raw[11520:12544], beginning with the PIP.COM entry.
+        self.assertEqual(hashlib.sha256(base64.b64decode(sector['data'])).hexdigest(),
+                         'a587d468844e1b99380299a3fa73164884fe0d67219a6ffb3c0a849dd324415c')
         self.assertEqual(self.request('systems_import', session=session)['error'], 'read_only')
         boot = self.directory / 'boot.bin'
         self.result('systems_export', session=session, path=str(boot))

@@ -1419,6 +1419,53 @@ private slots:
         QVERIFY(!investigation->findChild<QPushButton *>("reviewInvestigationHypothesis")->isEnabled());
     }
 
+    void mixedDirectoryJumpUsesRecordedScanPosition() {
+        QTemporaryDir temp;
+        const auto root = qEnvironmentVariable("CPMIMAGE_ROOT");
+        QFile fixture(root + "/fixtures/ibm3740-independent.raw");
+        QVERIFY(fixture.open(QIODevice::ReadOnly));
+        const auto raw = fixture.readAll();
+        QByteArray imd("IMD 1.18: mixed boot in reverse order\x1a");
+        for (int c = 76; c >= 0; --c) {
+            const int size = c < 2 ? 256 : 128, count = 3328 / size;
+            for (int value : {c < 2 ? 2 : 5, c, 0, count, c < 2 ? 1 : 0}) imd.append(char(value));
+            for (int id = count; id > 0; --id) imd.append(char(id));
+            for (int id = count; id > 0; --id)
+                imd.append(char(1)).append(raw.mid(c * 3328 + (id - 1) * size, size));
+        }
+        QFile file(temp.filePath("mixed.imd"));
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        QCOMPARE(file.write(imd), imd.size());
+        file.close();
+        Window window(root, qEnvironmentVariable("CPMIMAGE_PYTHON", "python3"),
+                      qEnvironmentVariable("CPMIMAGE_HELPER"), 30000, 2000, {}, temp.filePath("settings.ini"));
+        window.show();
+        QSignalSpy done(&window, &Window::completed);
+        window.openImage(file.fileName(), "ibm-3740", "imd");
+        QVERIFY(done.wait(15000));
+        QVERIFY2(done.takeFirst()[0].toBool(), qPrintable(window.lastError()));
+        window.findChild<QAction *>("physicalDiskInspectorAction")->trigger();
+        QTRY_VERIFY_WITH_TIMEOUT(window.findChild<QPushButton *>("physicalDiskDirectory"), 15000);
+        auto *jump = window.findChild<QPushButton *>("physicalDiskDirectory");
+        QVERIFY(jump->isVisible());
+        QVERIFY(!window.findChild<QCheckBox *>("physicalDiskMetadataToggle")->isChecked());
+        QCOMPARE(window.findChild<QLabel *>("physicalDiskDirectoryLocation")->text(),
+                 QString("Directory · 2/0 · ID 1 · view byte 6,656"));
+        auto *picker = window.findChild<QComboBox *>("physicalDiskTrack");
+        auto *sectors = window.findChild<QTableWidget *>("physicalDiskSectors");
+        auto *bytes = window.findChild<QPlainTextEdit *>("physicalDiskBytes");
+        jump->click();
+        QTRY_COMPARE(picker->currentIndex(), 74);
+        QTRY_COMPARE(sectors->currentRow(), 25);
+        QCOMPARE(sectors->item(25, 1)->text(), QString("1"));
+        QTRY_VERIFY(bytes->toPlainText().contains(QString::fromLatin1(raw.mid(6656, 16).toHex(' '))));
+        sectors->setCurrentCell(0, 0);
+        jump->click();
+        jump->click();
+        QTRY_COMPARE(sectors->currentRow(), 25);
+        QTRY_VERIFY(bytes->toPlainText().contains(QString::fromLatin1(raw.mid(6656, 16).toHex(' '))));
+    }
+
     void mixedDensityPreservesFirstTrackInBothInspectors() {
         QTemporaryDir temp;
         Window window(qEnvironmentVariable("CPMIMAGE_ROOT"), qEnvironmentVariable("CPMIMAGE_PYTHON", "python3"),
@@ -1445,6 +1492,7 @@ private slots:
         dialog->findChild<QTabBar *>("physicalComparisonPages")->setCurrentIndex(3);
         auto *inspector = dialog->findChild<QWidget *>("physicalLeftPane");
         QTRY_VERIFY_WITH_TIMEOUT(inspector->findChild<QLabel *>("physicalDiskDensity"), 15000);
+        QVERIFY(!inspector->findChild<QPushButton *>("physicalDiskDirectory"));
         QVERIFY(inspector->findChild<QLabel *>("physicalDiskSource")->text().contains("256 bytes"));
         QTRY_VERIFY(inspector->findChild<QPlainTextEdit *>("physicalDiskBytes")->toPlainText().contains("41 41"));
         auto *control = dialog->findChild<QWidget *>("physicalRightPane");
