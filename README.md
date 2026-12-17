@@ -1,12 +1,12 @@
-# CP/M Image Workbench
+# BetterW/B (Better Workbench)
 
-CP/M Image Workbench is a graphical file manager for CP/M disk images on macOS, Windows, and Linux. It bundles cpmtools for command-line use.
+BetterW/B is the new name for CP/M Image Workbench starting with the 2.6 preview. It is a graphical file manager for CP/M disk images on macOS, Windows, and Linux. It bundles cpmtools for command-line use.
 
-Original app icon PNGs — [256 × 256](docs/assets/workbench-icons/cpm_workbench_256.png) · [512 × 512](docs/assets/workbench-icons/cpm_workbench_512.png) · [1024 × 1024](docs/assets/workbench-icons/cpm_workbench_1024.png)
+[Application icon and wordmark](prototype/resources/README.md)
 
-## Download v2.5.0
+## Download CP/M Image Workbench v2.5.1
 
-Get the five platform packages, corresponding source, and SHA-256 checksums from the [v2.5.0 release downloads](https://github.com/CPMArchives/cpmimage/releases/tag/v2.5.0#assets).
+Get the five platform packages, corresponding source, and SHA-256 checksums from the [v2.5.1 release downloads](https://github.com/CPMArchives/cpmimage/releases/tag/v2.5.1#assets).
 
 - **macOS ARM64 (Apple silicon)** — Open the DMG and drag **CPMImageWorkbench.app** to **Applications**.
 - **Windows ARM64 and x86-64** — Download and run the executable for your architecture.
@@ -35,7 +35,7 @@ The **Workbench** menu gives you access to disk analysis and recovery tools. To 
 - **Check Filesystem** reports inconsistencies and explains proposed repairs. Compare findings against a known-good image. Explicitly approved extent-bit repairs affect the working copy until you save. Findings such as shared blocks remain review-only.
 - View a sector in read-only hex from **Workbench → Physical Disk Inspector…**, or inspect the reserved system region from **Edit → View Reserved System Tracks…**.
 
-About CP/M Image Workbench reports the version, source revision, build date, platform, and bundled dependency versions. Use **Copy Details** when reporting a problem. It appears in the app menu on macOS and under Help on Windows/Linux.
+About BetterW/B reports the version, source revision, build date, platform, and bundled dependency versions. Use **Copy Details** when reporting a problem. It appears in the app menu on macOS and under Help on Windows/Linux.
 
 ## Disk Format Editor
 
@@ -51,7 +51,7 @@ For IMD, JV3, and DMK images, the editor can check the sector mapping. Existing 
 - Export a viewed archive member using its active byte stream, or select several members in the current LBR or ARK and export them to a folder. Choose original bytes or decompressed bytes when available. Multi-member export skips existing destination names.
 - Text mode recognizes Ctrl+Z in the last CP/M record even when leftover bytes follow it, handles high-bit line endings like the one in `ABSTRACT.062`, and shows embedded bell characters visibly, as in `KFORMAT.SUB`. Hex still shows the stored bytes.
 
-See [CP/M Image Workbench Help](docs/HELP.md) for everyday workflows. The same guide is available offline from the application's **Help** menu.
+See [BetterW/B Help](docs/HELP.md) for everyday workflows. The same guide is available offline from the application's **Help** menu.
 
 ## Command line
 
@@ -74,7 +74,7 @@ supply, outside the GUI’s Save and Discard workflow.
 
 ## Build and packaging
 
-CP/M Image Workbench uses Qt 6 Widgets and C++17, a separate Python broker, and a native helper built from pinned cpmtools 2.23 and LibDsk 1.5.22 sources in the v2.5.0 release. See the [build instructions](docs/BUILDING.md), [engineering specification](docs/ENGINEERING_SPEC.md), and [roadmap](docs/ROADMAP.md).
+BetterW/B uses Qt 6 Widgets and C++17, a separate Python broker, and a native helper built from pinned cpmtools 2.23 and LibDsk 1.5.22 sources in the v2.5.1 release. See the [build instructions](docs/BUILDING.md), [engineering specification](docs/ENGINEERING_SPEC.md), and [roadmap](docs/ROADMAP.md).
 
 The committed fixtures are independently generated test data. Private VM state, downloaded dependencies, toolchain binaries, and generated application packages are excluded from Git. Redistributable binary packages include corresponding source and third-party notices.
 

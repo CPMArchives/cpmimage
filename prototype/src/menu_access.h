@@ -45,7 +45,7 @@ inline void configureMenuCommands(QMenu *menu,const QString &name) {
     const QMap<QString,QChar> settingsKeys{{"Filename translations…",'F'},{"Keep automatic save backups",'K'},
         {"Save disk definitions beside images",'S'},{"Show routine disk-definition save warnings",'H'},
         {"Convert single-file exports to text",'O'},{"Format favorites…",'M'}};
-    const QMap<QString,QChar> helpKeys{{"About CP/M Image Workbench",'A'},{"CP/M Image Workbench Help",'H'},{"Online Help",'O'},{"License notices…",'L'}};
+    const QMap<QString,QChar> helpKeys{{"About BetterW/B",'A'},{"BetterW/B Help",'H'},{"Online Help",'O'},{"License notices…",'L'}};
     const auto explicitKeys=name=="File" ? fileKeys : name=="Edit" ? editKeys : name=="System Tracks" ? systemKeys : name=="View" ? viewKeys : name=="Workbench" ? workbenchKeys : name=="Settings" ? settingsKeys : name=="Help" ? helpKeys : QMap<QString,QChar>{};
     // Reserve explicit keys before choosing any remaining access keys.
     for(auto *entry:menu->actions())if(explicitKeys.contains(menuActionName(entry)))used.insert(explicitKeys[menuActionName(entry)]);

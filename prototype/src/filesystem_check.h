@@ -35,12 +35,13 @@ private:
     OpenLocation openSlot, openBlock;
     int checkedBlockCount = 0;
     bool busy = false;
+    bool checkedDirty = false;
     bool catalogueLoaded = false;
     QString checkedRevision, checkedDefinition;
     QList<ImageComparison::Source> references;
     QJsonArray findings;
     int omittedFindings = 0;
-    bool repairLayout = false;
+    QString repairRestriction, baseFingerprint;
     QComboBox *mode, *formats;
     QWidget *external;
     QLineEdit *path;

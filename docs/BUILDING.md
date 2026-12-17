@@ -139,13 +139,13 @@ the audit rejects the original dependencies and a missing bundled library.
 
 ## Version and build identification
 
-About CP/M Image Workbench shows the application version, build date in UTC,
+About BetterW/B shows the application version, build date in UTC,
 source commit, operating system, build/runtime architectures, Qt and bundled
 cpmtools/LibDsk/ImageDisk revisions. Copy Details copies the same text. Qt places
 About in the application menu on macOS and Help on Windows/Linux.
 
-CMake defaults to version 2.2 and channel Preview. Preview window titles include
-`v2.2 Preview`; release titles retain the normal application name. The build
+CMake defaults to version 2.6.0 and channel Preview. Preview window titles include
+`BetterW/B — v2.6.0 Preview`; release titles retain the normal application name. The build
 channel is independent of `CMAKE_BUILD_TYPE`: an optimized build can still be a
 preview. A checkout supplies its commit automatically and marks local edits as
 `-modified`. Source exports without an explicit commit display `unknown (source

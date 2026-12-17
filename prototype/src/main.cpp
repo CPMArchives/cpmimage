@@ -23,11 +23,7 @@ int main(int argc, char **argv) {
     if (const auto status = dispatchUtility(argc, argv)) return *status;
     configureMacEditMenu();
     QApplication app(argc, argv);
-#ifdef Q_OS_MACOS
-    QApplication::setWindowIcon(QIcon(":/icons/cpmimage-macos.png"));
-#else
     QApplication::setWindowIcon(QIcon(":/icons/cpmimage.png"));
-#endif
     QApplication::setApplicationName("cpmwb");
     QApplication::setApplicationDisplayName(workbenchWindowTitle());
     QApplication::setApplicationVersion(CPMWB_VERSION);

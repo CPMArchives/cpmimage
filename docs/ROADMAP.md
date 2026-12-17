@@ -410,10 +410,12 @@ User-confirmed December 6 (rename “Properties…” to “Attributes…” in 
 
 ### v2.6 — Additional evidence-based repair operations and mixed-layout investigation
 
+**2.6 preview branding.** BetterW/B (Better Workbench) uses the BetterCP/M family wordmark and floppy icon. Keep the existing application identifier, command names, settings paths and image formats.
+
 **Delivery order agreed December 14:** Start with the expanded default catalogue and explicit provenance/verification status. Explicit OUTBACK comes next, followed by independently qualified recorded-address conventions and mixed-prefix coverage. Additional repairs require a concrete admitted operation and follow trustworthy interpretation; no unspecified repair class blocks the catalogue increment. CP/M remains the filesystem scope.
 
 - Review additional repair classes against real and synthetic findings. Admit an operation only when its exact byte effects, preconditions and verification can be specified; otherwise retain an explanatory finding and recovery guidance.
-- Extend existing repair plans and reference-image comparison with per-operation evidence, before/after values, affected structures, assumptions and source/revision fingerprints.
+- **2.6 preview, macOS tested.** Extent repair plans show the directory slot, EX/S2 byte offset, mask, before/after values, source and definition hashes, working revision and review-only reasons. Reference comparisons identify the revision used. The only permitted change remains clearing out-of-range extent bits. Windows and Linux qualification is pending.
 - Require explicit approval, revalidate the evidence immediately before applying, change only the private working image, and rerun relevant checks afterward.
 - Keep ambiguous shared-block ownership and uncertain file contents outside automatic repair unless independent evidence resolves the ambiguity.
 

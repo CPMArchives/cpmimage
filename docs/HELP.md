@@ -1,4 +1,6 @@
-# CP/M Image Workbench Help
+# BetterW/B Help
+
+BetterW/B is pronounced **Better Workbench**. The name changed in the 2.6 preview. Existing settings, disk definitions and the `cpmwb` command carry over.
 
 ## Menu keyboard access
 
@@ -163,6 +165,26 @@ errors and stored-payload checksum results are shown separately. Data without an
 ID, repeated IDs, missing data and empty tracks remain visible; missing bytes
 are never filled in. The archive stays unchanged. These uncertain bytes cannot
 be edited, repaired or saved through this inspection window.
+
+## Review a filesystem repair
+
+Choose **Workbench → Filesystem Check…**, select the active tab or an external
+image, and click **Run Check**. If the check finds problems, click **Review
+Repair Plan…**. The plan identifies the directory slot and shows each proposed
+byte change in hexadecimal and decimal. Offsets start at zero within a 32-byte
+directory entry. EX is at +12 and S2 is at +14. The keep mask shows which bits
+of the extent number will survive.
+
+The source SHA-256 identifies the last opened or saved bytes. The working
+revision identifies the checked session, including unsaved changes. The disk
+definition has its own SHA-256. When comparing an open reference, check the
+filename, user area and extent before drawing conclusions from a matching slot.
+
+External checks, read-only views, incomplete lists and layouts without verified
+directory mapping are for review only. **Apply to Working Image…** is available
+only when every finding is an out-of-range extent byte with a known correction.
+It clears those bits in a private copy after confirmation and reruns the check.
+Choose **Save** to write the change or **Discard** to abandon unsaved changes.
 
 ## Recover a file from Compare Images
 

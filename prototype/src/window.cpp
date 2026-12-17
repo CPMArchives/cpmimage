@@ -166,15 +166,15 @@ Window::Window(QString root, QString python, QString helper, int deadlineMs, int
             entries.isEmpty() ? QString("No favorites saved.") : entries.join('\n'));
     });
     auto *help = menuBar()->addMenu("Help");
-    auto *about = help->addAction("About CP/M Image Workbench");
+    auto *about = help->addAction("About BetterW/B");
     about->setObjectName("aboutWorkbenchAction");
     about->setMenuRole(QAction::AboutRole);
     connect(about, &QAction::triggered, this, [this] { showWorkbenchAbout(this); });
-    auto *guide = help->addAction("CP/M Image Workbench Help");
+    auto *guide = help->addAction("BetterW/B Help");
     guide->setShortcut(QKeySequence::HelpContents);
     connect(guide, &QAction::triggered, this, [this] {
         QDialog dialog(this);
-        dialog.setWindowTitle("CP/M Image Workbench Help");
+        dialog.setWindowTitle("BetterW/B Help");
         dialog.resize(650, 540);
         auto *layout = new QVBoxLayout(&dialog);
         auto *search = new QLineEdit(&dialog);
