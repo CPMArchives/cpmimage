@@ -361,6 +361,73 @@ def _intact(sector):
             and sector.get('archive_checksum', 'Pass') == 'Pass')
 
 
+def mixed_directory_location(tracks, view, geometry, raw):
+    """Link a qualified mixed view to one original observation, preserving scan order."""
+    from extent_evidence import sector_order
+    if (not tracks or view.get('kind') != 'mixed_boot_prefix'
+            or view.get('order') not in ('alternating', 'side_major')
+            or view.get('directory_completeness_confirmed') is False
+            or any(view.get(key) for key in ('excluded_tracks', 'excluded_observations',
+                     'recorded_parameter_conflicts', 'linked_capture', 'recorded_sector_units',
+                     'sector_id_units', 'unmapped_tracks'))):
+        return None
+    size, spt = geometry['sector_size'], geometry['sectors_per_track']
+    boot, prefix = geometry['boot_sectors'], geometry['offset']
+    first = len(tracks) - geometry['tracks']
+    if (not 0 < first < len(tracks) or prefix <= 0 or prefix != view['prefix_bytes']
+            or not 0 <= boot < geometry['tracks'] * spt or boot % spt
+            or len(raw) != prefix + geometry['tracks'] * size * spt):
+        return None
+    heads = 1 + max(t['address'][1] for t in tracks)
+    if heads not in (1, 2) or len(tracks) % heads:
+        return None
+    indexed = []
+    for i, track in sorted(enumerate(tracks), key=lambda pair: pair[1]['address']):
+        if (track['address'] != list(divmod(len(indexed), heads)) or not track['sectors']
+                or track.get('ambiguous_track') or track['findings']):
+            return None
+        rows = sorted(enumerate(track['sectors']), key=lambda pair: pair[1]['id'][2])
+        base = rows[0][1]['id'][2]
+        width = rows[0][1]['size']
+        for slot, (_, sector) in enumerate(rows):
+            if (sector['id'] != track['address'] + [base + slot]
+                    or sector['size'] != width or not _intact(sector)):
+                return None
+        indexed.append((i, rows, base, width))
+
+    def locate(sequence):
+        position = 0
+        for n, (_, rows, base, width) in enumerate(sequence):
+            if n == first and position != prefix:
+                return None
+            if n >= first and (len(rows) != spt or width != size or base != sequence[first][2]):
+                return None
+            for _, sector in rows:
+                if not raw.startswith(sector['payload'], position):
+                    return None
+                position += sector['size']
+        order = sector_order(geometry)
+        if not order:
+            return None
+        index, rows, _, _ = sequence[first + boot // spt]
+        scan, sector = rows[order[0]]
+        c, h, sid = sector['id']
+        return dict(track_index=index, sector_index=scan, cylinder=c, head=h, sector_id=sid,
+                    prefix_bytes=prefix, reserved_bytes=boot * size,
+                    directory_offset=prefix + boot * size, payload_offset=prefix + (boot + order[0]) * size)
+
+    target = locate(indexed)
+    if heads == 2:
+        # The view builder collapses identical byte streams. They can still point
+        # to different physical tracks when both side orders reproduce the bytes.
+        other = locate(indexed[::2] + indexed[1::2])
+        if target and other and target != other:
+            return None
+        if view['order'] == 'side_major':
+            return other
+    return target
+
+
 def mixed_density_prefix(tracks):
     """One recorded FM track at 0/0, followed by a uniform MFM region.
 

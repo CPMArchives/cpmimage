@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
+import base64
 import hashlib
 from pathlib import Path
 import sys
@@ -65,6 +66,38 @@ def cromemco_capture(heads, container, competing_directory=False):
 
 
 class MixedBootCheck(unittest.TestCase):
+    def test_directory_link_requires_one_physical_observation_after_skew(self):
+        import copy
+        from physical_comparison import inventory, mixed_directory_location
+        data, _, _ = cromemco_capture(2, 'imd')
+        tracks = inventory(data, 'imd', self.directory, None)[-4:]
+        # In scan order these four tracks are 1/1, 1/0, 0/1, 0/0.
+        view = dict(kind='mixed_boot_prefix', order='side_major', prefix_bytes=2304)
+        geometry = dict(sector_size=512, sectors_per_track=10, offset=2304, boot_sectors=0,
+                        tracks=3, skew_table=[3, 0, 1, 2, 4, 5, 6, 7, 8, 9])
+        def decoded():
+            return b''.join(s['payload'] for i in (3, 1, 2, 0) for s in reversed(tracks[i]['sectors']))
+        raw = decoded()
+        location = mixed_directory_location(tracks, view, geometry, raw)
+        self.assertEqual((location['track_index'], location['sector_index'], location['sector_id']), (1, 6, 4))
+        self.assertEqual((location['directory_offset'], location['payload_offset']), (2304, 3840))
+        self.assertIsNone(mixed_directory_location(tracks, dict(view, order='alternating'), geometry, raw))
+        self.assertIsNone(mixed_directory_location(tracks, view, geometry, raw[:-1] + b'!'))
+        for change in (dict(boot_sectors=1), dict(skew_table=[0]*10)):
+            self.assertIsNone(mixed_directory_location(tracks, view, dict(geometry, **change), raw))
+        for change in (dict(directory_completeness_confirmed=False), dict(recorded_sector_units=[256])):
+            self.assertIsNone(mixed_directory_location(tracks, dict(view, **change), geometry, raw))
+        for change in (lambda t: t[1].update(ambiguous_track=True),
+                       lambda t: t[0]['sectors'][1].update(crc_error=True),
+                       lambda t: t[1]['sectors'][6].update(id=[1, 0, 5])):
+            damaged = copy.deepcopy(tracks)
+            change(damaged)
+            self.assertIsNone(mixed_directory_location(damaged, view, geometry, raw))
+        # Equal data on 1/0 and 0/1 conceals two distinct directory locations.
+        for left, right in zip(tracks[1]['sectors'], tracks[2]['sectors']):
+            left['payload'] = right['payload']
+        self.assertIsNone(mixed_directory_location(tracks, view, geometry, decoded()))
+
     def test_skip_requires_one_intact_fm_track_and_a_consistent_mfm_body(self):
         import copy
         from physical_comparison import inventory, mixed_density_prefix
@@ -112,6 +145,7 @@ class MixedBootCheck(unittest.TestCase):
                     fields = dict(image=str(path), source_sha256=hashlib.sha256(data).hexdigest())
                     observed = self.request('capture_inspector', **fields)
                     self.assertTrue(observed['ok'], str(observed)[:300])
+                    self.assertNotIn('directory_location', observed['result'])
                     density = observed['result']['mixed_density']
                     self.assertEqual(density['body_tracks'], heads*40-1)
                     self.assertEqual(density['fm']['track_bytes'], 2304)
@@ -125,6 +159,13 @@ class MixedBootCheck(unittest.TestCase):
                     metadata = self.request('source_metadata', session=opened['session'])['result']
                     self.assertEqual(metadata['skip_hypothesis'], view['skip_hypothesis'])
                     self.assertEqual(metadata['tracks'][-1]['sector_count'], 18)
+                    location = metadata['directory_location']
+                    self.assertEqual((location['cylinder'], location['head']), divmod(2, heads))
+                    self.assertEqual((location['sector_id'], location['sector_index']), (1, 9))
+                    self.assertEqual(location['payload_offset'], len(boot))
+                    sector = self.request('source_metadata', session=opened['session'],
+                                          track_index=location['track_index'], sector_index=location['sector_index'])
+                    self.assertEqual(base64.b64decode(sector['result']['data'])[:12], b'\x00SKIP    BIN')
                     self.assertEqual(self.request('systems_import', session=opened['session'])['error'], 'read_only')
                     target = str(path) + '.bin'
                     self.assertTrue(self.request('export', session=opened['session'], name='00SKIP.BIN', destination=target)['ok'])
@@ -197,6 +238,7 @@ class MixedBootCheck(unittest.TestCase):
             source=self.directory/('observed.'+ext);source.write_bytes(data)
             opened=self.request('open',image=str(source),format='ibm-3740',container=ext);self.assertTrue(opened['ok'],opened);view=opened['result']['read_only_view']
             self.assertEqual(len(view['excluded_observations']),77);self.assertEqual(view['prefix_bytes'],6656)
+            self.assertNotIn('directory_location', self.request('source_metadata',session=opened['result']['session'])['result'])
             out=self.directory/(ext+'-binary');self.assertTrue(self.request('export',session=opened['result']['session'],name='00BINARY.BIN',destination=str(out))['ok']);self.assertEqual(out.read_bytes(),expected.read_bytes())
             boot=self.directory/(ext+'-boot');self.assertTrue(self.request('systems_export',session=opened['result']['session'],path=str(boot))['ok']);self.assertEqual(boot.read_bytes(),raw[:6656])
             self.assertEqual(source.read_bytes(),data)
@@ -228,6 +270,10 @@ class MixedBootCheck(unittest.TestCase):
                     source=self.directory/f'prefix-{boot}.{extension}';source.write_bytes(data)
                     reply=self.request('open',image=str(source),format='prefix-reserved',container=extension);self.assertTrue(reply['ok'],reply)
                     opened=reply['result'];self.assertEqual(opened['read_only_view']['prefix_bytes'],prefix);self.assertEqual(opened['geometry']['boot_sectors'],boot*26);self.assertEqual(opened['geometry']['offset'],prefix)
+                    location = self.request('source_metadata', session=opened['session'])['result']['directory_location']
+                    self.assertEqual((location['prefix_bytes'], location['reserved_bytes']), (prefix, boot * 3328))
+                    self.assertEqual(location['directory_offset'], prefix + boot * 3328)
+                    self.assertEqual(location['track_index'], len(prefix_sizes) + boot)
                     for index,entry in enumerate(opened['entries']):
                         target=self.directory/f'{extension}-{boot}-{index}.bin';out=self.request('export',session=opened['session'],name=entry['name'],destination=str(target));self.assertTrue(out['ok'],out);self.assertEqual(target.read_bytes(),expected[entry['name']])
                     self.assertEqual(source.read_bytes(),data)
@@ -248,6 +294,12 @@ class MixedBootCheck(unittest.TestCase):
         self.assertEqual(opened['result']['read_only_view']['kind'],'mixed_boot_prefix')
         self.assertEqual(source.read_bytes(),data)
         self.assertEqual(self.image.read_bytes(),original)
+        session = opened['result']['session']
+        location = self.request('source_metadata', session=session)['result']['directory_location']
+        source.write_bytes(data[:-1] + bytes([data[-1] ^ 1]))
+        stale = self.request('source_metadata', session=session, track_index=location['track_index'],
+                             sector_index=location['sector_index'])
+        self.assertEqual(stale['error'], 'source_changed')
     def test_mixed_prefix_near_search_uses_effective_definition_in_all_containers(self):
         import struct
         from teledisk_check import td0_crc

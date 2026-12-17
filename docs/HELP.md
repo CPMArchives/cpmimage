@@ -170,6 +170,10 @@ When the sector headers consistently follow one of these patterns, the inspector
 
 **FM → MFM · possible 22DISK SKIP** means track 0/0 uses FM and the remaining observed tracks use a consistent MFM layout. Open **Source details** to see the measured sizes. Track 0/0 is still available for inspection. A RAW file by itself cannot establish recording density.
 
+**Go to directory** selects the first CP/M directory sector in the original capture. Beside the track selector, **Directory · 2/0 · ID 1** means cylinder 2, head 0, sector ID 1. The sector can appear anywhere in the scan order. **View byte** counts from zero in the decoded disk image after sector translation. Hover over the location to see the boot prefix size and how many additional bytes CP/M reserves.
+
+The button appears for an open, read-only IMD or TD0 with a mixed boot layout when Workbench can trace the directory to one intact recording. A density change alone leaves the location unknown. You can still inspect individual sectors when the button is absent.
+
 In **Investigate Unknown Format**, enter only the counts you know. If a definition counts track 0/0 in its reserved tracks, use the full logical track count and leave **Prefix bytes** at zero. If the logical volume starts after track 0/0, enter its measured size in **Prefix bytes**, count only the remaining tracks, and enter only the additional **Reserved sectors**. For example, a 2,304-byte FM track followed by one reserved track of ten 512-byte sectors puts the directory at byte 7,424 in the decoded view. Select a candidate to check the calculation. Different side orders can give the same filenames. Compare file contents before choosing.
 
 Choose **Edit → View Reserved System Tracks…** to inspect the reserved region defined by the current disk definition. Use **Previous Page** and **Next Page** to browse the bytes. The viewer includes private edits and never writes to the image.

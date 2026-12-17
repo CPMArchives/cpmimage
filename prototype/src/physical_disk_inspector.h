@@ -9,6 +9,7 @@
 #include <QJsonObject>
 #include <QJsonArray>
 #include <QLabel>
+#include <QLocale>
 #include <QPointer>
 #include <QPushButton>
 #include <QTableWidget>
@@ -370,7 +371,33 @@ public:
                 }
             }
             if(focus.contains("track_index")){trackPicker->setPlaceholderText("Choose a recorded track");trackPicker->setCurrentIndex(focus["track_index"].toInt(-1));}
-            layout->addWidget(trackPicker);
+            const auto directory = result["directory_location"].toObject();
+            const int directoryTrack = directory["track_index"].toInt(-1);
+            const int directorySector = directory["sector_index"].toInt(-1);
+            QPushButton *goToDirectory = nullptr;
+            if (directoryTrack >= 0 && directoryTrack < tracks.size() && directorySector >= 0 &&
+                directorySector < tracks[directoryTrack].toObject()["sector_count"].toInt()) {
+                auto *bar = new QHBoxLayout;
+                bar->addWidget(trackPicker, 1);
+                const QLocale numbers(QLocale::English);
+                auto *location = new QLabel(QString("Directory · %1/%2 · ID %3 · view byte %4")
+                    .arg(directory["cylinder"].toInt()).arg(directory["head"].toInt())
+                    .arg(directory["sector_id"].toInt()).arg(numbers.toString(directory["payload_offset"].toInt())));
+                location->setObjectName("physicalDiskDirectoryLocation");
+                location->setToolTip(QString("Decoded view: %1 prefix bytes + %2 CP/M reserved bytes. "
+                                             "After sector translation the first directory sector starts at byte %3.")
+                    .arg(numbers.toString(directory["prefix_bytes"].toInt()),
+                         numbers.toString(directory["reserved_bytes"].toInt()),
+                         numbers.toString(directory["payload_offset"].toInt())));
+                bar->addWidget(location);
+                goToDirectory = new QPushButton("Go to directory");
+                goToDirectory->setObjectName("physicalDiskDirectory");
+                goToDirectory->setToolTip("Show the first directory sector in the original capture.");
+                bar->addWidget(goToDirectory);
+                layout->addLayout(bar);
+            } else {
+                layout->addWidget(trackPicker);
+            }
             auto *trackStatus = new QLabel(dialog);
             trackStatus->setObjectName("physicalDiskTrackStatus");
             trackStatus->setTextFormat(Qt::PlainText);
@@ -419,6 +446,8 @@ public:
                                     (const QJsonObject &details, const QString &error) {
                     if (!guard || (!embedded && !guard->isVisible()) || sectors->property("trackGeneration").toInt()!=trackGeneration) return;
                     trackPicker->setEnabled(true);
+                    const int desired = map->property("pendingSector").toInt();
+                    map->setProperty("pendingSector", -1);
                     if (!error.isEmpty()) {
                         trackStatus->setText(error);
                         return;
@@ -478,13 +507,30 @@ public:
                     }
                     const auto selected=sectors->selectionModel()->selectedRows();
                     if(!selected.isEmpty())sectors->scrollTo(selected.first(),QAbstractItemView::PositionAtCenter);
-                    const int desired=map->property("pendingSector").toInt();map->setProperty("pendingSector",-1);
                     if(desired>=0&&desired<rows.size())sectors->setCurrentCell(desired,0);else if(selected.isEmpty()&&!rows.isEmpty())sectors->setCurrentCell(0,0);
                     QTimer::singleShot(0,sectors,[sectors]{emit sectors->itemSelectionChanged();});
                 });
             };
             map->setProperty("pendingSector",-1);
-            connect(map,&QTableWidget::cellClicked,dialog,[map,trackPicker,sectors,loadTrack](int row,int column){if(!map->item(row,column))return;map->setProperty("pendingSector",column);if(trackPicker->currentIndex()!=row)trackPicker->setCurrentIndex(row);else if(sectors->property("trackLoaded").toInt()==row&&column<sectors->rowCount()){sectors->clearSelection();sectors->setCurrentCell(column,0);map->setProperty("pendingSector",-1);}else loadTrack(row);});
+            const auto selectObservation = [map,trackPicker,sectors,loadTrack](int row, int column) {
+                if (!map->item(row, column)) return;
+                map->setProperty("pendingSector", column);
+                if (trackPicker->currentIndex() != row) {
+                    trackPicker->setCurrentIndex(row);
+                } else if (sectors->property("trackLoaded").toInt() == row && column < sectors->rowCount()) {
+                    map->setProperty("pendingSector", -1);
+                    sectors->setCurrentCell(column, 0, QItemSelectionModel::ClearAndSelect | QItemSelectionModel::Rows);
+                } else {
+                    loadTrack(row);
+                }
+            };
+            connect(map, &QTableWidget::cellClicked, dialog, selectObservation);
+            if (goToDirectory) {
+                connect(goToDirectory, &QPushButton::clicked, dialog, [=] {
+                    if (map->isRowHidden(directoryTrack)) heads->setCurrentIndex(0);
+                    selectObservation(directoryTrack, directorySector);
+                });
+            }
             connect(sectors,&QTableWidget::itemSelectionChanged,dialog,[request,dialog,trackPicker,tracks,sectors,bytes,bytesStatus,evidence,map,position]{
                 const auto selected=sectors->selectionModel()->selectedRows();const int row=selected.size()==1?selected.first().row():-1,index=trackPicker->currentIndex();
                 const int generation=bytes->property("generation").toInt()+1;bytes->setProperty("generation",generation);bytes->clear();
