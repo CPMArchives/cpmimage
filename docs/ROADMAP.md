@@ -425,10 +425,10 @@ User-confirmed December 6 (rename “Properties…” to “Attributes…” in 
 
 **December 17, JV3 inspection.** Protected and damaged JV3 images now offer
 read-only sector inspection directly from the opening notice. The
-[macOS checks](validation/v2.6-jv3-inspection.md) cover mixed densities,
+[five-target checks](validation/v2.6-jv3-inspection.md) cover mixed densities,
 duplicate IDs, data marks, incomplete payloads and two descriptor blocks.
-Filesystem access and write requirements are unchanged. Check the other
-four targets and independent archival samples next. DMK inspection remains open.
+All 37 cases passed on each target. Filesystem access and write requirements
+are unchanged. Independent archival JV3 samples and DMK inspection remain open.
 
 - Extend the existing read-only mixed-layout foundation to supported differences in boot/data sector sizes, density, numbering, track grouping and side order. Show how physical observations map to filesystem space, with retained/excluded regions and missing records explained.
 - Use parameter evidence from v2.5 to test bounded layout hypotheses. Carry complete-file verification and conflict reporting forward; unknown geometry remains explicit.
