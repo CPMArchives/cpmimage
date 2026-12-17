@@ -138,12 +138,21 @@ class BrokerCheck(unittest.TestCase):
                              '110009dcee21620b166f3abfecb5eff7a873be729d1c2d53822e7acc5f34eb9b')
             self.assertEqual(self.image.read_bytes(),bytes(data))
 
+    def test_missing_directory_does_not_claim_file_loss(self):
+        self.image.write_bytes(self.before[:6656])
+        reply = self.request('open', image=str(self.image), format='ibm-3740', container='raw')
+        self.assertEqual(reply.get('error'), 'image_truncated')
+        self.assertIn('directory', reply['message'])
+        self.assertNotIn('A file needs', reply['message'])
+        self.assertEqual(self.image.read_bytes(), self.before[:6656])
+
     def test_missing_allocated_sector_rejected(self):
         # Directory sectors end by byte9984, but fixture files extend further.
         self.image.write_bytes(self.before[:9984])
         reply = self.request('open',image=str(self.image),format='ibm-3740',container='raw')
         self.assertFalse(reply['ok'], reply)
         self.assertEqual(reply['error'], 'image_truncated')
+        self.assertIn('A file needs bytes beyond the end', reply['message'])
         self.assertEqual(self.image.read_bytes(), self.before[:9984])
 
     def test_partial_sector_and_oversize_rejected(self):

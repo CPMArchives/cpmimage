@@ -103,7 +103,11 @@ def description(inventory):
         selected = [t for t in inventory['tracks'] if t['head'] == head]
         heads.append(dict(head=head, cylinders=len(selected), size=selected[0]['size'],
                           sectors_per_track=len(selected[0]['sectors']), bytes=len(payload)))
-    return dict(tracks=[{k: v for k, v in t.items() if k != 'sectors'} |
+    issue = next((f"Sector {s['id']} on cylinder {t['cylinder']}, head {t['head']} has "
+                  + ('no recorded data.' if not s['code'] else 'a recorded read error.' if s['code'] >= 5
+                     else 'a deleted data mark. This flag does not mean a CP/M file was deleted.')
+                  for t in inventory['tracks'] for s in t['sectors'] if s['code'] not in (1, 2)), '')
+    return dict(first_sector_issue=issue, tracks=[{k: v for k, v in t.items() if k != 'sectors'} |
                        dict(sector_count=len(t['sectors'])) for t in inventory['tracks']],
                 sector_count=inventory['sector_count'], reasons=inventory['reasons'], exportable_heads=heads)
 

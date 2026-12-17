@@ -915,12 +915,23 @@ def main():
         parameter_evidence_cache.clear();parameter_evidence_cache[key]=result
         return result
 
-    def evaluate_recovery(source,data,container,fmt,definition,geometry,directory,rid):
+    def evaluate_recovery(source,data,container,fmt,definition,geometry,directory,rid,*,required=False):
+        def unavailable(reason):
+            if required:
+                error = backend.Failure('incomplete_filesystem', reason + ' Try another definition or a complete copy.')
+                raise CandidateFailure(error, dict(layout=dict(status='failed', code=error.code, message=error.message),
+                                                   directory=dict(status='unavailable')))
+            return None
+
+        def failed_plan(error):
+            return unavailable(str(error) if isinstance(error, RecoveryError) else
+                               'A directory entry could not be decoded with this format.')
+
         if container not in ('td0','imd','raw'):return None
         linked=(linked_raw_capture(source,data,directory) if container=='raw' else
                 linked_imd_capture(source,data,directory) if container=='imd' else None)
         raw_byte_units=container=='raw' and not linked
-        from capture_recovery import plan,RecoveryError
+        from capture_recovery import plan,RecoveryError,recovery_notice
         if raw_byte_units:
             from dpb_probe import agreeing_boot_parameters
             if geometry.get('offset') or geometry.get('boot_geometry'):return None
@@ -932,38 +943,36 @@ def main():
                 payload=data[(c*spt+s)*size:(c*spt+s+1)*size]) for s in range(spt)]) for c in range(count)]
         else:tracks=linked['tracks'] if linked else recovery_tracks(data,container,directory)
         try:recovery=plan(tracks,geometry)
-        except (RecoveryError,UnicodeError):
+        except (RecoveryError,UnicodeError) as failure:
             from dpb_probe import agreeing_boot_parameters
             agreement=agreeing_boot_parameters(geometry,source_parameter_evidence(source,data,container,directory))
-            if not agreement:return None
+            if not agreement:return failed_plan(failure)
             try:recovery=plan(tracks,geometry,directory_findings=True)
-            except (RecoveryError,UnicodeError):return None
+            except (RecoveryError,UnicodeError) as retry:return failed_plan(retry)
             agreement=agreeing_boot_parameters(geometry,source_parameter_evidence(source,data,container,directory),order=recovery['report'].get('order'))
-            if not agreement:return None
+            if not agreement:return unavailable('Boot parameters do not confirm the recovered track order.')
             recovery['report']['recorded_parameter_evidence']=agreement
         if raw_byte_units:
             recovery['report'].pop('sector_ids',None)
             recovery['report'].update(physical_geometry_confirmed=False,
                 byte_unit_notice='RAW byte ranges use the selected filesystem geometry. Physical sector IDs and capture-error status are not available.')
-        if not any(recovery['exports'].values()):return None
+        if not any(recovery['exports'].values()):
+            return unavailable('No nonempty file could be recovered in full with this layout.')
         raw=directory/'candidate.raw';raw.write_bytes(recovery['probe'])
         checked=adapter().request(dict(v=1,id=rid,op='list',image=str(raw),format=fmt,container='raw'),defs_override=definition)
-        if not checked['ok']:return None
+        if not checked['ok']:return unavailable('The recovered directory could not be read.')
         listing=checked['result']
-        if {row['name']:row['size'] for row in listing['entries']}!=recovery['lengths']:return None
+        if {row['name']:row['size'] for row in listing['entries']}!=recovery['lengths']:return unavailable('The directory checks disagree on file sizes or names.')
         quality,_=consistency_evidence(raw,fmt,definition,directory)
-        if quality!='clean':return None
+        if quality!='clean':return unavailable('The recovered directory failed its consistency check.')
         for name,payload in recovery['exports'].items():
             target=directory/'recovery-verify';target.unlink(missing_ok=True)
             checked=adapter().request(dict(v=1,id=rid,op='export',image=str(raw),format=fmt,container='raw',name=name,destination=str(target)),defs_override=definition)
-            if not checked['ok'] or target.read_bytes()!=payload:return None
+            if not checked['ok'] or target.read_bytes()!=payload:return unavailable('The recovered file bytes could not be verified.')
             if stop.is_set():raise backend.Failure('cancelled')
         report=recovery['report']
         if linked:report['linked_capture']={key:value for key,value in linked.items() if key!='tracks'}
-        blocked=len(report['blocked_files']);notice=(f"Read-only recovery: {len(recovery['exports'])} intact files; {blocked} files withheld. "
-            +('Reserved boot bytes are present and exportable.' if report['boot_complete'] else 'Boot export blocked: reserved bytes unavailable.')
-            +(' Unresolved directory records are retained in the original.' if report.get('withheld_directory_records') else ' Unavailable sectors remain unavailable.')
-            +' Original capture unchanged; this file view is read-only.')
+        notice = recovery_notice(report, tracks)
         if raw_byte_units:notice+=' RAW does not record physical sector IDs or capture-error flags.'
         if linked:notice+=' RAW sector mapping verified against '+Path(linked['path']).name+'.'
         listing['entries']=[row for row in listing['entries'] if row['name'] in recovery['exports']]
@@ -1082,7 +1091,10 @@ def main():
                     effective_definition=view['definition'],effective_geometry=effective)
                 detail={key:value for key,value in view.items() if key not in ('payload','definition')}
                 evaluation['layout'].update(kind='read_only_filesystem_view',source_view=detail)
-                evaluation['evidence']='Read-only filesystem view · '+str(len(listing['entries']))+' files fully read · original capture unchanged'
+                from scoped_view import read_only_reason
+                records = recovery_tracks(data, container, directory) if container == 'imd' else ()
+                detail['read_only_reason'] = read_only_reason(detail, records)
+                evaluation['evidence'] = detail['read_only_reason']
                 if detail.get('kind')=='unaddressed_capture_tail':
                     evaluation['evidence']+=' · '+str(len(detail['excluded_tracks']))+' trailing scan tracks excluded from this filesystem view; all original records retained'
                 accepted.append((view,evaluation,listing))
@@ -1173,10 +1185,7 @@ def main():
             # Strict conversion cannot represent these records. Avoid re-running
             # the same failing decoder for every catalogue definition.
             if uncertain and (container=='raw' or (not recorded_head_convention(data,container,directory) and not empty_tail_tracks(data,container,directory))):
-                recovered=evaluate_recovery(source,data,container,fmt,definition,geometry,directory,rid)
-                if recovered:return recovered
-                error=backend.Failure('incomplete_filesystem','No qualified intact-file recovery under this definition. Original sector inspection remains available.')
-                raise CandidateFailure(error,dict(layout=dict(status='failed',code=error.code,message=error.message),directory=dict(status='unavailable')))
+                return evaluate_recovery(source,data,container,fmt,definition,geometry,directory,rid,required=True)
         if allow_scoped and proposed_profile is None and container in ('imd','td0') and empty_tail_tracks(data,container,directory):
             viewed=evaluate_scoped_view(source,data,container,fmt,definition,geometry,directory,rid,inventory)
             if viewed:return viewed
@@ -1266,7 +1275,18 @@ def main():
                 except backend.Failure as scoped_error:
                     if scoped_error.code=='cancelled' or stop.is_set():raise
                     viewed=None
-                if viewed:return viewed
+                if viewed:
+                    view = viewed[0]['layout']['source_view']
+                    view['failed_check'] = dict(code=error.code, detail=error.message[:240])
+                    trials = layout.get('side_order_trials', [])
+                    if trials:
+                        view['side_order_trials'] = trials
+                        if sum(t['accepted'] for t in trials) > 1:
+                            reason = ('More than one side order fits the directory. Saving requires a verified mapping '
+                                      'to avoid writing to the wrong side. Check exported files before relying on them.')
+                            viewed[0]['evidence'] = reason
+                            view['read_only_reason'] = reason
+                    return viewed
                 recovered=evaluate_recovery(source,data,container,fmt,definition,geometry,directory,rid)
                 if recovered:return recovered
             reason = ('mapping_profile_required' if isinstance(error.__cause__, MappingProfileRequired)
@@ -1307,10 +1327,19 @@ def main():
                 except backend.Failure as scoped_error:
                     if scoped_error.code=='cancelled' or stop.is_set():raise
                     viewed=None
-                if viewed:return viewed
+                if viewed:
+                    viewed[0]['layout']['source_view']['failed_check'] = dict(
+                        code=probe['error'], detail=probe.get('message', '')[:240])
+                    return viewed
                 recovered=evaluate_recovery(source,data,container,fmt,definition,geometry,directory,rid)
                 if recovered:return recovered
-            error = backend.Failure(probe['error'], probe.get('message', ''))
+            message = probe.get('message', '')
+            if container == 'raw' and probe['error'] == 'image_truncated' and missing:
+                reason = ("A file needs bytes beyond the end of this image." if message == "Missing allocated sectors"
+                          else "Reading the directory requires sectors beyond the end of this image.")
+                message = (f"{reason} The image is {missing:,} bytes short for the selected format. "
+                           "Check the format or try a complete copy.")
+            error = backend.Failure(probe['error'], message)
             evaluation['directory'] = dict(status='failed', code=error.code, message=error.message)
             raise CandidateFailure(error, evaluation)
         entries = probe['result']['entries']
@@ -2538,7 +2567,7 @@ def main():
                                 raise
                             warning = error.message
                     inventory = teledisk_inventory(data, directory) if container == 'td0' and not recorded_head_convention(data,container,directory) and not empty_tail_tracks(data,container,directory) and not inspected['requires_inspection'] else None
-                    ranked, rejected = [], []
+                    ranked, rejected, extra_rejections = [], [], {}
                     proposed, tested, matches, proposal_note = [], 0, 0, ''
                     rejected_count = 0
                     mapping_warning = False
@@ -2560,10 +2589,13 @@ def main():
                             rejected_count += 1
                             stage = 'layout' if error.evaluation['layout']['status'] == 'failed' else 'directory'
                             mapping_warning |= stage == 'layout' and container in (*structured, 'td0')
+                            finding = error.evaluation[stage]
+                            code, detail = finding['code'], finding['message'][:240]
                             if len(rejected) < 64:
-                                finding = error.evaluation[stage]
-                                rejected.append(dict(id=fmt, stage=stage, code=finding['code'],
-                                                     detail=finding['message'][:240]))
+                                rejected.append(dict(id=fmt, stage=stage, code=code, detail=detail))
+                            else:
+                                # Share repeated failures without duplicating the message for every definition.
+                                extra_rejections.setdefault((stage, code, detail), []).append(fmt)
                             continue
                         consistency, count = ('not checked', 0)
                         if evaluation['directory']['entries']:
@@ -2667,11 +2699,30 @@ def main():
                     fmt, definition, _ = selected
                     result['sidecar'] = dict(id=fmt, definition_sha256=catalogue.digest(definition))
                 reply = dict(v=1, id=rid, ok=True, result=result)
-                # Preserve the legacy picker rows if added diagnostics would exceed its reply limit.
-                if len(json.dumps(reply)) + 1 > MAX_INSPECT_REPLY_BYTES:
+                if extra_rejections:
+                    result['rejection_groups'] = [
+                        dict(ids=ids, stage=stage, code=code, detail=detail)
+                        for (stage, code, detail), ids in extra_rejections.items()]
+
+                def exceeds_limit():
+                    return len(json.dumps(reply)) + 1 > MAX_INSPECT_REPLY_BYTES
+
+                # A blank side can fit hundreds of definitions. The picker already
+                # has their catalogue metadata. Keep actual file findings first.
+                if exceeds_limit():
+                    for row in candidates:
+                        row.pop('catalogue_status', None)
+                        if not row['evaluation']['directory']['entries']:
+                            row['evaluation'] = dict(directory=row['evaluation']['directory'])
+                    result['diagnostics_truncated'] = True
+                if exceeds_limit():
+                    result.pop('rejection_groups', None)
+                if exceeds_limit():
                     for row in candidates:
                         row.pop('evaluation')
-                    result.update(rejected=[], diagnostics_truncated=True)
+                    result['rejected'] = []
+                if exceeds_limit():
+                    raise backend.Failure('inspection_limit', 'Too many layouts fit this image to display all results. Try a smaller disk definition catalogue.')
             elif op == 'investigate':
                 from investigation import can_compare_skip, skip_comparison_plan
                 from investigation import checked_known, proposals, observations, observed_layout_hypothesis, trial_parameters, comparison_layout
@@ -3565,7 +3616,7 @@ def main():
                         reply['result']['entries']=[row for row in reply['result']['entries'] if row['name'] in session['recovery']['exports']]
                 if reading_selection:
                     reply['result'].setdefault('read_only_view',dict(kind='generated_reading_layout',physical_geometry_confirmed=False))
-                    reply['result']['interpretation_notice']='Generated reading layout: file extraction and consistency checks passed. Historical format identity is unconfirmed. The original and catalogue are unchanged.'
+                    reply['result'].setdefault('interpretation_notice', 'Generated reading layout: file extraction and consistency checks passed. Historical format identity is unconfirmed. The original and catalogue are unchanged.')
                     view=reply['result']['read_only_view']
                     if view.get('kind')=='short_raw_dpb':
                         reply['result']['interpretation_notice']+=f" {view['missing_bytes']} unused tail bytes are absent; no missing bytes have been filled."

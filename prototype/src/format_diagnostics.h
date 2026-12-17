@@ -14,6 +14,64 @@ inline QString rejection(const QString &stage, const QString &code) {
     return QString("The layout check failed (%1).").arg(code);
 }
 
+// Keep the user-facing reason independent of the broker's diagnostic code.
+inline QString openingReason(const QString &code, const QString &detail) {
+    if (code == "image_truncated") {
+        if (detail == "Missing allocated sectors")
+            return "A file needs bytes beyond the end of this image. Check the format or try a complete copy.";
+        if (detail == "Missing image sectors" || detail.isEmpty())
+            return "This format needs sectors beyond the end of the image. Check the format or try a complete copy.";
+        return detail;
+    }
+    if (code == "image_size")
+        return "The image size does not fit this format. Check the sector size and track count, or try another definition.";
+    if (code == "unknown_format")
+        return "This disk definition is unavailable. Choose another definition or load the catalogue that contains it.";
+    if (code == "request_or_io" && detail.startsWith("Truncated IMD"))
+        return "The IMD image ends in the middle of a record. Try a complete copy of the image.";
+    if (code == "physical_mapping" || code == "mapping_profile_required") {
+        if (detail.contains("Ambiguous side order"))
+            return "More than one side order fits the directory. Check the disk's track order before selecting a mapping.";
+        return "Workbench could not match the recorded sectors to this layout. Check the sector IDs and side order. " + detail;
+    }
+    if (code == "image_incompatible")
+        return "This format could not read the directory. " + detail + " Try another definition.";
+    if (!detail.isEmpty()) return detail;
+    return "Workbench could not verify this layout. Check the selected format or try another copy.";
+}
+
+inline QString sectorLocation(const QJsonValue &sector) {
+    const auto a = sector.toArray();
+    if (a.size() != 3) return {};
+    return QString("cylinder %1, head %2, sector %3").arg(a[0].toInt()).arg(a[1].toInt()).arg(a[2].toInt());
+}
+
+inline QString viewDetails(const QJsonObject &view) {
+    QStringList lines;
+    const auto failure = view["failed_check"].toObject();
+    if (!failure.isEmpty())
+        lines << "Original check (" + failure["code"].toString() + ") " + failure["detail"].toString();
+    for (const auto &value : view["blocked_files"].toArray()) {
+        const auto file = value.toObject();
+        const auto name = file["name"].toString();
+        const auto sectors = file["unavailable_sectors"].toArray();
+        QString reason = "unresolved allocation references";
+        if (!sectors.isEmpty()) {
+            reason = "unavailable sector data";
+            if (view["physical_geometry_confirmed"] != QJsonValue(false)) {
+                QStringList locations;
+                for (const auto &sector : sectors) locations << sectorLocation(sector);
+                reason += " at " + locations.join(", ");
+            }
+        }
+        lines << QString("Withheld %1 (user %2) — %3.").arg(name.mid(2)).arg(name.left(2).toInt()).arg(reason);
+    }
+    if (view["physical_geometry_confirmed"] != QJsonValue(false))
+        for (const auto &sector : view["boot_missing_sectors"].toArray())
+            lines << "Unavailable boot data at " + sectorLocation(sector) + ".";
+    return lines.join('\n');
+}
+
 inline QString describe(const QJsonObject &evaluation) {
     if (evaluation.isEmpty()) return {};
     const auto layout = evaluation["layout"].toObject();

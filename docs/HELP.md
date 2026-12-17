@@ -38,6 +38,17 @@ Right-click a filename to access the same View, Export, Copy, Cut, Paste, Rename
 
 Choose **Open image** and select a disk image. If the format picker appears, compare the suggested definitions or search the catalogue. A plausible directory is evidence for an interpretation. Confirm the disk definition before making edits.
 
+### Why an image did not open or opened read-only
+
+Look above the file list. The notice explains what Workbench found and shows the actions available for this image. In the format picker, check the first line of the findings for the selected definition.
+
+- **Could not open** means Workbench could not verify that interpretation. For example, a file may need data beyond the end of the image. Check the selected format or try a complete copy. **Opening details…** shows the diagnostic code. When Workbench has retained the source, use **Try another format…**, **Inspect bytes…** or **Inspect disk…** directly from the notice.
+- **Read-only** means you can browse and export listed files. More than one side order might produce a plausible directory, or saving might lose recorded information. Check exported contents when the order is uncertain. A deleted data mark describes a sector. It does not establish that anyone deleted a CP/M file.
+- **Read-only recovery** lists only the files Workbench could recover in full. Choose **Image details…** for the withheld filenames and known sector locations. An unavailable boot sector can block system track export even when every file is readable.
+- **Read-only inspection** lets you examine original records when Workbench cannot open the whole image as a filesystem. **Inspect disk…** remains available after you close the initial inspection window.
+
+For a separately opened IMD side, **Convert to Editable Image…** checks whether Workbench can preserve the complete disk in a new image. It leaves the original unchanged.
+
 ## Preview another interpretation
 
 Click the current **Image layout** to open **Interpret using…**. With the definition list focused, Up/Down previews the selected definition’s directory in the dialog. The active file list and private edits stay unchanged. **Apply** runs the normal format-change checks; **Cancel/Escape** retains the original interpretation.

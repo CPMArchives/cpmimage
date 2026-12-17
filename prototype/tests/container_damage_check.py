@@ -46,6 +46,14 @@ class ContainerDamageCheck(controls.ContainerTestCase):
             refused[case] = 'incomplete_filesystem'
         if case in refused:
             self.assertEqual(reply.get('error'), refused[case])
+            if refused[case] == 'image_truncated':
+                self.assertIn('beyond the end', reply['message'])
+                self.assertIn(f'{len(raw)-len(data):,} bytes short', reply['message'])
+            if refused[case] == 'incomplete_filesystem':
+                # With two sides, one traversal may still yield an empty directory.
+                reason = 'Directory sector' if item['heads'] == 1 else (
+                    'No nonempty file' if case == 'directory' else 'side order')
+                self.assertIn(reason, reply['message'])
             if case == 'cut':
                 self.assertIn('Truncated IMD', reply['message'])
             if kind == 'raw':
@@ -69,7 +77,19 @@ class ContainerDamageCheck(controls.ContainerTestCase):
         session = opened['session']
         expected = {'00ADDED.BIN': controls.digest(added)}
         view = opened['read_only_view']
+        notice = opened['interpretation_notice']
+        if case == 'deleted_mark':
+            self.assertIn('deleted data mark', notice)
+            self.assertIn('cylinder', notice)
+            self.assertIn('does not mean a CP/M file was deleted', notice)
+        if case == 'boot':
+            self.assertIn('Boot export is blocked', notice)
+        if case == 'free_error':
+            self.assertIn('recorded read error', notice)
         if case in ('missing', 'error'):
+            self.assertIn('LAST.BIN (user 0)', notice)
+            self.assertIn('no recorded data' if case == 'missing' else 'recorded read error', notice)
+            self.assertIn('cylinder', notice)
             self.assertEqual([row['name'] for row in view['blocked_files']], ['00LAST.BIN'])
             dest = self.directory / 'missing.bin'
             for op in ('preview', 'export'):

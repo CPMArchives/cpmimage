@@ -101,6 +101,18 @@ class CatalogueWorkload(unittest.TestCase):
         self.assertEqual(digest(image), before)
         self.record('empty', ms=self.elapsed, weak=len(empty['candidates']))
 
+        # A blank 100 KiB side fits hundreds of definitions. Its explanation
+        # must still reach the desktop.
+        image.write_bytes(bytes([0xe5]) * 102400)
+        broad = self.request('inspect', image=str(image))
+        self.assertLessEqual(self.size, 256 * 1024)
+        self.assertIn('Format not identified', broad['detection_warning'])
+        self.assertGreater(len(broad['candidates']), 100)
+        self.assertFalse(any(row['evaluation']['directory']['entries'] for row in broad['candidates']))
+        rejected = [row['id'] for row in broad['rejected']]
+        rejected.extend(i for group in broad.get('rejection_groups', []) for i in group['ids'])
+        self.assertEqual(len(set(rejected)), broad['rejected_count'])
+
         # Deliberately reverse the two equal definitions to check the tie-break.
         external = self.folder/'custom'
         external.write_text(''.join(
@@ -133,6 +145,8 @@ class CatalogueWorkload(unittest.TestCase):
             rows = result['candidates']
             self.assertEqual(result['source_sha256'], sha)
             self.assertEqual(len(rows)+result['rejected_count'], 365)
+            extra = [i for group in result['rejection_groups'] for i in group['ids']]
+            self.assertEqual(len(set(extra)) + len(result['rejected']), result['rejected_count'])
             self.assertEqual(rows[0]['id'], 'ibm-3740')
             self.assertEqual([row['id'] for row in rows if row['evaluation']['directory']['entries']],
                              ['ibm-3740'])

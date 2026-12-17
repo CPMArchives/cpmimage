@@ -167,7 +167,12 @@ private:
     QString cataloguePath, requestedImage, requestedFormat, requestedContainer;
     QString inspectedHash, inspectedContainer, activeCatalogue;
     bool retainSource = false;
+    void updateOpeningNotice();
+    QWidget *openingNotice;
     QLabel *source, *status, *diskSpace, *readOnlyNotice;
+    QPushButton *noticeDetails, *noticeInspect, *noticeFormats, *noticeConvert;
+    QString openingFailure, openingDiagnostic;
+    QJsonObject readOnlyView;
     QPushButton *openButton, *exportButton, *cancelButton;
     QTableWidget *table;
     QListWidget *userAreas;

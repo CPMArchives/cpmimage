@@ -446,8 +446,11 @@ bring coverage to 13 definitions in both containers on all five targets. The RAW
 reader now rejects a guessed boot boundary when the directory shows missing
 allocated sectors. All 26 complete-image and 88 damage checks passed on each
 target. Keep native Linux x64 recognition timing open for the release checkpoint.
-The [open-message review](validation/v2.6-catalogue/OPEN-EXPLANATIONS.md)
-identifies where the reason for rejection or read-only access is lost.
+
+**December 17, opening explanations.** The [format picker and file list](validation/v2.6-catalogue/OPEN-EXPLANATIONS.md)
+now show why a definition failed or why Workbench restricted access. The
+notice links directly to the relevant checks. macOS testing covers the
+reported cases. Qualify this UI and broker change on the four other targets.
 
 The [December comparison](validation/v2.6-catalogue/kraemer/README.md)
 joins the expanded master with Larry Kraemer’s 1.45B source. Investigate
