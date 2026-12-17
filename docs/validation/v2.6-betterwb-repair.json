@@ -1,0 +1,112 @@
+{
+  "date": "2026-12-17",
+  "version": "2.6.0 Preview",
+  "source_commit": "0ad9ffae99e395f0cbddd0d5b8f7ae9cc2a41601",
+  "git_tree": "e6262756b88e21b78bbe1bdf4dfd0c879e7e3de0",
+  "scope": "BetterW/B application branding and extent repair plan. Focused source builds only. Installer, signing and release qualification are separate.",
+  "method": "The Windows and Linux builds passed application diagnostics. Verified the architecture of the app, Qt test executable, helper, Python and imdcmp. Compared the Qt case names with macOS and the Python cases against the merged source. Totals exclude Qt setup and teardown. All seven images from the approved ICO were present in each Windows executable.",
+  "cases": {
+    "gui": [
+      "aboutReportsBuildAndCopiesDetails(dark)",
+      "aboutReportsBuildAndCopiesDetails(light)",
+      "directMenuAccessAndTextEntry()",
+      "fileMenuCommandAccessKeys()",
+      "filesystemCheckActiveFindingLinksToSlot()",
+      "filesystemCheckExternalUnmountableAndIncomplete()",
+      "filesystemRepairPlanComparesReferenceSlots()",
+      "filesystemRepairPlanIsReadOnly(mixed)",
+      "filesystemRepairPlanIsReadOnly(partial)",
+      "filesystemRepairPlanIsReadOnly(read-only)",
+      "filesystemRepairPlanIsReadOnly(unmapped)"
+    ],
+    "filesystem_check": [
+      "test_cpm_plus_metadata_is_recognized",
+      "test_extension_only_filename_is_readable_but_blank_names_are_rejected",
+      "test_extent_proposals_preserve_valid_bits",
+      "test_findings_are_bounded_and_counted",
+      "test_missing_sectors_and_incomplete_reports",
+      "test_mixed_findings_cannot_be_applied",
+      "test_verified_extent_repair_discard_and_save",
+      "test_working_revision_and_external_damage"
+    ],
+    "physical_comparison": [
+      "test_changed_bytes_missing_payload_absent_record_and_modes",
+      "test_cross_container_missing_metadata_is_not_a_byte_difference",
+      "test_difference_filter_retains_original_record_indexes",
+      "test_duplicates_never_guessed_and_bytes_are_bounded",
+      "test_equal_payload_different_compression_and_reordered_records",
+      "test_full_inspectors_follow_each_source_and_preserve_record_identity",
+      "test_independent_imdcmp_agrees_with_qualified_cases",
+      "test_inspector_ambiguity_missing_tracks_and_unavailable_payload",
+      "test_malformed_inputs_and_bad_pages_fail_without_writes",
+      "test_report_protects_inputs_aliases_and_stale_sources",
+      "test_td0_capture_errors_remain_evidence_not_archive_corruption"
+    ]
+  },
+  "targets": {
+    "macos-arm64": {
+      "execution": "Native Apple silicon, Qt offscreen. Prior run on the identical source tree at f3e39f7132ef1cab0f83997af8abd96c4dab48e9.",
+      "qt": "6.12.0",
+      "passed": 30,
+      "skipped": 0
+    },
+    "linux-arm64": {
+      "execution": "Native ARM64 in Debian 13, XCB under Xvfb",
+      "qt": "6.12.0",
+      "compiler": "14.2.0",
+      "passed": 30,
+      "skipped": 0,
+      "binary_sha256": {
+        "helper": "0043464b8fa747d8c8a595b51861d84e0194f20473b0ffb01d6ea2baac95431c",
+        "python": "3e01debfc85f5b41a9bd088ac8981309a5369ab78dcafb3174ae52fa58ad0e6c",
+        "imdcmp": "a704a807615a65aaa220eb2592f6a36b083084921fe8b789d013fac5212fc9c6",
+        "gui": "41a1d340ec4a03de6b051dba54c39c20d2fa2c7a384926da383f3619b79230c2",
+        "app": "efe3a1c473c74b580ab0450240eab26f8750c1e87bf0229630d6a35867d042c0"
+      }
+    },
+    "linux-x86-64": {
+      "execution": "x86-64 under QEMU user emulation in Debian 13, XCB under Xvfb",
+      "qt": "6.8.2",
+      "compiler": "14.2.0",
+      "passed": 30,
+      "skipped": 0,
+      "binary_sha256": {
+        "helper": "8a123f0274659911701270ca11afdf049270194284545062bf8a3278b914c191",
+        "python": "9f6141a7161b6d338d027cd4c94f41817584ac1358a16d649b3629af520b0a0f",
+        "imdcmp": "a0e6b1f43c5d647b92b99d7db8713de645ebb0f0c1914a29f3d5a79e3b1cd572",
+        "gui": "556d11fe1ef4062ea46b0948bdd427841e501faebf5b0be7cbdece00d8f68493",
+        "app": "5921366fe7f7eaa1034ea42d87f43b9e2d6993e40bfc2ec57b2a9f0d689602ef"
+      }
+    },
+    "windows-arm64": {
+      "execution": "Native ARM64 in Windows 11",
+      "qt": "6.12.0",
+      "compiler": "MSVC 194435229",
+      "passed": 30,
+      "skipped": 0,
+      "binary_sha256": {
+        "helper": "7e071f694f45efb232965fbe8ab11a9bc96ef8c4147f572d1b1aee9ab85ee924",
+        "python": "46851212e3a4fc1846086dc9c7be10aeb156320b1f68dfbd86eafa56a4b0d8b4",
+        "imdcmp": "d63a738b50d49a43970ae70f8290f407fa83fee5ebad7be35680763bf0b60e22",
+        "gui": "82e05e59ed8778856be7dd3599e3be46f91ad31026a7d56968c48634e2e0f591",
+        "app": "4f4ac32069c0b9a973ec608d6f47bbe28c9068c8835e6faffc5bbfab4fb7771b"
+      }
+    },
+    "windows-x86-64": {
+      "execution": "x64 emulation in Windows 11 on ARM64",
+      "qt": "6.12.0",
+      "compiler": "MSVC 194435230",
+      "passed": 30,
+      "skipped": 0,
+      "binary_sha256": {
+        "helper": "e131c9bd21ae4bbe06a1cc33ab63531a074868b541f11b47aa574d635e8d8e2d",
+        "python": "7c2fc2b303a4ee3cc14cc17b47bc6e8bca98c78792edd123b846a560da44b203",
+        "imdcmp": "bafb5e251a0f64c022f145551f0f2e07ddf54e423d0d7ddbfec03368f83b6fdd",
+        "gui": "8984bb5d91464727387d4784529c70e50ffd9fb7f513099a29591d6e19e03e1a",
+        "app": "d2c3927ca8b96c2cc7bd280a92f2dfac1f607b49b886f927b0a237cc57ee9611"
+      }
+    }
+  },
+  "helper_builds": "Rebuilt both Linux helpers. Reused the two Windows helpers from the December 16 reference comparison checks after verifying their hashes and unchanged helper sources.",
+  "windows_note": "Qt logged an access-denied warning when setting per-monitor DPI awareness in the Windows guest. Both application diagnostics succeeded. The light and dark About and repair-plan captures were readable at the tested scale. Mixed-DPI display changes were outside this run."
+}
