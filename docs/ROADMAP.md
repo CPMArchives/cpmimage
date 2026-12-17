@@ -423,6 +423,13 @@ User-confirmed December 6 (rename “Properties…” to “Attributes…” in 
 
 #### Format investigation increment — Mixed boot/data layouts
 
+**December 17, JV3 inspection.** Protected and damaged JV3 images now offer
+read-only sector inspection directly from the opening notice. The
+[macOS checks](validation/v2.6-jv3-inspection.md) cover mixed densities,
+duplicate IDs, data marks, incomplete payloads and two descriptor blocks.
+Filesystem access and write requirements are unchanged. Check the other
+four targets and independent archival samples next. DMK inspection remains open.
+
 - Extend the existing read-only mixed-layout foundation to supported differences in boot/data sector sizes, density, numbering, track grouping and side order. Show how physical observations map to filesystem space, with retained/excluded regions and missing records explained.
 - Use parameter evidence from v2.5 to test bounded layout hypotheses. Carry complete-file verification and conflict reporting forward; unknown geometry remains explicit.
 - Enable editing only for individually qualified complete reverse mappings. Keep unsupported or ambiguous layouts available for physical inspection and read-only recovery.
@@ -753,11 +760,10 @@ v2.5.0 with pinned VDK-80 source. Existing ranking, DPB evidence, source
 preservation and reviewed recovery are retained. No release-blocking regression
 was established; this work does not alter the v2.5.0 release.
 
-Recommended v2.6 investigation candidates are tolerant read-only DMK/JV3
-observation inventories, consistent layer-specific recognition outcomes, and
-focused discovery/false-positive fixtures. These extend the existing mixed-layout
-increment; they are recommendations requiring implementation and qualification,
-not newly delivered capabilities. Broader parameter inference stays within the
+The [JV3 inspector](validation/v2.6-jv3-inspection.md) is the first part
+of the recommended read-only DMK/JV3 inventories. DMK, consistent
+layer-specific recognition outcomes and focused discovery/false-positive
+fixtures remain investigation candidates. Broader parameter inference stays within the
 existing intelligent-investigation sequence. Positive foreign-filesystem
 identification is an unassigned pre-3.0 candidate pending documented positive and
 negative fixtures. Partial coverage remains under v2.8 and evidence persistence

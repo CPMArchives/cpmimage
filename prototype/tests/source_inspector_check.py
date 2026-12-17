@@ -49,6 +49,90 @@ class SourceInspectorCheck(unittest.TestCase):
     def result(self,op,**fields):
         value=self.request(op,**fields);self.assertTrue(value['ok'],value);return value['result']
 
+    def jv3_source(self, data):
+        source = self.directory / 'observations.JV3'
+        source.write_bytes(data)
+        return dict(image=str(source), source_sha256=hashlib.sha256(data).hexdigest())
+
+    def test_jv3_protected_duplicate_and_partial_bytes(self):
+        header = bytes.fromhex('028121 009111 0281a9 028201').ljust(8703, b'\xff') + b'\0'
+        data = header + b'A'*128 + b'B'*128 + b'xyz'
+        fields = self.jv3_source(data)
+        inspected = self.result('inspect', image=fields['image'])
+        self.assertEqual(inspected['candidates'], [])
+        self.assertIn('write-protected', inspected['jv3_inspection']['reason'])
+        self.assertEqual(inspected['source_sha256'], fields['source_sha256'])
+        self.assertEqual(self.request('open', image=fields['image'], format='ibm-3740',
+                                      container='jv3')['error'], 'physical_mapping')
+        summary = self.result('capture_inspector', **fields)
+        self.assertTrue(summary['jv3_summary']['write_protected'])
+        self.assertEqual(summary['source']['sector_order'], 'descriptor')
+        self.assertEqual([(t['cylinder'], t['head'], t['map_states']) for t in summary['tracks']],
+                         [(2, 0, [1, 3, 3]), (0, 1, [1])])
+        self.assertNotIn('mixed_density', summary)
+        self.assertNotIn('recorded_numbering', summary)
+        rows = self.result('capture_inspector', track_index=0, **fields)['sectors']
+        self.assertEqual([r['id'] for r in rows], [129, 129, 130])
+        self.assertEqual([r['density'] for r in rows], ['FM', 'MFM', 'FM'])
+        for row in rows[:2]:
+            self.assertIn('Duplicate', row['status'])
+        for i, expected in enumerate([b'A'*128, b'xyz', b'']):
+            sector = self.result('capture_inspector', track_index=0, sector_index=i, **fields)
+            self.assertEqual(base64.b64decode(sector['data']), expected)
+            self.assertEqual(sector['available'], i == 0)
+            self.assertEqual(sector['partial'], i == 1)
+            self.assertEqual(sector['jv3']['descriptor_offset'], [0, 6, 9][i])
+            self.assertTrue(sector['read_only'])
+        self.assertEqual(Path(fields['image']).read_bytes(), data)
+        Path(fields['image']).write_bytes(data + b'!')
+        self.assertEqual(self.request('capture_inspector', **fields)['error'], 'source_changed')
+
+    def test_jv3_marks_sizes_and_offsets(self):
+        # All four mark codes in each density, including the two reserved MFM values.
+        flags = [0x00, 0x21, 0x42, 0x63, 0x88, 0xa0, 0xc0, 0xe4]
+        header = b''.join(bytes([7, i, f]) for i, f in enumerate(flags)).ljust(8704, b'\xff')
+        sizes = [256, 128, 1024, 512, 256, 256, 256, 256]
+        payloads = [bytes([i])*size for i, size in enumerate(sizes)]
+        fields = self.jv3_source(header + b''.join(payloads))
+        summary = self.result('capture_inspector', **fields)
+        self.assertFalse(summary['jv3_summary']['write_protected'])
+        self.assertEqual(summary['tracks'][0]['map_states'], [1, 1, 1, 4, 2, 4, 1, 1])
+        for i, mark in enumerate([0xfb, 0xfa, 0xf9, 0xf8, 0xfb, 0xf8, None, None]):
+            sector = self.result('capture_inspector', track_index=0, sector_index=i, **fields)
+            self.assertEqual(sector['jv3']['data_mark'], mark)
+            self.assertEqual(sector['jv3']['flags'], flags[i])
+            self.assertEqual(sector['jv3']['data_offset'], 8704 + sum(sizes[:i]))
+            self.assertEqual(base64.b64decode(sector['data']), payloads[i])
+            if mark is None:
+                self.assertIn('Invalid MFM data mark', sector['findings'])
+        self.assertIn('Non-IBM', ' '.join(sector['findings']))
+
+    def test_jv3_free_storage_second_header_and_bounds(self):
+        first = bytes.fromhex('fffffc fffffd fffffe ffffff 010201').ljust(8704, b'\xff')
+        free_bytes = 512 + 1024 + 128 + 256
+        prefix = first + b'F'*free_bytes + b'X'*128 + b'Z'*(2896*256)
+        second = bytes.fromhex('010201').ljust(8704, b'\xff')
+        fields = self.jv3_source(prefix + second + b'Y'*128)
+        summary = self.result('capture_inspector', **fields)['jv3_summary']
+        self.assertEqual(summary['findings'], [])
+        self.assertEqual(summary['blocks'][0]['stored_free_bytes'], free_bytes + 2896*256)
+        self.assertEqual(summary['blocks'][1]['header_offset'], len(prefix))
+        self.assertEqual(summary['blocks'][1]['stored_free_bytes'], 0)
+        for i, payload in enumerate([b'X'*128, b'Y'*128]):
+            sector = self.result('capture_inspector', track_index=0, sector_index=i, **fields)
+            self.assertEqual(sector['jv3']['block'], i+1)
+            self.assertIn('Duplicate sector ID', sector['findings'])
+            self.assertEqual(base64.b64decode(sector['data']), payload)
+        for data, note, count in [
+                (first[:-1], 'Truncated JV3 header 1', 0),
+                (first + b'F', 'Truncated free slot', 1),
+                (prefix + second[:-1], 'Truncated JV3 header 2', 1),
+                (prefix + prefix + first, 'after two JV3 blocks', 1),
+                (bytes.fromhex('010201 ffff00 010301').ljust(8704, b'\xff') + b'X'*128, 'Invalid free', 1)]:
+            result = self.result('capture_inspector', **self.jv3_source(data))
+            self.assertIn(note, ' '.join(result['jv3_summary']['findings']))
+            self.assertEqual(len(result['tracks']), count)
+
     def test_recorded_numbering_preserves_storage_scan_and_physical_addresses(self):
         # Source dimensions from COLA, COLB and ARC2. The bytes are synthetic.
         for pattern, cylinders, ids, shift in (

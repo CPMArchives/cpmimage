@@ -836,6 +836,10 @@ void Window::resetImage() {
     formats->setText("Open or create an image first");
     setWindowTitle(workbenchWindowTitle()); setBusy(busy);
 }
+static bool hasCaptureInspector(const QString &container) {
+    return container == "imd" || container == "td0" || container == "jv3";
+}
+
 void Window::updateOpeningNotice() {
     const bool failed = !openingFailure.isEmpty();
     const bool readOnly = !session.isEmpty() && !sideOriginal.isEmpty();
@@ -847,7 +851,7 @@ void Window::updateOpeningNotice() {
     noticeDetails->setText(failed ? "Opening details…" : "Image details…");
     noticeDetails->setVisible(failed ? !openingDiagnostic.isEmpty() : readOnly);
     noticeInspect->setVisible(retained || readOnly);
-    noticeInspect->setText(retained && physicalContainer != "imd" && physicalContainer != "td0"
+    noticeInspect->setText(retained && !hasCaptureInspector(physicalContainer)
                            ? "Inspect bytes…" : "Inspect disk…");
     noticeFormats->setVisible(retained && !catalogueRows.isEmpty());
     noticeConvert->setVisible(!failed && readOnly && !sideInspection.isEmpty() && sideNumber >= 0);
@@ -859,6 +863,10 @@ void Window::updateOpeningNotice() {
     const auto reasons = sideInspection.value("reasons").toArray();
     if (issue.isEmpty() && !reasons.isEmpty()) issue = reasons.first().toString();
     if (inspectionOnly) {
+        if (physicalContainer == "jv3") {
+            readOnlyNotice->setText(inspectionStatus + " Inspect the original sectors and any available bytes.");
+            return;
+        }
         if (physicalContainer == "td0")
             issue = QString("%1 affected sectors. Their contents may be missing or unreliable.").arg(sideInspection.value("affected").toInt());
         readOnlyNotice->setText("Read-only inspection — " + issue + " Inspect the original sectors or try another format.");
@@ -3715,7 +3723,8 @@ void Window::showOriginalBytes() {
 }
 void Window::showPhysicalDiskInspector(int block, QString revision) {
     if (busy) return;
-    if(block<0 && session.isEmpty() && image==physicalPath && !physicalPath.isEmpty() && physicalContainer!="imd" && physicalContainer!="td0"){showOriginalBytes();return;}
+    if (block < 0 && session.isEmpty() && image == physicalPath && !physicalPath.isEmpty()
+            && !hasCaptureInspector(physicalContainer)) { showOriginalBytes(); return; }
     if (block < 0 && (!sideInspection.isEmpty() || (session.isEmpty() && image==physicalPath && !physicalPath.isEmpty()))) {
         const auto original=sideOriginal.isEmpty()?(requestedImage.isEmpty()?image:requestedImage):sideOriginal;
         const QJsonObject base{{"op","capture_inspector"},{"image",session.isEmpty() && !physicalPath.isEmpty()?physicalPath:original},{"source_sha256",session.isEmpty() && !physicalPath.isEmpty()?physicalHash:sideFingerprint}};
@@ -3725,7 +3734,16 @@ void Window::showPhysicalDiskInspector(int block, QString revision) {
                 for(auto it=base.begin();it!=base.end();++it)fields[it.key()]=it.value();
                 auto *ready=new QTimer(this);ready->setInterval(15);connect(ready,&QTimer::timeout,this,[this,ready,fields=std::move(fields),reply=std::move(reply)]() mutable {if(busy)return;ready->stop();ready->deleteLater();requestBrokerResult(std::move(fields),std::move(reply));});ready->start();
             };
-            auto *dialog=new PhysicalDiskInspector(result,fetch,{},this);registerWorkbenchDialog(dialog);dialog->show();
+            auto *dialog=new PhysicalDiskInspector(result,fetch,{},this);
+            if (result.contains("jv3_summary")) {
+                auto *buttons = dialog->findChild<QDialogButtonBox *>();
+                auto *originalBytes = buttons->addButton("Original bytes…", QDialogButtonBox::ActionRole);
+                connect(originalBytes, &QPushButton::clicked, dialog, [this, dialog] {
+                    dialog->close();
+                    showOriginalBytes();
+                });
+            }
+            registerWorkbenchDialog(dialog);dialog->show();
         });return;
     }
     if (session.isEmpty()) return;
@@ -4011,6 +4029,15 @@ void Window::readReply() {
         if (!hash.match(inspectedHash).hasMatch() || !result["candidates"].isArray()) { invalid(); return; }
         if(session.isEmpty()){
             physicalPath=requestedImage;physicalHash=inspectedHash;physicalContainer=inspectedContainer;retainPhysicalImage();
+        }
+        if (result["jv3_inspection"].isObject()) {
+            const auto reason = result["jv3_inspection"].toObject()["reason"].toString();
+            if (!session.isEmpty()) { fail(reason); return; }
+            inspectionStatus = "Read-only JV3 inspection — " + reason;
+            status->setText(inspectionStatus);
+            updateOpeningNotice();
+            emit completed(true);
+            return;
         }
         if (result["imd_inspection"].isObject()) {
             const auto inspection = result["imd_inspection"].toObject();

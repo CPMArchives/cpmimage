@@ -85,6 +85,94 @@ def inventory(data, container, directory, native):
     return tracks
 
 
+def inspection_inventory(data, container, directory, native):
+    """Original bytes for the inspector only. Never supply a filesystem mapping."""
+    if container != 'jv3':
+        return inventory(data, container, directory, native), {}
+    return jv3_inventory(data)
+
+
+def jv3_inventory(data):
+    """Decode at most two JV3 descriptor blocks in file order (Tim Mann, dskspec)."""
+    tracks = {}
+    counts = Counter()
+    blocks, issues = [], []
+    summary = dict(blocks=blocks, findings=issues, write_protected=None)
+    position = 0
+    for number in (1, 2):
+        start = position
+        if start + 8704 > len(data):
+            issues.append(f'Truncated JV3 header {number} at byte {start}.')
+            break
+        flag = data[start + 8703]
+        block = dict(header_offset=start, flag=flag, stored_free_bytes=0, free_slots=0)
+        blocks.append(block)
+        if number == 1 and flag in (0, 255):
+            summary['write_protected'] = flag == 0
+        elif flag != 255:
+            issues.append(f'Unexpected JV3 header {number} flag 0x{flag:02X}.')
+        position += 8704
+        # Free slots before later data consume storage. Trailing free slots
+        # can be omitted at EOF. Never search payloads for another header.
+        for offset in range(start, start + 8703, 3):
+            cylinder, sid, flags = data[offset:offset + 3]
+            if cylinder == 255:
+                if sid != 255 or flags & 0xfc != 0xfc:
+                    issues.append(f'Invalid free descriptor at byte {offset}. Later offsets are uncertain.')
+                    break
+                size = (512, 1024, 128, 256)[flags & 3]
+                stored = max(0, min(size, len(data) - position))
+                block['free_slots'] += 1
+                block['stored_free_bytes'] += stored
+                if 0 < stored < size:
+                    issues.append(f'Truncated free slot at byte {position}.')
+                position += size
+                continue
+
+            head = (flags >> 4) & 1
+            mfm = bool(flags & 0x80)
+            encoding = 'MFM' if mfm else 'FM'
+            marks = (0xfb, 0xf8, None, None) if mfm else (0xfb, 0xfa, 0xf9, 0xf8)
+            mark = marks[(flags >> 5) & 3]
+            size = (256, 128, 1024, 512)[flags & 3]
+            payload = data[position:position + size]
+            notes = []
+            if mark is None:
+                notes.append('Invalid MFM data mark')
+            elif mark == 0xf8:
+                notes.append('Deleted data mark')
+            elif mark != 0xfb:
+                notes.append(f'User-defined data mark 0x{mark:02X}')
+            if flags & 8:
+                notes.append('Recorded CRC error')
+            if flags & 4:
+                notes.append('Non-IBM flag, stored bytes only')
+            if len(payload) != size:
+                notes.append(f'Truncated payload ({len(payload)} of {size} bytes)')
+            track = tracks.setdefault((cylinder, head), dict(address=[cylinder, head], sectors=[], findings=[]))
+            counts[cylinder, head, sid] += 1
+            evidence = dict(block=number, descriptor_offset=offset, data_offset=position,
+                            flags=flags, data_mark=mark, encoding=encoding, stored_bytes=len(payload),
+                            declared_bytes=size)
+            track['sectors'].append(dict(id=[cylinder, head, sid], size=size, payload=payload,
+                                         available=len(payload) == size, crc_error=bool(flags & 8),
+                                         deleted=mark == 0xf8, missing_id=False, findings=notes, jv3=evidence))
+            position += size
+        else:
+            if position >= len(data):
+                break
+            if number == 2:
+                issues.append(f'Uninterpreted bytes after two JV3 blocks at byte {position}.')
+            continue
+        break  # Malformed free descriptor
+
+    for track in tracks.values():
+        for row in track['sectors']:
+            if counts[tuple(row['id'])] > 1:
+                row['findings'].append('Duplicate sector ID')
+    return list(tracks.values()), summary
+
+
 def sector_summary(row):
     if row is None:
         return None
@@ -289,10 +377,10 @@ def recorded_numbering(tracks):
                         f'{ranges}. CP/M traversal remains undetermined.')
 
 
-def inspector_view(tracks, source, request, differences):
+def inspector_view(tracks, source, request, differences, *, jv3=None):
     """Full original-source inventory with positional record identities, not guessed joins."""
     import base64
-    origin=dict(source,name=Path(source['path']).name,sector_order='scan')
+    origin=dict(source,name=Path(source['path']).name,sector_order='descriptor' if jv3 else 'scan')
     if 'track_index' not in request:
         rows=[dict(cylinder=t['address'][0],head=t['address'][1],sector_count=len(t['sectors']),map_states=[3 if not s['available'] else 2 if s.get('crc_error') else 4 if s.get('deleted') else 1 for s in t['sectors']]) for t in tracks]
         focus={}
@@ -306,6 +394,9 @@ def inspector_view(tracks, source, request, differences):
             elif len(matches)>1:focus['note']='Several recorded tracks share this address. Choose a track explicitly; observations are not paired.'
             elif tracks[matches[0]].get('ambiguous_track'):focus['note']='Original track boundaries are ambiguous in this inventory. Recorded observations remain separate.'
         result=dict(source=origin,tracks=rows,focus=focus)
+        if jv3:
+            result['jv3_summary'] = jv3
+            return result
         numbering = recorded_numbering(tracks)
         if numbering:
             result['recorded_numbering'] = numbering
@@ -326,14 +417,18 @@ def inspector_view(tracks, source, request, differences):
         sector_index=request['sector_index']
         if type(sector_index) is not int or not 0<=sector_index<len(track['sectors']):raise ValueError('Choose a recorded sector observation.')
         sector=track['sectors'][sector_index]
-        return dict(data=base64.b64encode(sector['payload']).decode('ascii'),available=sector['available'],
-                    id=sector['id'],address=track['address'],findings=sector['findings'],source=origin)
+        result = dict(data=base64.b64encode(sector['payload']).decode('ascii'), available=sector['available'],
+                      id=sector['id'], address=track['address'], findings=sector['findings'], source=origin)
+        if jv3:
+            result.update(jv3=sector['jv3'], read_only=True,
+                          partial=bool(sector['payload']) and not sector['available'])
+        return result
     sectors=[]
     for sector in track['sectors']:
         notes=list(sector['findings'])
         if sector.get('archive_checksum')=='Mismatch':notes.append('Archive checksum mismatch')
         sectors.append(dict(id=sector['id'][2],recorded_id=sector['id'],missing_id=sector['missing_id'],size=sector['size'],
-                            density=track.get('encoding') or 'Unavailable',
+                            density=sector['jv3']['encoding'] if jv3 else track.get('encoding') or 'Unavailable',
                             status='; '.join(notes) or ('Recorded payload' if sector['available'] else 'Payload unavailable')))
     findings=list(track['findings'])
     if track.get('rate_kbps') is not None:findings.insert(0,str(track['rate_kbps'])+' kbps')
