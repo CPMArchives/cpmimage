@@ -236,6 +236,54 @@ private slots:
         QTRY_VERIFY(window.findChild<QDialog *>("originalByteInspector"));auto *bytes=window.findChild<QPlainTextEdit *>("originalSourceBytes");QVERIFY(bytes && bytes->isReadOnly());QTRY_VERIFY(!bytes->toPlainText().isEmpty());
         QVERIFY(bytes->toPlainText().startsWith("00000000"));QFile original(path);QVERIFY(original.open(QIODevice::ReadOnly));QFile fixture(root+"/fixtures/ibm3740-independent.raw");QVERIFY(fixture.open(QIODevice::ReadOnly));QCOMPARE(original.readAll(),fixture.readAll());window.findChild<QDialog *>("originalByteInspector")->close();
     }
+    void protectedJv3ShowsOriginalDescriptors() {
+        QTemporaryDir temporary;
+        const auto path = temporary.filePath("protected.jv3");
+        QByteArray data(8704, char(0xff));
+        data.replace(0, 6, QByteArray::fromHex("0007210007a9"));
+        data[8703] = 0;
+        data += QByteArray(128, 'A') + "XYZ";
+        QFile image(path);
+        QVERIFY(image.open(QIODevice::WriteOnly));
+        QCOMPARE(image.write(data), data.size());
+        image.close();
+        Window window(qEnvironmentVariable("CPMIMAGE_ROOT"), qEnvironmentVariable("CPMIMAGE_PYTHON","python3"),
+                      qEnvironmentVariable("CPMIMAGE_HELPER"));
+        window.show();
+        QSignalSpy done(&window, &Window::completed);
+        window.inspectImage(path, {}, {});
+        QTRY_VERIFY_WITH_TIMEOUT(!done.isEmpty(), 30000);
+        QVERIFY(window.property("physicalInspectionOnly").toBool());
+        auto *notice = window.findChild<QLabel *>("readOnlyNotice");
+        QVERIFY(notice && notice->isVisible() && notice->text().contains("write-protected"));
+        auto *inspect = window.findChild<QPushButton *>("noticeInspect");
+        QVERIFY(inspect && inspect->isVisible() && inspect->isEnabled());
+        inspect->click();
+        QTRY_VERIFY(window.findChild<QTableWidget *>("physicalDiskSectors"));
+        auto *sectors = window.findChild<QTableWidget *>("physicalDiskSectors");
+        QTRY_COMPARE(sectors->rowCount(), 2);
+        QCOMPARE(sectors->horizontalHeaderItem(0)->text(), QString("Descriptor order"));
+        QCOMPARE(sectors->item(0, 3)->text(), QString("FM"));
+        QCOMPARE(sectors->item(1, 3)->text(), QString("MFM"));
+        QVERIFY(sectors->item(0, 4)->text().contains("Duplicate"));
+        auto *bytes = window.findChild<QPlainTextEdit *>("physicalDiskBytes");
+        QTRY_VERIFY(bytes && bytes->toPlainText().contains("41 41 41"));
+        sectors->selectRow(1);
+        QTRY_VERIFY(bytes->toPlainText().contains("|XYZ|"));
+        auto *status = window.findChild<QLabel *>("physicalDiskByteStatus");
+        QVERIFY(status->text().contains("descriptor position 2"));
+        QVERIFY(status->text().contains("3 of 128 bytes"));
+        QVERIFY(status->text().contains("CRC error"));
+        auto *dialog = window.findChild<QDialog *>("physicalDiskInspector");
+        auto *buttons = dialog->findChild<QDialogButtonBox *>();
+        for (auto *button : buttons->buttons())
+            if (button->text().contains("Original bytes")) button->click();
+        QTRY_VERIFY(window.findChild<QPlainTextEdit *>("originalSourceBytes"));
+        auto *original = window.findChild<QPlainTextEdit *>("originalSourceBytes");
+        QTRY_VERIFY(original->toPlainText().startsWith("00000000"));
+        QVERIFY(image.open(QIODevice::ReadOnly));
+        QCOMPARE(image.readAll(), data);
+    }
     void originalXeroxReadingChoice() {
         const auto folder = qEnvironmentVariable("CPMWB_XEROX_DIR");
         if (folder.isEmpty()) QSKIP("External Xerox 16/8 captures not configured");

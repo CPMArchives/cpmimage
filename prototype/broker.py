@@ -2533,6 +2533,21 @@ def main():
                 recovery_inspection_fallback=None
                 mixed_inspection_fallback=None
                 archive_warning=''
+                if container == 'jv3':
+                    from container_mapping import inspect_jv3
+                    reason = ''
+                    try:
+                        if not inspect_jv3(data):
+                            reason = 'No recorded JV3 sectors.'
+                    except MappingError as error:
+                        reason = str(error)
+                        if len(data) >= 8704 and data[8703] == 0:
+                            reason = 'The JV3 header marks this disk as write-protected.'
+                    if reason or request.get('inspection_only') is True:
+                        result = dict(container='jv3', source_sha256=hashlib.sha256(data).hexdigest(),
+                                      candidates=[], jv3_inspection=dict(read_only=True, reason=reason))
+                        respond(dict(v=1, id=rid, ok=True, result=result))
+                        return
                 if container == 'imd':
                     try:
                         inventory = decode_imd(data)
@@ -3017,24 +3032,25 @@ def main():
                 result=dict(offset=offset,size=len(payload),bytes=payload[offset:offset+4096].hex(),read_only=True,source_sha256=fingerprint)
                 reply=dict(v=1,id=rid,ok=True,result=result)
             elif op == 'capture_inspector':
-                from physical_comparison import inventory, inspector_view
+                from physical_comparison import inspection_inventory, inspector_view
                 source = Path(request['image']).absolute()
                 payload = read_image(source)
                 fingerprint = hashlib.sha256(payload).hexdigest()
                 if fingerprint != request.get('source_sha256'):
                     raise backend.Failure('source_changed', 'The original capture changed. Reopen it before inspecting.')
                 container = image_container(source, payload)
-                if container not in ('imd', 'td0'):
-                    raise backend.Failure('unsupported_container', 'Choose an IMD or TD0 recording for capture inspection.')
+                if container not in ('imd', 'td0', 'jv3'):
+                    raise backend.Failure('unsupported_container', 'Choose an IMD, TD0 or JV3 recording for capture inspection.')
                 key = (str(source), fingerprint)
                 if key not in capture_cache:
                     with tempfile.TemporaryDirectory(prefix='cpmimage-capture-inspector-') as temp:
-                        observed = inventory(payload, container, Path(temp), adapter().native)
+                        observed = inspection_inventory(payload, container, Path(temp), adapter().native)
                     capture_cache.clear()
                     capture_cache[key] = observed
                 try:
-                    result = inspector_view(capture_cache[key], dict(path=str(source), name=source.name,
-                                            container=container, sha256=fingerprint), request, [])
+                    tracks, jv3 = capture_cache[key]
+                    result = inspector_view(tracks, dict(path=str(source), name=source.name,
+                                            container=container, sha256=fingerprint), request, [], jv3=jv3)
                 except ValueError as error:
                     raise backend.Failure('invalid_request', str(error)) from error
                 reply = dict(v=1,id=rid,ok=True,result=result)
@@ -3324,8 +3340,8 @@ def main():
                         links.append(dict(cylinder=cylinder, head=head, id=sid))
                     result.update(block=block, block_sectors=links)
 
-                if source_snapshot and source_snapshot[0]['container'] in ('imd', 'td0'):
-                    from physical_comparison import inventory, inspector_view
+                if source_snapshot and source_snapshot[0]['container'] in ('imd', 'td0', 'jv3'):
+                    from physical_comparison import inspection_inventory, inspector_view
                     provenance = source_snapshot[0]
                     original = Path(session.get('archive_source') or session['source'])
                     payload = read_image(original)
@@ -3333,20 +3349,18 @@ def main():
                         raise backend.Failure('source_changed', 'The original source changed. Reopen it before inspecting.')
                     if 'physical_inventory' not in session:
                         with tempfile.TemporaryDirectory(prefix='cpmimage-source-inventory-') as temp:
-                            session['physical_inventory'] = inventory(payload, provenance['container'], Path(temp), adapter().native)
+                            session['physical_inventory'] = inspection_inventory(payload, provenance['container'], Path(temp), adapter().native)
+                    tracks, jv3 = session['physical_inventory']
                     fields = dict(request)
                     if 'track' in fields and 'track_index' not in fields:
-                        matching = [i for i,t in enumerate(session['physical_inventory']) if t['address'] == fields['track']]
+                        matching = [i for i,t in enumerate(tracks) if t['address'] == fields['track']]
                         if len(matching) != 1:
                             raise backend.Failure('unknown_track', 'Choose a unique recorded track.')
                         fields['track_index'] = matching[0]
-                    observed = inspector_view(session['physical_inventory'], dict(provenance,path=str(original)), fields, [])
+                    observed = inspector_view(tracks, dict(provenance,path=str(original)), fields, [], jv3=jv3)
                     observed['source'] = provenance
                     if 'mixed_density' in observed and session.get('skip_hypothesis'):
                         observed['skip_hypothesis'] = session['skip_hypothesis']
-                    if 'tracks' in observed:
-                        for row, track in zip(observed['tracks'], session['physical_inventory']):
-                            row['map_states'] = [3 if not sector['available'] else 2 if sector.get('crc_error') else 4 if sector.get('deleted') else 1 for sector in track['sectors']]
                     result.update(observed)
                 elif 'sector_index' in request and request.get('include_raw') is True and (source_snapshot is None or source_snapshot[0]['container'] == 'raw'):
                     import base64

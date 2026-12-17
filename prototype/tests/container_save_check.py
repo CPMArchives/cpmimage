@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
+import base64
 import json
 import os
 from pathlib import Path
@@ -65,6 +66,16 @@ class ContainerSaveCheck(unittest.TestCase):
                 self.assertTrue(track['ok'], track)
                 self.assertEqual(sorted(row['id'] for row in track['result']['sectors']),
                                  list(range(1, 27)))
+                if container == 'jv3':
+                    self.assertFalse(metadata['result']['jv3_summary']['write_protected'])
+                    self.assertEqual(metadata['result']['jv3_summary']['findings'], [])
+                    sample = broker.request('source_metadata', session=token, track=[0, 0], sector_index=0)
+                    self.assertTrue(sample['ok'], sample)
+                    observation = sample['result']
+                    start = observation['jv3']['data_offset']
+                    expected = (observation['id'][2] - 1) * 128
+                    self.assertEqual(base64.b64decode(observation['data']), original[start:start+128])
+                    self.assertEqual(original[start:start+128], broker.image.read_bytes()[expected:expected+128])
                 sector = broker.request('inspect_bytes', session=token, sector=[1, 0, 4])
                 self.assertTrue(sector['ok'], sector)
                 offset = (26 + 3) * 128

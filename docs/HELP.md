@@ -156,6 +156,10 @@ Open **Workbench → Physical Disk Inspector**. The fitted map shows recorded tr
 
 The inline viewer reads the original source and verifies its fingerprint. For a newly created image it identifies working RAW bytes. **Source details** expands provenance and complete fingerprints. **Technical evidence** replaces the sector table with JSON for the current selection. Mapped image sessions also offer a separate working-byte viewer that can include unsaved changes. RAW images show logical slots.
 
+**JV3 images.** If Workbench reports write protection or a damaged sector layout, choose **Inspect disk…** in the opening notice. This opens the original recording without creating an editable disk. Each row of the map groups sectors by cylinder and head. Columns follow the order of the used descriptors for that track in the file. JV3 does not record the physical spacing of sectors.
+
+Select a cell to see the recorded density, sector ID and any warnings. Duplicate IDs remain separate. A partial sector shows only the bytes present and the count expected. **Technical evidence** includes file offsets, the flags byte and the decoded data mark. **Source details** shows header locations and how much space unused slots occupy. Choose **Original bytes…** from the inspection-only dialog to examine the file directly, even when a damaged header prevents a sector list.
+
 For IMD and TD0 captures, compare **Track** (the physical cylinder/head) with **Recorded** (the address in the selected sector header). The latter appears when they differ. On a 40-cylinder disk, physical track 1/1 would record 41/1 under **COLUMBIA** numbering and 3/1 under **EVEN-ODD** numbering. The scan position still picks the same sector.
 
 When the sector headers consistently follow one of these patterns, the inspector shows its name beside **Source details**. Expand the details to see the range on each side. **Investigate Unknown Format → Recorded tracks** also shows the addresses side by side. Numbering alone cannot establish the order in which CP/M reads the tracks. Incomplete or ambiguous observations can leave the pattern unnamed.
