@@ -41,8 +41,52 @@ now reuses the loaded catalogue when needed and groups repeated rejection
 messages beyond the first 64. Very large replies may still omit individual
 findings. Opening a definition runs the full checks.
 
-The five-target results for the earlier controls predate these UI and
-diagnostic changes. Four-target follow-up remains open.
+### Five-target qualification
+
+The [December 17 test record](open-explanations.json) covers merge
+`bdade37`. The macOS run on `17898e1` used the identical source tree.
+Each guest build passed diagnostics and reported the expected architecture,
+version and commit. Counts include 225 backend checks and 15 desktop
+scenarios per target, with the synthetic and historical side tests counted
+separately. The three skips on each Windows target exercise POSIX process
+handling. Each retry replaces its original result in the totals.
+
+| Target | Passed | Skipped | Failed | Synthetic blank IMD side |
+| --- | ---: | ---: | ---: | --- |
+| macOS ARM64 | 240 | 0 | 0 | Passed |
+| Windows 11 ARM64 | 237 | 3 | 0 | Passed on isolated retry |
+| Windows 11 x64 under emulation | 237 | 3 | 0 | Passed on isolated retry |
+| Debian 13 ARM64 | 240 | 0 | 0 | Passed |
+| Debian 13 x64 under QEMU | 239 | 0 | 1 | Failed twice |
+
+All five targets passed the picker, persistent notice and recovery checks.
+All passed the 26 complete-image and 88 damaged-copy controls, matched the
+56 SIG/M file references and offered only `ibm-3740` for volume 006.
+The historical Osborne side opened on all five. The Bondwell and Ampro
+TD0 comparisons also passed.
+
+### Open issue with blank sides
+
+In `imageDiskSideBrowsesWithoutSaving`, the file list stayed disabled on
+both Windows targets and emulated Linux x64. With the same binaries and
+deadlines, the Windows scenarios passed in isolation in 27.03 and 30.92
+seconds respectively. These times cover the entire scenario. The 30-second
+application deadline applies to each request.
+
+On emulated Linux x64 the isolated retry also failed. A separate diagnostic
+copy logged the request sequence. Workbench prepared the IMD view, then
+cancelled inspection of `side.raw` after 30.38 seconds. Given the same
+100 KiB of blank bytes in isolation, the broker took 63.53 seconds to return
+345 weak matches in 131,116 bytes, within the 256 KiB reply limit.
+The separate empty IBM 3740 control returned 44 weak matches in 138.54
+seconds under load and 21.97 seconds in isolation. On the same target
+SIG/M 008 took 41.97 seconds under load and 16.71 seconds in isolation.
+Both runs returned the same candidate list and 25 files.
+
+Keep the blank-side scenario open. Profile the search with many weak
+matches and repeat on native Linux x64 before release. Preserve the
+ambiguous result, the ability to choose a definition and the original
+image bytes.
 
 ## Original review
 

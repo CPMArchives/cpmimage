@@ -1,0 +1,494 @@
+{
+  "date": "2026-12-17",
+  "version": "2.6.0 Preview",
+  "source_commit": "bdade379b1ecc3f1a94bf701d086373c7a8c33dc",
+  "git_tree": "2b349f3d9192e4d0093eee6b03f207ed4e5641f5",
+  "scope": "Rejection and read-only explanations, open and recovery paths, RAW and IMD control copies, SIG/M exports, historical Osborne IMD and Bondwell and Ampro TD0. Installer and signing checks are separate.",
+  "method": "Report each named test once per target after any isolated retry with separate synthetic and historical runs of the side browsing scenario. Exclude Qt setup, teardown and diagnostics. Retain first-run failures and isolated results. Verify binary architectures, diagnostics and input hashes on the four guest builds.",
+  "windows_posix_skips": [
+    "test_broker_death_reaps_orphan_helper",
+    "test_cancel_reaps_helper_and_recovers",
+    "test_guard_exit_status_and_parent_check"
+  ],
+  "controls_sha256": "834ca53515e0b24b0ba8260348f12e11232febcb6c4d66c58254026d67ed7859",
+  "input_manifest_sha256": "5e8a3fe6e0db11da1867ea3bc2d7e7dfaa4d09fc8adb0dc42cde4c2f15458055",
+  "reference_manifest_sha256": "a4abd4fc6e54e4c756dac411360dad2abadbc4921b0e7a320a219267b34127d9",
+  "checks_sha256": "aee879902e9ae52cdbe6cd3db7341ef04973794c45ce3472a3ec6b37e40f65b4",
+  "sigm_references_sha256": "eff3189c76c1b30545dcac5e13a8c5fa531817cabc674183259d8138e97e5b9f",
+  "historical_sha256": {
+    "INTGR.IMD": "d354b1fb6ccb9c257af2db035320da7de318a5a69bcb3a0d80a7f64ca9585076",
+    "lb-cpm-g.td0": "ebe7f4e1c256921401899a72805fd4fce73e57b9bfca2906afa9fa9bc9974340",
+    "bondw14.td0": "9effa87137f384b7b82ee0e0019d66d1c0a8049ca59db04dd8e2c17a69199f47"
+  },
+  "isolated_search_ms_and_counts": {
+    "linux-x86-64": {
+      "empty": {
+        "ms": 21965.4,
+        "weak": 44
+      },
+      "blank_side": {
+        "ms": 63533.9,
+        "weak": 345,
+        "response_bytes": 131116
+      },
+      "SIGMV001.DSK": {
+        "ms": 5115.5,
+        "files": 11
+      },
+      "SIGMV006.DSK": {
+        "ms": 5152.3,
+        "files": 20
+      },
+      "SIGMV008.DSK": {
+        "ms": 16711.9,
+        "files": 25
+      }
+    }
+  },
+  "desktop_retests": {
+    "windows-arm64": {
+      "gui": {
+        "initial_failures": [
+          "imageDiskSideBrowsesWithoutSaving()"
+        ],
+        "passed_in_isolation": [
+          "imageDiskSideBrowsesWithoutSaving()"
+        ],
+        "failed_in_isolation": [],
+        "retest_total_ms": 27030
+      }
+    },
+    "windows-x86-64": {
+      "gui": {
+        "initial_failures": [
+          "imageDiskSideBrowsesWithoutSaving()"
+        ],
+        "passed_in_isolation": [
+          "imageDiskSideBrowsesWithoutSaving()"
+        ],
+        "failed_in_isolation": [],
+        "retest_total_ms": 30917
+      }
+    },
+    "linux-x86-64": {
+      "gui": {
+        "initial_failures": [
+          "imageDiskSideBrowsesWithoutSaving()"
+        ],
+        "passed_in_isolation": [],
+        "failed_in_isolation": [
+          "imageDiskSideBrowsesWithoutSaving()"
+        ],
+        "retest_total_ms": 92596,
+        "diagnostic_trace": {
+          "method": "Separate temporary broker copy with request timestamps. Diagnostic only, excluded from qualification totals.",
+          "operations": [
+            "catalogue",
+            "inspect",
+            "imd_detect_filesystems",
+            "imd_prepare_view",
+            "inspect",
+            "cancel"
+          ],
+          "cancelled": "inspect side.raw",
+          "elapsed_ms": 30375
+        }
+      }
+    }
+  },
+  "sigm_candidates": {
+    "SIGMV001.DSK": [
+      "ibm-3740"
+    ],
+    "SIGMV006.DSK": [
+      "ibm-3740"
+    ],
+    "SIGMV008.DSK": [
+      "ibm-3740",
+      "22disk-mol3",
+      "scp640"
+    ]
+  },
+  "cases": {
+    "container_evidence": [
+      "test_imd_22disk_hea1",
+      "test_imd_22disk_mon1",
+      "test_imd_amp3",
+      "test_imd_bcm2ss",
+      "test_imd_bettercpm_ampro_little_board",
+      "test_imd_bettercpm_default",
+      "test_imd_bettercpm_mm_80t_ds_data",
+      "test_imd_ibm_3740",
+      "test_imd_kpii",
+      "test_imd_morsddd",
+      "test_imd_osb1sssd",
+      "test_imd_p112",
+      "test_imd_sanyo_mbc1200",
+      "test_raw_22disk_hea1",
+      "test_raw_22disk_mon1",
+      "test_raw_amp3",
+      "test_raw_bcm2ss",
+      "test_raw_bettercpm_ampro_little_board",
+      "test_raw_bettercpm_default",
+      "test_raw_bettercpm_mm_80t_ds_data",
+      "test_raw_ibm_3740",
+      "test_raw_kpii",
+      "test_raw_morsddd",
+      "test_raw_osb1sssd",
+      "test_raw_p112",
+      "test_raw_sanyo_mbc1200"
+    ],
+    "expanded_catalogue": [
+      "test_archived_revisions_and_sync",
+      "test_catalogue_status_research_and_external_override",
+      "test_container_checks_are_revision_and_container_specific",
+      "test_every_master_entry_accounted_for_and_overrides_invalidate_status",
+      "test_generator_is_reproducible_and_native_accepts_every_runtime_definition",
+      "test_layout_aliases_are_explicit_and_revision_bound",
+      "test_media_and_presets_remain_independently_selectable",
+      "test_only_a_complete_matching_pair_explains_a_raw_tie",
+      "test_public_raw_checks_survive_sync_and_stay_revision_bound",
+      "test_raw_peers_require_both_reviewed_revisions"
+    ],
+    "catalogue_workload": [
+      "test_cancellation_empty_and_competing_formats",
+      "test_sigm_recognition_and_exports"
+    ],
+    "sigm_exports": [
+      "test_expanded_files"
+    ],
+    "catalogue": [
+      "test_bundled_and_reduced_catalogues",
+      "test_candidate_ranking_uses_directory_evidence",
+      "test_explicit_choice_has_precedence",
+      "test_fdf_is_discovered_and_bound_to_content",
+      "test_no_catalogue_match_produces_reviewable_dsk_drafts",
+      "test_raw_without_known_geometry_does_not_guess",
+      "test_save_as_publishes_standalone_sidecar",
+      "test_short_raw_prefers_closer_populated_geometry"
+    ],
+    "disk_format_broker": [
+      "test_22disk_original_and_modified_order_and_exports",
+      "test_annotated_diskdefs_profile_export",
+      "test_capped_blocks_survive_restart_and_reject_out_of_range_pointers",
+      "test_complement_and_filesystem_skew_are_applied_once",
+      "test_complemented_interpretation_persists_exports_and_round_trips",
+      "test_complemented_jv3_and_dmk_inverse_writes",
+      "test_explicit_mapping_conversion",
+      "test_import_historical_conflicts_cannot_be_approved_away",
+      "test_import_preserves_nonuniform_ids",
+      "test_independent_side_orders_with_one_reserved_side",
+      "test_inventory_mismatch_and_malformed_json_preserve_inputs",
+      "test_legacy_sidecars_open_and_export",
+      "test_native_divisibility_rejection",
+      "test_persistence_collision_revision_and_session_isolation",
+      "test_physical_capacity_above_256_preserves_byte_pointers_and_tail",
+      "test_recorded_heads_require_exact_capture_and_sidecar",
+      "test_saved_explicit_layout_is_used_after_restart_without_sidecar",
+      "test_shared_candidate_evaluation_for_short_raw",
+      "test_shared_td0_candidate_evaluation_and_profile_failure",
+      "test_unsupported_record_and_unresolved_import"
+    ],
+    "scoped_view": [
+      "test_distinct_recorded_head_labels_are_read_only_and_preserved",
+      "test_empty_tail_tracks_are_read_only_and_internal_gaps_stay_inspection",
+      "test_explicit_recorded_prefix_offset_preserves_payload_and_rejects_gaps",
+      "test_head_zero_id_convention_is_read_only_and_keeps_original_addresses",
+      "test_large_excluded_capture_is_not_promoted_to_a_format_match",
+      "test_mixed_prefix_and_extra_capture_allow_verified_read_only_files",
+      "test_unknown_raw_boundaries_are_labelled_hypotheses_not_physical_tracks"
+    ],
+    "capture_recovery": [
+      "test_all_shared_owners_are_withheld_and_original_records_are_retained",
+      "test_cpm_plus_metadata_is_not_mistaken_for_file_allocation",
+      "test_deleted_marks_preserve_readable_payload_but_crc_errors_do_not",
+      "test_each_heads_recorded_id_range_is_preserved",
+      "test_files_with_gaps_or_conflicting_copies_are_withheld",
+      "test_head_zero_labels_and_unaddressed_tail_do_not_hide_real_errors",
+      "test_identical_empty_records_are_retained_and_their_file_group_withheld",
+      "test_imd_missing_id_evidence_requires_exact_original_and_stays_live",
+      "test_intact_exports_boot_export_and_original_metadata",
+      "test_missing_boot_is_blocked_and_missing_directory_remains_inspection",
+      "test_missing_file_or_directory_bytes_are_never_exported",
+      "test_missing_track_does_not_prevent_intact_files_and_boot",
+      "test_raw_recovery_requires_exact_sibling_payload_match",
+      "test_recovery_cannot_use_a_block_beyond_dsm",
+      "test_reference_details_are_bounded_without_losing_any_affected_owner",
+      "test_shared_allocation_recovery_requires_recorded_parameters_and_withholds_both_owners",
+      "test_side_major_boot_table_is_not_mistaken_for_file_data",
+      "test_terminal_read_repeats_are_bounded_and_preserve_missing_boot",
+      "test_unknown_nonallocating_record_is_discovered_from_dpb_without_a_catalogue_exception",
+      "test_unknown_nonallocating_record_is_retained_without_inventing_a_file",
+      "test_unlinked_raw_recovery_reports_byte_units_without_physical_claims"
+    ],
+    "broker": [
+      "test_broker_death_reaps_orphan_helper",
+      "test_cancel_reaps_helper_and_recovers",
+      "test_export_padding_and_no_clobber",
+      "test_extra_sector_is_preserved_read_only",
+      "test_failed_open_invalidates_listing",
+      "test_guard_exit_status_and_parent_check",
+      "test_missing_allocated_sector_rejected",
+      "test_missing_directory_does_not_claim_file_loss",
+      "test_mutations_rejected",
+      "test_partial_sector_and_oversize_rejected",
+      "test_preview_current_session_and_user_area",
+      "test_preview_read_limit",
+      "test_read_only_cpm_names_uppercase_and_export",
+      "test_sequential_requests_never_report_busy",
+      "test_source_change_and_stale_session",
+      "test_trimmed_unused_tail_export_and_source_fingerprint"
+    ],
+    "side_order": [
+      "test_direct_td0_imports_match_verified_imd_files_and_raw",
+      "test_failed_format_change_keeps_unsaved_work_and_session",
+      "test_interrupted_order_cannot_open_through_fallback",
+      "test_logical_tracks_can_span_both_physical_heads",
+      "test_machine_independent_orders_and_ambiguous_empty_rejection"
+    ],
+    "imd_inspection": [
+      "test_complete_conversion_never_selects_only_one_side",
+      "test_complete_double_sided_conversion_preserves_spanning_file",
+      "test_detection_checks_filesystems_on_every_readable_head",
+      "test_identity_cylinder_and_head_maps_remain_compatible",
+      "test_inspect_export_and_existing_session",
+      "test_missing_error_deleted_and_duplicate_records_cannot_be_exported",
+      "test_mixed_geometry_and_recorded_addresses_are_preserved",
+      "test_real_intgr_export_open_and_extract",
+      "test_real_intgr_matches_independent_imdu_extraction",
+      "test_truncation_invalid_status_and_size_are_rejected"
+    ],
+    "near_match": [
+      "test_catalogue_only_does_not_repeat_hypothesis_search",
+      "test_empty_and_ambiguous_interpretations_are_not_supported_proposals",
+      "test_generated_reading_layout_is_private_read_only_and_bound_to_inspection",
+      "test_generation_is_bounded_and_raw_geometry_is_not_invented",
+      "test_neighbour_is_proposed_with_files_verified_and_no_source_changes"
+    ],
+    "recognition_variations": [
+      "test_geometry_search_uses_complete_two_head_recorded_layout",
+      "test_geometry_search_uses_data_tracks_instead_of_mixed_td0_boot_track",
+      "test_multi_parameter_geometry_search_works_for_imd_linked_raw_and_td0",
+      "test_readable_smaller_directory_does_not_override_recorded_boot_parameters",
+      "test_short_free_tail_is_readable_but_missing_file_bytes_are_not",
+      "test_timestamp_metadata_selects_read_only_plus_dialect_without_changing_definition"
+    ],
+    "container_damage": [
+      "test_imd_22disk_hea1_boot",
+      "test_imd_22disk_hea1_cut",
+      "test_imd_22disk_hea1_deleted_mark",
+      "test_imd_22disk_hea1_directory",
+      "test_imd_22disk_hea1_error",
+      "test_imd_22disk_hea1_free_error",
+      "test_imd_22disk_hea1_missing",
+      "test_imd_22disk_mon1_boot",
+      "test_imd_22disk_mon1_cut",
+      "test_imd_22disk_mon1_deleted_mark",
+      "test_imd_22disk_mon1_directory",
+      "test_imd_22disk_mon1_error",
+      "test_imd_22disk_mon1_free_error",
+      "test_imd_22disk_mon1_missing",
+      "test_imd_amp3_boot",
+      "test_imd_amp3_cut",
+      "test_imd_amp3_deleted_mark",
+      "test_imd_amp3_directory",
+      "test_imd_amp3_error",
+      "test_imd_amp3_free_error",
+      "test_imd_amp3_missing",
+      "test_imd_kpii_boot",
+      "test_imd_kpii_cut",
+      "test_imd_kpii_deleted_mark",
+      "test_imd_kpii_directory",
+      "test_imd_kpii_error",
+      "test_imd_kpii_free_error",
+      "test_imd_kpii_missing",
+      "test_imd_morsddd_boot",
+      "test_imd_morsddd_cut",
+      "test_imd_morsddd_deleted_mark",
+      "test_imd_morsddd_directory",
+      "test_imd_morsddd_error",
+      "test_imd_morsddd_free_error",
+      "test_imd_morsddd_missing",
+      "test_imd_osb1sssd_boot",
+      "test_imd_osb1sssd_cut",
+      "test_imd_osb1sssd_deleted_mark",
+      "test_imd_osb1sssd_directory",
+      "test_imd_osb1sssd_error",
+      "test_imd_osb1sssd_free_error",
+      "test_imd_osb1sssd_missing",
+      "test_imd_p112_boot",
+      "test_imd_p112_cut",
+      "test_imd_p112_deleted_mark",
+      "test_imd_p112_directory",
+      "test_imd_p112_error",
+      "test_imd_p112_free_error",
+      "test_imd_p112_missing",
+      "test_imd_sanyo_mbc1200_boot",
+      "test_imd_sanyo_mbc1200_cut",
+      "test_imd_sanyo_mbc1200_deleted_mark",
+      "test_imd_sanyo_mbc1200_directory",
+      "test_imd_sanyo_mbc1200_error",
+      "test_imd_sanyo_mbc1200_free_error",
+      "test_imd_sanyo_mbc1200_missing",
+      "test_raw_22disk_hea1_allocated_tail",
+      "test_raw_22disk_hea1_last_sector",
+      "test_raw_22disk_hea1_partial_sector",
+      "test_raw_22disk_hea1_unused_tail",
+      "test_raw_22disk_mon1_allocated_tail",
+      "test_raw_22disk_mon1_last_sector",
+      "test_raw_22disk_mon1_partial_sector",
+      "test_raw_22disk_mon1_unused_tail",
+      "test_raw_amp3_allocated_tail",
+      "test_raw_amp3_last_sector",
+      "test_raw_amp3_partial_sector",
+      "test_raw_amp3_unused_tail",
+      "test_raw_kpii_allocated_tail",
+      "test_raw_kpii_last_sector",
+      "test_raw_kpii_partial_sector",
+      "test_raw_kpii_unused_tail",
+      "test_raw_morsddd_allocated_tail",
+      "test_raw_morsddd_last_sector",
+      "test_raw_morsddd_partial_sector",
+      "test_raw_morsddd_unused_tail",
+      "test_raw_osb1sssd_allocated_tail",
+      "test_raw_osb1sssd_last_sector",
+      "test_raw_osb1sssd_partial_sector",
+      "test_raw_osb1sssd_unused_tail",
+      "test_raw_p112_allocated_tail",
+      "test_raw_p112_last_sector",
+      "test_raw_p112_partial_sector",
+      "test_raw_p112_unused_tail",
+      "test_raw_sanyo_mbc1200_allocated_tail",
+      "test_raw_sanyo_mbc1200_last_sector",
+      "test_raw_sanyo_mbc1200_partial_sector",
+      "test_raw_sanyo_mbc1200_unused_tail"
+    ],
+    "gui": [
+      "compactToolbarAndImageInformation()",
+      "directoryPreviewSupersedesStaleRepliesAndSurvivesClosure()",
+      "expandedCatalogueExplainsStatusAndWithholdsResearchTrials()",
+      "formatPickerExplainsRankAndRejection()",
+      "formatPickerOffersCheckedGeometryForReadOnlyOpen()",
+      "formatPickerRetainsRecognizedShortRaw()",
+      "imageDiskSideBrowsesWithoutSaving()",
+      "incompatibleOpenRetainsOriginalPhysicalBytes()",
+      "liveFormatPreviewKeepsSessionUntilApply()",
+      "mixedImageDiskInspectionPreservesRecordedGeometry()",
+      "openingReasonsStayVisible()",
+      "readOnlyViewExplainsUnavailableConversion()",
+      "recoveryExplainsWithheldFiles()",
+      "teleDiskErrorsOpenReadOnlyAndKeepStatusVisible()"
+    ],
+    "gui-historical": [
+      "imageDiskSideBrowsesWithoutSaving()"
+    ]
+  },
+  "targets": {
+    "macos-arm64": {
+      "execution": "Apple silicon, Qt offscreen. Reused macOS checks on 17898e1, whose tree matches the merge.",
+      "qt": "6.12.0",
+      "passed": 240,
+      "skipped": 0,
+      "failed": 0,
+      "recognition_ms": {
+        "empty": 1978.4,
+        "SIGMV001.DSK": 454.4,
+        "SIGMV006.DSK": 469.4,
+        "SIGMV008.DSK": 1537.6
+      },
+      "sigm_file_matches": 56
+    },
+    "windows-arm64": {
+      "failed": 0,
+      "execution": "Native ARM64 in Windows 11",
+      "qt": "6.12.0",
+      "compiler": "MSVC 194435229",
+      "passed": 237,
+      "skipped": 3,
+      "diagnostics": true,
+      "binary_sha256": {
+        "helper": "7e071f694f45efb232965fbe8ab11a9bc96ef8c4147f572d1b1aee9ab85ee924",
+        "python": "46851212e3a4fc1846086dc9c7be10aeb156320b1f68dfbd86eafa56a4b0d8b4",
+        "imdcmp": "d63a738b50d49a43970ae70f8290f407fa83fee5ebad7be35680763bf0b60e22",
+        "gui": "a143cfdb6feae4611c1adee1ecd3ac61eff9ec6bd820230ff37942551a32caa8",
+        "app": "373b5f20b013aae2dc4069423c01180a7c309a2728a5559efbb73054058fae46"
+      },
+      "recognition_ms": {
+        "empty": 21215.7,
+        "SIGMV001.DSK": 6545.7,
+        "SIGMV006.DSK": 4799.1,
+        "SIGMV008.DSK": 16641.6
+      },
+      "sigm_file_matches": 56
+    },
+    "windows-x86-64": {
+      "failed": 0,
+      "execution": "x64 emulation in Windows 11 on ARM64",
+      "qt": "6.12.0",
+      "compiler": "MSVC 194435230",
+      "passed": 237,
+      "skipped": 3,
+      "diagnostics": true,
+      "binary_sha256": {
+        "helper": "e131c9bd21ae4bbe06a1cc33ab63531a074868b541f11b47aa574d635e8d8e2d",
+        "python": "7c2fc2b303a4ee3cc14cc17b47bc6e8bca98c78792edd123b846a560da44b203",
+        "imdcmp": "bafb5e251a0f64c022f145551f0f2e07ddf54e423d0d7ddbfec03368f83b6fdd",
+        "gui": "8db2e133a4b1330e154d5851fb601894379b747fe0fa5ae906ddf4ebc9f581d5",
+        "app": "d7efcf58df592e8576b6b9d7ae71c091fec7e73dddf33836e1fe72439a439fbf"
+      },
+      "recognition_ms": {
+        "empty": 28327.8,
+        "SIGMV001.DSK": 7179.1,
+        "SIGMV006.DSK": 6479.9,
+        "SIGMV008.DSK": 22560.1
+      },
+      "sigm_file_matches": 56
+    },
+    "linux-arm64": {
+      "failed": 0,
+      "execution": "Native ARM64 in Debian 13, XCB under Xvfb",
+      "qt": "6.12.0",
+      "compiler": "14.2.0",
+      "passed": 240,
+      "skipped": 0,
+      "diagnostics": true,
+      "binary_sha256": {
+        "helper": "672603a814f9eb111f236cc3594ab100a9d1bf4dc680092dcf9cf4ac0560f975",
+        "python": "3e01debfc85f5b41a9bd088ac8981309a5369ab78dcafb3174ae52fa58ad0e6c",
+        "imdcmp": "a704a807615a65aaa220eb2592f6a36b083084921fe8b789d013fac5212fc9c6",
+        "gui": "02ea31c5e5c00f2e7b447899212bd3fd633a79abaa3cc33283eef34584cc00e7",
+        "app": "bb96ed9d6e7e557af518545245ff43f2bfe0623d456f85a4ac7b9015fb000f5c"
+      },
+      "recognition_ms": {
+        "empty": 7460.0,
+        "SIGMV001.DSK": 1394.5,
+        "SIGMV006.DSK": 1174.8,
+        "SIGMV008.DSK": 3717.5
+      },
+      "sigm_file_matches": 56
+    },
+    "linux-x86-64": {
+      "failed": 1,
+      "execution": "x86-64 under QEMU user emulation in Debian 13, XCB under Xvfb",
+      "qt": "6.8.2",
+      "compiler": "14.2.0",
+      "passed": 239,
+      "skipped": 0,
+      "diagnostics": true,
+      "binary_sha256": {
+        "helper": "55c15980c2c0f35c1a2ffe6ebfdbe2b5f409e1a54904e5994bcb0b3f0b7ba608",
+        "python": "9f6141a7161b6d338d027cd4c94f41817584ac1358a16d649b3629af520b0a0f",
+        "imdcmp": "a0e6b1f43c5d647b92b99d7db8713de645ebb0f0c1914a29f3d5a79e3b1cd572",
+        "gui": "271359f17ec986c4d3a062ab173cabbf88b0603c0998b1ab36b9b03140cdb680",
+        "app": "85580e68c6604fdb3ca4f592b36027593a3609dba32020d5ef8e0c7f9917b1a2"
+      },
+      "recognition_ms": {
+        "empty": 138539.1,
+        "SIGMV001.DSK": 18064.3,
+        "SIGMV006.DSK": 14113.8,
+        "SIGMV008.DSK": 41972.0
+      },
+      "sigm_file_matches": 56
+    }
+  }
+}

@@ -449,8 +449,10 @@ target. Keep native Linux x64 recognition timing open for the release checkpoint
 
 **December 17, opening explanations.** The [format picker and file list](validation/v2.6-catalogue/OPEN-EXPLANATIONS.md)
 now show why a definition failed or why Workbench restricted access. The
-notice links directly to the relevant checks. macOS testing covers the
-reported cases. Qualify this UI and broker change on the four other targets.
+notice links directly to the relevant checks. All five targets passed the
+explanation and recovery checks. [Blank-side browsing](validation/v2.6-catalogue/OPEN-EXPLANATIONS.md#open-issue-with-blank-sides)
+passed on Windows after isolated retries and still timed out on emulated
+Linux x64. Profile the 345-match search and verify it on native Linux x64.
 
 The [December comparison](validation/v2.6-catalogue/kraemer/README.md)
 joins the expanded master with Larry Kraemer’s 1.45B source. Investigate
