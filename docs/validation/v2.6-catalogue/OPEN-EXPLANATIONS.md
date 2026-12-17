@@ -65,7 +65,7 @@ All passed the 26 complete-image and 88 damaged-copy controls, matched the
 The historical Osborne side opened on all five. The Bondwell and Ampro
 TD0 comparisons also passed.
 
-### Open issue with blank sides
+### Blank-side timeout before batching
 
 In `imageDiskSideBrowsesWithoutSaving`, the file list stayed disabled on
 both Windows targets and emulated Linux x64. With the same binaries and
@@ -83,10 +83,46 @@ seconds under load and 21.97 seconds in isolation. On the same target
 SIG/M 008 took 41.97 seconds under load and 16.71 seconds in isolation.
 Both runs returned the same candidate list and 25 files.
 
-Keep the blank-side scenario open. Profile the search with many weak
-matches and repeat on native Linux x64 before release. Preserve the
-ambiguous result, the ability to choose a definition and the original
-image bytes.
+### RAW recognition performance
+
+The [follow-up checks on `c879d30`](recognition-performance.json) passed
+the synthetic blank-side scenario on all five targets. On Linux x64 under
+QEMU the isolated 100 KiB search dropped from 63.53 to 9.49 seconds. The
+30-second desktop deadline is unchanged. Native Linux x64 timing remains
+a release check.
+
+| Target | Blank 100 KiB side | Empty IBM 3740 | SIG/M 006 | SIG/M 008 |
+| --- | ---: | ---: | ---: | ---: |
+| macOS ARM64 | 0.67 s | 0.54 s | 0.11 s | 0.13 s |
+| Windows 11 ARM64 | 2.78 s | 2.08 s | 0.37 s | 0.43 s |
+| Windows 11 x64 under emulation | 2.94 s | 2.19 s | 0.44 s | 0.53 s |
+| Debian 13 ARM64 | 0.90 s | 0.90 s | 0.18 s | 0.21 s |
+| Debian 13 x64 under QEMU | 14.88 s | 12.30 s | 2.76 s | 3.30 s |
+
+Each cell measures one broker request during qualification. The separate
+isolated run above used the same test after shutting down Windows.
+
+Profiling on macOS showed that starting and waiting for helper processes
+dominated the search. The broker now groups up to 32 eligible definitions
+per helper on a private RAW copy. Each trial mounts the image read-only
+with its own geometry and allocation checks. Only failed mounts and
+entirely erased directories can skip an individual listing. Populated
+directories and special records still get a full listing. Failed batches
+fall back to individual checks. Opening and editing recheck the chosen
+definition independently.
+
+The blank-side search fell from 379 helper calls to 44, including follow-up
+checks. All 345 weak matches remained available without identifying a
+format. Six macOS inspection replies matched byte for byte before and
+after batching and with the earlier helper. They covered the blank side,
+empty and populated IBM 3740 controls and SIG/M volumes 001, 006 and 008.
+
+The follow-up covered 247 checks on macOS and eight targeted checks on
+each guest architecture. All five matched all 56 SIG/M file references.
+The Windows ARM64 historical Osborne test missed the conversion warning
+once after a verified file export. It passed three isolated retries with
+unchanged binaries. The cause remains undetermined. Retain that check
+alongside blank-side browsing at the release checkpoint.
 
 ## Original review
 
