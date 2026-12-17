@@ -112,6 +112,7 @@ class CatalogueWorkload(unittest.TestCase):
         rejected = [row['id'] for row in broad['rejected']]
         rejected.extend(i for group in broad.get('rejection_groups', []) for i in group['ids'])
         self.assertEqual(len(set(rejected)), broad['rejected_count'])
+        self.record('blank_side', ms=self.elapsed, weak=len(broad['candidates']), response_bytes=self.size)
 
         # Deliberately reverse the two equal definitions to check the tie-break.
         external = self.folder/'custom'
@@ -127,6 +128,49 @@ class CatalogueWorkload(unittest.TestCase):
             self.assertIn('Format ambiguous', result['detection_warning'])
         self.assertEqual(digest(image), before)
         self.record('tie', order=['alpha', 'beta'], repeats=2)
+
+    def test_raw_probes_match_single_mounts_and_keep_populated_listings(self):
+        # The same short image has an invalid, populated, erased or missing
+        # directory depending on the definition's boot offset.
+        data = bytearray(b'\xe5' * (104 * 128))
+        data[0] = 0xfe
+        data[26*128:26*128+32] = b'\0SAMPLE  TXT' + bytes(20)
+        image = self.folder/'trial.raw'
+        image.write_bytes(data)
+        formats = dict(invalid=0, populated=26, erased=52, missing=104)
+        defs = self.folder/'diskdefs'
+        defs.write_text(''.join(
+            f'diskdef {name}\n seclen 128\n tracks 77\n sectrk 26\n blocksize 1024\n'
+            f' maxdir 64\n skew 6\n bootsec {boot}\n os 2.2\nend\n'
+            for name, boot in formats.items()))
+
+        def native(*args):
+            result = subprocess.run([os.environ['CPMIMAGE_HELPER'], *args], cwd=self.folder,
+                                    stdout=subprocess.PIPE, timeout=10)
+            return json.loads(result.stdout)
+
+        for order in (list(formats), list(reversed(formats))):
+            rows = native('probe-catalogue', image.name, *order)['probes']
+            self.assertEqual([r['format'] for r in rows], order)
+            for row in rows:
+                name, probe = row['format'], row['probe']
+                single = native('list', image.name, name, 'raw')
+                if name == 'populated':
+                    self.assertIsNone(probe)
+                    self.assertEqual(len(single['entries']), 1)
+                elif name == 'erased':
+                    self.assertTrue(probe['erased'])
+                    self.assertEqual(single['entries'], [])
+                else:
+                    self.assertFalse(single['ok'])
+                    self.assertEqual(probe, single)
+
+        self.request('catalogue', path=str(defs))
+        result = self.request('inspect', image=str(image), catalogue_only=True)
+        self.assertEqual([(c['id'], c['evaluation']['directory']['entries'])
+                          for c in result['candidates']], [('populated', 1), ('erased', 0)])
+        self.assertEqual({r['id'] for r in result['rejected']}, {'invalid', 'missing'})
+        self.assertEqual(image.read_bytes(), data)
 
     @unittest.skipUnless(os.environ.get('CPMWB_SIGM_DIR'), 'external SIGM controls')
     def test_sigm_recognition_and_exports(self):

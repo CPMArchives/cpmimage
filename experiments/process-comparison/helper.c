@@ -26,6 +26,10 @@ static int fail(const char *code,const char *message) {
   printf("{\"v\":1,\"ok\":false,\"error\":");quoted(code);
   printf(",\"message\":");quoted(message?message:"backend error");puts("}");return 2;
 }
+static int mount_failure(void)
+{
+  return fail(boo && !strncmp(boo,"Missing ",8) ? "image_truncated" : "image_incompatible",boo);
+}
 #ifdef CPMIMAGE_READ_ONLY
 extern int cpmImageReadDefinition(struct cpmSuperBlock *, const char *);
 
@@ -57,6 +61,47 @@ static int initialize(const char *path, const char *format, const char *label, i
   free(boot);
   if (result<0) return fail("format_failed",boo);
   puts("{\"v\":1,\"ok\":true}");
+  return 0;
+}
+
+/* Auto-detection only. A normal mount checks the actual directory blocks,
+ * skew and allocations even on a short image. Leave every non-erased
+ * directory to the individual list operation, including metadata records.
+ * No mount or file descriptor survives its trial. */
+static int probe_catalogue(const char *image, int count, char **formats)
+{
+  fputs("{\"v\":1,\"ok\":true,\"probes\":[",stdout);
+  for (int i=0; i<count; ++i)
+  {
+    struct cpmSuperBlock sb={0};
+    struct cpmInode root;
+    if (i) putchar(',');
+    fputs("{\"format\":",stdout);
+    quoted(formats[i]);
+    fputs(",\"probe\":",stdout);
+    if (!strcmp(formats[i],"amstrad") || Device_open(&sb.dev,image,O_RDONLY,"cpmimage-raw")) return 2;
+    if (cpmReadSuper(&sb,&root,formats[i],0)<0)
+    {
+      /* An incomplete mount cannot be synced or unmounted. */
+      mount_failure();
+      if (Device_close(&sb.dev)) return 2;
+      free(sb.skewtab);
+      free(sb.alv);
+      free(sb.dir);
+      free(sb.passwd);
+    }
+    else
+    {
+      int erased=1;
+      for (int j=0; j<sb.maxdir; ++j)
+        if ((unsigned char)sb.dir[j].status!=0xe5) { erased=0; break; }
+      if (cpmUmount(&sb)<0) return 2;
+      free(sb.label);
+      fputs(erased ? "{\"v\":1,\"ok\":true,\"erased\":true}" : "null",stdout);
+    }
+    putchar('}');
+  }
+  puts("]}");
   return 0;
 }
 
@@ -691,6 +736,11 @@ int main(int argc,char **argv) {
   if (argc==6 && !strcmp(argv[1],"initialize"))
     return initialize(argv[2],argv[3],argv[4],!strcmp(argv[5],"1"));
   if (argc==3 && !strcmp(argv[1],"describe")) return describe(argv[2]);
+  if (argc>=2 && !strcmp(argv[1],"probe-catalogue"))
+  {
+    if (argc<4 || argc>35) return fail("arguments","Expected an image and 1 to 32 definitions");
+    return probe_catalogue(argv[2],argc-3,argv+3);
+  }
   if (argc>=3 && !strcmp(argv[1],"describe-catalogue"))
   {
     fputs("{\"v\":1,\"ok\":true,\"definitions\":[",stdout);
@@ -737,7 +787,7 @@ int main(int argc,char **argv) {
   if(cpmReadSuper(&sb,&root,argv[3],0)<0)
   {
     Device_close(&sb.dev);
-    return fail(boo && !strncmp(boo,"Missing ",8) ? "image_truncated" : "image_incompatible",boo);
+    return mount_failure();
   }
   /* Never merge two distinct recorded spellings during case-insensitive lookup. */
   for (int a=0; a<sb.maxdir; ++a) {

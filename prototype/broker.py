@@ -1123,8 +1123,67 @@ def main():
             super().__init__(error.code, error.message)
             self.evaluation = evaluation
 
+    def raw_directory_probes(choices, data, directory):
+        """Batch only plain RAW detection. Never reuse a probe for opening or editing."""
+        eligible = {}
+        for fmt, definition in choices:
+            key = fmt, catalogue.digest(definition)
+            geometry = descriptions[key]
+            if geometry.get('boot_geometry') or key in definition_layouts:
+                continue
+            try:
+                if len(data) <= raw_extent(data, geometry, backend):
+                    eligible[fmt] = definition
+            except backend.Failure:
+                continue  # evaluate_candidate reports the original layout finding.
+        if len(eligible) < 2:
+            return {}
+
+        stage = directory / 'probe.raw'
+        stage.write_bytes(data)
+        probes = {}
+        names = list(eligible)
+        for start in range(0, len(names), 32):
+            if stop.is_set():
+                raise backend.Failure('cancelled')
+            chunk = names[start:start+32]
+            (directory / 'diskdefs').write_text(''.join(eligible[f] for f in chunk), encoding='utf-8')
+            try:
+                rows = adapter().native(directory, 'probe-catalogue', stage.name, *chunk).get('probes')
+            except backend.Failure as error:
+                if error.code == 'cancelled' or stop.is_set():
+                    raise backend.Failure('cancelled') from error
+                # Older helpers and failed batches can still run individual lists.
+                break
+            if not isinstance(rows, list) or len(rows) != len(chunk):
+                break
+            batch = {}
+            for fmt, row in zip(chunk, rows):
+                if not isinstance(row, dict) or row.get('format') != fmt or 'probe' not in row:
+                    break
+                probe = row['probe']
+                if probe is None:
+                    continue  # Populated or special directory, do the full listing.
+                if not isinstance(probe, dict) or probe.get('v') != 1:
+                    break
+                if probe.get('ok') is True and probe.get('erased') is True:
+                    batch[fmt] = dict(ok=True, result=dict(entries=[]))
+                elif (probe.get('ok') is False and probe.get('error') in ('image_truncated', 'image_incompatible')
+                      and isinstance(probe.get('message'), str)):
+                    batch[fmt] = probe
+                else:
+                    break
+            else:
+                probes.update(batch)
+                continue
+            break  # Discard a partial or mismatched batch.
+        if stage.read_bytes() != data:
+            raise backend.Failure('source_changed', 'The private recognition copy changed during inspection.')
+        return probes
+
     def evaluate_candidate(source, data, container, fmt, definition, geometry, directory, rid,
-                           *, inventory=None, detecting=False, proposed_profile=None, raw_layout=None,allow_scoped=True):
+                           *, inventory=None, detecting=False, proposed_profile=None, raw_layout=None,allow_scoped=True,
+                           directory_probe=None):
         """Stage one interpretation in scratch storage and probe its directory read-only."""
         if proposed_profile is None:proposed_profile=definition_layouts.get((fmt,catalogue.digest(definition)))
         if allow_scoped and proposed_profile is None and not raw_layout and container in ('imd','td0','raw'):
@@ -1256,7 +1315,7 @@ def main():
                         raise backend.Failure('image_size', 'The RAW image exceeds the selected definition extent.')
                 if raw_layout:
                     raw_layout_view(data,raw_layout,geometry,directory,raw,(fmt,definition),layout)
-                else:
+                elif directory_probe is None:
                     raw.write_bytes(data)
                 missing = max(0, end - len(data))
                 evidence = 'Exact RAW extent and readable directory'
@@ -1297,7 +1356,7 @@ def main():
         if container == 'raw':
             layout['missing_bytes'] = missing
 
-        probe = adapter().request({
+        probe = directory_probe or adapter().request({
             'v': 1, 'id': rid, 'op': 'list', 'image': str(raw),
             'format': fmt, 'container': 'raw'}, defs_override=definition)
         if stop.is_set() or probe.get('error') == 'cancelled':
@@ -1305,7 +1364,7 @@ def main():
         if not probe['ok']:
             if geometry.get('os_flags')==1:
                 from extent_evidence import cpm_plus_timestamps
-                payload=raw.read_bytes()
+                payload=data if directory_probe is not None else raw.read_bytes()
                 if cpm_plus_timestamps(payload,geometry):
                     lines=[line for line in definition.splitlines() if not line.split('#',1)[0].split(';',1)[0].strip().startswith('os ')]
                     plus='\n'.join(' os 3\n'+line if line.strip()=='end' else line for line in lines)+'\n'
@@ -2574,6 +2633,10 @@ def main():
                     choices = () if selected or explicit else sorted(definitions.items())
                     links = catalogue_links(definitions, bundled_active)
                     recorded_tables=source_parameter_evidence(source,data,container,directory) if choices else []
+                    probes = {}
+                    if (choices and container == 'raw' and raw_hypothesis is None
+                            and not linked_raw_capture(source, data, directory)):
+                        probes = raw_directory_probes(choices, data, directory)
                     content_budget=[32,2*1024*1024]
                     for fmt, definition in choices:
                         if stop.is_set():
@@ -2584,7 +2647,8 @@ def main():
                         try:
                             evaluation, listing, _ = evaluate_candidate(
                                 source, data, container, fmt, definition, geometry, directory, rid,
-                                inventory=inventory, detecting=True, raw_layout=raw_hypothesis)
+                                inventory=inventory, detecting=True, raw_layout=raw_hypothesis,
+                                directory_probe=probes.get(fmt))
                         except CandidateFailure as error:
                             rejected_count += 1
                             stage = 'layout' if error.evaluation['layout']['status'] == 'failed' else 'directory'
