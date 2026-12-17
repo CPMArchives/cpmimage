@@ -1,6 +1,29 @@
 # RAW and IMD qualification on additional layouts and damaged copies
 
-December 17, 2026 · Better Workbench 2.6 Preview · macOS ARM64
+December 17, 2026 · Better Workbench 2.6 Preview · Five targets
+
+## Qualification results
+
+The [test record](container-damage.json) covers merge `0841022`. Its tree
+matches the macOS checks on `184724c`. All five targets passed all 26
+complete-image tests and all 88 damage cases. Each matched all 56 SIG/M
+file references on volumes 001, 006 and 008. Volume 006 offered only
+`ibm-3740`.
+
+| Target | Passed | Skipped | Empty-image search |
+| --- | ---: | ---: | ---: |
+| macOS ARM64 | 200 | 0 | 2.12 s |
+| Windows 11 ARM64 | 197 | 3 | 19.59 s |
+| Windows 11 x64 under emulation | 197 | 3 | 22.39 s |
+| Debian 13 ARM64 | 200 | 0 | 8.17 s |
+| Debian 13 x64 under QEMU | 200 | 0 | 29.71 s |
+
+All 994 applicable checks passed. The three skipped cases on each Windows
+target use POSIX process handling. The four guest builds passed application
+diagnostics and reported the expected revision, version and architecture.
+The emulated Linux x64 search approached the 30-second interface deadline.
+These are individual request timings under concurrent load. Native Linux
+x64 timing remains open.
 
 ## Complete images
 
@@ -80,7 +103,8 @@ Run the following scripts in `prototype/tests` with the target Python runtime.
 | `catalogue_workload_check.py` and unittest discovery for `sigm_exports_check.py` | 2 + 1 |
 | [Qt interface checks](README.md#raw-and-imd-save-checks), excluding setup and cleanup | 2 |
 
-All 200 checks passed on macOS ARM64 with no skips. All 56 SIG/M exports
-matched the references for volumes 001, 006 and 008. Volume 006 offered
-only `ibm-3740`. Windows and Linux ARM64 and x64 qualification of this
-expansion remains pending.
+The Ampro reference manifest was supplied from the merge and checked
+separately in both guests. Debian's system Python compressed the finished
+reports because the packaged runtime lacks gzip. The tests ran with the
+target runtimes. The [message review](OPEN-EXPLANATIONS.md) covers how the
+application explains the outcomes to users.
