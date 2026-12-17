@@ -3066,7 +3066,7 @@ def main():
                     raise backend.Failure('invalid_request', str(error)) from error
                 reply = dict(v=1,id=rid,ok=True,result=result)
             elif op == 'physical_compare':
-                from physical_comparison import inventory, compare, report
+                from physical_comparison import comparison_inventory, compare, report
                 physical_comparison = None
                 sources, inventories = [], []
                 paths = [Path(request[key]).absolute() for key in ('left', 'right')]
@@ -3074,11 +3074,13 @@ def main():
                     if stop.is_set():
                         raise backend.Failure('cancelled')
                     data = read_image(source)
-                    container = 'imd' if data.startswith(b'IMD ') else 'td0' if data[:2] in (b'TD', b'td') else ''
                     with tempfile.TemporaryDirectory(prefix='cpmwb-physical-') as temp:
-                        inventories.append(inventory(data, container, Path(temp), adapter().native))
+                        container, tracks, summary = comparison_inventory(data, source, Path(temp), adapter().native)
+                    inventories.append(tracks)
                     sources.append(dict(path=str(source), sha256=hashlib.sha256(data).hexdigest(),
                                         container=container, bytes=len(data)))
+                    if summary:
+                        sources[-1]['summary'] = summary
                 rows = compare(*inventories)
                 for source, expected in zip(paths, sources):
                     if hashlib.sha256(read_image(source)).hexdigest() != expected['sha256']:
@@ -3103,7 +3105,8 @@ def main():
                     source=comparison['document']['sources'][side]
                     if hashlib.sha256(read_image(Path(source['path']))).hexdigest()!=source['sha256']:
                         raise backend.Failure('source_changed','The original capture changed. Run comparison again before inspecting it.')
-                    try:result=inspector_view(comparison['inventories'][side],source,request,comparison['rows'])
+                    try:result=inspector_view(comparison['inventories'][side],source,request,comparison['rows'],
+                                              summary=source.get('summary'))
                     except ValueError as error:raise backend.Failure('invalid_request',str(error)) from error
                 elif op == 'physical_compare_page':
                     start, limit = request.get('start',0), request.get('limit',32)
@@ -3130,6 +3133,9 @@ def main():
                     if (type(side) is not int or side not in (0,1) or type(index) is not int
                             or not 0 <= index < len(comparison['rows']) or type(observation) is not int or observation < 0):
                         raise backend.Failure('invalid_request', 'Select a recorded sector observation.')
+                    source = comparison['document']['sources'][side]
+                    if hashlib.sha256(read_image(Path(source['path']))).hexdigest() != source['sha256']:
+                        raise backend.Failure('source_changed', 'The original capture changed. Compare again before viewing bytes.')
                     row = comparison['rows'][index]
                     matches = [sector for track in comparison['inventories'][side]
                                if track['address']==row['address'] for sector in track['sectors'] if row['kind']=='track' or sector['id']==row['id']]
@@ -3138,6 +3144,7 @@ def main():
                     sector = matches[observation]
                     import base64
                     result = dict(available=sector['available'],data=base64.b64encode(sector['payload']).decode('ascii'),
+                                  partial=bool(sector['payload']) and not sector['available'],
                                   findings=sector['findings'],size=sector['size'],observation=observation,id=sector['id'],address=row['address'])
                 else:
                     destination=Path(request['destination']).absolute()

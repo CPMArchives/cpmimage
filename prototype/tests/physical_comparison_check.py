@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
+import base64
 import hashlib
 import json
 from pathlib import Path
@@ -8,6 +9,15 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import catalogue_check
 from physical_comparison import compare, inventory
 from teledisk_inspection_check import fixture
+from dmk_inspection_check import image, track, record
+
+
+def jv3(descriptors, payload):
+    return bytes.fromhex(descriptors).ljust(8703, b'\xff') + b'\0' + payload
+
+
+def dmk(payload, **options):
+    return image(track((0x8080, record([0,0,1,0], payload, **options))), protected=True)
 
 
 def imd(ids=(1,2), fills=(65,66), mode=5, codes=None):
@@ -27,12 +37,109 @@ class PhysicalComparisonCheck(unittest.TestCase):
     def result(self,op,**fields):
         reply=self.request(op,**fields);self.assertTrue(reply['ok'],reply);return reply['result']
 
-    def run_comparison(self,left,right):
-        self.left=self.directory/'left.IMD';self.right=self.directory/'right.IMD'
+    def run_comparison(self,left,right,extensions=('IMD','IMD')):
+        self.left=self.directory/('left.'+extensions[0]);self.right=self.directory/('right.'+extensions[1])
         self.left.write_bytes(left);self.right.write_bytes(right)
         info=self.result('physical_compare',left=str(self.left),right=str(self.right))
         page=self.result('physical_compare_page',token=info['token'])
         return info,page['rows']
+
+    def test_dmk_crc_mark_and_payload_evidence(self):
+        data = b'A'*128
+        for other, status, reason in (
+                (dmk(data), 'equal', ''),
+                (dmk(data, bad_id=True), 'ambiguous', 'ID CRC mismatch'),
+                (dmk(data, bad_data=True), 'different', 'Data CRC differs'),
+                (dmk(data, mark=0xf9), 'different', 'Data mark differs'),
+                (dmk(b'B'*128), 'different', 'Payload bytes differ')):
+            with self.subTest(status=status, reason=reason):
+                info, rows = self.run_comparison(dmk(data), other, ('DMK','dmk'))
+                self.assertEqual(rows[1]['status'], status)
+                self.assertIn(reason, ' '.join(rows[1]['findings']))
+                self.assertTrue(info['sources'][0]['summary']['write_protected'])
+                self.assertIsNone(rows[0]['metadata'][0]['rate_kbps'])
+
+    def test_bad_pointer_and_duplicate_descriptors_are_never_joined(self):
+        raw = record([0,0,1,0], b'A'*128)
+        left = image(track((1,b''),(0x8080,raw),(0x8200,raw)))
+        right = jv3('000181 000181', b'A'*128 + b'B'*128)
+        info, rows = self.run_comparison(left, right, ('dmk','JV3'))
+        self.assertEqual(rows[1]['id'], [None]*3)
+        self.assertEqual(rows[1]['status'], 'ambiguous')
+        self.assertEqual(rows[2]['observation_counts'], [2,2])
+        self.assertEqual(rows[2]['status'], 'ambiguous')
+        self.assertEqual(rows[2]['observations'][0][1]['dmk']['track_offset'], 512)
+        self.assertEqual(rows[2]['observations'][1][1]['jv3']['descriptor_offset'], 3)
+        for side, order in enumerate(('track_offset','descriptor')):
+            source = self.result('physical_compare_inspector', token=info['token'], side=side, row=2)
+            self.assertEqual(source['source']['sector_order'], order)
+            self.assertIn(('dmk_summary','jv3_summary')[side], source)
+        sector = self.result('physical_compare_sector', token=info['token'], side=1, row=2, observation=1)
+        self.assertEqual(base64.b64decode(sector['data']), b'B'*128)
+
+    def test_partial_jv3_bytes_export_and_source_invalidation(self):
+        left = dmk(b'A'*128)
+        right = jv3('000181', b'XYZ')
+        info, rows = self.run_comparison(left, right, ('dmk','jv3'))
+        self.assertEqual(rows[1]['status'], 'unavailable')
+        self.assertNotIn('payload_equal', rows[1])
+        self.assertIsNone(rows[1]['observations'][1][0]['sha256'])
+        args = dict(token=info['token'], side=1)
+        for item in (self.result('physical_compare_sector', row=1, **args),
+                     self.result('physical_compare_inspector', track_index=0, sector_index=0, **args)):
+            self.assertFalse(item['available'])
+            self.assertTrue(item['partial'])
+            self.assertEqual(base64.b64decode(item['data']), b'XYZ')
+        target = self.directory/'record.json'
+        self.result('physical_compare_report',token=info['token'], destination=str(target))
+        exported = json.loads(target.read_bytes())
+        self.assertEqual(exported['results'][1]['observations'][1][0]['jv3']['stored_bytes'], 3)
+        self.assertEqual(exported['sources'][0]['sha256'], hashlib.sha256(left).hexdigest())
+        self.assertEqual((self.left.read_bytes(), self.right.read_bytes()), (left, right))
+        self.right.write_bytes(right[:-1] + b'!')
+        for op in ('physical_compare_sector', 'physical_compare_inspector'):
+            self.assertEqual(self.request(op, row=1, **args)['error'], 'source_changed')
+
+    def test_jv3_marks_and_encoding_are_compared_per_record(self):
+        payload = b'A'*256
+        left = jv3('000121 000281', payload)
+        right = jv3('000141 000201', payload)
+        _, rows = self.run_comparison(left, right, ('jv3','jv3'))
+        self.assertEqual(rows[0]['metadata'][0]['encoding'], 'Mixed')
+        self.assertIn('Data mark differs.', rows[1]['findings'])
+        self.assertIn('Sector encoding differs.', rows[2]['findings'])
+        _, rows = self.run_comparison(left, jv3('000281 000121', payload), ('jv3','jv3'))
+        self.assertIn('JV3 descriptor order differs.', rows[0]['findings'])
+        self.assertEqual([r['status'] for r in rows[1:]], ['equal','equal'])
+        _, rows = self.run_comparison(left, imd(fills=(65,65)), ('jv3','imd'))
+        self.assertIn('Sector encoding differs.', rows[1]['findings'])
+        self.assertNotIn('Sector encoding differs.', rows[2]['findings'])
+
+    def test_cross_container_bytes_and_unknown_recording_order(self):
+        a = b'A'*128
+        pairs = [('dmk', dmk(a)), ('jv3', jv3('000181', a)),
+                 ('imd', imd(ids=(1,),fills=(65,))), ('td0', fixture([(1,0,a,0)]))]
+        for i, (kind, data) in enumerate(pairs[:2]):
+            for other, capture in pairs[i+1:]:
+                with self.subTest(left=kind, right=other):
+                    _, rows = self.run_comparison(data, capture, (kind,other))
+                    self.assertEqual(rows[1]['status'], 'metadata_unavailable')
+                    self.assertTrue(rows[1]['payload_equal'])
+                    self.assertIn('The recorded payload bytes match.', rows[1]['findings'])
+                    self.assertEqual([group[0]['sha256'] for group in rows[1]['observations']],
+                                     [hashlib.sha256(a).hexdigest()]*2)
+                    if 'jv3' in (kind, other):
+                        self.assertIn('cannot establish physical sector order', ' '.join(rows[0]['findings']))
+
+    def test_explicit_extensions_required_and_unreadable_headers_refused(self):
+        valid = dmk(b'A'*128)
+        self.left = self.directory/'valid.DMK'
+        self.left.write_bytes(valid)
+        for suffix, data in [('dsk', valid), ('jv3', b'short'), ('dmk', valid[:12]+b'fake'+valid[16:])]:
+            self.right = self.directory/('bad.'+suffix)
+            self.right.write_bytes(data)
+            self.assertFalse(self.request('physical_compare',left=str(self.left),right=str(self.right))['ok'])
+            self.assertEqual(self.right.read_bytes(), data)
 
     def test_equal_payload_different_compression_and_reordered_records(self):
         info,rows=self.run_comparison(imd(),imd(codes=[1,1]))

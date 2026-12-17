@@ -236,16 +236,19 @@ private slots:
         QTRY_VERIFY(window.findChild<QDialog *>("originalByteInspector"));auto *bytes=window.findChild<QPlainTextEdit *>("originalSourceBytes");QVERIFY(bytes && bytes->isReadOnly());QTRY_VERIFY(!bytes->toPlainText().isEmpty());
         QVERIFY(bytes->toPlainText().startsWith("00000000"));QFile original(path);QVERIFY(original.open(QIODevice::ReadOnly));QFile fixture(root+"/fixtures/ibm3740-independent.raw");QVERIFY(fixture.open(QIODevice::ReadOnly));QCOMPARE(original.readAll(),fixture.readAll());window.findChild<QDialog *>("originalByteInspector")->close();
     }
-    void protectedDmkShowsRecordedBytesAndEmptyTrack() {
-        QTemporaryDir temp;
-        const auto path = temp.filePath("protected.dmk");
+    static QByteArray protectedDmkFixture() {
         // Two single-sided 512-byte tracks. Doubled FM, ID 129, deleted mark.
         QByteArray data = QByteArray::fromHex("ff02000210").leftJustified(16, 0);
         data += QByteArray::fromHex("8000").leftJustified(128, 0);
         const auto record = QByteArray::fromHex("fe00008100c95b000000f8") +
                             QByteArray(128, 'D') + QByteArray::fromHex("5a09"); // bad CRC (5a08)
         for (char ch : record) { data.append(ch); data.append(ch); }
-        data = data.leftJustified(16 + 1024, 0);
+        return data.leftJustified(16 + 1024, 0);
+    }
+    void protectedDmkShowsRecordedBytesAndEmptyTrack() {
+        QTemporaryDir temp;
+        const auto path = temp.filePath("protected.dmk");
+        const auto data = protectedDmkFixture();
         QFile image(path);
         QVERIFY(image.open(QIODevice::WriteOnly));
         QCOMPARE(image.write(data), data.size());
@@ -1467,6 +1470,49 @@ private slots:
         QTRY_VERIFY_WITH_TIMEOUT(summary->text().contains("22DISK SKIP is a hypothesis"), 15000);
     }
 
+    void physicalComparisonShowsDmkAndPartialJv3() {
+        QTemporaryDir temp;
+        auto dmk = protectedDmkFixture();
+        dmk[18] = 1; // pointer into the table, alongside the real ID 129
+        const auto jv3 = QByteArray::fromHex("008161").leftJustified(8704, char(0xff)) + "XYZ";
+        const auto a = temp.filePath("A.DMK"), b = temp.filePath("B.jv3");
+        for (auto pair : {qMakePair(a, dmk), qMakePair(b, jv3)}) {
+            QFile file(pair.first);
+            QVERIFY(file.open(QIODevice::WriteOnly));
+            QCOMPARE(file.write(pair.second), pair.second.size());
+        }
+        Window window(qEnvironmentVariable("CPMIMAGE_ROOT"), qEnvironmentVariable("CPMIMAGE_PYTHON","python3"),
+                      qEnvironmentVariable("CPMIMAGE_HELPER"),30000,2000,{},temp.filePath("settings.ini"));
+        window.show();
+        window.findChild<QAction *>("physicalCompareAction")->trigger();
+        auto *dialog = window.findChild<QDialog *>("physicalComparison");
+        QVERIFY(dialog);
+        QVERIFY(dialog->findChild<QLabel *>("physicalComparisonSummary")->text().contains("DMK or JV3"));
+        dialog->findChild<QLineEdit *>("physicalLeft")->setText(a);
+        dialog->findChild<QLineEdit *>("physicalRight")->setText(b);
+        dialog->findChild<QPushButton *>("physicalCompareRun")->click();
+        auto *rows = dialog->findChild<QTableWidget *>("physicalComparisonRows");
+        QTRY_COMPARE_WITH_TIMEOUT(rows->rowCount(), 4, 15000);
+        QCOMPARE(rows->item(1,2)->text(), QString("—/—/—"));
+        QCOMPARE(rows->item(2,2)->text(), QString("0/0/129"));
+        QCOMPARE(rows->item(2,4)->text(), QString("Partial · 3 bytes"));
+        rows->selectRow(2);
+        auto *pages = dialog->findChild<QTabBar *>("physicalComparisonPages");
+        pages->setCurrentIndex(2);
+        auto *left = dialog->findChild<QPlainTextEdit *>("physicalLeftBytes");
+        auto *right = dialog->findChild<QPlainTextEdit *>("physicalRightBytes");
+        QTRY_VERIFY_WITH_TIMEOUT(left->toPlainText().contains("44 44"), 15000);
+        QTRY_VERIFY_WITH_TIMEOUT(right->toPlainText().contains("58 59 5a"), 15000);
+        QVERIFY(right->toPlainText().contains("Partial payload"));
+        QVERIFY(left->extraSelections().isEmpty());
+        QVERIFY(dialog->findChild<QComboBox *>("physicalLeftObservation")->currentText().contains("Track offset"));
+        QVERIFY(dialog->findChild<QComboBox *>("physicalRightObservation")->currentText().contains("Descriptor"));
+        pages->setCurrentIndex(3);
+        QTRY_COMPARE_WITH_TIMEOUT(dialog->findChildren<QTableWidget *>("physicalDiskSectors").size(), 2, 15000);
+        auto tables = dialog->findChildren<QTableWidget *>("physicalDiskSectors");
+        QTRY_COMPARE_WITH_TIMEOUT(tables[0]->rowCount()+tables[1]->rowCount(), 3, 15000);
+        QVERIFY(tables[0]->horizontalHeaderItem(0)->text() != tables[1]->horizontalHeaderItem(0)->text());
+    }
     void physicalComparisonReadsOriginalCaptureEvidence() {
         QTemporaryDir temp;const auto root=qEnvironmentVariable("CPMIMAGE_ROOT");
         Window window(root,qEnvironmentVariable("CPMIMAGE_PYTHON","python3"),qEnvironmentVariable("CPMIMAGE_HELPER"),30000,2000,{},temp.filePath("settings.ini"));window.show();
