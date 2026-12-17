@@ -50,7 +50,13 @@ def raw_evidence(text, rows):
 
 def container_checks(entries, checks, controls):
     """Attach only reviewed synthetic results, independently of historical status."""
-    fixtures = {row['format']: row for row in controls if not row['trimmed']}
+    fixtures = {}
+    for row in controls:
+        if row.get('trimmed'):
+            continue
+        if row['format'] in fixtures:
+            raise ValueError(f"Duplicate container control for {row['format']}.")
+        fixtures[row['format']] = row
     for name, record in checks.items():
         entry, fixture = entries.get(name), fixtures.get(name)
         if (not entry or not entry['executable'] or not fixture
@@ -222,7 +228,8 @@ def build(master, ledger, helper):
             raise ValueError(f'Incompatible or unavailable alias {name} for {target}.')
         layout_aliases[name] = {**entries.pop(name), **alias}
     container_checks(entries, json.loads((ROOT/'fixtures/diskdefs-container-checks.json').read_bytes()),
-                     json.loads((ROOT/'fixtures/final-track-manifest.json').read_bytes()))
+                     json.loads((ROOT/'fixtures/final-track-manifest.json').read_bytes()) +
+                     json.loads((ROOT/'fixtures/container-controls.json').read_bytes()))
     return ''.join(executable.values()), dict(schema_version=1,
         master_sha256=hashlib.sha256(master.encode()).hexdigest(),
         associations_sha256=hashlib.sha256(json.dumps(ledger,sort_keys=True).encode()).hexdigest(),

@@ -224,10 +224,15 @@ class ProtocolCheck(catalogue_check.CatalogueCheck):
         tested = {name: row['catalogue_status']['container_checks'] for name, row in rows.items()
                   if 'container_checks' in row.get('catalogue_status', {})}
         self.assertEqual(set(tested), {'ibm-3740', 'bettercpm-default', 'bcm2ss',
-                                       'bettercpm-ampro-little-board', 'bettercpm-mm-80t-ds-data'})
+                                       'bettercpm-ampro-little-board', 'bettercpm-mm-80t-ds-data',
+                                       'osb1sssd', 'kpii', 'morsddd', '22disk-hea1', '22disk-mon1',
+                                       'amp3', 'sanyo-mbc1200', 'p112'})
         self.assertIn('6 TD0 images', rows['ibm-3740']['catalogue_status']['summary'])
         self.assertIn('2 RAW images', rows['p112']['catalogue_status']['summary'])
-        self.assertIn('No RAW or IMD save test', rows['p112']['catalogue_status']['summary'])
+        for kind in ('raw', 'imd'):
+            self.assertIn('Synthetic ' + kind.upper(), rows['p112']['catalogue_status']['summary'])
+            self.assertEqual(tested['p112'][kind], dict(read='synthetic', write='default'))
+        self.assertIn('No RAW or IMD save test', rows['p112-old']['catalogue_status']['summary'])
         name = 'bettercpm-mm-80t-ds-data'
         detail = self.request('definition_import', catalogue_identifier=name)['result']['catalogue_status']
         self.assertEqual(detail['status'], 'no_recorded_verification')

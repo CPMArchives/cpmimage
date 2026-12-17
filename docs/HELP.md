@@ -353,11 +353,18 @@ upstream cpmtools, 22DISK-derived research and Workbench additions. Upstream
 inclusion and machine-name associations do not establish correctness.
 
 **Synthetic RAW** and **Synthetic IMD** results describe separate tests on
-generated images. A save result covers a private copy that Workbench edited,
+complete generated images. A save result covers a private copy that Workbench edited,
 saved and reopened. An **explicit ALT mapping** means the test supplied
 the alternating order of the two sides. The image opened read-only without it.
 An absent result means no test is listed here. Workbench still checks whether
 the image you open can be edited safely.
+
+If a RAW image ends early, Workbench checks the directory and allocated
+sectors before filling unused space in the private copy. When an allocation
+extends past the end, Workbench rejects that reading instead of guessing a
+shorter boot area. On damaged IMDs, use the Physical Disk Inspector to see
+which sectors are missing or flagged. When the layout and directory permit
+read-only recovery, export intact files individually.
 
 Verification belongs to the exact tested definition and recorded image/view.
 Changed or user-overridden definitions do not inherit it. Existing saved

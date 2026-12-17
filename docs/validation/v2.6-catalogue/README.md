@@ -20,6 +20,12 @@ catalogue counts and verification statuses unchanged.
 
 ## RAW and IMD save checks
 
+The [expanded macOS run](CONTAINER-DAMAGE.md) covers 13 complete layouts
+in both containers and exercises damaged copies of eight of them. The
+five-target results below cover the first five layouts.
+
+### Initial controls
+
 December 17, 2026. All five complete [final-track controls](../../../fixtures/final-track-manifest.json)
 passed the read, discard, save and reopen checks in both containers on all five targets.
 
