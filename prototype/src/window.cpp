@@ -837,7 +837,7 @@ void Window::resetImage() {
     setWindowTitle(workbenchWindowTitle()); setBusy(busy);
 }
 static bool hasCaptureInspector(const QString &container) {
-    return container == "imd" || container == "td0" || container == "jv3";
+    return container == "imd" || container == "td0" || container == "jv3" || container == "dmk";
 }
 
 void Window::updateOpeningNotice() {
@@ -863,7 +863,7 @@ void Window::updateOpeningNotice() {
     const auto reasons = sideInspection.value("reasons").toArray();
     if (issue.isEmpty() && !reasons.isEmpty()) issue = reasons.first().toString();
     if (inspectionOnly) {
-        if (physicalContainer == "jv3") {
+        if (physicalContainer == "jv3" || physicalContainer == "dmk") {
             readOnlyNotice->setText(inspectionStatus + " Inspect the original sectors and any available bytes.");
             return;
         }
@@ -3735,7 +3735,7 @@ void Window::showPhysicalDiskInspector(int block, QString revision) {
                 auto *ready=new QTimer(this);ready->setInterval(15);connect(ready,&QTimer::timeout,this,[this,ready,fields=std::move(fields),reply=std::move(reply)]() mutable {if(busy)return;ready->stop();ready->deleteLater();requestBrokerResult(std::move(fields),std::move(reply));});ready->start();
             };
             auto *dialog=new PhysicalDiskInspector(result,fetch,{},this);
-            if (result.contains("jv3_summary")) {
+            if (result.contains("jv3_summary") || result.contains("dmk_summary")) {
                 auto *buttons = dialog->findChild<QDialogButtonBox *>();
                 auto *originalBytes = buttons->addButton("Original bytes…", QDialogButtonBox::ActionRole);
                 connect(originalBytes, &QPushButton::clicked, dialog, [this, dialog] {
@@ -4030,10 +4030,10 @@ void Window::readReply() {
         if(session.isEmpty()){
             physicalPath=requestedImage;physicalHash=inspectedHash;physicalContainer=inspectedContainer;retainPhysicalImage();
         }
-        if (result["jv3_inspection"].isObject()) {
-            const auto reason = result["jv3_inspection"].toObject()["reason"].toString();
+        if (result["jv3_inspection"].isObject() || result["dmk_inspection"].isObject()) {
+            const auto reason = result[inspectedContainer + "_inspection"].toObject()["reason"].toString();
             if (!session.isEmpty()) { fail(reason); return; }
-            inspectionStatus = "Read-only JV3 inspection — " + reason;
+            inspectionStatus = "Read-only " + inspectedContainer.toUpper() + " inspection — " + reason;
             status->setText(inspectionStatus);
             updateOpeningNotice();
             emit completed(true);

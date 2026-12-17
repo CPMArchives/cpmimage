@@ -2533,6 +2533,11 @@ def main():
                 recovery_inspection_fallback=None
                 mixed_inspection_fallback=None
                 archive_warning=''
+                if container == 'dmk' and request.get('inspection_only') is True:
+                    result = dict(container=container, source_sha256=hashlib.sha256(data).hexdigest(),
+                                  candidates=[], dmk_inspection=dict(read_only=True, reason='Inspecting original tracks.'))
+                    respond(dict(v=1, id=rid, ok=True, result=result))
+                    return
                 if container == 'jv3':
                     from container_mapping import inspect_jv3
                     reason = ''
@@ -2774,6 +2779,12 @@ def main():
                     result['detection_warning']='Reading layouts conflict with parameters recorded in the boot area. Read-only recovery may be possible; directory completeness and format identity are unresolved.'
                 if mixed_inspection_fallback and not candidates and not selected and not explicit:
                     result['imd_inspection']=mixed_inspection_fallback
+                if container == 'dmk' and not (candidates or proposed or selected or explicit or catalogue_only):
+                    from dmk_inspection import dmk_inventory, inspection_reason
+                    tracks, summary = dmk_inventory(data)
+                    capture_cache.clear()
+                    capture_cache[str(source), fingerprint, container] = tracks, summary
+                    result['dmk_inspection'] = dict(read_only=True, reason=inspection_reason(tracks, summary))
                 if selected:
                     fmt, definition, _ = selected
                     result['sidecar'] = dict(id=fmt, definition_sha256=catalogue.digest(definition))
@@ -3039,18 +3050,18 @@ def main():
                 if fingerprint != request.get('source_sha256'):
                     raise backend.Failure('source_changed', 'The original capture changed. Reopen it before inspecting.')
                 container = image_container(source, payload)
-                if container not in ('imd', 'td0', 'jv3'):
-                    raise backend.Failure('unsupported_container', 'Choose an IMD, TD0 or JV3 recording for capture inspection.')
-                key = (str(source), fingerprint)
+                if container not in ('imd', 'td0', 'jv3', 'dmk'):
+                    raise backend.Failure('unsupported_container', 'Choose an IMD, TD0, JV3 or DMK recording for capture inspection.')
+                key = (str(source), fingerprint, container)
                 if key not in capture_cache:
                     with tempfile.TemporaryDirectory(prefix='cpmimage-capture-inspector-') as temp:
                         observed = inspection_inventory(payload, container, Path(temp), adapter().native)
                     capture_cache.clear()
                     capture_cache[key] = observed
                 try:
-                    tracks, jv3 = capture_cache[key]
+                    tracks, summary = capture_cache[key]
                     result = inspector_view(tracks, dict(path=str(source), name=source.name,
-                                            container=container, sha256=fingerprint), request, [], jv3=jv3)
+                                            container=container, sha256=fingerprint), request, [], summary=summary)
                 except ValueError as error:
                     raise backend.Failure('invalid_request', str(error)) from error
                 reply = dict(v=1,id=rid,ok=True,result=result)
@@ -3340,7 +3351,7 @@ def main():
                         links.append(dict(cylinder=cylinder, head=head, id=sid))
                     result.update(block=block, block_sectors=links)
 
-                if source_snapshot and source_snapshot[0]['container'] in ('imd', 'td0', 'jv3'):
+                if source_snapshot and source_snapshot[0]['container'] in ('imd', 'td0', 'jv3', 'dmk'):
                     from physical_comparison import inspection_inventory, inspector_view
                     provenance = source_snapshot[0]
                     original = Path(session.get('archive_source') or session['source'])
@@ -3350,14 +3361,14 @@ def main():
                     if 'physical_inventory' not in session:
                         with tempfile.TemporaryDirectory(prefix='cpmimage-source-inventory-') as temp:
                             session['physical_inventory'] = inspection_inventory(payload, provenance['container'], Path(temp), adapter().native)
-                    tracks, jv3 = session['physical_inventory']
+                    tracks, summary = session['physical_inventory']
                     fields = dict(request)
                     if 'track' in fields and 'track_index' not in fields:
                         matching = [i for i,t in enumerate(tracks) if t['address'] == fields['track']]
                         if len(matching) != 1:
                             raise backend.Failure('unknown_track', 'Choose a unique recorded track.')
                         fields['track_index'] = matching[0]
-                    observed = inspector_view(tracks, dict(provenance,path=str(original)), fields, [], jv3=jv3)
+                    observed = inspector_view(tracks, dict(provenance,path=str(original)), fields, [], summary=summary)
                     observed['source'] = provenance
                     if 'mixed_density' in observed and session.get('skip_hypothesis'):
                         observed['skip_hypothesis'] = session['skip_hypothesis']

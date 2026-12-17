@@ -209,14 +209,17 @@ public:
         layout->addWidget(metadata);
         const auto provenance = result["source"].toObject();
         const auto jv3 = result["jv3_summary"].toObject();
-        if (!jv3.isEmpty()) {
+        const auto dmk = result["dmk_summary"].toObject();
+        const auto summary = dmk.isEmpty() ? jv3 : dmk;
+        if (!summary.isEmpty()) {
             QStringList notes;
-            if (jv3["write_protected"].toBool()) notes << "Write-protected JV3.";
-            for (const auto &note : jv3["findings"].toArray()) notes << note.toString();
+            if (summary["write_protected"].toBool())
+                notes << QString("Write-protected %1.").arg(provenance["container"].toString().toUpper());
+            for (const auto &note : summary["findings"].toArray()) notes << note.toString();
             if (!notes.isEmpty()) {
-                auto *summary = new QLabel(notes.join(" "), dialog);
-                summary->setWordWrap(true);
-                layout->addWidget(summary);
+                auto *warning = new QLabel(notes.join(" "), dialog);
+                warning->setWordWrap(true);
+                layout->addWidget(warning);
             }
         }
         if (!embedded) {
@@ -238,6 +241,10 @@ public:
         }
         if(!embedded && !provenance["path"].toString().isEmpty())origin->setText(origin->text()+"\n"+provenance["path"].toString());
         if(result.contains("payload_interpretation"))origin->setText(origin->text()+"\n"+result["payload_interpretation"].toString());
+        if (dmk.contains("track_bytes"))
+            origin->setText(origin->text() + QString("\nDMK header · %1 cylinders · %2 heads · %3 bytes per track · flags 0x%4")
+                .arg(dmk["cylinders"].toInt()).arg(dmk["heads"].toInt()).arg(dmk["track_bytes"].toInt())
+                .arg(dmk["flags"].toInt(), 2, 16, QLatin1Char('0')));
         for (const auto &entry : jv3["blocks"].toArray()) {
             const auto block = entry.toObject();
             origin->setText(origin->text() + QString("\nJV3 header at byte %1 · %2 free slots · %3 stored bytes in free slots")
@@ -307,7 +314,7 @@ public:
 
             auto *map = new QTableWidget(dialog); map->setObjectName("physicalDiskMap");
             map->setEditTriggers(QAbstractItemView::NoEditTriggers); map->setSelectionMode(QAbstractItemView::SingleSelection);
-            const QString position = jv3.isEmpty() ? "scan position" : "descriptor position";
+            const QString position = !dmk.isEmpty() ? "track entry" : !jv3.isEmpty() ? "descriptor position" : "scan position";
             map->setAccessibleName("Physical track map by " + position);
             int maximum = 1; for (const auto &value : tracks) maximum = qMax(maximum, value.toObject()["sector_count"].toInt());
             map->setRowCount(tracks.size()); map->setColumnCount(maximum); map->setMaximumHeight(embedded?140:230); map->setMinimumHeight(130);
@@ -320,7 +327,8 @@ public:
                     cell->setBackground(state==1?QColor(64,130,99):state==2?QColor(190,65,65):state==4?QColor(190,145,40):palette().alternateBase());
                     cell->setToolTip(QString("Physical track %1/%2 · %3 %4 · %5").arg(t["cylinder"].toInt()).arg(t["head"].toInt()).arg(position).arg(j+1).arg(state==0?"Details not loaded":state==3?"Incomplete or unavailable":state==2?"Recorded error":state==4?"Deleted data mark":"Recorded payload"));map->setItem(i,j,cell);}}
             map->setVerticalHeaderLabels(trackLabels);
-            auto *mapBar=new QHBoxLayout;mapBar->addWidget(new QLabel("Cylinder / head · recorded " + position + "s"));mapBar->addStretch();
+            auto *mapBar=new QHBoxLayout;mapBar->addWidget(new QLabel(dmk.isEmpty() ? "Cylinder / head · recorded " + position + "s"
+                                                                                  : QString("Cylinder / head · entries by track offset")));mapBar->addStretch();
             auto *heads=new QComboBox;heads->setObjectName("physicalDiskHead");heads->addItem("All heads",-1);QSet<int> headNumbers;for(const auto &value:tracks)headNumbers.insert(value.toObject()["head"].toInt());auto sorted=headNumbers.values();std::sort(sorted.begin(),sorted.end());for(int h:sorted)heads->addItem(QString("Head %1").arg(h),h);mapBar->addWidget(heads);
             connect(heads,&QComboBox::currentIndexChanged,dialog,[heads,map,tracks]{for(int i=0;i<tracks.size();++i)map->setRowHidden(i,heads->currentData().toInt()>=0&&tracks[i].toObject()["head"].toInt()!=heads->currentData().toInt());});
             auto *mapOut=new QPushButton("−"),*mapFit=new QPushButton("Fit"),*mapIn=new QPushButton("+");
@@ -431,8 +439,8 @@ public:
                     sectors->setRowCount(rows.size());
                     for (int i = 0; i < rows.size(); ++i) {
                         const auto sector = rows.at(i).toObject();
-                        const QStringList columns{QString::number(i + 1), QString::number(sector["id"].toInt()),
-                                                  QString::number(sector["size"].toInt()),
+                        const QStringList columns{QString::number(i + 1), sector["id"].isNull() ? QString("—") : QString::number(sector["id"].toInt()),
+                                                  sector["size"].isNull() ? QString("—") : QString::number(sector["size"].toInt()),
                                                   sector["density"].toString("Unavailable"),
                                                   sector["status"].toString("Recording status not reported")};
                         for (int column = 0; column < columns.size(); ++column)
