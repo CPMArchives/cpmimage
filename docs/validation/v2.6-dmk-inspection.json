@@ -1,0 +1,96 @@
+{
+  "version": "2.6.0 Preview",
+  "date": "2026-12-17",
+  "source_commit": "154c4b433f1e3a26589e6bc4c0fc20301ff9e1fd",
+  "git_tree": "c491f04e42d817ccfe94f8c322c734bc627fb0f1",
+  "macos_reference_commit": "658d17b0c116500bbfe807c35d96c480c70f7dc1",
+  "input_manifest_sha256": "4075435a36f5563764bbd3c812b299f29f913ba9402ff94de66a8801f4df5052",
+  "scope": "Windows 11 and Debian 13 ARM64 guests. Windows x64 uses emulation and Linux x64 uses QEMU. The same 37 backend and 12 desktop cases passed on macOS ARM64 on the identical source tree. Setup, teardown and application diagnostics are excluded from the case counts.",
+  "backend": {
+    "source_inspector": 14,
+    "physical_comparison": 11,
+    "container_save": 1,
+    "dmk_inspection": 9,
+    "disk_format_broker": 1,
+    "initialize": 1
+  },
+  "selected_tests": {
+    "disk_format_broker": [
+      "test_complemented_jv3_and_dmk_inverse_writes"
+    ],
+    "initialize": [
+      "test_plus_and_structured_creation"
+    ],
+    "dmk_inspection": [
+      "test_clean_fm_notice_and_protected_mfm_write_refusal",
+      "test_fm_disagreement_withholds_bytes",
+      "test_fm_representations_and_data_marks",
+      "test_inspection_fallback_integrity_and_partial_sector",
+      "test_missing_and_incomplete_fields",
+      "test_mixed_interior_track_and_both_heads",
+      "test_pointer_order_duplicates_and_bounds",
+      "test_unsupported_header_and_size",
+      "test_wrap_never_reads_table_or_adjacent_track"
+    ]
+  },
+  "desktop": [
+    "protectedDmkShowsRecordedBytesAndEmptyTrack",
+    "protectedJv3ShowsOriginalDescriptors",
+    "incompatibleOpenRetainsOriginalPhysicalBytes",
+    "openingReasonsStayVisible",
+    "physicalInspectorsShowRecordedNumberingWithoutChangingScanOrder",
+    "physicalComparisonReadsOriginalCaptureEvidence",
+    "physicalComparisonPagesPreserveIndependentObservations",
+    "mixedImageDiskInspectionPreservesRecordedGeometry",
+    "teleDiskErrorsOpenReadOnlyAndKeepStatusVisible",
+    "physicalMapAxisLabelsDoNotOverlapSelectedTrack",
+    "physicalMapZoomScrollAndFilter",
+    "physicalDiskInspectorUsesActiveTab"
+  ],
+  "targets": {
+    "windows-arm64": {
+      "passed": 49,
+      "qt": "6.12.0",
+      "binary_sha256": {
+        "helper": "a91989032e1451ff5bd3db693f17eec1155dd3f2bc8b03616bb6cf81f2084a40",
+        "python": "46851212e3a4fc1846086dc9c7be10aeb156320b1f68dfbd86eafa56a4b0d8b4",
+        "imdcmp": "d63a738b50d49a43970ae70f8290f407fa83fee5ebad7be35680763bf0b60e22",
+        "gui": "a6e121619607e6b6e2813799022028f625f20c3c57b3771552d73af729183808",
+        "app": "4114cb0c6fded40b294ff1ef5b7e9214bb11d985ecdf7e5e4c39934d348804d9"
+      }
+    },
+    "windows-x86-64": {
+      "passed": 49,
+      "qt": "6.12.0",
+      "binary_sha256": {
+        "helper": "ba73097ffd090a5177ce76cbfbf0dbb2f933e37b43cd7ef3a9eba22aebd711fa",
+        "python": "7c2fc2b303a4ee3cc14cc17b47bc6e8bca98c78792edd123b846a560da44b203",
+        "imdcmp": "bafb5e251a0f64c022f145551f0f2e07ddf54e423d0d7ddbfec03368f83b6fdd",
+        "gui": "db5b0d79720da14c3d36f61d24cef3d64a914444378c24e5ba6123ae6c389175",
+        "app": "717f752f202c8695bdae2afaaa2623ca6d86f774ffa2dbabc5777a555df08d84"
+      }
+    },
+    "linux-arm64": {
+      "passed": 49,
+      "qt": "6.12.0",
+      "binary_sha256": {
+        "helper": "da4526e793bfd59e27b51399981ffcfcdabac9007bca46561319f806e5db5f4b",
+        "python": "3e01debfc85f5b41a9bd088ac8981309a5369ab78dcafb3174ae52fa58ad0e6c",
+        "imdcmp": "a704a807615a65aaa220eb2592f6a36b083084921fe8b789d013fac5212fc9c6",
+        "gui": "b9bc2aa7fefe30d802bfc49bb7008f896753606cac6f860fc4ef65b69072b093",
+        "app": "758c33d97d2ee0d82f3b808fdfc5405a6ed2e109c87772040cf645ba7048fb4d"
+      }
+    },
+    "linux-x86-64": {
+      "passed": 49,
+      "qt": "6.8.2",
+      "binary_sha256": {
+        "helper": "8216ff19636004e4e5d44eb48881c4da6251790e7cae3ebaf4e051de753b6d6a",
+        "python": "9f6141a7161b6d338d027cd4c94f41817584ac1358a16d649b3629af520b0a0f",
+        "imdcmp": "a0e6b1f43c5d647b92b99d7db8713de645ebb0f0c1914a29f3d5a79e3b1cd572",
+        "gui": "58c5252602bd5aa61ea2b411acd1090f1eccfd43fa4addbae742e3d80a6cebc4",
+        "app": "e733854c68b41405cced728eaef4191f28b3d7b1a1adf75572ab59c8081ea529"
+      }
+    }
+  }
+}
