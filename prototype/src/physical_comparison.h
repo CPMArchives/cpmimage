@@ -75,7 +75,7 @@ class PhysicalComparison : public QDialog {
             connect(browseButtons[side], &QPushButton::clicked, this, [this, side] {
                 if (busy) return;
                 const auto path = QFileDialog::getOpenFileName(this, "Select original capture", {},
-                                                               "Disk captures (*.imd *.IMD *.td0 *.TD0)");
+                                                               "Disk captures (*.imd *.IMD *.td0 *.TD0 *.dmk *.DMK *.jv3 *.JV3)");
                 if (!path.isEmpty()) paths[side]->setText(path);
             });
         }
@@ -110,7 +110,8 @@ class PhysicalComparison : public QDialog {
         auto *evidencePage = new QWidget;
         auto *evidenceLayout = new QVBoxLayout(evidencePage);
         evidenceLayout->setContentsMargins(0, 0, 0, 0); evidenceLayout->setSpacing(10);
-        summary = new QLabel("Choose two IMD or TD0 recordings of the same physical disk, then compare.");
+        summary = new QLabel("Choose two recordings of the same physical disk (IMD, TD0, DMK or JV3), then compare.");
+        summary->setObjectName("physicalComparisonSummary");
         summary->setWordWrap(true); evidenceLayout->addWidget(summary);
         table = new QTableWidget(0, 6);
         table->setObjectName("physicalComparisonRows");
@@ -307,13 +308,17 @@ class PhysicalComparison : public QDialog {
         if (!count) return "Absent record";
         if (count > 1) return QString("%1 observations").arg(count);
         const auto observation = observations.at(0).toObject();
-        if (!observation["available"].toBool()) return "Payload unavailable";
+        if (!observation["available"].toBool()) {
+            const auto record = observation.contains("dmk") ? observation["dmk"] : observation["jv3"];
+            const int stored = record.toObject()["stored_bytes"].toInt();
+            return stored ? QString("Partial · %1 bytes").arg(stored) : "Payload unavailable";
+        }
         return QString("%1 bytes%2").arg(observation["size"].toInt()).arg(observation["crc_error"].toBool() ? " · Recorded error" : "");
     }
     static QString address(QJsonArray fields) {
         QStringList parts;
         for (auto value : fields)
-            parts << QString::number(value.toInt());
+            parts << (value.isNull() ? QString("—") : QString::number(value.toInt()));
         return parts.join('/');
     }
     void page(int offset) {
@@ -347,7 +352,14 @@ class PhysicalComparison : public QDialog {
                          ? QString("Differences were found in %1 track or sector entries.")
                                .arg(differences)
                          : "No differences were established in the entries that could be compared.";
-                 summary->setText(QString("%1 differences · %2 uncertain entries. Select a row to inspect both captures.").arg(differences).arg(uncertain));
+                 QString message = QString("%1 differences · %2 uncertain entries. Select a row to inspect both captures.").arg(differences).arg(uncertain);
+                 const auto sources = provenance["sources"].toArray();
+                 for (int side = 0; side < sources.size(); ++side) {
+                     const auto notes = sources[side].toObject()["summary"].toObject()["findings"].toArray();
+                     if (!notes.isEmpty())
+                         message += QString("\nCapture %1 — %2").arg(side ? "B" : "A", notes.first().toString());
+                 }
+                 summary->setText(message);
                  summary->setToolTip(finding+" Neither recording is automatically preferred.");
                  range->setText(rows.isEmpty() ? "No entries" : QString("%1–%2 of %3 entries").arg(start + 1).arg(start + rows.size()).arg(total));
                  if (!rows.isEmpty()) {
@@ -384,6 +396,8 @@ class PhysicalComparison : public QDialog {
             else if (state == "absent")
                 next = "An entry was recorded in only one copy. This does not establish why the "
                        "other capture lacks it.";
+            else if (state == "metadata_unavailable" && detail["payload_equal"].toBool())
+                next = "The missing recording details keep this entry uncertain.";
             else
                 next = "There is not enough comparable evidence to decide whether this part of the "
                        "disk matches. No missing bytes or addresses have been guessed.";
@@ -467,15 +481,21 @@ class PhysicalComparison : public QDialog {
             hexViews[side]->setExtraSelections(highlights);
         }
     }
+    static QString incompleteText(const QJsonObject &result) {
+        if (!result["partial"].toBool()) return "Payload unavailable. No bytes have been filled in.";
+        const auto data = QByteArray::fromBase64(result["data"].toString().toLatin1());
+        return QString("Partial payload · %1 bytes recorded.\n").arg(data.size()) + hexText(data);
+    }
     void loadObservation(int side,int observation,int version,QJsonObject row){
         const QPointer<PhysicalComparison> guard(this);
+        const int serial = ++observationSerial[side];
         request({{"op","physical_compare_sector"},{"token",token},{"row",row["index"]},{"side",side},{"observation",observation}},
-            [guard,side,version](QJsonObject result,QString error){
-                if(!guard || guard->generation!=version)return;
+            [guard,side,version,serial](QJsonObject result,QString error){
+                if(!guard || guard->generation!=version || guard->observationSerial[side]!=serial)return;
                 auto *hex=guard->hexViews[side];if(!hex)return;
                 guard->payloadReady[side]=false;
                 if(!error.isEmpty()){hex->setPlainText(error);return;}
-                if(!result["available"].toBool()){hex->setPlainText("Payload unavailable; no bytes have been filled in.");return;}
+                if(!result["available"].toBool()){hex->setPlainText(incompleteText(result));return;}
                 guard->payloads[side]=QByteArray::fromBase64(result["data"].toString().toLatin1());
                 guard->payloadReady[side]=true;hex->setPlainText(hexText(guard->payloads[side]));guard->markDifferences();
             });
@@ -496,7 +516,9 @@ class PhysicalComparison : public QDialog {
             if(!diskMode){
                 const int count=row[row["kind"]=="track"?"sector_counts":"observation_counts"].toArray()[side].toInt();
                 auto *picker=new QComboBox;picker->setObjectName(side?"physicalRightObservation":"physicalLeftObservation");
-                for(int i=0;i<count;++i)picker->addItem(QString("Recorded observation %1%2").arg(i+1).arg(count>1?" — scan order; records are not paired":""));
+                const auto type = provenance["sources"].toArray().at(side).toObject()["container"].toString();
+                const QString order = type == "dmk" ? "Track offset order" : type == "jv3" ? "Descriptor order" : "Scan order";
+                for(int i=0;i<count;++i)picker->addItem(QString("%1 · observation %2%3").arg(order).arg(i+1).arg(count>1?" — unpaired":""));
                 paneLayout->addWidget(picker);picker->setEnabled(count>1);
                 auto *hex=new QPlainTextEdit;hex->setObjectName(side?"physicalRightBytes":"physicalLeftBytes");hex->setReadOnly(true);hex->setLineWrapMode(QPlainTextEdit::NoWrap);hex->setFont(QFontDatabase::systemFont(QFontDatabase::FixedFont));hexViews[side]=hex;prepareHex(hex);paneLayout->addWidget(hex,1);
                 if(!count){hex->setPlainText("No recorded observation exists in this capture.");continue;}
@@ -518,7 +540,7 @@ class PhysicalComparison : public QDialog {
                         fetch(fields,[guard,side,version](QJsonObject result,QString error){
                             if(!guard || guard->generation!=version)return;
                             if(!guard->diskHexViews[side]){auto *hex=new QPlainTextEdit;hex->setReadOnly(true);hex->setFont(QFontDatabase::systemFont(QFontDatabase::FixedFont));hex->setLineWrapMode(QPlainTextEdit::NoWrap);guard->diskHexViews[side]=hex;hex->setMaximumHeight(180);guard->diskLayouts[side]->addWidget(hex,1);}
-                            guard->diskHexViews[side]->setPlainText(!error.isEmpty()?error:result["available"].toBool()?hexText(QByteArray::fromBase64(result["data"].toString().toLatin1())):"Payload unavailable; no bytes have been filled in.");
+                            guard->diskHexViews[side]->setPlainText(!error.isEmpty()?error:result["available"].toBool()?hexText(QByteArray::fromBase64(result["data"].toString().toLatin1())):incompleteText(result));
                         });
                     },guard->diskLayouts[side]->parentWidget(),false,true);
                     guard->diskLayouts[side]->addWidget(inspector,1);
@@ -559,6 +581,7 @@ class PhysicalComparison : public QDialog {
     QPlainTextEdit *hexViews[2]={nullptr,nullptr};
     QByteArray payloads[2];
     bool payloadReady[2]={false,false};
+    int observationSerial[2]={0,0};
     int generation=0;
     bool fitPending=false;
     QCheckBox *fitBytes;

@@ -86,13 +86,37 @@ def inventory(data, container, directory, native):
 
 
 def inspection_inventory(data, container, directory, native):
-    """Original bytes for the inspector only. Never supply a filesystem mapping."""
+    """Original observations for inspection and comparison, never filesystem mapping."""
     if container == 'dmk':
         from dmk_inspection import dmk_inventory
         return dmk_inventory(data)
     if container == 'jv3':
         return jv3_inventory(data)
     return inventory(data, container, directory, native), {}
+
+
+def comparison_inventory(data, path, directory, native):
+    """Keep extension-only formats out of filesystem and layout trials."""
+    suffix = path.suffix.lower()
+    if suffix in ('.dmk', '.jv3'):
+        container = suffix[1:]
+    elif data.startswith(b'IMD '):
+        container = 'imd'
+    elif data[:2] in (b'TD', b'td'):
+        container = 'td0'
+    else:
+        raise ValueError('Choose an IMD, TD0, JV3 or DMK capture. JV3 and DMK require explicit file extensions.')
+    tracks, summary = inspection_inventory(data, container, directory, native)
+    if not tracks:
+        findings = summary.get('findings', [])
+        raise ValueError(findings[0] if findings else f'No recorded tracks in {path.name}.')
+    if container in ('dmk', 'jv3'):
+        for track in tracks:
+            # A track can contain both FM and MFM. Never infer a data rate.
+            modes = {row[container]['encoding'] for row in track['sectors'] if not row['missing_id']}
+            track.update(encoding='Mixed' if len(modes) > 1 else next(iter(modes), None),
+                         rate_kbps=None, order_basis='descriptor' if container == 'jv3' else 'track_offset')
+    return container, tracks, summary
 
 
 def jv3_inventory(data):
@@ -182,6 +206,19 @@ def sector_summary(row):
     return {key: value for key, value in row.items() if key != 'payload'} | {'sha256': sha(row['payload']) if row['available'] else None}
 
 
+def _sector_metadata(row):
+    """Compare record properties, excluding container offsets and pointer locations."""
+    if 'dmk' in row:
+        info = row['dmk']
+        return {'Sector encoding': info['encoding'], 'Data mark': info.get('data_mark'),
+                'ID CRC': info['id_crc'], 'Data CRC': info['data_crc']}
+    if 'jv3' in row:
+        info = row['jv3']
+        return {'Sector encoding': info['encoding'], 'Data mark': info['data_mark'],
+                'Non-IBM flag': bool(info['flags'] & 4)}
+    return {}
+
+
 def compare(left, right):
     results = []
     indexes = []
@@ -208,8 +245,12 @@ def compare(left, right):
                 elif a[field] != b[field]:
                     track_findings.append(field + ': differs.')
                     known_difference=True
-            if [r['id'] for r in a['sectors']] != [r['id'] for r in b['sectors']]:
-                track_findings.append('Recorded sector order differs.')
+            descriptors = [t.get('order_basis') == 'descriptor' for t in (a, b)]
+            if descriptors[0] != descriptors[1]:
+                track_findings.append('JV3 descriptor order cannot establish physical sector order.')
+                metadata_unknown = True
+            elif [r['id'] for r in a['sectors']] != [r['id'] for r in b['sectors']]:
+                track_findings.append('JV3 descriptor order differs.' if descriptors[0] else 'Recorded sector order differs.')
                 known_difference=True
             if a['findings'] or b['findings']:
                 track_findings.append('Recorded track findings exist; inspect both source observations.')
@@ -224,12 +265,16 @@ def compare(left, right):
                 for row in track['sectors']:
                     groups[tuple(row['id'])].append(row)
             sectors.append(groups)
-        for identity in sorted(sectors[0].keys() | sectors[1].keys()):
+        for identity in sorted(sectors[0].keys() | sectors[1].keys(),
+                               key=lambda ids: tuple(-1 if n is None else n for n in ids)):
             rows = [groups.get(identity, []) for groups in sectors]
             evidence = [list(map(sector_summary, group)) for group in rows]
             entry = dict(kind='sector', address=list(address), id=list(identity), observations=evidence)
             if any(len(group)>1 or any(row['missing_id'] or row.get('duplicate_copy') for row in group) for group in rows):
                 results.append(dict(entry, status='ambiguous', findings=['Duplicate or absent sector IDs; observations are not paired.']))
+                continue
+            if any(row.get('dmk', {}).get('id_crc') == 'Mismatch' for group in rows for row in group):
+                results.append(dict(entry, status='ambiguous', findings=['DMK ID CRC mismatch. The address is uncertain and observations remain unpaired.']))
                 continue
             x,y = [group[0] if group else None for group in rows]
             if x is None or y is None:
@@ -245,12 +290,32 @@ def compare(left, right):
                         findings.append(key+': metadata unavailable in one container.');metadata_unknown=True
                     elif x.get(key)!=y.get(key):
                         findings.append(key+': differs.');known_difference=True
+                left_fields, right_fields = _sector_metadata(x), _sector_metadata(y)
+                # IMD and ordinary TD0 supply encoding for the entire track.
+                # Compare it to the individual DMK or JV3 record on a mixed track.
+                if left_fields or right_fields:
+                    left_fields.setdefault('Sector encoding', a['encoding'])
+                    right_fields.setdefault('Sector encoding', b['encoding'])
+                unknown = []
+                for key in sorted(left_fields.keys() | right_fields.keys()):
+                    values = left_fields.get(key), right_fields.get(key)
+                    if None in values or 'Unavailable' in values:
+                        unknown.append(key)
+                    elif values[0] != values[1]:
+                        findings.append(f'{key} differs.')
+                        known_difference = True
+                if unknown:
+                    findings.append('Unavailable in one or both recordings — ' + ', '.join(unknown) + '.')
+                    metadata_unknown = True
                 if not x['available'] or not y['available']:
                     findings.append('Payload unavailable; byte equality cannot be established.')
                     status = 'unavailable'
                 else:
-                    if x['payload'] != y['payload']:
+                    entry['payload_equal'] = x['payload'] == y['payload']
+                    if not entry['payload_equal']:
                         findings.append('Payload bytes differ.');known_difference=True
+                    elif known_difference or metadata_unknown:
+                        findings.append('The recorded payload bytes match.')
                     status = 'different' if known_difference else 'metadata_unavailable' if metadata_unknown else 'equal'
                 if x['findings'] or y['findings']:
                     findings.append('Recorded findings exist; byte equality does not establish reliable contents.')
@@ -280,9 +345,10 @@ def public_row(row, compact=False):
 
 def report(sources, results):
     return dict(schema='cpmwb.physical-comparison.v1', sources=sources,
-                coverage='Original IMD/TD0 capture observations only. Unsaved working-image changes are not included.',
+                coverage='Original capture observations only. Unsaved working-image changes are not included.',
                 limitations=['No repair, merge, or write is performed.',
                              'Missing payloads are never filled. Duplicate or absent IDs are not paired.',
+                             'JV3 descriptor order does not establish physical order. DMK records with a bad ID CRC remain unpaired.',
                              'Compressed TD0 track boundaries and encoding/rate metadata are unavailable in this inventory; tracks are not paired or guessed.',
                              'Equal available bytes do not establish capture integrity or filesystem equality.'],
                 counts=dict(Counter(row['status'] for row in results)), results=[public_row(row) for row in results])
