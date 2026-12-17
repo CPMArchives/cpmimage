@@ -412,6 +412,18 @@ User-confirmed December 6 (rename “Properties…” to “Attributes…” in 
 
 **2.6 preview branding.** BetterW/B (Better Workbench) uses the BetterCP/M family wordmark and floppy icon. Keep the existing application identifier, command names, settings paths and image formats.
 
+**Preview delivery.** Group related changes by what a user can accomplish.
+Carry each group through implementation, affected checks on all five
+targets, fixes, documentation and a qualification record. Reuse results
+for unchanged inputs. When a merge is requested, keep the tested source
+commit and the results together in one pull request where practical.
+Verify the merge on `main` before reporting completion.
+
+**Release checkpoint.** Group the [catalogue and recognition checks](validation/v2.6-catalogue/README.md#allocation-limits-and-release-checks)
+with final package testing. Keep requests for original captures separate
+from checks that can run on existing controls. A passing synthetic test
+does not establish the historical layout of a disk.
+
 **Delivery order agreed December 14:** Start with the expanded default catalogue and explicit provenance/verification status. Explicit OUTBACK comes next, followed by independently qualified recorded-address conventions and mixed-prefix coverage. Additional repairs require a concrete admitted operation and follow trustworthy interpretation; no unspecified repair class blocks the catalogue increment. CP/M remains the filesystem scope.
 
 - Review additional repair classes against real and synthetic findings. Admit an operation only when its exact byte effects, preconditions and verification can be specified; otherwise retain an explanatory finding and recovery guidance.
@@ -447,8 +459,9 @@ Preview targets. Independent historical DMK and JV3 captures remain open.
 **December 17, mixed boot layouts.** The Physical Disk Inspector now shows
 the [first directory sector](validation/v2.6-mixed-directory.md) for
 read-only IMD and TD0 views with a unique mapping. **Go to directory**
-selects its original scan position. The macOS ARM64 checks passed.
-Windows and Debian qualification on ARM64 and x64 remains open.
+selects its original scan position. All five Preview targets passed the
+same 29 backend and five desktop checks, including the Lifeboat IMD
+control. Write eligibility is unchanged.
 
 - Extend the existing read-only mixed-layout foundation to supported differences in boot/data sector sizes, density, numbering, track grouping and side order. Show how physical observations map to filesystem space, with retained/excluded regions and missing records explained.
 - Use parameter evidence from v2.5 to test bounded layout hypotheses. Carry complete-file verification and conflict reporting forward; unknown geometry remains explicit.

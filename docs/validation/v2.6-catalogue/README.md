@@ -198,12 +198,14 @@ Windows label decoding, recognition and cancellation timing, ambiguity,
 empty directories and the three SIG/M regression volumes. All 56 files
 matched their archive references on each target.
 
-## Still required for the v2.6 milestone
+## Allocation limits and release checks
 
-Check native Linux x64 recognition latency after emulated searches exceeded
-the GUI deadline. The [historical import checks](../v2.6-historical-import.md)
-passed on all five targets at the 310-entry checkpoint. Repeat the
-[allocation limit checks](../v2.6-historical-import.md#smaller-allocation-limits)
-on the four Windows and Linux targets with rebuilt helpers.
-Reserve the whole-corpus comparison for the release checkpoint. Keep
-provisional definitions provisional.
+All five targets exercised the [53 layouts with smaller allocation limits](../v2.6-historical-import.md#smaller-allocation-limits)
+in RAW and IMD. The [Windows and Linux runs](../v2.6-historical-import/allocation-platforms.json)
+used rebuilt helpers. These tests establish how the supplied parameters
+behave. Historical verification still depends on evidence for each layout.
+
+At the release checkpoint, compare the whole corpus, measure recognition
+latency on native Linux x64 and repeat the Windows ARM64 Osborne warning
+check alongside blank-side browsing. The [performance results](OPEN-EXPLANATIONS.md#raw-recognition-performance)
+cover emulated Linux x64 and document the intermittent Windows warning.
