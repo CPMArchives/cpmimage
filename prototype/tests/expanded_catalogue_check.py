@@ -7,7 +7,7 @@ sys.path.insert(0,str(ROOT/'prototype'))
 sys.path.insert(0,str(ROOT/'tools'))
 sys.path.insert(0,str(ROOT/'prototype/tests'))
 import catalogue
-from build_bundled_catalogue import build, check_raw_pairs, raw_evidence
+from build_bundled_catalogue import build, check_raw_pairs, container_checks, raw_evidence
 import catalogue_check
 
 SHARED = {'zen9': 'ibm-3740', '22disk-trsc': 'morsddd',
@@ -17,6 +17,33 @@ PAIRS = [('22disk-mit2', '22disk-sei1'), ('22disk-ams1', '22disk-amsd'),
 
 
 class EvidenceCheck(unittest.TestCase):
+    def test_container_checks_are_revision_and_container_specific(self):
+        fixtures = ROOT/'fixtures'
+        controls = json.loads((fixtures/'final-track-manifest.json').read_bytes())
+        record = json.loads((fixtures/'diskdefs-container-checks.json').read_bytes())['ibm-3740']
+        entry = dict(executable=True, definition_sha256=record['definition_sha256'])
+
+        def attach(**changes):
+            target = entry.copy()
+            container_checks({'ibm-3740': target}, {'ibm-3740': dict(record, **changes)}, controls)
+            return target['container_checks']
+
+        del record['imd']
+        raw = record['raw']
+        for changes in [dict(definition_sha256='0'*64), dict(fixture='wrong.raw'),
+                        dict(raw=dict(raw, exported_sha256='f'*64)),
+                        dict(raw=dict(raw, write_mapping='explicit_alt')),
+                        dict(raw=dict(raw, saved_sha256=raw['source_sha256']))]:
+            with self.assertRaises(ValueError):
+                attach(**changes)
+        del raw['saved_sha256']
+        with self.assertRaises(ValueError):
+            attach()
+        del raw['write_mapping']
+        self.assertEqual(attach(), {'raw': {'read': 'synthetic'}})
+        self.assertIn('No save check recorded', catalogue.evidence_summary(
+            dict(status='no_recorded_verification'), attach()))
+
     def test_public_raw_checks_survive_sync_and_stay_revision_bound(self):
         from sync_diskdefs_master import association_ledger
         path = ROOT/'fixtures/diskdefs-associations.json'
@@ -158,6 +185,7 @@ class ProtocolCheck(catalogue_check.CatalogueCheck):
             self.assertEqual(imported['record']['identifier'], name)
             self.assertEqual(imported['catalogue_status']['layout_target'], target)
             self.assertEqual(imported['catalogue_status']['status'], status)
+            self.assertNotIn('container_checks', imported['catalogue_status'])
             self.assertFalse(imported['catalogue_status']['evidence'])
             self.assertTrue(self.request('inspect', image=str(self.image), explicit_format=name)['ok'])
         self.assertIn('CASIO (row 32)', ' '.join(rows['22disk-fuj2']['catalogue_status']['source_notes']))
@@ -173,10 +201,15 @@ class ProtocolCheck(catalogue_check.CatalogueCheck):
         sidecar = self.request('inspect', image=str(self.image))['result']['sidecar']
         self.assertEqual(sidecar, dict(id='zen9', definition_sha256=revision))
         self.assertTrue(self.request('open', **args, sidecar=True, definition_sha256=revision)['ok'])
+        pasted = self.request('definition_import', text=old['ibm-3740'])['result']
+        self.assertNotIn('container_checks', pasted['catalogue_status'])
         external = self.directory/'external'
         external.write_bytes(old['ibm-3740'].encode())
         row, = self.request('catalogue', path=str(external))['result']['formats']
         self.assertNotIn('layout_aliases', row['catalogue_status'])
+        self.assertNotIn('container_checks', row['catalogue_status'])
+        external_entry = self.request('definition_import', catalogue_identifier='ibm-3740')['result']
+        self.assertNotIn('container_checks', external_entry['catalogue_status'])
         self.assertEqual(self.request('open', **args)['error'], 'unknown_format')
         external.write_bytes(old['zen9'].replace('Zenith', 'External').encode())
         row, = self.request('catalogue', path=str(external))['result']['formats']
@@ -188,6 +221,20 @@ class ProtocolCheck(catalogue_check.CatalogueCheck):
         response=self.request('catalogue');self.assertTrue(response['ok'],response)
         rows={row['id']:row for row in response['result']['formats']}
         self.assertEqual(len(rows),657) # master + boot-derived Amstrad
+        tested = {name: row['catalogue_status']['container_checks'] for name, row in rows.items()
+                  if 'container_checks' in row.get('catalogue_status', {})}
+        self.assertEqual(set(tested), {'ibm-3740', 'bettercpm-default', 'bcm2ss',
+                                       'bettercpm-ampro-little-board', 'bettercpm-mm-80t-ds-data'})
+        self.assertIn('6 TD0 images', rows['ibm-3740']['catalogue_status']['summary'])
+        self.assertIn('2 RAW images', rows['p112']['catalogue_status']['summary'])
+        self.assertIn('No RAW or IMD save test', rows['p112']['catalogue_status']['summary'])
+        name = 'bettercpm-mm-80t-ds-data'
+        detail = self.request('definition_import', catalogue_identifier=name)['result']['catalogue_status']
+        self.assertEqual(detail['status'], 'no_recorded_verification')
+        self.assertEqual(detail['container_checks'], tested[name])
+        self.assertEqual(tested[name]['raw']['write'], 'default')
+        self.assertEqual(tested[name]['imd']['write'], 'explicit_alt')
+        self.assertIn('read-only by default', detail['summary'])
         held=[row for row in rows.values() if row.get('research_only')]
         self.assertEqual(len(held), 286)
         scopy = [row for row in held if row['id'].startswith('scopy-')]
@@ -240,6 +287,7 @@ class ProtocolCheck(catalogue_check.CatalogueCheck):
         custom=self.directory/'custom';custom.write_text('diskdef ibm-3740\n seclen 128\n tracks 77\n sectrk 26\n blocksize 2048\n maxdir 64\n boottrk 2\n os 2.2\nend\n')
         external=self.request('catalogue',path=str(custom));self.assertTrue(external['ok'],external)
         self.assertEqual(external['result']['formats'][0]['catalogue_status']['status'],'no_recorded_verification')
+        self.assertNotIn('container_checks', external['result']['formats'][0]['catalogue_status'])
 
 if __name__=='__main__':
     suite=unittest.TestSuite(unittest.defaultTestLoader.loadTestsFromTestCase(EvidenceCheck))

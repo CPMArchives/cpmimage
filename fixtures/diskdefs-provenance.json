@@ -715,7 +715,17 @@
       ],
       "scopy_notes": [
         "SCopy340 layout aliases from Larry Kraemer, DISKDEF — IBM3740 (8\"-Standardformat SS SD, row 102), SYSTEK1 (Systek SS/SD (8\"), row 280). Machine associations remain unverified by this comparison."
-      ]
+      ],
+      "container_checks": {
+        "raw": {
+          "read": "synthetic",
+          "write": "default"
+        },
+        "imd": {
+          "read": "synthetic",
+          "write": "default"
+        }
+      }
     },
     "4mb-hd": {
       "definition_sha256": "ad01896a1b4bb775c9ec89cec3025df8818edb47f200330c9d43a3cb875c94df",
@@ -44050,7 +44060,17 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "container_checks": {
+        "raw": {
+          "read": "synthetic",
+          "write": "default"
+        },
+        "imd": {
+          "read": "synthetic",
+          "write": "default"
+        }
+      }
     },
     "bettercpm-ampro-little-board": {
       "definition_sha256": "0b1af88edbca88f35e138fa66c7cacdbc892c16fbdc7e6f02403857228378662",
@@ -44062,7 +44082,17 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "container_checks": {
+        "raw": {
+          "read": "synthetic",
+          "write": "default"
+        },
+        "imd": {
+          "read": "synthetic",
+          "write": "default"
+        }
+      }
     },
     "bettercpm-ampro-little-board-ds": {
       "definition_sha256": "639875b2894bfe485ba9c48851769f97e10abd6e154a606b4ec907ba468c2ce7",
@@ -44100,7 +44130,17 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "container_checks": {
+        "raw": {
+          "read": "synthetic",
+          "write": "default"
+        },
+        "imd": {
+          "read": "synthetic",
+          "write": "default"
+        }
+      }
     },
     "bettercpm-mm-80t-ds-data": {
       "definition_sha256": "50eeeb309f54c97fa2101319762592d4b1e1e2d611dd860806ece14c743f6559",
@@ -44112,7 +44152,17 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "container_checks": {
+        "raw": {
+          "read": "synthetic",
+          "write": "default"
+        },
+        "imd": {
+          "read": "synthetic",
+          "write": "explicit_alt"
+        }
+      }
     },
     "bettercpm-mm-standard-system": {
       "definition_sha256": "dd850ddfa417867cf19a42e0de1e3fac8fdab5f2e96f2ab8c1f8925bdd8c24b5",

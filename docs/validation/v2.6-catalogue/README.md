@@ -18,6 +18,49 @@ have matching RAW parameters. The picker lists each choice separately and
 shows the relationship and source disagreements. These links leave the
 catalogue counts and verification statuses unchanged.
 
+## RAW and IMD save checks
+
+December 17, 2026, macOS ARM64. All five complete [final-track controls](../../../fixtures/final-track-manifest.json)
+passed the read, discard, save and reopen checks in both containers.
+
+| Bundled definition | RAW | IMD |
+| --- | --- | --- |
+| `ibm-3740` | Passed | Passed |
+| `bettercpm-default` | Passed | Passed |
+| `bcm2ss` | Passed | Passed |
+| `bettercpm-ampro-little-board` | Passed | Passed |
+| `bettercpm-mm-80t-ds-data` | Passed | Read-only by default. Passed with explicit ALT mapping |
+
+The [test](../../../prototype/tests/container_evidence_check.py) verifies the
+original fixture digest and adds a distinct byte pattern to reserved tracks
+where present. It constructs IMD records in reverse sector order with both
+literal and compressed data. It exports the final-track file and reserved
+bytes, imports a new file on a private copy, discards the change and repeats
+the import. It compares every saved byte with a prediction made independently
+of the Workbench writer, including the directory, unaffected data, IMD
+comment, addresses and sector encodings. Both files must export correctly
+after reopening.
+
+For the Tandy TRS-80 Model 4 control, the initial IMD edit must fail without
+changing the image. The test then supplies the known order of heads 0 and 1
+on each of 80 cylinders. This requirement applies to that test image.
+The controls do not exercise truncated images or recorded errors.
+
+The [results](../../../fixtures/diskdefs-container-checks.json) identify the
+exact definition, fixture, source, exported file and saved image. The catalogue
+builder checks the definition revision and reference export before including
+a result. Pasted definitions, external catalogues and other layouts sharing
+RAW parameters receive no synthetic save results. The tests leave historical
+verification, recognition and write permissions unchanged.
+
+Run `python3 prototype/tests/container_evidence_check.py` and
+`python3 prototype/tests/expanded_catalogue_check.py` with the target runtime,
+`CPMIMAGE_ROOT` and `CPMIMAGE_HELPER`. The Qt checks are
+`expandedCatalogueExplainsStatusAndWithholdsResearchTrials` and
+`diskFormatEditorRefreshesPickerAndPinsOpenImage`. The macOS SIG/M regression
+checks also matched all 56 file references across volumes 001, 006 and 008.
+Windows and Linux x64 and ARM64 qualification remains open for this change.
+
 ## Previous master after the duplicate audit
 
 The [duplicate audit](DUPLICATES.md) moved one synthetic IBM 3740 alias into

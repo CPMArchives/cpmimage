@@ -1,0 +1,82 @@
+{
+  "ibm-3740": {
+    "definition_sha256": "2cf021009de48e1a2fa5e96296db98d6e8fdd4bf67c80f0cbccbb824c804d175",
+    "fixture": "ibm3740-final-track.raw",
+    "raw": {
+      "source_sha256": "d33d0273631c6cfaad669967495683874313a053c0c9a1368ad08aec3bb05c2d",
+      "exported_sha256": "a7b130aa505c9054c1afb6a87bb5fcbd37b9e4dc3143e5b3e1451c08204014e8",
+      "saved_sha256": "6d35152610b977ca0f38dafb0263b310eeed4f560c8e074ca116ed137df65733",
+      "write_mapping": "default"
+    },
+    "imd": {
+      "source_sha256": "879dea40d8a023986f4a0c362329dd51a0d15d23a2fcceaef22c1786d3e954d7",
+      "exported_sha256": "a7b130aa505c9054c1afb6a87bb5fcbd37b9e4dc3143e5b3e1451c08204014e8",
+      "saved_sha256": "3f6ca1adb07da4bf53ae4230e07db566a0948cdc2ea41231e43beaa5a7b48262",
+      "write_mapping": "default"
+    }
+  },
+  "bettercpm-default": {
+    "definition_sha256": "6f2f4c42d5b1ca3e57cc15c7063c107e4618a12d328418ccce5deaf30e75cb1c",
+    "fixture": "final-track-bettercpm-default.raw",
+    "raw": {
+      "source_sha256": "d4897b9452c90f09e2282c6fb7d2653ee9e0fb67ae4ea40c1b0d81d6bd1fa63f",
+      "exported_sha256": "30d68a3cd696da93a57b9d9a1023bac83e485e3d31f5f962646f609df74cebfe",
+      "saved_sha256": "c737e1ecf883c136a082f63c6294cd287d9ac44b1f032e4350f7b284720be4c1",
+      "write_mapping": "default"
+    },
+    "imd": {
+      "source_sha256": "e2a4f3b2e6b94daa42e0ec86b9b43fd4cf818c13c61a9c8ce5fea6aa9186ef2c",
+      "exported_sha256": "30d68a3cd696da93a57b9d9a1023bac83e485e3d31f5f962646f609df74cebfe",
+      "saved_sha256": "4ba4c6a257ff0029989941278b1f5a892185ec461620b1d2f7a5e769cc04f133",
+      "write_mapping": "default"
+    }
+  },
+  "bcm2ss": {
+    "definition_sha256": "0f49fcd1068056b1cdd0261e31fbb717521af96d4a7221cf41962224f16ecd3a",
+    "fixture": "final-track-bcm2ss.raw",
+    "raw": {
+      "source_sha256": "ae300d2935946034b87d408591a1265b38b07a3cf3f64f75b9ada5504881082c",
+      "exported_sha256": "30d68a3cd696da93a57b9d9a1023bac83e485e3d31f5f962646f609df74cebfe",
+      "saved_sha256": "68e6364d462032b7a449b7dba5536627fe097cd081812f22e822b416887f20f2",
+      "write_mapping": "default"
+    },
+    "imd": {
+      "source_sha256": "e389d602a2c09a90e25f0626625857e56d0b760b6d7d5106e413ea1d33ce1873",
+      "exported_sha256": "30d68a3cd696da93a57b9d9a1023bac83e485e3d31f5f962646f609df74cebfe",
+      "saved_sha256": "975663188e88a042700a398b4c20cf76742f4afd91f8727af6e3754ba962ab97",
+      "write_mapping": "default"
+    }
+  },
+  "bettercpm-mm-80t-ds-data": {
+    "definition_sha256": "50eeeb309f54c97fa2101319762592d4b1e1e2d611dd860806ece14c743f6559",
+    "fixture": "final-track-bettercpm-mm-80t-ds-data.raw",
+    "raw": {
+      "source_sha256": "195573d85cf8ca614c48a08b856bcf81bad50e39ec67f420ef9e6ce73887d241",
+      "exported_sha256": "30d68a3cd696da93a57b9d9a1023bac83e485e3d31f5f962646f609df74cebfe",
+      "saved_sha256": "1bf09abf7d9b8f4436235abf5b2670e53f7f7337a720ec13afdd4d7e6231a8cb",
+      "write_mapping": "default"
+    },
+    "imd": {
+      "source_sha256": "ae0cf3be09aad745b986ddbff6373e5d5b6eaa2b2ee4ff2249c275b46ddc6269",
+      "exported_sha256": "30d68a3cd696da93a57b9d9a1023bac83e485e3d31f5f962646f609df74cebfe",
+      "saved_sha256": "0fef3b2f210d5eef3f69b7ef5f9abf06576463bf17a07933a26352f5d3e83e5f",
+      "write_mapping": "explicit_alt"
+    }
+  },
+  "bettercpm-ampro-little-board": {
+    "definition_sha256": "0b1af88edbca88f35e138fa66c7cacdbc892c16fbdc7e6f02403857228378662",
+    "fixture": "final-track-bettercpm-ampro-little-board.raw",
+    "raw": {
+      "source_sha256": "74bdeb22d780bca781a636f4d29ac66a39b248a4dfe44b19c0b4c3274b5fb349",
+      "exported_sha256": "30d68a3cd696da93a57b9d9a1023bac83e485e3d31f5f962646f609df74cebfe",
+      "saved_sha256": "7069f4d7ce974e3607d6c1c1cb22214854f202b3679a9d8a7c142527acc09990",
+      "write_mapping": "default"
+    },
+    "imd": {
+      "source_sha256": "53653a1fc884c786db2df0f2bd571ac2bb4cbbade83d4ffd9b553ef13bd7b280",
+      "exported_sha256": "30d68a3cd696da93a57b9d9a1023bac83e485e3d31f5f962646f609df74cebfe",
+      "saved_sha256": "a11f229a0ca5fddd1d14534ccae4786f93c4e525ea3341e8dba888020488442e",
+      "write_mapping": "default"
+    }
+  }
+}
