@@ -1464,6 +1464,39 @@ private slots:
         jump->click();
         QTRY_COMPARE(sectors->currentRow(), 25);
         QTRY_VERIFY(bytes->toPlainText().contains(QString::fromLatin1(raw.mid(6656, 16).toHex(' '))));
+        auto *region = window.findChild<QLabel *>("physicalSectorRegion");
+        auto *inspect = window.findChild<QPushButton *>("physicalInspectBlock");
+        QVERIFY(region && inspect && inspect->isEnabled());
+        QVERIFY(region->text().contains("Directory slots 0–3"));
+        picker->setCurrentIndex(76);
+        QTRY_VERIFY(region->text().contains("Retained boot prefix"));
+        QVERIFY(!inspect->isEnabled());
+        picker->setCurrentIndex(74);
+        QTRY_VERIFY(picker->isEnabled());
+        // The first sector of block 3 is sector ID 16 in a reverse scan.
+        sectors->setCurrentCell(10, 0);
+        QTRY_VERIFY(region->text().contains("block 3 + 0 bytes"));
+        inspect->click();
+        QTRY_VERIFY(window.findChild<QDialog *>("filesystemStructureInspector"));
+        auto *fs = window.findChild<QDialog *>("filesystemStructureInspector");
+        auto *allocation = fs->findChild<AllocationMap *>("filesystemAllocationMap");
+        QTRY_COMPARE_WITH_TIMEOUT(allocation->selectedBlock(), 3, 15000);
+        auto *back = fs->findChild<QPushButton *>("filesystemGoToPhysicalSectors");
+        QVERIFY(back && back->isEnabled());
+        back->click();
+        QTRY_VERIFY_WITH_TIMEOUT(window.findChild<QComboBox *>("physicalBlockSectors"), 15000);
+        auto *ordered = window.findChild<QComboBox *>("physicalBlockSectors");
+        QCOMPARE(ordered->count(), 8);
+        auto *linked = ordered->window()->findChild<QLabel *>("physicalSectorRegion");
+        QTRY_VERIFY(linked->text().contains("block 3 + 0 bytes"));
+        QVERIFY(ordered->itemText(2).contains("3/0 · ID 1"));
+        emit ordered->activated(2);
+        QTRY_VERIFY(linked->text().contains("block 3 + 256 bytes"));
+        QCOMPARE(ordered->currentIndex(), 2);
+        auto *linkedBytes = ordered->window()->findChild<QPlainTextEdit *>("physicalDiskBytes");
+        QVERIFY(linkedBytes->toPlainText().contains(QString::fromLatin1(raw.mid(3*3328, 16).toHex(' '))));
+        QVERIFY(file.open(QIODevice::ReadOnly));
+        QCOMPARE(file.readAll(), imd);
     }
 
     void mixedDensityPreservesFirstTrackInBothInspectors() {

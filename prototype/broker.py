@@ -382,6 +382,27 @@ def main():
         return dict(revision=revision, format=session['format'],
                     definition_sha256=definition_hash, dirty=session['dirty'])
 
+    def source_inventory():
+        from physical_comparison import inspection_inventory
+        provenance = session['source_metadata'][0]
+        original = Path(session.get('archive_source') or session['source'])
+        payload = read_image(original)
+        if hashlib.sha256(payload).hexdigest() != provenance['sha256']:
+            raise backend.Failure('source_changed', 'The original source changed. Reopen it before inspecting.')
+        if 'physical_inventory' not in session:
+            with tempfile.TemporaryDirectory(prefix='cpmimage-source-inventory-') as temp:
+                session['physical_inventory'] = inspection_inventory(payload, provenance['container'], Path(temp), adapter().native)
+        tracks, summary = session['physical_inventory']
+        return original, tracks, summary
+
+    def mixed_links(tracks, revision):
+        from physical_comparison import mixed_physical_map
+        cached = session.get('mixed_links')
+        if cached is None or cached[0] != revision:
+            layout = mixed_physical_map(tracks, session['mixed_view'], session['geometry'], read_image(session['image']))
+            session['mixed_links'] = revision, layout
+        return session['mixed_links'][1]
+
     def comparison_files(context, rid):
         cached = session.get('comparison_files')
         if cached is not None and cached[0] == context['revision']:
@@ -3281,6 +3302,19 @@ def main():
                     result['block'] = block
                 if view == 'blocks':
                     result['physical_links'] = bool(session.get('source_mapping'))
+                    if session.get('mixed_view'):
+                        # A missing original must not prevent browsing the private filesystem.
+                        try:
+                            _, tracks, _ = source_inventory()
+                            layout = mixed_links(tracks, context['revision'])
+                            result['physical_links'] = bool(layout and layout.block_count == result['block_count']
+                                                            and layout.block_size == result['block_size'])
+                        except backend.Failure as error:
+                            if error.code == 'cancelled':
+                                raise
+                            result['physical_links'] = False
+                        except (OSError, ValueError):
+                            result['physical_links'] = False
                 reply = dict(v=1, id=rid, ok=True, result=result)
             elif op == 'inspect_bytes':
                 if not session or request.get('session') != session['token']:
@@ -3299,7 +3333,19 @@ def main():
                     if (not isinstance(address, list) or len(address) != 3
                             or any(type(value) is not int for value in address)):
                         raise backend.Failure('invalid_request', 'Select a sector.')
-                    if request.get('raw_slots') is True:
+                    if session.get('mixed_view'):
+                        revision = working_revision(request)['revision']
+                        _, tracks, _ = source_inventory()
+                        layout = mixed_links(tracks, revision)
+                        index, scan = request.get('track_index'), request.get('sector_index')
+                        if (not layout or not layout.block_count or request.get('raw_slots')
+                                or type(index) is not int or not 0 <= index < len(tracks)
+                                or type(scan) is not int or not 0 <= scan < len(tracks[index]['sectors'])
+                                or tracks[index]['sectors'][scan]['id'] != address):
+                            raise backend.Failure('physical_mapping', 'No verified working-image mapping for this observation.')
+                        location = layout.describe(index, address[2])
+                        start, size = location['payload_offset'], location['size']
+                    elif request.get('raw_slots') is True:
                         track, head, slot = address
                         if ((source_metadata and source_metadata[0]['container'] != 'raw')
                                 or head != 0 or not 0 <= track < geo['tracks']
@@ -3312,10 +3358,11 @@ def main():
                         if len(matches) != 1:
                             raise backend.Failure('physical_mapping', 'No verified working-image mapping for this sector.')
                         track, slot = matches[0]
-                    before = (track * geo['sectors_per_track'] if request.get('raw_slots') is True
-                              else sum(len(ids) for _,_,ids in mapping[:track]))
-                    start += (before + slot) * sector_size
-                    size = sector_size
+                    if not session.get('mixed_view'):
+                        before = (track * geo['sectors_per_track'] if request.get('raw_slots') is True
+                                  else sum(len(ids) for _,_,ids in mapping[:track]))
+                        start += (before + slot) * sector_size
+                        size = sector_size
                 if not size or start + size > session['image'].stat().st_size:
                     raise backend.Failure('unsupported_backend', 'The requested bytes are unavailable.')
                 if type(relative) is not int or not 0 <= relative < size or relative % 4096:
@@ -3335,7 +3382,8 @@ def main():
                 source_snapshot = session.get('source_metadata')
                 result = dict(source=None, tracks=[])
                 if session.get('mapping') and session['mapping'].complement_data:result['payload_interpretation']='The filesystem complements recorded payload bytes. Original-source bytes shown here remain unchanged.'
-                if 'block' in request:
+                mixed = session.get('mixed_view')
+                if 'block' in request and not mixed:
                     working_revision(request)
                     block = request['block']
                     mapping = session.get('source_mapping')
@@ -3359,16 +3407,9 @@ def main():
                     result.update(block=block, block_sectors=links)
 
                 if source_snapshot and source_snapshot[0]['container'] in ('imd', 'td0', 'jv3', 'dmk'):
-                    from physical_comparison import inspection_inventory, inspector_view, mixed_directory_location
+                    from physical_comparison import inspector_view, mixed_mapping_notice
                     provenance = source_snapshot[0]
-                    original = Path(session.get('archive_source') or session['source'])
-                    payload = read_image(original)
-                    if hashlib.sha256(payload).hexdigest() != provenance['sha256']:
-                        raise backend.Failure('source_changed', 'The original source changed. Reopen it before inspecting.')
-                    if 'physical_inventory' not in session:
-                        with tempfile.TemporaryDirectory(prefix='cpmimage-source-inventory-') as temp:
-                            session['physical_inventory'] = inspection_inventory(payload, provenance['container'], Path(temp), adapter().native)
-                    tracks, summary = session['physical_inventory']
+                    original, tracks, summary = source_inventory()
                     fields = dict(request)
                     if 'track' in fields and 'track_index' not in fields:
                         matching = [i for i,t in enumerate(tracks) if t['address'] == fields['track']]
@@ -3379,11 +3420,29 @@ def main():
                     observed['source'] = provenance
                     if 'mixed_density' in observed and session.get('skip_hypothesis'):
                         observed['skip_hypothesis'] = session['skip_hypothesis']
-                    if 'tracks' in observed and session.get('mixed_view'):
-                        location = mixed_directory_location(tracks, session['mixed_view'],
-                                                            session['geometry'], read_image(session['image']))
-                        if location:
-                            observed['directory_location'] = location
+                    if mixed:
+                        revision = working_revision(request)['revision']
+                        layout = mixed_links(tracks, revision)
+                        if 'block' in request:
+                            number = request['block']
+                            if type(number) is not int or number < 0 or 'track_index' in fields:
+                                raise backend.Failure('invalid_request', 'Select an allocation block.')
+                            if not layout or not layout.block_count:
+                                raise backend.Failure('physical_mapping', 'No unique mapping to the original sectors.')
+                            links = layout.block(number)
+                            if not links:
+                                raise backend.Failure('unknown_block', 'Allocation block is outside the filesystem.')
+                            observed.update(block=number, block_sectors=links)
+                        if 'tracks' in observed:
+                            if layout:
+                                observed['directory_location'] = layout.directory()
+                            if layout and layout.block_count:
+                                observed.update(mixed_blocks=layout.block_count, revision=revision)
+                            else:
+                                observed['mapping_notice'] = mixed_mapping_notice(mixed, tracks)
+                        elif layout and layout.block_count and 'sector_index' in fields:
+                            observed['filesystem'] = layout.describe(fields['track_index'], observed['id'][2])
+                            observed['revision'] = revision
                     result.update(observed)
                 elif 'sector_index' in request and request.get('include_raw') is True and (source_snapshot is None or source_snapshot[0]['container'] == 'raw'):
                     import base64
@@ -3699,9 +3758,9 @@ def main():
                     source_view = preflight['layout']['source_view']
                     reply['result'].update(read_only_view=source_view,interpretation_notice=preflight['evidence'])
                     session['skip_hypothesis'] = source_view.get('skip_hypothesis')
-                    if container in ('imd', 'td0') and source_view.get('kind') == 'mixed_boot_prefix':
-                        session['mixed_view'] = source_view
                     linked=source_view.get('linked_capture')
+                    if (container in ('imd', 'td0') or linked) and source_view.get('kind') == 'mixed_boot_prefix':
+                        session['mixed_view'] = source_view
                     if linked:
                         session['linked_capture']=linked
                         if container=='raw':

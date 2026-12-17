@@ -176,7 +176,8 @@ public:
     using Reply=std::function<void(QJsonObject,QString)>;
     using Request=std::function<void(QJsonObject,Reply)>;
     using OpenHex=std::function<void(QJsonObject,QString,QWidget *)>;
-    PhysicalDiskInspector(const QJsonObject &result, Request request, OpenHex openHex, QWidget *parent, bool modal=true, bool embedded=false):QDialog(parent){
+    using OpenBlock=std::function<void(int,QString)>;
+    PhysicalDiskInspector(const QJsonObject &result, Request request, OpenHex openHex, QWidget *parent, bool modal=true, bool embedded=false, OpenBlock openBlock={}):QDialog(parent){
         if(embedded)setWindowFlags(Qt::Widget);
         auto *dialog = this;
         dialog->setAttribute(Qt::WA_DeleteOnClose);
@@ -287,7 +288,21 @@ public:
         const bool rawSlots = result["raw_slots"].toBool();
         const auto tracks = result["tracks"].toArray();
         const auto blockSectors = result["block_sectors"].toArray();
-        if (!blockSectors.isEmpty()) {
+        const bool mapped = result["mixed_blocks"].toInt() > 0;
+        QComboBox *blockPicker = nullptr;
+        if (mapped && !blockSectors.isEmpty()) {
+            blockPicker = new QComboBox;
+            blockPicker->setObjectName("physicalBlockSectors");
+            blockPicker->setAccessibleName("Original sectors in CP/M block order");
+            blockPicker->setPlaceholderText(QString("Return to block %1").arg(result["block"].toInt()));
+            for (const auto &entry : blockSectors) {
+                const auto sector = entry.toObject();
+                blockPicker->addItem(QString("Block %1 · sector %2 of %3 in CP/M order · %4/%5 · ID %6")
+                    .arg(result["block"].toInt()).arg(blockPicker->count()+1).arg(blockSectors.size())
+                    .arg(sector["cylinder"].toInt()).arg(sector["head"].toInt()).arg(sector["id"].toInt()));
+            }
+            layout->addWidget(blockPicker);
+        } else if (!blockSectors.isEmpty()) {
             QStringList addresses;
             for (const auto &entry : blockSectors) {
                 const auto sector = entry.toObject();
@@ -298,6 +313,12 @@ public:
                                        .arg(result["block"].toInt()).arg(addresses.join(", ")), dialog);
             summary->setWordWrap(true);
             layout->addWidget(summary);
+        }
+        if (!result["mapping_notice"].toString().isEmpty()) {
+            auto *notice = new QLabel(result["mapping_notice"].toString());
+            notice->setObjectName("physicalMappingNotice");
+            notice->setWordWrap(true);
+            layout->addWidget(notice);
         }
         const auto focus=result["focus"].toObject();
         if(!focus["note"].toString().isEmpty()){auto *note=new QLabel(focus["note"].toString());note->setObjectName("physicalDiskFocusNote");note->setWordWrap(true);layout->addWidget(note);}
@@ -429,7 +450,31 @@ public:
             connect(zoomFit,&QPushButton::clicked,bytes,[bytes]{bytes->resetZoom();});
             connect(zoomIn,&QPushButton::clicked,bytes,[bytes]{bytes->zoomBy(1.2);});
             auto *zoomKeys=new ZoomShortcuts(dialog);zoomKeys->add(canvas,mapOut,mapFit,mapIn);zoomKeys->add(bytes,zoomOut,zoomFit,zoomIn);
-            layout->addLayout(byteControls);layout->addWidget(bytes,2);layout->addWidget(evidenceToggle);layout->addWidget(evidence);
+            layout->addLayout(byteControls);layout->addWidget(bytes,2);
+            QLabel *region = nullptr;
+            QPushButton *inspectBlock = nullptr;
+            if (mapped) {
+                auto *bar = new QHBoxLayout;
+                bar->addWidget(evidenceToggle);
+                region = new QLabel;
+                region->setObjectName("physicalSectorRegion");
+                region->setWordWrap(true);
+                bar->addWidget(region, 1);
+                inspectBlock = new QPushButton("Inspect block…");
+                inspectBlock->setObjectName("physicalInspectBlock");
+                inspectBlock->setToolTip("Show the selected sector's allocation block and file references.");
+                inspectBlock->setEnabled(false);
+                bar->addWidget(inspectBlock);
+                layout->addLayout(bar);
+                connect(inspectBlock, &QPushButton::clicked, dialog, [inspectBlock, openBlock] {
+                    if (openBlock) openBlock(inspectBlock->property("block").toInt(), inspectBlock->property("revision").toString());
+                });
+                connect(trackPicker, &QComboBox::currentIndexChanged, dialog, [region, inspectBlock] {
+                    region->clear();
+                    inspectBlock->setEnabled(false);
+                });
+            } else layout->addWidget(evidenceToggle);
+            layout->addWidget(evidence);
             connect(evidenceToggle,&QCheckBox::toggled,sectors,[sectors](bool checked){sectors->setVisible(!checked);});
             auto loadTrack = [request, dialog, tracks, blockSectors, focus, trackPicker, trackStatus, sectors, embedded, map, bytes,bytesStatus,evidence](int index) {
                 if (index < 0 || index >= tracks.size()) return;
@@ -507,11 +552,13 @@ public:
                     }
                     const auto selected=sectors->selectionModel()->selectedRows();
                     if(!selected.isEmpty())sectors->scrollTo(selected.first(),QAbstractItemView::PositionAtCenter);
-                    if(desired>=0&&desired<rows.size())sectors->setCurrentCell(desired,0);else if(selected.isEmpty()&&!rows.isEmpty())sectors->setCurrentCell(0,0);
+                    if (desired >= 0 && desired < rows.size())
+                        sectors->setCurrentCell(desired, 0, QItemSelectionModel::ClearAndSelect | QItemSelectionModel::Rows);
+                    else if (selected.isEmpty() && !rows.isEmpty()) sectors->setCurrentCell(0, 0);
                     QTimer::singleShot(0,sectors,[sectors]{emit sectors->itemSelectionChanged();});
                 });
             };
-            map->setProperty("pendingSector",-1);
+            map->setProperty("pendingSector",blockPicker ? blockSectors.first().toObject()["sector_index"].toInt() : -1);
             const auto selectObservation = [map,trackPicker,sectors,loadTrack](int row, int column) {
                 if (!map->item(row, column)) return;
                 map->setProperty("pendingSector", column);
@@ -525,13 +572,30 @@ public:
                 }
             };
             connect(map, &QTableWidget::cellClicked, dialog, selectObservation);
+            if (blockPicker) {
+                connect(blockPicker, &QComboBox::activated, dialog, [=](int i) {
+                    const auto target = blockSectors.at(i).toObject();
+                    const int row = target["track_index"].toInt();
+                    if (map->isRowHidden(row)) heads->setCurrentIndex(0);
+                    selectObservation(row, target["sector_index"].toInt());
+                });
+                connect(map, &QTableWidget::currentCellChanged, dialog, [=](int row, int col) {
+                    int selected = -1;
+                    for (int i = 0; i < blockSectors.size(); ++i) {
+                        const auto entry = blockSectors[i].toObject();
+                        if (entry["track_index"].toInt() == row && entry["sector_index"].toInt() == col) selected = i;
+                    }
+                    blockPicker->setCurrentIndex(selected);
+                });
+            }
             if (goToDirectory) {
                 connect(goToDirectory, &QPushButton::clicked, dialog, [=] {
                     if (map->isRowHidden(directoryTrack)) heads->setCurrentIndex(0);
                     selectObservation(directoryTrack, directorySector);
                 });
             }
-            connect(sectors,&QTableWidget::itemSelectionChanged,dialog,[request,dialog,trackPicker,tracks,sectors,bytes,bytesStatus,evidence,map,position]{
+            connect(sectors,&QTableWidget::itemSelectionChanged,dialog,[request,dialog,trackPicker,tracks,sectors,bytes,bytesStatus,evidence,map,position,region,inspectBlock]{
+                if (region) { region->clear(); inspectBlock->setEnabled(false); }
                 const auto selected=sectors->selectionModel()->selectedRows();const int row=selected.size()==1?selected.first().row():-1,index=trackPicker->currentIndex();
                 const int generation=bytes->property("generation").toInt()+1;bytes->setProperty("generation",generation);bytes->clear();
                 if(row<0||index<0){bytesStatus->setText("Select one recorded observation to inspect its bytes.");return;}
@@ -544,11 +608,30 @@ public:
                     .arg(track["cylinder"].toInt()).arg(track["head"].toInt()).arg(position).arg(row+1)
                     .arg(label, sectors->item(row,4)->text()));
                 map->setCurrentCell(index,row);
-                request({{"track",address},{"track_index",index},{"sector_index",row}},[guard=QPointer<QDialog>(dialog),bytes,bytesStatus,evidence,generation](QJsonObject result,QString error){
+                request({{"track",address},{"track_index",index},{"sector_index",row}},[guard=QPointer<QDialog>(dialog),bytes,bytesStatus,evidence,generation,region,inspectBlock](QJsonObject result,QString error){
                     if(!guard||bytes->property("generation").toInt()!=generation)return;
                     if(!error.isEmpty()){bytes->clear();bytesStatus->setText(error);return;}
                     evidence->setPlainText(QString::fromUtf8(QJsonDocument(result).toJson(QJsonDocument::Indented)));
                     if(!result["available"].toBool() && !result["partial"].toBool()){bytes->setPlainText("Payload unavailable. No bytes or ASCII characters have been substituted.");return;}
+                    const auto fs = result["filesystem"].toObject();
+                    if (region && !fs.isEmpty()) {
+                        const auto kind = fs["region"].toString();
+                        QString label;
+                        if (kind == "prefix") label = "Retained boot prefix";
+                        else if (kind == "reserved") label = "CP/M reserved space";
+                        else if (kind == "tail") label = "Outside allocation space";
+                        else if (kind == "directory_padding") label = "Directory padding";
+                        else if (kind == "directory") label = QString("Directory slots %1–%2")
+                            .arg(fs["first_slot"].toInt()).arg(fs["last_slot"].toInt());
+                        else label = "Data area";
+                        if (fs.contains("block")) {
+                            label += QString(" · block %1 + %2 bytes").arg(fs["block"].toInt()).arg(fs["block_offset"].toInt());
+                            inspectBlock->setProperty("block", fs["block"].toInt());
+                            inspectBlock->setProperty("revision", result["revision"].toString());
+                            inspectBlock->setEnabled(true);
+                        }
+                        region->setText(label + " · view byte " + QLocale(QLocale::English).toString(fs["payload_offset"].toInt()));
+                    }
                     const auto data=QByteArray::fromBase64(result["data"].toString().toLatin1());QStringList lines;
                     for(int offset=0;offset<data.size();offset+=16){QString hex,ascii;for(int i=0;i<16;++i){if(offset+i<data.size()){const auto value=static_cast<unsigned char>(data[offset+i]);hex+=QString("%1 ").arg(value,2,16,QLatin1Char('0'));ascii+=value>=32&&value<=126?QChar(value):QLatin1Char('.');}else hex+="   ";}lines<<QString("%1  %2 |%3|").arg(offset,8,16,QLatin1Char('0')).arg(hex,ascii);}bytes->setPlainText(lines.join('\n'));
                     if(!result["byte_origin"].toString().isEmpty())bytesStatus->setText(bytesStatus->text()+" · "+result["byte_origin"].toString());

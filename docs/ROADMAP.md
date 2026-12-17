@@ -463,7 +463,16 @@ selects its original scan position. All five Preview targets passed the
 same 29 backend and five desktop checks, including the Lifeboat IMD
 control. Write eligibility is unchanged.
 
-- Extend the existing read-only mixed-layout foundation to supported differences in boot/data sector sizes, density, numbering, track grouping and side order. Show how physical observations map to filesystem space, with retained/excluded regions and missing records explained.
+**December 18, linked allocation and sector maps.** For a uniquely mapped
+mixed boot layout, follow a file's blocks through the recorded sectors in
+CP/M order, including across heads and tracks. Select a sector to see
+its role and return to the block and file references. If two side orders
+agree on the directory but disagree on the blocks, only the directory
+shortcut remains. All five Preview targets passed the same 45
+[round-trip and regression checks](validation/v2.6-mixed-directory.md#tracing-allocation-blocks-to-the-capture-and-back),
+including reconstruction of all seven Lifeboat files from the linked sectors.
+
+- Extend mixed-layout investigation to additional numbering conventions, track groupings and side orders. For incomplete captures, identify which file ranges depend on missing or excluded records.
 - Use parameter evidence from v2.5 to test bounded layout hypotheses. Carry complete-file verification and conflict reporting forward; unknown geometry remains explicit.
 - Enable editing only for individually qualified complete reverse mappings. Keep unsupported or ambiguous layouts available for physical inspection and read-only recovery.
 

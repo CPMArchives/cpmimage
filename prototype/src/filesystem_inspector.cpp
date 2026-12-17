@@ -460,7 +460,16 @@ void FilesystemInspector::finishMap() {
     mapStatus->setText(QString("Whole allocation space · %1 blocks. Select a file to highlight all its extents; select a block to inspect it.").arg(mapBlocks.size()));
     updateLinks();
     int index = mapFiles->findData(initialFile);
-    if (index < 0 && mapFiles->count() > 1) index = 1;
+    if (pendingBlock >= 0) {
+        // A sector link may point to a different file than the browser selection.
+        // Leave directory, free and shared blocks without a single-file highlight.
+        index = 0;
+        for (int i = 1; i < mapFiles->count(); ++i) {
+            if (!fileBlocks.value(mapFiles->itemData(i).toString()).contains(pendingBlock)) continue;
+            if (index) { index = 0; break; }
+            index = i;
+        }
+    } else if (index < 0 && mapFiles->count() > 1) index = 1;
     if (index >= 0) mapFiles->setCurrentIndex(index);
     initialFile.clear();
     highlightFile(mapFiles->currentData().toString());
