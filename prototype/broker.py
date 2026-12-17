@@ -1852,6 +1852,18 @@ def main():
         if data.startswith(DSK_MAGIC) != (container == 'dsk'):
             raise backend.Failure('container_mismatch', 'The image header does not match the selected container.')
 
+    def extent_change(row):
+        """Describe a byte within one 32-byte directory entry, never a file offset."""
+        field = {'invalid_extent_low': ('EX', 12, 0x1f),
+                 'invalid_extent_high': ('S2', 14, 0x3f)}.get(row.get('code'))
+        if not field:
+            return None
+        name, offset, mask = field
+        slot, before = row.get('slot'), row.get('observed')
+        if type(slot) is not int or slot < 0 or type(before) is not int or not mask < before <= 255:
+            return None
+        return dict(field=name, slot_offset=offset, keep_mask=mask, after=before & mask)
+
     def check_filesystem(request):
         """Check a tab revision or a separately selected image under an explicit definition."""
         with tempfile.TemporaryDirectory(prefix='cpmimage-check-') as temp:
@@ -1860,6 +1872,7 @@ def main():
                 if any(key in request for key in ('image', 'format', 'container')):
                     raise backend.Failure('invalid_request', 'Choose either an active session or an external image.')
                 context = dict(working_revision(request), mode='working', container='raw',
+                               read_only=session.get('read_only', False), base_sha256=session.get('sha'),
                                repair_layout=not (session['geometry'].get('offset') or
                                                   session['geometry'].get('boot_geometry')))
                 working, definition = session['image'], session['definitions']
@@ -1907,6 +1920,10 @@ def main():
                 raise backend.Failure('cancelled')
             report.pop('v')
             report.pop('ok')
+            for row in report['findings']:
+                change = extent_change(row)
+                if change:
+                    row['extent_change'] = change
             return dict(context, **report)
 
     def repair_extent_flags(candidate, edit_dir, revision):
@@ -1917,17 +1934,17 @@ def main():
         if geo.get('offset') or geo.get('boot_geometry'):
             raise backend.Failure('unsupported_repair', 'This layout has no verified directory byte mapping.')
         report = adapter().native(edit_dir, 'filesystem-check', candidate, fmt, 'raw')
-        fields = {'invalid_extent_low': (12, 31), 'invalid_extent_high': (14, 63)}
         findings = report['findings']
+        # Recompute from the private candidate. Never accept offsets or values from the UI.
+        changes = [extent_change(row) for row in findings]
         if (report['status'] != 'findings' or report['omitted'] or not findings
-                or any(row['code'] not in fields for row in findings)):
+                or report['finding_count'] != len(findings) or not all(changes)):
             raise backend.Failure('unsupported_repair', 'Only complete reports containing extent flag findings can be repaired.')
         sector_size = geo['sector_size']
         blocks = {}
         with candidate.open('r+b') as stream:
-            for row in findings:
-                field, mask = fields[row['code']]
-                block, relative = divmod(row['slot'] * 32 + field, geo['block_size'])
+            for row, change in zip(findings, changes):
+                block, relative = divmod(row['slot'] * 32 + change['slot_offset'], geo['block_size'])
                 if block not in blocks:
                     blocks[block] = adapter().native(edit_dir, 'filesystem-structure', candidate, fmt, 'raw',
                                                      'sector_slots', 0, 1, block)['slots']
@@ -1939,7 +1956,7 @@ def main():
                 if stream.read(1) != bytes((observed,)):
                     raise backend.Failure('stale_revision', 'The mapped directory byte differs from the finding.')
                 stream.seek(address)
-                stream.write(bytes((observed & mask,)))
+                stream.write(bytes((change['after'],)))
         verified = adapter().native(edit_dir, 'filesystem-check', candidate, fmt, 'raw')
         if verified['status'] != 'clean':
             raise backend.Failure('unsupported_repair', 'The repaired copy did not pass the filesystem check.')

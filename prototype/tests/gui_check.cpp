@@ -2796,16 +2796,34 @@ private slots:
         inspector->reject();
     }
 
+    void filesystemRepairPlanIsReadOnly_data() {
+        QTest::addColumn<int>("omitted");
+        QTest::addColumn<bool>("readOnly");
+        QTest::addColumn<bool>("mapped");
+        QTest::addColumn<QString>("reason");
+        QTest::newRow("partial") << 1 << false << true << QString("A complete list");
+        QTest::newRow("mixed") << 0 << false << true << QString("Every finding");
+        QTest::newRow("read-only") << 0 << true << true << QString("This image is open read-only");
+        QTest::newRow("unmapped") << 0 << false << false << QString("This layout has no verified");
+    }
+
     void filesystemRepairPlanIsReadOnly() {
+        QFETCH(int, omitted);
+        QFETCH(bool, readOnly);
+        QFETCH(bool, mapped);
+        QFETCH(QString, reason);
         QWidget parent;
         QStringList operations;
         auto *dialog = new FilesystemCheckDialog("active.raw", "ibm-3740",
             [&](QJsonObject fields, FilesystemCheckDialog::Reply reply) {
                 operations << fields["op"].toString();
                 reply({{"status", "findings"}, {"mode", "working"}, {"format", "ibm-3740"},
-                       {"finding_count", 3}, {"omitted", 1},
+                       {"finding_count", 2 + omitted}, {"omitted", omitted}, {"repair_layout", mapped},
+                       {"read_only", readOnly}, {"revision", "checked"}, {"definition_sha256", "definition"},
                        {"findings", QJsonArray{
-                           QJsonObject{{"code", "invalid_extent_low"}, {"slot", 2}, {"observed", 35}},
+                           QJsonObject{{"code", "invalid_extent_low"}, {"slot", 2}, {"observed", 35},
+                                       {"extent_change", QJsonObject{{"field", "EX"}, {"slot_offset", 12},
+                                                                     {"keep_mask", 31}, {"after", 3}}}},
                            QJsonObject{{"code", "shared_block"}, {"slot", 3}, {"related_slot", 2}, {"block", 8}}
                        }}}, {});
             }, [](int, QString) {}, [](int, QString) {}, &parent);
@@ -2822,7 +2840,12 @@ private slots:
             const auto *details = plan->findChild<QPlainTextEdit *>("filesystemRepairPlan");
             QVERIFY(details && details->isReadOnly());
             const auto text = details->toPlainText();
-            QVERIFY(text.contains("Partial plan"));
+            QCOMPARE(text.contains("Partial plan"), omitted != 0);
+            QVERIFY(text.contains("Review only. " + reason));
+            QVERIFY(!plan->findChild<QPushButton *>("filesystemRepairApply"));
+            QVERIFY(text.contains("EX at byte +12 within the directory slot"));
+            QVERIFY(text.contains("0x23 → 0x03"));
+            QVERIFY(text.contains("Keep mask 0x1F"));
             QVERIFY(text.contains("Slot 2 · Observed 35"));
             QVERIFY(text.contains("35 → 3"));
             QVERIFY(text.contains("Block 8 · Related slot 2"));
@@ -2899,6 +2922,15 @@ private slots:
             const auto close = qScopeGuard([plan] { if (plan->isVisible()) plan->reject(); });
             auto *apply = plan->findChild<QPushButton *>("filesystemRepairApply");
             QVERIFY(apply);
+            const auto *details = plan->findChild<QPlainTextEdit *>("filesystemRepairPlan");
+            QVERIFY(details && details->isReadOnly());
+            const auto text = details->toPlainText();
+            QVERIFY(text.contains("Working revision "));
+            QVERIFY(text.contains("Disk definition SHA-256 "));
+            QVERIFY(text.contains(QCryptographicHash::hash(bytes, QCryptographicHash::Sha256).toHex()));
+            QVERIFY(text.contains("EX at byte +12 within the directory slot · 0x20 → 0x00"));
+            const auto capture = qEnvironmentVariable("CPMIMAGE_REPAIR_CAPTURE");
+            if (!capture.isEmpty()) QVERIFY(plan->grab().save(capture));
             QTimer::singleShot(0, plan, [&] {
                 auto *approval = qobject_cast<QMessageBox *>(QApplication::activeModalWidget());
                 QVERIFY(approval);
@@ -3047,9 +3079,13 @@ private slots:
             auto *slot = plan->findChild<QComboBox *>("filesystemRepairReferenceSlot");
             auto *evidence = plan->findChild<QPlainTextEdit *>("filesystemRepairReferenceEvidence");
             QVERIFY(referenceChoice && slot && evidence);
+            auto *details = plan->findChild<QPlainTextEdit *>("filesystemRepairPlan");
+            QVERIFY(details && details->toPlainText().contains("Review only. External checks"));
+            QVERIFY(!plan->findChild<QPushButton *>("filesystemRepairApply"));
             QCOMPARE(referenceChoice->count(), 2);
             referenceChoice->setCurrentIndex(1);
             QTRY_VERIFY(evidence->toPlainText().contains("FIRST.BIN"));
+            QVERIFY(evidence->toPlainText().contains("Reference revision "));
             QVERIFY(evidence->toPlainText().contains("Pointer 1 → block 2"));
             slot->setCurrentIndex(slot->findData(1));
             QTRY_VERIFY(evidence->toPlainText().contains("SECOND.BIN"));

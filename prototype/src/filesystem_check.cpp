@@ -18,7 +18,6 @@
 #include <QTimer>
 #include <QVBoxLayout>
 #include <utility>
-#include <algorithm>
 
 namespace {
 constexpr int workingMode = 0;
@@ -43,16 +42,48 @@ QString findingLabel(const QString &code) {
     return labels.value(code, code);
 }
 
+QString hexByte(int value) {
+    return "0x" + QString("%1").arg(value, 2, 16, QChar('0')).toUpper();
+}
+
+QString extentProposal(const QJsonObject &finding) {
+    const auto code = finding["code"].toString();
+    if (code != "invalid_extent_low" && code != "invalid_extent_high") return {};
+    const auto change = finding["extent_change"].toObject();
+    const auto field = change["field"].toString();
+    const int offset = change["slot_offset"].toInt(-1);
+    const int before = finding["observed"].toInt(-1);
+    const int after = change["after"].toInt(-1);
+    const int mask = change["keep_mask"].toInt(-1);
+    const bool low = code == "invalid_extent_low";
+    if (field != (low ? "EX" : "S2") || offset != (low ? 12 : 14) || mask != (low ? 0x1f : 0x3f) ||
+        finding["slot"].toInt(-1) < 0 || before <= mask || before > 255 || (before & mask) != after)
+        return {};
+    return QString("%1 at byte +%2 within the directory slot · %3 → %4 (%5 → %6) · Keep mask %7")
+        .arg(field).arg(offset).arg(hexByte(before), hexByte(after)).arg(before).arg(after).arg(hexByte(mask));
+}
+
+QString reviewOnlyReason(const QJsonObject &report) {
+    if (report["mode"] != "working") return "External checks leave the source untouched. Open the image and check its working copy to review edits.";
+    if (report["read_only"].toBool()) return "This image is open read-only.";
+    if (!report["repair_layout"].toBool()) return "This layout has no verified directory byte mapping.";
+    const auto rows = report["findings"].toArray();
+    if (rows.isEmpty() || report["omitted"].toInt(-1) != 0 || report["finding_count"].toInt(-1) != rows.size())
+        return "A complete list of findings is required.";
+    if (report["revision"].toString().isEmpty() || report["definition_sha256"].toString().isEmpty())
+        return "The checked revision or disk definition is unavailable.";
+    for (const auto &row : rows)
+        if (extentProposal(row.toObject()).isEmpty())
+            return "Every finding must have a valid extent-byte correction before you can apply this plan.";
+    return {};
+}
+
 QString repairAdvice(const QJsonObject &finding) {
     const auto code = finding["code"].toString();
-    if (code == "invalid_extent_low" || code == "invalid_extent_high") {
-        const int mask = code == "invalid_extent_low" ? 31 : 63;
-        const int observed = finding["observed"].toInt(-1);
-        if (observed > mask && observed <= 255)
-            return QString("Proposed: clear the out-of-range bits (%1 → %2). Verify the disk definition and "
-                           "check for duplicate or overlapping extents before considering this change.")
-                .arg(observed).arg(observed & mask);
-    }
+    const auto proposal = extentProposal(finding);
+    if (!proposal.isEmpty())
+        return proposal + "\nClear only the out-of-range bits, preserving the extent number. Verify the disk "
+                          "definition and check for duplicate or overlapping extents before applying.";
     if (code == "missing_allocated_sectors")
         return "Recover the missing sector data from a verified copy of this image. Missing bytes cannot be reconstructed from this finding.";
     if (code == "shared_block" || code == "duplicate_extent")
@@ -202,7 +233,9 @@ void FilesystemCheckDialog::clearReport() {
     checkedBlockCount = 0;
     findings = {};
     omittedFindings = 0;
-    repairLayout = false;
+    repairRestriction.clear();
+    baseFingerprint.clear();
+    checkedDirty = false;
     table->setRowCount(0);
     identity->clear();
     status->clear();
@@ -270,8 +303,9 @@ void FilesystemCheckDialog::showReport(const QJsonObject &report) {
     const bool working = report["mode"].toString() == "working";
     const auto format = report["format"].toString();
     if (working) {
+        checkedDirty = report["dirty"].toBool();
         identity->setText(QString("Working image · %1%2").arg(format,
-            report["dirty"].toBool() ? " · Unsaved changes included" : ""));
+            checkedDirty ? " · Unsaved changes included" : ""));
     } else {
         identity->setText(QString("Source %1 · %2 · Definition %3\nSHA-256 %4")
             .arg(report["source_name"].toString(), report["container"].toString().toUpper(), format,
@@ -293,7 +327,8 @@ void FilesystemCheckDialog::showReport(const QJsonObject &report) {
                     QString(count == 1 ? "%1 finding" : "%1 findings").arg(count));
     if (working) checkedRevision = report["revision"].toString();
     checkedDefinition = report["definition_sha256"].toString();
-    repairLayout = report["repair_layout"].toBool();
+    repairRestriction = reviewOnlyReason(report);
+    baseFingerprint = report["base_sha256"].toString();
     checkedBlockCount = report["block_count"].toInt();
     findings = report["findings"].toArray();
     table->setRowCount(findings.size());
@@ -318,7 +353,15 @@ void FilesystemCheckDialog::showRepairPlan() {
     auto *details = new QPlainTextEdit(&plan);
     details->setObjectName("filesystemRepairPlan");
     details->setReadOnly(true);
-    QStringList lines{identity->text(), "Reviewing this plan does not change the image."};
+    QStringList lines{identity->text()};
+    if (!checkedRevision.isEmpty()) lines[0] = mode->currentText() + (checkedDirty ? " · Unsaved changes included" : "");
+    lines << "Reviewing this plan does not change the image.";
+    const bool canApply = repairRestriction.isEmpty() && !findings.isEmpty();
+    if (canApply)
+        lines << (findings.size() == 1 ? QString("Proposed change to 1 directory byte.") :
+                  QString("Proposed changes to %1 directory bytes.").arg(findings.size()));
+    else
+        lines << "Review only. " + repairRestriction;
     if (omittedFindings)
         lines << QString("Partial plan. %1 findings were omitted.").arg(omittedFindings);
     for (const auto &value : findings) {
@@ -334,6 +377,10 @@ void FilesystemCheckDialog::showRepairPlan() {
             evidence << finding["expected"].toString();
         lines << "" << evidence.join(" · ") << repairAdvice(finding);
     }
+    lines << "";
+    if (!baseFingerprint.isEmpty()) lines << "Source SHA-256 " + baseFingerprint;
+    if (!checkedRevision.isEmpty()) lines << "Working revision " + checkedRevision;
+    if (!checkedDefinition.isEmpty()) lines << "Disk definition SHA-256 " + checkedDefinition;
     details->setPlainText(lines.join('\n'));
     layout->addWidget(details);
     if (!references.isEmpty()) {
@@ -407,6 +454,7 @@ void FilesystemCheckDialog::showRepairPlan() {
                     QStringList lines{QString("Checked slot %1").arg(directorySlot)};
                     lines << damagedEvidence << ""
                           << QString("Reference slot %1 · %2").arg(directorySlot).arg(row["kind"].toString());
+                    const auto revision = result["revision"].toString();
                     if (result["dirty"].toBool()) lines << "The reference includes unsaved changes.";
                     if (row["kind"] == "file") {
                         const auto extension = row["extension"].toString();
@@ -422,6 +470,7 @@ void FilesystemCheckDialog::showRepairPlan() {
                         lines << (pointers.isEmpty() ? "No allocated blocks." : pointers.join(" · "));
                     }
                     lines << "Verify that the reference entry corresponds to the damaged entry. Slot numbers alone do not establish ownership.";
+                    if (!revision.isEmpty()) lines << "Reference revision " + revision;
                     evidence->setPlainText(lines.join('\n'));
                 });
         };
@@ -429,11 +478,6 @@ void FilesystemCheckDialog::showRepairPlan() {
         connect(slot, &QComboBox::currentIndexChanged, &plan, compare);
     }
     auto *buttons = new QDialogButtonBox(QDialogButtonBox::Close, &plan);
-    const bool canApply = repairLayout && !checkedRevision.isEmpty() && !omittedFindings &&
-        std::all_of(findings.begin(), findings.end(), [](const QJsonValue &value) {
-            const auto code = value.toObject()["code"].toString();
-            return code == "invalid_extent_low" || code == "invalid_extent_high";
-        });
     if (canApply) {
         auto *apply = buttons->addButton("Apply to Working Image…", QDialogButtonBox::ActionRole);
         apply->setObjectName("filesystemRepairApply");

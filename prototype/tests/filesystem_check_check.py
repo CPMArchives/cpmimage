@@ -151,6 +151,12 @@ class FilesystemCheck(unittest.TestCase):
         check = self.result('filesystem_check', session=session)
         self.assertEqual({row['code'] for row in check['findings']},
                          {'invalid_extent_low', 'invalid_extent_high'})
+        self.assertEqual(check['base_sha256'], hashlib.sha256(damaged).hexdigest())
+        self.assertFalse(check['read_only'])
+        self.assertEqual({(r['slot'], r['observed'], r['extent_change']['field'],
+                           r['extent_change']['slot_offset'], r['extent_change']['keep_mask'],
+                           r['extent_change']['after']) for r in check['findings']},
+                         {(4, 32, 'EX', 12, 31, 0), (4, 64, 'S2', 14, 63, 0)})
         args = dict(session=session, action='repair_extent_flags', revision=check['revision'])
         self.assertEqual(self.tab.request('edit', **args)['error'], 'confirmation_required')
         self.assertTrue(self.result('edit', confirmed=True, **args)['dirty'])
@@ -171,6 +177,16 @@ class FilesystemCheck(unittest.TestCase):
         self.assertEqual(self.tab.image.read_bytes(), expected)
         self.assertEqual(self.tab.image.with_name(self.tab.image.name + '.BAK').read_bytes(), damaged)
         self.assertEqual(self.result('filesystem_check', session=session)['status'], 'clean')
+
+    def test_extent_proposals_preserve_valid_bits(self):
+        path = self.tab.directory / 'bad-extents.raw'
+        before = self.write(path, self.entry(extent_low=0xe3, extent_high=0xc1, blocks=(2,)))
+        check = self.result('filesystem_check', image=str(path), format='ibm-3740')
+        self.assertEqual(check['source_sha256'], hashlib.sha256(before).hexdigest())
+        self.assertEqual([row['extent_change'] for row in check['findings'] if 'extent_change' in row],
+                         [dict(field='EX', slot_offset=12, keep_mask=31, after=3),
+                          dict(field='S2', slot_offset=14, keep_mask=63, after=1)])
+        self.assertEqual(path.read_bytes(), before)
 
     def test_mixed_findings_cannot_be_applied(self):
         damaged = self.write(self.tab.image, self.entry(extent_low=32, last=129, blocks=(2,)))
