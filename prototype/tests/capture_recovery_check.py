@@ -130,6 +130,38 @@ class SparseHeadsCheck(unittest.TestCase):
         sample['payload_healthy']=False
         with self.assertRaises(RecoveryError):plan(tracks,g)
 
+    def test_labelled_tail_needs_known_bytes_from_both_sides(self):
+        from capture_recovery import RecoveryError
+        tracks,g=self.fixture()
+        for t in tracks:
+            for s in t['sectors']:
+                s.update(recorded_head=0xf0+2*t['head'],payload_healthy=True,healthy=False)
+        sample=dict(id=100,size=512,payload=b'Z'*512,healthy=False,payload_healthy=True,
+                    identified=False,recorded_cylinder=3,recorded_head=0xf0)
+        tracks.append(dict(cylinder=4,head=0,sectors=[sample]))
+        def signatures(data):
+            return {('ONE.BIN',len(data)):{hashlib.sha256(data).hexdigest():['a','b']}}
+        # A match confined to one physical side cannot confirm traversal.
+        with self.assertRaises(RecoveryError):
+            plan(tracks,g,signatures=signatures(b'A'*512))
+        entry=bytearray(tracks[1]['sectors'][0]['payload'])
+        entry[15:18]=bytes([12,1,2])
+        tracks[1]['sectors'][0]['payload']=bytes(entry)
+        data=b'A'*512+b'\xe5'*1024
+        with self.assertRaises(RecoveryError):plan(tracks,g)
+        with self.assertRaises(RecoveryError):plan(tracks,g,signatures=signatures(data[::-1]))
+        result=plan(tracks,g,signatures=signatures(data))
+        self.assertEqual(result['exports'],{'00ONE.BIN':data})
+        self.assertEqual(result['report']['order'],'alternating')
+        self.assertTrue(result['report']['read_only'])
+        with self.assertRaises(RecoveryError):
+            plan(tracks,dict(g,tracks=16),signatures=signatures(data))
+        # Same directory on side 0 cannot distinguish OUTOUT from OUTBACK.
+        tracks[1]['sectors'],tracks[2]['sectors']=tracks[2]['sectors'],tracks[1]['sectors']
+        for t in tracks[1:3]:
+            for s in t['sectors']:s['recorded_head']=0xf0+2*t['head']
+        with self.assertRaises(RecoveryError):plan(tracks,g,signatures=signatures(data))
+
     def test_cpm_plus_metadata_is_not_mistaken_for_file_allocation(self):
         tracks,g=self.fixture();g['os_flags']=7
         directory=bytearray(tracks[1]['sectors'][0]['payload'])

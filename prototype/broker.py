@@ -963,7 +963,7 @@ def main():
             tracks=[dict(cylinder=c,head=0,sectors=[dict(id=s,size=size,healthy=True,
                 payload=data[(c*spt+s)*size:(c*spt+s+1)*size]) for s in range(spt)]) for c in range(count)]
         else:tracks=linked['tracks'] if linked else recovery_tracks(data,container,directory)
-        try:recovery=plan(tracks,geometry)
+        try:recovery=plan(tracks,geometry,signatures=known_signatures)
         except (RecoveryError,UnicodeError) as failure:
             from dpb_probe import agreeing_boot_parameters
             agreement=agreeing_boot_parameters(geometry,source_parameter_evidence(source,data,container,directory))
