@@ -1,9 +1,9 @@
 # CP/M Image Workbench — Development Roadmap
 
-**Status:** v2.5.1 released. v2.6.0 qualified and packaged, awaiting publication.\
+**Status:** [v2.6.0 released](https://github.com/CPMArchives/cpmimage/releases/tag/v2.6.0).\
 **Project:** CPMArchives/cpmimage\
 **Roadmap through:** v3.0, with Recovery Projects and linked visual investigation agreed as its direction\
-**Current reconciliation:** December 19, 2026 — v2.6.0 release qualification\
+**Current reconciliation:** December 19, 2026 — v2.6.0 released\
 **Original 1.0 roadmap date:** November 14, 2026
 
 This roadmap retains the historical development checkpoints, records the delivered v2.2 release work, and assigns the remaining backlog to milestones v2.3–v2.7. The [Engineering Specification](ENGINEERING_SPEC.md) governs product behavior and safety. Historical v1.4–v1.8 checkpoints were incorporated into v2.0 rather than implying separate releases. Later milestone implementation and release publication require their own review.
@@ -431,7 +431,7 @@ package checksums. All 588 previously populated readings retained a
 directory and 29 additional images yielded entries. Keep historical
 verification separate from recognition. Carry forward the Kaypro
 `kii-blnk` trailing-record investigation and outstanding requests for
-original captures. Publication is pending.
+original captures.
 
 **Delivery order agreed December 14:** Start with the expanded default catalogue and explicit provenance/verification status. Explicit OUTBACK comes next, followed by independently qualified recorded-address conventions and mixed-prefix coverage. Additional repairs require a concrete admitted operation and follow trustworthy interpretation; no unspecified repair class blocks the catalogue increment. CP/M remains the filesystem scope.
 
