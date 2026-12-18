@@ -1,0 +1,50 @@
+name: Native Linux x64 recognition
+on:
+  workflow_dispatch:
+  push:
+    branches: [codex/v26-release]
+    paths:
+      - '.github/workflows/recognition-linux-x64.yml'
+      - 'prototype/**'
+      - 'fixtures/**'
+      - 'packaging/**'
+      - 'experiments/process-comparison/**'
+permissions:
+  contents: read
+jobs:
+  recognition:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build native helper with the pinned source inputs
+        run: |
+          set -eu
+          test "$(uname -m)" = x86_64
+          curl -fsSL --retry 3 https://github.com/CPMArchives/cpmimage/releases/download/v2.5.1/cpmwb-v2.5.1-corresponding-source.tar.gz -o "$RUNNER_TEMP/input.tar.gz"
+          echo "688fbd821ef93d7e2180112055fd2b10130d544b9f440fe8bdec511dcf23c72d  $RUNNER_TEMP/input.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/input.tar.gz" --strip-components=1 cpmimage/vendor/cpmtools-2.23.tar.gz cpmimage/vendor/libdsk-1.5.22.tar.gz
+          mkdir -p prototype/build
+          tar -xzf vendor/cpmtools-2.23.tar.gz -C prototype/build
+          sh packaging/scripts/build-helper-linux.sh
+          python3 -m venv "$RUNNER_TEMP/python"
+          "$RUNNER_TEMP/python/bin/pip" install jsonschema==4.25.1
+      - name: Check blank sides, cancellation and the public SIG/M controls
+        run: |
+          set -eu
+          export CPMIMAGE_ROOT="$PWD" CPMIMAGE_HELPER="$PWD/prototype/build/helper-readonly"
+          export CPMWB_SIGM_DIR="$RUNNER_TEMP/sigm"
+          mkdir "$CPMWB_SIGM_DIR"
+          for id in 001 006 008; do
+            curl -fsSL --retry 3 "https://raw.githubusercontent.com/CPMArchives/SIGM/473f0d18bf68e4b7a79e91f07319c591e72c8bde/SIGM/DSK/SIGMV$id.DSK" -o "$CPMWB_SIGM_DIR/SIGMV$id.DSK"
+          done
+          "$RUNNER_TEMP/python/bin/python" -I -B prototype/tests/catalogue_workload_check.py > "$RUNNER_TEMP/timings"
+          cat "$RUNNER_TEMP/timings"
+          python3 - "$RUNNER_TEMP/timings" <<'PY'
+          import json, sys
+          rows = {row['case']: row for row in map(json.loads, open(sys.argv[1]))}
+          for key in ['empty', 'blank_side', 'SIGMV001.DSK', 'SIGMV006.DSK', 'SIGMV008.DSK']:
+              assert rows[key]['ms'] < 30000, rows[key]
+          PY
