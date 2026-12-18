@@ -1,13 +1,16 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Bounded CP/M 2.2 recovery; unavailable bytes never become export evidence."""
 from collections import defaultdict
+import hashlib
+
+from content_evidence import manifest_matches
 
 
 class RecoveryError(ValueError):
     pass
 
 
-def plan(tracks, geometry, *, directory_findings=False):
+def plan(tracks, geometry, *, directory_findings=False, signatures=None):
     """Recover covered bytes; a missing track is never evidence of zeroes."""
     heads=sorted({t['head'] for t in tracks})
     if heads==[0]:return _single_head_plan(tracks,geometry,directory_findings=directory_findings)
@@ -40,8 +43,15 @@ def plan(tracks, geometry, *, directory_findings=False):
         raise RecoveryError('Recovery requires contiguous recorded sector IDs on each head.')
     if labels[0]==labels[1] and set(conventions[0])&set(conventions[1]):
         raise RecoveryError('Shared recorded head labels require disjoint sector-ID ranges.')
-    if extras and labels[0] != labels[1] and labels != {0: 0, 1: 1}:
-        raise RecoveryError('Labelled sides with terminal samples require independent traversal evidence.')
+    labelled = labels[0] != labels[1] and labels != {0: 0, 1: 1}
+    # A larger definition must not bypass the terminal-sample check by
+    # treating unaddressed trailing records as ordinary missing sectors.
+    if labelled:
+        last_id = max(t['cylinder'] for t in nominal
+                      if any(s.get('identified', True) for s in t['sectors']))
+        if any(t['cylinder'] > last_id and t['sectors'] for t in nominal):
+            raise RecoveryError('The selected layout extends beyond the last addressed cylinder.')
+    labelled_tail = bool(extras and labelled)
     extra_report=[]
     all_ids=set(conventions[0])|set(conventions[1])
     for t in extras:
@@ -59,7 +69,9 @@ def plan(tracks, geometry, *, directory_findings=False):
         mapped=[dict(cylinder=i,head=0,sectors=[dict(s,id=s['id']-conventions[a[1]][0])
                     for s in by_address.get(a,{}).get('sectors',[])])
                 for i,a in enumerate(addresses)]
-        try:recovery=_single_head_plan(mapped,geometry,allow_complete=bool(extra_report),directory_findings=directory_findings)
+        file_tracks = {} if labelled_tail and order == 'alternating' else None
+        try:recovery=_single_head_plan(mapped,geometry,allow_complete=bool(extra_report),
+                                       directory_findings=directory_findings, file_tracks=file_tracks)
         except (RecoveryError,UnicodeError):continue
         def physical(a):
             c,h=addresses[a[0]]
@@ -75,13 +87,27 @@ def plan(tracks, geometry, *, directory_findings=False):
                       address_convention='Physical heads retain their stable recorded head labels and sector-ID ranges.',
                       sector_ids=list(conventions[0]),sector_ids_by_head={str(h):list(conventions[h]) for h in heads},
                       missing_physical_tracks=[list(a) for a in addresses if a not in by_address])
-        accepted.append(recovery)
+        accepted.append((recovery,file_tracks))
     if len(accepted)!=1:
         raise RecoveryError('Workbench could not verify a single side order for reading the two sides. Check the format and track order.')
-    return accepted[0]
+    recovery, file_tracks = accepted[0]
+    if labelled_tail:
+        # F0/F2 plus a scan tail occurs on both Xerox OUTBACK and sparse
+        # alternating disks. A side-major directory cannot resolve the
+        # direction on side 1. Only accept a unique alternating reading
+        # corroborated by a known complete file that uses both sides.
+        matches = manifest_matches([
+            dict(name=name, bytes=len(data), sha256=hashlib.sha256(data).hexdigest())
+            for name,data in recovery['exports'].items()
+            if file_tracks and {track % 2 for track in file_tracks[name]} == {0,1}
+        ], signatures or {})
+        if not matches['matched_files']:
+            raise RecoveryError('Labelled sides with terminal samples require independent traversal evidence.')
+        recovery['report']['traversal_evidence'] = matches
+    return recovery
 
 
-def _single_head_plan(tracks, geometry, *, allow_complete=False,directory_findings=False):
+def _single_head_plan(tracks, geometry, *, allow_complete=False,directory_findings=False,file_tracks=None):
     """Require one complete, unambiguous single-head sector-ID convention.
 
     Only classic CP/M allocation is covered initially. The private probe uses
@@ -192,6 +218,7 @@ def _single_head_plan(tracks, geometry, *, allow_complete=False,directory_findin
     width=1 if total_blocks<=256 else 2
     exports={};blocked=list(quarantined['blocked_files']) if quarantined else [];lengths={}
     for name,extents in groups.items():
+        if file_tracks is not None:file_tracks[name]=set()
         pieces={};used_groups=set();gaps=[];end=0
         for e in extents:
             ex=e[12]+32*e[14];group=ex//factor
@@ -207,6 +234,7 @@ def _single_head_plan(tracks, geometry, *, allow_complete=False,directory_findin
                 for slot in range(block//size):
                     if not remaining:break
                     n=min(size,remaining);lba=boot+b*(block//size)+slot;p=read(lba)
+                    if file_tracks is not None:file_tracks[name].add(lba//spt)
                     if p is None:gaps.append(list(address(lba)))
                     else:payload.extend(p[:n])
                     remaining-=n
