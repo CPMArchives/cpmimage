@@ -1,9 +1,9 @@
 # CP/M Image Workbench — Development Roadmap
 
-**Status:** v2.5.1 released; v2.6 catalogue and layout work in development\
+**Status:** v2.5.1 released; v2.6.0 feature freeze and release qualification\
 **Project:** CPMArchives/cpmimage\
 **Roadmap through:** v3.0, with Recovery Projects and linked visual investigation agreed as its direction\
-**Current reconciliation:** December 15, 2026 — v2.6 expanded catalogue qualification\
+**Current reconciliation:** December 19, 2026 — v2.6.0 feature freeze\
 **Original 1.0 roadmap date:** November 14, 2026
 
 This roadmap retains the historical development checkpoints, records the delivered v2.2 release work, and assigns the remaining backlog to milestones v2.3–v2.7. The [Engineering Specification](ENGINEERING_SPEC.md) governs product behavior and safety. Historical v1.4–v1.8 checkpoints were incorporated into v2.0 rather than implying separate releases. Later milestone implementation and release publication require their own review.
@@ -410,7 +410,13 @@ User-confirmed December 6 (rename “Properties…” to “Attributes…” in 
 
 ### v2.6 — Additional evidence-based repair operations and mixed-layout investigation
 
-**2.6 preview branding.** BetterW/B (Better Workbench) uses the BetterCP/M family wordmark and floppy icon. Keep the existing application identifier, command names, settings paths and image formats.
+**Feature freeze, December 19.** The [2.6.0 release scope](RELEASE_NOTES_v2.6.md)
+is fixed at `cfccdfc`. Limit changes to regression fixes, release checks,
+packaging and documentation. Carry additional partial-file mapping, new
+repairs and new historical layouts forward. Keep the existing read-only
+boundaries until independently qualified.
+
+**2.6 branding.** BetterW/B (Better Workbench) uses the BetterCP/M family wordmark and floppy icon. Keep the existing application identifier, command names, settings paths and image formats.
 
 **Preview delivery.** Group related changes by what a user can accomplish.
 Carry each group through implementation, affected checks on all five
