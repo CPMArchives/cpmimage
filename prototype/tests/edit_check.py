@@ -200,6 +200,15 @@ class EditCheck(unittest.TestCase):
         plan = broker.request('save_plan', **options)
         saved = broker.request('save', plan=plan['result'], confirm_sidecar=True, **options)
         self.assertTrue(saved['ok'], saved)
+        # Check the CP/M Plus date entry directly. Matching offsets in the
+        # reader and writer could otherwise mask a host time-zone conversion.
+        directory = broker.image.read_bytes()[9 * 512:9 * 512 + 64 * 32]
+        slot = next(i for i in range(64) if directory[i*32:i*32+12] == b'\x00DATED   BIN')
+        dates = (slot | 3) * 32
+        self.assertEqual(directory[dates], 0x21)
+        modified = dates + 5 + 10 * (slot % 4)
+        # 2021-01-01 00:00 UTC, day 1 is 1978-01-01.
+        self.assertEqual(directory[modified:modified+4], bytes.fromhex('5b 3d 00 00'))
         reopened = broker.request('open', **args)
         self.assertTrue(reopened['ok'], reopened)
         row = next(e for e in reopened['result']['entries'] if e['name'] == '00DATED.BIN')

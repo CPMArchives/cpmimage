@@ -9,6 +9,11 @@
 #include <string.h>
 #include <time.h>
 #include <sys/stat.h>
+#ifdef _WIN32
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#include <io.h>
+#endif
 #if defined(CPMIMAGE_READ_ONLY) && !defined(CPMIMAGE_READ_ONLY_NAMES)
 /* Directory diagnostics must use the same literal-name policy as lookup. */
 #define CPMIMAGE_READ_ONLY_NAMES
@@ -275,6 +280,22 @@ static int recorded_name_bits(struct cpmSuperBlock *sb,int inode) {
     for(int i=0;i<8;++i)if(sb->dir[slot].name[i]&0x80)bits|=1<<i;
   return bits;
 }
+#ifdef _WIN32
+/* The broker runs cpmtools in UTC. Windows stat can first convert a UTC
+   timestamp to the system's local wall time and then interpret it as UTC.
+   Read the original ticks from the open file, without a local-time step. */
+static int cpm_host_time(FILETIME value, time_t *out) {
+  ULARGE_INTEGER ticks;
+  ticks.LowPart=value.dwLowDateTime;
+  ticks.HighPart=value.dwHighDateTime;
+  const unsigned long long seconds=ticks.QuadPart/10000000ULL;
+  const unsigned long long epoch=11644473600ULL;
+  const unsigned long long first=epoch+252460800ULL; /* 1978-01-01, CP/M day 1 */
+  if (seconds<first || seconds>=first+65535ULL*86400) return 0;
+  *out=(time_t)(seconds-epoch);
+  return 1;
+}
+#endif
 static int edit(struct cpmSuperBlock *sb, struct cpmInode *root, const char *op,
                 const char *name, const char *argument)
 {
@@ -318,6 +339,16 @@ static int edit(struct cpmSuperBlock *sb, struct cpmInode *root, const char *op,
     }
     if (result==0)
     {
+#ifdef _WIN32
+      FILETIME accessTime,writeTime;
+      struct utimbuf times;
+      if (GetFileTime((HANDLE)_get_osfhandle(_fileno(input)),NULL,&accessTime,&writeTime)
+          && cpm_host_time(writeTime,&times.modtime))
+      {
+        if (!cpm_host_time(accessTime,&times.actime)) times.actime=times.modtime;
+        cpmUtime(&ino,&times);
+      }
+#else
       struct stat info;
       if (stat(argument,&info)==0)
       {
@@ -326,6 +357,7 @@ static int edit(struct cpmSuperBlock *sb, struct cpmInode *root, const char *op,
         times.modtime=info.st_mtime;
         cpmUtime(&ino,&times);
       }
+#endif
     }
     fclose(input);
   }
