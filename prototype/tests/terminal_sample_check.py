@@ -10,12 +10,23 @@ class TerminalSampleCheck(unittest.TestCase):
         g=dict(tracks=40,sectors_per_track=20,sector_size=512,offset=0)
         records=self.records();before=copy.deepcopy(records);q=terminal_sample_region(records,g)
         self.assertIsNotNone(q);self.assertEqual(len(q['recorded']),80);self.assertEqual(q['excluded_tracks'][0]['affected_records'],1);self.assertEqual(records,before)
-        for change in ('internal_error','missing','duplicate','healthy_tail','normal_track'):
+        # A different-sized record at its own physical address is distinguishable
+        # even when healthy. It must stay in the original capture.
+        healthy=copy.deepcopy(records)
+        healthy[-1]['sectors'][0]['payload_healthy']=True
+        before=copy.deepcopy(healthy)
+        q=terminal_sample_region(healthy,g)
+        self.assertEqual(q['excluded_tracks'][0]['affected_records'],0)
+        self.assertEqual(q['excluded_tracks'][0]['bytes'],128)
+        self.assertEqual(q['retained_source_bytes'],80*10*512+128)
+        self.assertEqual(healthy,before)
+        for change in ('internal_error','missing','duplicate','healthy_nominal_size','wrong_address','normal_track'):
             bad=copy.deepcopy(records)
             if change=='internal_error':bad[3]['sectors'][0]['payload_healthy']=False
             elif change=='missing':bad.pop(3)
             elif change=='duplicate':bad[2]=copy.deepcopy(bad[1])
-            elif change=='healthy_tail':bad[-1]['sectors'][0]['payload_healthy']=True
+            elif change=='healthy_nominal_size':bad[-1]['sectors'][0].update(payload_healthy=True,size=512,payload=b'Z'*512)
+            elif change=='wrong_address':bad[-1]['sectors'][0].update(payload_healthy=True,recorded_head=1)
             elif change=='normal_track':bad[-1]['sectors']=copy.deepcopy(bad[-2]['sectors'])
             with self.subTest(change=change):self.assertIsNone(terminal_sample_region(bad,g))
 class RepeatedTerminalCheck(unittest.TestCase):

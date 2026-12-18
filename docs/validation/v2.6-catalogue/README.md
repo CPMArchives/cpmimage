@@ -205,7 +205,8 @@ in RAW and IMD. The [Windows and Linux runs](../v2.6-historical-import/allocatio
 used rebuilt helpers. These tests establish how the supplied parameters
 behave. Historical verification still depends on evidence for each layout.
 
-At the release checkpoint, compare the whole corpus, measure recognition
-latency on native Linux x64 and repeat the Windows ARM64 Osborne warning
-check alongside blank-side browsing. The [performance results](OPEN-EXPLANATIONS.md#raw-recognition-performance)
-cover emulated Linux x64 and document the intermittent Windows warning.
+The [2.6.0 qualification](../v2.6-release/README.md) records the 857-image
+comparison with 2.5.1, native Linux x64 timings and four successful pairs
+of historical Osborne and blank-side checks on the final Windows ARM64
+build. The [earlier measurements](OPEN-EXPLANATIONS.md#raw-recognition-performance)
+document the intermittent Windows warning and the effects of emulation.
