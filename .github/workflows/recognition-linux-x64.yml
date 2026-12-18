@@ -2,7 +2,7 @@ name: Native Linux x64 recognition
 on:
   workflow_dispatch:
   push:
-    branches: [codex/v26-release]
+    branches: [codex/v26-release, codex/v26-release-records]
     paths:
       - '.github/workflows/recognition-linux-x64.yml'
       - 'prototype/**'
@@ -48,3 +48,33 @@ jobs:
           for key in ['empty', 'blank_side', 'SIGMV001.DSK', 'SIGMV006.DSK', 'SIGMV008.DSK']:
               assert rows[key]['ms'] < 30000, rows[key]
           PY
+  desktop:
+    runs-on: ubuntu-24.04
+    container: debian:13
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install native Qt and build dependencies
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends build-essential cmake qt6-base-dev \
+            qt6-qpa-plugins python3-jsonschema libbz2-dev zlib1g-dev ca-certificates curl
+      - name: Check desktop deadlines without CPU emulation
+        run: |
+          set -eu
+          test "$(uname -m)" = x86_64
+          curl -fsSL --retry 3 https://github.com/CPMArchives/cpmimage/releases/download/v2.5.1/cpmwb-v2.5.1-corresponding-source.tar.gz -o "$RUNNER_TEMP/input.tar.gz"
+          echo "688fbd821ef93d7e2180112055fd2b10130d544b9f440fe8bdec511dcf23c72d  $RUNNER_TEMP/input.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/input.tar.gz" --strip-components=1 cpmimage/vendor/cpmtools-2.23.tar.gz cpmimage/vendor/libdsk-1.5.22.tar.gz
+          mkdir -p prototype/build
+          tar -xzf vendor/cpmtools-2.23.tar.gz -C prototype/build
+          sh packaging/scripts/build-helper-linux.sh
+          cmake -S prototype -B "$RUNNER_TEMP/gui" -DCMAKE_BUILD_TYPE=Release -DCPMWB_BUILD_CHANNEL=Release -DCPMWB_BUILD_COMMIT="$GITHUB_SHA"
+          cmake --build "$RUNNER_TEMP/gui" --target gui-check -j2
+          export CPMIMAGE_ROOT="$PWD" CPMIMAGE_HELPER="$PWD/prototype/build/helper-readonly"
+          export QT_QPA_PLATFORM=offscreen CPMIMAGE_PYTHON=/usr/bin/python3
+          for test in imageDiskSideBrowsesWithoutSaving formatPickerOffersCheckedGeometryForReadOnlyOpen saveWorkflow; do
+            "$RUNNER_TEMP/gui/gui-check" "$test"
+          done
