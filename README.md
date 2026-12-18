@@ -1,14 +1,14 @@
 # BetterW/B (Better Workbench)
 
-BetterW/B is the new name for CP/M Image Workbench starting with the 2.6 preview. It is a graphical file manager for CP/M disk images on macOS, Windows, and Linux. It bundles cpmtools for command-line use.
+BetterW/B is the new name for CP/M Image Workbench starting with version 2.6.0. It is a graphical file manager for CP/M disk images on macOS, Windows, and Linux. It bundles cpmtools for command-line use.
 
 [Application icon and wordmark](prototype/resources/README.md)
 
-## Download CP/M Image Workbench v2.5.1
+## Download BetterW/B v2.6.0
 
-Get the five platform packages, corresponding source, and SHA-256 checksums from the [v2.5.1 release downloads](https://github.com/CPMArchives/cpmimage/releases/tag/v2.5.1#assets).
+Get the five platform packages, corresponding source, and SHA-256 checksums from the [v2.6.0 release downloads](https://github.com/CPMArchives/cpmimage/releases/tag/v2.6.0#assets). See the [release notes](docs/RELEASE_NOTES_v2.6.md) and [qualification report](docs/validation/v2.6-release/README.md).
 
-- **macOS ARM64 (Apple silicon)** — Open the DMG and drag **CPMImageWorkbench.app** to **Applications**.
+- **macOS ARM64 (Apple silicon)** — Open the DMG and drag **CPMImageWorkbench.app** to **Applications**. The app is ad hoc signed and is not notarized.
 - **Windows ARM64 and x86-64** — Download and run the executable for your architecture.
 - **Linux ARM64 and x86-64** — Download the executable for your architecture and make it executable with `chmod +x`.
 
@@ -23,7 +23,7 @@ Get the five platform packages, corresponding source, and SHA-256 checksums from
 - Browse user areas and export individual files, selections, or entire user areas. In batch exports, choose which files to convert from CRLF to LF and trim at the first CP/M Ctrl+Z marker. Unchecked files keep their stored bytes. The file list shows record counts and the footer shows free filesystem space.
 - Import, rename, delete, and move files between user areas, edit supported attributes, and transfer files between open images.
 - Create or format images using a selected disk definition and manage reserved system tracks. Edits stay in a private working copy until Save or Save As.
-- Choose a disk definition from the bundled cpmtools catalogue or supply your own definitions. The format picker can suggest candidates and accepts manual selection.
+- Search 656 catalogue definitions and check their provenance and verification status. Of these, 365 can be used to interpret images. The format picker can suggest candidates and accepts manual selection.
 
 ## Workbench
 
@@ -39,7 +39,7 @@ About BetterW/B reports the version, source revision, build date, platform, and 
 
 ## Disk Format Editor
 
-Open **File → Disk Format Editor…** or launch it from the format picker. Create a definition, duplicate a catalogue entry, or import a standalone `diskdefs` file. Validate the definition, check it against an image, then save it to the picker or export it as a standalone definition. Reopen an image to apply an updated definition.
+Open **File → Disk Format Editor…** or launch it from the format picker. Create a definition, duplicate a catalogue entry, or import a standalone `diskdefs` file or a 22DISK definition. Validate the definition, check it against an image, then save it to the picker or export it as a standalone definition. Reopen an image to apply an updated definition.
 
 For IMD, JV3, and DMK images, the editor can check the sector mapping. Existing compatible mapping sidecars retain their original bytes when you open, check, or export from an image. The editor previews changes before you explicitly replace a legacy sidecar. See [Disk Format Editor help](docs/HELP.md#edit-disk-format-definitions).
 
@@ -74,7 +74,7 @@ supply, outside the GUI’s Save and Discard workflow.
 
 ## Build and packaging
 
-BetterW/B uses Qt 6 Widgets and C++17, a separate Python broker, and a native helper built from pinned cpmtools 2.23 and LibDsk 1.5.22 sources in the v2.5.1 release. See the [build instructions](docs/BUILDING.md), [engineering specification](docs/ENGINEERING_SPEC.md), and [roadmap](docs/ROADMAP.md).
+BetterW/B uses Qt 6 Widgets and C++17, a separate Python broker, and a native helper built from pinned cpmtools 2.23 and LibDsk 1.5.22 sources in the v2.6.0 release. See the [build instructions](docs/BUILDING.md), [engineering specification](docs/ENGINEERING_SPEC.md), and [roadmap](docs/ROADMAP.md).
 
 The committed fixtures are independently generated test data. Private VM state, downloaded dependencies, toolchain binaries, and generated application packages are excluded from Git. Redistributable binary packages include corresponding source and third-party notices.
 

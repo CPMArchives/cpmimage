@@ -1,6 +1,6 @@
 # BetterW/B 2.6.0 release qualification
 
-December 19, 2026 · Publication pending
+December 19, 2026 · [Published release](https://github.com/CPMArchives/cpmimage/releases/tag/v2.6.0)
 
 The feature freeze began at `cfccdfc`. The [release notes](../../RELEASE_NOTES_v2.6.md)
 describe the scope. The [checksums](SHA256SUMS.txt) identify the five release
