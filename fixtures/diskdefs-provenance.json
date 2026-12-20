@@ -46423,7 +46423,14 @@
       ],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "historical_writes": {
+        "mapping": "explicit_outback",
+        "captures": [
+          "AVARTAR2.IMD",
+          "AVATAR1A.IMD"
+        ]
+      }
     },
     "sdsystems-sbc300-cpm3": {
       "definition_sha256": "e3069cc9d994d6a61257acbf409a2648c6e63f92bdd0d805133104052b0df01c",
@@ -54246,7 +54253,13 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "historical_writes": {
+        "mapping": "alternating",
+        "captures": [
+          "001.IMD"
+        ]
+      }
     },
     "oer-epc-780": {
       "definition_sha256": "77c489f0adb8ad06613a7fc9f026bd21c0f67a8aaef501153c1492ef691bcc33",
@@ -54307,7 +54320,15 @@
       "related_image_evidence": [],
       "executable": true,
       "capability_findings": [],
-      "definition": null
+      "definition": null,
+      "historical_writes": {
+        "mapping": "alternating",
+        "captures": [
+          "005.IMD",
+          "006.IMD",
+          "008.IMD"
+        ]
+      }
     }
   },
   "layout_aliases": {

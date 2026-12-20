@@ -264,7 +264,12 @@ class ProtocolCheck(catalogue_check.CatalogueCheck):
             self.assertEqual(rows[name]['manufacturer'], 'Oettle & Reichler')
             summary = rows[name]['catalogue_status']['summary']
             self.assertIn('IMD image', summary)
-            self.assertIn('No RAW or IMD save test', summary)
+            self.assertIn('Save and reopen passed', summary)
+            self.assertIn('alternating-side RAW', summary)
+        avatar = rows['avatar-tc1']['catalogue_status']['summary']
+        self.assertIn('explicit OUTBACK', avatar)
+        self.assertIn('AVARTAR2.IMD', avatar)
+        self.assertNotIn('AVTR-TC1.IMD', avatar)
         self.assertEqual(aliases['SEE2'], '22disk-ibm2')
         self.assertIn('TRSI', rows['22disk-trs9']['catalogue_status']['kraemer_aliases'])
         self.assertNotIn('TRSI', rows['trsi']['catalogue_status'].get('kraemer_aliases', []))

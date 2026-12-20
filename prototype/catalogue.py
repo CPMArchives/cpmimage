@@ -267,6 +267,8 @@ def evidence_summary(record, checks):
         labels = ', '.join(f'{count} {label} image' + ('s' if count != 1 else '')
                            for label, count in counts if count)
         lines.append(f'Image-verified. Read evidence from {labels}.' if labels else record['summary'])
+    elif record.get('historical_writes'):
+        lines.append('Tested with image-specific profiles only.')
     elif checks and record.get('status') == 'no_recorded_verification':
         lines.append('No historical image verification recorded.')
     else:
@@ -281,6 +283,14 @@ def evidence_summary(record, checks):
         elif trial.get('write') == 'explicit_alt':
             result = 'read-only by default. Save and reopen passed with an explicit ALT mapping.'
         lines.append(f'Synthetic {kind.upper()} test · {result}')
-    if not checks and record.get('status') == 'image_verified':
+    historical = record.get('historical_writes')
+    if historical:
+        names = ', '.join(historical['captures'])
+        if historical['mapping'] == 'explicit_outback':
+            lines.append(f'Save and reopen passed on {names} with explicit OUTBACK profiles and on their OUTBACK-ordered RAW copies.')
+            lines.append('Keep the IMD profile. A readable directory alone cannot confirm side order.')
+        else:
+            lines.append(f'Save and reopen passed on {names} and their alternating-side RAW copies.')
+    elif not checks and record.get('status') == 'image_verified':
         lines.append('No RAW or IMD save test listed here.')
     return '\n'.join(lines)

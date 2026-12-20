@@ -63,9 +63,24 @@ The RAW pairs 001/004 and 005/009 are identical within each pair. Count four uni
 
 Select the EPC definition explicitly when several definitions fit. On 005.IMD the picker also offers 22disk-dat2 first. It describes 10 × 512 instead of the observed 5 × 1024. The 780 KiB capacity and 32 records per block establish 195 blocks. SCopy PC8000 specifies 194 blocks. Leave its DSM 193 unresolved. PC8000-2 agrees with the 702 KiB geometry but its CP/M 2.2 assumption remains provisional. None of the labels establishes a general PC8000 machine association.
 
+## RAW and IMD write qualification
+
+All 60 Save As cases passed. Each target exercised six distinct payloads in both RAW and IMD. The saved RAW bytes, saved IMD bytes and exported test files matched across macOS ARM64, Windows ARM64 and x86-64, and Linux ARM64 and x86-64. The Windows and Linux runs used ARM64 guests with x86-64 emulation. This covers the broker and native helpers. It does not qualify installers or automatic recognition.
+
+| Copies | Selected definition | Checks specific to the copies |
+| --- | --- | --- |
+| AVARTAR2, AVATAR1A | `avatar-tc1` | Wrote on side one. Required an explicit OUTBACK mapping on IMD and retained it on reopen. Rechecked NULU152A.LBR or L80.COM against known bytes. RAW used an OUTBACK projection. Keep the alternating companion originals unchanged. |
+| 001 | `oer-epc-702` | Reached the final two allocation blocks, 349 and 350. |
+| 005, 006 | `oer-epc-780` | Rejected the addition on a full disk, then replaced AUTODPB1.ASM in scratch. |
+| 008 | `oer-epc-780` | Added a file and checked the reserved region on a nonbootable disk. |
+
+The test discards and reapplies each edit, saves to a new file, reopens it and compares the exported bytes. An independent allocation check restricts changes to the intended directory slot and data blocks. The IMD check preserves the comment, track order, recording modes and sector addresses. Original hashes match all ten source pairs. The duplicate EPC payloads and the two Avatar captures with indistinguishable side orders do not count toward the six.
+
+The [write evidence](../../../fixtures/diskdefs-historical-writes.json) ties each result to a definition revision, mapping and input hashes. The [platform report](write-qualification.json) records passing test counts and the SHA-256 of each target's results serialized with Python `json.dumps(results, sort_keys=True, separators=(',', ':'))` in UTF-8. One write test contains twelve cases. The four guest targets also ran the Kraemer, SCopy, SIGM export, catalogue workload and OUTBACK controls. The macOS catalogue count includes inherited tests from unittest discovery. The guest runs use the catalogue suite's explicit test list.
+
 ## Reproduction and scope
 
-The [image evidence](images.json) records hashes and counts without redistributing disk contents. Every companion RAW file matches the corresponding IMD decoded in alternating track order with sectors sorted by ID. Export checks compare a sorted JSON map of lowercase user-zero filenames to file length and SHA-256, using compact separators. Stock cpmtools exports independently matched all eight populated test manifests. All comparisons exercised reading and export only. No write qualification is claimed.
+The [image evidence](images.json) records hashes and counts without redistributing disk contents. Every companion RAW file matches the corresponding IMD decoded in alternating track order with sectors sorted by ID. Export checks compare a sorted JSON map of lowercase user-zero filenames to file length and SHA-256, using compact separators. Stock cpmtools exports independently matched all eight populated test manifests. The separate write suite requires private inputs under `avatar` and `Oettle-Reichler` and skips when CPMWB_KRAEMER_DISKS is unset.
 
 Run from the repository root with the Workbench Python environment, the native helper in CPMIMAGE_HELPER and a private scratch directory. COLLECTION points to the local collection root.
 
@@ -76,6 +91,9 @@ python3 tools/reconcile_kraemer_update.py \
   "$sources/2026-12-20-kraemer/originals" "$SCRATCH/catalogue" "$CPMIMAGE_HELPER"
 python3 tools/check_kraemer_images.py "$COLLECTION" "$SCRATCH/evidence"
 python3 tools/build_bundled_catalogue.py --helper "$CPMIMAGE_HELPER" --check
+CPMIMAGE_ROOT="$PWD" CPMIMAGE_HELPER="$CPMIMAGE_HELPER" \
+  CPMWB_KRAEMER_DISKS="$COLLECTION" CPMWB_WRITE_RESULTS="$SCRATCH/write.json" \
+  python3 -I -B -m unittest discover -s prototype/tests -p kraemer_write_check.py -v
 ```
 
 Compare the staged master and update ledger to fixtures, the snapshot to prototype/tests and the CSVs to this folder. The image check writes the two explicit mapping profiles, images.json and the proposed EPC evidence rows in scratch. The association ledger keeps one row per unique RAW payload. Recheck a changed definition before attributing its previous evidence. The historical snapshot restores only the pre-update records needed by the earlier assembly tests.
