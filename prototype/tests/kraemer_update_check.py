@@ -59,6 +59,28 @@ class UpdateCheck(unittest.TestCase):
                          {'KRA2A','KRA3','PLY3'})
         self.assertIn('DSM=312 ',blocks['22disk-oly3'])
 
+    def test_write_evidence_is_scoped_to_qualified_copies(self):
+        from build_bundled_catalogue import historical_writes
+        ledger = json.loads((FIXTURES/'diskdefs-historical-writes.json').read_bytes())
+        entries = json.loads((FIXTURES/'diskdefs-provenance.json').read_bytes())['entries']
+        records = {r['capture']:r for r in json.loads((REPORT/'images.json').read_bytes())}
+        self.assertEqual(sum(len(proof['captures']) for proof in ledger.values()),6)
+        for fmt, proof in ledger.items():
+            entry = entries[fmt]
+            self.assertEqual(entry['historical_writes']['captures'],sorted(proof['captures']))
+            with self.assertRaises(ValueError):
+                historical_writes(entries,{fmt:dict(proof,definition_sha256='0'*64)})
+            for name, result in proof['captures'].items():
+                row = records[name]
+                self.assertEqual(row['definition'],fmt)
+                self.assertEqual(proof['mapping'],'explicit_outback' if 'outback_sha256' in row else 'alternating')
+                self.assertEqual(result['raw_sha256'],row.get('outback_sha256',row['raw_sha256']))
+                self.assertEqual(result['imd_sha256'],row['imd_sha256'])
+                self.assertEqual(result['full_rejection'],name in ('005.IMD','006.IMD'))
+                self.assertTrue(result['blocks'])
+            modified = catalogue.catalogue_status('changed',entry)
+            self.assertNotIn('historical_writes',modified)
+
     def test_image_scope(self):
         rows = json.loads((REPORT/'images.json').read_bytes())
         self.assertEqual(len(rows),10)

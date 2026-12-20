@@ -91,6 +91,28 @@ def container_checks(entries, checks, controls):
         entry['container_checks'] = coverage
 
 
+def historical_writes(entries, checks):
+    """Summarize reviewed round trips without authorizing writes on other disks."""
+    seen = set()
+    for name, proof in checks.items():
+        entry = entries.get(name)
+        captures = proof.get('captures', {})
+        if (not entry or not entry['executable']
+                or (proof.get('mapping') == 'alternating' and entry['status'] != 'image_verified')
+                or proof.get('definition_sha256') != entry['definition_sha256']
+                or proof.get('mapping') not in ('alternating', 'explicit_outback') or not captures):
+            raise ValueError(f'Review the historical write checks for {name} again.')
+        for capture, result in captures.items():
+            if (not all(re.fullmatch(r'[0-9a-f]{64}', result.get(k, ''))
+                        for k in ('raw_sha256','imd_sha256','saved_raw_sha256',
+                                  'saved_imd_sha256','exported_sha256'))
+                    or any(result[k] == result['saved_'+k] for k in ('raw_sha256','imd_sha256'))
+                    or result['imd_sha256'] in seen):
+                raise ValueError(f'Invalid historical write evidence for {capture}.')
+            seen.add(result['imd_sha256'])
+        entry['historical_writes'] = dict(mapping=proof['mapping'], captures=sorted(captures))
+
+
 def build(master, ledger, helper):
     associations = ledger['associations']
     blocks = catalogue.definitions(master)
@@ -238,6 +260,7 @@ def build(master, ledger, helper):
         if name not in geometries or geometries[name] != geometries.get(target):
             raise ValueError(f'Incompatible or unavailable alias {name} for {target}.')
         layout_aliases[name] = {**entries.pop(name), **alias}
+    historical_writes(entries, json.loads((ROOT/'fixtures/diskdefs-historical-writes.json').read_bytes()))
     container_checks(entries, json.loads((ROOT/'fixtures/diskdefs-container-checks.json').read_bytes()),
                      json.loads((ROOT/'fixtures/final-track-manifest.json').read_bytes()) +
                      json.loads((ROOT/'fixtures/container-controls.json').read_bytes()))

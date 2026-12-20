@@ -1,0 +1,95 @@
+{
+  "base_commit": "0f44489261bada2d79f79eaf69bdfb47d8c7b655",
+  "sha256": {
+    "fixtures/diskdefs-historical-writes.json": "42a8db4626b5ac3251c2b001bf47f856ae677cb5622cb600044294d078f87e9c",
+    "fixtures/diskdefs-provenance.json": "ef1933fd657a21f381ead10ace33e22c40e6879e23a012d0075c614c231482ec",
+    "prototype/catalogue.py": "7634f9e2b5866185613274e6e30ab3fd34a70971491d211e31f421aa199a64c6",
+    "tools/build_bundled_catalogue.py": "f0a5d9098f08e54b3c0f555053c69f04a0474eea5fc7b62fb5544a39d73a0ee5",
+    "prototype/tests/kraemer_write_check.py": "19b3b1a34c5f52be8049e9252bae708f5e4bd76dc86d49df61964e33817a9c0a",
+    "prototype/tests/kraemer_update_check.py": "e8b58e32ea5916a06eae15b29bea07b141cd6c6af4df57fa2d3f794b3060acec",
+    "prototype/tests/expanded_catalogue_check.py": "4975011f6a201b4f9a7f52120aa46b4386c762a1af2d19fbae4690d317f56ed0",
+    "docs/validation/v2.7-kraemer/images.json": "712fd3f0f6de115aa797e73307f639772e34d3523e0c9392cc078cd727086f15"
+  },
+  "targets": {
+    "macos-arm64": {
+      "helper_sha256": "3b15091fa4d9b0ccd07700a28d8ca1c5673d2f78f70e79c97e6da2d4a369239b",
+      "python_sha256": "35ffa2b4b2a02f2b51e4abd06144a76d7023bb103e0a50ede10011784e67c545",
+      "passed": {
+        "outback": 12,
+        "kraemer_update": 3,
+        "expanded_catalogue": 18,
+        "kraemer_write": 1
+      },
+      "write_cases": 12,
+      "canonical_results_sha256": "56ec3e24387efd6ff89536e0c2c7cffbe19bcbb1f9e488bae6eceb108ad4f04c"
+    },
+    "linux-arm64": {
+      "helper_sha256": "bdac0184e753697c07942e5206353fe7679a372b3b75316666146985e3bc018e",
+      "python_sha256": "3e01debfc85f5b41a9bd088ac8981309a5369ab78dcafb3174ae52fa58ad0e6c",
+      "passed": {
+        "kraemer": 7,
+        "scopy": 3,
+        "scopy_review": 4,
+        "sigm_exports": 1,
+        "catalogue_workload": 3,
+        "outback": 12,
+        "kraemer_update": 3,
+        "expanded_catalogue": 10,
+        "kraemer_write": 1
+      },
+      "write_cases": 12,
+      "canonical_results_sha256": "56ec3e24387efd6ff89536e0c2c7cffbe19bcbb1f9e488bae6eceb108ad4f04c"
+    },
+    "linux-x86-64": {
+      "helper_sha256": "73585c81db914692327048a786cce66baedbd0424c224f30cd1f84aa5c2a5fbe",
+      "python_sha256": "9f6141a7161b6d338d027cd4c94f41817584ac1358a16d649b3629af520b0a0f",
+      "passed": {
+        "kraemer": 7,
+        "scopy": 3,
+        "scopy_review": 4,
+        "sigm_exports": 1,
+        "catalogue_workload": 3,
+        "outback": 12,
+        "kraemer_update": 3,
+        "expanded_catalogue": 10,
+        "kraemer_write": 1
+      },
+      "write_cases": 12,
+      "canonical_results_sha256": "56ec3e24387efd6ff89536e0c2c7cffbe19bcbb1f9e488bae6eceb108ad4f04c"
+    },
+    "windows-arm64": {
+      "helper_sha256": "27d76d3f33ba1429ed0e62c7ebf6426985c255571e2fb0389302b54f5ed19dca",
+      "python_sha256": "46851212e3a4fc1846086dc9c7be10aeb156320b1f68dfbd86eafa56a4b0d8b4",
+      "passed": {
+        "kraemer": 7,
+        "scopy": 3,
+        "scopy_review": 4,
+        "sigm_exports": 1,
+        "catalogue_workload": 3,
+        "outback": 12,
+        "kraemer_update": 3,
+        "expanded_catalogue": 10,
+        "kraemer_write": 1
+      },
+      "write_cases": 12,
+      "canonical_results_sha256": "56ec3e24387efd6ff89536e0c2c7cffbe19bcbb1f9e488bae6eceb108ad4f04c"
+    },
+    "windows-x86-64": {
+      "helper_sha256": "477a218fbdcb3715e4cb5d22b96ca71c61317688e7d99f31ea62e0f029697b40",
+      "python_sha256": "7c2fc2b303a4ee3cc14cc17b47bc6e8bca98c78792edd123b846a560da44b203",
+      "passed": {
+        "kraemer": 7,
+        "scopy": 3,
+        "scopy_review": 4,
+        "sigm_exports": 1,
+        "catalogue_workload": 3,
+        "outback": 12,
+        "kraemer_update": 3,
+        "expanded_catalogue": 10,
+        "kraemer_write": 1
+      },
+      "write_cases": 12,
+      "canonical_results_sha256": "56ec3e24387efd6ff89536e0c2c7cffbe19bcbb1f9e488bae6eceb108ad4f04c"
+    }
+  }
+}

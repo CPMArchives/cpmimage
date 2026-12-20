@@ -1,0 +1,96 @@
+{
+  "avatar-tc1": {
+    "definition_sha256": "99190e6abaf22b433075ab60f83c7d11fd49fa11c89eed45fca97eb84ff84e4b",
+    "mapping": "explicit_outback",
+    "captures": {
+      "AVARTAR2.IMD": {
+        "raw_sha256": "9df0cba5bf1067b4f6cbcf77e0cf58770069454c5d74bbfd1d12e6cc18732410",
+        "imd_sha256": "0dc6e32b2dd2d1651ba8005d7d91f1596cba3b3a5214dfbd93af388f63bc71c4",
+        "saved_raw_sha256": "f845b641e27edcb09bbea1fb7c207d9b5a1bc1b98c1fbc668e2716f84be4bbe4",
+        "saved_imd_sha256": "7fa25d52c1569f8d889241f8cf9806a0a1d0da04d7723712eb6d9eae56351be0",
+        "exported_sha256": "df6fddfc8c483e2c6b8c0bd2130b4b648725a617cdbd71eeedcbe27bde7c3cb2",
+        "blocks": [
+          182,
+          183,
+          184,
+          185
+        ],
+        "full_rejection": false
+      },
+      "AVATAR1A.IMD": {
+        "raw_sha256": "7525ae8ddf4829d02c58313db88b087e18d03e948e30bad52241f7626720366f",
+        "imd_sha256": "b0aff49beef31b421d8acd2e8c9b1106076440e615d724c0354d4748f82bb596",
+        "saved_raw_sha256": "fa2f6142cb479b94dfe9667f077bc74dcd12c6db0f1d1c116c838734efc2fd4c",
+        "saved_imd_sha256": "3d53931965febe314d43544d539b58ec176873ef00067d033af14f67782cc002",
+        "exported_sha256": "df6fddfc8c483e2c6b8c0bd2130b4b648725a617cdbd71eeedcbe27bde7c3cb2",
+        "blocks": [
+          168,
+          169,
+          170,
+          171
+        ],
+        "full_rejection": false
+      }
+    }
+  },
+  "oer-epc-702": {
+    "definition_sha256": "95ac2d091d9078e1259c510c5f9210806e7051b36769cd68b9ba49859d53274e",
+    "mapping": "alternating",
+    "captures": {
+      "001.IMD": {
+        "raw_sha256": "f47d5563ac6aea9f27d310ba1a390907bc8e9491c146ce37529942961f91f613",
+        "imd_sha256": "b0da3dbfdf3401b8b50fc97132dfc737cdcdabfebcdc4734f928b63ea0792508",
+        "saved_raw_sha256": "510b7201c43e904b674e5097e1f8a3f55668431ee70044511eb1504072ebd010",
+        "saved_imd_sha256": "f44cb20f87f706619f3cedb2aae6c60571f370260c498b3c4cd26751e4fb8f9c",
+        "exported_sha256": "cb8abd2a06606345bb08a7522ced18b11ac0815b81ed470c991cdf385311e44e",
+        "blocks": [
+          349,
+          350
+        ],
+        "full_rejection": false
+      }
+    }
+  },
+  "oer-epc-780": {
+    "definition_sha256": "77c489f0adb8ad06613a7fc9f026bd21c0f67a8aaef501153c1492ef691bcc33",
+    "mapping": "alternating",
+    "captures": {
+      "005.IMD": {
+        "raw_sha256": "3aad441a6d41daab786eec034b941bffb05fd78b9f5a205587fa24211cbb6301",
+        "imd_sha256": "d8da731d82ed9bab545f0fd082ee3ea8f11a7fcad4e2989fbc3d91703b46a230",
+        "saved_raw_sha256": "76b7acd4b17140538eae8014ed5d39c3b69d2cc83079ff69d39f79d2cf32f543",
+        "saved_imd_sha256": "e2f3fbabb76b85075cc19bf8254d82b8b968bbcf5afcf1e8dbd4b04346fddf4e",
+        "exported_sha256": "df6fddfc8c483e2c6b8c0bd2130b4b648725a617cdbd71eeedcbe27bde7c3cb2",
+        "blocks": [
+          14,
+          15
+        ],
+        "full_rejection": true
+      },
+      "006.IMD": {
+        "raw_sha256": "97c36ea5f2db7d13757d4c5d15ffff198bafd8307abf14c20878ebacb02dc54a",
+        "imd_sha256": "ac8a41fb3a43ed263598f8266aae6541304ec25a75b052b0cf224649050d181d",
+        "saved_raw_sha256": "8414315e8146122894a9dde3d4ed3f665034e44d54aa7f0ff2ce49a376ce94a6",
+        "saved_imd_sha256": "134b755bbac764bb3fe175f7e180478cf360bba37d1366ed2c869c5e8a001de0",
+        "exported_sha256": "df6fddfc8c483e2c6b8c0bd2130b4b648725a617cdbd71eeedcbe27bde7c3cb2",
+        "blocks": [
+          8,
+          14
+        ],
+        "full_rejection": true
+      },
+      "008.IMD": {
+        "raw_sha256": "73aa35460263a32539d4ecc7fc209cb7ab7a494790946d3acc01a51811ffa058",
+        "imd_sha256": "338ce5b9f0aeb3cdbbee7f27b5270527607fc092542b298d7ae3bb9c9b8b714c",
+        "saved_raw_sha256": "7c446491944cb3d3c886128575b048f1ab5dea0ebe70d30fc646aa39b1c04317",
+        "saved_imd_sha256": "34f6a8fe79c7d787f4a0ef7ba67f3d6db95ca3b9ca69e45177220403b1b9478e",
+        "exported_sha256": "df6fddfc8c483e2c6b8c0bd2130b4b648725a617cdbd71eeedcbe27bde7c3cb2",
+        "blocks": [
+          104,
+          105
+        ],
+        "full_rejection": false
+      }
+    }
+  }
+}

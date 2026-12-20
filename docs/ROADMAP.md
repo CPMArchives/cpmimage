@@ -601,7 +601,7 @@ access when a lossless inverse has not been established.
 
 #### Format investigation increment — Reviewed reusable definitions and provenance
 
-The [December 20 Kraemer investigation](validation/v2.7-kraemer/README.md) reconciled 590 source IDs, verified two EPC layouts for reading and confirmed OUTBACK on two Avatar captures. Retain the following controls for reusable profiles.
+The [December 20 Kraemer investigation](validation/v2.7-kraemer/README.md) reconciled 590 source IDs, verified two EPC layouts for reading and confirmed OUTBACK on two Avatar captures. [Write qualification](validation/v2.7-kraemer/README.md#raw-and-imd-write-qualification) passed all 60 RAW and IMD Save As cases across five targets using the selected definitions and mappings. Retain the following controls for reusable profiles.
 
 - Use AVARTAR2.IMD to test two equally plausible directories with different file contents. Surface the traversal ambiguity before export and allow the user to confirm a profile with known file bytes.
 - Use EPC 005.IMD to test the distinction between observed 5 × 1024 sectors and a 10 × 512 interpretation with the same track size. Keep PC8000 and EPC evidence separate.
