@@ -38,6 +38,12 @@ Right-click a filename to access the same View, Export, Copy, Cut, Paste, Rename
 
 Choose **Open image** and select a disk image. If the format picker appears, compare the suggested definitions or search the catalogue. A plausible directory is evidence for an interpretation. Confirm the disk definition before making edits.
 
+### Automatic opening of reviewed disks
+
+Workbench can recognize the reviewed Avatar TC1 and Oettle & Reichler EPC disks even if you rename the image. It checks the reserved tracks, directory, allocation and contents of every file against a reviewed layout. Your explicit mapping or saved format choice takes precedence. Other disks with the same capacity can still require a choice.
+
+On the two populated Avatar IMDs, file contents distinguish OUTBACK from OUTOUT even though the filenames agree. When saving a new IMD, keep its format sidecar with it. The companion RAW files store alternating sides. Workbench reorders those bytes in a private read-only view. When reversing side one makes no difference, Workbench can show the files but leaves the side order unresolved.
+
 ### Why an image did not open or opened read-only
 
 Look above the file list. The notice explains what Workbench found and shows the actions available for this image. In the format picker, check the first line of the findings for the selected definition.

@@ -245,6 +245,41 @@ private slots:
         for (char ch : record) { data.append(ch); data.append(ch); }
         return data.leftJustified(16 + 1024, 0);
     }
+    void reviewedHistoricalImagesOpenWithoutAPicker() {
+        const QString disks = qEnvironmentVariable("CPMWB_KRAEMER_DISKS");
+        if (disks.isEmpty()) QSKIP("Private Kraemer images unavailable");
+        QTemporaryDir temp;
+        Window window(qEnvironmentVariable("CPMIMAGE_ROOT"), qEnvironmentVariable("CPMIMAGE_PYTHON","python3"),
+                      qEnvironmentVariable("CPMIMAGE_HELPER"), 30000, 2000, {}, temp.filePath("settings.ini"));
+        window.show();
+        QSignalSpy done(&window, &Window::completed);
+        QTimer dismiss;
+        bool prompted = false;
+        connect(&dismiss, &QTimer::timeout, this, [&] {
+            if (auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget())) {
+                prompted = true;
+                dialog->reject();
+            }
+        });
+        dismiss.start(100);
+        const auto check = [&](QString input, QString name, QString fmt, int entries) {
+            const auto path = temp.filePath(name);
+            QVERIFY(QFile::copy(disks + "/" + input, path));
+            done.clear();
+            window.inspectImage(path, {}, {});
+            QTRY_VERIFY_WITH_TIMEOUT(prompted || !done.isEmpty(), 35000);
+            QVERIFY(!prompted);
+            QVERIFY(done.takeFirst()[0].toBool());
+            QCOMPARE(window.findChild<QPushButton *>("chooseFormat")->text(), fmt);
+            QCOMPARE(window.entryCount(), entries);
+            QVERIFY(!QFile::exists(path + ".mapping.json"));
+            QVERIFY(!QFile::exists(path + ".cpmformat.json"));
+        };
+        check("avatar/AVARTAR2.IMD", "one.imd", "avatar-tc1", 19);
+        check("Oettle-Reichler/005.IMD", "two.imd", "oer-epc-780", 84);
+        check("Oettle-Reichler/001.img", "three.raw", "oer-epc-702", 84);
+        check("avatar/AVATAR1A.BIN", "four.raw", "avatar-tc1", 26);
+    }
     void protectedDmkShowsRecordedBytesAndEmptyTrack() {
         QTemporaryDir temp;
         const auto path = temp.filePath("protected.dmk");

@@ -48,7 +48,7 @@ Use `avatar-tc1` together with the explicit OUTBACK profile for each of the two 
 | AVATAR1A.IMD | 26 files exported. Only OUTBACK reproduces L80.COM from both Oettle & Reichler 008 and P112 P110CPM2/0/L80.CPM. The capture log describes added tools. |
 | AVARTAR1.IMD and AVTR-TC1.IMD | Reversing the second side leaves every byte unchanged. These captures cannot settle traversal. |
 
-The 2.7 development build can still infer OUTOUT on an unprofiled AVARTAR2.IMD. A clean directory alone is insufficient. Keep the tested mapping beside its specific copy. The AVA1 comparison retains its catalogue-wide RAW-only disposition. The two capture results do not establish a default for every Avatar image. No original sidecars were installed.
+Before automatic recognition, the development build could infer OUTOUT on an unprofiled AVARTAR2.IMD. A clean directory alone is insufficient. Keep the tested mapping beside its specific copy. The AVA1 comparison retains its catalogue-wide RAW-only disposition. The two capture results do not establish a default for every Avatar image. No original sidecars were installed.
 
 ## Oettle & Reichler EPC
 
@@ -61,7 +61,22 @@ Both CP/M Plus layouts use 80 cylinders, alternating heads, four reserved tracks
 
 The RAW pairs 001/004 and 005/009 are identical within each pair. Count four unique payloads. All four of those numbered captures export the same 84 files across the two geometries. Disk 006 has 81 files with 64 exact matches to 005. Disk 008 has 34 files and is labelled nonbootable. Boot-byte comparisons include the reserved region on all six disks.
 
-Select the EPC definition explicitly when several definitions fit. On 005.IMD the picker also offers 22disk-dat2 first. It describes 10 × 512 instead of the observed 5 × 1024. The 780 KiB capacity and 32 records per block establish 195 blocks. SCopy PC8000 specifies 194 blocks. Leave its DSM 193 unresolved. PC8000-2 agrees with the 702 KiB geometry but its CP/M 2.2 assumption remains provisional. None of the labels establishes a general PC8000 machine association.
+On 005.IMD the picker previously ranked 22disk-dat2 first. It describes 10 × 512 instead of the observed 5 × 1024. The 780 KiB capacity and 32 records per block establish 195 blocks. SCopy PC8000 specifies 194 blocks. Leave its DSM 193 unresolved. PC8000-2 agrees with the 702 KiB geometry but its CP/M 2.2 assumption remains provisional. None of the labels establishes a general PC8000 machine association.
+
+## Automatic recognition
+
+The [reading profiles](../../../fixtures/diskdefs-reading-profiles.json) use the definition revision, traversal, reserved-byte hash and user-zero export manifest. The six populated references come from [the image investigation](images.json). The sparse Avatar reference uses the same reserved area and the one AVATAR.SYS export from the [previous independent check](../v2.4-recognition/short-checksum-qualification.json). Filenames of disk images play no part in matching.
+
+Automatic opening requires one confirmed profile. A populated directory, clean allocation, an exact reserved area and matching names, sizes and hashes for every file are required. The broker checks the source and definition again on open. Explicit mappings take precedence. A complete search retains competing candidates. An IMD interpretation using the actual sector units ranks above a regrouped view when other evidence ties. No broader machine or write certification follows from a match.
+
+| macOS ARM64 control | Result |
+| --- | --- |
+| AVARTAR2 and AVATAR1A | OUTBACK reproduced 19 and 26 exports respectively. The competing OUTOUT manifests differed. Automatic IMD saves reproduced the previous explicit-profile results. Reordered RAW inputs stay read-only. |
+| AVARTAR1 and AVTR-TC1 | The two IMDs, shared RAW payload and original TD0 reproduce AVATAR.SYS. The bytes cannot distinguish side order. Open read-only. |
+| EPC 001/004, 005/009, 006 and 008 | All six IMDs and four unique RAW payloads match the reviewed EPC layouts. A modified 005 boot area prevents automatic opening while preserving the recorded sector-size preference. |
+| Negative controls | A changed Avatar side one prevents automatic selection. An intervening mapping or changed source invalidates the pending open. TeleVideo vsx-cpm and Multitech mic504_1 share the 702 KiB layout's byte count and retain their own exports. |
+
+The desktop test opens four renamed scratch copies without a picker and checks the selected definition and file count. The broker tests cover detached and paired sources, reserved bytes, file contents, original preservation and missing or conflicting evidence. The earlier five-platform write results below apply to the explicit profiles at that checkpoint. Automatic recognition has been exercised locally on macOS.
 
 ## RAW and IMD write qualification
 
@@ -94,6 +109,11 @@ python3 tools/build_bundled_catalogue.py --helper "$CPMIMAGE_HELPER" --check
 CPMIMAGE_ROOT="$PWD" CPMIMAGE_HELPER="$CPMIMAGE_HELPER" \
   CPMWB_KRAEMER_DISKS="$COLLECTION" CPMWB_WRITE_RESULTS="$SCRATCH/write.json" \
   python3 -I -B -m unittest discover -s prototype/tests -p kraemer_write_check.py -v
+CPMIMAGE_ROOT="$PWD" CPMIMAGE_HELPER="$CPMIMAGE_HELPER" CPMWB_KRAEMER_DISKS="$COLLECTION" \
+  python3 -I -B -m unittest discover -s prototype/tests -p kraemer_recognition_check.py -v
+QT_QPA_PLATFORM=offscreen CPMIMAGE_ROOT="$PWD" CPMIMAGE_HELPER="$CPMIMAGE_HELPER" \
+  CPMIMAGE_PYTHON="$(command -v python3)" CPMWB_KRAEMER_DISKS="$COLLECTION" \
+  "$BUILD/gui-check" reviewedHistoricalImagesOpenWithoutAPicker
 ```
 
 Compare the staged master and update ledger to fixtures, the snapshot to prototype/tests and the CSVs to this folder. The image check writes the two explicit mapping profiles, images.json and the proposed EPC evidence rows in scratch. The association ledger keeps one row per unique RAW payload. Recheck a changed definition before attributing its previous evidence. The historical snapshot restores only the pre-update records needed by the earlier assembly tests.

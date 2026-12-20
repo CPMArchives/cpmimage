@@ -54489,5 +54489,68 @@
         }
       }
     }
-  ]
+  ],
+  "reading_profiles": {
+    "avatar-tc1": {
+      "definition_sha256": "99190e6abaf22b433075ab60f83c7d11fd49fa11c89eed45fca97eb84ff84e4b",
+      "order": "outback",
+      "references": [
+        {
+          "boot_bytes": 15360,
+          "boot_sha256": "2fb78c96a026301d070e6cc65a18ab8277076929c273c6f88172f8d70eeb327e",
+          "files": 19,
+          "manifest_sha256": "672a29410f5a9a96c6565861c6a16bf438ce835069944695d18b48a2a93e418f"
+        },
+        {
+          "boot_bytes": 15360,
+          "boot_sha256": "2fb78c96a026301d070e6cc65a18ab8277076929c273c6f88172f8d70eeb327e",
+          "files": 26,
+          "manifest_sha256": "69ec2c5868a4bcd4cb507590a2836691326e99951fc893f4e315990515a25617"
+        },
+        {
+          "boot_bytes": 15360,
+          "boot_sha256": "2fb78c96a026301d070e6cc65a18ab8277076929c273c6f88172f8d70eeb327e",
+          "files": 1,
+          "manifest_sha256": "5d3305865394d4df7e741efef5635d116f46fbd46c9e2c9a903839a37b403e37",
+          "equivalent_orders": true
+        }
+      ]
+    },
+    "oer-epc-702": {
+      "definition_sha256": "95ac2d091d9078e1259c510c5f9210806e7051b36769cd68b9ba49859d53274e",
+      "order": "alternating",
+      "references": [
+        {
+          "boot_bytes": 18432,
+          "boot_sha256": "f9138735825f3dfd49c6c926e01067e15913de9aa3bdb77ef9dc94eae5189d0e",
+          "files": 84,
+          "manifest_sha256": "a510b91fd269460d5136ba1c870fc82aad9e1f27ad57ed6c0930a47830beab27"
+        }
+      ]
+    },
+    "oer-epc-780": {
+      "definition_sha256": "77c489f0adb8ad06613a7fc9f026bd21c0f67a8aaef501153c1492ef691bcc33",
+      "order": "alternating",
+      "references": [
+        {
+          "boot_bytes": 20480,
+          "boot_sha256": "dc52737c0734a7bae7692b4856435884a236bf37785993bd021798f8aa0e00ff",
+          "files": 84,
+          "manifest_sha256": "a510b91fd269460d5136ba1c870fc82aad9e1f27ad57ed6c0930a47830beab27"
+        },
+        {
+          "boot_bytes": 20480,
+          "boot_sha256": "0b914668c2a1e87cb6618ad82674505d2fc2ad26291675a1edcfb5e1daf68b72",
+          "files": 81,
+          "manifest_sha256": "08f5295169b1cf1bea4ade49e84fb2b313b129e71f39c8efcf34ee8a5d4e3837"
+        },
+        {
+          "boot_bytes": 20480,
+          "boot_sha256": "b3eaa4d716b893fe75ef764489d681d6caf919affb7981fa78d0b55f0cc3ebf7",
+          "files": 34,
+          "manifest_sha256": "7528568e88bc25f4163dfab842c260a80b5c7d529ec70c6179626710afffafb8"
+        }
+      ]
+    }
+  }
 }

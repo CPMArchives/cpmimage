@@ -603,8 +603,8 @@ access when a lossless inverse has not been established.
 
 The [December 20 Kraemer investigation](validation/v2.7-kraemer/README.md) reconciled 590 source IDs, verified two EPC layouts for reading and confirmed OUTBACK on two Avatar captures. [Write qualification](validation/v2.7-kraemer/README.md#raw-and-imd-write-qualification) passed all 60 RAW and IMD Save As cases across five targets using the selected definitions and mappings. Retain the following controls for reusable profiles.
 
-- Use AVARTAR2.IMD to test two equally plausible directories with different file contents. Surface the traversal ambiguity before export and allow the user to confirm a profile with known file bytes.
-- Use EPC 005.IMD to test the distinction between observed 5 × 1024 sectors and a 10 × 512 interpretation with the same track size. Keep PC8000 and EPC evidence separate.
+- [Automatic recognition on macOS](validation/v2.7-kraemer/README.md#automatic-recognition) now rechecks the reserved area and every exported file before opening a reviewed profile. AVARTAR2.IMD distinguishes OUTBACK from OUTOUT by file bytes. Retain the explicit mapping workflow for unmatched copies. Qualify the new recognition path on Windows and Linux.
+- EPC 005.IMD now favors the recorded 5 × 1024 sectors over a 10 × 512 regrouping when other evidence ties. The reviewed EPC files also distinguish companion RAW copies. Keep PC8000 and EPC evidence separate.
 
 - Save reviewed investigation results as reusable definitions and explicit physical-layout profiles, retaining proposed/confirmed status, source hashes, changed fields, algorithm/tool versions and verification results.
 - Revalidate saved results against each new image. Preserve aliases and distinct physical profiles; do not turn a successful prior selection into automatic confirmation of another capture.

@@ -113,6 +113,21 @@ def historical_writes(entries, checks):
         entry['historical_writes'] = dict(mapping=proof['mapping'], captures=sorted(captures))
 
 
+def reading_profiles(entries, ledger):
+    """Compile reviewed traversal evidence, bound to the exact definition revision."""
+    profiles = {}
+    for name, record in ledger.items():
+        if (not entries[name]['executable'] or entries[name]['definition_sha256'] != record['definition_sha256']
+                or record['order'] not in ('alternating', 'outback') or not record['references']):
+            raise ValueError(f'Review the historical reading profile for {name} again.')
+        for ref in record['references']:
+            if (not all(re.fullmatch(r'[0-9a-f]{64}', ref[k]) for k in ('boot_sha256', 'manifest_sha256'))
+                    or ref['files'] < 1 or ref['boot_bytes'] < 1):
+                raise ValueError(f'Invalid reading evidence for {name}.')
+        profiles[name] = record
+    return profiles
+
+
 def build(master, ledger, helper):
     associations = ledger['associations']
     blocks = catalogue.definitions(master)
@@ -267,7 +282,9 @@ def build(master, ledger, helper):
     return ''.join(executable.values()), dict(schema_version=1,
         master_sha256=hashlib.sha256(master.encode()).hexdigest(),
         associations_sha256=hashlib.sha256(json.dumps(ledger,sort_keys=True).encode()).hexdigest(),
-        upstream=upstream, entries=entries, layout_aliases=layout_aliases, raw_pairs=raw_pairs)
+        upstream=upstream, entries=entries, layout_aliases=layout_aliases, raw_pairs=raw_pairs,
+        reading_profiles=reading_profiles(entries, json.loads(
+            (ROOT/'fixtures/diskdefs-reading-profiles.json').read_bytes())))
 
 
 def main():

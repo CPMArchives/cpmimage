@@ -1347,7 +1347,8 @@ void Window::inspectImage(const QString &path, const QString &explicitFormat, co
         loadCatalogue(cataloguePath);
         return;
     }
-    begin({{"op", "inspect"}, {"image", requestedImage}, {"explicit_format", requestedFormat}, {"container", requestedContainer}});
+    begin({{"op", "inspect"}, {"image", requestedImage}, {"explicit_format", requestedFormat}, {"container", requestedContainer},
+           {"prefer_reviewed", true}});
 }
 void Window::openImage(const QString &path, const QString &fmt, const QString &type) {
     if (busy) return;
@@ -1397,6 +1398,7 @@ void Window::openDefinition(const QJsonObject &definition, bool sidecar, bool sw
     if (!fingerprint.isEmpty()) request["source_sha256"] = fingerprint;
     if (definition.contains("definition_sha256")) request["definition_sha256"] = definition["definition_sha256"];
     if (definition["raw_layout"].isObject()) request["raw_layout"] = definition["raw_layout"];
+    if (definition["evaluation"].toObject()["reviewed_layout"].toBool()) request["require_reviewed"] = true;
     if (definition["reading_hypothesis"].isString()) request["reading_hypothesis"] = definition["reading_hypothesis"];
     begin(request);
 }
@@ -1645,6 +1647,8 @@ void Window::chooseFormat(const QJsonObject &inspection, bool switching) {
                                 reason = "more file contents match independently verified copies";
                             else if (rank.size()>=8 && compared.size()>=8 && rank.at(7)!=compared.at(7))
                                 reason = "agreement with recorded boot parameters provides stronger evidence";
+                            else if (rank.size()>=9 && compared.size()>=9 && rank.at(8)!=compared.at(8))
+                                reason = "the recorded IMD sector sizes match without regrouping";
                             else if (rank != compared)
                                 reason = "filesystem consistency provides stronger evidence";
                             if (!reason.isEmpty())
@@ -3195,8 +3199,9 @@ void Window::showImageInformation() {
     int populated=0;
     for(int area=1;area<userAreas->count();++area)
         if(userAreas->item(area)->data(Qt::UserRole+1).toInt()>0) ++populated;
-    auto details=QString("Source image: %1\nImage layout: %2\nFormat identifier: %3\nContainer: %4\nFiles: %5\nPopulated user areas: %6 of %9\n\nSnapshot SHA-256: %7\nRead-only normalization: %8\n\nEdits affect a private copy until you save.\nThe selected definition is an interpretation of the source image.\nExport retains CP/M record padding.")
-        .arg(image,formats->text(),format,container).arg(directoryEntries.size()).arg(populated).arg(snapshotHash,imageNote).arg(userAreas->count()-1);
+    const auto note = imageNote == "None." ? "Read-only normalization: None." : imageNote;
+    auto details=QString("Source image: %1\nImage layout: %2\nFormat identifier: %3\nContainer: %4\nFiles: %5\nPopulated user areas: %6 of %9\n\nSnapshot SHA-256: %7\n%8\n\nEdits affect a private copy until you save.\nThe selected definition is an interpretation of the source image.\nExport retains CP/M record padding.")
+        .arg(image,formats->text(),format,container).arg(directoryEntries.size()).arg(populated).arg(snapshotHash,note).arg(userAreas->count()-1);
     if (!sideOriginal.isEmpty()) {
         details = QString("Source image: %1\nContainer: IMD\nOriginal image SHA-256: %2\n\nThis complete image is read-only. Workbench displays verified CP/M files through a private read-only view. The image has differing track layouts or recorded addresses; it cannot safely be edited in place. Every original track remains preserved and is available in Physical Disk Inspector.\n\nImage layout for file browsing: %3\nFiles: %4\nFile-browsing view SHA-256: %5\n\nFiles can be viewed and exported. To make changes, use Convert to Editable Image. Workbench offers a new double-sided image only if it can verify that the complete filesystem and every recorded sector payload are preserved. If that cannot be verified, the image remains read-only.\n\nExport retains CP/M record padding.")
             .arg(sideOriginal, sideFingerprint, format).arg(directoryEntries.size()).arg(snapshotHash);
@@ -4028,7 +4033,8 @@ void Window::readReply() {
             acceptCatalogue(result);
             if (newImagePicker) { chooseFormat({}, false); return; }
             if (!requestedImage.isEmpty()) {
-                begin({{"op","inspect"}, {"image",requestedImage}, {"explicit_format",requestedFormat}, {"container",requestedContainer}});
+                begin({{"op","inspect"}, {"image",requestedImage}, {"explicit_format",requestedFormat}, {"container",requestedContainer},
+                       {"prefer_reviewed",true}});
             } else {
                 setBusy(false);
                 status->setText(QString("Loaded %1 disk definitions.").arg(catalogueRows.size()));
@@ -4132,6 +4138,16 @@ void Window::readReply() {
                 }
             }
         }
+        const auto reviewed = result["reviewed_format"].toString();
+        if (!reviewed.isEmpty() && warning.isEmpty() && sideOriginal.isEmpty()) {
+            for (const auto &value : result["candidates"].toArray()) {
+                const auto row = value.toObject();
+                if (row["id"].toString() == reviewed && row["evaluation"].toObject()["reviewed_layout"].toBool()) {
+                    openDefinition(row, false, false);
+                    return;
+                }
+            }
+        }
         if (!sideOriginal.isEmpty()) {
             QJsonObject unique;
             int matches = 0;
@@ -4183,6 +4199,7 @@ void Window::readReply() {
         const auto tail = result["unused_tail_filled"];
         if (!tail.isUndefined() && !tail.isBool()) { invalid(); return; }
         imageNote = tail.toBool() ? "Unused image tail filled with E5 in the temporary snapshot; original unchanged." : "None.";
+        if (result["interpretation_notice"].isString()) imageNote = result["interpretation_notice"].toString();
         snapshotHash=result["source_sha256"].toString();
         imageGeometry = result["geometry"].toObject();
         imdComment = result["imd_comment"].toString();
@@ -4215,6 +4232,8 @@ void Window::readReply() {
         updateUserAreas();
         { QSignalBlocker block(userAreas); userAreas->setCurrentItem(userAreas->item(1)); }
         showUserArea();
+        if (sideOriginal.isEmpty() && result["reviewed_layout"].toBool())
+            status->setText(format + " · " + imageNote);
     } else {
         const double size = result["size"].toDouble(-1);
         if (batchActive) {
