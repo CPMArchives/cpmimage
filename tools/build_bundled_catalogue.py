@@ -113,6 +113,78 @@ def historical_writes(entries, checks):
         entry['historical_writes'] = dict(mapping=proof['mapping'], captures=sorted(captures))
 
 
+def reading_profiles(entries, ledger):
+    """Compile reviewed traversal evidence, bound to the exact definition revision."""
+    profiles = {}
+    for name, record in ledger.items():
+        if (not entries[name]['executable'] or entries[name]['definition_sha256'] != record['definition_sha256']
+                or record['order'] not in ('alternating', 'outback') or not record['references']):
+            raise ValueError(f'Review the historical reading profile for {name} again.')
+        for ref in record['references']:
+            if (not all(re.fullmatch(r'[0-9a-f]{64}', ref[k]) for k in ('boot_sha256', 'manifest_sha256'))
+                    or ref['files'] < 1 or ref['boot_bytes'] < 1):
+                raise ValueError(f'Invalid reading evidence for {name}.')
+        profiles[name] = record
+    return profiles
+
+
+def verified_captures(entries, associations, records):
+    """Bind private verification results to the reviewed revision and source bytes."""
+    index = {}
+    for fmt, group in records.items():
+        revision = group['definition_sha256']
+        if not entries[fmt]['executable'] or entries[fmt]['definition_sha256'] != revision:
+            raise ValueError(f'Review the verified captures for {fmt} again.')
+        disks = {r['disk']: r for r in associations.get(fmt, [])}
+        for name, row in group['disks'].items():
+            sources = row['sources']
+            if row['reference'] == 'independent-allocation':
+                # The headered MYZ80 sample has no TD0 association.
+                if fmt != 'myz80' or set(sources) != {'raw'} or row['raw_view'].get('header') != 256:
+                    raise ValueError(f'Unexpected independent capture for {fmt}.')
+                association = {}
+                expected = 'independent-allocation'
+            else:
+                association = disks[name]
+                expected = association.get('verification_sha256') or 'cross-container'
+                if len(sources) < 2:
+                    raise ValueError(f'Missing companion evidence for {fmt}/{name}.')
+            if (row['reference'] != expected or row['files'] < 1 or row['boot_bytes'] < 0
+                    or not sources.keys() <= {'raw', 'imd', 'td0'}
+                    or ('td0' in sources and sources['td0'] != association['td0_sha256'])
+                    or not all(re.fullmatch('[0-9a-f]{64}', sha) for sha in
+                               [row['manifest_sha256'], row['boot_sha256'], *sources.values()])):
+                raise ValueError(f'Invalid verification record for {fmt}/{name}.')
+            for kind, sha in sources.items():
+                proof = dict(format=fmt, definition_sha256=revision, container=kind,
+                             files=row['files'], manifest_sha256=row['manifest_sha256'],
+                             boot_bytes=row['boot_bytes'], boot_sha256=row['boot_sha256'])
+                if kind == 'raw' and 'raw_view' in row:
+                    view = row['raw_view']
+                    allowed = {'order', 'tracks', 'offset', 'paired_cylinders', 'header',
+                               'excluded_span', 'terminal_sample_source'}
+                    if (not view.keys() <= allowed
+                            or view['order'] not in ('alternating', 'side_major', 'as_stored')
+                            or not 0 < view.get('tracks', 1) <= 1024 or view.get('offset', 0) < 0
+                            or ('header' in view and expected != 'independent-allocation')
+                            or ('terminal_sample_source' in view and view['terminal_sample_source'] != sources['td0'])
+                            or ('excluded_span' in view and (len(view['excluded_span']) != 2
+                                                            or min(view['excluded_span']) <= 0))
+                            or ('paired_cylinders' in view and (view['order'] != 'side_major'
+                                    or not 0 < 2 * view['paired_cylinders'] <= view['tracks']))):
+                        raise ValueError(f'Invalid capture view for {fmt}/{name}.')
+                    proof['raw_view'] = view
+                if index.setdefault(sha, proof) != proof:
+                    raise ValueError(f'Conflicting verification records for {sha}.')
+            if 'reconstruction_sha256' in row:
+                sha = row['reconstruction_sha256']
+                evidence = json.loads((ROOT/'docs/validation/v2.4-rm-sd/reconstructed-raw.json').read_bytes())
+                if fmt != 'rm-sd' or sha != evidence['raw']['sha256'] or sha in index:
+                    raise ValueError('Unverified reconstructed image.')
+                index[sha] = dict(index[sources['raw']], reconstructed=True)
+    return index
+
+
 def build(master, ledger, helper):
     associations = ledger['associations']
     blocks = catalogue.definitions(master)
@@ -267,7 +339,11 @@ def build(master, ledger, helper):
     return ''.join(executable.values()), dict(schema_version=1,
         master_sha256=hashlib.sha256(master.encode()).hexdigest(),
         associations_sha256=hashlib.sha256(json.dumps(ledger,sort_keys=True).encode()).hexdigest(),
-        upstream=upstream, entries=entries, layout_aliases=layout_aliases, raw_pairs=raw_pairs)
+        upstream=upstream, entries=entries, layout_aliases=layout_aliases, raw_pairs=raw_pairs,
+        verified_captures=verified_captures(entries, associations, json.loads(
+            (ROOT/'fixtures/diskdefs-verified-captures.json').read_bytes())),
+        reading_profiles=reading_profiles(entries, json.loads(
+            (ROOT/'fixtures/diskdefs-reading-profiles.json').read_bytes())))
 
 
 def main():

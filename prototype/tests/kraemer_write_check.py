@@ -86,7 +86,7 @@ class WriteChecks(unittest.TestCase):
         self.assertEqual(digest(new),digest(expected))
         return used
 
-    def exercise(self,b,case,kind,raw,imd,order,profile):
+    def exercise(self,b,case,kind,raw,imd,order,profile,*,automatic=False):
         fmt = case['definition']
         name = Path(case['capture']).stem
         folder = b.folder/(name+'-'+kind)
@@ -94,10 +94,14 @@ class WriteChecks(unittest.TestCase):
         original = imd if kind=='imd' else raw
         source = folder/('private.'+kind)
         source.write_bytes(original)
-        if kind=='imd' and fmt=='avatar-tc1':
+        if kind=='imd' and fmt=='avatar-tc1' and not automatic:
             Path(str(source)+'.mapping.json').write_text(json.dumps(profile))
         q = b.request
         opened = q('open',image=str(source),format=fmt,container=kind)
+        if automatic:
+            self.assertIn('OUTBACK',opened['interpretation_notice'])
+            self.assertNotIn('read_only_view',opened)
+            self.assertFalse(Path(str(source)+'.mapping.json').exists())
         self.assertEqual(opened['definition_sha256'],case['definition_sha256'])
         self.assertEqual(len(opened['entries']),case['files'])
         token = opened['session']
@@ -155,7 +159,13 @@ class WriteChecks(unittest.TestCase):
         return dict(saved_sha256=digest(saved),logical_raw_sha256=digest(output),
                     exported_sha256=digest(payload),blocks=blocks,full_rejection=full)
 
+    def test_automatic_avatar_writes(self):
+        self.run_cases(automatic=True)
+
     def test_historical_writes(self):
+        self.run_cases(automatic=False)
+
+    def run_cases(self, *, automatic):
         records = {Path(r['capture']).stem:r for r in json.loads((REPORT/'images.json').read_bytes())}
         disks = Path(os.environ['CPMWB_KRAEMER_DISKS'])
         checks = json.loads((ROOT/'fixtures/diskdefs-historical-writes.json').read_bytes())
@@ -167,6 +177,8 @@ class WriteChecks(unittest.TestCase):
         for name in CASES:
             case = records[name]
             avatar = case['definition']=='avatar-tc1'
+            if automatic and not avatar:
+                continue
             base = disks/('avatar' if avatar else 'Oettle-Reichler')
             if not base.is_dir():
                 base = disks
@@ -183,16 +195,17 @@ class WriteChecks(unittest.TestCase):
             profile = dict(track_order=[list(a) for a in order],
                            default=dict(mode=layout[1][0][1],size=size,sectors=sorted(ids)))
             pair = results[name] = {}
-            for kind in ('raw','imd'):
+            for kind in (('imd',) if automatic else ('raw','imd')):
                 with self.subTest(capture=name,container=kind):
-                    pair[kind] = self.exercise(b,case,kind,raw,imd,order,profile)
+                    pair[kind] = self.exercise(b,case,kind,raw,imd,order,profile,automatic=automatic)
                     print(name,kind,pair[kind]['logical_raw_sha256'],flush=True)
-            if len(pair)==2:
-                self.assertEqual(pair['raw']['logical_raw_sha256'],pair['imd']['logical_raw_sha256'])
                 proof = checks[case['definition']]['captures'][case['capture']]
-                for kind, result in pair.items():
+                if kind in pair:
+                    result = pair[kind]
                     self.assertEqual(result['saved_sha256'],proof['saved_'+kind+'_sha256'])
                     for key in ('exported_sha256','blocks','full_rejection'):
                         self.assertEqual(result[key],proof[key])
-        if os.environ.get('CPMWB_WRITE_RESULTS') and all(len(p)==2 for p in results.values()):
+            if len(pair)==2:
+                self.assertEqual(pair['raw']['logical_raw_sha256'],pair['imd']['logical_raw_sha256'])
+        if not automatic and os.environ.get('CPMWB_WRITE_RESULTS') and all(len(p)==2 for p in results.values()):
             Path(os.environ['CPMWB_WRITE_RESULTS']).write_text(json.dumps(results,indent=2)+'\n',encoding='utf-8')

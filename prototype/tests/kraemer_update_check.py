@@ -2,6 +2,7 @@
 """Check the December 20 decisions without the contributor's private files."""
 from collections import Counter
 import csv
+import hashlib
 import json
 from pathlib import Path
 import sys
@@ -16,6 +17,30 @@ FIXTURES = ROOT/'fixtures'
 
 
 class UpdateCheck(unittest.TestCase):
+    def test_reading_profiles_use_reviewed_exports_and_exact_revisions(self):
+        from build_bundled_catalogue import reading_profiles
+        ledger = json.loads((FIXTURES/'diskdefs-reading-profiles.json').read_bytes())
+        bundle = json.loads((FIXTURES/'diskdefs-provenance.json').read_bytes())
+        self.assertEqual(bundle['reading_profiles'],ledger)
+        evidence = json.loads((REPORT/'images.json').read_bytes())
+        for name, profile in ledger.items():
+            archived = [row for row in evidence if row['definition']==name and 'manifest_sha256' in row]
+            self.assertTrue(archived)
+            for row in archived:
+                self.assertEqual(profile['order'],'outback' if 'outback_sha256' in row else 'alternating')
+                self.assertEqual(profile['definition_sha256'],row['definition_sha256'])
+            refs = profile['references']
+            self.assertEqual({(r['boot_sha256'],r['boot_bytes'],r['files'],r['manifest_sha256'])
+                              for r in refs if not r.get('equivalent_orders')},
+                             {(r['boot_sha256'],r['boot_bytes'],r['files'],r['manifest_sha256']) for r in archived})
+            with self.assertRaises(ValueError):
+                reading_profiles(bundle['entries'],{name:dict(profile,definition_sha256='0'*64)})
+        sparse, = [r for r in ledger['avatar-tc1']['references'] if r.get('equivalent_orders')]
+        archive = REPORT.parent/'v2.4-recognition/short-checksum-qualification.json'
+        prior, = [r for r in json.loads(archive.read_bytes()) if r['name']=='avtr-tc1']
+        data = {'avatar.sys':[prior['gui_bytes'],prior['gui_sha256']]}
+        self.assertEqual(sparse['manifest_sha256'],hashlib.sha256(json.dumps(data,separators=(',',':')).encode()).hexdigest())
+
     def test_inventory_and_holds(self):
         with (REPORT/'reconciliation.csv').open(encoding='utf-8') as f:
             rows = list(csv.DictReader(f))

@@ -245,6 +245,51 @@ private slots:
         for (char ch : record) { data.append(ch); data.append(ch); }
         return data.leftJustified(16 + 1024, 0);
     }
+    void reviewedHistoricalImagesOpenWithoutAPicker() {
+        const QString disks = qEnvironmentVariable("CPMWB_KRAEMER_DISKS");
+        if (disks.isEmpty()) QSKIP("Private Kraemer images unavailable");
+        QTemporaryDir temp;
+        Window window(qEnvironmentVariable("CPMIMAGE_ROOT"), qEnvironmentVariable("CPMIMAGE_PYTHON","python3"),
+                      qEnvironmentVariable("CPMIMAGE_HELPER"), 30000, 2000, {}, temp.filePath("settings.ini"));
+        window.show();
+        QSignalSpy done(&window, &Window::completed);
+        QTimer dismiss;
+        QString prompt;
+        connect(&dismiss, &QTimer::timeout, this, [&] {
+            if (auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget())) {
+                prompt = dialog->windowTitle() + " " + dialog->objectName();
+                dialog->reject();
+            }
+        });
+        dismiss.start(100);
+        const auto check = [&](QString input, QString name, QString fmt, int entries) {
+            const auto path = temp.filePath(name);
+            QVERIFY(QFile::copy(disks + "/" + input, path));
+            done.clear();
+            prompt.clear();
+            window.inspectImage(path, {}, {});
+            QTRY_VERIFY_WITH_TIMEOUT(!prompt.isEmpty() || !done.isEmpty(), 35000);
+            QVERIFY2(prompt.isEmpty(), qPrintable(input + " opened " + prompt));
+            QVERIFY(done.takeFirst()[0].toBool());
+            QCOMPARE(window.findChild<QPushButton *>("chooseFormat")->text(), fmt);
+            QCOMPARE(window.entryCount(), entries);
+            QVERIFY(!QFile::exists(path + ".mapping.json"));
+            QVERIFY(!QFile::exists(path + ".cpmformat.json"));
+        };
+        check("avatar/AVARTAR2.IMD", "one.imd", "avatar-tc1", 19);
+        check("Oettle-Reichler/005.IMD", "two.imd", "oer-epc-780", 84);
+        check("Oettle-Reichler/001.img", "three.raw", "oer-epc-702", 84);
+        check("avatar/AVATAR1A.BIN", "four.raw", "avatar-tc1", 26);
+        if (QFile::exists(disks + "/_VERIFIED/amp3/e-ulcalc/e-ulcalc.raw")) {
+            check("_VERIFIED/amp2/mmsb180c/mmsb180c.raw", "five.raw", "amp2", 25);
+            check("_VERIFIED/amp3/e-ulcalc/e-ulcalc.raw", "six.raw", "amp3", 8);
+            check("_VERIFIED/myz80/a.dsk", "seven.dsk", "myz80", 19);
+            auto *areas = window.findChild<QListWidget *>("userAreas");
+            QVERIFY(areas);
+            areas->setCurrentRow(0);  // All users, including 9 files in user 1 and 1 in user 3.
+            QTRY_COMPARE(window.entryCount(), 29);
+        }
+    }
     void protectedDmkShowsRecordedBytesAndEmptyTrack() {
         QTemporaryDir temp;
         const auto path = temp.filePath("protected.dmk");
