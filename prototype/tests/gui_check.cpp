@@ -254,10 +254,10 @@ private slots:
         window.show();
         QSignalSpy done(&window, &Window::completed);
         QTimer dismiss;
-        bool prompted = false;
+        QString prompt;
         connect(&dismiss, &QTimer::timeout, this, [&] {
             if (auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget())) {
-                prompted = true;
+                prompt = dialog->windowTitle() + " " + dialog->objectName();
                 dialog->reject();
             }
         });
@@ -266,9 +266,10 @@ private slots:
             const auto path = temp.filePath(name);
             QVERIFY(QFile::copy(disks + "/" + input, path));
             done.clear();
+            prompt.clear();
             window.inspectImage(path, {}, {});
-            QTRY_VERIFY_WITH_TIMEOUT(prompted || !done.isEmpty(), 35000);
-            QVERIFY(!prompted);
+            QTRY_VERIFY_WITH_TIMEOUT(!prompt.isEmpty() || !done.isEmpty(), 35000);
+            QVERIFY2(prompt.isEmpty(), qPrintable(input + " opened " + prompt));
             QVERIFY(done.takeFirst()[0].toBool());
             QCOMPARE(window.findChild<QPushButton *>("chooseFormat")->text(), fmt);
             QCOMPARE(window.entryCount(), entries);
@@ -279,6 +280,15 @@ private slots:
         check("Oettle-Reichler/005.IMD", "two.imd", "oer-epc-780", 84);
         check("Oettle-Reichler/001.img", "three.raw", "oer-epc-702", 84);
         check("avatar/AVATAR1A.BIN", "four.raw", "avatar-tc1", 26);
+        if (QFile::exists(disks + "/_VERIFIED/amp3/e-ulcalc/e-ulcalc.raw")) {
+            check("_VERIFIED/amp2/mmsb180c/mmsb180c.raw", "five.raw", "amp2", 25);
+            check("_VERIFIED/amp3/e-ulcalc/e-ulcalc.raw", "six.raw", "amp3", 8);
+            check("_VERIFIED/myz80/a.dsk", "seven.dsk", "myz80", 19);
+            auto *areas = window.findChild<QListWidget *>("userAreas");
+            QVERIFY(areas);
+            areas->setCurrentRow(0);  // All users, including 9 files in user 1 and 1 in user 3.
+            QTRY_COMPARE(window.entryCount(), 29);
+        }
     }
     void protectedDmkShowsRecordedBytesAndEmptyTrack() {
         QTemporaryDir temp;

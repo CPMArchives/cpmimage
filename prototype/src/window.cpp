@@ -1376,7 +1376,13 @@ void Window::openDefinition(const QJsonObject &definition, bool sidecar, bool sw
         begin(request);
         return;
     }
-    const QString path = switching ? image : requestedImage;
+    const QString path = requestedImage;
+    // Only an initial side-extraction request owns a pending side view.
+    // Keep the previous session intact until an opening choice is made.
+    if (!session.isEmpty()) {
+        sideOriginal.clear();
+        sideNumber = -1;
+    }
     if (sideOriginal.isEmpty()) {
         inspectionStatus.clear();
         sideInspection = {};
@@ -4139,7 +4145,7 @@ void Window::readReply() {
             }
         }
         const auto reviewed = result["reviewed_format"].toString();
-        if (!reviewed.isEmpty() && warning.isEmpty() && sideOriginal.isEmpty()) {
+        if (!reviewed.isEmpty() && warning.isEmpty() && (sideOriginal.isEmpty() || !session.isEmpty())) {
             for (const auto &value : result["candidates"].toArray()) {
                 const auto row = value.toObject();
                 if (row["id"].toString() == reviewed && row["evaluation"].toObject()["reviewed_layout"].toBool()) {
@@ -4148,7 +4154,7 @@ void Window::readReply() {
                 }
             }
         }
-        if (!sideOriginal.isEmpty()) {
+        if (!sideOriginal.isEmpty() && session.isEmpty()) {
             QJsonObject unique;
             int matches = 0;
             for (const auto &value : result["candidates"].toArray()) {

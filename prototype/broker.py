@@ -243,6 +243,7 @@ def main():
     provenance = json.loads(provenance_path.read_text(encoding='utf-8')) if provenance_path.exists() else {}
     catalogue_provenance = provenance.get('entries', {})
     reading_profiles = provenance.get('reading_profiles', {})
+    verified_captures = provenance.get('verified_captures', {})
     layout_aliases = provenance.get('layout_aliases', {})
     # Keep old names out of all enumeration, recognition and ranking paths.
     # An explicit lookup uses its own original text, hash and evidence.
@@ -1208,6 +1209,140 @@ def main():
             raise backend.Failure('source_changed', 'The private recognition copy changed during inspection.')
         return probes
 
+    def confirm_capture(source, fingerprint, container, fmt, definition, geometry, directory,
+                        evaluation, listing, conflicts, *, consistency=None):
+        """A capture digest nominates a candidate. Reproduce the verified view before opening."""
+        ref = verified_captures.get(fingerprint)
+        layout = evaluation['layout']
+        view = layout.get('source_view', {})
+        entries = listing['entries']
+        if (not bundled_active or not ref or ref['format'] != fmt or ref['container'] != container
+                or ref['definition_sha256'] != catalogue.digest(definition)
+                or has_stored_mapping(source, fmt, definition) or len(entries) != ref['files']
+                or layout.get('trailing_bytes')
+                or view.get('blocked_files') or view.get('boot_complete') is False
+                or view.get('directory_completeness_confirmed') is False):
+            return
+        raw = directory/'candidate.raw'
+        effective = evaluation.get('effective_definition', definition)
+        geo = evaluation.get('effective_geometry', geometry)
+        start = geo.get('offset', 0)
+        size = geo['boot_sectors'] * geo['sector_size']
+        if not size and start:
+            start, size = 0, start
+        if size != ref['boot_bytes'] or start + size > raw.stat().st_size:
+            return
+        payload = raw.read_bytes()
+        if hashlib.sha256(payload[start:start+size]).hexdigest() != ref['boot_sha256']:
+            return
+        # Linked captures can report ambiguous physical order. The staged
+        # filesystem bytes also have to pass the logical boot-table check.
+        if not conflicts and not geo.get('offset'):
+            from dpb_probe import parameter_conflicts, raw_parameter_tables
+            conflicts = parameter_conflicts(geo, raw_parameter_tables(payload))
+        if conflicts:
+            # A larger recorded directory can hide active files beyond the
+            # preset. Check every extra slot in logical sector order.
+            from extent_evidence import directory_bytes
+            used = geo['directory_entries']
+            for conflict in conflicts:
+                differences = conflict['differences']
+                if set(differences) != {'directory_entries'}:
+                    return
+                recorded = differences['directory_entries']['recorded']
+                if recorded <= used:
+                    return
+                expanded = directory_bytes(payload, dict(geo, directory_entries=recorded))
+                if expanded is None or any(marker != 0xe5 for marker in expanded[used*32::32]):
+                    return
+        if consistency is None:
+            consistency = consistency_evidence(raw, fmt, effective, directory)[0]
+        if consistency != 'clean':
+            return
+        try:
+            proof = complete_extraction(raw, fmt, effective, entries, directory)
+        except backend.Failure as error:
+            if error.code == 'cancelled' or stop.is_set():
+                raise
+            return
+        if proof['manifest_sha256'] != ref['manifest_sha256']:
+            return
+        checked = 'Reserved bytes and file contents' if size else 'File contents'
+        if layout.get('missing_bytes') or conflicts or ref.get('reconstructed'):
+            # Even with all bytes used by files independently verified, do
+            # not grant write access to an incomplete or disputed layout.
+            if conflicts:
+                reason = ('The boot table reserves more directory entries than this definition. '
+                          'All additional slots are unused.')
+            elif ref.get('reconstructed'):
+                reason = 'This image was reconstructed from a damaged capture.'
+            else:
+                reason = f"The image is {layout['missing_bytes']:,} bytes short."
+            reason += ' Opened read-only.'
+            evaluation.update(effective_definition=effective, effective_geometry=geo)
+            layout['kind'] = 'read_only_filesystem_view'
+            detail = layout.setdefault('source_view', dict(kind='verified_read_only'))
+            detail['read_only_reason'] = reason
+            if conflicts:
+                detail['recorded_parameter_conflicts'] = conflicts
+            evaluation['evidence'] = reason
+        evaluation.update(reviewed_layout=True, file_verification=proof,
+                          evidence=f"{checked} match the verified {fmt} disk. " + evaluation['evidence'])
+
+    def reviewed_raw_view(source, data, fmt, definition, geometry, directory, rid, view):
+        """Replay a documented prefix, span or side order for this capture only."""
+        from scoped_view import definition_for_view
+        effective = definition
+        original_size = len(data)
+        stride = geometry['sector_size'] * geometry['sectors_per_track']
+        tracks = view.get('tracks', geometry['tracks'])
+        offset = view.get('offset', 0)
+        order = view['order']
+        if view.get('header'):
+            # MYZ80's 256-byte header is not a boot track. Its last record
+            # ends inside a 1 KiB sector. Keep only the recorded 128-byte
+            # units and preserve the original track and allocation sizes.
+            payload = data[view['header']:]
+            effective = (definition.replace('seclen 1024', 'seclen 128')
+                         .replace('sectrk 128', 'sectrk 1024'))
+            reason = 'The 256-byte MYZ80 header is excluded from the filesystem.'
+        else:
+            if 'excluded_span' in view:
+                begin, length = view['excluded_span']
+                data = data[:begin] + data[begin+length:]
+            end = offset + tracks * stride
+            if end > len(data):
+                return None
+            payload = data[:end]
+            if offset:
+                effective = definition_for_view(definition, tracks, offset)
+            if order == 'side_major':
+                # Some captures end with cylinders recorded on head zero only.
+                paired = 2 * view.get('paired_cylinders', tracks // 2)
+                indices = [*range(0, paired, 2), *range(paired, tracks), *range(1, paired, 2)]
+                payload = payload[:offset] + b''.join(
+                    payload[offset+i*stride:offset+(i+1)*stride] for i in indices)
+            reason = f'Using {tracks} tracks from byte {offset:,} in this capture.'
+            if 'excluded_span' in view:
+                reason += f' Skipping {length:,} bytes on the unused head at byte {begin:,}.'
+            if order == 'side_major':
+                reason += ' Reading all of side 0 before side 1.'
+            if end < len(data):
+                reason += f' {len(data)-end:,} trailing bytes remain outside the filesystem.'
+        geo = describe(fmt, effective, directory)
+        try:
+            result, listing, _ = evaluate_candidate(source, payload, 'raw', fmt, effective, geo,
+                                                     directory, rid, detecting=True, allow_scoped=False)
+        except CandidateFailure as error:
+            if error.code in INTERRUPTED_TRIAL_ERRORS or error.code == 'cancelled':
+                raise
+            return None
+        reason += ' Read-only view. Original bytes are preserved.'
+        result.update(effective_definition=effective, effective_geometry=geo, evidence=reason)
+        result['layout'].update(kind='read_only_filesystem_view', source_view=dict(
+            kind='verified_capture', order=order, read_only_reason=reason, retained_source_bytes=original_size))
+        return result, listing, None
+
     def reviewed_view(source, data, container, fmt, definition, geometry, directory, rid, profile, tracks):
         """Replay a reviewed layout only when its reserved area and exported files agree."""
         order = profile['order']
@@ -1316,10 +1451,18 @@ def main():
 
     def evaluate_candidate(source, data, container, fmt, definition, geometry, directory, rid,
                            *, inventory=None, detecting=False, proposed_profile=None, raw_layout=None,allow_scoped=True,
-                           directory_probe=None):
+                           directory_probe=None, capture=None):
         """Stage one interpretation in scratch storage and probe its directory read-only."""
         if proposed_profile is None:proposed_profile=definition_layouts.get((fmt,catalogue.digest(definition)))
         if allow_scoped and proposed_profile is None and not raw_layout and container in ('imd','td0','raw'):
+            if (capture and bundled_active and container == 'raw' and capture.get('raw_view')
+                    and capture['format'] == fmt and capture['definition_sha256'] == catalogue.digest(definition)
+                    and not has_stored_mapping(source, fmt, definition)):
+                companion = linked_raw_capture(source, data, directory)
+                if not companion or companion['sha256'] == capture['raw_view'].get('terminal_sample_source'):
+                    viewed = reviewed_raw_view(source, data, fmt, definition, geometry, directory, rid, capture['raw_view'])
+                    if viewed:
+                        return viewed
             extent=bounded_capture_extent(source,data,container,directory)
             if extent:
                 viewed=evaluate_scoped_view(source,data,container,fmt,definition,geometry,directory,rid,extent=extent)
@@ -2805,6 +2948,9 @@ def main():
                     if (choices and request.get('prefer_reviewed') is True and bundled_active and not archive_warning
                             and not working and not warning and not raw_hypothesis and container in ('raw', 'imd', 'td0')):
                         priority = reading_profiles.keys() & definitions.keys()
+                        reference = verified_captures.get(fingerprint)
+                        if reference and reference['format'] in definitions:
+                            priority.add(reference['format'])
                         choices.sort(key=lambda item: item[0] not in priority)
                     links = catalogue_links(definitions, bundled_active)
                     recorded_tables=source_parameter_evidence(source,data,container,directory) if choices else []
@@ -2827,7 +2973,7 @@ def main():
                             evaluation, listing, _ = evaluate_candidate(
                                 source, data, container, fmt, definition, geometry, directory, rid,
                                 inventory=inventory, detecting=True, raw_layout=raw_hypothesis,
-                                directory_probe=probes.get(fmt))
+                                directory_probe=probes.get(fmt), capture=verified_captures.get(fingerprint))
                         except CandidateFailure as error:
                             rejected_count += 1
                             stage = 'layout' if error.evaluation['layout']['status'] == 'failed' else 'directory'
@@ -2850,6 +2996,9 @@ def main():
                         order=evaluation['layout'].get('source_view',{}).get('order') or evaluation['layout'].get('side_order')
                         conflicts=parameter_conflicts(geometry,recorded_tables,order=order)
                         if conflicts:evaluation['recorded_parameter_conflicts']=conflicts
+                        if not raw_hypothesis and fingerprint in verified_captures:
+                            confirm_capture(source, fingerprint, container, fmt, definition, geometry,
+                                            directory, evaluation, listing, conflicts, consistency=consistency)
                         quality = {'clean': 0, 'not checked': 1, 'findings': 2}.get(consistency, 3)
                         evaluation['rank'].extend((quality, count))
                         content={}
@@ -2863,9 +3012,11 @@ def main():
                                                        else f' · {count} consistency findings')
                         if content.get('matched_files'):
                             evaluation['evidence']+=f" · {content['matched_files']} known file-content matches"
-                        if conflicts:evaluation['evidence']+=' · recorded parameter conflict; directory completeness unconfirmed'
+                        if conflicts and not evaluation.get('reviewed_layout'):
+                            evaluation['evidence']+=' · recorded parameter conflict; directory completeness unconfirmed'
                         evaluation['rank'].append(int(bool(conflicts)))
-                        if evaluation.get('reviewed_layout') and not conflicts and consistency == 'clean':
+                        if (evaluation.get('reviewed_layout') and consistency == 'clean' and
+                                (not conflicts or evaluation['layout'].get('source_view', {}).get('recorded_parameter_conflicts'))):
                             confirmed.append(fmt)
                             # Put a revalidated full manifest ahead of partial signature hits.
                             evaluation['rank'][5:7] = [-evaluation['file_verification']['files'],
@@ -2880,6 +3031,8 @@ def main():
                             model=model, family=family, catalogue_status=provenance_for(fmt, definition, links=links), evidence=evaluation['evidence'],
                             definition_sha256=catalogue.digest(definition), evaluation=evaluation, raw_layout=raw_hypothesis)))
                     candidates = [row for *_, row in sorted(ranked)]
+                    if len(confirmed) == 1:
+                        candidates.sort(key=lambda row: row['id'] != confirmed[0])
                     near_summary={}
                     strong=any(row['evaluation']['directory']['entries'] and row['evaluation']['consistency']['status']=='clean'
                                and not row['evaluation']['layout'].get('missing_bytes')
@@ -2949,7 +3102,7 @@ def main():
                     result['detection_warning']='Format ambiguous: multiple filesystem interpretations fit these RAW bytes. The first row is not an identification. Directory and allocation checks do not verify file contents; compare extracted data before choosing.'
                 if candidates and not any(row['evaluation']['directory']['entries'] for row in candidates):
                     result['detection_warning']='Format not identified. Only weak empty-directory interpretations were found; these do not prove the disk is empty.'
-                if any(row['evaluation'].get('recorded_parameter_conflicts') for row in candidates) and not strong:
+                if not confirmed and any(row['evaluation'].get('recorded_parameter_conflicts') for row in candidates) and not strong:
                     result['detection_warning']='Reading layouts conflict with parameters recorded in the boot area. Read-only recovery may be possible; directory completeness and format identity are unresolved.'
                 if order_warning and not confirmed:
                     result['detection_warning'] = ' '.join((order_warning, result['detection_warning'])).strip()
@@ -3804,13 +3957,20 @@ def main():
                         raise backend.Failure('stale_hypothesis', 'The recorded addresses no longer support this reading layout.')
                     preflight, opened_listing, _ = reading[1]
                 else:
-                    preflight,opened_listing,checked_mapping=evaluate_candidate(source,data,container,fmt,definition,geometry,directory,rid,raw_layout=raw_hypothesis)
-                if request.get('require_reviewed') is True and not preflight.get('reviewed_layout'):
-                    raise backend.Failure('source_changed', 'The reviewed mapping could not be confirmed. Reopen the image to check it again.')
+                    preflight,opened_listing,checked_mapping=evaluate_candidate(
+                        source,data,container,fmt,definition,geometry,directory,rid,raw_layout=raw_hypothesis,
+                        capture=verified_captures.get(fingerprint) if request.get('require_reviewed') is True else None)
                 from dpb_probe import parameter_conflicts
                 order=preflight['layout'].get('source_view',{}).get('order') or preflight['layout'].get('side_order')
                 conflicts=parameter_conflicts(geometry,source_parameter_evidence(source,data,container,directory),order=order)
-                if conflicts:
+                if request.get('require_reviewed') is True:
+                    if not reading_selection and not raw_hypothesis:
+                        confirm_capture(source, fingerprint, container, fmt, definition, geometry,
+                                        directory, preflight, opened_listing, conflicts)
+                    if not preflight.get('reviewed_layout') or (conflicts and not
+                            preflight['layout'].get('source_view', {}).get('recorded_parameter_conflicts')):
+                        raise backend.Failure('source_changed', 'The reviewed mapping could not be confirmed. Reopen the image to check it again.')
+                if conflicts and not request.get('require_reviewed'):
                     effective=preflight.get('effective_definition',definition)
                     effective_geometry=preflight.get('effective_geometry',geometry)
                     quality,_=consistency_evidence(directory/'candidate.raw',fmt,effective,directory)

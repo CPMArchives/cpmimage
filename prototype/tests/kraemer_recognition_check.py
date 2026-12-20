@@ -169,10 +169,12 @@ class HistoricalRecognition(unittest.TestCase):
                 self.assertEqual(len(data),737280)
                 image.write_bytes(data)
                 report = self.b.request('inspect',image=str(image),prefer_reviewed=True)
-                self.assertNotIn('reviewed_format',report)
-                row = next(r for r in report['candidates'] if r['id']==fmt)
+                self.assertEqual(report.get('reviewed_format'),fmt)
+                row = report['candidates'][0]
+                self.assertEqual(row['id'],fmt)
                 self.assertEqual(row['evaluation']['directory']['entries'],record['files'])
-                opened = self.b.request('open',image=str(image),format=fmt,container='raw')
+                opened = self.b.request('open',image=str(image),format=fmt,container='raw',
+                                        require_reviewed=True,source_sha256=report['source_sha256'])
                 out = self.b.folder/(stem+'.bin')
                 self.b.request('export',session=opened['session'],name=record['gui_file'],destination=str(out))
                 self.assertEqual(digest(out),record['gui_sha256'])
