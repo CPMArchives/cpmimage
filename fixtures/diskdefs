@@ -9717,3 +9717,29 @@ skewtab 1,0,7,6,5,4,3,2,9,8,15,14,13,12,11,10,17,16,23,22,21,20,19,18,25,24,31,3
 # Disk flgcpm22 effective view: offset 32768 bytes; 70 logical tracks. Preserve this per-disk boundary; it is not a global format correction.
 # END WORKBENCH ASSOCIATIONS
 end
+diskdef oer-epc-702
+# Source Oettle & Reichler EPC, 001 and 004. CP/M 3 STAT and AUTODPB1.ASM format 1.
+# Source checks docs/validation/v2.7-kraemer. Alternating tracks, sector IDs 1-9.
+  seclen 512
+  tracks 160
+  sectrk 9
+  blocksize 2048
+  maxdir 128
+  dirblks 2
+  logicalextents 1
+  skewtab 0,3,6,1,4,7,2,5,8
+  boottrk 4
+  os 3
+end
+diskdef oer-epc-780
+# Source Oettle & Reichler EPC, 005, 006, 008 and 009. CP/M 3 STAT and AUTODPB1.ASM format 3.
+# Source checks docs/validation/v2.7-kraemer. Alternating tracks, sector IDs 1-5. DSM 194.
+  seclen 1024
+  tracks 160
+  sectrk 5
+  blocksize 4096
+  maxdir 128
+  skew 1
+  boottrk 4
+  os 3
+end

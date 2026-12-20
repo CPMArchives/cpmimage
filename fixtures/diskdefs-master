@@ -10969,13 +10969,14 @@ diskdef 22disk-ama1
 end
 
 diskdef 22disk-ams0
-# Source Larry Kraemer, 22DISK 1.45B, LKREGCPM2017145-exp-comp.txt line 1719, ID AMS0
+# Source Larry Kraemer, 22DISK 1.45B, LKREGCPM2017145-exp-comp.txt line 1720, ID AMS0
 # Source description Amstrad PCW 8256 - SSDD 48 tpi 3.50" - 512 x 9
 # Workbench research only. Provisional pending image qualification.
+# Source comparison SCopy340 — JOYCE (row 115) also has 175 blocks. Check media and PCW boot fields.
 # Physical cylinders=40 sides=1 sectors=9 size=512 encoding=MFM rate=LOW order=UNSPECIFIED interleave=unspecified skip=False complement=False
-# DPB BSH=3 BLM=7 EXM=0 DSM=175 DRM=63 AL0=192 AL1=0 OFS=1
+# DPB BSH=3 BLM=7 EXM=0 DSM=174 DRM=63 AL0=192 AL1=0 OFS=1
 # SIDE1 head=0 sectors=1,2,3,4,5,6,7,8,9
-# Review DSM gives 176 blocks, RAW gives 175
+# Source December 20 DSM correction from 175 to 174. December 14 line 1719.
 # Review AMS0 and AMS4 describe different media and lack an older cross-reference. Check the PCW boot parameters.
   seclen 512
   tracks 40
@@ -12802,16 +12803,17 @@ diskdef 22disk-icl1
 end
 
 diskdef 22disk-icl3
-# Source Larry Kraemer, 22DISK 1.45B, LKREGCPM2017145-exp-comp.txt line 10497, ID ICL3
+# Source Larry Kraemer, 22DISK 1.45B, LKREGCPM2017145-exp-comp.txt line 10541, ID ICL3
 # Source description ICL Model 35/36 - DSDD 5.25" 96 tpi - 512 x 10
 # Workbench research only. Provisional pending image qualification.
+# Source comparison SCopy340 — ICL-1 (row 105) also has 391 blocks. Check sector offset and CCP/M variant.
 # Physical cylinders=80 sides=2 sectors=10 size=512 encoding=MFM rate=LOW order=SIDES interleave=unspecified skip=False complement=False
-# DPB BSH=4 BLM=15 EXM=0 DSM=391 DRM=127 AL0=192 AL1=0 SOFS=36
+# DPB BSH=4 BLM=15 EXM=0 DSM=390 DRM=127 AL0=192 AL1=0 SOFS=36
 # SIDE1 head=0 sectors=1,2,3,4,5,6,7,8,9,10
 # SIDE2 head=1 sectors=1,2,3,4,5,6,7,8,9,10
 # Review Requires explicit layout or transform
 # Review offset differs from 22DISK
-# Review DSM gives 392 blocks, RAW gives 400
+# Source December 20 DSM correction from 391 to 390. December 14 line 10497.
 # Secondary projection LibDsk cylinders=160, primary=80
 # Secondary projection FlashFloppy cyls=160, primary=80
   seclen 512
@@ -13899,13 +13901,13 @@ end
 diskdef 22disk-oly3
 # Source Larry Kraemer, 22DISK 1.45B, LKREGCPM2017145-exp-comp.txt line 16419, ID OLY3
 # Source description Olympia Olytext 20 - DSDD 3.5" - 256 x 16
-# Source alias OLY4 | LKREGCPM2017145-exp-comp.txt line 16466 | Olympia People - DSDD 96tpi 5.25" - 256 x 16
-# Historical link diskdefs.22disk line 6917 | OLY4 SEE OLY3
 # Workbench research only. Provisional pending image qualification.
+# Source comparison SCopy340 — OLYTEXT (row 189) has 312 blocks, one fewer than OLY3 specifies.
 # Physical cylinders=80 sides=2 sectors=16 size=256 encoding=MFM rate=LOW order=SIDES interleave=unspecified skip=False complement=False
 # DPB BSH=4 BLM=15 EXM=0 DSM=312 DRM=127 AL0=192 AL1=0 OFS=4
 # SIDE1 head=0 sectors=1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16
 # SIDE2 head=1 sectors=1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16
+# Review OLY4 separated on December 20. OLY3 remains unchanged.
 # Review DSM gives 313 blocks, RAW gives 312
 # Secondary projection LibDsk cylinders=160, primary=80
 # Secondary projection FlashFloppy cyls=160, primary=80
@@ -14508,13 +14510,14 @@ diskdef 22disk-san4
 end
 
 diskdef 22disk-sch1
-# Source Larry Kraemer, 22DISK 1.45B, LKREGCPM2017145-exp-comp.txt line 19180, ID SCH1
+# Source Larry Kraemer, 22DISK 1.45B, LKREGCPM2017145-exp-comp.txt line 19588, ID SCH1
 # Source description Schneider CPC 6128 Side 1 - DSDD 5.25" - 512 x 9
 # Workbench research only. Provisional pending image qualification.
+# Source comparison SCopy340 — CPC-1 (row 43) reserves two tracks. CPC-3 (row 45) has 180 blocks. Check sector IDs.
 # Physical cylinders=40 sides=1 sectors=9 size=512 encoding=MFM rate=LOW order=UNSPECIFIED interleave=unspecified skip=False complement=False
-# DPB BSH=3 BLM=7 EXM=0 DSM=180 DRM=63 AL0=192 AL1=0 OFS=0
+# DPB BSH=3 BLM=7 EXM=0 DSM=179 DRM=63 AL0=192 AL1=0 OFS=0
 # SIDE1 head=0 sectors=193,194,195,196,197,198,199,200,201
-# Review DSM gives 181 blocks, RAW gives 180
+# Source December 20 DSM correction from 180 to 179. December 14 line 19180.
 # Import diagnostic Unknown directive secbase.
   seclen 512
   tracks 40
@@ -17028,4 +17031,219 @@ diskdef scopy-video5a
   skew 1
   boottrk 6
   os 2.2
+end
+
+# Workbench December 20, 2026 — Larry Kraemer update and EPC image investigation
+# Source SHA-256 b3af250cec81fceea10ac1b94d834d168a73dac4519ede8b900462be221e2032
+
+diskdef 22disk-big0
+# Source Larry Kraemer, 22DISK 1.45B, LKREGCPM2017145-exp-comp.txt line 3261, ID BIG0
+# Source description Big Board (128 bytes/sector) - SSSD 8" - 128 x 26
+# Source December 20, 2026. See docs/validation/v2.7-kraemer.
+# Workbench research only. Provisional pending image qualification.
+# Physical cylinders=77 sides=1 sectors=26 size=128 encoding=FM rate=LOW order=UNSPECIFIED interleave=unspecified skip=False complement=False
+# DPB BSH=3 BLM=7 EXM=0 DSM=242 DRM=63 AL0=192 AL1=0 OFS=2
+# SIDE1 head=0 sectors=1,7,13,19,25,5,11,17,23,3,9,15,21,2,8,14,20,26,6,12,18,24,4,10,16,22
+# Review Same RAW settings as A1. FM LOW differs from A1 HIGH. Confirm rate.
+  seclen 128
+  tracks 77
+  sectrk 26
+  blocksize 1024
+  maxdir 64
+  skew 6
+  boottrk 2
+  os 2.2
+end
+
+diskdef 22disk-kra1
+# Source Larry Kraemer, 22DISK 1.45B, LKREGCPM2017145-exp-comp.txt line 12201, ID KRA1
+# Source description Krause - DSHD 8" - 512 x 15
+# Source December 20, 2026. See docs/validation/v2.7-kraemer.
+# Workbench research only. Provisional pending image qualification.
+# Physical cylinders=77 sides=2 sectors=15 size=512 encoding=MFM rate=HIGH order=EAGLE interleave=unspecified skip=False complement=True
+# DPB BSH=4 BLM=15 EXM=0 DSM=560 DRM=127 AL0=192 AL1=0 OFS=2
+# SIDE1 head=0 sectors=1,5,9,13,2,6,10,14,3,7,11,15,4,8,12
+# SIDE2 head=1 sectors=1,5,9,13,2,6,10,14,3,7,11,15,4,8,12
+# Review EAGLE and COMPLEMENT required. 561 of 570 blocks specified. Confirm intentional limit.
+  seclen 512
+  tracks 154
+  sectrk 15
+  blocksize 2048
+  maxdir 128
+  skew 4
+#  offset 30720
+#  boottrk 0
+  boottrk 2
+  os 3
+end
+
+diskdef 22disk-kra2
+# Source Larry Kraemer, 22DISK 1.45B, LKREGCPM2017145-exp-comp.txt line 12253, ID KRA2
+# Source description Krause - SSHD 8" - 512 x 15
+# Source December 20, 2026. See docs/validation/v2.7-kraemer.
+# Workbench research only. Provisional pending image qualification.
+# Physical cylinders=77 sides=1 sectors=15 size=512 encoding=MFM rate=HIGH order=UNSPECIFIED interleave=unspecified skip=False complement=True
+# DPB BSH=4 BLM=15 EXM=0 DSM=279 DRM=127 AL0=192 AL1=0 OFS=2
+# SIDE1 head=0 sectors=1,5,9,13,2,6,10,14,3,7,11,15,4,8,12
+# Review COMPLEMENT required. 280 of 281 blocks specified. Confirm intentional limit.
+  seclen 512
+  tracks 77
+  sectrk 15
+  blocksize 2048
+  maxdir 128
+  skew 4
+#  offset 30720
+#  boottrk 0
+  boottrk 2
+  os 3
+end
+
+diskdef 22disk-kra2a
+# Source Larry Kraemer, 22DISK 1.45B, LKREGCPM2017145-exp-comp.txt line 12301, ID KRA2A
+# Source description Krause 2 ECB CP/M3 - SSDD 15x512 8"
+# Source December 20, 2026. See docs/validation/v2.7-kraemer.
+# Workbench research only. Provisional pending image qualification.
+# Physical cylinders=77 sides=1 sectors=15 size=512 encoding=MFM rate=HIGH order=UNSPECIFIED interleave=4 skip=False complement=True
+# DPB BSH=4 BLM=15 EXM=0 DSM=281 DRM=191 AL0=192 AL1=0 OFS=4
+# SIDE1 head=0 sectors=1,2,3,4,5,6,7,8,9,10,11,12,13,14,15
+# Review COMPLEMENT. 282 blocks exceed 273. Directory needs 3 blocks, mask reserves 2. Check skew and maxdir 191 versus 192 entries.
+ seclen 512
+ tracks 77
+ sectrk 15
+ blocksize 2048
+ maxdir 191
+ skew 4
+ boottrk 4
+ os 3
+end
+
+diskdef 22disk-kra3
+# Source Larry Kraemer, 22DISK 1.45B, LKREGCPM2017145-exp-comp.txt line 12335, ID KRA3
+# Source description Krause 3 ECB CP/M3 - DSDD 15x512 8"
+# Source December 20, 2026. See docs/validation/v2.7-kraemer.
+# Workbench research only. Provisional pending image qualification.
+# Physical cylinders=77 sides=2 sectors=15 size=512 encoding=MFM rate=HIGH order=EAGLE interleave=4 skip=False complement=True
+# DPB BSH=4 BLM=15 EXM=0 DSM=569 DRM=959 AL0=192 AL1=0 OFS=4
+# SIDE1 head=0 sectors=1,5,9,13,2,6,10,14,3,7,11,15,4,8,12
+# SIDE2 head=1 sectors=1,5,9,13,2,6,10,14,3,7,11,15,4,8,12
+# Review EAGLE and COMPLEMENT. 570 blocks exceed 562. Directory needs 15 blocks, mask reserves 2. Check CP/M 3 versus os 2.2.
+ seclen 512
+ tracks 154
+ sectrk 15
+ blocksize 2048
+ maxdir 960
+ skew 4
+ boottrk 4
+ os 2.2
+end
+
+diskdef 22disk-oly4
+# Source Larry Kraemer, 22DISK 1.45B, LKREGCPM2017145-exp-comp.txt line 16680, ID OLY4
+# Source description Olympia People - DSDD 96tpi 5.25" - 256 x 16
+# Source December 20, 2026. See docs/validation/v2.7-kraemer.
+# Source comparison SCopy340 — PEOPLE (row 218) also has 312 blocks. Check media and recording parameters.
+# Workbench research only. Provisional pending image qualification.
+# Physical cylinders=80 sides=2 sectors=16 size=256 encoding=MFM rate=LOW order=SIDES interleave=unspecified skip=False complement=False
+# DPB BSH=4 BLM=15 EXM=0 DSM=311 DRM=127 AL0=192 AL1=0 OFS=4
+# SIDE1 head=0 sectors=1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16
+# SIDE2 head=1 sectors=1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16
+# Review DSM 311 supersedes 312. Historical OLY3 link no longer agrees.
+  seclen 256
+  tracks 160
+  sectrk 16
+  blocksize 2048
+  maxdir 128
+  skew 1
+  boottrk 4
+  os 2.2
+end
+
+diskdef 22disk-ply1
+# Source Larry Kraemer, 22DISK 1.45B, LKREGCPM2017145-exp-comp.txt line 18443, ID PLY1
+# Source description Polymorphic - SSSD 48 tpi 5.25" - 256 x 10
+# Source December 20, 2026. See docs/validation/v2.7-kraemer.
+# Workbench research only. Provisional pending image qualification.
+# Physical cylinders=35 sides=1 sectors=10 size=256 encoding=FM rate=LOW order=UNSPECIFIED interleave=unspecified skip=False complement=False
+# DPB BSH=3 BLM=7 EXM=0 DSM=79 DRM=63 AL0=192 AL1=0 OFS=3
+# SIDE1 head=0 sectors=1,3,5,7,9,2,4,6,8,10
+# Review Skew 0 differs from SIDE1. Offset 7680 equals three tracks.
+  seclen 256
+  tracks 35
+  sectrk 10
+  blocksize 1024
+  maxdir 64
+  skew 0
+  offset 7680
+  boottrk 0
+  os 2.2
+end
+
+diskdef 22disk-ply2
+# Source Larry Kraemer, 22DISK 1.45B, LKREGCPM2017145-exp-comp.txt line 18501, ID PLY2
+# Source description Polymorphic - SSDD 77 Track - 256 x 10
+# Source December 20, 2026. See docs/validation/v2.7-kraemer.
+# Workbench research only. Provisional pending image qualification.
+# Physical cylinders=77 sides=1 sectors=16 size=256 encoding=FM rate=HIGH order=UNSPECIFIED interleave=5 skip=False complement=False
+# DPB BSH=4 BLM=15 EXM=1 DSM=66 DRM=127 AL0=192 AL1=0 OFS=3
+# SIDE1 head=0 sectors=1,6,11,16,5,10,15,4,9,14,3,8,13,2,7,12
+# Review 16 sectors versus title 10. 67 of 148 blocks. Check 64 versus 128 entries and offset 8192 versus 12288.
+  seclen 256
+  tracks 77
+  sectrk 16
+  blocksize 2048
+  maxdir 64
+  skew 5
+  offset 8192
+  boottrk 0
+  #boottrk 3
+  os 2.2
+end
+
+diskdef 22disk-ply3
+# Source Larry Kraemer, 22DISK 1.45B, LKREGCPM2017145-exp-comp.txt line 18560, ID PLY3
+# Source description Polymorphic - SSSD 35 Track - 256 x 10
+# Source December 20, 2026. See docs/validation/v2.7-kraemer.
+# Workbench research only. Provisional pending image qualification.
+# Physical cylinders=35 sides=1 sectors=16 size=256 encoding=FM rate=HIGH order=UNSPECIFIED interleave=5 skip=False complement=False
+# DPB BSH=4 BLM=15 EXM=1 DSM=66 DRM=127 AL0=192 AL1=0 OFS=3
+# SIDE1 head=0 sectors=1,6,11,16,5,10,15,4,9,14,3,8,13,2,7,12
+# Review 16 sectors versus title 10. 67 blocks exceed 64. Check 1 versus 2 KiB blocks, 64 versus 128 entries and offset 8192 versus 12288.
+  seclen 256
+  tracks 35
+  sectrk 16
+  blocksize 1024
+  maxdir 64
+  skew 5
+  offset 8192
+  boottrk 0
+  #boottrk 3
+  os 2.2
+end
+
+diskdef oer-epc-702
+# Source Oettle & Reichler EPC, 001 and 004. CP/M 3 STAT and AUTODPB1.ASM format 1.
+# Source checks docs/validation/v2.7-kraemer. Alternating tracks, sector IDs 1-9.
+  seclen 512
+  tracks 160
+  sectrk 9
+  blocksize 2048
+  maxdir 128
+  dirblks 2
+  logicalextents 1
+  skewtab 0,3,6,1,4,7,2,5,8
+  boottrk 4
+  os 3
+end
+
+diskdef oer-epc-780
+# Source Oettle & Reichler EPC, 005, 006, 008 and 009. CP/M 3 STAT and AUTODPB1.ASM format 3.
+# Source checks docs/validation/v2.7-kraemer. Alternating tracks, sector IDs 1-5. DSM 194.
+  seclen 1024
+  tracks 160
+  sectrk 5
+  blocksize 4096
+  maxdir 128
+  skew 1
+  boottrk 4
+  os 3
 end

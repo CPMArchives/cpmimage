@@ -1,16 +1,18 @@
 {
-  "date": "2026-12-15",
-  "master_entries": 656,
-  "curated_entries": 365,
+  "date": "2026-12-20",
+  "master_entries": 667,
+  "curated_entries": 367,
   "added": [],
   "corrected": [],
   "associated_disks": 186,
   "formats_with_associations": 62,
   "unindexed_association_formats": [],
-  "source_before_sha256": "d4eee6b29b11f4c876abba088b7c844d518142a914255f958c80a377d5548de6",
-  "master_sha256": "d4eee6b29b11f4c876abba088b7c844d518142a914255f958c80a377d5548de6",
-  "external_raw_disks": 3,
+  "source_before_sha256": "8a326efafb34aa4a95c7ff40d8aef711615e7523b02d06b6974b2ae2759b4f83",
+  "master_sha256": "8a326efafb34aa4a95c7ff40d8aef711615e7523b02d06b6974b2ae2759b4f83",
+  "external_raw_disks": 7,
   "external_raw_formats": [
+    "oer-epc-702",
+    "oer-epc-780",
     "p112",
     "p112-old"
   ]

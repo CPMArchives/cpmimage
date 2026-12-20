@@ -43,9 +43,12 @@ def raw_evidence(text, rows):
                 or not all(re.fullmatch(r'[0-9a-f]{64}', row.get(k, ''))
                            for k in ('raw_sha256', 'boot_sha256'))
                 or not all(row.get(k, 0) > 0 for k in ('boot_bytes', 'files', 'file_bytes'))
-                or not row.get('verification_path') or not row.get('url')):
+                or not row.get('verification_path') or not (row.get('url') or row.get('collection_path'))):
             continue
-        yield dict(row, collection_path=row['url'])
+        if not row.get('url') and not all(re.fullmatch(r'[0-9a-f]{64}', row.get(k, ''))
+                                          for k in ('imd_sha256', 'manifest_sha256')):
+            continue
+        yield dict(row, collection_path=row.get('url') or row['collection_path'])
 
 
 def container_checks(entries, checks, controls):
@@ -107,6 +110,7 @@ def build(master, ledger, helper):
     scopy = json.loads((ROOT/'fixtures/diskdefs-scopy.json').read_text(encoding='utf-8'))
     if scopy['inputs_sha256'].get(crosswalk['source']) != crosswalk['source_sha256']:
         raise ValueError('SCopy and Kraemer decisions refer to different inputs')
+    update = json.loads((ROOT/'fixtures/diskdefs-kraemer-update.json').read_bytes())
     upstream = json.loads((ROOT/'fixtures/diskdefs-upstream-index.json').read_text(encoding='utf-8'))
     entries, executable = {}, {}
     with tempfile.TemporaryDirectory(prefix='cpmwb-catalogue-') as temporary:
@@ -201,6 +205,13 @@ def build(master, ledger, helper):
                     notes.append('Review before use. Larry Kraemer 22DISK 1.45B differs for '
                                  + ', '.join(pending) + '.')
                 entries[name]['source_notes'] = notes + [n for r in records for n in r.get('notes', [])] + sources
+            change = update['entries'].get(name)
+            if change and change['definition_sha256'] == revision:
+                entry = entries[name]
+                entry['source_notes'].remove(change['supersedes'])
+                entry['source_notes'].insert(0, change['note'])
+                if change['aliases']:
+                    entry['kraemer_aliases'] = sorted(set(entry.get('kraemer_aliases', [])) | set(change['aliases']))
             scopy_record = scopy['entries'].get(name, {})
             if scopy_record.get('definition_sha256') == revision:
                 aliases = scopy_record['aliases']

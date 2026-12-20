@@ -1,0 +1,141 @@
+{
+  "22disk-ams0": {
+    "definition_sha256": "45494d09f3290968fffbf9a53ca35e72ae0a20f67b5bd64746d97b1b38a24526",
+    "status": "provisional",
+    "origin": "22DISK-derived or provisional research; see source notes",
+    "summary": "Provisional definition; source attribution is not verification.",
+    "source_notes": [
+      "Source Larry Kraemer, 22DISK 1.45B, LKREGCPM2017145-exp-comp.txt line 1719, ID AMS0",
+      "Source description Amstrad PCW 8256 - SSDD 48 tpi 3.50\" - 512 x 9",
+      "Workbench research only. Provisional pending image qualification."
+    ],
+    "evidence": [],
+    "related_image_evidence": [],
+    "executable": false,
+    "capability_findings": [
+      "Research only pending image qualification.",
+      "Review DSM gives 176 blocks, RAW gives 175",
+      "Review AMS0 and AMS4 describe different media and lack an older cross-reference. Check the PCW boot parameters."
+    ],
+    "definition": "diskdef 22disk-ams0\n# Source Larry Kraemer, 22DISK 1.45B, LKREGCPM2017145-exp-comp.txt line 1719, ID AMS0\n# Source description Amstrad PCW 8256 - SSDD 48 tpi 3.50\" - 512 x 9\n# Workbench research only. Provisional pending image qualification.\n# Physical cylinders=40 sides=1 sectors=9 size=512 encoding=MFM rate=LOW order=UNSPECIFIED interleave=unspecified skip=False complement=False\n# DPB BSH=3 BLM=7 EXM=0 DSM=175 DRM=63 AL0=192 AL1=0 OFS=1\n# SIDE1 head=0 sectors=1,2,3,4,5,6,7,8,9\n# Review DSM gives 176 blocks, RAW gives 175\n# Review AMS0 and AMS4 describe different media and lack an older cross-reference. Check the PCW boot parameters.\n  seclen 512\n  tracks 40\n  sectrk 9\n  blocksize 1024\n  maxdir 64\n  skew 1\n  boottrk 1\n  os 2.2\nend\n",
+    "research_only": true,
+    "display_name": "Amstrad PCW 8256 - SSDD 48 tpi 3.50\" - 512 x 9",
+    "scopy_notes": [
+      "SCopy340 comparison from Larry Kraemer, DISKDEF — JOYCE (row 115) differs. Check the variant before use."
+    ]
+  },
+  "22disk-icl3": {
+    "definition_sha256": "c40f59d473622fec0de9715895f867fc39d97ed8ab5887568b2a4c89b83fa491",
+    "status": "provisional",
+    "origin": "22DISK-derived or provisional research; see source notes",
+    "summary": "Provisional definition; source attribution is not verification.",
+    "source_notes": [
+      "Source Larry Kraemer, 22DISK 1.45B, LKREGCPM2017145-exp-comp.txt line 10497, ID ICL3",
+      "Source description ICL Model 35/36 - DSDD 5.25\" 96 tpi - 512 x 10",
+      "Workbench research only. Provisional pending image qualification.",
+      "Review offset differs from 22DISK"
+    ],
+    "evidence": [],
+    "related_image_evidence": [],
+    "executable": false,
+    "capability_findings": [
+      "Research only pending image qualification.",
+      "Review Requires explicit layout or transform",
+      "Review offset differs from 22DISK",
+      "Review DSM gives 392 blocks, RAW gives 400",
+      "Secondary projection LibDsk cylinders=160, primary=80",
+      "Secondary projection FlashFloppy cyls=160, primary=80"
+    ],
+    "definition": "diskdef 22disk-icl3\n# Source Larry Kraemer, 22DISK 1.45B, LKREGCPM2017145-exp-comp.txt line 10497, ID ICL3\n# Source description ICL Model 35/36 - DSDD 5.25\" 96 tpi - 512 x 10\n# Workbench research only. Provisional pending image qualification.\n# Physical cylinders=80 sides=2 sectors=10 size=512 encoding=MFM rate=LOW order=SIDES interleave=unspecified skip=False complement=False\n# DPB BSH=4 BLM=15 EXM=0 DSM=391 DRM=127 AL0=192 AL1=0 SOFS=36\n# SIDE1 head=0 sectors=1,2,3,4,5,6,7,8,9,10\n# SIDE2 head=1 sectors=1,2,3,4,5,6,7,8,9,10\n# Review Requires explicit layout or transform\n# Review offset differs from 22DISK\n# Review DSM gives 392 blocks, RAW gives 400\n# Secondary projection LibDsk cylinders=160, primary=80\n# Secondary projection FlashFloppy cyls=160, primary=80\n  seclen 512\n  tracks 160\n  sectrk 10\n  blocksize 2048\n  maxdir 128\n  skew 1\n  offset 18432\n  boottrk 0\n  os 2.2\nend\n",
+    "research_only": true,
+    "display_name": "ICL Model 35/36 - DSDD 5.25\" 96 tpi - 512 x 10",
+    "scopy_notes": [
+      "SCopy340 comparison from Larry Kraemer, DISKDEF — ICL-1 (row 105) differs. Check the variant before use."
+    ]
+  },
+  "22disk-sch1": {
+    "definition_sha256": "cfd9450c14f1b365bb45edee6814a7e2c7188d0f918d6b2c34ad2ec2cc53ce66",
+    "status": "provisional",
+    "origin": "22DISK-derived or provisional research; see source notes",
+    "summary": "Provisional definition; source attribution is not verification.",
+    "source_notes": [
+      "Source Larry Kraemer, 22DISK 1.45B, LKREGCPM2017145-exp-comp.txt line 19180, ID SCH1",
+      "Source description Schneider CPC 6128 Side 1 - DSDD 5.25\" - 512 x 9",
+      "Workbench research only. Provisional pending image qualification."
+    ],
+    "evidence": [],
+    "related_image_evidence": [],
+    "executable": false,
+    "capability_findings": [
+      "Unknown directive secbase.",
+      "Research only pending image qualification.",
+      "Review DSM gives 181 blocks, RAW gives 180"
+    ],
+    "definition": "diskdef 22disk-sch1\n# Source Larry Kraemer, 22DISK 1.45B, LKREGCPM2017145-exp-comp.txt line 19180, ID SCH1\n# Source description Schneider CPC 6128 Side 1 - DSDD 5.25\" - 512 x 9\n# Workbench research only. Provisional pending image qualification.\n# Physical cylinders=40 sides=1 sectors=9 size=512 encoding=MFM rate=LOW order=UNSPECIFIED interleave=unspecified skip=False complement=False\n# DPB BSH=3 BLM=7 EXM=0 DSM=180 DRM=63 AL0=192 AL1=0 OFS=0\n# SIDE1 head=0 sectors=193,194,195,196,197,198,199,200,201\n# Review DSM gives 181 blocks, RAW gives 180\n# Import diagnostic Unknown directive secbase.\n  seclen 512\n  tracks 40\n  sectrk 9\n  secbase 193\n  blocksize 1024\n  maxdir 64\n  skew 1\n  boottrk 0\n  os 2.2\nend\n",
+    "research_only": true,
+    "display_name": "Schneider CPC 6128 Side 1 - DSDD 5.25\" - 512 x 9",
+    "scopy_notes": [
+      "SCopy340 comparison from Larry Kraemer, DISKDEF — CPC-1 (row 43), CPC-3 (row 45) differs. Check the variant before use."
+    ]
+  },
+  "22disk-oly3": {
+    "definition_sha256": "61f67d3f90c60a2452b3f411eaf5631f796fa8684389512ccad71878a9201235",
+    "status": "provisional",
+    "origin": "22DISK-derived or provisional research; see source notes",
+    "summary": "Provisional definition; source attribution is not verification.",
+    "source_notes": [
+      "Source Larry Kraemer, 22DISK 1.45B, LKREGCPM2017145-exp-comp.txt line 16419, ID OLY3",
+      "Source description Olympia Olytext 20 - DSDD 3.5\" - 256 x 16",
+      "Source alias OLY4 | LKREGCPM2017145-exp-comp.txt line 16466 | Olympia People - DSDD 96tpi 5.25\" - 256 x 16",
+      "Workbench research only. Provisional pending image qualification.",
+      "Historical link diskdefs.22disk line 6917 | OLY4 SEE OLY3"
+    ],
+    "evidence": [],
+    "related_image_evidence": [],
+    "executable": false,
+    "capability_findings": [
+      "Research only pending image qualification.",
+      "Review DSM gives 313 blocks, RAW gives 312",
+      "Secondary projection LibDsk cylinders=160, primary=80",
+      "Secondary projection FlashFloppy cyls=160, primary=80"
+    ],
+    "definition": "diskdef 22disk-oly3\n# Source Larry Kraemer, 22DISK 1.45B, LKREGCPM2017145-exp-comp.txt line 16419, ID OLY3\n# Source description Olympia Olytext 20 - DSDD 3.5\" - 256 x 16\n# Source alias OLY4 | LKREGCPM2017145-exp-comp.txt line 16466 | Olympia People - DSDD 96tpi 5.25\" - 256 x 16\n# Historical link diskdefs.22disk line 6917 | OLY4 SEE OLY3\n# Workbench research only. Provisional pending image qualification.\n# Physical cylinders=80 sides=2 sectors=16 size=256 encoding=MFM rate=LOW order=SIDES interleave=unspecified skip=False complement=False\n# DPB BSH=4 BLM=15 EXM=0 DSM=312 DRM=127 AL0=192 AL1=0 OFS=4\n# SIDE1 head=0 sectors=1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16\n# SIDE2 head=1 sectors=1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16\n# Review DSM gives 313 blocks, RAW gives 312\n# Secondary projection LibDsk cylinders=160, primary=80\n# Secondary projection FlashFloppy cyls=160, primary=80\n  seclen 256\n  tracks 160\n  sectrk 16\n  blocksize 2048\n  maxdir 128\n  skew 1\n  boottrk 4\n  os 2.2\nend\n",
+    "research_only": true,
+    "display_name": "Olympia Olytext 20 - DSDD 3.5\" - 256 x 16",
+    "kraemer_aliases": [
+      "OLY4"
+    ],
+    "scopy_notes": [
+      "SCopy340 comparison from Larry Kraemer, DISKDEF — OLYTEXT (row 189) differs. Check the variant before use."
+    ]
+  },
+  "22disk-dav1": {
+    "source_notes": [
+      "Larry Kraemer 22DISK 1.45B equivalent definitions — DAV1.",
+      "Kraemer ADV7 — RAW parameters agree. Physical equivalence remains unconfirmed.",
+      "22disk-dav1 | Davidge - DSDD 96 tpi 5.25\" - 1024 x 5",
+      "Index 124; source offset 0xC6C1; source ID DAV1",
+      "Boot: boottrk=6; 22Disk physical formatting interleave SKEW=unspecified",
+      "os 2.2 is a compatibility assumption; catalogue does not encode a definitive OS version.",
+      "Sources: 22Disk 1.44 (converted catalogue)"
+    ],
+    "kraemer_aliases": [
+      "DAV1"
+    ]
+  },
+  "rm-sd": {
+    "source_notes": [
+      "RAW comparison only, Kraemer RML1 — rml22c56 contains DSM 73 versus 74 in the source. Repeated IDs require inspection before normalization.",
+      "Maintained by tools/sync_diskdefs_master.py. Source evidence is recorded in diskdefs-associations.json."
+    ]
+  },
+  "avatar-tc1": {
+    "source_notes": [
+      "RAW comparison only, Kraemer AVA1 — The boot bytes require side 0 first. All side 1 tracks on avtr-tc1 are identical. Check OUTBACK with a populated second side.",
+      "Source: Maslin avtr-tc1.td0; boot bytes and filesystem verified 2026-12-05.",
+      "stock cpmtools and a separate allocation/skew walker; source images unchanged.",
+      "Maintained by tools/sync_diskdefs_master.py. Source evidence is recorded in diskdefs-associations.json.",
+      "Archive machine/source headings: MICELLANEOUS"
+    ]
+  }
+}

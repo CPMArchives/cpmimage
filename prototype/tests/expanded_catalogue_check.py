@@ -51,13 +51,16 @@ class EvidenceCheck(unittest.TestCase):
         self.assertEqual(json.loads(association_ledger(path, {}))['external_raw'], ledger['external_raw'])
         master = catalogue.definitions((ROOT/'fixtures/diskdefs-master').read_text(encoding='utf-8'))
         entries = json.loads((ROOT/'fixtures/diskdefs-provenance.json').read_bytes())['entries']
-        for name, count in [('p112', 2), ('p112-old', 1)]:
+        for name, count in [('p112', 2), ('p112-old', 1), ('oer-epc-702', 1), ('oer-epc-780', 3)]:
             rows = ledger['external_raw'][name]
             self.assertEqual(len(rows), count)
             self.assertEqual(entries[name]['status'], 'image_verified')
             self.assertEqual(entries[name]['evidence'], list(raw_evidence(master[name], rows)))
             self.assertFalse(list(raw_evidence(master[name]+'# different revision', rows)))
-            for key in ('raw_sha256', 'boot_sha256', 'verification_path', 'file_bytes'):
+            required = ['raw_sha256', 'boot_sha256', 'verification_path', 'file_bytes']
+            if name.startswith('oer-'):
+                required.extend(['imd_sha256', 'manifest_sha256', 'collection_path'])
+            for key in required:
                 incomplete = {k:v for k,v in rows[0].items() if k != key}
                 self.assertFalse(list(raw_evidence(master[name], [incomplete])))
 
@@ -110,10 +113,10 @@ class EvidenceCheck(unittest.TestCase):
         blocks = catalogue.definitions(master)
         aliases = reviewed(master, blocks)
         self.assertEqual({k:v['target'] for k,v in aliases.items()}, SHARED)
-        self.assertEqual(len(blocks), 656)
+        self.assertEqual(len(blocks), 667)
         self.assertFalse(blocks.keys() & SHARED.keys())
         runtime = catalogue.read_text(ROOT/'fixtures/diskdefs')
-        self.assertEqual(len(catalogue.definitions(runtime)), 365)
+        self.assertEqual(len(catalogue.definitions(runtime)), 367)
         associations = json.loads((ROOT/'fixtures/diskdefs-associations.json').read_bytes())['associations']
         self.assertEqual(merge(master, runtime, associations, '2026-12-14'), (master, [], []))
         with self.assertRaises(ValueError):
@@ -220,7 +223,7 @@ class ProtocolCheck(catalogue_check.CatalogueCheck):
     def test_catalogue_status_research_and_external_override(self):
         response=self.request('catalogue');self.assertTrue(response['ok'],response)
         rows={row['id']:row for row in response['result']['formats']}
-        self.assertEqual(len(rows),657) # master + boot-derived Amstrad
+        self.assertEqual(len(rows),668) # master + boot-derived Amstrad
         tested = {name: row['catalogue_status']['container_checks'] for name, row in rows.items()
                   if 'container_checks' in row.get('catalogue_status', {})}
         self.assertEqual(set(tested), {'ibm-3740', 'bettercpm-default', 'bcm2ss',
@@ -241,7 +244,7 @@ class ProtocolCheck(catalogue_check.CatalogueCheck):
         self.assertEqual(tested[name]['imd']['write'], 'explicit_alt')
         self.assertIn('read-only by default', detail['summary'])
         held=[row for row in rows.values() if row.get('research_only')]
-        self.assertEqual(len(held), 286)
+        self.assertEqual(len(held), 295)
         scopy = [row for row in held if row['id'].startswith('scopy-')]
         self.assertEqual(len(scopy), 56)
         self.assertEqual(rows['scopy-video5']['display_name'], 'Video Genie III Format 5')
@@ -253,7 +256,15 @@ class ProtocolCheck(catalogue_check.CatalogueCheck):
         self.assertNotIn('scopy_aliases', xerox)
         self.assertIn('XEROX (row 314)', ' '.join(xerox['source_notes']))
         aliases={alias: row['id'] for row in held for alias in row['catalogue_status'].get('kraemer_aliases', [])}
-        self.assertEqual(len(aliases), 10)
+        self.assertEqual(len(aliases), 9)
+        self.assertNotIn('OLY4', aliases)
+        self.assertIn('ADV7', rows['22disk-dav1']['catalogue_status']['kraemer_aliases'])
+        self.assertIn('OUTBACK', rows['avatar-tc1']['catalogue_status']['source_notes'][0])
+        for name in ('oer-epc-702','oer-epc-780'):
+            self.assertEqual(rows[name]['manufacturer'], 'Oettle & Reichler')
+            summary = rows[name]['catalogue_status']['summary']
+            self.assertIn('IMD image', summary)
+            self.assertIn('No RAW or IMD save test', summary)
         self.assertEqual(aliases['SEE2'], '22disk-ibm2')
         self.assertIn('TRSI', rows['22disk-trs9']['catalogue_status']['kraemer_aliases'])
         self.assertNotIn('TRSI', rows['trsi']['catalogue_status'].get('kraemer_aliases', []))

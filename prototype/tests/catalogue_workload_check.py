@@ -78,7 +78,7 @@ class CatalogueWorkload(unittest.TestCase):
 
     def test_cancellation_empty_and_competing_formats(self):
         rows = self.request('catalogue')['formats']
-        self.assertEqual(len(rows), 657)
+        self.assertEqual(len(rows), 668)
         self.assertLess(self.size, 2*1024*1024)
         self.record('startup', ms=round(1000*(time.perf_counter()-self.start), 1),
                     response_bytes=self.size, rows=len(rows))
@@ -188,7 +188,7 @@ class CatalogueWorkload(unittest.TestCase):
             elapsed = self.elapsed
             rows = result['candidates']
             self.assertEqual(result['source_sha256'], sha)
-            self.assertEqual(len(rows)+result['rejected_count'], 365)
+            self.assertEqual(len(rows)+result['rejected_count'], 367)
             extra = [i for group in result['rejection_groups'] for i in group['ids']]
             self.assertEqual(len(set(extra)) + len(result['rejected']), result['rejected_count'])
             self.assertEqual(rows[0]['id'], 'ibm-3740')

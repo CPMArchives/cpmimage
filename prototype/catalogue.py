@@ -263,7 +263,7 @@ def evidence_summary(record, checks):
     if record.get('status') == 'image_verified':
         sources = record['evidence']
         counts = [(label, sum(bool(item.get(key)) for item in sources))
-                  for label, key in [('RAW', 'raw_sha256'), ('TD0', 'td0_sha256')]]
+                  for label, key in [('RAW', 'raw_sha256'), ('IMD', 'imd_sha256'), ('TD0', 'td0_sha256')]]
         labels = ', '.join(f'{count} {label} image' + ('s' if count != 1 else '')
                            for label, count in counts if count)
         lines.append(f'Image-verified. Read evidence from {labels}.' if labels else record['summary'])

@@ -52,7 +52,7 @@ class CatalogueCheck(unittest.TestCase):
         bundled = self.request('catalogue')
         self.assertTrue(bundled['ok'], bundled)
         formats = {row['id']: row for row in bundled['result']['formats']}
-        self.assertEqual(len(formats), 657)
+        self.assertEqual(len(formats), 668)
         self.assertNotIn('ibm-3740-alias', formats)
         self.assertIn('ibm-3740', formats)
         self.assertNotIn('zen9', formats)
