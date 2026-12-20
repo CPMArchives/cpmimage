@@ -1,0 +1,17 @@
+ID,Same native RAW layout before update,Maximum DSM,Review
+ADV7,22disk-dav1,384,
+AMS0,"22disk-ams0, 22disk-ams4",174,
+BIG0,ibm-3740,242,Same RAW settings as A1. FM LOW differs from A1 HIGH. Confirm rate.
+DEC1,"dec_pro, trsp, trsq",194,
+ICL3,22disk-icl3,390,
+KRA1,,569,EAGLE and COMPLEMENT required. 561 of 570 blocks specified. Confirm intentional limit.
+KRA2,,280,COMPLEMENT required. 280 of 281 blocks specified. Confirm intentional limit.
+KRA2A,,272,"COMPLEMENT. 282 blocks exceed 273. Directory needs 3 blocks, mask reserves 2. Check skew and maxdir 191 versus 192 entries."
+KRA3,,561,"EAGLE and COMPLEMENT. 570 blocks exceed 562. Directory needs 15 blocks, mask reserves 2. Check CP/M 3 versus os 2.2."
+MAG1,"22disk-tra1, 22disk-zor1",194,
+OLY4,22disk-oly3,311,
+PLY1,,79,Skew 0 differs from SIDE1. Offset 7680 equals three tracks.
+PLY2,,147,16 sectors versus title 10. 67 of 148 blocks. Check 64 versus 128 entries and offset 8192 versus 12288.
+PLY3,,63,"16 sectors versus title 10. 67 blocks exceed 64. Check 1 versus 2 KiB blocks, 64 versus 128 entries and offset 8192 versus 12288."
+RML1,rm-sd,73,
+SCH1,,179,

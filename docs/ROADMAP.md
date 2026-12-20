@@ -3,7 +3,7 @@
 **Status:** [v2.6.0 released](https://github.com/CPMArchives/cpmimage/releases/tag/v2.6.0).\
 **Project:** CPMArchives/cpmimage\
 **Roadmap through:** v3.0, with Recovery Projects and linked visual investigation agreed as its direction\
-**Current reconciliation:** December 19, 2026 — v2.6.0 released\
+**Current reconciliation:** December 20, 2026 — v2.7 investigation underway\
 **Original 1.0 roadmap date:** November 14, 2026
 
 This roadmap retains the historical development checkpoints, records the delivered v2.2 release work, and assigns the remaining backlog to milestones v2.3–v2.7. The [Engineering Specification](ENGINEERING_SPEC.md) governs product behavior and safety. Historical v1.4–v1.8 checkpoints were incorporated into v2.0 rather than implying separate releases. Later milestone implementation and release publication require their own review.
@@ -600,6 +600,11 @@ access when a lossless inverse has not been established.
 **Acceptance:** Independent, unmodified cpmtools can parse the exported definition and extract the same file bytes without relying on Workbench's bundled catalogue or implicit boot probing. Conflicting and insufficient boot metadata are diagnosed rather than silently guessed. Verify source preservation and sidecar publication/cancellation behavior on all five targets.
 
 #### Format investigation increment — Reviewed reusable definitions and provenance
+
+The [December 20 Kraemer investigation](validation/v2.7-kraemer/README.md) reconciled 590 source IDs, verified two EPC layouts for reading and confirmed OUTBACK on two Avatar captures. Retain the following controls for reusable profiles.
+
+- Use AVARTAR2.IMD to test two equally plausible directories with different file contents. Surface the traversal ambiguity before export and allow the user to confirm a profile with known file bytes.
+- Use EPC 005.IMD to test the distinction between observed 5 × 1024 sectors and a 10 × 512 interpretation with the same track size. Keep PC8000 and EPC evidence separate.
 
 - Save reviewed investigation results as reusable definitions and explicit physical-layout profiles, retaining proposed/confirmed status, source hashes, changed fields, algorithm/tool versions and verification results.
 - Revalidate saved results against each new image. Preserve aliases and distinct physical profiles; do not turn a successful prior selection into automatic confirmation of another capture.

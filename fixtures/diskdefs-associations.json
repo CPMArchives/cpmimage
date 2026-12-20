@@ -40020,6 +40020,70 @@
         "archive_description": "Z-System boot disk, November 30, 2005",
         "verification_path": "docs/validation/v2.6-historical-import.md#p112"
       }
+    ],
+    "oer-epc-702": [
+      {
+        "definition_sha256": "95ac2d091d9078e1259c510c5f9210806e7051b36769cd68b9ba49859d53274e",
+        "raw_sha256": "f47d5563ac6aea9f27d310ba1a390907bc8e9491c146ce37529942961f91f613",
+        "imd_sha256": "b0da3dbfdf3401b8b50fc97132dfc737cdcdabfebcdc4734f928b63ea0792508",
+        "boot_bytes": 18432,
+        "boot_sha256": "f9138735825f3dfd49c6c926e01067e15913de9aa3bdb77ef9dc94eae5189d0e",
+        "files": 84,
+        "file_bytes": 625536,
+        "manifest_sha256": "a510b91fd269460d5136ba1c870fc82aad9e1f27ad57ed6c0930a47830beab27",
+        "disk": "001.img",
+        "collection_path": "Oettle-Reichler/001.img",
+        "archive_heading": "Oettle & Reichler",
+        "archive_description": "EPC-CP/M 3.3, 9x512 RamFlo",
+        "verification_path": "docs/validation/v2.7-kraemer/images.json"
+      }
+    ],
+    "oer-epc-780": [
+      {
+        "definition_sha256": "77c489f0adb8ad06613a7fc9f026bd21c0f67a8aaef501153c1492ef691bcc33",
+        "raw_sha256": "3aad441a6d41daab786eec034b941bffb05fd78b9f5a205587fa24211cbb6301",
+        "imd_sha256": "d8da731d82ed9bab545f0fd082ee3ea8f11a7fcad4e2989fbc3d91703b46a230",
+        "boot_bytes": 20480,
+        "boot_sha256": "dc52737c0734a7bae7692b4856435884a236bf37785993bd021798f8aa0e00ff",
+        "files": 84,
+        "file_bytes": 625536,
+        "manifest_sha256": "a510b91fd269460d5136ba1c870fc82aad9e1f27ad57ed6c0930a47830beab27",
+        "disk": "005.img",
+        "collection_path": "Oettle-Reichler/005.img",
+        "archive_heading": "Oettle & Reichler",
+        "archive_description": "EPC-System 8010/43, CP/M Plus 3.0",
+        "verification_path": "docs/validation/v2.7-kraemer/images.json"
+      },
+      {
+        "definition_sha256": "77c489f0adb8ad06613a7fc9f026bd21c0f67a8aaef501153c1492ef691bcc33",
+        "raw_sha256": "97c36ea5f2db7d13757d4c5d15ffff198bafd8307abf14c20878ebacb02dc54a",
+        "imd_sha256": "ac8a41fb3a43ed263598f8266aae6541304ec25a75b052b0cf224649050d181d",
+        "boot_bytes": 20480,
+        "boot_sha256": "0b914668c2a1e87cb6618ad82674505d2fc2ad26291675a1edcfb5e1daf68b72",
+        "files": 81,
+        "file_bytes": 629376,
+        "manifest_sha256": "08f5295169b1cf1bea4ade49e84fb2b313b129e71f39c8efcf34ee8a5d4e3837",
+        "disk": "006.img",
+        "collection_path": "Oettle-Reichler/006.img",
+        "archive_heading": "Oettle & Reichler",
+        "archive_description": "CPM3 Vers II",
+        "verification_path": "docs/validation/v2.7-kraemer/images.json"
+      },
+      {
+        "definition_sha256": "77c489f0adb8ad06613a7fc9f026bd21c0f67a8aaef501153c1492ef691bcc33",
+        "raw_sha256": "73aa35460263a32539d4ecc7fc209cb7ab7a494790946d3acc01a51811ffa058",
+        "imd_sha256": "338ce5b9f0aeb3cdbbee7f27b5270527607fc092542b298d7ae3bb9c9b8b714c",
+        "boot_bytes": 20480,
+        "boot_sha256": "b3eaa4d716b893fe75ef764489d681d6caf919affb7981fa78d0b55f0cc3ebf7",
+        "files": 34,
+        "file_bytes": 348928,
+        "manifest_sha256": "7528568e88bc25f4163dfab842c260a80b5c7d529ec70c6179626710afffafb8",
+        "disk": "008.img",
+        "collection_path": "Oettle-Reichler/008.img",
+        "archive_heading": "Oettle & Reichler",
+        "archive_description": "CPM22 - RSX ZAP, runs under CPM3, marked nonbootable",
+        "verification_path": "docs/validation/v2.7-kraemer/images.json"
+      }
     ]
   }
 }

@@ -1,0 +1,25 @@
+{
+  "source_sha256": "b3af250cec81fceea10ac1b94d834d168a73dac4519ede8b900462be221e2032",
+  "entries": {
+    "22disk-dav1": {
+      "definition_sha256": "e0fe9d02aa7ed0f3d31f3a08f05b8d317f79c427390f3a3eeb3df2e631efeab6",
+      "supersedes": "Kraemer ADV7 — RAW parameters agree. Physical equivalence remains unconfirmed.",
+      "note": "Kraemer December 20 — ADV7 now agrees with DAV1 including DSM 384, both head sequences and the RAW layout.",
+      "aliases": [
+        "ADV7"
+      ]
+    },
+    "rm-sd": {
+      "definition_sha256": "d064c7a849d44070620f14353fca01eddbe06ce0b85f1060133eb5fc109f3c02",
+      "supersedes": "RAW comparison only, Kraemer RML1 — rml22c56 contains DSM 73 versus 74 in the source. Repeated IDs require inspection before normalization.",
+      "note": "Kraemer December 20 — RML1 now agrees on DSM 73. Repeated sector IDs still need inspection.",
+      "aliases": []
+    },
+    "avatar-tc1": {
+      "definition_sha256": "99190e6abaf22b433075ab60f83c7d11fd49fa11c89eed45fca97eb84ff84e4b",
+      "supersedes": "RAW comparison only, Kraemer AVA1 — The boot bytes require side 0 first. All side 1 tracks on avtr-tc1 are identical. Check OUTBACK with a populated second side.",
+      "note": "Kraemer December 20 — AVA1 OUTBACK matches reference files on AVARTAR2 and AVATAR1A. Use explicit OUTBACK for these IMDs.",
+      "aliases": []
+    }
+  }
+}
