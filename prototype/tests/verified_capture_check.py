@@ -90,6 +90,8 @@ class Recognition(unittest.TestCase):
         self.assertEqual(report.get('reviewed_format'), fmt, report.get('detection_warning'))
         if fmt is None:
             return
+        self.assertEqual(report['proposal_tested'], 0)
+        self.assertEqual(report['near_match'], {})
         row = report['candidates'][0]
         self.assertEqual(row['id'], fmt)
         self.assertTrue(row['evaluation']['reviewed_layout'])
@@ -128,6 +130,8 @@ class Recognition(unittest.TestCase):
         path.write_bytes(src.read_bytes())
         report = self.b.request('inspect', image=str(path), prefer_reviewed=True)
         self.assertEqual(report['reviewed_format'], 'amp3')
+        self.assertEqual(report['proposal_tested'], 0)
+        self.assertEqual(report['near_match'], {})
         data = bytearray(path.read_bytes())
         data[10240 + 128*32] = 0  # First slot outside the smaller directory.
         path.write_bytes(data)

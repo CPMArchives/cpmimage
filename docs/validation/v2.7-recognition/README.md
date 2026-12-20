@@ -61,6 +61,66 @@ Saved mappings and custom definitions retain priority.
   unresolved. Per-image offsets, excluded observations and traversal rules
   stay scoped to the corresponding source digest.
 
+## Windows and Linux recognition qualification
+
+The [qualification record](qualification.json) identifies the merged source
+revision, target runtimes and helpers, and the 94 paths selected from
+[captures.csv](captures.csv). Windows 11 and Debian 13 ran on ARM64 with
+x86-64 emulation for the second architecture. Each run used private copies.
+These checks cover development builds. Installer testing is separate.
+
+| Target | Automatic | Manual | Prior mismatches corrected | Special read-only views |
+| --- | ---: | ---: | ---: | ---: |
+| Windows ARM64 | 91 | 3 | 34 | 45 |
+| Windows x86-64 | 91 | 3 | 34 | 45 |
+| Linux ARM64 | 91 | 3 | 34 | 45 |
+| Linux x86-64 | 91 | 3 | 34 | 45 |
+
+The selection includes all 34 original first-choice mismatches, every
+manual case, a successful open in each of the 63 groups and every recorded
+view type. It covers 43 RAW, one DSK, 25 IMD and 25 TD0 paths. All three
+manual cases are Eagle P1. The broker left the choice to the user. Each
+automatic case reproduced its definition, entry count and view type.
+These are overlapping checks. The 45 views are part of the 91 opens.
+
+To reproduce the sample, select rows whose source appears in the record's
+`sources` array, keep the header and pass that CSV to the collection test
+below. The qualification driver used the same `Recognition.exercise` with
+`catalogue_only=True` at inspection and also compared the open result's
+entry count and `read_only_view.kind` against the CSV. The focused tests
+and desktop sequence additionally exercise ordinary opening.
+
+### Desktop timeout and follow-up
+
+The merged baseline passed the 94 comparisons and 43 focused tests on
+each of the four targets. The focused tests covered capture validation,
+catalogue behaviour, SIG/M recognition and exports, recognition variants,
+content evidence, Avatar and Oettle & Reichler. The catalogue build check
+also passed on each target.
+
+At the desktop, running the sequence alongside other intensive tests
+caused timeouts. Windows passed in isolation. On emulated Linux x86-64
+the idle run still cancelled the AMP3 E-ULCALC open. Although Workbench
+had already verified its files and reserved bytes, the retained directory
+size conflict triggered an additional search. A macOS trace showed 118
+alternatives. The interactive path now skips both fallback searches
+after a single reviewed match. Explicit full inspection still listed 38
+candidates in the macOS comparison. The disk remains read-only.
+
+After the fix, all five targets passed the unchanged desktop sequence
+and the focused test for competing definitions and read-only views.
+macOS also repeated the changed-copy and conflicting-reservation test.
+The Linux x86-64 desktop sequence passed in isolation with the standard
+timeout. A concurrent Windows build still caused a timeout during an
+earlier run. The emulated timings are unsuitable as native performance
+estimates. The Eagle P1 fallback can also take minutes on a busy VM.
+The manual results in the table describe broker decisions. Desktop timing was measured separately.
+
+The record separates the baseline from the follow-up source hashes.
+The 94-path comparison disabled additional hypothesis searches throughout,
+so the change to when interactive opening starts a fallback search did
+not change those comparisons.
+
 ## Reproduction
 
 Use a configured Workbench test environment with CPMIMAGE_ROOT and

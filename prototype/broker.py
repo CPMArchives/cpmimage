@@ -3042,7 +3042,12 @@ def main():
                                and not row['evaluation'].get('recorded_parameter_conflicts') for row in candidates)
                     recorded_recovery=any(row['evaluation']['directory']['entries'] and
                         row['evaluation']['layout'].get('source_view',{}).get('recorded_parameter_evidence') for row in candidates)
-                    if not strong and not recorded_recovery and not selected and not explicit and not catalogue_only:
+                    # A confirmed read-only view can deliberately retain a boot
+                    # parameter conflict. Interactive opening has its answer even
+                    # in that case. Full inspection can still offer alternatives.
+                    investigate = not (strong or recorded_recovery or selected or explicit or catalogue_only
+                                       or (priority and len(confirmed) == 1))
+                    if investigate:
                         proposed,tested,matches,proposal_note,near_summary=propose_near_matches(
                             source,data,container,directory,rid,inventory=inventory,raw_hypothesis=raw_hypothesis)
                         if container == 'td0' and not proposed:
@@ -3052,8 +3057,7 @@ def main():
                                 tested += 1
                                 matches += 1
                                 proposal_note = 'Recorded side labels support a read-only XER7 trial. The traversal comes from 22DISK.'
-                    if (not proposed and not strong and not recorded_recovery and not selected
-                            and not explicit and not catalogue_only and not near_summary.get('ambiguous_side_order')):
+                    if investigate and not proposed and not near_summary.get('ambiguous_side_order'):
                         legacy,old_tested,old_matches,old_note=propose_diskdefs(
                             source,data,container,directory,rid,inventory=inventory,working=working)
                         proposed=legacy;tested+=old_tested;matches+=old_matches
